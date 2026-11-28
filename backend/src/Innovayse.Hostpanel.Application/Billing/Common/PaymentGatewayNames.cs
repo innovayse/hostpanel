@@ -41,11 +41,6 @@ public sealed class PaymentGatewayNames
         _registry = registry;
     }
 
-    /// <summary>Tells whether a stored method is one of the built-in methods, which the reader translates itself.</summary>
-    /// <param name="method">The stored payment method.</param>
-    /// <returns><see langword="true"/> for a built-in method.</returns>
-    public static bool IsBuiltIn(string method) => BuiltInMethods.Contains(method);
-
     /// <summary>Names stored gateway ids. Built-in methods and blank values are left out of the answer.</summary>
     /// <param name="methods">The stored payment methods to name, any case.</param>
     /// <param name="ct">Cancellation token.</param>
@@ -79,7 +74,7 @@ public sealed class PaymentGatewayNames
             var listed = await _registry.GetLatestAsync(missing.Select(g => g.ToLowerInvariant()).ToList(), ct);
             if (listed.IsSuccess)
             {
-                foreach (var plugin in listed.Value!)
+                foreach (var plugin in listed.Value ?? [])
                 {
                     var id = missing.FirstOrDefault(g => string.Equals(g, plugin.Id, StringComparison.OrdinalIgnoreCase));
                     if (id is not null && !string.IsNullOrWhiteSpace(plugin.Name))
@@ -98,11 +93,20 @@ public sealed class PaymentGatewayNames
         return names;
     }
 
+    /// <summary>Tells whether a stored method is one of the built-in methods, which the reader translates itself.</summary>
+    /// <param name="method">The stored payment method.</param>
+    /// <returns><see langword="true"/> for a built-in method.</returns>
+    private static bool IsBuiltIn(string method) => BuiltInMethods.Contains(method);
+
     /// <summary>Makes a plugin id readable: its words split on the separators, each one starting with a capital.</summary>
     /// <param name="id">The plugin id, for example <c>example_gateway</c>.</param>
-    /// <returns>The readable form, for example <c>Example Gateway</c>.</returns>
-    private static string Humanise(string id) =>
-        string.Join(' ', id
+    /// <returns>The readable form, for example <c>Example Gateway</c>; the id as given when it holds no word.</returns>
+    private static string Humanise(string id)
+    {
+        var words = id
             .Split(WordSeparators, StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
-            .Select(word => char.ToUpperInvariant(word[0]) + word[1..]));
+            .Select(word => char.ToUpperInvariant(word[0]) + word[1..])
+            .ToList();
+        return words.Count == 0 ? id : string.Join(' ', words);
+    }
 }

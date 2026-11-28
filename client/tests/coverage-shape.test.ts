@@ -36,6 +36,8 @@ const MIRRORED_AREAS = [
  */
 const KNOWN_GAPS: Readonly<Record<string, string>> = {
   'components/ui/UiRowActions.vue': 'Added after the owner decision of 2026-11-27 that no new tests are written.',
+  'server/api/portal/client/payment-method-names.get.ts': 'Added after the owner decision of 2026-11-27 that no new tests are written.',
+  'stores/paymentmethodnames.ts': 'Added after the owner decision of 2026-11-27 that no new tests are written.',
 }
 
 /**

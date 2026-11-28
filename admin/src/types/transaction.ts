@@ -162,3 +162,11 @@ export interface TransactionFilters extends TransactionListFilters {
   /** Keep only the rows of this client; the ledger only, the tab of a client names its client in the route. */
   clientId?: number
 }
+
+/** The readable name of a gateway id payments are stored under, from `GET /payment-method-names`. */
+export interface PaymentMethodNameDto {
+  /** The gateway id as it is stored. */
+  method: string
+  /** The name to show for it. */
+  name: string
+}

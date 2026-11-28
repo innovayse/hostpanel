@@ -17,6 +17,7 @@ import type { GatewayCompletion } from '~/types/gatewaycompletion'
 import type { GatewayMethod } from '~/types/gatewaymethod'
 import type { GatewayMethodScope } from '~/types/gatewaymethodscope'
 import type { GatewayStart } from '~/types/gatewaystart'
+import type { PaymentMethodName } from '~/types/paymentmethodname'
 import type { PaymentReturnParameter } from '~/types/paymentreturnparameter'
 import type { PlaceOrderResult } from '~/types/placeorderresult'
 import { PaymentTarget } from '~/types/paymenttarget'
@@ -37,6 +38,15 @@ export const useBillingApi = () => {
    */
   const fetchInvoice = (id: string): Promise<ClientInvoice> =>
     apiFetch<ClientInvoice>(`/api/portal/client/invoices/${id}`)
+
+  /**
+   * Reads the readable name of every stored gateway id, the one naming the admin panel and the invoice PDF use too.
+   *
+   * @returns The name of each gateway id; built-in methods are left out.
+   * @throws Whatever `apiFetch` throws.
+   */
+  const fetchPaymentMethodNames = (): Promise<PaymentMethodName[]> =>
+    apiFetch<PaymentMethodName[]>('/api/portal/client/payment-method-names')
 
   /**
    * Reads the gateways an order may be paid through.
@@ -244,6 +254,7 @@ export const useBillingApi = () => {
     fetchInvoice,
     fetchInvoicePdf,
     fetchGatewayMethods,
+    fetchPaymentMethodNames,
     createOrder,
     startOrderGatewayPayment,
     startInvoiceGatewayPayment,

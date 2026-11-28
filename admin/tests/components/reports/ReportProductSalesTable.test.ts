@@ -6,6 +6,7 @@ import { describe, expect, it } from 'vitest'
 import { mount } from '@vue/test-utils'
 import ReportProductSalesTable from '@/components/reports/ReportProductSalesTable.vue'
 import type { ReportSalesGroup } from '@/types/reportproductsales'
+import { formatPlainAmount } from '@/lib/money'
 import { createTestI18n } from '../../helpers/i18n'
 
 /** One group with two products. */
@@ -29,7 +30,7 @@ const groups: ReportSalesGroup[] = [
  */
 const mountTable = (props: Record<string, unknown> = {}) =>
   mount(ReportProductSalesTable, {
-    props: { groups, totalUnitsSold: 5, totalValue: 50, ...props },
+    props: { groups, totalUnitsSold: 5, totalValue: 50, formatMoney: (amount: number) => formatPlainAmount(amount, 'USD'), ...props },
     global: { plugins: [createTestI18n()] },
   })
 
@@ -39,7 +40,7 @@ describe('ReportProductSalesTable', () => {
 
     expect(text).toContain('Hosting')
     expect(text).toContain('Basic')
-    expect(text).toContain('$30.00')
+    expect(text).toContain('30.00 USD')
     expect(text).toContain('Sub Total')
     expect(text).toContain('Total')
   })

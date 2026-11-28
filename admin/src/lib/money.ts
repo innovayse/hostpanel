@@ -1,7 +1,7 @@
 /**
  * Money formatting and the currency vocabulary shared by every screen: the one symbol table, the
- * dollar formatters of the order, billing and dashboard screens, the price-book labels, and the
- * report currencies with their fixed conversion table.
+ * formatters of the order, billing, dashboard and report screens, the price-book labels, and the
+ * report currencies.
  *
  * Everything that prints an amount goes through here, so two screens cannot disagree about a
  * symbol, a rounding or the shape of "12.50 USD".
@@ -40,18 +40,6 @@ export type ReportCurrency = (typeof ReportCurrency)[keyof typeof ReportCurrency
 
 /** Locale whose digit grouping and symbols currency amounts are printed in, whatever the interface language. */
 const MONEY_FORMAT_LOCALE = 'en-US'
-
-/**
- * Multiplier applied to a USD-denominated figure to restate it in the given currency. The rates
- * are fixed values; naming the closed set of currencies is what makes every lookup total, so a
- * conversion can never produce `NaN`.
- */
-export const REPORT_CURRENCY_RATES: Record<ReportCurrency, number> = {
-  USD: 1,
-  EUR: 0.92,
-  RUB: 90.5,
-  AMD: 387,
-}
 
 /** Options for the currency `UiSelect` shown above a report; labels are read when shown. */
 export const REPORT_CURRENCY_OPTIONS: { value: ReportCurrency; label: string }[] = [
@@ -141,24 +129,6 @@ export const formatSymbolPrice = (price: number, currency: string): string => `$
  */
 export const formatAffixed = (amount: number, currency: { prefix: string; suffix: string; decimals: number }): string =>
   `${currency.prefix}${groupedAmount(amount, currency.decimals)}${currency.suffix}`
-
-/**
- * Restates a USD figure in a report currency and formats it with two decimals.
- *
- * @param amount - Figure in USD.
- * @param currency - Currency to show it in; USD when omitted.
- * @param withCode - Appends the currency code after the number.
- * @returns For example `$12.00`, `€11.04` or `$12.00 USD`.
- */
-export const formatReportAmount = (
-  amount: number,
-  currency: ReportCurrency = ReportCurrency.Usd,
-  withCode = false,
-): string => {
-  const converted = amount * REPORT_CURRENCY_RATES[currency]
-  const text = `${CURRENCY_SYMBOLS[currency]}${groupedAmount(converted)}`
-  return withCode ? `${text} ${currency}` : text
-}
 
 /**
  * Builds the money formatter of a report whose amounts the API converted to one base currency.

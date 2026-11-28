@@ -64,6 +64,7 @@ import { APP_LOCALES } from '~/constants/appLocales'
 import { Permission } from '~/types/permission'
 import { useAccountStore } from '~/stores/account'
 import { useClientStore } from '~/stores/client'
+import { usePaymentMethodNamesStore } from '~/stores/paymentmethodnames'
 import { AppLocale } from '~/types/applocale'
 import { decodeEmailPrefs } from '~/utils/emailPreferences'
 
@@ -77,6 +78,12 @@ const client = useClientStore()
 const { user, userLoading } = storeToRefs(client)
 /** The gateways the default payment method can name. */
 const { gatewayMethods } = storeToRefs(useAccountStore())
+
+/** Names a default gateway that is no longer offered, the way every other page names a stored method. */
+const paymentMethodNames = usePaymentMethodNamesStore()
+
+// The names are read once the page is up; until then such a gateway shows its stored id.
+onMounted(() => paymentMethodNames.load())
 
 /** Whether the person may change the master profile; without it the details are read-only. */
 const canEdit = computed<boolean>(() => client.mayDo(Permission.ModifyMasterProfile))
@@ -134,7 +141,7 @@ const paymentMethodLabel = computed<string>(() => {
   if (!gateway) {
     return t('client.profile.paymentDefault')
   }
-  return (gatewayMethods.value ?? []).find(method => method.module === gateway)?.displayName ?? gateway
+  return (gatewayMethods.value ?? []).find(method => method.module === gateway)?.displayName ?? paymentMethodNames.label(gateway)
 })
 
 /**

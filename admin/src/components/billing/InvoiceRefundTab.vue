@@ -6,7 +6,7 @@
  * first (amount and method in the prompt), and its outcome (success, or the API's sentence) shows
  * in the tab.
  */
-import { computed, ref, watch } from 'vue'
+import { computed, onMounted, ref, watch } from 'vue'
 import { formatPlainAmount } from '@/lib/money'
 import { useI18n } from 'vue-i18n'
 import UiAlert from '@/components/ui/UiAlert.vue'
@@ -25,6 +25,7 @@ import UiStack from '@/components/ui/UiStack.vue'
 import UiText from '@/components/ui/UiText.vue'
 import { useOutcomeToast } from '@/composables/useOutcomeToast'
 import { useBillingStore } from '@/stores/billing'
+import { usePluginsStore } from '@/stores/plugins'
 import { Icon } from '@/lib/icons'
 import { InvoiceRefundType, InvoiceTransactionType, InvoiceStatus } from '@/types/invoice'
 import type { InvoiceDetail, InvoiceTransaction } from '@/types/invoice'
@@ -53,6 +54,12 @@ enum CreditAction {
 }
 
 const store = useBillingStore()
+
+/** Names a stored payment method: a built-in one translated, a gateway plugin's id by the plugin's name. */
+const { paymentMethodLabel, loadPaymentMethodNames } = usePluginsStore()
+
+// The plugin names are read once the screen is up; until then a gateway shows its stored id.
+onMounted(loadPaymentMethodNames)
 
 /** Id of the payment picked for refund, as the select holds it. */
 const selectedTransactionId = ref('')
@@ -150,7 +157,7 @@ const transactionOptions = computed(() => {
     { value: '', label: t('billing.invoiceRefundTab.selectATransaction') },
     ...payments.value.map((transaction) => ({
       value: String(transaction.id),
-      label: `#${transaction.id} ${formatPlainAmount(transaction.amount, props.invoice.currency)} (${transaction.gateway})`,
+      label: `#${transaction.id} ${formatPlainAmount(transaction.amount, props.invoice.currency)} (${paymentMethodLabel(transaction.gateway)})`,
     })),
   ]
 })

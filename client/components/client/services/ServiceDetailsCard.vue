@@ -12,7 +12,7 @@
       <UiDescriptionItem :label="$t('client.services.nextDueDate')" :value="formatDate(service.nextRenewalAt)" />
       <UiDescriptionItem :label="$t('client.services.billingAmount')" :value="formatCurrency(service.price, currency)" value-class="font-medium" />
       <UiDescriptionItem :label="$t('client.services.firstPayment')" :value="formatCurrency(service.firstPaymentAmount, currency)" />
-      <UiDescriptionItem :label="$t('client.services.paymentMethod')" :value="service.paymentMethod" value-class="capitalize" />
+      <UiDescriptionItem :label="$t('client.services.paymentMethod')" :value="service.paymentMethod ? paymentMethodNames.label(service.paymentMethod) : null" />
     </UiGrid>
   </UiCard>
 </template>
@@ -29,6 +29,7 @@ import type { CurrencyInfo } from '~/utils/formatCurrency'
 import { formatCurrency } from '~/utils/formatCurrency'
 import { formatDate } from '~/utils/formatDate'
 import { UiGridTag } from '~/utils/ui/enums'
+import { usePaymentMethodNamesStore } from '~/stores/paymentmethodnames'
 
 /** Props of ServiceDetailsCard. */
 interface Props {
@@ -39,4 +40,10 @@ interface Props {
 }
 
 defineProps<Props>()
+
+/** Names the stored payment method the way the admin panel and the invoice PDF do. */
+const paymentMethodNames = usePaymentMethodNamesStore()
+
+// The names are read once the page is up; until then a gateway shows its stored id.
+onMounted(() => paymentMethodNames.load())
 </script>

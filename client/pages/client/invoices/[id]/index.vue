@@ -59,7 +59,7 @@
           <UiDescriptionItem :label="$t('client.invoices.dueDate')" :value="formatDate(invoice.dueDate)" :value-class="isOverdue ? '!text-red-600 dark:!text-red-400' : ''" />
           <!-- `paidAt` is a moment, not a calendar day, so it is rendered with its time. -->
           <UiDescriptionItem v-if="formatDateTime(invoice.paidAt) !== EMPTY_DATE" :label="$t('client.invoices.datePaid')" :value="formatDateTime(invoice.paidAt)" />
-          <UiDescriptionItem :label="$t('client.invoices.paymentMethod')" :value="invoice.paymentMethod || EMPTY_DATE" value-class="capitalize" />
+          <UiDescriptionItem :label="$t('client.invoices.paymentMethod')" :value="invoice.paymentMethod ? paymentMethodNames.label(invoice.paymentMethod) : EMPTY_DATE" />
         </UiGrid>
       </UiCard>
 
@@ -143,6 +143,7 @@
 import { CLIENT_INVOICES_PATH, clientInvoicePayPath } from '~/constants/clientRoutes'
 import { AlertCircle, CreditCard, Download, Printer } from 'lucide-vue-next'
 import { useInvoicePaymentStore } from '~/stores/invoicepayment'
+import { usePaymentMethodNamesStore } from '~/stores/paymentmethodnames'
 import { formatCurrency } from '~/utils/formatCurrency'
 import { EMPTY_DATE, formatDate, formatDateTime } from '~/utils/formatDate'
 import { balanceDue, isInvoiceDownloadable, isInvoiceOutstanding, isInvoiceOverdue } from '~/utils/invoice'
@@ -158,6 +159,12 @@ const localePath = useLocalePath()
 // The invoice is read through the invoice store; the key follows the route, so a new invoice is read.
 /** The invoice payment store that owns the invoice being read. */
 const paymentStore = useInvoicePaymentStore()
+
+/** Names the stored payment method the way the admin panel and the invoice PDF do. */
+const paymentMethodNames = usePaymentMethodNamesStore()
+
+// The names are read once the page is up; until then a gateway shows its stored id.
+onMounted(() => paymentMethodNames.load())
 /** Loading flag of the data this page reads. */
 const { pending } = await useAsyncData(
   () => `client-invoice-${String(route.params.id)}`,

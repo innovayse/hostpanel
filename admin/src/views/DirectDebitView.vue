@@ -15,17 +15,17 @@ import schema from '@/views/DirectDebitView.schema'
 
 const { data, load } = useReport<ReportDirectDebit>(() => reportApiPath('direct-debit'))
 
-/** The unpaid invoices, with the date and money columns formatted; none until the report is read. */
+/** The unpaid invoices, with the date columns formatted and every amount in its invoice's currency; none until the report is read. */
 const table = computed<ReportTableData<ReportDirectDebitRow>>(() => ({
   rows: data.value?.rows ?? [],
   rowKey: 'invoiceId',
   extras: {
     invoiceDate: { format: ReportCellFormat.Date },
     dueDate: { format: ReportCellFormat.Date },
-    subtotal: { format: ReportCellFormat.Money },
-    tax: { format: ReportCellFormat.Money },
-    credit: { format: ReportCellFormat.Money },
-    total: { format: ReportCellFormat.Money },
+    subtotal: { format: ReportCellFormat.Money, currencyKey: 'currency' },
+    tax: { format: ReportCellFormat.Money, currencyKey: 'currency' },
+    credit: { format: ReportCellFormat.Money, currencyKey: 'currency' },
+    total: { format: ReportCellFormat.Money, currencyKey: 'currency' },
   },
 }))
 </script>

@@ -9,7 +9,7 @@ import { useI18n } from 'vue-i18n'
 import ReportPage from '@/components/reports/ReportPage.vue'
 import { useReport } from '@/composables/useReport'
 import { reportApiPath } from '@/lib/apiPaths'
-import { formatPlainAmount, formatReportAmount } from '@/lib/money'
+import { formatPlainAmount, groupedAmount } from '@/lib/money'
 import { reportColumn } from '@/lib/reportsSchema'
 import type { ReportAging } from '@/types/reportaging'
 import type { ReportChartData } from '@/types/reportchartdata'
@@ -75,7 +75,8 @@ const overduePeriods = computed(() =>
 const chart = computed<ReportChartData>(() => ({
   labels: overduePeriods.value.map(period => period.label),
   series: [{ label: t('shared.total'), data: overduePeriods.value.map(period => period.total) }],
-  valueFormatter: formatReportAmount,
+  // The slices add every currency at face value, so the figure names no currency of its own.
+  valueFormatter: groupedAmount,
 }))
 </script>
 

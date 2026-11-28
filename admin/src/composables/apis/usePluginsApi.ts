@@ -1,5 +1,5 @@
 /**
- * Endpoints behind the plugins store: the installed list, ZIP install or upgrade, removal, data purge, the restart and the registry (browse, updates, install).
+ * Endpoints behind the plugins store: the installed list, the names of the stored gateway ids, ZIP install or upgrade, removal, data purge, the restart and the registry (browse, updates, install).
  *
  * No state lives here; every function rejects with an `ApiError` carrying the problem+json body.
  */
@@ -24,6 +24,7 @@ import type {
   SavePluginSlotWidgetProductsBody,
 } from '@/types/plugin'
 import { ApiPath } from '@/lib/apiPaths'
+import type { PaymentMethodNameDto } from '@/types/transaction'
 import { HttpMethod } from '@/types/http'
 import type { ServerSentEvent } from '@/types/http'
 
@@ -89,6 +90,14 @@ export const usePluginsApi = () => {
     form.append('file', file)
     return form
   }
+
+  /**
+   * Lists the readable name of every stored gateway id, named once on the server for every screen and document.
+   *
+   * @returns The name of each gateway id; built-in methods are left out.
+   */
+  const listPaymentMethodNames = (): Promise<PaymentMethodNameDto[]> =>
+    request<PaymentMethodNameDto[]>(ApiPath.PaymentMethodNames)
 
   /**
    * Lists the installed plugins.
@@ -268,7 +277,7 @@ export const usePluginsApi = () => {
     request<void>(`${ApiPath.AdminPlugins}/registry/${encodeURIComponent(id)}/licence`, { method: HttpMethod.Delete })
 
   return {
-    listPlugins, inspectPlugin, installPlugin, removePlugin, purgePluginData, restartServer, listSlotWidgets, listPluginServers, saveSlotWidgetProducts,
+    listPlugins, listPaymentMethodNames, inspectPlugin, installPlugin, removePlugin, purgePluginData, restartServer, listSlotWidgets, listPluginServers, saveSlotWidgetProducts,
     browseRegistry, listRegistryUpdates, installFromRegistry, getRegistryInstance, retryRegistryInstance, getRegistryDetails, saveLicenceKey, removeLicenceKey,
   }
 }

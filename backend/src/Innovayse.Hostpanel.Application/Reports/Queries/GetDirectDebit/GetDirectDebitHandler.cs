@@ -42,6 +42,7 @@ public sealed class GetDirectDebitHandler
                 i.Tax,
                 i.Credit,
                 i.Total,
+                i.Currency,
             })
             .OrderBy(r => r.DueDate)
             .ToListAsync(ct);
@@ -51,7 +52,7 @@ public sealed class GetDirectDebitHandler
             r.ClientName,
             r.InvoiceDate.ToString("dd/MM/yyyy"),
             r.DueDate.ToString("dd/MM/yyyy"),
-            r.Subtotal, r.Tax, r.Credit, r.Total,
+            r.Subtotal, r.Tax, r.Credit, r.Total, r.Currency,
             null, null, null, null)).ToList();
 
         return Result<DirectDebitDto>.Success(new DirectDebitDto(rows));

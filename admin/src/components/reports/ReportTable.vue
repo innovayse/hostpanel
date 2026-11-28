@@ -26,7 +26,7 @@ import UiTableHeader from '@/components/ui/UiTableHeader.vue'
 import UiTableRow from '@/components/ui/UiTableRow.vue'
 import UiText from '@/components/ui/UiText.vue'
 import { formatDate, EMPTY_VALUE } from '@/lib/format'
-import { formatPlainAmount, formatReportAmount } from '@/lib/money'
+import { formatPlainAmount, groupedAmount } from '@/lib/money'
 import { useReportEmptyText, useReportPartEmpty } from '@/lib/reportEmpty'
 import { NOT_LOADING, REPORT_LOADING } from '@/lib/reportLoading'
 import { valueAtPath } from '@/lib/valueAtPath'
@@ -75,12 +75,13 @@ const props = withDefaults(defineProps<{
   totals: null,
   totalsLabel: undefined,
   /**
-   * Default money formatter: US dollars.
+   * Default money formatter for a screen that names no currency: the grouped figure with no symbol, since claiming one
+   * would be a guess. Every report that knows its currency passes {@link baseCurrencyFormatter} or a `currencyKey`.
    *
    * @param amount - Value to format.
    * @returns The formatted amount.
    */
-  formatMoney: (amount: number) => formatReportAmount(amount),
+  formatMoney: (amount: number) => groupedAmount(amount),
   grouped: false,
   pagination: undefined,
   testid: 'report-table',

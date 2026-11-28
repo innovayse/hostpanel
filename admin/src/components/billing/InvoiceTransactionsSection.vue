@@ -27,7 +27,7 @@ import { UiTableDensity } from '@/utils/ui/injection'
 import { UiHeadingVariant, UiTextTone } from '@/utils/ui/text'
 
 /** Names a stored payment method: a built-in one translated, a gateway plugin's id by the plugin's name. */
-const { paymentMethodLabel, ensureLoaded: loadPaymentMethodNames } = usePluginsStore()
+const { paymentMethodLabel, loadPaymentMethodNames } = usePluginsStore()
 
 // The plugin names are read once the screen is up; until then a gateway shows its stored id.
 onMounted(loadPaymentMethodNames)

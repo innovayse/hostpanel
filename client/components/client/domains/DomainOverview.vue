@@ -18,7 +18,7 @@
         <UiDescriptionItem :label="$t('client.domains.fieldRegistrationDate')" :value="formatDate(domain.registeredAt)" />
         <UiDescriptionItem :label="$t('client.domains.fieldRecurring')" :value="`${money(domain.recurringAmount)} / ${domain.registrationPeriod}${$t('client.domains.yearShort')}`" />
         <UiDescriptionItem :label="$t('client.domains.fieldNextDueDate')" :value="formatDate(domain.nextDueDate)" />
-        <UiDescriptionItem :label="$t('client.domains.fieldPaymentMethod')" :value="domain.paymentMethod || null" value-class="capitalize" />
+        <UiDescriptionItem :label="$t('client.domains.fieldPaymentMethod')" :value="domain.paymentMethod ? paymentMethodNames.label(domain.paymentMethod) : null" />
         <UiDescriptionItem :label="$t('client.domains.fieldStatus')">
           <ClientStatusBadge :status="domain.status" />
         </UiDescriptionItem>
@@ -51,11 +51,12 @@
  * lock is off, and shortcuts to the other panels. Amounts are formatted in the domain's own
  * currency.
  */
-import { computed } from 'vue'
+import { computed, onMounted } from 'vue'
 import { ChevronRight } from 'lucide-vue-next'
 import type { DomainDetail } from '~/types/domaindetail'
 import { Permission } from '~/types/permission'
 import { useClientStore } from '~/stores/client'
+import { usePaymentMethodNamesStore } from '~/stores/paymentmethodnames'
 import { DomainTab } from '~/types/domaintab'
 import { formatCurrency } from '~/utils/formatCurrency'
 import { formatDate } from '~/utils/formatDate'
@@ -87,6 +88,12 @@ const emit = defineEmits<{
 
 /** The client store, which knows what the signed-in person may do. */
 const store = useClientStore()
+
+/** Names the stored payment method the way the admin panel and the invoice PDF do. */
+const paymentMethodNames = usePaymentMethodNamesStore()
+
+// The names are read once the page is up; until then a gateway shows its stored id.
+onMounted(() => paymentMethodNames.load())
 
 /** The shortcuts the person may use: the panel each opens and its label. */
 const actions = computed(() => [

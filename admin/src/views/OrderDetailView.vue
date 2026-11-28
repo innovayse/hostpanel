@@ -46,6 +46,7 @@ import { invoiceStatusTone, orderItemStatusTone, orderLineFulfilmentTone, orderS
 import { orderLineErrorKey } from '@/lib/orderLines'
 import { OrderItemFulfilmentState, OrderStatus } from '@/types/order'
 import { useOrdersStore } from '@/stores/orders'
+import { usePluginsStore } from '@/stores/plugins'
 import { AppRoute, clientPath, invoicePath } from '@/lib/routes'
 import { useOutcomeToast } from '@/composables/useOutcomeToast'
 import { usePageCrumbs } from '@/composables/usePageCrumbs'
@@ -89,6 +90,12 @@ const { crumbs } = usePageCrumbs()
 const route = useRoute()
 const router = useRouter()
 const store = useOrdersStore()
+
+/** Names a stored payment method: a built-in one translated, a gateway plugin's id by the plugin's name. */
+const { paymentMethodLabel, loadPaymentMethodNames } = usePluginsStore()
+
+// The plugin names are read once the screen is up; until then a gateway shows its stored id.
+onMounted(loadPaymentMethodNames)
 
 /** The order on show; null while it is still being read, when the page draws its layout with placeholders. */
 const order = computed(() => store.currentOrder)
@@ -355,7 +362,7 @@ onMounted(async () => {
                 </UiLink>
               </OrderFact>
               <OrderFact :label="t('shared.paymentMethod')">
-                {{ order.paymentMethod }}
+                {{ paymentMethodLabel(order.paymentMethod) }}
               </OrderFact>
               <OrderFact :label="t('shared.ipAddress')">
                 {{ order.ipAddress ?? EMPTY_VALUE }}

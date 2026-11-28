@@ -17,7 +17,8 @@ import { InvoiceFilterKey, useInvoiceFilters } from '@/composables/useInvoiceFil
 import { useListQuery } from '@/composables/useListQuery'
 import { useRowSelection } from '@/composables/useRowSelection'
 import { INVOICE_STATUS_OPTIONS } from '@/lib/constants'
-import { invoiceStatusTone, paymentMethodLabel, statusLabel } from '@/lib/tones'
+import { invoiceStatusTone, statusLabel } from '@/lib/tones'
+import { usePaymentMethodLabel } from '@/composables/usePaymentMethodLabel'
 import { formatDate } from '@/lib/format'
 import { formatPlainAmount } from '@/lib/money'
 import { InvoiceOpenAction } from '@/types/invoice'
@@ -66,6 +67,9 @@ import { nextRowKey } from '@/lib/rowKey'
 import { UiTableDensity } from '@/utils/ui/injection'
 import { Icon } from '@/lib/icons'
 import { UiActionKind } from '@/utils/ui/actions'
+
+/** Names a stored payment method: a built-in one translated, a gateway plugin's id by the plugin's name. */
+const { labelOf: paymentMethodLabel } = usePaymentMethodLabel()
 
 const { t } = useI18n()
 

@@ -62,6 +62,14 @@ internal static class PdfDocumentContents
 
         totals.Add(new PdfRow(labels.AmountDue, amountDue, Strong: true, RuleAbove: true));
 
+        List<PdfRow> meta =
+        [
+            new PdfRow(labels.InvoiceNumber, number),
+            new PdfRow(labels.DateOfIssue, FormatDate(labels, model.InvoiceDate)),
+            new PdfRow(labels.DateDue, FormatDate(labels, model.DueDate)),
+        ];
+        AddRow(meta, labels.PaymentMethod, model.PaymentMethod);
+
         List<PdfNote> notes = [];
         if (model.ClientVatNumber is not null)
         {
@@ -72,12 +80,7 @@ internal static class PdfDocumentContents
             Name: $"{labels.InvoiceTitle} {number}",
             Title: labels.InvoiceTitle,
             Pill: PillOf(labels.StatusText(model.Status), InvoiceTone(model.Status)),
-            Meta:
-            [
-                new PdfRow(labels.InvoiceNumber, number),
-                new PdfRow(labels.DateOfIssue, FormatDate(labels, model.InvoiceDate)),
-                new PdfRow(labels.DateDue, FormatDate(labels, model.DueDate)),
-            ],
+            Meta: meta,
             Seller: model.Seller.Party,
             BillTo: model.BillTo,
             Headline: IsOpen(model.Status) && model.AmountDue > 0

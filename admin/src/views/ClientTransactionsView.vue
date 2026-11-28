@@ -17,7 +17,7 @@ import { useOutcomeToast } from '@/composables/useOutcomeToast'
 import { TransactionFilterKey, useTransactionFilters } from '@/composables/useTransactionFilters'
 import { formatDate } from '@/lib/format'
 import { formatPlainAmount } from '@/lib/money'
-import { paymentMethodLabel } from '@/lib/tones'
+import { usePaymentMethodLabel } from '@/composables/usePaymentMethodLabel'
 import AddTransactionModal from '@/components/clients/AddTransactionModal.vue'
 import TransactionFilterFields from '@/components/billing/TransactionFilterFields.vue'
 import UiButton from '@/components/ui/UiButton.vue'
@@ -47,6 +47,9 @@ import { LEDGER_PAGE_SIZE } from '@/lib/limits'
 import { UiTableDensity } from '@/utils/ui/injection'
 import { Icon } from '@/lib/icons'
 import { UiActionKind } from '@/utils/ui/actions'
+
+/** Names a stored payment method: a built-in one translated, a gateway plugin's id by the plugin's name. */
+const { labelOf: paymentMethodLabel } = usePaymentMethodLabel()
 
 const { t } = useI18n()
 

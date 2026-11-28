@@ -13,7 +13,7 @@ import UiText from '@/components/ui/UiText.vue'
 import { useReport } from '@/composables/useReport'
 import { formatDate } from '@/lib/format'
 import { reportApiPath } from '@/lib/apiPaths'
-import { formatCurrencyCode } from '@/lib/money'
+import { formatPlainAmount } from '@/lib/money'
 import { reportCountryName } from '@/lib/reportsCountry'
 import { buildQuarterOptions, parseQuarterValue, quarterValue } from '@/lib/quarterOptions'
 import { reportPath } from '@/lib/reportsQuery'
@@ -85,7 +85,7 @@ const totals = computed<Record<string, number>>(() => {
  * @param amount - The sum.
  * @returns The formatted sum.
  */
-const formatTotal = (amount: number): string => formatCurrencyCode(amount, sharedCurrency.value ?? '')
+const formatTotal = (amount: number): string => formatPlainAmount(amount, sharedCurrency.value)
 
 /** The table of the member states, with the footer sums. */
 const table = computed<ReportTableData<ReportOssRow & { countryName: string }>>(() => ({

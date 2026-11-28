@@ -22,6 +22,9 @@ export default defineNuxtRouteMiddleware((to) => {
 
   const config = useRuntimeConfig()
 
+  /** Builds a path in the active language, so a redirect keeps the language the visitor came in. */
+  const localePath = useLocalePath()
+
   // Not logged in
   if (!authed.value) {
     if (config.public.authMode === AuthMode.Sso) {
@@ -37,13 +40,13 @@ export default defineNuxtRouteMiddleware((to) => {
       }
     } else if (!isPublic) {
       // Local mode: redirect to login page
-      return navigateTo(loginPathWithReturn(to.fullPath))
+      return navigateTo(localePath(loginPathWithReturn(to.fullPath)))
     }
     return
   }
 
   // Already logged in + trying to access login/register → redirect to dashboard
   if (isPublic) {
-    return navigateTo(CLIENT_DASHBOARD_PATH)
+    return navigateTo(localePath(CLIENT_DASHBOARD_PATH))
   }
 })

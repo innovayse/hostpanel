@@ -46,7 +46,8 @@ import { anchorOf } from '@/lib/anchor'
 import { formatDate, EMPTY_VALUE } from '@/lib/format'
 import { bucketAmountText, summarizeInvoices } from '@/lib/invoices'
 import { INVOICE_STATUS_OPTIONS } from '@/lib/constants'
-import { invoiceStatusTone, paymentMethodLabel, statusLabel } from '@/lib/tones'
+import { invoiceStatusTone, statusLabel } from '@/lib/tones'
+import { usePaymentMethodLabel } from '@/composables/usePaymentMethodLabel'
 import { formatPlainAmount } from '@/lib/money'
 import { useBillingStore } from '@/stores/billing'
 import type { InvoiceBulkAction } from '@/types/invoice'
@@ -58,6 +59,9 @@ import { UiDialogVariant } from '@/utils/ui/dialog'
 import { UiGap } from '@/utils/ui/layout'
 import { UiTone } from '@/utils/ui/tone'
 import { schemaHeader } from '@/lib/schemaHeader'
+
+/** Names a stored payment method: a built-in one translated, a gateway plugin's id by the plugin's name. */
+const { labelOf: paymentMethodLabel } = usePaymentMethodLabel()
 
 const { t } = useI18n()
 

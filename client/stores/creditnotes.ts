@@ -13,6 +13,7 @@
 import { defineStore } from 'pinia'
 import { useBillingApi } from '~/composables/apis/useBillingApi'
 import { apiErrorMessage } from '~/lib/errorHandler'
+import { useClientStore } from '~/stores/client'
 import type { ClientCreditNote } from '~/types/clientcreditnote'
 import { printBlob } from '~/utils/printBlob'
 import { saveBlob } from '~/utils/saveBlob'
@@ -46,6 +47,11 @@ export const useCreditNotesStore = defineStore('creditnotes', () => {
     loading.value = true
     error.value = ''
     try {
+      // An identity with no client record has no notes; the API would only refuse it.
+      if (!(await useClientStore().isCustomerAccount())) {
+        notes.value = []
+        return notes.value
+      }
       notes.value = await billing.fetchCreditNotes()
     } catch (e: unknown) {
       notes.value = []

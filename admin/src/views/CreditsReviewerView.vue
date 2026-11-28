@@ -16,7 +16,7 @@ import { useReport } from '@/composables/useReport'
 import { useReportClients } from '@/composables/useReportClients'
 import { REPORT_PAGE_SIZE } from '@/lib/limits'
 import { reportApiPath } from '@/lib/apiPaths'
-import { formatCurrencyCode } from '@/lib/money'
+import { formatPlainAmount } from '@/lib/money'
 import { reportPath } from '@/lib/reportsQuery'
 import { ReportCellFormat } from '@/types/reportcolumn'
 import type { ReportCreditRow, ReportCredits, ReportCreditTotal } from '@/types/reportcredit'
@@ -114,7 +114,7 @@ const table = computed<ReportTableData<ReportCreditRow>>(() => ({
             t('reports.creditsReviewer.currencySummary', {
               currency: total.currency,
               count: total.totalCount,
-              amount: formatCurrencyCode(total.totalAmount, total.currency),
+              amount: formatPlainAmount(total.totalAmount, total.currency),
             })
           }}
         </UiText>

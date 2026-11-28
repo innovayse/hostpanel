@@ -7,7 +7,7 @@
 
 import { useI18n } from 'vue-i18n'
 import { formatMonthDay, formatRelativeFromNow, toIsoDay } from '@/lib/format'
-import { formatPrice } from '@/lib/money'
+import { formatPlainAmount } from '@/lib/money'
 import { ActivityEventType } from '@/types/activityevent'
 import type { ActivityEvent } from '@/types/activityevent'
 
@@ -50,7 +50,7 @@ export const useActivityEventText = () => {
    * @returns The client name, then the amount, joined by a separator; empty when neither is known.
    */
   const detail = (event: ActivityEvent): string => {
-    const amount = event.amount !== null && event.currency !== null ? formatPrice(event.amount, event.currency) : ''
+    const amount = event.amount !== null && event.currency !== null ? formatPlainAmount(event.amount, event.currency) : ''
     return [event.clientName, amount].filter((part) => part !== '').join(DETAIL_SEPARATOR)
   }
 

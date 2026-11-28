@@ -21,7 +21,8 @@ import UiLink from '@/components/ui/UiLink.vue'
 import UiStack from '@/components/ui/UiStack.vue'
 import UiText from '@/components/ui/UiText.vue'
 import { INVOICE_STATUS_OPTIONS } from '@/lib/constants'
-import { invoiceStatusTone, paymentMethodLabel, statusLabel } from '@/lib/tones'
+import { invoiceStatusTone, statusLabel } from '@/lib/tones'
+import { usePaymentMethodLabel } from '@/composables/usePaymentMethodLabel'
 import { formatPlainAmount } from '@/lib/money'
 import { useBillingStore } from '@/stores/billing'
 import { InvoiceBulkAction, InvoiceStatus } from '@/types/invoice'
@@ -34,6 +35,9 @@ import { UiTone } from '@/utils/ui/tone'
 import { UiDialogVariant } from '@/utils/ui/dialog'
 import { ClientSection, clientSectionPath } from '@/lib/routes'
 import { UiActionKind } from '@/utils/ui/actions'
+
+/** Names a stored payment method: a built-in one translated, a gateway plugin's id by the plugin's name. */
+const { labelOf: paymentMethodLabel } = usePaymentMethodLabel()
 
 const { t } = useI18n()
 

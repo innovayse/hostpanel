@@ -14,7 +14,7 @@ import UiText from '@/components/ui/UiText.vue'
 import { useReport } from '@/composables/useReport'
 import { REPORT_PAGE_SIZE } from '@/lib/limits'
 import { reportApiPath } from '@/lib/apiPaths'
-import { formatCurrencyCode } from '@/lib/money'
+import { formatPlainAmount } from '@/lib/money'
 import { reportPath } from '@/lib/reportsQuery'
 import { DateRangePreset, presetIsoRange } from '@/utils/ui/datePicker'
 import { ReportCellFormat } from '@/types/reportcolumn'
@@ -102,8 +102,8 @@ const goToPage = async (next: number): Promise<void> => {
             t('reports.salesTax.currencySummary', {
               currency: total.currency,
               count: total.totalInvoices,
-              invoiced: formatCurrencyCode(total.totalInvoiced, total.currency),
-              tax: formatCurrencyCode(total.taxLiability, total.currency),
+              invoiced: formatPlainAmount(total.totalInvoiced, total.currency),
+              tax: formatPlainAmount(total.taxLiability, total.currency),
             })
           }}
         </UiText>

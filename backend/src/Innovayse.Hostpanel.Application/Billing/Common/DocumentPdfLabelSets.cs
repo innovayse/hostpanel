@@ -63,6 +63,12 @@ public static class DocumentPdfLabelSets
         StatusIssued = "Issued",
         StatusApplied = "Applied",
         StatusVoided = "Voided",
+        PaymentMethod = "Payment method",
+        PaymentMethodCard = "Credit/Debit card",
+        PaymentMethodBankTransfer = "Bank transfer",
+        PaymentMethodManual = "Manual payment",
+        PaymentMethodCreditBalance = "Credit balance",
+        PaymentMethodNoCharge = "No charge",
     };
 
     /// <summary>Gets the Russian labels.</summary>
@@ -121,6 +127,12 @@ public static class DocumentPdfLabelSets
         StatusIssued = "Выпущена",
         StatusApplied = "Применена",
         StatusVoided = "Аннулирована",
+        PaymentMethod = "Способ оплаты",
+        PaymentMethodCard = "Банковская карта",
+        PaymentMethodBankTransfer = "Банковский перевод",
+        PaymentMethodManual = "Ручной платёж",
+        PaymentMethodCreditBalance = "Баланс кредита",
+        PaymentMethodNoCharge = "Без оплаты",
     };
 
     /// <summary>Gets the Armenian labels.</summary>
@@ -179,6 +191,12 @@ public static class DocumentPdfLabelSets
         StatusIssued = "Տրված",
         StatusApplied = "Կիրառված",
         StatusVoided = "Չեղարկված",
+        PaymentMethod = "Վճարման եղանակ",
+        PaymentMethodCard = "Բանկային քարտ",
+        PaymentMethodBankTransfer = "Բանկային փոխանցում",
+        PaymentMethodManual = "Ձեռքով վճարում",
+        PaymentMethodCreditBalance = "Կրեդիտային մնացորդ",
+        PaymentMethodNoCharge = "Առանց վճարի",
     };
 
     /// <summary>Gets the German labels.</summary>
@@ -237,6 +255,12 @@ public static class DocumentPdfLabelSets
         StatusIssued = "Ausgestellt",
         StatusApplied = "Angerechnet",
         StatusVoided = "Storniert",
+        PaymentMethod = "Zahlungsart",
+        PaymentMethodCard = "Kredit-/Debitkarte",
+        PaymentMethodBankTransfer = "Banküberweisung",
+        PaymentMethodManual = "Manuelle Zahlung",
+        PaymentMethodCreditBalance = "Guthaben",
+        PaymentMethodNoCharge = "Keine Zahlung",
     };
 
     /// <summary>Gets the Spanish labels.</summary>
@@ -295,6 +319,12 @@ public static class DocumentPdfLabelSets
         StatusIssued = "Emitida",
         StatusApplied = "Aplicada",
         StatusVoided = "Anulada",
+        PaymentMethod = "Método de pago",
+        PaymentMethodCard = "Tarjeta de crédito/débito",
+        PaymentMethodBankTransfer = "Transferencia bancaria",
+        PaymentMethodManual = "Pago manual",
+        PaymentMethodCreditBalance = "Saldo a favor",
+        PaymentMethodNoCharge = "Sin cargo",
     };
 
     /// <summary>Picks the label set of the language of a client; the one place a document's language is chosen.</summary>

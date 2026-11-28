@@ -9,7 +9,7 @@ import { useI18n } from 'vue-i18n'
 import ReportPage from '@/components/reports/ReportPage.vue'
 import { useReport } from '@/composables/useReport'
 import { reportApiPath } from '@/lib/apiPaths'
-import { formatCurrencyCode, formatReportAmount } from '@/lib/money'
+import { formatPlainAmount, formatReportAmount } from '@/lib/money'
 import { reportColumn } from '@/lib/reportsSchema'
 import type { ReportAging } from '@/types/reportaging'
 import type { ReportChartData } from '@/types/reportchartdata'
@@ -44,7 +44,7 @@ const rows = computed<Record<string, string>[]>(() =>
   (data.value?.periods ?? []).map(period => ({
     period: t(`reports.agingInvoices.buckets.${period.period}`),
     ...Object.fromEntries(
-      currencies.value.map(currency => [currency, formatCurrencyCode(period.amountsByCurrency[currency] ?? 0, currency)]),
+      currencies.value.map(currency => [currency, formatPlainAmount(period.amountsByCurrency[currency] ?? 0, currency)]),
     ),
   })),
 )
@@ -52,7 +52,7 @@ const rows = computed<Record<string, string>[]>(() =>
 /** The footer figures, formatted per currency. */
 const totals = computed<Record<string, string>>(() =>
   Object.fromEntries(
-    currencies.value.map(currency => [currency, formatCurrencyCode(data.value?.totals[currency] ?? 0, currency)]),
+    currencies.value.map(currency => [currency, formatPlainAmount(data.value?.totals[currency] ?? 0, currency)]),
   ),
 )
 

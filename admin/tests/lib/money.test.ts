@@ -14,9 +14,7 @@ import {
   fixedAmount,
   formatAffixed,
   groupedAmount,
-  formatCurrencyCode,
   formatCurrencyWhole,
-  formatPrice,
   formatReportAmount,
   formatPlainAmount,
   formatSymbolPrice,
@@ -24,13 +22,7 @@ import {
 import { CurrencyCode } from '@/types/currency'
 
 describe('money', () => {
-  it('formats a price with the currency symbol and code', () => {
-    expect(formatPrice(4.99, 'USD')).toBe('$4.99 USD')
-    expect(formatPrice(10, 'EUR')).toBe('€10.00 EUR')
-  })
-
   it('shows no symbol for a currency it does not know', () => {
-    expect(formatPrice(3, 'CHF')).toBe('3.00 CHF')
     expect(formatSymbolPrice(3, 'CHF')).toBe('3.00')
   })
 
@@ -87,36 +79,22 @@ describe('formatReportAmount', () => {
   })
 })
 
-describe('formatCurrencyCode', () => {
-  it('formats with the symbol of a known code', () => {
-    expect(formatCurrencyCode(12.5, 'USD')).toBe('$12.50')
-  })
-
-  it('falls back to the number and the code for a malformed code', () => {
-    expect(formatCurrencyCode(3, 'not-a-code')).toBe('3.00 not-a-code')
-  })
-})
-
 describe('baseCurrencyFormatter', () => {
   it('formats in the currency read when the amount is formatted', () => {
     let code = ''
     const format = baseCurrencyFormatter(() => code)
 
     code = 'USD'
-    expect(format(12.5)).toBe('$12.50')
+    expect(format(12.5)).toBe('12.50 USD')
     code = 'EUR'
-    expect(format(12.5)).toBe('€12.50')
+    expect(format(12.5)).toBe('12.50 EUR')
   })
 })
 
 describe('formatCurrencyWhole', () => {
-  it('formats a dashboard total in its currency with grouping and no decimals', () => {
-    expect(formatCurrencyWhole(12500, 'USD')).toBe('$12,500')
-    expect(formatCurrencyWhole(900.4, 'EUR')).toBe('€900')
-  })
-
-  it('falls back to the rounded number and the code for a malformed code', () => {
-    expect(formatCurrencyWhole(12500.6, 'not-a-code')).toBe('12,501 not-a-code')
+  it('formats a dashboard total with grouping, no decimals and the code after it', () => {
+    expect(formatCurrencyWhole(12500, 'USD')).toBe('12,500 USD')
+    expect(formatCurrencyWhole(12500.6, 'AMD')).toBe('12,501 AMD')
   })
 })
 
@@ -134,10 +112,9 @@ describe('grouping of amounts', () => {
     expect(groupedAmount(12, 0)).toBe('12')
   })
 
-  it('groups a symbol price, a plain amount, an affixed amount and a price with its code', () => {
+  it('groups a symbol price, a plain amount and an affixed amount', () => {
     expect(formatSymbolPrice(9300, 'AMD')).toBe('֏9,300.00')
     expect(formatPlainAmount(9300, 'AMD')).toBe('9,300.00 AMD')
-    expect(formatPrice(9300, 'AMD')).toBe('֏9,300.00 AMD')
     expect(formatAffixed(9300, { prefix: '', suffix: ' ֏', decimals: 2 })).toBe('9,300.00 ֏')
   })
 })

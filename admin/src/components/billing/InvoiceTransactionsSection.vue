@@ -17,13 +17,17 @@ import UiTableRow from '@/components/ui/UiTableRow.vue'
 import { UiColumnSize, UiCardRole } from '@/utils/ui/table'
 import UiText from '@/components/ui/UiText.vue'
 import { TRANSACTION_TYPE_OPTIONS } from '@/lib/constants'
-import { paymentMethodLabel, transactionTypeTone, statusLabel } from '@/lib/tones'
+import { transactionTypeTone, statusLabel } from '@/lib/tones'
+import { usePaymentMethodLabel } from '@/composables/usePaymentMethodLabel'
 import { formatDate, EMPTY_VALUE } from '@/lib/format'
 import { formatPlainAmount } from '@/lib/money'
 import { InvoiceTransactionType } from '@/types/invoice'
 import type { InvoiceDetail, InvoiceTransaction } from '@/types/invoice'
 import { UiTableDensity } from '@/utils/ui/injection'
 import { UiHeadingVariant, UiTextTone } from '@/utils/ui/text'
+
+/** Names a stored payment method: a built-in one translated, a gateway plugin's id by the plugin's name. */
+const { labelOf: paymentMethodLabel } = usePaymentMethodLabel()
 
 const { t } = useI18n()
 

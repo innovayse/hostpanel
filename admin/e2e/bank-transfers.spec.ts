@@ -18,7 +18,7 @@ test('the screen lists the waiting transfers', async ({ page }) => {
 
   await expect(page.getByTestId('billing-bank-transfers-table')).toContainText('Ada Lovelace')
   await expect(page.getByTestId('billing-bank-transfers-table')).toContainText('INV-6')
-  await expect(page.getByTestId('billing-bank-transfers-table')).toContainText('$100.00')
+  await expect(page.getByTestId('billing-bank-transfers-table')).toContainText('100.00 USD')
   await expect(page.getByTestId('billing-bank-transfer-invoice-5')).toHaveAttribute('href', '/billing/5')
 })
 

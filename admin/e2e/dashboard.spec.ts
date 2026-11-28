@@ -35,15 +35,15 @@ test('the 30 and 90 day switch reloads the charts and the revenue tile', async (
 
   await page.goto('/dashboard')
 
-  await expect(page.getByTestId('dashboard-stat-periodRevenue')).toContainText('$1,200')
-  await expect(page.getByTestId('dashboard-revenue-total')).toContainText('$1,200')
+  await expect(page.getByTestId('dashboard-stat-periodRevenue')).toContainText('1,200 USD')
+  await expect(page.getByTestId('dashboard-revenue-total')).toContainText('1,200 USD')
   await expect(page.getByTestId('dashboard-invoice-status-Paid')).toContainText('4')
   await expect(page.getByTestId('dashboard-tickets')).toBeVisible()
 
   await page.getByTestId('dashboard-period-90').click()
 
-  await expect(page.getByTestId('dashboard-stat-periodRevenue')).toContainText('$3,600')
-  await expect(page.getByTestId('dashboard-revenue-total')).toContainText('$3,600')
+  await expect(page.getByTestId('dashboard-stat-periodRevenue')).toContainText('3,600 USD')
+  await expect(page.getByTestId('dashboard-revenue-total')).toContainText('3,600 USD')
   expect(api.callsTo(HttpMethod.Get, '/api/admin/dashboard/charts').map((call) => call.search)).toEqual(['?period=Days30', '?period=Days90'])
 })
 

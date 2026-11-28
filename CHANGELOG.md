@@ -7,6 +7,33 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.10.2] - 2026-11-28
+
+### Added
+
+- The invoice PDF names its payment method in the client's language (#1543): a built in method is translated, a payment taken through a gateway plugin is named by the plugin's display name, and any other method is printed as stored.
+
+### Changed
+
+- Every amount the admin panel writes with its currency has one shape, such as 9,000.00 AMD (#1543): the lists, the invoice details, the dashboard tiles and recent invoices, the reports that carry a row currency and the activity feed all use the one shared formatter.
+- The admin invoice and transaction lists name a payment taken through a gateway plugin by the installed plugin's display name instead of its stored id (#1543).
+
+### Fixed
+
+- Printing an invoice or a credit note works again in the admin panel and the client portal (#1543). The admin image's policy and the portal policy of the shipped edges now allow blob: frames, which the hidden print frame uses.
+- The client portal's credit notes, credit and account pages show the no client profile notice for a signed in user without a client record, like the other customer pages, instead of sending requests the API refuses (#1543).
+- Redirects in the client portal keep the language prefix (#1543): the emails, profile and users entry pages, the sign in and dashboard redirects of the client area, the registration and invitation sign in links, the service setup redirects and the dashboard domain search.
+
+## [0.10.1] - 2026-11-28
+
+### Added
+
+- The invoice and the credit note PDF have a new layout (#1530): a status pill, the seller and the client side by side, an amount due headline with a pay link, a light items table, stacked totals, bank transfer details on an unpaid invoice and a footer on every page, printed in the language of the client. The storefront settings have a Company group with the legal company name, the tax ID and the registration number, which the documents print.
+- The client invoice page has a Print action that prints the same PDF as the download, and the admin Print prints that PDF instead of the page (#1530). The client invoice and credit note lists use the row actions menu with View, Download PDF, Print and Pay, and every client list row opens its item on click or Enter.
+- A plugin install, update, removal or restart shows its real progress in one dialog (#1535): the plugin's logo, name and version, a list of steps with their state, a progress bar with the registry download, the elapsed time and the outcome. A caller that asks for server sent events gets one event per step; other callers get the same answers as before.
+- Admin plugin widgets draw their body from the plugin's view, and an admin plugin call that names a service runs for the client that owns it (#1500).
+- Staff can turn auto renew at the registrar on or off on its own, apart from the panel's renewal of the domain (#1475).
+
 ### Added
 
 - A registrar plugin can declare the extra fields its registry asks for (#1510), and the host collects them generically, with nothing about any zone or country in the host. `GET /api/domains/fields?domain=&operation=&holder=` answers the fields that apply to a domain, the kind of registrant and the operation (register, transfer or contact change) from the plugin's manifest, in the reader's language. The client portal asks for them at checkout for every domain registration or transfer in the cart, on the transfer order and in the domain contact form, and the admin asks in the domain contact modal, with a kit input, text area, list or date picker by the declared kind. The values are checked with the plugin SDK's rules before an order is priced or the registrar is called (`DOMAIN_FIELD_REQUIRED`, `DOMAIN_FIELD_INVALID` and `DOMAIN_FIELD_UNKNOWN`, in every language), kept encrypted on the order line and on the domain (migration `AddDomainExtendedAttributes`), shown again on the contact forms and passed to the plugin as `ExtendedAttributes` on register, transfer and contact change. The cart keeps them in memory only. The plugin SDK is at 3.17.0. An architecture test keeps zone and country literals out of the feature.
@@ -37,6 +64,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The documentation and the README match the code again (#1465), in English, Russian and Armenian. Control panels work only through plugins and the built in cPanel provider is named as the one exception; the server test connection codes, the generic Open panel with the plugin's icon and the login details dialog, Change package with the panel's package list, a panel plugin's Servers section and its Partially online status, the SSH agent profile a panel plugin ships, the `PanelNetwork__HostAddresses` setting, the plugin SDK version rule (`PLUGIN_SDK_NEWER_THAN_HOST`) and the languages of the portal, the admin panel and the API are described as they work now. Statements about bundled plugins under `backend/src/Innovayse.Providers.*` and about modules that have no plugin are removed.
 - Open panel (#1460) is generic for every panel and goes only through the provider that serves the server: the route is `GET /api/provisioning/{id}/panel-sso` (admin) and `GET /api/me/services/{id}/panel-sso` (client), the error codes are `SERVICE_PANEL_SSO_UPSTREAM_FAILED` and `SERVICE_PANEL_SSO_URL_UPSTREAM_FAILED`, and the port method is `GetPanelSsoUrlAsync`. They replace the `cpanel-sso` routes and the `SERVICE_CPANEL_SSO_*` codes, which only this repository's own admin and portal called. The portal no longer guesses a panel sign in page on the server's host when the sign in is refused: it opens nothing and shows the API's own sentence, on the dashboard card as well as on the service page.
 - `GET /api/admin/servers/options` rows carry the server's `module`.
+- On a phone the page header keeps its main action as a labelled button and folds the others into one menu, the tab strip scrolls without a visible scrollbar and selects fit the screen (#1519). A header action names its kind and the header draws its icon.
+- Storefront inputs and buttons of the search bars, the home domain card, the newsletter and the knowledge base search have the same height, and the domain results load with a skeleton shaped like a result row (#1480).
+- A development image carries tags of its own, and the pipeline fails when a production image would start the development server or two jobs push the same tag (#1509).
 - The admin notifications drawer is redesigned. Each notification is a row with an icon in a circle tinted by its kind (overdue invoices and expiring domains warn, payments succeed, tickets inform), a title in the language on screen, a second line with the client and the amount, the time in the language on screen, an unread dot with a soft highlight, and a link to the invoice, ticket, client or domains list. The header shows how many are unread, has Mark all as read and an All or Unread switch, the list is grouped into Upcoming, Today and Earlier, an empty feed has its own message, and View all stays at the bottom of the drawer. The feed now also lists payments received and tickets waiting for staff.
 - Read marks of the notifications are stored per admin on the server (`POST /api/admin/dashboard/activity/read` and `POST /api/admin/dashboard/activity/read-all`, administrators only), so they follow the admin to any browser. Every event of the feed carries `isRead` and a stable `key`. A new table `ActivityReads` holds them.
 - The number input keeps a minimum width that fits its value and the spinner, so a quantity or a unit price in a table cell is always readable. In the invoice editor the quantity and unit price columns are sized to their content and their headers stay on one line, and Save and Cancel sit in the shared action row inside the items card, like the other edit forms.
@@ -61,6 +91,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The Change package dialog asks to choose the package while it shows the panel's list, and asks to type the name only when the panel cannot list packages (#1455).
 - The plugin icons on the plugins list carry the plugin's name as their alt text (#1455); they stay hidden from assistive technology only where the name is shown right beside them in a header.
 - The admin panel shows invoice, client, domain, transaction and contact type statuses, and the status words of the reports, in the language on screen instead of the raw English value (for example "Overdue" in the Armenian invoice header).
+- Bank transfer and card payments are stored under the names the server records them with, Bank Transfer and Card, and the invoice and transaction lists show their translated labels; imported bank transfers are stored the same way (#1528).
+- Defects a production check found in the admin are fixed (#1525): the tag row of a plugin card fits its tags once a hidden tab is shown, relative times and month names have a fallback for every panel language, the services list has a create action and an actions column, the invoice number opens the invoice, and an invoice records the gateway of its first payment as its payment method when it names none.
+- The plugin card wraps its footer and tag rows instead of overflowing, and the text of a text link starts at the left instead of being centred (#1517).
+- The SSO sign out sends the bare origin as its return address (#1520).
+- Adding a domain to the cart finds the domain product through a public route and shows an error instead of failing silently, every domain input checks the name with one rule, and plugin icon addresses carry the plugin version so an update shows the new icon at once (#1468).
+- The French registrar validation text no longer names registrars that are not installed plugins (#1459).
+- The volume init step and the mail catcher stay among the API's compose dependencies.
+- The SSH key agent unit tests run as an unprivileged user on every CI runner, and its shell helpers group their guard conditions (#1444).
 
 ## [0.10.0] - 2026-11-24
 
@@ -85,10 +123,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The host no longer special cases the plugin SDK's former package name `Innovayse.SDK` (#1437). Only `Hostpanel.Sdk` is reserved as the SDK assembly, since every plugin uses it now.
 - SSH key agent: the jail sections and extras are no longer built into the agent (#1425). The `generic-linux` profile sets `jail_sections = basicshell,extendedshell,editors,netutils,terminfo` and the CWP profile keeps its own sections and extras; an enrolment with no `jail_sections` is refused with `internal_error`. On a RHEL or AlmaLinux server where SELinux is enforcing, `ensure-website` is refused with `website_failed` and changes nothing until SELinux labelling is supported; set SELinux to permissive or serve the site by hand.
 
-### Security
-
-- SSH key agent: `jail_extras` can no longer copy private key material into customer jails (#1376). An entry that is, or contains (symlinks followed), a `private` directory or a file named `*.key`, `ssh_host_*_key`, `privkey*.pem`, `*.p12`, `*.pfx` or `*.jks` is refused: enrolment fails with `internal_error` before anything is built, and `install.sh --check` warns and prints the safe trust paths for outgoing TLS (`/etc/pki/tls/certs`, `/etc/pki/ca-trust/extracted`, `/etc/ssl/certs`). The server documentation in English, Russian and Armenian describes the rule and a safe `jail_extras` list.
-
 ### Removed
 
 - The built in Control Web Panel (CWP) support is gone: the `GET /api/admin/integrations/cwp/server-info` endpoint, the `cwp` integration slug and its catalogue entry, the `HttpResilience:Cwp` profile and the built in `Centos` server module are removed, and the CWP plugin replaces them. This is a breaking change: install and switch on the CWP plugin before you upgrade a deployment that has CWP servers; until then those servers answer `PANEL_PLUGIN_UNAVAILABLE`.
@@ -104,7 +138,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - The connection test and the disk usage report now dial a server's API address too, as the API calls already did, and a panel plugin gets the same address. An API address must be a host name or an IP address (no scheme, path, port or spaces, at most 253 characters), and an IP address that is never dialled, such as a link-local or cloud metadata address, is refused with a message in every language. The self signed certificate check of a plugin client reads only the two address columns of the server.
 
-## [0.9.0] - 2026-11-23
+## [0.9.0] - 2026-11-22
 
 ### Added
 
@@ -126,6 +160,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - A server's control panel type is a text id, chosen from the built in panels and the installed plugins, and compared ignoring case. Servers and services saved before keep working unchanged: a server stored as `Plesk` is served by a plugin that declares `plesk`, and a service keeps its server and its account reference. The module filter of the server list accepts any well formed id and no longer refuses an id nobody uses.
 - Disk usage, Test Connection, server choice for a new order and the account count sync treat a plugin's modules like the host's own.
 - A TLD and a domain name their registrar by plugin id (#1352), and a stored value is matched to a plugin id without regard to letter case, so rows written by an older version keep working with no rewrite. The registrar picker in the admin panel lists the installed registrar plugins, and a TLD with no registrar configured no longer falls back to one: its domains answer that no registrar is configured. Upgrade note: the registrars that used to be built in are served by their plugins, which must be installed and switched on before the upgrade, and the `NameAm` and `Namecheap` configuration sections no longer have any effect. The settings saved for them in the admin panel (`integration:nameam:*` and `integration:namecheap:*`) are not carried over: enter those values again in the plugins' own settings.
+
+### Fixed
+
+- The plugin preview frame reloads with a revision, so it never shows a cached page (#1379).
+
+### Security
+
+- SSH key agent: `jail_extras` can no longer copy private key material into customer jails (#1376). An entry that is, or contains (symlinks followed), a `private` directory or a file named `*.key`, `ssh_host_*_key`, `privkey*.pem`, `*.p12`, `*.pfx` or `*.jks` is refused: enrolment fails with `internal_error` before anything is built, and `install.sh --check` warns and prints the safe trust paths for outgoing TLS (`/etc/pki/tls/certs`, `/etc/pki/ca-trust/extracted`, `/etc/ssl/certs`). The server documentation in English, Russian and Armenian describes the rule and a safe `jail_extras` list.
 
 ### Removed
 
@@ -162,10 +204,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [0.7.1] - 2026-11-20
 
-### Added
+### Changed
 
-- Plugins: an action block of a plugin view can open an address in a new browser tab (#1333, plugin SDK 3.10.0). The new optional member `openUrlFrom` of an action that calls a route names a field of the route's JSON reply, 1 to 64 letters, digits or underscores, that holds an absolute address, and the admin opens that address in a new tab once the call succeeds. It is refused on an action without a route and together with `navigate`, and a plugin view that breaks this is refused with 400 and `PLUGIN_VIEW_OPEN_URL_INVALID`. A view without it renders as before.
-- Plugins: the `agentProfile` of a panel plugin manifest must be one of the SSH key agent profile names the SDK defines, written exactly as defined (for example `hostingPanelV7`). Any other name is refused when the package is read, with 400 and `PLUGIN_MANIFEST_AGENT_PROFILE_INVALID`. A manifest without `agentProfile` is accepted as before.
+- Plugin access to the websites and databases of a hosting service runs through one shared flow, with no change in behaviour (#1338).
 
 ## [0.7.0] - 2026-11-19
 
@@ -177,6 +218,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The European Central Bank can be chosen as the exchange rate source per installation on the Currencies page. The choice is stored in the `billing.exchange_rates.provider` setting, defaults to the current bank so nothing changes for existing installations, and applies to the daily update and the Update Exchange Rates button from the next refresh. Rates are converted to the base currency, a base the bank does not publish is refused with `EXCHANGE_RATE_BASE_NOT_QUOTED`, and an unavailable source keeps the stored rates.
 - Billing: VAT rates per EU member state, applied to digital services (#1145). Staff keep the standard rate, and where it applies a reduced rate, of each member state with the day it applies from under **Settings, VAT Rates** (`GET`, `POST`, `PUT` and `DELETE /api/admin/vat-rates`). A rate change is a new row with a later day, so an invoice keeps the rate that applied on its invoice date. The 27 standard rates ship with the application and are imported at startup: a shipped rate is added only when the country holds no standard row that starts on the same day or later and an existing row is never changed, so a release can bring a changed rate, a rate staff edited survives, and a row whose day was moved is not brought back beside it. A reduced rate is stored for reference only and is never applied to an invoice automatically. The seller may charge the VAT of their own country below the EU threshold of 10,000 euro a year, which the panel does not track: leave the seller country empty until it is passed. A product has a new **Digital service** flag (`isDigitalService`, also kept on the invoice line when the product is billed). A new setting `billing.tax.seller_country` holds the seller's country; when it is set, an invoice for a consumer (a client with no tax ID) in another EU member state whose every line is a digital service is raised at the standard rate of the client's country in force on the invoice date, and every other invoice keeps the rate of the tax rules. Business clients and the reverse charge are not decided here.
 - VAT numbers are checked and the reverse charge is applied (#1144). A client's Tax ID is checked against VIES for an EU country and against the UK tax authority's lookup for a UK number, with the verdict, its date and the registered name and address stored on the client; a check that gets no answer never turns a number invalid. A business with a valid number in an EU country other than the seller's, or in the UK, gets new invoices without VAT that state the reverse charge and show its number (the invoice detail, the portal and the PDF). The check runs when the number or the billing country is saved, when staff press Check again on the client summary, and daily for numbers never judged or older than 7 days (`ScheduledJobs:RecheckVatNumbersHour`, `VatRecheckAfterDays`, `VatRecheckBatchSize`, `VatRecheckStopAfterUnavailable`, `VatCheckValidForDays`, `DisableVatRechecks`); a country whose register stops answering is left out of the pass without blocking the others, and a valid check older than `VatCheckValidForDays` (30) no longer keeps the reverse charge. A client can enter the number in the portal. The reverse charge uses the seller's country setting `billing.tax.seller_country` that the destination rate (#1145) already reads (empty turns both off); a UK check needs `HMRC_VAT_CLIENT_ID` and `HMRC_VAT_CLIENT_SECRET` and is refused with `VAT_CHECK_NOT_CONFIGURED` without them. A rate typed by hand is refused on the invoice of a client under the reverse charge with `CLIENT_REVERSE_CHARGE_APPLIES`, and the manual Tax Exempt switch stays the override. New route and codes: `POST /api/clients/{id}/vat-check`, `CLIENT_VAT_NUMBER_MISSING`, `CLIENT_VAT_COUNTRY_NOT_SUPPORTED`, `VAT_SERVICE_UNAVAILABLE`, `VAT_CHECK_NOT_CONFIGURED`. A UK client's verdict is not refreshed without those credentials and loses the reverse charge after `VatCheckValidForDays`. A large client base may need a bigger `VatRecheckBatchSize`, as a run covers about batch size x (`VatCheckValidForDays` - `VatRecheckAfterDays`) clients per validity window. `VatCheckValidForDays` must exceed `VatRecheckAfterDays`, or startup refuses.
+- Plugins: an action block of a plugin view can open an address in a new browser tab (#1333, plugin SDK 3.10.0). The new optional member `openUrlFrom` of an action that calls a route names a field of the route's JSON reply, 1 to 64 letters, digits or underscores, that holds an absolute address, and the admin opens that address in a new tab once the call succeeds. It is refused on an action without a route and together with `navigate`, and a plugin view that breaks this is refused with 400 and `PLUGIN_VIEW_OPEN_URL_INVALID`. A view without it renders as before.
+- Plugins: the `agentProfile` of a panel plugin manifest must be one of the SSH key agent profile names the SDK defines, written exactly as defined (for example `hostingPanelV7`). Any other name is refused when the package is read, with 400 and `PLUGIN_MANIFEST_AGENT_PROFILE_INVALID`. A manifest without `agentProfile` is accepted as before.
+- The plugin manager is a card grid with a page per plugin (#1185), and the system settings page is split into tabs (#1186).
+- The admin dashboard shows charts with real data for the last 30 or 90 days (#1221).
+- On a phone the admin tables show as cards (#1223) and the admin menu opens as a bottom sheet that follows the finger (#1220).
+- Every loading state follows the real layout of its page (#1225).
 
 ### Changed
 
@@ -197,6 +244,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- Floating lists are opaque, so the form behind them no longer shows through (#1222).
+- The Hidden switch of a product is kept as the product status (#1190).
+- The dashboard domain search prefills the domains page (#1256), a lazy route load has a time limit so a stalled chunk no longer hangs the panel (#1291), and a subject role is granted in one atomic insert (#1279).
 - Installing a plugin from the registry reads it through the same reader as the details page: a plugin the registry does not list is refused with PLUGIN_REGISTRY_PLUGIN_NOT_FOUND before anything is registered or downloaded, where it used to be treated as a public download, the stored licence key is still never sent on the signed calls of a host only plugin, and the install stops after the first registry outage. The install refusals and their error codes are unchanged.
 - The image pushes and the deploy pulls go through `scripts/retry-bounded.sh`: each attempt is limited to 900 seconds and a failed or stalled command is retried once after a 10 second pause, so a registry stall no longer holds the job or fails the deploy on the first error. The numbers are set in that one script, a limit below 1 second is refused, a command that cannot run (status 125 to 127) is not retried, and the last message says whether the final attempt timed out or was killed, could not run or exited with an error. Each attempt to fetch the target commit is limited to 10 minutes, and a fetch that cannot run is not retried. The build and deploy jobs have an explicit job time limit that covers the worst case (two hours, with the arithmetic written next to the production one), which the runner's maximum job timeout must allow, and two production deploys (and two staging and two demo deploys) never run at once.
 - The production deploy failure handler leaves the running stack alone when the deploy failed before the target commit was fetched (a marker from an earlier deploy is removed first thing, so it can no longer cause a rollback), only restores the checkout when it failed after the fetch but before the containers were recreated, and rolls back the containers only once the recreation had started. A rollback to a commit that has no `scripts/clear-stale-submodule-dirs.sh` skips that step and still completes, and a checkout that cannot be restored prints a clear warning. The deploy helper tests also run on GitHub pull requests.
@@ -558,7 +608,12 @@ Upgrade notes, read before upgrading:
 - Backend sources were tracked as a submodule; they are now part of the repository.
 - Repository URLs in the README and clone instructions.
 
-[Unreleased]: https://github.com/innovayse/hostpanel/compare/v0.8.0...HEAD
+[Unreleased]: https://github.com/innovayse/hostpanel/compare/v0.10.2...HEAD
+[0.10.2]: https://github.com/innovayse/hostpanel/compare/v0.10.1...v0.10.2
+[0.10.1]: https://github.com/innovayse/hostpanel/compare/v0.10.0...v0.10.1
+[0.10.0]: https://github.com/innovayse/hostpanel/compare/v0.9.1...v0.10.0
+[0.9.1]: https://github.com/innovayse/hostpanel/compare/v0.9.0...v0.9.1
+[0.9.0]: https://github.com/innovayse/hostpanel/compare/v0.8.0...v0.9.0
 [0.8.0]: https://github.com/innovayse/hostpanel/compare/v0.7.2...v0.8.0
 [0.7.2]: https://github.com/innovayse/hostpanel/compare/v0.7.1...v0.7.2
 [0.7.1]: https://github.com/innovayse/hostpanel/compare/v0.7.0...v0.7.1

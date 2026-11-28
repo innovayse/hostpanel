@@ -110,7 +110,7 @@ describe('ServicesListView', () => {
 
     const row = wrapper.get('[data-testid="services-row-11"]')
     expect(row.text()).toContain('VPS Small')
-    expect(row.text()).toContain('$4.99 USD')
+    expect(row.text()).toContain('4.99 USD')
     expect(row.text()).toContain('Monthly')
     expect(row.text()).toContain('Suspended')
     expect(wrapper.get('[data-testid="services-client-11"]').attributes('href')).toBe('/clients/3')

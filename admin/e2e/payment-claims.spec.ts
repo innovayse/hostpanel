@@ -17,7 +17,7 @@ test('the payment claims screen lists the held claims', async ({ page }) => {
 
   await expect(page.getByTestId('billing-payment-claims-table')).toContainText('Ada Lovelace')
   await expect(page.getByTestId('billing-payment-claims-table')).toContainText('Grace Hopper')
-  await expect(page.getByTestId('billing-payment-claims-table')).toContainText('$12.50')
+  await expect(page.getByTestId('billing-payment-claims-table')).toContainText('12.50 USD')
   await expect(page.getByTestId('billing-payment-claim-invoice-3')).toHaveAttribute('href', '/billing/5')
   expect(api.callsTo(HttpMethod.Get, '/api/billing/payment-claims')[0]?.search).toContain('status=Held')
 })

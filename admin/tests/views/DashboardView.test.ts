@@ -76,7 +76,7 @@ describe('DashboardView', () => {
     const { wrapper } = await mountRouted(DashboardView, '/', '/')
     await flushPromises()
 
-    expect(wrapper.get('[data-testid="dashboard-stat-periodRevenue"]').text()).toContain('$450')
+    expect(wrapper.get('[data-testid="dashboard-stat-periodRevenue"]').text()).toContain('450 USD')
     expect(wrapper.get('[data-testid="dashboard-stat-periodRevenue"]').text()).toContain('+50%')
     expect(wrapper.get('[data-testid="dashboard-stat-activeServices"]').text()).toContain('42')
     expect(wrapper.get('[data-testid="dashboard-stat-overdueInvoices"]').text()).toContain('3')
@@ -140,9 +140,9 @@ describe('DashboardView', () => {
     const { wrapper } = await mountRouted(DashboardView, '/', '/')
     await flushPromises()
 
-    expect(wrapper.get('[data-testid="dashboard-revenue-total"]').text()).toContain('$450')
+    expect(wrapper.get('[data-testid="dashboard-revenue-total"]').text()).toContain('450 USD')
     expect(wrapper.get('[data-testid="dashboard-growth-orders"]').text()).toContain('3')
-    expect(wrapper.get('[data-testid="dashboard-invoice-status-Paid"]').text()).toContain('7 · $700')
+    expect(wrapper.get('[data-testid="dashboard-invoice-status-Paid"]').text()).toContain('7 · 700 USD')
     expect(wrapper.find('[data-testid="dashboard-tickets"]').exists()).toBe(true)
     expect(wrapper.get('[data-testid="dashboard-attention-overdueInvoice-count"]').text()).toBe('1')
     expect(wrapper.get('[data-testid="dashboard-attention-pendingOrder-count"]').text()).toBe('1')

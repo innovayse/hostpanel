@@ -47,7 +47,7 @@ import UiText from '@/components/ui/UiText.vue'
 import { Icon } from '@/lib/icons'
 import { formatDate, EMPTY_VALUE } from '@/lib/format'
 import { formatPlainAmount } from '@/lib/money'
-import { paymentMethodLabel } from '@/lib/tones'
+import { usePluginsStore } from '@/stores/plugins'
 import { useTransactionsStore } from '@/stores/billingTransactions'
 import type { TransactionFilters } from '@/types/transaction'
 import { AppRoute, transactionEditPath } from '@/lib/routes'
@@ -56,6 +56,12 @@ import { UiButtonVariant } from '@/utils/ui/button'
 import { UiActionKind } from '@/utils/ui/actions'
 import { headerAction } from '@/utils/ui/actionBar'
 import type { UiHeaderAction } from '@/utils/ui/actionBar'
+
+/** Names a stored payment method: a built-in one translated, a gateway plugin's id by the plugin's name. */
+const { paymentMethodLabel, ensureLoaded: loadPaymentMethodNames } = usePluginsStore()
+
+// The plugin names are read once the screen is up; until then a gateway shows its stored id.
+onMounted(loadPaymentMethodNames)
 
 const { t } = useI18n()
 

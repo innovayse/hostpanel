@@ -135,7 +135,7 @@ describe('ReportTable', () => {
       global: { plugins: [createTestI18n()] },
     })
 
-    expect(wrapper.get('td').text()).toBe('€12.50')
+    expect(wrapper.get('td').text()).toBe('12.50 EUR')
   })
 
   it('lets a screen fill the cell of one column', () => {

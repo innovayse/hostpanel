@@ -26,7 +26,7 @@ import UiTableHeader from '@/components/ui/UiTableHeader.vue'
 import UiTableRow from '@/components/ui/UiTableRow.vue'
 import UiText from '@/components/ui/UiText.vue'
 import { formatDate, EMPTY_VALUE } from '@/lib/format'
-import { formatCurrencyCode, formatReportAmount } from '@/lib/money'
+import { formatPlainAmount, formatReportAmount } from '@/lib/money'
 import { useReportEmptyText, useReportPartEmpty } from '@/lib/reportEmpty'
 import { NOT_LOADING, REPORT_LOADING } from '@/lib/reportLoading'
 import { valueAtPath } from '@/lib/valueAtPath'
@@ -170,7 +170,7 @@ const cellText = (row: T, column: ReportColumn): string => {
   const value = valueOf(row, column.key)
   const currency = column.currencyKey === undefined ? undefined : valueOf(row, column.currencyKey)
   if (column.format === ReportCellFormat.Money && typeof currency === 'string' && typeof value === 'number') {
-    return formatCurrencyCode(value, currency)
+    return formatPlainAmount(value, currency)
   }
   return formatValue(value, column.format)
 }

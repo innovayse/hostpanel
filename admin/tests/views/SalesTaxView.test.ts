@@ -25,6 +25,6 @@ runReportCase({
       },
     }),
   },
-  expected: [...schemaCaptionsOf(schema), 'Sales Tax Liability', 'Beta', '€11.00', 'EUR'],
+  expected: [...schemaCaptionsOf(schema), 'Sales Tax Liability', 'Beta', '11.00 EUR', 'EUR'],
   retryable: true,
 })

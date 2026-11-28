@@ -68,7 +68,7 @@ describe('UpcomingRenewalsView', () => {
     const wrapper = await mountView()
 
     expect(wrapper.get('[data-testid="renewals-services-table"]').text()).toContain('Starter')
-    expect(wrapper.get('[data-testid="renewals-services-table"]').text()).toContain('$5.00 USD')
+    expect(wrapper.get('[data-testid="renewals-services-table"]').text()).toContain('5.00 USD')
     expect(wrapper.get('[data-testid="renewals-service-client-4"]').attributes('href')).toBe('/clients/9')
     expect(wrapper.get('[data-testid="renewals-domains-table"]').text()).toContain('example.test')
     expect(wrapper.get('[data-testid="renewals-claim-invoice-11"]').attributes('href')).toBe('/billing/5')

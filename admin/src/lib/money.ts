@@ -100,39 +100,25 @@ export const currencySymbol = (code: string): string => CURRENCY_SYMBOLS[code as
 export const currencyLabel = (code: CurrencyCode): string => `${code} (${CURRENCY_SYMBOLS[code]})`
 
 /**
- * Formats a large total in the currency the API names, with grouping and no decimals (dashboard tiles).
+ * Formats a large total with grouping and no decimals, followed by the code of its currency (dashboard tiles): the same
+ * shape as {@link formatPlainAmount}, only rounded to a whole number.
  *
  * @param amount - Amount in the given currency.
  * @param code - ISO 4217 currency code.
- * @returns For example "$12,500"; the rounded number and the code when the code is unknown.
+ * @returns For example "12,500 USD".
  */
-export const formatCurrencyWhole = (amount: number, code: string): string => {
-  try {
-    return new Intl.NumberFormat(MONEY_FORMAT_LOCALE, { style: 'currency', currency: code, maximumFractionDigits: 0 }).format(amount)
-  } catch {
-    // An unknown or malformed code makes Intl throw; show the plain number with the code.
-    return `${groupedAmount(Math.round(amount), 0)} ${code}`
-  }
-}
+export const formatCurrencyWhole = (amount: number, code: string): string => `${groupedAmount(Math.round(amount), 0)} ${code}`
 
 /**
- * Formats an amount followed by the code of the currency it is in and no symbol, as the billing tables read.
+ * Formats an amount followed by the code of the currency it is in and no symbol: the one shape every screen writes an amount
+ * with its currency in (lists, details, the dashboard, reports and the activity feed).
  *
  * @param amount - Numeric value; a missing amount reads as zero.
  * @param currency - ISO 4217 currency code the amount is in; USD when the API did not say.
- * @returns For example "12.50 USD" or "53160.00 AMD".
+ * @returns For example "12.50 USD" or "53,160.00 AMD".
  */
 export const formatPlainAmount = (amount: number | null | undefined = 0, currency: string | null | undefined = CurrencyCode.Usd): string =>
   `${groupedAmount(amount ?? 0)} ${currency || CurrencyCode.Usd}`
-
-/**
- * Formats a price with its currency symbol and code.
- *
- * @param price - Numeric price value.
- * @param currency - ISO 4217 currency code.
- * @returns For example "$4.99 USD".
- */
-export const formatPrice = (price: number, currency: string): string => `${currencySymbol(currency)}${groupedAmount(price)} ${currency}`
 
 /**
  * Formats a price with its currency symbol only (a price-book cell).
@@ -175,25 +161,6 @@ export const formatReportAmount = (
 }
 
 /**
- * Formats an amount in the currency a report row carries.
- *
- * Used where the endpoint names the currency (any ISO code), unlike {@link formatReportAmount},
- * which restates a USD figure in one of the four display currencies.
- *
- * @param amount - Amount in the given currency.
- * @param code - ISO 4217 currency code.
- * @returns The amount with its currency symbol; the number and the code when the code is unknown.
- */
-export const formatCurrencyCode = (amount: number, code: string): string => {
-  try {
-    return new Intl.NumberFormat(MONEY_FORMAT_LOCALE, { style: 'currency', currency: code }).format(amount)
-  } catch {
-    // An unknown or malformed code makes Intl throw; show the plain number with the code.
-    return `${groupedAmount(amount)} ${code}`
-  }
-}
-
-/**
  * Builds the money formatter of a report whose amounts the API converted to one base currency.
  *
  * The currency is read when an amount is formatted, so the formatter built before the report loads
@@ -204,4 +171,4 @@ export const formatCurrencyCode = (amount: number, code: string): string => {
  * @returns A function that formats an amount in that currency.
  */
 export const baseCurrencyFormatter = (currency: () => string): ((amount: number) => string) =>
-  (amount) => formatCurrencyCode(amount, currency())
+  (amount) => formatPlainAmount(amount, currency())

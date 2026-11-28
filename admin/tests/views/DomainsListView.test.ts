@@ -82,7 +82,7 @@ describe('DomainsListView', () => {
     const row = wrapper.get('[data-testid="domains-row-4"]')
     expect(row.text()).toContain('example.com')
     expect(row.text()).toContain('Grace Hopper')
-    expect(row.text()).toContain('$12.99 USD')
+    expect(row.text()).toContain('12.99 USD')
     expect(row.getComponent(UiStatusBadge).text()).toBe('Yes')
     expect(wrapper.findAll('th').find((header) => header.text() === 'Domain Name')?.classes()).toContain('w-[28%]')
     expect(row.text()).toContain('Example Registrar')

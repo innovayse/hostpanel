@@ -20,6 +20,6 @@ runReportCase({
       rows: [{ date: '2024-01-02', amountIn: 10, fees: 1, amountOut: 2, balance: 7 }],
     }),
   },
-  expected: ['Monthly Transactions Report for January 2024', '02/01/2024', '$7.00'],
+  expected: ['Monthly Transactions Report for January 2024', '02/01/2024', '7.00 USD'],
   retryable: true,
 })

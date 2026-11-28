@@ -76,6 +76,9 @@ interface Props {
 /** The props of the component. */
 const props = defineProps<Props>()
 
+/** Builds a path in the active language. */
+const localePath = useLocalePath()
+
 /** The service management store: provisioning, its in-flight flag and the API's refusal. */
 const mgmt = useServiceManagementStore()
 /** Reactive state of the store this component renders. */
@@ -161,6 +164,6 @@ const finishSetup = async (): Promise<void> => {
   // Clear the cached data of this service so the detail page refetches it.
   clearNuxtData()
 
-  await navigateTo(clientServicePath(props.serviceId))
+  await navigateTo(localePath(clientServicePath(props.serviceId)))
 }
 </script>

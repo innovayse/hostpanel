@@ -7,7 +7,7 @@
  * before it pages. A delete is confirmed first; adding and deleting report their outcome (success, or the API's
  * sentence) above the ledger, and a refused load shows the sentence with a Retry.
  */
-import { ref, computed } from 'vue'
+import { ref, computed, onMounted } from 'vue'
 import { useRoute } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import { useClientTransactionsStore } from '@/stores/clientTransactions'
@@ -17,7 +17,7 @@ import { useOutcomeToast } from '@/composables/useOutcomeToast'
 import { TransactionFilterKey, useTransactionFilters } from '@/composables/useTransactionFilters'
 import { formatDate } from '@/lib/format'
 import { formatPlainAmount } from '@/lib/money'
-import { paymentMethodLabel } from '@/lib/tones'
+import { usePluginsStore } from '@/stores/plugins'
 import AddTransactionModal from '@/components/clients/AddTransactionModal.vue'
 import TransactionFilterFields from '@/components/billing/TransactionFilterFields.vue'
 import UiButton from '@/components/ui/UiButton.vue'
@@ -47,6 +47,12 @@ import { LEDGER_PAGE_SIZE } from '@/lib/limits'
 import { UiTableDensity } from '@/utils/ui/injection'
 import { Icon } from '@/lib/icons'
 import { UiActionKind } from '@/utils/ui/actions'
+
+/** Names a stored payment method: a built-in one translated, a gateway plugin's id by the plugin's name. */
+const { paymentMethodLabel, ensureLoaded: loadPaymentMethodNames } = usePluginsStore()
+
+// The plugin names are read once the screen is up; until then a gateway shows its stored id.
+onMounted(loadPaymentMethodNames)
 
 const { t } = useI18n()
 

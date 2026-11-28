@@ -74,6 +74,7 @@ public sealed class MigraDocInvoicePdfRendererTests : IDisposable
         Total: 15.00m,
         AmountPaid: 0m,
         AmountDue: 15.00m,
+        PaymentMethod: null,
         Money: new InvoicePdfMoneyFormat("$", string.Empty, 2, "USD"),
         PayUrl: null,
         BankTransfer: null,

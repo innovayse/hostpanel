@@ -20,7 +20,8 @@ import { failedChangeOf } from '@/lib/pluginChange'
 import { usePoller } from '@/composables/usePoller'
 import { PollKind } from '@/types/poller'
 import { runAction } from '@/lib/runAction'
-import { PluginErrorCode, PluginRestartState, PluginStatus } from '@/types/plugin'
+import { PluginErrorCode, PluginRestartState, PluginStatus, PluginType } from '@/types/plugin'
+import { GATEWAY_OPTIONS, TRANSACTION_METHOD_OPTIONS } from '@/lib/constants'
 import type {
   PluginActionOutcome,
   PluginActionResultDto,
@@ -306,6 +307,31 @@ export const usePluginsStore = defineStore('plugins', () => {
       plugins.value = result.value
     }
   }
+
+  /**
+   * Loads the installed plugins unless the list is already held or being read, for the screens that only name a plugin.
+   *
+   * @returns Resolves once the list is held.
+   */
+  const ensureLoaded = async (): Promise<void> => {
+    if (plugins.value.length === 0 && !loading.value) {
+      await fetchAll()
+    }
+  }
+
+  /**
+   * Names the payment method an invoice or a transaction stores. A built-in method is translated; a gateway plugin
+   * records a payment under its plugin id, so that id is named with the installed payment plugin's display name (ids
+   * are lower case, older rows are not); any other method is shown as stored. Reactive on {@link plugins}.
+   *
+   * @param method - The method as the API sent it.
+   * @returns The name to show.
+   */
+  const paymentMethodLabel = (method: string): string =>
+    [...GATEWAY_OPTIONS, ...TRANSACTION_METHOD_OPTIONS].find(option => option.value === method)?.label
+    ?? plugins.value.find(plugin =>
+      plugin.type.toLowerCase() === PluginType.Payment.toLowerCase() && plugin.id.toLowerCase() === method.toLowerCase())?.name
+    ?? method
 
   /**
    * Uploads and installs a plugin from a ZIP file, then refreshes the list. A newer version of an
@@ -902,6 +928,6 @@ export const usePluginsStore = defineStore('plugins', () => {
     registryInstance, registryInstanceBusy, registryInstanceError,
     isBusy, fetchRegistryDetails, saveLicenceKey, removeLicenceKey,
     fetchRegistry, setRegistryFilter, fetchRegistryUpdates, fetchRegistryInstance, retryRegistryInstance, installFromRegistry,
-    fetchAll, inspect, confirmInstall, dismissPreview, install, forceDowngrade, dismissDowngrade, remove, purge, restart, followRestart, retryRestartWait, resetRestart, fetchSlotWidgetsFor, fetchServersFor, saveSlotWidgetProducts,
+    fetchAll, ensureLoaded, paymentMethodLabel, inspect, confirmInstall, dismissPreview, install, forceDowngrade, dismissDowngrade, remove, purge, restart, followRestart, retryRestartWait, resetRestart, fetchSlotWidgetsFor, fetchServersFor, saveSlotWidgetProducts,
   }
 })

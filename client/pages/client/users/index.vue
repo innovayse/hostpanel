@@ -11,5 +11,9 @@ import { clientAccountTabPath } from '~/constants/clientRoutes'
 import { AccountTab } from '~/types/accounttab'
 
 definePageMeta({ layout: 'client', middleware: 'client-auth' })
-await navigateTo(clientAccountTabPath(AccountTab.Users), { replace: true })
+
+/** Builds a path in the active language. */
+const localePath = useLocalePath()
+
+await navigateTo(localePath(clientAccountTabPath(AccountTab.Users)), { replace: true })
 </script>

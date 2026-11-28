@@ -15,6 +15,6 @@ runReportCase({
   view: AnnualIncomeView,
   schema,
   routes: { 'GET /reports/annual-income': () => json([{ month: 'January', amount: 12, currency: 'USD' }]) },
-  expected: ['Annual Income Report', 'January', '$12.00'],
+  expected: ['Annual Income Report', 'January', '12.00 USD'],
   retryable: true,
 })

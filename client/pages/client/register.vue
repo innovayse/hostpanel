@@ -84,6 +84,9 @@ definePageMeta({ layout: false, middleware: 'client-auth' })
 /** How long the success banner stays before the redirect to sign-in, in milliseconds. */
 const REDIRECT_DELAY_MS = 1500
 
+/** Builds a path in the active language. */
+const localePath = useLocalePath()
+
 /** Auth store; owns the requests, in-flight flags and refusal sentences this file renders. */
 const authStore = useAuthStore()
 
@@ -110,7 +113,7 @@ const handleRegister = async (): Promise<void> => {
   const outcome = await authStore.register(form)
   if (outcome === ActionOutcome.Succeeded) {
     success.value = true
-    setTimeout(() => navigateTo(CLIENT_LOGIN_PATH), REDIRECT_DELAY_MS)
+    setTimeout(() => navigateTo(localePath(CLIENT_LOGIN_PATH)), REDIRECT_DELAY_MS)
   }
 }
 </script>

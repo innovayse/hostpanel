@@ -15,7 +15,7 @@ import UiSkeletonBar from '@/components/ui/UiSkeletonBar.vue'
 import UiStack from '@/components/ui/UiStack.vue'
 import UiEmptyState from '@/components/ui/UiEmptyState.vue'
 import UiText from '@/components/ui/UiText.vue'
-import { formatCurrencyCode } from '@/lib/money'
+import { formatPlainAmount } from '@/lib/money'
 import { placeholderRows } from '@/lib/placeholderRows'
 import { AppRoute, invoiceViewPath } from '@/lib/routes'
 import { INVOICE_STATUS_OPTIONS } from '@/lib/constants'
@@ -93,7 +93,7 @@ const rows = computed(() => placeholderRows(props.invoices, initialLoading.value
         </UiStack>
         <UiStack :align="UiAlignItems.Start" :gap="UiGap.None" :class="TOTAL_CLASSES">
           <UiSkeletonBar v-if="invoice === null" class="h-3.5 w-16 rounded-md" aria-hidden="true" />
-          <UiText v-else :as="UiTextTag.Span" :tone="UiTextTone.Plain" class="tabular-nums">{{ formatCurrencyCode(invoice.total, invoice.currency ?? '') }}</UiText>
+          <UiText v-else :as="UiTextTag.Span" :tone="UiTextTone.Plain" class="tabular-nums">{{ formatPlainAmount(invoice.total, invoice.currency) }}</UiText>
         </UiStack>
         <UiStack :align="UiAlignItems.Start" :gap="UiGap.None" :class="STATUS_CLASSES">
           <UiSkeletonBar v-if="invoice === null" class="h-5 w-16 rounded-full" aria-hidden="true" />

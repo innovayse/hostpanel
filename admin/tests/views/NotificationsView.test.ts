@@ -22,7 +22,7 @@ describe('NotificationsView', () => {
     expect(wrapper.get('[data-testid="notification-0"]').attributes('href')).toBe('/billing/33')
     expect(wrapper.get('[data-testid="notification-0"]').text()).toContain('Invoice #33 overdue')
     expect(wrapper.get('[data-testid="notification-0"]').text()).toContain('Ada Lovelace')
-    expect(wrapper.get('[data-testid="notification-0"]').text()).toContain('$40.00 USD')
+    expect(wrapper.get('[data-testid="notification-0"]').text()).toContain('40.00 USD')
   })
 
   it('reads an event on the server once its row is opened', async () => {

@@ -21,7 +21,7 @@ import schema from '@/views/PaymentClaimsView.schema'
 import { DEFAULT_PAGE_SIZE } from '@/lib/limits'
 import { UiButtonVariant } from '@/utils/ui/button'
 import { formatDateTime } from '@/lib/format'
-import { formatCurrencyCode } from '@/lib/money'
+import { formatPlainAmount } from '@/lib/money'
 import { clientPath, invoicePath } from '@/lib/routes'
 import { paymentClaimStatusTone } from '@/lib/tones'
 import { schemaHeader } from '@/lib/schemaHeader'
@@ -95,7 +95,7 @@ onMounted(() => load(1))
                 {{ claim.clientName }}
               </UiLink>
             </UiTableCell>
-            <UiTableCell numeric>{{ formatCurrencyCode(claim.amount, claim.currency) }}</UiTableCell>
+            <UiTableCell numeric>{{ formatPlainAmount(claim.amount, claim.currency) }}</UiTableCell>
             <UiTableCell>{{ claim.gatewayModuleId }}</UiTableCell>
             <UiTableCell muted>{{ formatDateTime(claim.createdAt) }}</UiTableCell>
             <UiTableCell>

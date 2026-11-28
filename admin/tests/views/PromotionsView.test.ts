@@ -22,6 +22,6 @@ runReportCase({
       rows: [{ code: 'SPRING25', services: 4, activeServices: 3, monthlyRevenue: 42 }],
     }),
   },
-  expected: [...schemaCaptionsOf(schema), 'Promotions', 'SPRING25', '$42.00'],
+  expected: [...schemaCaptionsOf(schema), 'Promotions', 'SPRING25', '42.00 USD'],
   retryable: true,
 })

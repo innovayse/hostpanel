@@ -73,13 +73,25 @@ export const useAccountStore = defineStore('account', () => {
   const gatewayMethods = ref<GatewayMethod[]>([])
 
   /**
+   * Whether a customer-only list may be asked for: the identity is a customer account (the same gate every customer-only
+   * section waits on) and the person holds the permission the list needs. Anyone else would only be refused.
+   *
+   * @param permission - The permission the list needs.
+   * @returns True when the read may be sent.
+   */
+  const mayRead = async (permission: Permission): Promise<boolean> => {
+    const client = useClientStore()
+    return (await client.isCustomerAccount()) && client.mayDo(permission)
+  }
+
+  /**
    * Reads the team members.
    *
    * @returns Nothing; a failure, or a person without the permission, leaves the list empty.
    */
   const loadUsers = async (): Promise<void> => {
-    // The team list is for a person with full access; anyone else would only be refused.
-    if (!useClientStore().mayDo(Permission.All)) {
+    // The team list is for a person with full access.
+    if (!(await mayRead(Permission.All))) {
       users.value = []
       return
     }
@@ -99,7 +111,7 @@ export const useAccountStore = defineStore('account', () => {
    * @returns Nothing; a failure leaves the list empty.
    */
   const loadContacts = async (): Promise<void> => {
-    if (!useClientStore().mayDo(Permission.ViewManageContacts)) {
+    if (!(await mayRead(Permission.ViewManageContacts))) {
       contacts.value = []
       return
     }
@@ -119,7 +131,7 @@ export const useAccountStore = defineStore('account', () => {
    * @returns Nothing; a failure leaves the list empty.
    */
   const loadEmails = async (): Promise<void> => {
-    if (!useClientStore().mayDo(Permission.ViewEmails)) {
+    if (!(await mayRead(Permission.ViewEmails))) {
       emails.value = []
       return
     }

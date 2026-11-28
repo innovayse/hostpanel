@@ -13,7 +13,7 @@ import UiStack from '@/components/ui/UiStack.vue'
 import UiText from '@/components/ui/UiText.vue'
 import { useReport } from '@/composables/useReport'
 import { useReportClients } from '@/composables/useReportClients'
-import { formatCurrencyCode } from '@/lib/money'
+import { formatPlainAmount } from '@/lib/money'
 import { reportPath } from '@/lib/reportsQuery'
 import { statementLineKey } from '@/lib/reportsRows'
 import { ReportStatementLineType } from '@/types/reportclientstatement'
@@ -107,7 +107,7 @@ const describeLine = (line: ReportStatementLine): string => {
     <template #summary>
       <UiStack :gap="UiGap.Xs" data-testid="report-previous-balance">
         <UiText v-for="balance in balances" :key="balance.currency" :tone="UiTextTone.Secondary" :size="UiTextSize.Md" class="text-right">
-          {{ t('reports.clientStatement.previousBalance') }} {{ formatCurrencyCode(balance.previousBalance, balance.currency) }}
+          {{ t('reports.clientStatement.previousBalance') }} {{ formatPlainAmount(balance.previousBalance, balance.currency) }}
         </UiText>
       </UiStack>
     </template>
@@ -119,7 +119,7 @@ const describeLine = (line: ReportStatementLine): string => {
     <template #closing>
       <UiStack :gap="UiGap.Xs" data-testid="report-ending-balance">
         <UiText v-for="balance in balances" :key="balance.currency" :tone="UiTextTone.Secondary" :size="UiTextSize.Md" class="text-right">
-          {{ t('reports.clientStatement.endingBalance') }} {{ formatCurrencyCode(balance.endingBalance, balance.currency) }}
+          {{ t('reports.clientStatement.endingBalance') }} {{ formatPlainAmount(balance.endingBalance, balance.currency) }}
         </UiText>
       </UiStack>
     </template>

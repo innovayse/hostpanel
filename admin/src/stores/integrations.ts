@@ -10,6 +10,7 @@ import { defineStore } from 'pinia'
 import { ref } from 'vue'
 import { useIntegrationsApi } from '@/composables/apis/useIntegrationsApi'
 import { runAction } from '@/lib/runAction'
+import { labelDetail, labelSummary } from '@/types/integrationmeta'
 import { IntegrationCategory, IntegrationCategoryName } from '@/types/integration'
 import { PluginType } from '@/types/plugin'
 import type {
@@ -17,6 +18,7 @@ import type {
   IntegrationDetailDto,
   IntegrationDto,
   IntegrationTestResult,
+  IntegrationWireDto,
 } from '@/types/integration'
 
 /** Maps backend category strings to frontend IntegrationCategory keys. */
@@ -49,7 +51,7 @@ const PLUGIN_TYPE_CATEGORY: Record<PluginType, IntegrationCategory> = {
  * @param integration - The summary as returned by the backend.
  * @returns Mapped frontend category key, or the original string cast as IntegrationCategory.
  */
-const normaliseCategory = (integration: IntegrationDto): IntegrationCategory => {
+const normaliseCategory = (integration: IntegrationWireDto): IntegrationCategory => {
   const byType = integration.pluginType === null ? undefined : PLUGIN_TYPE_CATEGORY[integration.pluginType]
   return byType ?? CATEGORY_MAP[integration.category] ?? integration.category
 }
@@ -91,7 +93,7 @@ export const useIntegrationsStore = defineStore('integrations', () => {
     const result = await runAction(error, api.listIntegrations)
     loading.value = false
     if (result.ok) {
-      integrations.value = result.value.map(i => ({ ...i, category: normaliseCategory(i) }))
+      integrations.value = result.value.map(i => ({ ...labelSummary(i), category: normaliseCategory(i) }))
     }
   }
 
@@ -107,7 +109,7 @@ export const useIntegrationsStore = defineStore('integrations', () => {
     const result = await runAction(error, () => api.getIntegration(slug))
     loading.value = false
     if (result.ok) {
-      current.value = result.value
+      current.value = labelDetail(result.value)
     }
   }
 

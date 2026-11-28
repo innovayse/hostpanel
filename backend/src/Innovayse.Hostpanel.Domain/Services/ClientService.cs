@@ -182,26 +182,44 @@ public sealed class ClientService : BaseEntity, IAggregateRoot
     public bool CanTerminate => Status is not ServiceStatus.Terminated;
 
     /// <summary>
-    /// Whether staff may move the service to <paramref name="target"/>. Asking for the current status
+    /// Gets the statuses staff may pick for the service: the current one (a no-op) and every status
+    /// <see cref="StatusChangeRefusal"/> accepts. The one source of the status table, so a screen offers
+    /// exactly the moves the domain allows.
+    /// </summary>
+    public IReadOnlyList<ServiceStatus> AllowedStatuses =>
+        Enum.GetValues<ServiceStatus>().Where(target => StatusChangeRefusal(target) is null).ToList();
+
+    /// <summary>
+    /// Says why staff may not move the service to <paramref name="target"/>. Asking for the current status
     /// is a no-op and always allowed; otherwise Active and Suspended swap through
     /// <see cref="Suspend"/> and <see cref="Unsuspend"/>, and Pending, Active or Suspended end through
-    /// <see cref="Terminate"/>. Nothing reaches Pending, and nothing leaves Terminated.
+    /// <see cref="Terminate"/>. Nothing reaches Pending, a Pending service leaves it only by being
+    /// activated or terminated, and nothing leaves Terminated.
     /// </summary>
     /// <param name="target">The status asked for.</param>
-    /// <returns><see langword="true"/> when the matching transition accepts the service.</returns>
-    public bool CanChangeStatusTo(ServiceStatus target)
+    /// <returns>
+    /// <see langword="null"/> when the move is allowed, otherwise the code of the reason:
+    /// <see cref="ServicesErrors.ServiceTerminatedStatusLocked"/>, <see cref="ServicesErrors.ServiceStatusPendingUnreachable"/>
+    /// or <see cref="ServicesErrors.ServicePendingNotActivated"/>.
+    /// </returns>
+    public string? StatusChangeRefusal(ServiceStatus target)
     {
         if (target == Status)
         {
-            return true;
+            return null;
+        }
+
+        if (Status is ServiceStatus.Terminated)
+        {
+            return ServicesErrors.ServiceTerminatedStatusLocked;
         }
 
         return target switch
         {
-            ServiceStatus.Active => CanUnsuspend,
-            ServiceStatus.Suspended => CanSuspend,
-            ServiceStatus.Terminated => CanTerminate,
-            _ => false,
+            ServiceStatus.Active => CanUnsuspend ? null : ServicesErrors.ServicePendingNotActivated,
+            ServiceStatus.Suspended => CanSuspend ? null : ServicesErrors.ServicePendingNotActivated,
+            ServiceStatus.Terminated => null,
+            _ => ServicesErrors.ServiceStatusPendingUnreachable,
         };
     }
 
@@ -484,7 +502,9 @@ public sealed class ClientService : BaseEntity, IAggregateRoot
     /// and <see cref="ServiceSuspendedEvent"/>.
     /// </summary>
     /// <param name="now">The current moment (UTC), read by the caller; becomes <see cref="SuspendedAt"/> and is stamped on the domain events.</param>
-    /// <param name="reason">Human-readable reason for the suspension.</param>
+    /// <param name="reason">
+    /// Human-readable reason for the suspension, or <see langword="null"/> when none is given.
+    /// </param>
     /// <param name="hostingAlreadyUpdated">
     /// The caller has already suspended the hosting account itself (and answered its failure), so
     /// <see cref="ServiceSuspendedEvent"/>, the request for the panel to do it, is not raised
@@ -492,7 +512,7 @@ public sealed class ClientService : BaseEntity, IAggregateRoot
     /// </param>
     /// <param name="source">Why it is suspended; decides whether a later payment may lift it.</param>
     /// <exception cref="DomainRuleException">Thrown when the service is not in Active status.</exception>
-    public void Suspend(DateTimeOffset now, string reason = "", bool hostingAlreadyUpdated = false, SuspensionSource source = Enums.SuspensionSource.Manual)
+    public void Suspend(DateTimeOffset now, string? reason = null, bool hostingAlreadyUpdated = false, SuspensionSource source = Enums.SuspensionSource.Manual)
     {
         if (!CanSuspend)
         {
@@ -619,7 +639,7 @@ public sealed class ClientService : BaseEntity, IAggregateRoot
         if (Status is not ServiceStatus.Active)
         {
             throw new DomainRuleException(
-                ServicesErrors.ServiceNotActive, $"Cannot change the plan of a service with status {Status}.");
+                ServicesErrors.ServicePlanChangeNotActive, $"Cannot change the plan of a service with status {Status}.");
         }
 
         ProductId = productId;

@@ -31,6 +31,7 @@ const detail: ServiceDetail = {
   productName: 'Starter',
   domain: 'site.example',
   status: ServiceStatus.Terminated,
+  allowedStatuses: [ServiceStatus.Active, ServiceStatus.Pending, ServiceStatus.Suspended, ServiceStatus.Terminated],
   createdAt: '2030-01-01T00:00:00Z',
   terminatedAt: '2030-06-01T00:00:00Z',
   adminNotes: 'Old note',
@@ -442,7 +443,7 @@ describe('ClientServiceDetailView', () => {
   })
 
   it('moves to a non-terminal status without a prompt', async () => {
-    const { wrapper, mock } = await mountLoaded()
+    const { wrapper, mock } = await mountLoaded({ ...detail, status: ServiceStatus.Suspended })
 
     const statusSelect = wrapper.findAllComponents(UiSelect).find((select) => select.attributes('data-testid') === 'client-service-status')
     statusSelect?.vm.$emit('update:modelValue', ServiceStatus.Active)

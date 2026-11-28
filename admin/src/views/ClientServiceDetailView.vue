@@ -276,8 +276,13 @@ const dangerConfirm = ref<DangerAction | null>(null)
 /** Whether SSO URL is loading. */
 const ssoLoading = ref(false)
 
-/** Status options for dropdown. */
-const statusOptions = SERVICE_STATUS_OPTIONS
+/** Status options for the dropdown: only the statuses the domain allows from the current one (`allowedStatuses`). */
+const statusOptions = computed(() =>
+  SERVICE_STATUS_OPTIONS.filter(option => service.value?.allowedStatuses.includes(option.value)),
+)
+
+/** Whether the service is terminated: its status is final, so the status form gives way to the locked note. */
+const isTerminated = computed<boolean>(() => service.value?.status === ServiceStatus.Terminated)
 
 /** Billing cycle options for the UiSelect dropdown. */
 const billingCycleOptions = BILLING_CYCLE_OPTIONS
@@ -943,7 +948,12 @@ onMounted(() => {
           </template>
 
           <template #card-commands>
+            <UiText v-if="isTerminated" :tone="UiTextTone.Muted" data-testid="client-service-status-locked">
+              {{ t('clients.clientServiceDetail.statusLocked') }}
+            </UiText>
+
             <UiForm
+              v-else
               :aria-busy="saving === ServiceSection.Status"
               data-testid="client-service-status-form"
               @submit="saveStatus"
@@ -965,7 +975,7 @@ onMounted(() => {
             </UiForm>
 
             <UiForm
-              v-if="service?.status === ServiceStatus.Terminated"
+              v-if="isTerminated"
               :aria-busy="saving === ServiceSection.TerminationDate"
               data-testid="client-service-termination-form"
               @submit="saveTerminationDate"

@@ -102,6 +102,8 @@ export enum ApiPath {
   NetworkIssues = '/network-issues',
   /** `/orders` collection and its members. */
   Orders = '/orders',
+  /** `/payment-method-names` readable names of the stored gateway ids. */
+  PaymentMethodNames = '/payment-method-names',
   /** `/payment-methods` list of the methods a checkout can offer. */
   PaymentMethods = '/payment-methods',
   /** `/predefined-replies` collection and its members. */

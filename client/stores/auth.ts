@@ -45,6 +45,9 @@ import { clearPluginChatDrafts } from '~/composables/usePluginChatDraft'
 export const useAuthStore = defineStore('auth', () => {
   const api = useAuthApi()
 
+  /** Builds a path in the active locale, so a redirect keeps the language the visitor reads in, like every other redirect. */
+  const localePath = useLocalePath()
+
   /** The signed-in account, or null when nobody is signed in or the profile is not loaded yet. */
   const user = ref<ClientUser | null>(null)
 
@@ -449,14 +452,14 @@ export const useAuthStore = defineStore('auth', () => {
     await endLocalSession()
 
     if ((config.public.authMode as string) !== AuthMode.Sso) {
-      await navigateTo(CLIENT_LOGIN_PATH)
+      await navigateTo(localePath(CLIENT_LOGIN_PATH))
       return
     }
 
     const ssoPublicUrl = config.public.ssoPublicUrl as string | undefined
     // Without an SSO address there is no end-session endpoint to build; leave through the local sign-in.
     if (!ssoPublicUrl) {
-      await navigateTo(CLIENT_LOGIN_PATH)
+      await navigateTo(localePath(CLIENT_LOGIN_PATH))
       return
     }
     const returnTo = encodeURIComponent(window.location.origin)

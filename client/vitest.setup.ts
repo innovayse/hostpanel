@@ -94,6 +94,9 @@ const installAutoImports = (): void => {
   /** `navigateTo` stand-in: records the call. */
   define('navigateTo', vi.fn())
 
+  /** `useLocalePath` stand-in: the default locale, whose paths carry no prefix. */
+  define('useLocalePath', () => (path: string) => path)
+
   /** `definePageMeta` is a compile-time macro under Nuxt; at test time it does nothing. */
   define('definePageMeta', vi.fn())
 

@@ -57,6 +57,9 @@ public static class DependencyInjection
         services.AddScoped<RefundAdviser>();
         services.AddScoped<GatewayPaymentCanceller>();
 
+        // The one namer of stored gateway ids, shared by the payment method names route and the invoice PDF.
+        services.AddScoped<PaymentGatewayNames>();
+
         // Finds or creates a client's customer at a stored credential gateway, and binds a stored method to its consent: each is
         // shared by the save session and by the payment that saves its method.
         services.AddScoped<GatewayCustomerEnsurer>();

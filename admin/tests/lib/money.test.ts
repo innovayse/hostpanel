@@ -6,8 +6,6 @@ import { describe, expect, it } from 'vitest'
 import {
   CURRENCY_CODES,
   REPORT_CURRENCY_OPTIONS,
-  REPORT_CURRENCY_RATES,
-  ReportCurrency,
   currencyLabel,
   baseCurrencyFormatter,
   currencySymbol,
@@ -15,7 +13,6 @@ import {
   formatAffixed,
   groupedAmount,
   formatCurrencyWhole,
-  formatReportAmount,
   formatPlainAmount,
   formatSymbolPrice,
 } from '@/lib/money'
@@ -61,21 +58,6 @@ describe('currency symbols', () => {
 
   it('answers an empty symbol for a code it does not know', () => {
     expect(currencySymbol('NOPE')).toBe('')
-  })
-})
-
-describe('formatReportAmount', () => {
-  it('shows USD with a dollar sign and two decimals by default', () => {
-    expect(formatReportAmount(12)).toBe('$12.00')
-  })
-
-  it('restates the figure with the rate and symbol of the chosen currency', () => {
-    expect(formatReportAmount(100, ReportCurrency.Eur)).toBe(`€${(100 * REPORT_CURRENCY_RATES.EUR).toFixed(2)}`)
-    expect(formatReportAmount(1, ReportCurrency.Amd)).toBe('֏387.00')
-  })
-
-  it('appends the currency code on request', () => {
-    expect(formatReportAmount(5, ReportCurrency.Usd, true)).toBe('$5.00 USD')
   })
 })
 

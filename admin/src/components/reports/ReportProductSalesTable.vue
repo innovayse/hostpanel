@@ -12,7 +12,6 @@ import ReportGroupRow from '@/components/reports/ReportGroupRow.vue'
 import ReportTable from '@/components/reports/ReportTable.vue'
 import UiTableCell from '@/components/ui/UiTableCell.vue'
 import UiTableRow from '@/components/ui/UiTableRow.vue'
-import { formatReportAmount } from '@/lib/money'
 import { reportColumns } from '@/lib/reportsSchema'
 import { PRODUCT_SALES_TABLE } from '@/lib/reportsSalesTable'
 import { ReportCellFormat } from '@/types/reportcolumn'
@@ -22,24 +21,16 @@ import type { ReportSalesGroup } from '@/types/reportproductsales'
 const { t } = useI18n()
 
 /** Props for ReportProductSalesTable. */
-const props = withDefaults(defineProps<{
+const props = defineProps<{
   /** Product groups with their products. */
   groups: ReportSalesGroup[]
   /** Units sold overall. */
   totalUnitsSold: number
   /** Value overall, printed by `formatMoney`. */
   totalValue: number
-  /** Formats a value cell; US dollars when omitted. */
-  formatMoney?: (amount: number) => string
-}>(), {
-  /**
-   * Default money formatter: US dollars.
-   *
-   * @param amount - Value to format.
-   * @returns The formatted amount.
-   */
-  formatMoney: (amount: number) => formatReportAmount(amount),
-})
+  /** Formats a value cell in the currency the report is in. */
+  formatMoney: (amount: number) => string
+}>()
 
 /** Table columns: the captions and alignment of the shared schema table, with the figures drawn as numbers and the value as money. */
 const columns = computed<ReportColumn[]>(() =>

@@ -20,7 +20,7 @@ import { failedChangeOf } from '@/lib/pluginChange'
 import { usePoller } from '@/composables/usePoller'
 import { PollKind } from '@/types/poller'
 import { runAction } from '@/lib/runAction'
-import { PluginErrorCode, PluginRestartState, PluginStatus, PluginType } from '@/types/plugin'
+import { PluginErrorCode, PluginRestartState, PluginStatus } from '@/types/plugin'
 import { GATEWAY_OPTIONS, TRANSACTION_METHOD_OPTIONS } from '@/lib/constants'
 import type {
   PluginActionOutcome,
@@ -37,6 +37,7 @@ import type {
   RegistryDetailsState,
 } from '@/types/plugin'
 import type { Product } from '@/types/product'
+import type { PaymentMethodNameDto } from '@/types/transaction'
 
 /** HTTP status of an answer that names a missing resource. */
 const NOT_FOUND_STATUS = 404
@@ -187,6 +188,15 @@ export const usePluginsStore = defineStore('plugins', () => {
   /** What {@link pendingFile} asks for, as the server read it; null when nothing waits. */
   const preview = ref<PluginPackagePreviewDto | null>(null)
 
+  /** The readable name of each stored gateway id, as the server named it; empty until {@link loadPaymentMethodNames} has read it. */
+  const paymentMethodNames = ref<PaymentMethodNameDto[]>([])
+
+  /** True while the gateway names are being read. */
+  const paymentMethodNamesLoading = ref(false)
+
+  /** Sentence for the last failed read of the gateway names, null when none. */
+  const paymentMethodNamesError = ref<string | null>(null)
+
   /** Listings per registry page, as the server answered; 0 until the first page has loaded. */
   const registryPageSize = ref(0)
 
@@ -309,28 +319,35 @@ export const usePluginsStore = defineStore('plugins', () => {
   }
 
   /**
-   * Loads the installed plugins unless the list is already held or being read, for the screens that only name a plugin.
+   * Loads the readable names of the stored gateway ids unless they are held or being read, for the screens that name a
+   * payment method. A failed read leaves the names empty, and {@link paymentMethodLabel} then shows the method as stored.
    *
-   * @returns Resolves once the list is held.
+   * @returns Resolves once the request is over.
    */
-  const ensureLoaded = async (): Promise<void> => {
-    if (plugins.value.length === 0 && !loading.value) {
-      await fetchAll()
+  const loadPaymentMethodNames = async (): Promise<void> => {
+    if (paymentMethodNames.value.length > 0 || paymentMethodNamesLoading.value) {
+      return
+    }
+    paymentMethodNamesLoading.value = true
+    const result = await runAction(paymentMethodNamesError, api.listPaymentMethodNames)
+    paymentMethodNamesLoading.value = false
+    if (result.ok) {
+      paymentMethodNames.value = result.value
     }
   }
 
   /**
-   * Names the payment method an invoice or a transaction stores. A built-in method is translated; a gateway plugin
-   * records a payment under its plugin id, so that id is named with the installed payment plugin's display name (ids
-   * are lower case, older rows are not); any other method is shown as stored. Reactive on {@link plugins}.
+   * Names the payment method an invoice, a transaction or an order stores. A built-in method is translated; a gateway
+   * plugin records a payment under its plugin id, so that id is shown with the name the server gave it (the installed
+   * plugin's, the registry listing's, or the id made readable; ids are compared without case, older rows are not lower
+   * case); any other method is shown as stored. Reactive on {@link paymentMethodNames}.
    *
    * @param method - The method as the API sent it.
    * @returns The name to show.
    */
   const paymentMethodLabel = (method: string): string =>
     [...GATEWAY_OPTIONS, ...TRANSACTION_METHOD_OPTIONS].find(option => option.value === method)?.label
-    ?? plugins.value.find(plugin =>
-      plugin.type.toLowerCase() === PluginType.Payment.toLowerCase() && plugin.id.toLowerCase() === method.toLowerCase())?.name
+    ?? paymentMethodNames.value.find(entry => entry.method.toLowerCase() === method.toLowerCase())?.name
     ?? method
 
   /**
@@ -928,6 +945,6 @@ export const usePluginsStore = defineStore('plugins', () => {
     registryInstance, registryInstanceBusy, registryInstanceError,
     isBusy, fetchRegistryDetails, saveLicenceKey, removeLicenceKey,
     fetchRegistry, setRegistryFilter, fetchRegistryUpdates, fetchRegistryInstance, retryRegistryInstance, installFromRegistry,
-    fetchAll, ensureLoaded, paymentMethodLabel, inspect, confirmInstall, dismissPreview, install, forceDowngrade, dismissDowngrade, remove, purge, restart, followRestart, retryRestartWait, resetRestart, fetchSlotWidgetsFor, fetchServersFor, saveSlotWidgetProducts,
+    fetchAll, loadPaymentMethodNames, paymentMethodLabel, inspect, confirmInstall, dismissPreview, install, forceDowngrade, dismissDowngrade, remove, purge, restart, followRestart, retryRestartWait, resetRestart, fetchSlotWidgetsFor, fetchServersFor, saveSlotWidgetProducts,
   }
 })

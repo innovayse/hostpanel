@@ -266,7 +266,8 @@ describe('OrderDetailView line retry', () => {
     })
     vi.stubGlobal(
       'fetch',
-      vi.fn((url: string) => (url.endsWith('/retry') ? gate : Promise.resolve(json(order)))),
+      // The screen also reads the gateway names; this stub answers every other request with the order.
+      vi.fn((url: string) => (url.endsWith('/retry') ? gate : Promise.resolve(json(url.endsWith('/payment-method-names') ? [] : order)))),
     )
     const wrapper = await mountDetail()
 

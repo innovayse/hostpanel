@@ -41,8 +41,8 @@ public sealed class GetInvoicePdfHandler
     /// <summary>Where the client portal is, for the link to the invoice page.</summary>
     private readonly ClientPortalOptions _clientPortal;
 
-    /// <summary>The loaded plugins, whose payment manifests name the gateway an invoice was paid through.</summary>
-    private readonly IPluginRegistry _plugins;
+    /// <summary>Names the gateway an invoice was paid through.</summary>
+    private readonly PaymentGatewayNames _gatewayNames;
 
     /// <summary>The most lines an invoice may have and still be rendered.</summary>
     private readonly int _maxLines;
@@ -53,21 +53,21 @@ public sealed class GetInvoicePdfHandler
     /// <param name="renderer">Draws the PDF.</param>
     /// <param name="options">How large an invoice this deployment will render.</param>
     /// <param name="clientPortal">Where the client portal is, for the link to the invoice page.</param>
-    /// <param name="plugins">The loaded plugins, whose payment manifests name the gateway an invoice was paid through.</param>
+    /// <param name="gatewayNames">Names the gateway an invoice was paid through.</param>
     public GetInvoicePdfHandler(
         IHostpanelDbContext context,
         IMessageBus bus,
         IInvoicePdfRenderer renderer,
         IOptions<InvoicePdfOptions> options,
         IOptions<ClientPortalOptions> clientPortal,
-        IPluginRegistry plugins)
+        PaymentGatewayNames gatewayNames)
     {
         _context = context;
         _bus = bus;
         _renderer = renderer;
         _maxLines = options.Value.MaxLines;
         _clientPortal = clientPortal.Value;
-        _plugins = plugins;
+        _gatewayNames = gatewayNames;
     }
 
     /// <summary>Handles the query.</summary>
@@ -128,6 +128,10 @@ public sealed class GetInvoicePdfHandler
             bankTransfer = settings is { IsEnabled: true, HasPayerDetails: true } ? settings.ToDetails(invoice) : null;
         }
 
+        var gatewayNames = invoice.PaymentMethod is null
+            ? new Dictionary<string, string>()
+            : await _gatewayNames.NameAsync([invoice.PaymentMethod], ct);
+
         var model = new InvoicePdfModel(
             InvoiceId: invoice.Id,
             Status: invoice.Status,
@@ -144,7 +148,7 @@ public sealed class GetInvoicePdfHandler
             Total: invoice.Total,
             AmountPaid: invoice.AmountPaid,
             AmountDue: invoice.AmountDue,
-            PaymentMethod: invoice.PaymentMethod is null ? null : labels.PaymentMethodName(invoice.PaymentMethod, _plugins),
+            PaymentMethod: invoice.PaymentMethod is null ? null : labels.PaymentMethodName(invoice.PaymentMethod, gatewayNames),
             // A currency with no row still prints, with its code after each amount so the reader
             // can tell which currency the figures are in.
             Money: money ?? new InvoicePdfMoneyFormat(string.Empty, " " + invoice.Currency, FallbackDecimals, invoice.Currency),

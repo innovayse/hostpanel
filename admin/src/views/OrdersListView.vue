@@ -10,7 +10,7 @@
  * the outcome of an accept or cancel (success, or the API's sentence) shows above the table. Cancelling is
  * confirmed first. A button in the header opens the queue of orders pending fraud review.
  */
-import { computed, ref } from 'vue'
+import { computed, onMounted, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import UiBadge from '@/components/ui/UiBadge.vue'
 import UiButton from '@/components/ui/UiButton.vue'
@@ -41,6 +41,7 @@ import { OrderStatus } from '@/types/order'
 import type { OrderListFilters, OrderListItem } from '@/types/order'
 import { orderStatusTone, statusLabel } from '@/lib/tones'
 import { useOrdersStore } from '@/stores/orders'
+import { usePluginsStore } from '@/stores/plugins'
 import { clientPath, orderPath } from '@/lib/routes'
 import { schemaHeader } from '@/lib/schemaHeader'
 import { useListQuery } from '@/composables/useListQuery'
@@ -63,6 +64,12 @@ const headerActions = computed<UiHeaderAction[]>(() => [
 ])
 
 const store = useOrdersStore()
+
+/** Names a stored payment method: a built-in one translated, a gateway plugin's id by the plugin's name. */
+const { paymentMethodLabel, loadPaymentMethodNames } = usePluginsStore()
+
+// The plugin names are read once the screen is up; until then a gateway shows its stored id.
+onMounted(loadPaymentMethodNames)
 
 /** The filter fields the dialog edits; each is one query key and one `OrderListFilters` member. */
 const FilterKey = {
@@ -305,7 +312,7 @@ const orderActions = (order: OrderListItem): UiMenuAction[] => {
             </UiStack>
           </UiTableCell>
           <UiTableCell muted>{{ order.ipAddress ?? '-' }}</UiTableCell>
-          <UiTableCell>{{ order.paymentMethod }}</UiTableCell>
+          <UiTableCell>{{ paymentMethodLabel(order.paymentMethod) }}</UiTableCell>
           <UiTableCell numeric>{{ formatPlainAmount(order.total, order.currency) }}</UiTableCell>
           <UiTableCell numeric muted>{{ order.itemCount }}</UiTableCell>
           <UiTableCell muted>{{ formatDate(order.createdAt) }}</UiTableCell>

@@ -20,11 +20,11 @@ runReportCase({
     'GET /reports/direct-debit': () => json({
       rows: [{
         invoiceId: 7, clientName: 'Beta', invoiceDate: '2024-01-01', dueDate: '2024-01-10', subtotal: 10, tax: 1,
-        credit: 0, total: 11, bankName: 'First Bank', bankAccountType: null, bankCode: null, bankAccountNumber: null,
+        credit: 0, total: 11, currency: 'USD', bankName: 'First Bank', bankAccountType: null, bankCode: null, bankAccountNumber: null,
       }],
     }),
   },
-  expected: ['Direct Debit Processing', 'Beta', 'First Bank', '$11.00'],
+  expected: ['Direct Debit Processing', 'Beta', 'First Bank', '11.00 USD'],
   retryable: true,
 })
 

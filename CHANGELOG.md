@@ -7,6 +7,33 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.10.2] - 2026-11-28
+
+### Added
+
+- The invoice PDF names its payment method in the client's language (#1543): a built in method is translated, a payment taken through a gateway plugin is named by the plugin's display name, and any other method is printed as stored.
+
+### Changed
+
+- Every amount the admin panel writes with its currency has one shape, such as 9,000.00 AMD (#1543): the lists, the invoice details, the dashboard tiles and recent invoices, the reports that carry a row currency and the activity feed all use the one shared formatter.
+- The admin invoice and transaction lists name a payment taken through a gateway plugin by the installed plugin's display name instead of its stored id (#1543).
+
+### Fixed
+
+- Printing an invoice or a credit note works again in the admin panel and the client portal (#1543). The admin image's policy and the portal policy of the shipped edges now allow blob: frames, which the hidden print frame uses.
+- The client portal's credit notes, credit and account pages show the no client profile notice for a signed in user without a client record, like the other customer pages, instead of sending requests the API refuses (#1543).
+- Redirects in the client portal keep the language prefix (#1543): the emails, profile and users entry pages, the sign in and dashboard redirects of the client area, the registration and invitation sign in links, the service setup redirects and the dashboard domain search.
+
+## [0.10.1] - 2026-11-28
+
+### Added
+
+- The invoice and the credit note PDF have a new layout (#1530): a status pill, the seller and the client side by side, an amount due headline with a pay link, a light items table, stacked totals, bank transfer details on an unpaid invoice and a footer on every page, printed in the language of the client. The storefront settings have a Company group with the legal company name, the tax ID and the registration number, which the documents print.
+- The client invoice page has a Print action that prints the same PDF as the download, and the admin Print prints that PDF instead of the page (#1530). The client invoice and credit note lists use the row actions menu with View, Download PDF, Print and Pay, and every client list row opens its item on click or Enter.
+- A plugin install, update, removal or restart shows its real progress in one dialog (#1535): the plugin's logo, name and version, a list of steps with their state, a progress bar with the registry download, the elapsed time and the outcome. A caller that asks for server sent events gets one event per step; other callers get the same answers as before.
+- Admin plugin widgets draw their body from the plugin's view, and an admin plugin call that names a service runs for the client that owns it (#1500).
+- Staff can turn auto renew at the registrar on or off on its own, apart from the panel's renewal of the domain (#1475).
+
 ### Added
 
 - A registrar plugin can declare the extra fields its registry asks for (#1510), and the host collects them generically, with nothing about any zone or country in the host. `GET /api/domains/fields?domain=&operation=&holder=` answers the fields that apply to a domain, the kind of registrant and the operation (register, transfer or contact change) from the plugin's manifest, in the reader's language. The client portal asks for them at checkout for every domain registration or transfer in the cart, on the transfer order and in the domain contact form, and the admin asks in the domain contact modal, with a kit input, text area, list or date picker by the declared kind. The values are checked with the plugin SDK's rules before an order is priced or the registrar is called (`DOMAIN_FIELD_REQUIRED`, `DOMAIN_FIELD_INVALID` and `DOMAIN_FIELD_UNKNOWN`, in every language), kept encrypted on the order line and on the domain (migration `AddDomainExtendedAttributes`), shown again on the contact forms and passed to the plugin as `ExtendedAttributes` on register, transfer and contact change. The cart keeps them in memory only. The plugin SDK is at 3.17.0. An architecture test keeps zone and country literals out of the feature.
@@ -37,6 +64,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The documentation and the README match the code again (#1465), in English, Russian and Armenian. Control panels work only through plugins and the built in cPanel provider is named as the one exception; the server test connection codes, the generic Open panel with the plugin's icon and the login details dialog, Change package with the panel's package list, a panel plugin's Servers section and its Partially online status, the SSH agent profile a panel plugin ships, the `PanelNetwork__HostAddresses` setting, the plugin SDK version rule (`PLUGIN_SDK_NEWER_THAN_HOST`) and the languages of the portal, the admin panel and the API are described as they work now. Statements about bundled plugins under `backend/src/Innovayse.Providers.*` and about modules that have no plugin are removed.
 - Open panel (#1460) is generic for every panel and goes only through the provider that serves the server: the route is `GET /api/provisioning/{id}/panel-sso` (admin) and `GET /api/me/services/{id}/panel-sso` (client), the error codes are `SERVICE_PANEL_SSO_UPSTREAM_FAILED` and `SERVICE_PANEL_SSO_URL_UPSTREAM_FAILED`, and the port method is `GetPanelSsoUrlAsync`. They replace the `cpanel-sso` routes and the `SERVICE_CPANEL_SSO_*` codes, which only this repository's own admin and portal called. The portal no longer guesses a panel sign in page on the server's host when the sign in is refused: it opens nothing and shows the API's own sentence, on the dashboard card as well as on the service page.
 - `GET /api/admin/servers/options` rows carry the server's `module`.
+- On a phone the page header keeps its main action as a labelled button and folds the others into one menu, the tab strip scrolls without a visible scrollbar and selects fit the screen (#1519). A header action names its kind and the header draws its icon.
+- Storefront inputs and buttons of the search bars, the home domain card, the newsletter and the knowledge base search have the same height, and the domain results load with a skeleton shaped like a result row (#1480).
+- A development image carries tags of its own, and the pipeline fails when a production image would start the development server or two jobs push the same tag (#1509).
 - The admin notifications drawer is redesigned. Each notification is a row with an icon in a circle tinted by its kind (overdue invoices and expiring domains warn, payments succeed, tickets inform), a title in the language on screen, a second line with the client and the amount, the time in the language on screen, an unread dot with a soft highlight, and a link to the invoice, ticket, client or domains list. The header shows how many are unread, has Mark all as read and an All or Unread switch, the list is grouped into Upcoming, Today and Earlier, an empty feed has its own message, and View all stays at the bottom of the drawer. The feed now also lists payments received and tickets waiting for staff.
 - Read marks of the notifications are stored per admin on the server (`POST /api/admin/dashboard/activity/read` and `POST /api/admin/dashboard/activity/read-all`, administrators only), so they follow the admin to any browser. Every event of the feed carries `isRead` and a stable `key`. A new table `ActivityReads` holds them.
 - The number input keeps a minimum width that fits its value and the spinner, so a quantity or a unit price in a table cell is always readable. In the invoice editor the quantity and unit price columns are sized to their content and their headers stay on one line, and Save and Cancel sit in the shared action row inside the items card, like the other edit forms.
@@ -61,6 +91,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The Change package dialog asks to choose the package while it shows the panel's list, and asks to type the name only when the panel cannot list packages (#1455).
 - The plugin icons on the plugins list carry the plugin's name as their alt text (#1455); they stay hidden from assistive technology only where the name is shown right beside them in a header.
 - The admin panel shows invoice, client, domain, transaction and contact type statuses, and the status words of the reports, in the language on screen instead of the raw English value (for example "Overdue" in the Armenian invoice header).
+- Bank transfer and card payments are stored under the names the server records them with, Bank Transfer and Card, and the invoice and transaction lists show their translated labels; imported bank transfers are stored the same way (#1528).
+- Defects a production check found in the admin are fixed (#1525): the tag row of a plugin card fits its tags once a hidden tab is shown, relative times and month names have a fallback for every panel language, the services list has a create action and an actions column, the invoice number opens the invoice, and an invoice records the gateway of its first payment as its payment method when it names none.
+- The plugin card wraps its footer and tag rows instead of overflowing, and the text of a text link starts at the left instead of being centred (#1517).
+- The SSO sign out sends the bare origin as its return address (#1520).
+- Adding a domain to the cart finds the domain product through a public route and shows an error instead of failing silently, every domain input checks the name with one rule, and plugin icon addresses carry the plugin version so an update shows the new icon at once (#1468).
+- The French registrar validation text no longer names registrars that are not installed plugins (#1459).
+- The volume init step and the mail catcher stay among the API's compose dependencies.
+- The SSH key agent unit tests run as an unprivileged user on every CI runner, and its shell helpers group their guard conditions (#1444).
 
 ## [0.10.0] - 2026-11-24
 
@@ -558,7 +596,12 @@ Upgrade notes, read before upgrading:
 - Backend sources were tracked as a submodule; they are now part of the repository.
 - Repository URLs in the README and clone instructions.
 
-[Unreleased]: https://github.com/innovayse/hostpanel/compare/v0.8.0...HEAD
+[Unreleased]: https://github.com/innovayse/hostpanel/compare/v0.10.2...HEAD
+[0.10.2]: https://github.com/innovayse/hostpanel/compare/v0.10.1...v0.10.2
+[0.10.1]: https://github.com/innovayse/hostpanel/compare/v0.10.0...v0.10.1
+[0.10.0]: https://github.com/innovayse/hostpanel/compare/v0.9.1...v0.10.0
+[0.9.1]: https://github.com/innovayse/hostpanel/compare/v0.9.0...v0.9.1
+[0.9.0]: https://github.com/innovayse/hostpanel/compare/v0.8.0...v0.9.0
 [0.8.0]: https://github.com/innovayse/hostpanel/compare/v0.7.2...v0.8.0
 [0.7.2]: https://github.com/innovayse/hostpanel/compare/v0.7.1...v0.7.2
 [0.7.1]: https://github.com/innovayse/hostpanel/compare/v0.7.0...v0.7.1

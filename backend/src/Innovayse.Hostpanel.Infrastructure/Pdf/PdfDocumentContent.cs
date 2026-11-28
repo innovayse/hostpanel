@@ -9,7 +9,7 @@ namespace Innovayse.Hostpanel.Infrastructure.Pdf;
 /// <param name="Name">The name stored in the document properties, such as <c>Invoice #42</c>.</param>
 /// <param name="Title">The large title: the name of the document.</param>
 /// <param name="Pill">The status label drawn beside the title.</param>
-/// <param name="Meta">The compact block under the title: number, dates, the credited invoice.</param>
+/// <param name="Meta">The compact block under the title: number, dates, the payment method, the credited invoice.</param>
 /// <param name="Seller">The company issuing the document.</param>
 /// <param name="BillTo">The client the document is for.</param>
 /// <param name="Headline">The large line above the table, or null for none.</param>

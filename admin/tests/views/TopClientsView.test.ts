@@ -25,7 +25,7 @@ runReportCase({
       { clientId: 1, clientName: 'Beta', totalAmountIn: 100, totalFees: 2, totalAmountOut: 0, balance: 98, currency: 'USD' },
     ]),
   },
-  expected: [...schemaCaptionsOf(schema), 'Top 10 Clients by Income', 'Beta', '$98.00'],
+  expected: [...schemaCaptionsOf(schema), 'Top 10 Clients by Income', 'Beta', '98.00 USD'],
   retryable: true,
 })
 

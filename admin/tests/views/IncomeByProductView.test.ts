@@ -23,6 +23,6 @@ runReportCase({
       groups: [{ ...productGroup, groupIncome: 20, products: [{ ...productGroup.products[0], totalIncome: 20 }] }],
     }),
   },
-  expected: ['Income by Product for January 2024', 'Basic', '$20.00'],
+  expected: ['Income by Product for January 2024', 'Basic', '20.00 USD'],
   retryable: true,
 })

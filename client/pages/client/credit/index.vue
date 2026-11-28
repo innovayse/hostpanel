@@ -2,8 +2,10 @@
   <UiStack gap="lg" data-testid="client-credit">
     <UiPageHeader :title="$t('client.credit.title')" :description="$t('client.credit.subtitle')" :icon="Wallet" class="!mb-0" />
 
-    <!-- Not a customer account: the API said so with a code, so this is one explanation with somewhere to go. -->
-    <UiAlert v-if="store.error" variant="error" data-testid="credit-error">
+    <!-- Not a customer account: the same explanation every customer-only page gives, checked before the failure branch. -->
+    <ClientNoProfileNotice v-if="!store.loading && client.clientProfileMissing" />
+
+    <UiAlert v-else-if="store.error" variant="error" data-testid="credit-error">
       <UiStack direction="row" justify="between" align="center" gap="sm" wrap>
         <UiText :as="UiTextTag.Span" size="sm">{{ store.error }}</UiText>
         <UiButton
@@ -44,6 +46,7 @@
  * than the history are not listed; the balance stays right regardless. Loading and failure states come from the credit store.
  */
 import { Wallet } from 'lucide-vue-next'
+import { useClientStore } from '~/stores/client'
 import { CREDIT_PAGE_SIZE, useCreditStore } from '~/stores/credit'
 import { UiButtonVariant, UiTextTag } from '~/utils/ui/enums'
 
@@ -51,6 +54,9 @@ definePageMeta({ layout: 'client', middleware: 'client-auth' })
 
 /** The credit store that owns the credit and its loading and failure state. */
 const store = useCreditStore()
+
+/** The client store, which knows whether the identity is a customer account at all. */
+const client = useClientStore()
 
 await useAsyncData('client-credit', () => store.load(1))
 </script>

@@ -27,8 +27,8 @@ describe('DashboardInvoiceStatusCard', () => {
       stubs: { UiChart: true },
     })
 
-    expect(wrapper.get('[data-testid="dashboard-invoice-status-Paid"]').text()).toContain('7 · $700')
-    expect(wrapper.get('[data-testid="dashboard-invoice-status-Overdue"]').text()).toContain('2 · $200')
+    expect(wrapper.get('[data-testid="dashboard-invoice-status-Paid"]').text()).toContain('7 · 700 USD')
+    expect(wrapper.get('[data-testid="dashboard-invoice-status-Overdue"]').text()).toContain('2 · 200 USD')
   })
 
   it('keeps the title row and loads the chart before the first answer', () => {

@@ -3,7 +3,7 @@
  * The two read-only ledgers every invoice tab ends with: the payments received against the
  * invoice, and the full history of payments, refunds and credits.
  */
-import { computed } from 'vue'
+import { computed, onMounted } from 'vue'
 import { useI18n } from 'vue-i18n'
 import UiBadge from '@/components/ui/UiBadge.vue'
 import UiDataTable from '@/components/ui/UiDataTable.vue'
@@ -17,13 +17,20 @@ import UiTableRow from '@/components/ui/UiTableRow.vue'
 import { UiColumnSize, UiCardRole } from '@/utils/ui/table'
 import UiText from '@/components/ui/UiText.vue'
 import { TRANSACTION_TYPE_OPTIONS } from '@/lib/constants'
-import { paymentMethodLabel, transactionTypeTone, statusLabel } from '@/lib/tones'
+import { transactionTypeTone, statusLabel } from '@/lib/tones'
+import { usePluginsStore } from '@/stores/plugins'
 import { formatDate, EMPTY_VALUE } from '@/lib/format'
 import { formatPlainAmount } from '@/lib/money'
 import { InvoiceTransactionType } from '@/types/invoice'
 import type { InvoiceDetail, InvoiceTransaction } from '@/types/invoice'
 import { UiTableDensity } from '@/utils/ui/injection'
 import { UiHeadingVariant, UiTextTone } from '@/utils/ui/text'
+
+/** Names a stored payment method: a built-in one translated, a gateway plugin's id by the plugin's name. */
+const { paymentMethodLabel, ensureLoaded: loadPaymentMethodNames } = usePluginsStore()
+
+// The plugin names are read once the screen is up; until then a gateway shows its stored id.
+onMounted(loadPaymentMethodNames)
 
 const { t } = useI18n()
 

@@ -28,7 +28,7 @@ import UiTableRow from '@/components/ui/UiTableRow.vue'
 import UiTextarea from '@/components/ui/UiTextarea.vue'
 import { DEFAULT_PAGE_SIZE } from '@/lib/limits'
 import { formatDateTime } from '@/lib/format'
-import { formatCurrencyCode } from '@/lib/money'
+import { formatPlainAmount } from '@/lib/money'
 import { clientPath, invoicePath } from '@/lib/routes'
 import { useBankTransfersStore } from '@/stores/bankTransfers'
 import type { PendingBankTransfer } from '@/types/pendingbanktransfer'
@@ -259,7 +259,7 @@ onMounted(() => load(1))
                 {{ transfer.clientName }}
               </UiLink>
             </UiTableCell>
-            <UiTableCell numeric>{{ formatCurrencyCode(transfer.amountDue, transfer.currency) }}</UiTableCell>
+            <UiTableCell numeric>{{ formatPlainAmount(transfer.amountDue, transfer.currency) }}</UiTableCell>
             <UiTableCell>{{ transfer.reference }}</UiTableCell>
             <UiTableCell muted>{{ formatDateTime(transfer.requestedAt) }}</UiTableCell>
             <UiTableCell actions>
@@ -274,7 +274,7 @@ onMounted(() => load(1))
       :variant="UiDialogVariant.Confirm"
       :title="t('billing.bankTransfers.confirmTitle')"
       :message="t('billing.bankTransfers.confirmMessage', {
-        amount: formatCurrencyCode(confirmTarget.amountDue, confirmTarget.currency),
+        amount: formatPlainAmount(confirmTarget.amountDue, confirmTarget.currency),
         id: confirmTarget.invoiceId,
         reference: confirmTarget.reference,
       })"

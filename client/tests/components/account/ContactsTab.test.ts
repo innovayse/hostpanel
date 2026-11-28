@@ -57,6 +57,7 @@ const wire = (): string[] => stub.requests.map(request => `${request.method} ${r
 const mountTab = () => {
   const wrapper = mountAccount(ContactsTab)
   useClientStore().user = makeClientUser({ permissions: Permission.All })
+  useClientStore().userLoaded = true
   return wrapper
 }
 

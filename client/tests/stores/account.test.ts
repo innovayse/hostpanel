@@ -379,6 +379,7 @@ describe('useAccountStore reads without the permission', () => {
     ['loadEmails', 'emails'],
   ] as const)('%s sends no request and leaves the list empty', async (action, list) => {
     useClientStore().user = makeClientUser({ permissions: Permission.None })
+    useClientStore().userLoaded = true
     const store = useAccountStore()
 
     await store[action]()

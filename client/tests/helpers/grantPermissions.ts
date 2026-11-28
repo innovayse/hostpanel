@@ -19,6 +19,9 @@ import { makeClientUser } from '~/tests/helpers/clientUser'
  * @returns Resolves once the components have re-rendered.
  */
 export const grantPermissions = async (permissions: number): Promise<void> => {
-  useClientStore().user = makeClientUser({ permissions })
+  const client = useClientStore()
+  client.user = makeClientUser({ permissions })
+  // Loaded, so the customer-account gate answers from this person instead of asking the API.
+  client.userLoaded = true
   await nextTick()
 }

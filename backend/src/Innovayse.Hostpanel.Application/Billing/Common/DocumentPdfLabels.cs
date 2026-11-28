@@ -1,3 +1,4 @@
+using Innovayse.Hostpanel.Domain.Billing;
 using Innovayse.Hostpanel.Domain.Billing.Enums;
 
 namespace Innovayse.Hostpanel.Application.Billing.Common;
@@ -167,6 +168,24 @@ public sealed record DocumentPdfLabels
     /// <summary>Gets the status text of a voided credit note.</summary>
     public required string StatusVoided { get; init; }
 
+    /// <summary>Gets the label of the invoice's payment method.</summary>
+    public required string PaymentMethod { get; init; }
+
+    /// <summary>Gets the name of a card payment.</summary>
+    public required string PaymentMethodCard { get; init; }
+
+    /// <summary>Gets the name of a manual bank transfer.</summary>
+    public required string PaymentMethodBankTransfer { get; init; }
+
+    /// <summary>Gets the name of a payment an administrator recorded by hand.</summary>
+    public required string PaymentMethodManual { get; init; }
+
+    /// <summary>Gets the name of a payment taken from the client's credit balance.</summary>
+    public required string PaymentMethodCreditBalance { get; init; }
+
+    /// <summary>Gets the name of the settlement of an invoice that owed nothing.</summary>
+    public required string PaymentMethodNoCharge { get; init; }
+
     /// <summary>Gets the words of an invoice status.</summary>
     /// <param name="status">The invoice status.</param>
     /// <returns>The status text in this language.</returns>
@@ -198,5 +217,19 @@ public sealed record DocumentPdfLabels
             CreditNoteStatus.Applied => StatusApplied,
             CreditNoteStatus.Voided => StatusVoided,
             _ => throw new ArgumentOutOfRangeException(nameof(status), status, "The credit note status has no text."),
+        };
+
+    /// <summary>Gets the words of a built-in payment method, one of the <see cref="PaymentMethodNames"/> an invoice stores.</summary>
+    /// <param name="method">The stored payment method.</param>
+    /// <returns>The method's name in this language, or <see langword="null"/> when the method is not a built-in one.</returns>
+    public string? BuiltInPaymentMethodText(string method) =>
+        method switch
+        {
+            PaymentMethodNames.Card => PaymentMethodCard,
+            PaymentMethodNames.BankTransfer => PaymentMethodBankTransfer,
+            PaymentMethodNames.Manual => PaymentMethodManual,
+            PaymentMethodNames.CreditBalance => PaymentMethodCreditBalance,
+            PaymentMethodNames.NoCharge => PaymentMethodNoCharge,
+            _ => null,
         };
 }

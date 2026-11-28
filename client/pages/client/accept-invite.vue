@@ -71,6 +71,9 @@ import { InviteOutcome } from '~/types/inviteoutcome'
 
 definePageMeta({ layout: false })
 
+/** Builds a path in the active language. */
+const localePath = useLocalePath()
+
 /** The current route, read for its query and path. */
 const route = useRoute()
 /** Translator for the strings this file builds itself. */
@@ -131,7 +134,7 @@ const goToSignIn = (): ReturnType<typeof navigateTo> => {
     return navigateTo(`${baseUrl}${SSO_AUTHORIZE_PATH}?${RETURN_TO_QUERY}=${returnTo}`, { external: true })
   }
 
-  return navigateTo(`${CLIENT_LOGIN_PATH}?${CLIENT_REDIRECT_QUERY}=${returnTo}`)
+  return navigateTo(localePath(`${CLIENT_LOGIN_PATH}?${CLIENT_REDIRECT_QUERY}=${returnTo}`))
 }
 
 /**

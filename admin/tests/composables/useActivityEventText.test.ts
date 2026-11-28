@@ -56,7 +56,7 @@ describe('useActivityEventText', () => {
   it('puts the client and the amount on the detail line, and the client alone when there is no amount', () => {
     const text = textIn('en')
 
-    expect(text.detail(overdueInvoice)).toBe('Ada Lovelace · $40.00 USD')
+    expect(text.detail(overdueInvoice)).toBe('Ada Lovelace · 40.00 USD')
     expect(text.detail(ticketOpened)).toBe('Ada Lovelace')
     expect(text.detail(activityEvent({ clientName: '' }))).toBe('')
   })

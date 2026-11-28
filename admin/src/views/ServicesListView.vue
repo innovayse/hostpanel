@@ -32,7 +32,7 @@ import schema from '@/views/ServicesListView.schema'
 import { Icon } from '@/lib/icons'
 import { BILLING_CYCLE_OPTIONS, SERVICE_STATUS_OPTIONS } from '@/lib/constants'
 import { formatDate, EMPTY_VALUE } from '@/lib/format'
-import { formatPrice } from '@/lib/money'
+import { formatPlainAmount } from '@/lib/money'
 import { serviceStatusTone, statusLabel } from '@/lib/tones'
 import type { ServiceListItem } from '@/types/service'
 import { useServicesStore } from '@/stores/services'
@@ -195,7 +195,7 @@ onMounted(() => settingsStore.fetchProducts())
               {{ service.clientName }}
             </UiLink>
           </UiTableCell>
-          <UiTableCell numeric>{{ formatPrice(service.price, service.priceCurrency) }}</UiTableCell>
+          <UiTableCell numeric>{{ formatPlainAmount(service.price, service.priceCurrency) }}</UiTableCell>
           <UiTableCell>{{ statusLabel(BILLING_CYCLE_OPTIONS, service.billingCycle) }}</UiTableCell>
           <UiTableCell muted>{{ formatDate(service.nextDueDate) }}</UiTableCell>
           <UiTableCell>

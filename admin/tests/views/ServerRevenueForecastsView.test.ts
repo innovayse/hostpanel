@@ -22,6 +22,6 @@ runReportCase({
       rows: [{ serverId: 1, serverName: 'Alpha', hostname: 'alpha.example.test', activeServices: 5, monthlyRevenue: 100, annualRevenue: 1200 }],
     }),
   },
-  expected: [...schemaCaptionsOf(schema), 'Server Revenue Forecasts', 'Alpha', 'alpha.example.test', '$100.00', '$1,200.00'],
+  expected: [...schemaCaptionsOf(schema), 'Server Revenue Forecasts', 'Alpha', 'alpha.example.test', '100.00 USD', '1,200.00 USD'],
   retryable: true,
 })

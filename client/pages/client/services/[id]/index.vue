@@ -108,6 +108,9 @@ import { SuspensionSource } from '~/types/suspensionsource'
 
 definePageMeta({ layout: 'client', middleware: 'client-auth' })
 
+/** Builds a path in the active language. */
+const localePath = useLocalePath()
+
 /** The current route; its params name the record shown. */
 const route = useRoute()
 /** The client store: the signed-in client and the currency of the account. */
@@ -211,7 +214,7 @@ const openPanel = (): Promise<void> => mgmt.openPanel(serviceId)
 // A service that still waits for setup (Pending, as the backend requires; never a digital one) is not manageable yet: send it to the setup wizard.
 watch(service, (current) => {
   if (!pending.value && current && serviceAwaitsSetup(current)) {
-    navigateTo(clientServiceSetupPath(serviceId))
+    navigateTo(localePath(clientServiceSetupPath(serviceId)))
   }
 }, { immediate: true })
 

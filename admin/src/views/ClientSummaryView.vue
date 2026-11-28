@@ -13,7 +13,7 @@ import { useClientsStore } from '@/stores/clients'
 import { useOutcomeToast } from '@/composables/useOutcomeToast'
 import { BILLING_CYCLE_OPTIONS, CLIENT_STATUS_OPTIONS, CONTACT_TYPE_OPTIONS, DOMAIN_STATUS_OPTIONS, QUOTE_STAGE_OPTIONS, SERVICE_STATUS_OPTIONS } from '@/lib/constants'
 import { formatDate, EMPTY_VALUE } from '@/lib/format'
-import { formatPlainAmount, formatPrice } from '@/lib/money'
+import { formatPlainAmount } from '@/lib/money'
 import { domainStatusTone, serviceStatusTone, statusLabel, clientStatusTone, contactTypeTone, quoteStageTone } from '@/lib/tones'
 import ClientExternalAccountCard from '@/components/clients/ClientExternalAccountCard.vue'
 import ClientVatCard from '@/components/clients/ClientVatCard.vue'
@@ -780,7 +780,7 @@ onMounted(() => {
             <UiTableCell muted>{{ service.id }}</UiTableCell>
             <UiTableCell>{{ service.productName }}</UiTableCell>
             <UiTableCell muted>{{ service.domain ?? EMPTY_VALUE }}</UiTableCell>
-            <UiTableCell muted numeric>{{ formatPrice(service.price, service.priceCurrency) }}</UiTableCell>
+            <UiTableCell muted numeric>{{ formatPlainAmount(service.price, service.priceCurrency) }}</UiTableCell>
             <UiTableCell muted>{{ statusLabel(BILLING_CYCLE_OPTIONS, service.billingCycle) }}</UiTableCell>
             <UiTableCell muted>{{ formatDate(service.nextDueDate) }}</UiTableCell>
             <UiTableCell>

@@ -61,7 +61,7 @@ describe('ServiceChangeRequestsView', () => {
     expect(row).toContain('Pro')
     expect(row).toContain('Upgrade')
     expect(row).toContain('Pending')
-    expect(row).toContain('$4.50 USD')
+    expect(row).toContain('4.50 USD')
     expect(wrapper.get('[data-testid="plan-changes-client-5"]').attributes('href')).toBe('/clients/9')
     expect(wrapper.get('[data-testid="plan-changes-service-5"]').attributes('href')).toBe('/clients/9/services/2')
     expect(wrapper.get('[data-testid="plan-changes-invoice-5"]').attributes('href')).toBe('/billing/77')

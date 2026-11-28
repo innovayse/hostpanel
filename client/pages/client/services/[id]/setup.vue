@@ -54,6 +54,9 @@ const { t } = useI18n()
 
 /** Site name the operator set; the brand is the fallback. */
 const { name: siteName } = useSiteIdentity()
+/** Builds a path in the active language. */
+const localePath = useLocalePath()
+
 /** The current route; its params name the record shown. */
 const route = useRoute()
 
@@ -81,7 +84,7 @@ const isDigital = computed(() => service.value?.isDigital === true)
 // A digital service is delivered by its plugin and has no wizard: send it to its own page. The
 // redirect is awaited so that it completes before the page renders (also on the server).
 if (isDigital.value) {
-  await navigateTo(clientServicePath(serviceId), { replace: true })
+  await navigateTo(localePath(clientServicePath(serviceId)), { replace: true })
 }
 
 useHead({ title: computed(() => detailTitle(t('client.setup.pageTitle'), siteName.value)) })

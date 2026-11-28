@@ -32,7 +32,7 @@ import UiText from '@/components/ui/UiText.vue'
 import UiTextarea from '@/components/ui/UiTextarea.vue'
 import { formatDate } from '@/lib/format'
 import { Icon } from '@/lib/icons'
-import { formatPrice } from '@/lib/money'
+import { formatPlainAmount } from '@/lib/money'
 import { AppRoute, ClientSection, clientItemPath, clientPath, invoicePath } from '@/lib/routes'
 import { serviceChangeStatusLabel, serviceChangeStatusTone, serviceChangeTypeLabel, serviceChangeTypeTone } from '@/lib/tones'
 import { schemaHeader } from '@/lib/schemaHeader'
@@ -303,7 +303,7 @@ onMounted(() => {
             <UiBadge :tone="serviceChangeTypeTone(item.type)" small>{{ serviceChangeTypeLabel(item.type) }}</UiBadge>
           </UiTableCell>
           <UiTableCell>
-            <UiText>{{ formatPrice(item.prorationAmount, item.currencyCode) }}</UiText>
+            <UiText>{{ formatPlainAmount(item.prorationAmount, item.currencyCode) }}</UiText>
             <UiLink
               v-if="item.invoiceId !== null"
               :variant="UiButtonVariant.Link"

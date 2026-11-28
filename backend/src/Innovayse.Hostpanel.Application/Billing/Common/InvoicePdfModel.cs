@@ -25,6 +25,7 @@ namespace Innovayse.Hostpanel.Application.Billing.Common;
 /// <param name="Total">The invoice total, net of credit.</param>
 /// <param name="AmountPaid">What the invoice has taken so far; the line is left out when zero.</param>
 /// <param name="AmountDue">What is still owed.</param>
+/// <param name="PaymentMethod">The name of the invoice's payment method in the language of the client; null while the invoice names none.</param>
 /// <param name="Money">How amounts in the invoice's currency are written.</param>
 /// <param name="PayUrl">The client portal page of the invoice, linked as "Pay online"; null when the invoice cannot be paid.</param>
 /// <param name="BankTransfer">The bank details to pay by transfer, with the invoice's reference; null when the invoice cannot be paid or no transfer is offered.</param>
@@ -45,6 +46,7 @@ public sealed record InvoicePdfModel(
     decimal Total,
     decimal AmountPaid,
     decimal AmountDue,
+    string? PaymentMethod,
     InvoicePdfMoneyFormat Money,
     string? PayUrl,
     BankTransferDetailsDto? BankTransfer,

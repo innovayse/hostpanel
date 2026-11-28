@@ -15,7 +15,7 @@ import { useSettingsStore } from '@/stores/settings'
 import { BILLING_CYCLE_OPTIONS, SERVICE_STATUS_OPTIONS } from '@/lib/constants'
 import { serviceStatusTone, statusLabel } from '@/lib/tones'
 import { formatDate, EMPTY_VALUE } from '@/lib/format'
-import { formatPrice } from '@/lib/money'
+import { formatPlainAmount } from '@/lib/money'
 import type { ServiceListItem } from '@/types/service'
 import AddExistingServiceModal from '@/components/clients/AddExistingServiceModal.vue'
 import ServiceFilterFields from '@/components/services/ServiceFilterFields.vue'
@@ -202,7 +202,7 @@ onMounted(() => settingsStore.fetchProducts())
           <UiTableCell muted>{{ service.id }}</UiTableCell>
           <UiTableCell>{{ service.productName }}</UiTableCell>
           <UiTableCell muted>{{ service.domain ?? EMPTY_VALUE }}</UiTableCell>
-          <UiTableCell muted numeric>{{ formatPrice(service.price, service.priceCurrency) }}</UiTableCell>
+          <UiTableCell muted numeric>{{ formatPlainAmount(service.price, service.priceCurrency) }}</UiTableCell>
           <UiTableCell muted>{{ statusLabel(BILLING_CYCLE_OPTIONS, service.billingCycle) }}</UiTableCell>
           <UiTableCell muted>{{ formatDate(service.nextDueDate) }}</UiTableCell>
           <UiTableCell>

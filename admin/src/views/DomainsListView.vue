@@ -41,7 +41,7 @@ import { Icon } from '@/lib/icons'
 import { useRegistrarModuleOptions } from '@/composables/useRegistrarModuleOptions'
 import { DOMAIN_STATUS_OPTIONS } from '@/lib/constants'
 import { EMPTY_VALUE, formatDate } from '@/lib/format'
-import { formatPrice } from '@/lib/money'
+import { formatPlainAmount } from '@/lib/money'
 import { domainStatusTone, statusLabel } from '@/lib/tones'
 import { useDomainsStore } from '@/stores/domains'
 import { DomainStatus } from '@/types/domain'
@@ -271,7 +271,7 @@ const domainActions = (domain: DomainRegistration): UiMenuAction[] => [
           </UiTableCell>
           <UiTableCell muted hide-below="xl">{{ formatDate(domain.nextDueDate) }}</UiTableCell>
           <UiTableCell muted>{{ formatDate(domain.expiresAt) }}</UiTableCell>
-          <UiTableCell numeric>{{ formatPrice(domain.recurringAmount, domain.priceCurrency) }}</UiTableCell>
+          <UiTableCell numeric>{{ formatPlainAmount(domain.recurringAmount, domain.priceCurrency) }}</UiTableCell>
           <UiTableCell>
             <UiStatusBadge
               :state="domain.autoRenew"

@@ -2,13 +2,18 @@
   <UiStack gap="lg" data-testid="account-page">
     <UiPageHeader :title="$t('client.account.title')" :description="$t('client.account.subtitle')" />
 
-    <UiTabs v-model="activeTab" :tabs="tabs" />
+    <!-- Not a customer account: there is no profile, contact, team or mail to show, only the explanation. -->
+    <ClientNoProfileNotice v-if="client.clientProfileMissing" />
 
-    <AccountProfileTab v-if="activeTab === AccountTab.Details" />
-    <AccountContactsTab v-else-if="activeTab === AccountTab.Contacts" />
-    <AccountTeamTab v-else-if="activeTab === AccountTab.Users" />
-    <AccountEmailsTab v-else-if="activeTab === AccountTab.Emails" />
-    <AccountPaymentMethodsTab v-else-if="activeTab === AccountTab.Payment" />
+    <template v-else>
+      <UiTabs v-model="activeTab" :tabs="tabs" />
+
+      <AccountProfileTab v-if="activeTab === AccountTab.Details" />
+      <AccountContactsTab v-else-if="activeTab === AccountTab.Contacts" />
+      <AccountTeamTab v-else-if="activeTab === AccountTab.Users" />
+      <AccountEmailsTab v-else-if="activeTab === AccountTab.Emails" />
+      <AccountPaymentMethodsTab v-else-if="activeTab === AccountTab.Payment" />
+    </template>
   </UiStack>
 </template>
 

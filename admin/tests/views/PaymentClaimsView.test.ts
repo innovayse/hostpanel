@@ -60,7 +60,7 @@ describe('PaymentClaimsView', () => {
     const table = wrapper.get('[data-testid="billing-payment-claims-table"]').text()
     expect(table).toContain('Ada Lovelace')
     expect(table).toContain('bank-gateway')
-    expect(table).toContain('$12.50')
+    expect(table).toContain('12.50 USD')
     expect(table).toContain('Held')
     expect(table).toContain('14/10/2026')
     expect(table).not.toContain('Currency')

@@ -29,7 +29,7 @@ import UiText from '@/components/ui/UiText.vue'
 import UiToggle from '@/components/ui/UiToggle.vue'
 import { BILLING_CYCLE_OPTIONS } from '@/lib/constants'
 import { formatDate, formatDateTime } from '@/lib/format'
-import { formatPrice } from '@/lib/money'
+import { formatPlainAmount } from '@/lib/money'
 import { clientPath, invoicePath } from '@/lib/routes'
 import { statusLabel } from '@/lib/tones'
 import { schemaHeader } from '@/lib/schemaHeader'
@@ -234,7 +234,7 @@ onMounted(() => store.fetchAll())
                 <UiTableCell>{{ service.productName }}</UiTableCell>
                 <UiTableCell muted>{{ formatDate(service.nextRenewalAt) }}</UiTableCell>
                 <UiTableCell>{{ statusLabel(BILLING_CYCLE_OPTIONS, service.billingCycle) }}</UiTableCell>
-                <UiTableCell numeric>{{ formatPrice(service.amount, service.priceCurrency) }}</UiTableCell>
+                <UiTableCell numeric>{{ formatPlainAmount(service.amount, service.priceCurrency) }}</UiTableCell>
                 <UiTableCell>
                   <UiToggle
                     :model-value="service.autoRenew"
@@ -274,7 +274,7 @@ onMounted(() => store.fetchAll())
                 </UiTableCell>
                 <UiTableCell>{{ domain.name }}</UiTableCell>
                 <UiTableCell muted>{{ formatDate(domain.expiresAt) }}</UiTableCell>
-                <UiTableCell numeric>{{ formatPrice(domain.recurringAmount, domain.priceCurrency) }}</UiTableCell>
+                <UiTableCell numeric>{{ formatPlainAmount(domain.recurringAmount, domain.priceCurrency) }}</UiTableCell>
                 <UiTableCell>
                   <UiToggle
                     :model-value="domain.autoRenew"

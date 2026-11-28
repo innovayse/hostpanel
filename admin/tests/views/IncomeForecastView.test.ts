@@ -17,6 +17,6 @@ runReportCase({
   routes: {
     'GET /reports/income-forecast': () => json([{ month: 'Jan', monthly: 1, quarterly: 2, semiAnnual: 3, annual: 4, total: 10, currency: 'USD' }]),
   },
-  expected: ['Income Forecast', 'Jan', '$10.00'],
+  expected: ['Income Forecast', 'Jan', '10.00 USD'],
   retryable: true,
 })

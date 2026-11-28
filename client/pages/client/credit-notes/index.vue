@@ -4,7 +4,10 @@
 
     <UiAlert variant="info" data-testid="credit-notes-explain">{{ $t('client.creditNotes.explain') }}</UiAlert>
 
-    <UiAlert v-if="store.error" variant="error" data-testid="credit-notes-error">{{ store.error }}</UiAlert>
+    <!-- Not a customer account: the same explanation every customer-only page gives, checked before the failure branch. -->
+    <ClientNoProfileNotice v-if="!store.loading && client.clientProfileMissing" />
+
+    <UiAlert v-else-if="store.error" variant="error" data-testid="credit-notes-error">{{ store.error }}</UiAlert>
 
     <template v-else>
       <UiAlert v-if="store.downloadError" variant="error" data-testid="credit-notes-download-error">{{ store.downloadError }}</UiAlert>
@@ -21,12 +24,16 @@
  * are listed: the backend takes the client from the session. Loading, empty and failure states come from the credit notes store.
  */
 import { FileMinus } from 'lucide-vue-next'
+import { useClientStore } from '~/stores/client'
 import { useCreditNotesStore } from '~/stores/creditnotes'
 
 definePageMeta({ layout: 'client', middleware: 'client-auth' })
 
 /** The store that owns the notes and their loading and failure state. */
 const store = useCreditNotesStore()
+
+/** The client store, which knows whether the identity is a customer account at all. */
+const client = useClientStore()
 
 await useAsyncData('client-credit-notes', () => store.load())
 </script>

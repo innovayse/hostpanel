@@ -104,7 +104,7 @@ describe('ReportTable', () => {
   it('formats each cell by its column format', () => {
     const cells = mountTable().findAll('[data-testid="report-table-row"]')[0]?.findAll('td').map(cell => cell.text())
 
-    expect(cells).toEqual(['#4', '12.50 USD', '19%', '2 yr', 'Active', 'hello'])
+    expect(cells).toEqual(['#4', '$12.50', '19%', '2 yr', 'Active', 'hello'])
   })
 
   it('shows a dash for a missing value', () => {
@@ -156,7 +156,7 @@ describe('ReportTable', () => {
     const cells = wrapper.get('[data-testid="report-totals"]').findAll('td').map(cell => cell.text())
 
     expect(cells[0]).toBe('Total')
-    expect(cells[1]).toBe('12.50 USD')
+    expect(cells[1]).toBe('$12.50')
     expect(cells[2]).toBe('')
   })
 

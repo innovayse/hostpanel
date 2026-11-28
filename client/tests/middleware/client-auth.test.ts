@@ -6,6 +6,7 @@
 
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { AuthMode } from '~/types/authmode'
+import { stubLocalePath } from '~/tests/helpers/runtimeStubs'
 
 /** The `authed` cookie the middleware reads. */
 const authed = { value: null as string | null }
@@ -44,6 +45,7 @@ const loadMiddleware = async (): Promise<Middleware> => {
   vi.stubGlobal('useRuntimeConfig', () => ({ public: publicConfig }))
   vi.stubGlobal('navigateTo', navigateToMock)
   vi.stubGlobal('useRequestURL', requestUrlMock)
+  stubLocalePath()
   return (await import('~/middleware/client-auth')).default as unknown as Middleware
 }
 

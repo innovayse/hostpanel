@@ -7,7 +7,7 @@
  * API applies them before it pages. Deleting and cancelling are confirmed first; every action reports its outcome
  * (success, or the API's sentence) above the list, and a refused load shows the sentence with a Retry.
  */
-import { ref, computed } from 'vue'
+import { ref, computed, onMounted } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import { useBillingStore } from '@/stores/billing'
@@ -18,7 +18,7 @@ import { useListQuery } from '@/composables/useListQuery'
 import { useRowSelection } from '@/composables/useRowSelection'
 import { INVOICE_STATUS_OPTIONS } from '@/lib/constants'
 import { invoiceStatusTone, statusLabel } from '@/lib/tones'
-import { usePaymentMethodLabel } from '@/composables/usePaymentMethodLabel'
+import { usePluginsStore } from '@/stores/plugins'
 import { formatDate } from '@/lib/format'
 import { formatPlainAmount } from '@/lib/money'
 import { InvoiceOpenAction } from '@/types/invoice'
@@ -69,7 +69,10 @@ import { Icon } from '@/lib/icons'
 import { UiActionKind } from '@/utils/ui/actions'
 
 /** Names a stored payment method: a built-in one translated, a gateway plugin's id by the plugin's name. */
-const { labelOf: paymentMethodLabel } = usePaymentMethodLabel()
+const { paymentMethodLabel, ensureLoaded: loadPaymentMethodNames } = usePluginsStore()
+
+// The plugin names are read once the screen is up; until then a gateway shows its stored id.
+onMounted(loadPaymentMethodNames)
 
 const { t } = useI18n()
 

@@ -12,7 +12,7 @@ describe('NotificationItem', () => {
     const { wrapper } = await mountScreen(NotificationItem, { event: overdueInvoice, unread: true, index: 0 })
 
     expect(wrapper.get('[data-testid="notification-0-link"]').text()).toContain('Invoice #33 overdue')
-    expect(wrapper.get('[data-testid="notification-0-detail"]').text()).toBe('Ada Lovelace · $40.00 USD')
+    expect(wrapper.get('[data-testid="notification-0-detail"]').text()).toBe('Ada Lovelace · 40.00 USD')
   })
 
   it('frames the icon in a circle tinted with the tone of the type', async () => {

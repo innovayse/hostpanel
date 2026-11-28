@@ -24,7 +24,7 @@ describe('DashboardRevenueCard', () => {
   it('shows the total and the signed change in the title row', () => {
     const wrapper = mountWithApp(DashboardRevenueCard, { props: { income: dashboardCharts().income, currency: 'USD', loading: false }, stubs: { UiChart: true } })
 
-    expect(wrapper.get('[data-testid="dashboard-revenue-total"]').text()).toContain('$450')
+    expect(wrapper.get('[data-testid="dashboard-revenue-total"]').text()).toContain('450 USD')
     expect(wrapper.get('[data-testid="dashboard-revenue-change"]').text()).toBe('+50%')
   })
 

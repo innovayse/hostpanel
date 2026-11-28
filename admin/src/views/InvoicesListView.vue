@@ -47,7 +47,7 @@ import { formatDate, EMPTY_VALUE } from '@/lib/format'
 import { bucketAmountText, summarizeInvoices } from '@/lib/invoices'
 import { INVOICE_STATUS_OPTIONS } from '@/lib/constants'
 import { invoiceStatusTone, statusLabel } from '@/lib/tones'
-import { usePaymentMethodLabel } from '@/composables/usePaymentMethodLabel'
+import { usePluginsStore } from '@/stores/plugins'
 import { formatPlainAmount } from '@/lib/money'
 import { useBillingStore } from '@/stores/billing'
 import type { InvoiceBulkAction } from '@/types/invoice'
@@ -61,7 +61,10 @@ import { UiTone } from '@/utils/ui/tone'
 import { schemaHeader } from '@/lib/schemaHeader'
 
 /** Names a stored payment method: a built-in one translated, a gateway plugin's id by the plugin's name. */
-const { labelOf: paymentMethodLabel } = usePaymentMethodLabel()
+const { paymentMethodLabel, ensureLoaded: loadPaymentMethodNames } = usePluginsStore()
+
+// The plugin names are read once the screen is up; until then a gateway shows its stored id.
+onMounted(loadPaymentMethodNames)
 
 const { t } = useI18n()
 

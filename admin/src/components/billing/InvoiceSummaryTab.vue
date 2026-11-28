@@ -5,7 +5,7 @@
  * confirmed first; the outcome of each action (success, or the API's sentence) shows next to the
  * buttons, and below them sit the line items and the transaction ledgers, which only this tab shows.
  */
-import { computed, ref } from 'vue'
+import { computed, ref, onMounted } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useOutcomeToast } from '@/composables/useOutcomeToast'
 import InvoiceFactTiles from '@/components/billing/InvoiceFactTiles.vue'
@@ -22,7 +22,7 @@ import UiStack from '@/components/ui/UiStack.vue'
 import UiText from '@/components/ui/UiText.vue'
 import { INVOICE_STATUS_OPTIONS } from '@/lib/constants'
 import { invoiceStatusTone, statusLabel } from '@/lib/tones'
-import { usePaymentMethodLabel } from '@/composables/usePaymentMethodLabel'
+import { usePluginsStore } from '@/stores/plugins'
 import { formatPlainAmount } from '@/lib/money'
 import { useBillingStore } from '@/stores/billing'
 import { InvoiceBulkAction, InvoiceStatus } from '@/types/invoice'
@@ -37,7 +37,10 @@ import { ClientSection, clientSectionPath } from '@/lib/routes'
 import { UiActionKind } from '@/utils/ui/actions'
 
 /** Names a stored payment method: a built-in one translated, a gateway plugin's id by the plugin's name. */
-const { labelOf: paymentMethodLabel } = usePaymentMethodLabel()
+const { paymentMethodLabel, ensureLoaded: loadPaymentMethodNames } = usePluginsStore()
+
+// The plugin names are read once the screen is up; until then a gateway shows its stored id.
+onMounted(loadPaymentMethodNames)
 
 const { t } = useI18n()
 

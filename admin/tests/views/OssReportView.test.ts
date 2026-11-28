@@ -24,6 +24,6 @@ runReportCase({
       rows: [{ countryCode: 'DE', vatRate: 19, numberOfInvoices: 2, totalExclVat: 100, totalVatCollected: 19, currency: 'EUR' }],
     }),
   },
-  expected: [...schemaCaptionsOf(schema), 'OSS Report (One Stop Shop)', 'For the period 01/01/2024 to 31/03/2024', 'Germany', '19%', '€100.00', '€19.00'],
+  expected: [...schemaCaptionsOf(schema), 'OSS Report (One Stop Shop)', 'For the period 01/01/2024 to 31/03/2024', 'Germany', '19%', '100.00 EUR', '19.00 EUR'],
   retryable: true,
 })

@@ -7,12 +7,14 @@
 
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { mountClient } from '~/tests/helpers/mountClient'
+import { stubLocalePath } from '~/tests/helpers/runtimeStubs'
 import { DOMAIN_SEARCH_QUERY_PARAM } from '~/constants/domainSearchQuery'
 import RegisterDomainCard from '~/components/client/dashboard/RegisterDomainCard.vue'
 
 beforeEach(() => {
   vi.mocked(navigateTo).mockClear()
   vi.stubGlobal('useRuntimeConfig', () => ({ public: {} }))
+  stubLocalePath()
 })
 
 afterEach(() => {

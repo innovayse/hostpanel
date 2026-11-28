@@ -3,6 +3,7 @@
  */
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { mountPage } from '~/tests/helpers/mountClient'
+import { stubLocalePath } from '~/tests/helpers/runtimeStubs'
 import UsersPage from '~/pages/client/users/index.vue'
 import { clientAccountTabPath } from '~/constants/clientRoutes'
 import { AccountTab } from '~/types/accounttab'
@@ -14,6 +15,7 @@ describe('users entry page', () => {
   beforeEach(() => {
     navigate.mockReset()
     vi.stubGlobal('navigateTo', navigate)
+    stubLocalePath()
   })
 
   it('forwards to the users tab of the account page', async () => {

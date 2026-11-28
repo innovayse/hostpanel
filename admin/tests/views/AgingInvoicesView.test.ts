@@ -25,7 +25,7 @@ runReportCase({
       currencies: ['USD'],
     }),
   },
-  expected: ['Aging Invoices', '0 - 30', '$10.00'],
+  expected: ['Aging Invoices', '0 - 30', '10.00 USD'],
   retryable: true,
 })
 

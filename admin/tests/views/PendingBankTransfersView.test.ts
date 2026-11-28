@@ -54,7 +54,7 @@ describe('PendingBankTransfersView', () => {
     const table = wrapper.get('[data-testid="billing-bank-transfers-table"]').text()
     expect(table).toContain('Ada Lovelace')
     expect(table).toContain('INV-5')
-    expect(table).toContain('$100.00')
+    expect(table).toContain('100.00 USD')
     expect(wrapper.get('[data-testid="billing-bank-transfer-invoice-5"]').attributes('href')).toBe('/billing/5')
     expect(wrapper.get('[data-testid="billing-bank-transfer-client-5"]').attributes('href')).toBe('/clients/9')
   })

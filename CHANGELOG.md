@@ -15,7 +15,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
-- A payment taken through a gateway plugin that is not installed is named readably everywhere (#1548): the installed plugin's display name, then the plugin registry listing's name for that id, then the id made readable (paypal_acdc reads Paypal Acdc). One namer serves the admin invoice, transaction and order lists and details, the refund tab, the client invoice, service, domain and profile pages and the invoice PDF.
+- A payment taken through a gateway plugin that is not installed is named readably everywhere (#1548): the installed plugin's display name, then the plugin registry listing's name for that id, then the id made readable (example_gateway reads Example Gateway). One namer serves the admin invoice, transaction and order lists and details, the refund tab, the client invoice, service, domain and profile pages and the invoice PDF.
 - The admin reports print no fixed dollar sign any more (#1548): the direct debit report writes each amount with its invoice's currency code, a report table that names no currency prints the plain grouped figure, and the fixed rate report amount formatter is removed.
 
 ### Fixed

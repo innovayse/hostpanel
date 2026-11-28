@@ -246,7 +246,7 @@ describe('OrdersListView', () => {
     const mock = stubRoutes({ 'GET /api/orders?': () => json({ items: [pendingOrder], totalCount: 1 }) })
     const { wrapper } = await mountListAt('/orders?search=ORD-00&status=Cancelled')
 
-    const urls = mock.mock.calls.map(([url]) => url as string)
+    const urls = mock.mock.calls.map(([url]) => url as string).filter((url) => url.startsWith('/api/orders'))
     expect(urls[0]).toBe('/api/orders?page=1&pageSize=20&search=ORD-00&status=Cancelled')
     expect((wrapper.get('[data-testid="orders-search"]').element as HTMLInputElement).value).toBe('ORD-00')
     expect(wrapper.get('[data-testid="filter-chip-status"]').text()).toContain('Cancelled')
@@ -289,7 +289,7 @@ describe('OrdersListView', () => {
     const mock = stubRoutes({ 'GET /api/orders?': () => json({ items: [pendingOrder], totalCount: 45 }) })
     const { wrapper } = await mountListAt('/orders?status=Pending&page=2')
 
-    const urls = mock.mock.calls.map(([url]) => url as string)
+    const urls = mock.mock.calls.map(([url]) => url as string).filter((url) => url.startsWith('/api/orders'))
     expect(urls[0]).toBe('/api/orders?page=2&pageSize=20&status=Pending')
     expect(wrapper.get('[data-testid="filter-chip-status"]').text()).toContain('Pending')
   })

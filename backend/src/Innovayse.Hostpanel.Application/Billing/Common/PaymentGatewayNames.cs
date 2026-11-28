@@ -99,8 +99,8 @@ public sealed class PaymentGatewayNames
     }
 
     /// <summary>Makes a plugin id readable: its words split on the separators, each one starting with a capital.</summary>
-    /// <param name="id">The plugin id, for example <c>paypal_acdc</c>.</param>
-    /// <returns>The readable form, for example <c>Paypal Acdc</c>.</returns>
+    /// <param name="id">The plugin id, for example <c>example_gateway</c>.</param>
+    /// <returns>The readable form, for example <c>Example Gateway</c>.</returns>
     private static string Humanise(string id) =>
         string.Join(' ', id
             .Split(WordSeparators, StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)

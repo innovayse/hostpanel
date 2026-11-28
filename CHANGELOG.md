@@ -7,6 +7,21 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.10.3] - 2026-11-28
+
+### Added
+
+- `GET /api/payment-method-names` names every gateway id stored on an invoice or a payment and every installed payment plugin (#1548), for any signed in caller. The client portal reads it through `GET /api/portal/client/payment-method-names`.
+
+### Changed
+
+- A payment taken through a gateway plugin that is not installed is named readably everywhere (#1548): the installed plugin's display name, then the plugin registry listing's name for that id, then the id made readable (paypal_acdc reads Paypal Acdc). One namer serves the admin invoice, transaction and order lists and details, the refund tab, the client invoice, service, domain and profile pages and the invoice PDF.
+- The admin reports print no fixed dollar sign any more (#1548): the direct debit report writes each amount with its invoice's currency code, a report table that names no currency prints the plain grouped figure, and the fixed rate report amount formatter is removed.
+
+### Fixed
+
+- Signing out of the client portal in local mode sends the visitor to the sign in page in the language they were reading (#1548).
+
 ## [0.10.2] - 2026-11-28
 
 ### Added
@@ -33,8 +48,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - A plugin install, update, removal or restart shows its real progress in one dialog (#1535): the plugin's logo, name and version, a list of steps with their state, a progress bar with the registry download, the elapsed time and the outcome. A caller that asks for server sent events gets one event per step; other callers get the same answers as before.
 - Admin plugin widgets draw their body from the plugin's view, and an admin plugin call that names a service runs for the client that owns it (#1500).
 - Staff can turn auto renew at the registrar on or off on its own, apart from the panel's renewal of the domain (#1475).
-
-### Added
 
 - A registrar plugin can declare the extra fields its registry asks for (#1510), and the host collects them generically, with nothing about any zone or country in the host. `GET /api/domains/fields?domain=&operation=&holder=` answers the fields that apply to a domain, the kind of registrant and the operation (register, transfer or contact change) from the plugin's manifest, in the reader's language. The client portal asks for them at checkout for every domain registration or transfer in the cart, on the transfer order and in the domain contact form, and the admin asks in the domain contact modal, with a kit input, text area, list or date picker by the declared kind. The values are checked with the plugin SDK's rules before an order is priced or the registrar is called (`DOMAIN_FIELD_REQUIRED`, `DOMAIN_FIELD_INVALID` and `DOMAIN_FIELD_UNKNOWN`, in every language), kept encrypted on the order line and on the domain (migration `AddDomainExtendedAttributes`), shown again on the contact forms and passed to the plugin as `ExtendedAttributes` on register, transfer and contact change. The cart keeps them in memory only. The plugin SDK is at 3.17.0. An architecture test keeps zone and country literals out of the feature.
 
@@ -608,7 +621,8 @@ Upgrade notes, read before upgrading:
 - Backend sources were tracked as a submodule; they are now part of the repository.
 - Repository URLs in the README and clone instructions.
 
-[Unreleased]: https://github.com/innovayse/hostpanel/compare/v0.10.2...HEAD
+[Unreleased]: https://github.com/innovayse/hostpanel/compare/v0.10.3...HEAD
+[0.10.3]: https://github.com/innovayse/hostpanel/compare/v0.10.2...v0.10.3
 [0.10.2]: https://github.com/innovayse/hostpanel/compare/v0.10.1...v0.10.2
 [0.10.1]: https://github.com/innovayse/hostpanel/compare/v0.10.0...v0.10.1
 [0.10.0]: https://github.com/innovayse/hostpanel/compare/v0.9.1...v0.10.0

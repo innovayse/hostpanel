@@ -1704,6 +1704,15 @@
   <data name="TaxRuleRegionInvalid" xml:space="preserve">
     <value>La región no debe superar los 100 caracteres.</value>
   </data>
+  <data name="TaxRuleTypeInvalid" xml:space="preserve">
+    <value>El tipo de impuesto no es válido.</value>
+  </data>
+  <data name="TaxRuleAppliesToInvalid" xml:space="preserve">
+    <value>El destinatario de la regla de impuestos no es válido.</value>
+  </data>
+  <data name="TaxRuleDefaultRegionInvalid" xml:space="preserve">
+    <value>La regla de impuestos predeterminada cubre todos los países, por lo que no tiene región.</value>
+  </data>
   <data name="TaxRuleRateInvalid" xml:space="preserve">
     <value>El tipo impositivo debe estar entre el 0 y el 100 por ciento.</value>
   </data>

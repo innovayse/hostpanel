@@ -132,10 +132,12 @@ additive; older HostPanels ignore them and older agents simply omit them.
 
 ## Jailed SSH enrolment (`jail_enrol`, agent 1.2.0+)
 
-Off by default. With `jail_enrol = true` a customer gets SSH by adding their first key in
+Off in the agent's defaults, on in the `generic-linux` profile. With `jail_enrol = true` a customer gets SSH by adding their first key in
 HostPanel; nobody runs anything on the server by hand. It assumes the customer sshd chroots
 `jail_group` into `jail_root/%u` (for example `Match Group sftp-ssh` with
-`ChrootDirectory /home/jail/%u`) and that jailkit is installed.
+`ChrootDirectory /home/jail/%u`) and that jailkit is installed. Without jailkit the first key add of every account is refused (`internal_error`) before anything is written, so no key lands that cannot log in; `install.sh --check` says so in one line.
+
+The `generic-linux` profile turns it on (agent 1.9.0+). Each jail's `/etc/profile`, which a bash login shell reads (created when the jail has none), gets one marked block that sets `TMPDIR` to the account's own `tmp` folder in its home, which `ensure-website` creates. `install.sh --check` also warns when `/tmp` is not sticky and when `/proc` has no `hidepid=2`.
 
 | Key | Default | Meaning |
 |---|---|---|
@@ -198,7 +200,7 @@ configured paths. Run it by hand to see a server's list: `jail-extras /etc/ssl/c
 The jail sections are the profile's choice: `profiles/generic-linux.conf` sets
 `jail_sections = basicshell,extendedshell,editors,netutils,terminfo`, and a panel plugin's profile sets its own sections and
 extras; the agent has no built in default for either. `install.sh --check` warns, by name, for each configured section
-that `/etc/jailkit/jk_init.ini` does not define (all of them when jailkit is not installed), when `jail_enrol` is on.
+that `/etc/jailkit/jk_init.ini` does not define when `jail_enrol` is on, and with one line when jailkit is not installed at all (set `jail_enrol = false` in `agent.conf` for a server that will not have it).
 
 ## Removing the jail of a deleted account (`remove-jail`, agent 1.4.0+)
 

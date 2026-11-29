@@ -28,7 +28,7 @@ export const createdInvoice: InvoiceDetail = {
   clientVatNumber: null,
   payment: { method: null, gatewayTransactionId: null },
   notes: null,
-  items: [{ id: 1, description: 'Managed hosting', unitPrice: 120, quantity: 2, amount: 240, sku: null }],
+  items: [{ id: 1, description: 'Managed hosting', unitPrice: 120, quantity: 2, amount: 240, taxRate: 0, taxAmount: 0, sku: null }],
   transactions: [],
 }
 

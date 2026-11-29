@@ -290,7 +290,8 @@
   },
   "invoiceItems": {
     "removeItem": "Eliminar línea",
-    "tax": "Impuesto"
+    "tax": "Impuesto",
+    "taxRate": "Tasa de impuesto"
   },
   "invoiceFulfilmentTab": {
     "title": "Cumplimiento",

@@ -8,7 +8,10 @@
 #       nginx the vhost passes $realpath_root, behind Apache the pool revalidates OPcache and the realpath cache on
 #       every request. A hostname registered to another account is refused, a vhost or pool this helper did not write
 #       is a conflict. Idempotent. Every edited file is copied first; both configurations are tested before a reload
-#       and everything is restored when a test fails. Refuses (exit 1) while SELinux is enforcing, because the files it writes are not labelled for it.
+#       and everything is restored when a test fails. The account gets its own tmp and .php-sessions folders in the home
+#       (mode 700) that the pool uses for temporary files, uploads and sessions, and confines the pool to the home
+#       (open_basedir) with the program-starting functions disabled; a server whose /tmp is not sticky is
+#       refused. Refuses (exit 1) while SELinux is enforcing, because the files it writes are not labelled for it.
 # Usage (root, called by hostpanel-ssh-key-agent): ensure-website <account> <hostname> <docroot> <php|""> <link_root 0|1>
 # Exit: 0 done, 2 bad arguments, 3 not the account's (hostname or docroot), 4 conflict (a vhost or pool the agent did
 #       not write), 5 php version not installed, other = failed. Prints one
@@ -30,6 +33,7 @@ hp_require_account "$1"
 ! hp_selinux_enforcing || hp_die 1 "SELinux is enforcing; HostPanel cannot label a website for it yet, so no website is written (set SELinux to permissive or disabled, or serve the site by hand)"
 
 hp_detect_web
+hp_require_sticky_tmp
 
 # The document root resolves inside the home and never into .ssh (a symlink cannot lead out either).
 HOME_REAL="$(realpath -- "$HOME_DIR")"
@@ -101,6 +105,14 @@ for i in "${!PARTS[@]}"; do
   hp_say "created ${PARTS[$i]}"
 done
 
+# 1b. The account's own temporary and session folders, so nothing of it lives in the shared /tmp.
+for PRIVATE in "$PRIVATE_TMP_DIR" "$PRIVATE_SESSION_DIR"; do
+  if hp_private_dir "$PRIVATE" "$OWNER_IDS"; then
+    CHANGED=1
+    hp_say "created $PRIVATE"
+  fi
+done
+
 # 2. The account's php-fpm pool for this version. Behind Apache the pool revalidates OPcache and the realpath cache on
 #    every request when any website of the account at this version has link_root (nginx resolves the link itself
 #    with $realpath_root), so a symlink switch shows at once.
@@ -124,6 +136,12 @@ pm.max_children = 4
 pm.max_requests = 4000
 pm.process_idle_timeout = 15s
 catch_workers_output = yes
+env[TMPDIR] = $HOME_L/$PRIVATE_TMP_DIR
+php_admin_value[sys_temp_dir] = $HOME_L/$PRIVATE_TMP_DIR
+php_admin_value[upload_tmp_dir] = $HOME_L/$PRIVATE_TMP_DIR
+php_admin_value[session.save_path] = $HOME_L/$PRIVATE_SESSION_DIR
+php_admin_value[open_basedir] = $HOME_L/
+php_admin_value[disable_functions] = $PHP_DISABLED_FUNCTIONS
 POOL
     if [ "$LINK_LINES" = 1 ]; then
       printf '%s\n' 'php_admin_value[opcache.validate_timestamps] = 1' 'php_admin_value[opcache.revalidate_freq] = 0' \

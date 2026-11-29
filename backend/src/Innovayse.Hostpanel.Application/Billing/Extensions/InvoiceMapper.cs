@@ -76,5 +76,7 @@ public static class InvoiceMapper
             item.Quantity,
             item.Amount,
             item.DiscountPercent,
+            item.TaxRate,
+            item.TaxAmount,
             item.ProductSnapshot?.Sku);
 }

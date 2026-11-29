@@ -5,7 +5,7 @@
  * person" list, the new orders and clients, invoice status and open ticket charts, and the server capacity beside
  * the latest invoices.
  *
- * Reads `stores/dashboard`. The period toggle reloads the chart series, and with them the charts and the revenue
+ * Reads `stores/dashboard`. The period toggle and the currency filter reload the chart series, and with them the charts and the revenue
  * tile. A refusal of the statistics shows the store's sentence in an error state; a refusal of the chart series or
  * of a panel list leaves that part empty and shows an alert. Every block keeps its place and shows its own
  * placeholders while its data loads.
@@ -25,8 +25,10 @@ import UiGrid from '@/components/ui/UiGrid.vue'
 import UiSplit from '@/components/ui/UiSplit.vue'
 import UiPageHeader from '@/components/ui/UiPageHeader.vue'
 import UiSegmented from '@/components/ui/UiSegmented.vue'
+import UiSelect from '@/components/ui/UiSelect.vue'
 import UiStack from '@/components/ui/UiStack.vue'
 import UiStatRow from '@/components/ui/UiStatRow.vue'
+import { useCurrencyFilterOptions } from '@/composables/useCurrencyFilterOptions'
 import { dayPartOf, formatChange } from '@/lib/dashboardOverview'
 import { formatCurrencyWhole } from '@/lib/money'
 import { schemaHeader } from '@/lib/schemaHeader'
@@ -72,6 +74,27 @@ const period = computed<string>({
   },
 })
 
+/** The currency filter's choices and the loader of the currencies behind them. */
+const { options: currencyOptions, load: loadCurrencies } = useCurrencyFilterOptions()
+
+/** The invoice currency the income is limited to; choosing another one reloads the chart series. */
+const currency = computed<string>({
+  /**
+   * Reads the chosen currency.
+   *
+   * @returns The currency the store holds; empty for every currency.
+   */
+  get: () => store.currency,
+  /**
+   * Loads the series limited to the currency the filter chose.
+   *
+   * @param value - The currency code, or empty for every currency.
+   */
+  set: (value) => {
+    void store.fetchCharts(store.period, value)
+  },
+})
+
 /** The greeting for the part of the day it is now. */
 const greeting = computed<string>(() => t(`dashboard.greeting.${dayPartOf(new Date().getHours())}`))
 
@@ -114,6 +137,7 @@ const figures = computed<Record<string, UiStatFigure>>(() => Object.fromEntries(
 onMounted(() => {
   void store.fetchStats()
   void store.fetchCharts()
+  void loadCurrencies()
   void store.fetchOverview()
 })
 </script>
@@ -122,6 +146,7 @@ onMounted(() => {
   <UiStack :gap="UiGap.None">
     <UiPageHeader v-bind="schemaHeader(schema, t, { title: greeting })" data-testid="dashboard-header">
       <template #actions>
+        <UiSelect v-model="currency" :options="currencyOptions" :placeholder="t('shared.currency')" data-testid="dashboard-currency" />
         <UiSegmented v-model="period" :items="periodItems" :aria-label="t('dashboard.period.label')" data-testid="dashboard-period" />
       </template>
     </UiPageHeader>

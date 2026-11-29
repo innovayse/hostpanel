@@ -25,7 +25,7 @@ public sealed class StartMyTrialTests(IntegrationTestFactory factory) : IClassFi
     public async Task Start_CreatesAnActiveTrialServiceWithoutOrderOrInvoiceAsync()
     {
         var productId = await SeedProductAsync(trialEnabled: true, days: 14, monthlyPrice: 4.5m);
-        var (client, clientId, _) = await ClientsTestSeeds.RegisterClientAsync(factory, "start-trial");
+        var (client, clientId, _) = await ClientsTestSeeds.RegisterClientAsync(factory, "start-trial", emailVerified: true);
 
         var response = await client.PostAsJsonAsync("/api/me/services/trial", new { productId });
 
@@ -36,7 +36,9 @@ public sealed class StartMyTrialTests(IntegrationTestFactory factory) : IClassFi
         var service = await context.ClientServices.AsNoTracking().FirstAsync(s => s.Id == serviceId);
         service.ClientId.Should().Be(clientId);
         service.TrialStatus.Should().Be(TrialStatus.Active);
-        service.TrialEndsAt.Should().BeCloseTo(DateTimeOffset.UtcNow.AddDays(14), TimeSpan.FromMinutes(5));
+        // A hosting trial counts its days from the activation, so it has no end before the client sets it up.
+        service.TrialDays.Should().Be(14);
+        service.TrialEndsAt.Should().BeNull();
         service.FirstPaymentAmount.Should().Be(0m);
         service.RecurringAmount.Should().Be(4.5m);
         (await context.Orders.AnyAsync(o => o.ClientId == clientId)).Should().BeFalse();
@@ -49,7 +51,7 @@ public sealed class StartMyTrialTests(IntegrationTestFactory factory) : IClassFi
     public async Task Start_ThenReads_CarryTheTrialFieldsAsync()
     {
         var productId = await SeedProductAsync(trialEnabled: true, days: 14, monthlyPrice: 4.5m);
-        var (client, clientId, _) = await ClientsTestSeeds.RegisterClientAsync(factory, "start-trial-dto");
+        var (client, clientId, _) = await ClientsTestSeeds.RegisterClientAsync(factory, "start-trial-dto", emailVerified: true);
         var started = await client.PostAsJsonAsync("/api/me/services/trial", new { productId });
         var serviceId = await started.Content.ReadFromJsonAsync<int>();
         using (var scope = factory.Services.CreateScope())
@@ -109,7 +111,7 @@ public sealed class StartMyTrialTests(IntegrationTestFactory factory) : IClassFi
     public async Task Start_OnADigitalProduct_ActivatesTheServiceAtOnceAsync()
     {
         var productId = await SeedProductAsync(trialEnabled: true, days: 14, monthlyPrice: 4.5m, type: ProductType.Digital);
-        var (client, _, _) = await ClientsTestSeeds.RegisterClientAsync(factory, "start-trial-digital");
+        var (client, _, _) = await ClientsTestSeeds.RegisterClientAsync(factory, "start-trial-digital", emailVerified: true);
 
         var response = await client.PostAsJsonAsync("/api/me/services/trial", new { productId });
 
@@ -126,7 +128,7 @@ public sealed class StartMyTrialTests(IntegrationTestFactory factory) : IClassFi
     public async Task Start_OnAHostingProduct_LeavesTheServicePendingAsync()
     {
         var productId = await SeedProductAsync(trialEnabled: true, days: 14, monthlyPrice: 4.5m);
-        var (client, _, _) = await ClientsTestSeeds.RegisterClientAsync(factory, "start-trial-hosting");
+        var (client, _, _) = await ClientsTestSeeds.RegisterClientAsync(factory, "start-trial-hosting", emailVerified: true);
 
         var response = await client.PostAsJsonAsync("/api/me/services/trial", new { productId });
 
@@ -142,7 +144,7 @@ public sealed class StartMyTrialTests(IntegrationTestFactory factory) : IClassFi
     public async Task Start_Twice_IsRefusedAsync()
     {
         var productId = await SeedProductAsync(trialEnabled: true, days: 7, monthlyPrice: 3m);
-        var (client, _, _) = await ClientsTestSeeds.RegisterClientAsync(factory, "start-trial-twice");
+        var (client, _, _) = await ClientsTestSeeds.RegisterClientAsync(factory, "start-trial-twice", emailVerified: true);
         (await client.PostAsJsonAsync("/api/me/services/trial", new { productId })).StatusCode.Should().Be(HttpStatusCode.Created);
 
         var second = await client.PostAsJsonAsync("/api/me/services/trial", new { productId });
@@ -157,7 +159,7 @@ public sealed class StartMyTrialTests(IntegrationTestFactory factory) : IClassFi
     public async Task Start_OnAProductWithoutATrial_IsRefusedAsync()
     {
         var productId = await SeedProductAsync(trialEnabled: false, days: 7, monthlyPrice: 3m);
-        var (client, _, _) = await ClientsTestSeeds.RegisterClientAsync(factory, "start-trial-off");
+        var (client, _, _) = await ClientsTestSeeds.RegisterClientAsync(factory, "start-trial-off", emailVerified: true);
 
         var response = await client.PostAsJsonAsync("/api/me/services/trial", new { productId });
 
@@ -171,7 +173,7 @@ public sealed class StartMyTrialTests(IntegrationTestFactory factory) : IClassFi
     public async Task Start_OnAnInactiveProduct_IsRefusedAsync()
     {
         var productId = await SeedProductAsync(trialEnabled: true, days: 7, monthlyPrice: 3m, active: false);
-        var (client, _, _) = await ClientsTestSeeds.RegisterClientAsync(factory, "start-trial-inactive");
+        var (client, _, _) = await ClientsTestSeeds.RegisterClientAsync(factory, "start-trial-inactive", emailVerified: true);
 
         var response = await client.PostAsJsonAsync("/api/me/services/trial", new { productId });
 
@@ -189,7 +191,7 @@ public sealed class StartMyTrialTests(IntegrationTestFactory factory) : IClassFi
     public async Task Start_ByASuspendedOrClosedAccount_IsRefusedAsync(ClientStatus status, string expectedCode)
     {
         var productId = await SeedProductAsync(trialEnabled: true, days: 7, monthlyPrice: 3m);
-        var (client, clientId, _) = await ClientsTestSeeds.RegisterClientAsync(factory, $"start-trial-status-{status}");
+        var (client, clientId, _) = await ClientsTestSeeds.RegisterClientAsync(factory, $"start-trial-status-{status}", emailVerified: true);
         await ClientStatusSeeds.SetAsync(factory, clientId, status);
 
         var response = await client.PostAsJsonAsync("/api/me/services/trial", new { productId });
@@ -204,7 +206,7 @@ public sealed class StartMyTrialTests(IntegrationTestFactory factory) : IClassFi
     public async Task Start_ByAUserWithoutThePermission_IsRefusedAsync()
     {
         var productId = await SeedProductAsync(trialEnabled: true, days: 7, monthlyPrice: 3m);
-        var (_, ownerId, _) = await ClientsTestSeeds.RegisterClientAsync(factory, "start-trial-owner");
+        var (_, ownerId, _) = await ClientsTestSeeds.RegisterClientAsync(factory, "start-trial-owner", emailVerified: true);
         var user = await ClientsTestSeeds.LinkedToAsync(factory, "start-trial-denied", ownerId, ClientPermission.ViewEmails);
 
         var response = await user.PostAsJsonAsync("/api/me/services/trial", new { productId });
@@ -228,7 +230,7 @@ public sealed class StartMyTrialTests(IntegrationTestFactory factory) : IClassFi
     [Fact]
     public async Task Start_WithProductIdZero_IsAValidationErrorAsync()
     {
-        var (client, _, _) = await ClientsTestSeeds.RegisterClientAsync(factory, "start-trial-zero");
+        var (client, _, _) = await ClientsTestSeeds.RegisterClientAsync(factory, "start-trial-zero", emailVerified: true);
 
         var response = await client.PostAsJsonAsync("/api/me/services/trial", new { productId = 0 });
 
@@ -246,7 +248,7 @@ public sealed class StartMyTrialTests(IntegrationTestFactory factory) : IClassFi
             ("USD", BillingCycle.Quarterly, 6m),
             ("USD", BillingCycle.Annual, 8m),
         ]);
-        var (client, _, _) = await ClientsTestSeeds.RegisterClientAsync(factory, "start-trial-cheapest");
+        var (client, _, _) = await ClientsTestSeeds.RegisterClientAsync(factory, "start-trial-cheapest", emailVerified: true);
 
         var response = await client.PostAsJsonAsync("/api/me/services/trial", new { productId });
 
@@ -266,7 +268,7 @@ public sealed class StartMyTrialTests(IntegrationTestFactory factory) : IClassFi
             ("USD", BillingCycle.Monthly, 0m),
             ("USD", BillingCycle.Annual, 8m),
         ]);
-        var (client, _, _) = await ClientsTestSeeds.RegisterClientAsync(factory, "start-trial-zero-skip");
+        var (client, _, _) = await ClientsTestSeeds.RegisterClientAsync(factory, "start-trial-zero-skip", emailVerified: true);
 
         var response = await client.PostAsJsonAsync("/api/me/services/trial", new { productId });
 
@@ -286,7 +288,7 @@ public sealed class StartMyTrialTests(IntegrationTestFactory factory) : IClassFi
     public async Task Start_WithoutAUsablePrice_IsRefusedAndRecordsNothingAsync(string currency, int amount)
     {
         var productId = await SeedProductAsync(true, 7, null, prices: [(currency, BillingCycle.Monthly, (decimal)amount)]);
-        var (client, clientId, _) = await ClientsTestSeeds.RegisterClientAsync(factory, $"start-trial-noprice-{currency}-{amount}");
+        var (client, clientId, _) = await ClientsTestSeeds.RegisterClientAsync(factory, $"start-trial-noprice-{currency}-{amount}", emailVerified: true);
 
         var response = await client.PostAsJsonAsync("/api/me/services/trial", new { productId });
 

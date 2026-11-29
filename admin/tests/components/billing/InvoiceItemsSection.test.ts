@@ -33,7 +33,7 @@ describe('InvoiceItemsSection', () => {
         invoice: invoiceFixture({
           currency: 'AMD',
           amounts: { ...invoiceFixture().amounts, total: 24000, subTotal: 24000 },
-          items: [{ id: 11, description: 'Managed hosting', unitPrice: 24000, quantity: 1, amount: 24000, sku: null }],
+          items: [{ id: 11, description: 'Managed hosting', unitPrice: 24000, quantity: 1, amount: 24000, taxRate: 0, taxAmount: 0, sku: null }],
         }),
         readonly: true,
       },
@@ -90,8 +90,8 @@ describe('InvoiceItemsSection', () => {
     })
     const invoice = invoiceFixture({
       items: [
-        { id: 11, description: 'Hosting', unitPrice: 10, quantity: 3, amount: 30, sku: null },
-        { id: 12, description: 'Setup', unitPrice: 5, quantity: 1, amount: 5, sku: null },
+        { id: 11, description: 'Hosting', unitPrice: 10, quantity: 3, amount: 30, taxRate: 0, taxAmount: 0, sku: null },
+        { id: 12, description: 'Setup', unitPrice: 5, quantity: 1, amount: 5, taxRate: 0, taxAmount: 0, sku: null },
       ],
     })
     const wrapper = mountWithApp(InvoiceItemsSection, { props: { invoice } })
@@ -125,7 +125,7 @@ describe('InvoiceItemsSection', () => {
     const wrapper = mountWithApp(InvoiceItemsSection, { props: { invoice: invoiceFixture() } })
 
     await wrapper.setProps({
-      invoice: invoiceFixture({ items: [{ id: 11, description: 'Renamed', unitPrice: 100, quantity: 1, amount: 100, sku: null }] }),
+      invoice: invoiceFixture({ items: [{ id: 11, description: 'Renamed', unitPrice: 100, quantity: 1, amount: 100, taxRate: 0, taxAmount: 0, sku: null }] }),
     })
 
     expect((wrapper.get('[data-testid="billing-invoice-item-description-0"]').element as HTMLTextAreaElement).value)
@@ -177,7 +177,7 @@ describe('InvoiceItemsSection', () => {
       props: {
         invoice: invoiceFixture({
           currency: 'AMD',
-          items: [{ id: 11, description: 'Managed hosting', unitPrice: 24000, quantity: 2, amount: 48000, sku: null }],
+          items: [{ id: 11, description: 'Managed hosting', unitPrice: 24000, quantity: 2, amount: 48000, taxRate: 0, taxAmount: 0, sku: null }],
         }),
       },
     })

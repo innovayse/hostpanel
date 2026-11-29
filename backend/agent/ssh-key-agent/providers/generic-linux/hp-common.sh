@@ -419,6 +419,42 @@ hp_selinux_enforcing() {
   [ -x "$SBIN/getenforce" ] && [ "$("$SBIN/getenforce" 2>/dev/null)" = Enforcing ]
 }
 
+# ----------------------------------------------------------------------------- private tmp
+# The folders of an account's home that replace the shared /tmp and the shared session directory: the pool's temporary
+# and upload directory and its PHP sessions. The jail's login profile (written by the agent) points TMPDIR at the first.
+PRIVATE_TMP_DIR="tmp"
+PRIVATE_SESSION_DIR=".php-sessions"
+
+# The functions a pool disables: each starts another program, so a site could leave the confinement of its own account.
+PHP_DISABLED_FUNCTIONS="exec,passthru,shell_exec,system,proc_open,popen,pcntl_exec"
+
+# hp_require_sticky_tmp: refuses (exit 1) a server whose /tmp is not sticky, because any account could then delete or
+# replace another account's temporary files there. Fix with `chmod 1777 /tmp`.
+hp_require_sticky_tmp() {
+  [ -k "$ROOT/tmp" ] || hp_die 1 "/tmp is not sticky; run chmod 1777 /tmp so one account cannot replace another account's temporary files"
+}
+
+# hp_private_dir <name> <owner uid:gid>: makes sure the folder <name> of the account's home is a real folder owned by
+# the account with mode 700. A missing one is made, tracked so a failed run removes it again, and the function returns 0;
+# an existing one is repaired to that owner and mode (returns 1), because the helper runs as root and a customer's
+# session files must not be reachable by another account. A symlink or anything that is not a folder is refused (exit 1):
+# following it could point the pool outside the home.
+hp_private_dir() {
+  local dir="$HOME_DIR/$1"
+  if [ -L "$dir" ] || { [ -e "$dir" ] && [ ! -d "$dir" ]; }; then
+    hp_die 1 "$1 in the home of $ACCOUNT is not a plain folder; remove it so the helper can make its own"
+  fi
+  if [ -d "$dir" ]; then
+    "$BIN/chown" -h "$2" "$dir"
+    chmod 700 "$dir"
+    return 1
+  fi
+  mkdir -- "$dir"
+  hp_track_dir "$dir"
+  "$BIN/chown" -h "$2" "$dir"
+  chmod 700 "$dir"
+}
+
 # ----------------------------------------------------------------------------- jail contents
 # hp_logical <path>: the logical path (without HP_ROOT) of a file path; false when it lies outside HP_ROOT.
 hp_logical() {

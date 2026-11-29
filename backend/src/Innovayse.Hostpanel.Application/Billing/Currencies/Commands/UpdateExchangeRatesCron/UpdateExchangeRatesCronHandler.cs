@@ -77,8 +77,13 @@ public sealed class UpdateExchangeRatesCronHandler
 
         var result = outcome.Value!;
         _logger.LogInformation(
-            "UpdateExchangeRatesCron: updated {UpdatedCount} rates ({Updated}); the source did not quote {MissingCount} ({Missing}).",
-            result.Updated.Count, string.Join(", ", result.Updated), result.Missing.Count, string.Join(", ", result.Missing));
+            "UpdateExchangeRatesCron: updated {UpdatedCount} rates ({Updated}); the source did not quote {MissingCount} ({Missing}); left {ManualCount} manual ({Manual}).",
+            result.Updated.Count,
+            string.Join(", ", result.Updated),
+            result.Missing.Count,
+            string.Join(", ", result.Missing),
+            result.Manual.Count,
+            string.Join(", ", result.Manual));
     }
 
     /// <summary>Logs why the update was refused: no base currency yet is expected, anything else is a warning.</summary>

@@ -1636,6 +1636,9 @@
   <data name="ORDER_TRIAL_ALREADY_USED" xml:space="preserve">
     <value>Вы уже использовали бесплатный пробный период этого продукта.</value>
   </data>
+  <data name="TRIAL_EMAIL_NOT_VERIFIED" xml:space="preserve">
+    <value>Подтвердите адрес электронной почты, чтобы начать бесплатный пробный период.</value>
+  </data>
   <data name="PRODUCT_TRIAL_NOT_AVAILABLE" xml:space="preserve">
     <value>У этого продукта нет бесплатного пробного периода.</value>
   </data>

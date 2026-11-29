@@ -1,3 +1,4 @@
+using Innovayse.Hostpanel.Application.Billing.Currencies.Commands.ReleaseManualRate;
 using Innovayse.Hostpanel.Application.Billing.Currencies.Commands.SetBaseCurrency;
 using Innovayse.Hostpanel.Application.Billing.Currencies.Commands.UpdateExchangeRates;
 using Innovayse.Hostpanel.Application.Billing.Currencies.Commands.UpsertCurrency;
@@ -79,7 +80,24 @@ public sealed class CurrenciesController : BaseApiController
         return HandleResult(outcome);
     }
 
-    /// <summary>Refreshes every non-base rate from the configured rate source.</summary>
+    /// <summary>Lets the scheduled and manual refresh overwrite a rate that was set by hand again.</summary>
+    /// <param name="code">ISO 4217 alpha code of the currency to release.</param>
+    /// <param name="ct">Cancellation token.</param>
+    /// <returns>204 when released; 404 when the code names no configured currency; 400 when the code is malformed; 401 without a session; 403 for a caller who is not an admin; 429 when the rate limit is hit.</returns>
+    [HttpPost("{code}/release-manual-rate")]
+    [Authorize(Policy = Policies.Admin)]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
+    [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status403Forbidden)]
+    [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status404NotFound)]
+    public async Task<IActionResult> ReleaseManualRateAsync(string code, CancellationToken ct)
+    {
+        var outcome = await _bus.InvokeAsync<Result>(new ReleaseManualRateCommand(code), ct);
+        return HandleResult(outcome);
+    }
+
+    /// <summary>Refreshes every non-base rate that was not set by hand from the configured rate source.</summary>
     /// <param name="ct">Cancellation token.</param>
     /// <returns>
     /// 200 with what was updated and what the source did not quote; 503 (with <c>Retry-After</c>) when

@@ -220,7 +220,11 @@ const router = createRouter({
         // under Integrations, so a bookmark to the old address goes there.
         { path: 'settings/gateways', redirect: AppRoute.IntegrationsPayments },
         { path: 'settings/currencies', component: lazy('views/CurrenciesView.vue') },
+        { path: 'settings/currencies/create', component: lazy('views/CurrencyFormView.vue') },
+        { path: 'settings/currencies/:code/edit', component: lazy('views/CurrencyFormView.vue') },
         { path: 'settings/tax-rules', component: lazy('views/TaxRulesView.vue') },
+        { path: 'settings/tax-rules/create', component: lazy('views/TaxRuleFormView.vue') },
+        { path: 'settings/tax-rules/:id/edit', component: lazy('views/TaxRuleFormView.vue') },
         { path: 'settings/vat-rates', component: lazy('views/VatRatesView.vue') },
         { path: 'storefront/testimonials', component: lazy('views/TestimonialsView.vue') },
         { path: 'storefront/testimonials/create', component: lazy('views/TestimonialFormView.vue') },

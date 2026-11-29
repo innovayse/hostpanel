@@ -5,12 +5,13 @@
 
 import { describe, expect, it, vi } from 'vitest'
 import { useTaxRulesStore } from '@/stores/taxRules'
+import { TaxRuleAudience, TaxType } from '@/types/taxrule'
 import type { SaveTaxRulePayload } from '@/types/taxrule'
 import { callOf, json, problem, stubFetch } from '../helpers/fetch'
 import { installStoreHooks, NO_ANSWER } from '../helpers/storeHooks'
 
 /** A rule's fields as the form sends them. */
-const payload: SaveTaxRulePayload = { name: 'Germany VAT', country: 'DE', region: null, ratePercent: 19, isEnabled: true }
+const payload: SaveTaxRulePayload = { name: 'Germany VAT', country: 'DE', region: null, ratePercent: 19, isEnabled: true, type: TaxType.Vat, appliesTo: TaxRuleAudience.All }
 
 describe('taxRulesStore', () => {
   installStoreHooks()
@@ -36,21 +37,21 @@ describe('taxRulesStore', () => {
     expect(store.loading).toBe(false)
   })
 
-  it('create returns true and leaves the list to the screen', async () => {
+  it('create returns the new id and leaves the list to the screen', async () => {
     const mock = stubFetch(json(7, 201))
     const store = useTaxRulesStore()
 
-    expect(await store.create(payload)).toBe(true)
+    expect(await store.create(payload)).toBe(7)
     expect(mock).toHaveBeenCalledTimes(1)
     expect(store.taxRules).toEqual([])
     expect(store.actionError).toBeNull()
   })
 
-  it('create returns false and stores the API sentence on refusal', async () => {
+  it('create returns null and stores the API sentence on refusal', async () => {
     stubFetch(problem('A rule for this country exists.', 409))
     const store = useTaxRulesStore()
 
-    expect(await store.create(payload)).toBe(false)
+    expect(await store.create(payload)).toBeNull()
     expect(store.actionError).toBe('A rule for this country exists.')
   })
 

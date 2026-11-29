@@ -22,7 +22,8 @@
     "decimals": "Dezimalstellen",
     "rateToBase": "Kurs zur Basiswährung",
     "base": "Basis",
-    "enabled": "Aktiviert"
+    "enabled": "Aktiviert",
+    "rateUpdatedAt": "Kurs aktualisiert"
   },
   "makeBase": "Als Basis festlegen",
   "baseBadge": "Basis",
@@ -47,7 +48,9 @@
     "ratesUpdated": "Kurse aktualisiert: {updated}{missing}",
     "ratesMissing": "; nicht notiert: {codes}",
     "pricesUpdated": "{count} Produktpreiszeile neu berechnet. | {count} Produktpreiszeilen neu berechnet.",
-    "none": "keine"
+    "none": "keine",
+    "rateReleased": "Der Kurs von {code} ist nicht mehr fixiert, die nächste Aktualisierung kann ihn ändern.",
+    "ratesManual": "; manuell gesetzt belassen: {codes}"
   },
   "form": {
     "editTitle": "Währung bearbeiten",
@@ -70,11 +73,19 @@
     "formatSample": "Formatbeispiel: 2.99 → {sample}",
     "decimals": "Dezimalstellen",
     "rateToBase": "Kurs zur Basiswährung",
+    "decimalsPlaceholder": "z. B. 2",
+    "rateToBasePlaceholder": "z. B. 1",
     "rateToBaseBaseHint": "Die Basiswährung hat immer den Wert 1 zu sich selbst.",
     "enabled": {
       "label": "Aktiviert",
       "baseHint": "Die Basiswährung ist immer aktiviert.",
       "hint": "Ob Zahler in dieser Währung abgerechnet werden dürfen"
-    }
-  }
+    },
+    "display": "Darstellung",
+    "rate": "Kurs",
+    "rateToBasePinHint": "Eine Kursänderung fixiert ihn: die tägliche Aktualisierung und die Schaltfläche überspringen diese Währung, bis Sie die Fixierung aufheben.",
+    "notFound": "Währung {key} wurde nicht gefunden."
+  },
+  "releaseRate": "Manuellen Kurs freigeben",
+  "manualBadge": "Manuell"
 }

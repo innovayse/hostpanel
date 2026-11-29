@@ -1,6 +1,6 @@
 <script setup lang="ts">
 /**
- * Annual income report: income per month of the chosen year, as a bar chart and a table.
+ * Annual income report: income per month of the chosen year, as a bar chart and a table, optionally limited to the invoices of one currency (still shown in the base currency).
  */
 import { computed, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
@@ -23,10 +23,13 @@ const { t } = useI18n()
 /** The year being reported. */
 const year = ref(currentYear())
 
-const { data, load } = useReport<ReportMonthIncome[]>(() => reportPath(reportApiPath('annual-income'), { year: year.value }))
+/** The invoice currency the income is limited to; empty for every currency. */
+const invoiceCurrency = ref('')
 
-// Picking another year reloads at once, as the dropdown has always done.
-watch(year, load)
+const { data, load } = useReport<ReportMonthIncome[]>(() => reportPath(reportApiPath('annual-income'), { year: year.value, currency: invoiceCurrency.value }))
+
+// Picking another year or currency reloads at once, as the dropdown has always done.
+watch([year, invoiceCurrency], load)
 
 /** Months with their income; empty until loaded. */
 const rows = computed<ReportMonthIncome[]>(() => data.value ?? [])
@@ -67,6 +70,7 @@ const table = computed<ReportTableData<ReportMonthIncome>>(() => ({
 <template>
   <ReportPage
     v-model:year="year"
+    v-model:currency="invoiceCurrency"
     :schema="schema"
     :retry="load"
     :stats="stats"

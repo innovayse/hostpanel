@@ -5,11 +5,12 @@
 
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { useTaxRulesApi } from '@/composables/apis/useTaxRulesApi'
+import { TaxRuleAudience, TaxType } from '@/types/taxrule'
 import type { SaveTaxRulePayload } from '@/types/taxrule'
 import { callOf, json, problem, stubFetch } from '../../helpers/fetch'
 
 /** A rule's fields as the form sends them. */
-const payload: SaveTaxRulePayload = { name: 'Germany VAT', country: 'DE', region: null, ratePercent: 19, isEnabled: true }
+const payload: SaveTaxRulePayload = { name: 'Germany VAT', country: 'DE', region: null, ratePercent: 19, isEnabled: true, type: TaxType.Vat, appliesTo: TaxRuleAudience.All }
 
 afterEach(() => {
   vi.unstubAllGlobals()

@@ -234,5 +234,10 @@
   "signOut": "Sign out",
   "viewAll": "View all",
   "createQuote": "Create quote",
-  "createInvoice": "Create invoice"
+  "createInvoice": "Create invoice",
+  "allCurrencies": "All currencies",
+  "entryNotFound": "Entry #{key} was not found.",
+  "unsavedChanges": "Unsaved changes",
+  "unsavedChangesMessage": "You have unsaved changes. Are you sure you want to leave?",
+  "leave": "Leave"
 }

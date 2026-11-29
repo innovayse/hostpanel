@@ -1,11 +1,11 @@
 /**
- * Tests for StorefrontFormShell: the slot, the loading and error states, the
+ * Tests for EntityFormShell: the slot, the loading and error states, the
  * Cancel / Save events and the question asked when leaving with unsaved edits.
  */
 import { describe, expect, it, vi } from 'vitest'
 import { defineComponent, h } from 'vue'
 import UiField from '@/components/ui/UiField.vue'
-import StorefrontFormShell from '@/components/storefront/StorefrontFormShell.vue'
+import EntityFormShell from '@/components/forms/EntityFormShell.vue'
 import { mountScreen } from '../../helpers/mount'
 
 /** Props every mount starts from. */
@@ -27,10 +27,10 @@ const baseProps = {
  */
 const hostWith = (overrides: Record<string, unknown> = {}) =>
   defineComponent({
-    setup: () => () => h(StorefrontFormShell, { ...baseProps, ...overrides }, { default: () => h('p', { 'data-testid': 'body' }, 'Fields') }),
+    setup: () => () => h(EntityFormShell, { ...baseProps, ...overrides }, { default: () => h('p', { 'data-testid': 'body' }, 'Fields') }),
   })
 
-describe('StorefrontFormShell', () => {
+describe('EntityFormShell', () => {
   it('draws the body and the save button label, and no trail of its own (the top bar draws it)', async () => {
     const { wrapper } = await mountScreen(hostWith())
 
@@ -59,7 +59,7 @@ describe('StorefrontFormShell', () => {
   it('provides the loading flag so a field below draws a skeleton', async () => {
     const field = defineComponent({ setup: () => () => h(UiField, { label: 'Name' }, { default: () => h('input') }) })
     const host = defineComponent({
-      setup: () => () => h(StorefrontFormShell, { ...baseProps, loading: true }, { default: () => h(field) }),
+      setup: () => () => h(EntityFormShell, { ...baseProps, loading: true }, { default: () => h(field) }),
     })
     const { wrapper } = await mountScreen(host)
 
@@ -76,7 +76,7 @@ describe('StorefrontFormShell', () => {
 
   it('shows a refused load with a retry instead of the body', async () => {
     const { wrapper } = await mountScreen(hostWith({ loadError: 'Widgets are locked.' }))
-    const shell = wrapper.findComponent(StorefrontFormShell)
+    const shell = wrapper.findComponent(EntityFormShell)
 
     expect(wrapper.get('[data-testid="widget-form-load-error"]').text()).toBe('Widgets are locked.')
     expect(wrapper.find('[data-testid="body"]').exists()).toBe(false)
@@ -87,7 +87,7 @@ describe('StorefrontFormShell', () => {
 
   it('emits save and cancel from the footer', async () => {
     const { wrapper } = await mountScreen(hostWith())
-    const shell = wrapper.findComponent(StorefrontFormShell)
+    const shell = wrapper.findComponent(EntityFormShell)
 
     await wrapper.get('[data-testid="settings-form-save"]').trigger('click')
     await wrapper.get('[data-testid="settings-form-cancel"]').trigger('click')

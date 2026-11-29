@@ -5,7 +5,7 @@
  * with an `ApiError`; turning that into words is `lib/errorHandler.ts`'s job.
  */
 
-import { useApi } from '@/composables/useApi'
+import { buildQuery, useApi } from '@/composables/useApi'
 import type { ActivityEvent } from '@/types/activityevent'
 import { HttpMethod } from '@/types/http'
 import type { DashboardCharts, DashboardPeriod } from '@/types/dashboardcharts'
@@ -32,10 +32,11 @@ export const useDashboardApi = () => {
    * Reads the series the dashboard charts draw.
    *
    * @param period - How far back the series reach.
+   * @param currency - Invoice currency the income is limited to; empty for every currency.
    * @returns Income per day, new orders and clients per day, invoices by status and open tickets by priority.
    */
-  const fetchCharts = (period: DashboardPeriod): Promise<DashboardCharts> =>
-    request<DashboardCharts>(`${ApiPath.AdminDashboard}/charts?period=${period}`)
+  const fetchCharts = (period: DashboardPeriod, currency: string): Promise<DashboardCharts> =>
+    request<DashboardCharts>(`${ApiPath.AdminDashboard}/charts${buildQuery({ period, currency })}`)
 
   /**
    * Reads the recent activity feed.

@@ -1,3 +1,5 @@
+using Innovayse.Hostpanel.Application.Auth.Common;
+using Innovayse.Hostpanel.Application.Auth.Queries.GetEmailVerified;
 using Innovayse.Hostpanel.Application.Clients.Extensions;
 using Innovayse.Hostpanel.Application.Common.Errors;
 using Innovayse.Hostpanel.Application.Common.Interfaces;
@@ -46,7 +48,7 @@ public sealed class StartMyTrialHandler
     /// <param name="cmd">The product.</param>
     /// <param name="ct">Cancellation token.</param>
     /// <returns>
-    /// The new service id, <c>CLIENT_PROFILE_NOT_FOUND</c>, <c>CLIENT_SUSPENDED</c> or <c>CLIENT_CLOSED</c> when the account
+    /// The new service id, <c>TRIAL_EMAIL_NOT_VERIFIED</c> when the caller's email is not verified, <c>CLIENT_PROFILE_NOT_FOUND</c>, <c>CLIENT_SUSPENDED</c> or <c>CLIENT_CLOSED</c> when the account
     /// may not order, <c>PRODUCT_NOT_FOUND</c>, <c>PRODUCT_NOT_AVAILABLE</c> when the product is not active,
     /// <c>PRODUCT_PRICE_UNAVAILABLE</c> when it has no priced billing cycle in the client's currency, <c>PRODUCT_TRIAL_NOT_AVAILABLE</c> when it offers no trial, or the order's
     /// own refusal such as <c>ORDER_TRIAL_ALREADY_USED</c>. A failed activation of a digital trial is not a failure: the
@@ -55,6 +57,14 @@ public sealed class StartMyTrialHandler
     public async Task<Result<int>> HandleAsync(StartMyTrialCommand cmd, CancellationToken ct)
     {
         ArgumentNullException.ThrowIfNull(cmd);
+
+        // A trial is given only to a verified email, so one person cannot take it again with throwaway accounts. An unknown
+        // state counts as unverified: the check fails closed.
+        var verified = await _bus.InvokeAsync<Result<EmailVerifiedDto>>(new GetEmailVerifiedQuery(), ct);
+        if (verified.IsFailure || verified.Value?.Verified is not true)
+        {
+            return Result<int>.FailureCode(HostpanelErrorCodes.TRIAL_EMAIL_NOT_VERIFIED);
+        }
 
         var clientId = await _access.RequireClientIdAsync(ct);
         if (clientId.IsFailure)

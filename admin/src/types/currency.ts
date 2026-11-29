@@ -25,6 +25,10 @@ export interface CurrencyDto {
   decimals: number
   /** How much of the base one unit of this currency is worth. */
   rateToBase: number
+  /** When the rate last changed (a refresh, a manual edit or a base switch), ISO date-time; null until it has. */
+  rateUpdatedAt: string | null
+  /** Whether the rate is pinned by hand, so the daily update and the update button skip it. */
+  isRateManual: boolean
   /** Whether this is the base currency; exactly one row is. */
   isBase: boolean
   /** Whether new clients may still choose it. */
@@ -47,12 +51,20 @@ export interface UpsertCurrencyPayload {
   isEnabled: boolean
 }
 
+/** What the currency form submits: the currency's code plus the body that creates or rewrites it. */
+export interface SaveCurrencyPayload extends UpsertCurrencyPayload {
+  /** ISO 4217 alpha code, any case; the key of the currency, fixed once it exists. */
+  code: string
+}
+
 /** Result of `POST /api/admin/currencies/update-rates`. */
 export interface UpdateExchangeRatesResult {
   /** Codes whose rate was rewritten from the source's quote. */
   updated: string[]
   /** Codes the source did not quote; their stored rate was left alone. */
   missing: string[]
+  /** Codes skipped because their rate is pinned by hand. */
+  manual: string[]
 }
 
 /** Closed set of the ISO 4217 currency codes this panel can price in, as the API sends them. */

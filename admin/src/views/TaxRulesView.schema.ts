@@ -20,6 +20,8 @@ const schema: ListSkeletonSchema = {
       { key: 'name', label: 'taxRules.table.name', align: UiAlign.Left, size: UiColumnSize.Grow },
       { key: 'country', label: 'taxRules.table.country', align: UiAlign.Left },
       { key: 'region', label: 'taxRules.table.region', align: UiAlign.Left },
+      { key: 'type', label: 'taxRules.table.type', align: UiAlign.Left },
+      { key: 'appliesTo', label: 'taxRules.table.appliesTo', align: UiAlign.Left },
       { key: 'rate', label: 'taxRules.table.rate', numeric: true, size: UiColumnSize.Compact },
       { key: 'enabled', label: 'taxRules.table.enabled', align: UiAlign.Left, kind: UiColumnKind.Status },
       { key: 'actions', actions: true },

@@ -28,7 +28,7 @@ public sealed class AnnualIncomeHandler
     }
 
     /// <summary>Handles the query.</summary>
-    /// <param name="query">The year to report on; defaults to the current UTC year.</param>
+    /// <param name="query">The year to report on, which defaults to the current UTC year, and the invoice currency to limit it to, if any.</param>
     /// <param name="ct">Cancellation token.</param>
     /// <returns>Twelve rows, January first, zero-filled for months with no income, in the base currency. Never refuses.</returns>
     public async Task<Result<IReadOnlyList<AnnualIncomeDto>>> HandleAsync(AnnualIncomeQuery query, CancellationToken ct)
@@ -37,7 +37,7 @@ public sealed class AnnualIncomeHandler
 
         var year = query.Year ?? _clock.UtcNow.UtcDateTime.Year;
 
-        var income = await _context.GetYearIncomeAsync(year, ct);
+        var income = await _context.GetYearIncomeAsync(year, query.Currency, ct);
 
         IReadOnlyList<AnnualIncomeDto> rows = [.. income.Months.Select((amount, index) =>
             new AnnualIncomeDto(MonthNames[index], amount, income.Currency))];

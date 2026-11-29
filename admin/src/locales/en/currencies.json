@@ -22,7 +22,8 @@
     "decimals": "Decimals",
     "rateToBase": "Rate to Base",
     "base": "Base",
-    "enabled": "Enabled"
+    "enabled": "Enabled",
+    "rateUpdatedAt": "Rate updated"
   },
   "makeBase": "Make base",
   "baseBadge": "Base",
@@ -47,7 +48,9 @@
     "ratesUpdated": "Rates updated: {updated}{missing}",
     "ratesMissing": "; not quoted: {codes}",
     "pricesUpdated": "{count} product price row recomputed. | {count} product price rows recomputed.",
-    "none": "none"
+    "none": "none",
+    "rateReleased": "The rate of {code} is no longer pinned and the next update may change it.",
+    "ratesManual": "; kept as set by hand: {codes}"
   },
   "form": {
     "editTitle": "Edit Currency",
@@ -70,11 +73,19 @@
     "formatSample": "Format sample: 2.99 → {sample}",
     "decimals": "Decimals",
     "rateToBase": "Rate to Base",
+    "decimalsPlaceholder": "e.g. 2",
+    "rateToBasePlaceholder": "e.g. 1",
     "rateToBaseBaseHint": "The base currency is always worth 1 of itself.",
     "enabled": {
       "label": "Enabled",
       "baseHint": "The base currency is always enabled.",
       "hint": "Whether payers may be billed in this currency"
-    }
-  }
+    },
+    "display": "Display",
+    "rate": "Rate",
+    "rateToBasePinHint": "Changing the rate pins it: the daily update and the update button then skip this currency until you release it.",
+    "notFound": "Currency {key} was not found."
+  },
+  "releaseRate": "Release manual rate",
+  "manualBadge": "Manual"
 }

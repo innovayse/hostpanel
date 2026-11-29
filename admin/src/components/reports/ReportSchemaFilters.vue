@@ -5,15 +5,15 @@
  * Each schema field becomes a captioned `ReportField` whose control the screen puts in the `field-<key>` slot, so the
  * caption, the order and the number of the filters are the schema's and the skeleton of the report shows the very same
  * row. The three period filters need no slot: a field keyed `month`, `year` or `currency` draws its dropdown itself
- * (bound to `v-model:month`, `v-model:year` and `v-model:currency`) unless the screen fills the slot. The card and the
+ * (bound to `v-model:month`, `v-model:year` and `v-model:currency`; the currency one offers every enabled currency and filters by invoice currency) unless the screen fills the slot. The card and the
  * generate button are `ReportFilterBar`.
  */
-import { computed } from 'vue'
+import { computed, onMounted } from 'vue'
 import { useI18n } from 'vue-i18n'
 import ReportField from '@/components/reports/ReportField.vue'
 import ReportFilterBar from '@/components/reports/ReportFilterBar.vue'
 import UiSelect from '@/components/ui/UiSelect.vue'
-import { REPORT_CURRENCY_OPTIONS, ReportCurrency } from '@/lib/money'
+import { useCurrencyFilterOptions } from '@/composables/useCurrencyFilterOptions'
 import { currentYear, monthOptions, ReportPeriodField, yearOptions } from '@/lib/reportsPeriod'
 import { ReportFieldWidth } from '@/utils/ui/reportField'
 import type { ReportSkeletonSchema } from '@/utils/ui/skeletonSchema'
@@ -66,8 +66,18 @@ const year = defineModel<number>('year', { default: currentYear() })
 /** Chosen month, 1 to 12, for a schema with a `month` field. */
 const month = defineModel<number>('month', { default: 1 })
 
-/** Chosen display currency, for a schema with a `currency` field. */
-const currency = defineModel<ReportCurrency>('currency', { default: ReportCurrency.Usd })
+/** Chosen invoice currency, for a schema with a `currency` field; empty for every currency. */
+const currency = defineModel<string>('currency', { default: '' })
+
+/** The currency dropdown's choices and the loader of the currencies behind them. */
+const { options: currencyOptions, load: loadCurrencies } = useCurrencyFilterOptions()
+
+// The list is read only for a report that has the filter.
+onMounted(() => {
+  if ((props.schema.filters ?? []).some(field => field.key === ReportPeriodField.Currency)) {
+    void loadCurrencies()
+  }
+})
 
 /** Width of a period dropdown by its filter key: the year is the narrow one. */
 const PERIOD_WIDTHS: Readonly<Record<string, ReportFieldWidth>> = { [ReportPeriodField.Year]: ReportFieldWidth.Sm }
@@ -99,7 +109,7 @@ const widthOf = (key: string): ReportFieldWidth | undefined => props.widths[key]
         <slot :name="`field-${field.key}`">
           <UiSelect v-if="field.key === ReportPeriodField.Month" v-model="month" :options="months" :placeholder="t('shared.month')" data-testid="report-month" />
           <UiSelect v-else-if="field.key === ReportPeriodField.Year" v-model="year" :options="years" :placeholder="t('shared.year')" data-testid="report-year" />
-          <UiSelect v-else-if="field.key === ReportPeriodField.Currency" v-model="currency" :options="REPORT_CURRENCY_OPTIONS" :placeholder="t('shared.currency')" data-testid="report-currency" />
+          <UiSelect v-else-if="field.key === ReportPeriodField.Currency" v-model="currency" :options="currencyOptions" :placeholder="t('shared.currency')" data-testid="report-currency" />
         </slot>
       </ReportField>
     </template>

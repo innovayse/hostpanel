@@ -11,13 +11,18 @@ public sealed class UpsertCurrencyHandler
     /// <summary>The module's data context.</summary>
     private readonly IHostpanelDbContext _context;
 
+    /// <summary>The clock the rate change moment is read from.</summary>
+    private readonly IClock _clock;
+
     /// <summary>
     ///     Initializes the handler.
     /// </summary>
     /// <param name="context">The module's data context.</param>
-    public UpsertCurrencyHandler(IHostpanelDbContext context)
+    /// <param name="clock">The clock the rate change moment is read from.</param>
+    public UpsertCurrencyHandler(IHostpanelDbContext context, IClock clock)
     {
         _context = context;
+        _clock = clock;
     }
 
     /// <summary>
@@ -45,9 +50,9 @@ public sealed class UpsertCurrencyHandler
 
             // The base is worth one of itself by definition; the form's figure for it is noise,
             // and the domain would refuse it.
-            if (!row.IsBase)
+            if (!row.IsBase && row.RateToBase != cmd.RateToBase)
             {
-                row.UpdateRate(cmd.RateToBase);
+                row.SetManualRate(cmd.RateToBase, _clock.UtcNow);
             }
         }
 

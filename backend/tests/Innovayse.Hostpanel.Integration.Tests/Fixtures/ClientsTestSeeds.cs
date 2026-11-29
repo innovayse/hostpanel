@@ -7,6 +7,8 @@ using Innovayse.Hostpanel.Application.Common.Interfaces;
 using Innovayse.Hostpanel.Application.IntegrationEvents.Contracts;
 using Innovayse.Hostpanel.Domain.Auth.Enums;
 using Innovayse.Hostpanel.Domain.Clients;
+using Innovayse.Hostpanel.Infrastructure.Auth;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 
@@ -235,9 +237,10 @@ public static class ClientsTestSeeds
     /// </summary>
     /// <param name="factory">The factory to register and mint a token from.</param>
     /// <param name="label">Distinguishes the registered address between callers in the same test.</param>
+    /// <param name="emailVerified">Whether the account's email is confirmed before it signs in, for routes that need a verified email.</param>
     /// <returns>The authenticated client, its numeric client id and its Identity subject.</returns>
     public static async Task<SignedInClient> RegisterClientAsync(
-        IntegrationTestFactory factory, string label)
+        IntegrationTestFactory factory, string label, bool emailVerified = false)
     {
         var httpClient = factory.CreateClient();
         var email = $"clients-{label}-{Guid.NewGuid():N}@example.test";
@@ -250,6 +253,14 @@ public static class ClientsTestSeeds
         });
         registered.StatusCode.Should().Be(HttpStatusCode.OK);
         var userId = (await registered.Content.ReadFromJsonAsync<JsonElement>()).GetProperty("userId").GetString()!;
+
+        if (emailVerified)
+        {
+            using var scope = factory.Services.CreateScope();
+            var users = scope.ServiceProvider.GetRequiredService<UserManager<AppUser>>();
+            var user = (await users.FindByEmailAsync(email))!;
+            (await users.ConfirmEmailAsync(user, await users.GenerateEmailConfirmationTokenAsync(user))).Succeeded.Should().BeTrue();
+        }
 
         var token = await factory.GetClientTokenAsync(email, TestPassword);
         httpClient.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", token);

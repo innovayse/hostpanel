@@ -16,6 +16,10 @@ export interface ClientInvoiceItem {
   quantity: number
   /** Line total (`unitPrice` × `quantity`). */
   amount: number
+  /** Tax rate in percent the line was taxed at; `0` when the invoice carries no tax. */
+  taxRate: number
+  /** Tax on the line, in the invoice currency; the lines' tax adds up to the invoice's tax. */
+  taxAmount: number
   /**
    * Client group discount in percent already taken off the list price to reach `unitPrice`;
    * `0` for a line without one.

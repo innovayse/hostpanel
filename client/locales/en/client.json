@@ -481,7 +481,9 @@
       "creditApplied": "Credit Applied",
       "total": "Total",
       "unpaidBanner": "This invoice is due. Please pay to keep your services active.",
-      "reverseCharge": "This invoice is raised under the reverse charge: no VAT is added and you account for it. Your VAT number: {vatNumber}."
+      "reverseCharge": "This invoice is raised under the reverse charge: no VAT is added and you account for it. Your VAT number: {vatNumber}.",
+      "taxWithRate": "Tax ({rate}%)",
+      "lineTax": "Tax {rate}%: {amount}"
     },
     "tickets": {
       "title": "Support Tickets",
@@ -688,6 +690,7 @@
       "langGerman": "German",
       "langSpanish": "Spanish",
       "langFrench": "French",
+      "currency": "Billing Currency",
       "address1": "Address",
       "address2": "Address 2",
       "city": "City",

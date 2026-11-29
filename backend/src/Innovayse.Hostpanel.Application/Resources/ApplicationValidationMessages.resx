@@ -1710,6 +1710,15 @@
   <data name="TaxRuleRegionInvalid" xml:space="preserve">
     <value>Region must not exceed 100 characters.</value>
   </data>
+  <data name="TaxRuleTypeInvalid" xml:space="preserve">
+    <value>Tax type is not valid.</value>
+  </data>
+  <data name="TaxRuleAppliesToInvalid" xml:space="preserve">
+    <value>Tax rule audience is not valid.</value>
+  </data>
+  <data name="TaxRuleDefaultRegionInvalid" xml:space="preserve">
+    <value>A default tax rule covers every country, so it has no region.</value>
+  </data>
   <data name="TaxRuleRateInvalid" xml:space="preserve">
     <value>A tax rate must be between 0 and 100 percent.</value>
   </data>

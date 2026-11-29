@@ -14,13 +14,18 @@ public sealed class SetBaseCurrencyHandler
     /// <summary>The module's data context.</summary>
     private readonly IHostpanelDbContext _context;
 
+    /// <summary>The clock the rate change moment is read from.</summary>
+    private readonly IClock _clock;
+
     /// <summary>
     ///     Initializes the handler.
     /// </summary>
     /// <param name="context">The module's data context.</param>
-    public SetBaseCurrencyHandler(IHostpanelDbContext context)
+    /// <param name="clock">The clock the rate change moment is read from.</param>
+    public SetBaseCurrencyHandler(IHostpanelDbContext context, IClock clock)
     {
         _context = context;
+        _clock = clock;
     }
 
     /// <summary>
@@ -56,6 +61,7 @@ public sealed class SetBaseCurrencyHandler
             return Result.Success();
         }
 
+        var now = _clock.UtcNow;
         var newBaseInOldBase = newBase.RateToBase;
         newBase.MakeBase();
 
@@ -66,7 +72,7 @@ public sealed class SetBaseCurrencyHandler
                 other.UnmakeBase();
             }
 
-            other.UpdateRate(other.RateToBase / newBaseInOldBase);
+            other.UpdateRate(other.RateToBase / newBaseInOldBase, now);
         }
 
         await _context.SaveChangesAsync(ct);

@@ -290,7 +290,8 @@
   },
   "invoiceItems": {
     "removeItem": "Հեռացնել տողը",
-    "tax": "Հարկ"
+    "tax": "Հարկ",
+    "taxRate": "Հարկի դրույք"
   },
   "invoiceFulfilmentTab": {
     "title": "Պատվերների կատարում",

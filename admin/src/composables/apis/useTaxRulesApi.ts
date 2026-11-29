@@ -1,5 +1,5 @@
 /**
- * Endpoints behind the tax rules store: the paged rule list and the create, update and delete of one rule.
+ * Endpoints behind the tax rules store: the paged rule list, the read of one rule and the create, update and delete of one rule.
  *
  * No state lives here; every function rejects with an `ApiError` carrying the problem+json body.
  */
@@ -35,6 +35,14 @@ export const useTaxRulesApi = () => {
     )
 
   /**
+   * Reads one tax rule.
+   *
+   * @param id - The rule's id.
+   * @returns The rule.
+   */
+  const getTaxRule = (id: number): Promise<TaxRuleDto> => request<TaxRuleDto>(`${ApiPath.AdminTaxRules}/${id}`)
+
+  /**
    * Creates a tax rule for a country, or for one region of it.
    *
    * @param payload - The rule's name, country, region, rate and switch.
@@ -62,5 +70,5 @@ export const useTaxRulesApi = () => {
   const deleteTaxRule = (id: number): Promise<void> =>
     request<void>(`${ApiPath.AdminTaxRules}/${id}`, { method: HttpMethod.Delete })
 
-  return { listTaxRules, createTaxRule, updateTaxRule, deleteTaxRule }
+  return { listTaxRules, getTaxRule, createTaxRule, updateTaxRule, deleteTaxRule }
 }

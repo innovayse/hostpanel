@@ -234,5 +234,10 @@
   "signOut": "Ելք",
   "viewAll": "Դիտել բոլորը",
   "createQuote": "Ստեղծել առաջարկ",
-  "createInvoice": "Ստեղծել հաշիվ"
+  "createInvoice": "Ստեղծել հաշիվ",
+  "allCurrencies": "Բոլոր արժույթները",
+  "entryNotFound": "Գրառում #{key}-ը չի գտնվել։",
+  "unsavedChanges": "Չպահված փոփոխություններ",
+  "unsavedChangesMessage": "Դուք ունեք չպահված փոփոխություններ։ Համոզվա՞ծ եք, որ ցանկանում եք հեռանալ։",
+  "leave": "Հեռանալ"
 }

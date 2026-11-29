@@ -481,7 +481,9 @@
       "creditApplied": "Angerechnetes Guthaben",
       "total": "Gesamt",
       "unpaidBanner": "Diese Rechnung ist fällig. Bitte bezahlen Sie sie, damit Ihre Services aktiv bleiben.",
-      "reverseCharge": "Diese Rechnung wird im Reverse-Charge-Verfahren ausgestellt: Es wird keine USt. berechnet, die Steuerschuld geht auf Sie über. Ihre USt-IdNr.: {vatNumber}."
+      "reverseCharge": "Diese Rechnung wird im Reverse-Charge-Verfahren ausgestellt: Es wird keine USt. berechnet, die Steuerschuld geht auf Sie über. Ihre USt-IdNr.: {vatNumber}.",
+      "taxWithRate": "Steuer ({rate} %)",
+      "lineTax": "Steuer {rate} %: {amount}"
     },
     "tickets": {
       "title": "Support-Tickets",
@@ -688,6 +690,7 @@
       "langGerman": "Deutsch",
       "langSpanish": "Spanisch",
       "langFrench": "Französisch",
+      "currency": "Abrechnungswährung",
       "address1": "Adresse",
       "address2": "Adresszusatz",
       "city": "Stadt",

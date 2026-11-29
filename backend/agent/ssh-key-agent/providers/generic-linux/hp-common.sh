@@ -446,13 +446,24 @@ hp_private_dir() {
   fi
   if [ -d "$dir" ]; then
     "$BIN/chown" -h "$2" "$dir"
-    chmod 700 "$dir"
+    hp_chmod_private "$dir"
     return 1
   fi
   mkdir -- "$dir"
   hp_track_dir "$dir"
   "$BIN/chown" -h "$2" "$dir"
-  chmod 700 "$dir"
+  hp_chmod_private "$dir"
+}
+
+# hp_chmod_private <dir>: sets mode 700 on the folder itself, never on what a path swapped for a symlink points at.
+# chmod follows symlinks and the home belongs to the customer, so the helper enters the folder first (cd -P resolves
+# any link), refuses when it did not land on <dir>, and changes ".": a later swap of the path no longer reaches it.
+hp_chmod_private() {
+  (
+    cd -P -- "$1" 2>/dev/null || exit 1
+    [ "$(pwd -P)" = "$(cd -P -- "$(dirname -- "$1")" && pwd -P)/$(basename -- "$1")" ] || exit 1
+    chmod 700 .
+  ) || hp_die 1 "$(basename -- "$1") in the home of $ACCOUNT changed while the helper set it up; run it again"
 }
 
 # ----------------------------------------------------------------------------- jail contents

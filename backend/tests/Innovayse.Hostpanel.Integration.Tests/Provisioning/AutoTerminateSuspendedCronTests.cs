@@ -162,7 +162,7 @@ public sealed class AutoTerminateSuspendedCronTests(IntegrationTestFactory facto
             .FirstAsync(s => s.Id == serviceId, CancellationToken.None);
         reloaded.Status.Should().Be(ServiceStatus.Terminated);
         var call = provider.Terminated.Should().ContainSingle(c => c.ServiceId == serviceId).Subject;
-        call.Reason.Should().BeEmpty();
+        call.Reason.Should().BeNull();
     }
 
     /// <summary>A service suspended only recently is left alone.</summary>

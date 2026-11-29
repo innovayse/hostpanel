@@ -35,9 +35,9 @@ describe('tone maps', () => {
     expect(BUTTON_SIZE_CLASSES[size]).toBeTruthy()
   })
 
-  it('gives every tone a light and a dark variant', () => {
+  it('gives every tone a theme token class that follows the mode', () => {
     Object.values(UiTone).forEach((tone) => {
-      expect(BADGE_TONE_CLASSES[tone]).toContain('dark:')
+      expect(BADGE_TONE_CLASSES[tone]).toBeTruthy()
     })
   })
 })

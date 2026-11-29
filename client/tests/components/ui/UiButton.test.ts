@@ -41,7 +41,7 @@ describe('UiButton', () => {
   it.each([
     [UiButtonVariant.Primary, 'bg-primary-700'],
     [UiButtonVariant.Danger, 'bg-status-red-fill'],
-    [UiButtonVariant.Outline, 'border-primary-600'],
+    [UiButtonVariant.Outline, 'border-text-accent'],
     [UiButtonVariant.Ghost, 'hover:bg-surface-hover'],
     [UiButtonVariant.Subtle, 'bg-primary-500/10'],
   ])('applies the %s variant classes', (variant, expected) => {

@@ -132,7 +132,7 @@ additive; older HostPanels ignore them and older agents simply omit them.
 
 ## Jailed SSH enrolment (`jail_enrol`, agent 1.2.0+)
 
-Off in the agent's defaults, on in the `generic-linux` profile. With `jail_enrol = true` a customer gets SSH by adding their first key in
+Off in the agent's defaults and in the `generic-linux` profile; turn it on per server once jailkit and the chrooting sshd are in place. With `jail_enrol = true` a customer gets SSH by adding their first key in
 HostPanel; nobody runs anything on the server by hand. It assumes the customer sshd chroots
 `jail_group` into `jail_root/%u` (for example `Match Group sftp-ssh` with
 `ChrootDirectory /home/jail/%u`) and that jailkit is installed. Without jailkit the first key add of every account is refused (`internal_error`) before anything is written, so no key lands that cannot log in; `install.sh --check` says so in one line.

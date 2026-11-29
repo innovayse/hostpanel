@@ -5,7 +5,7 @@
 Ask in [GitHub Discussions](https://github.com/innovayse/hostpanel/discussions/categories/q-a).
 Answers there help the next person too.
 
-For quick questions and chat, join the community on [Discord](https://discord.gg/NfqTkyTgD). Please check the [README](README.md) and the
+For quick questions and chat, join the community on [Discord](https://discord.gg/KUdQxTkXHC). Please check the [README](README.md) and the
 [documentation](https://hostpanel.innovayse.com/docs/) first.
 
 ## Plugins

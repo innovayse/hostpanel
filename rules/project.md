@@ -3192,8 +3192,8 @@ that once scoped the rules is deleted, and `strictRules` in `eslint.config.ts` a
 - **Tests mirror the source.** `tests/` mirrors `src/` (components, views, layouts, stores,
   composables, `composables/apis`, lib, middleware, utils), with a real kit, real Pinia and the API
   stubbed at the network level (`tests/helpers/{fetch,routes,mount}.ts`), never a mocked store or
-  `useApi`. `tests/coverage-shape.test.ts` fails when a component, layout, view, store, composable,
-  lib module or guard has no test importing it. `tests/lint/strictRules.test.ts` pins the lint rules.
+  `useApi`. The admin has no coverage-shape guard any more: no new tests are written since
+  2026-11-27, so a new module needs no test. `tests/lint/strictRules.test.ts` pins the lint rules.
   `tests/lint/noOwnMocks.test.ts` (admin) and `tests/config/noOwnMocks.test.ts` (client, one guard per
   app because an app's container cannot read the other's files) fail on a `vi.mock` or `vi.doMock` of
   any module of ours; the client one also fails on a test that fakes a composable or store of ours with

@@ -477,7 +477,6 @@
       "paymentMethod": "Moyen de paiement",
       "colDescription": "Description",
       "subtotal": "Sous-total",
-      "tax": "Taxe",
       "creditApplied": "Crédit appliqué",
       "total": "Total",
       "unpaidBanner": "Cette facture est à régler. Veuillez payer pour garder vos services actifs.",

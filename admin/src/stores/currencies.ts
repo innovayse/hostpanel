@@ -70,6 +70,7 @@ export const useCurrenciesStore = defineStore('currencies', () => {
    * Creates a currency under the code in the payload.
    *
    * @param payload - The code and the currency's numeric code, display, rate and switch.
+   * @param payload.code - ISO 4217 alpha code of the new currency, any case.
    * @returns The stored (upper-cased) code, or null when refused (see `actionError`).
    */
   const create = async ({ code, ...body }: SaveCurrencyPayload): Promise<string | null> => {
@@ -82,6 +83,7 @@ export const useCurrenciesStore = defineStore('currencies', () => {
    *
    * @param code - ISO 4217 alpha code of the currency, any case.
    * @param payload - The form's fields.
+   * @param payload.code - The code the form carries; ignored, since the code argument is the key.
    * @returns True when saved; false when refused (see `actionError`).
    */
   const update = async (code: string, { code: _key, ...body }: SaveCurrencyPayload): Promise<boolean> => {

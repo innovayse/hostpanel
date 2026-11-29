@@ -802,7 +802,10 @@ public sealed class Invoice : BaseEntity, IAggregateRoot
         Total = CurrencyCode.RoundToMinorUnits(SubTotal + Tax - Credit, Currency);
 
         // The source's tax is the truth, so the lines carry the rate it amounts to, not the rate the invoice was set to.
-        ShareTaxOverLines(SubTotal == 0m ? 0m : Math.Round(Tax * 100 / SubTotal, 2, MidpointRounding.AwayFromZero));
+        // A tax many times the sub-total (a tax-only adjustment) would not fit the line's rate column, so the rate is
+        // capped there; the tax amounts stay exact.
+        var importedRate = SubTotal == 0m ? 0m : Math.Round(Tax * 100 / SubTotal, 2, MidpointRounding.AwayFromZero);
+        ShareTaxOverLines(Math.Min(importedRate, InvoiceItem.MaxTaxRate));
     }
 
     /// <summary>

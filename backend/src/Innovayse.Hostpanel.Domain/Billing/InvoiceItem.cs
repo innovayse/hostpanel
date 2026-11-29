@@ -11,6 +11,9 @@ public sealed class InvoiceItem : BaseEntity
     /// <summary>Longest line description an invoice stores, the column's limit; every writer of a description stays within it.</summary>
     public const int DescriptionMaxLength = 500;
 
+    /// <summary>Highest tax rate in percent a line stores, the limit of its numeric(5,2) column.</summary>
+    public const decimal MaxTaxRate = 999.99m;
+
     /// <summary>Decimals the stored unit price keeps; a price before tax worked out from a line's net amount is rounded to them.</summary>
     private const int UnitPriceDecimals = 4;
 

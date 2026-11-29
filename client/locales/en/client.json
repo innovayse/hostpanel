@@ -477,7 +477,6 @@
       "paymentMethod": "Payment Method",
       "colDescription": "Description",
       "subtotal": "Subtotal",
-      "tax": "Tax",
       "creditApplied": "Credit Applied",
       "total": "Total",
       "unpaidBanner": "This invoice is due. Please pay to keep your services active.",

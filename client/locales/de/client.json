@@ -477,7 +477,6 @@
       "paymentMethod": "Zahlungsmethode",
       "colDescription": "Beschreibung",
       "subtotal": "Zwischensumme",
-      "tax": "Steuer",
       "creditApplied": "Angerechnetes Guthaben",
       "total": "Gesamt",
       "unpaidBanner": "Diese Rechnung ist fällig. Bitte bezahlen Sie sie, damit Ihre Services aktiv bleiben.",

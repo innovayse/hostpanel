@@ -85,11 +85,15 @@ namespace Innovayse.Hostpanel.Infrastructure.Migrations
                 .Annotation("Npgsql:NullsDistinct", false);
 
             // A trial used to end its length after the order (StartTrial ran at creation), so that length is the gap between
-            // the two. Without it a trial activated after this release would end at its activation (TrialDays 0).
+            // the two, capped at the product's trial days for a service whose CreatedAt was backdated. Without it a trial activated after this release would end at its activation (TrialDays 0).
             migrationBuilder.Sql("""
                 UPDATE "ClientServices"
-                SET "TrialDays" = GREATEST(0, ROUND(EXTRACT(EPOCH FROM ("TrialEndsAt" - "CreatedAt")) / 86400))::int
-                WHERE "TrialStatus" IS NOT NULL AND "TrialEndsAt" IS NOT NULL;
+                SET "TrialDays" = LEAST(
+                        GREATEST(0, ROUND(EXTRACT(EPOCH FROM (cs."TrialEndsAt" - cs."CreatedAt")) / 86400))::int,
+                        COALESCE(p."TrialDays", 365))
+                FROM "ClientServices" cs
+                LEFT JOIN "Products" p ON p."Id" = cs."ProductId"
+                WHERE cs."Id" = "ClientServices"."Id" AND cs."TrialStatus" IS NOT NULL AND cs."TrialEndsAt" IS NOT NULL;
                 """);
 
             // The countdown of a trial now starts at activation: a trial not activated yet has no end, as the code leaves it.
@@ -105,7 +109,11 @@ namespace Innovayse.Hostpanel.Infrastructure.Migrations
             migrationBuilder.Sql("""
                 WITH running AS (
                     SELECT ii."Id",
-                           i."TaxRate" AS rate,
+                           -- An imported invoice kept TaxRate 0 with the source's tax: its lines take the rate that tax
+                           -- amounts to, as Invoice.ImportTotals gives them, capped at the column's limit.
+                           CASE WHEN i."TaxRate" = 0 AND i."Tax" <> 0 AND i."SubTotal" <> 0
+                                THEN LEAST(ROUND(i."Tax" * 100 / i."SubTotal", 2), 999.99)
+                                ELSE i."TaxRate" END AS rate,
                            CASE WHEN SUM(ii."Amount") OVER w_all = 0 THEN 0
                                 ELSE ROUND(i."Tax" * SUM(ii."Amount") OVER w_run / SUM(ii."Amount") OVER w_all,
                                            CASE WHEN UPPER(i."Currency") IN ('BIF','CLP','DJF','GNF','ISK','JPY','KMF','KRW','PYG',
@@ -134,6 +142,12 @@ namespace Innovayse.Hostpanel.Infrastructure.Migrations
         /// <inheritdoc />
         protected override void Down(MigrationBuilder migrationBuilder)
         {
+            // The old schema has no default (country-less) rule and one rule per place: rules only the new schema can hold
+            // are removed, or restoring the NOT NULL country and the (Country, Region) index would fail.
+            migrationBuilder.Sql("""
+                DELETE FROM "TaxRules" WHERE "Country" IS NULL OR "AppliesTo" <> 'All';
+                """);
+
             migrationBuilder.DropIndex(
                 name: "IX_TaxRules_Country_Region_AppliesTo",
                 table: "TaxRules");

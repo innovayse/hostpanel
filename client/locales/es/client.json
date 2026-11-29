@@ -477,7 +477,6 @@
       "paymentMethod": "Método de pago",
       "colDescription": "Descripción",
       "subtotal": "Subtotal",
-      "tax": "Impuestos",
       "creditApplied": "Crédito aplicado",
       "total": "Total",
       "unpaidBanner": "Esta factura está vencida. Realice el pago para mantener activos sus servicios.",

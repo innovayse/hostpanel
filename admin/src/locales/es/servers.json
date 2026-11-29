@@ -104,7 +104,8 @@
     "deleteGroupMessage": "¿Eliminar el grupo \"{name}\"? Los servidores en él se desasignarán."
   },
   "module": {
-    "linux": "Servidor Linux (sin panel de control)"
+    "linux": "Servidor Linux (sin panel de control)",
+    "unknown": "Módulo no disponible ({id})"
   },
   "fillType": {
     "leastFull": "Agregar al servidor menos lleno",

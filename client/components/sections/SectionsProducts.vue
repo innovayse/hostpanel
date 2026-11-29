@@ -49,6 +49,7 @@ import { useCatalogStore } from '~/stores/catalog'
 import { useCurrencyStore } from '~/stores/currency'
 import type { ProductFamily } from '~/types/productfamily'
 import { ProductType } from '~/types/producttype'
+import { DOMAINS_CARD_COLOR } from '~/utils/catalogGroups'
 import { topProductFamilies } from '~/utils/homeProductFamilies'
 import { buildProductFamilies } from '~/utils/productFamilies'
 
@@ -57,9 +58,6 @@ const DOMAINS_CARD_ID = 'domains'
 
 /** Icon of the domains card: the icon of the domain product type. */
 const DOMAINS_CARD_ICON = productTypeIcon(ProductType.Domain)
-
-/** Accent of the domains card. */
-const DOMAINS_CARD_COLOR = '#3b82f6'
 
 /** How many feature lines a card lists. */
 const CARD_FEATURE_LIMIT = FAMILY_BULLET_LIMIT

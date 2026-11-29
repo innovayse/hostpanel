@@ -1,9 +1,9 @@
 <template>
   <div>
-    <dt class="text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wide mb-1">
+    <dt class="text-xs font-semibold text-text-muted uppercase tracking-wide mb-1">
       {{ label }}
     </dt>
-    <dd class="min-w-0 break-words text-gray-900 dark:text-white text-sm" :class="valueClass">
+    <dd class="min-w-0 break-words text-text-primary text-sm" :class="valueClass">
       <slot>{{ value ?? '—' }}</slot>
     </dd>
   </div>

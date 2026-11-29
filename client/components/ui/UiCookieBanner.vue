@@ -22,20 +22,20 @@
       ref="bannerRef"
       role="dialog"
       data-testid="cookie-banner"
-      class="fixed bottom-3 left-3 right-3 z-50 p-4 sm:bottom-5 sm:left-auto sm:right-5 sm:w-[400px] rounded-2xl bg-white/95 dark:bg-ui-surface backdrop-blur-xl border border-gray-200 dark:border-white/10 shadow-xl"
+      class="fixed bottom-3 left-3 right-3 z-50 p-4 sm:bottom-5 sm:left-auto sm:right-5 sm:w-[400px] rounded-2xl bg-surface-glass-strong backdrop-blur-xl border border-border shadow-xl"
     >
       <div>
         <div class="flex flex-col items-stretch gap-3">
           <!-- Content -->
           <div class="flex-1 flex items-start gap-4">
             <div class="hidden sm:block p-2 rounded-lg bg-primary-500/10">
-              <Cookie :size="18" :stroke-width="2" class="text-primary-600 dark:text-primary-400" />
+              <Cookie :size="18" :stroke-width="2" class="text-text-accent" />
             </div>
             <div class="flex-1">
-              <h3 class="hidden sm:block text-sm font-semibold text-gray-900 dark:text-white mb-1">
+              <h3 class="hidden sm:block text-sm font-semibold text-text-primary mb-1">
                 {{ $t('cookieBanner.title') }}
               </h3>
-              <p class="text-xs text-gray-600 dark:text-gray-400 leading-relaxed">
+              <p class="text-xs text-text-secondary leading-relaxed">
                 {{ $t('cookieBanner.descriptionShort') }}
                 <UiLink :to="localePath(SITE_COOKIE_POLICY_PATH)" testid="cookie-banner-learn-more">
                   {{ $t('cookieBanner.learnMore') }}

@@ -10,7 +10,7 @@
     ref="asideRef"
     :as="UiStackTag.Aside"
     gap="none"
-    class="absolute inset-y-0 left-0 z-20 w-64 max-w-[85vw] border-r border-gray-200 bg-ui-surface transition-[transform,visibility] duration-300 dark:border-white/10 lg:relative lg:inset-y-auto lg:z-auto lg:max-w-none lg:flex-shrink-0 lg:translate-x-0 lg:visible"
+    class="absolute inset-y-0 left-0 z-20 w-64 max-w-[85vw] border-r border-border bg-ui-surface transition-[transform,visibility] duration-300 lg:relative lg:inset-y-auto lg:z-auto lg:max-w-none lg:flex-shrink-0 lg:translate-x-0 lg:visible"
     :class="open ? 'translate-x-0' : '-translate-x-full invisible'"
     data-testid="client-sidebar"
   >
@@ -26,7 +26,7 @@
     </UiStack>
 
     <!-- Documentation link: shown only when docsUrl is configured -->
-    <UiStack v-if="docsUrl" gap="none" class="flex-shrink-0 border-t border-gray-100 px-3 py-3 dark:border-white/5">
+    <UiStack v-if="docsUrl" gap="none" class="flex-shrink-0 border-t border-border-subtle px-3 py-3">
       <UiButton
         variant="ghost"
         :href="docsUrl"
@@ -42,14 +42,14 @@
     </UiStack>
 
     <!-- Theme and language: the top bar carries them from `lg` up, so on a phone they live here -->
-    <UiStack gap="sm" class="flex-shrink-0 border-t border-gray-100 px-3 py-3 dark:border-white/5 lg:hidden" data-testid="client-sidebar-preferences">
+    <UiStack gap="sm" class="flex-shrink-0 border-t border-border-subtle px-3 py-3 lg:hidden" data-testid="client-sidebar-preferences">
       <UiThemeToggle class="self-start" />
       <UiLanguageSwitcher layout="responsive" />
     </UiStack>
 
     <!-- Sign out: always at the bottom -->
-    <UiStack gap="none" class="flex-shrink-0 border-t border-gray-100 px-3 py-3 dark:border-white/5">
-      <UiButton variant="ghost" full-width class="!justify-start gap-3 hover:!text-red-500" data-testid="client-sign-out" @click="emit('signOut')">
+    <UiStack gap="none" class="flex-shrink-0 border-t border-border-subtle px-3 py-3">
+      <UiButton variant="ghost" full-width class="!justify-start gap-3 hover:!text-status-red" data-testid="client-sign-out" @click="emit('signOut')">
         <LogOut :size="18" :stroke-width="2" />
         {{ $t('common.signOut') }}
       </UiButton>

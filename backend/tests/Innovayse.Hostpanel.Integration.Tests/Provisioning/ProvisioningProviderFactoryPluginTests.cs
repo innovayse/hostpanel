@@ -86,7 +86,7 @@ public sealed class ProvisioningProviderFactoryPluginTests(IntegrationTestFactor
 
         var supported = await harness.Factory().SupportedModulesAsync(CancellationToken.None);
 
-        supported.Should().Contain(ProvisioningProviderFactory.BuiltModules).And.Contain(harness.Module);
+        supported.Should().Contain(ServerModules.Known).And.Contain(harness.Module);
     }
 
     /// <summary>A plugin that is switched off contributes no module: an order is never placed on a server its plugin would only refuse.</summary>
@@ -98,7 +98,7 @@ public sealed class ProvisioningProviderFactoryPluginTests(IntegrationTestFactor
 
         var supported = await harness.Factory().SupportedModulesAsync(CancellationToken.None);
 
-        supported.Should().BeEquivalentTo(ProvisioningProviderFactory.BuiltModules);
+        supported.Should().BeEquivalentTo(ServerModules.Known);
     }
 
     /// <summary>The plain Linux module is never supported for orders, with or without an active plugin.</summary>

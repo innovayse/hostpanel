@@ -47,7 +47,6 @@ import { useDomainsStore } from '@/stores/domains'
 import { DomainStatus } from '@/types/domain'
 import type { DomainListFilters, DomainRegistration } from '@/types/domain'
 import { UiButtonVariant } from '@/utils/ui/button'
-import { UiTableDensity } from '@/utils/ui/injection'
 import { UiSize } from '@/utils/ui/size'
 import { useListQuery } from '@/composables/useListQuery'
 import { ClientSection, clientItemPath, clientPath } from '@/lib/routes'
@@ -68,7 +67,7 @@ const store = useDomainsStore()
 const { yearsLabel } = useFallbackLabels()
 
 /** The filters, the search text and the page of the list, kept in the address. */
-const { applied, draft, search, appliedSearch, page, activeCount, apply, reset, cancel, remove, clearAll, setPage, narrowed, loadOnChange, enumOf, chipsOf }
+const { draft, search, appliedSearch, page, activeCount, apply, reset, cancel, remove, clearAll, setPage, narrowed, loadOnChange, enumOf, textOf, chipsOf }
   = useListQuery(Object.values(FilterKey))
 
 /** Status filter options; the empty value means any. */
@@ -84,7 +83,7 @@ const registrarOptions = computed(() => [{ value: '', label: t('shared.any') }, 
 const statusOfAddress = enumOf(FilterKey.Status, DomainStatus)
 
 /** The registrar in the address (a plugin id), undefined when none is set. */
-const registrarOfAddress = computed<string | undefined>(() => applied.value[FilterKey.RegistrarModule] || undefined)
+const registrarOfAddress = textOf(FilterKey.RegistrarModule)
 
 /** What the address narrows the list by, as the store sends it to the API. */
 const filters = computed<DomainListFilters>(() => ({
@@ -230,7 +229,6 @@ const domainActions = (domain: DomainRegistration): UiMenuAction[] => [
 
     <UiDataTable
       v-else
-      :density="UiTableDensity.Comfortable"
       :loading="initialLoading"
       :empty="!hasRows && !store.loading"
       :page="page"

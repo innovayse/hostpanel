@@ -65,6 +65,6 @@ describe('UiCard', () => {
   it('lifts the default card off the light page with a shadow that the dark page drops', () => {
     const wrapper = mountWithKit(UiCard)
 
-    expect(wrapper.classes()).toEqual(expect.arrayContaining(['shadow-sm', 'dark:shadow-none']))
+    expect(wrapper.classes()).toEqual(expect.arrayContaining(['shadow-elevation-card']))
   })
 })

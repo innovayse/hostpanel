@@ -1,9 +1,9 @@
 <template>
   <UiAccent :color="color">
-    <UiStack :as="UiStackTag.Section" gap="none" :class="[brandFallback, 'relative py-20 md:py-32 overflow-hidden [.tpl-classic_&]:[--accent:rgb(var(--classic-brand))] [.tpl-classic_&]:border-b [.tpl-classic_&]:border-classic-border [.tpl-classic_&]:bg-classic-surface-2 [.tpl-classic_&]:py-14 md:[.tpl-classic_&]:py-16']" data-testid="trial-hero">
+    <UiStack :as="UiStackTag.Section" gap="none" :class="[brandFallback, ACCENT_CLASSIC_SCOPE_CLASS, 'relative py-20 md:py-32 overflow-hidden [.tpl-classic_&]:border-b [.tpl-classic_&]:border-classic-border [.tpl-classic_&]:bg-classic-surface-2 [.tpl-classic_&]:py-14 md:[.tpl-classic_&]:py-16']" data-testid="trial-hero">
       <UiDecor class="inset-0">
         <UiDecor :class="[accent.tintStrong, 'top-0 right-1/4 w-[500px] h-[500px] rounded-full blur-[140px] animate-blob']" />
-        <UiDecor class="bottom-0 left-1/3 w-[400px] h-[400px] bg-cyan-500/10 rounded-full blur-[130px] animate-blob animation-delay-2000" />
+        <UiDecor class="bottom-0 left-1/3 w-[400px] h-[400px] bg-status-cyan/10 rounded-full blur-[130px] animate-blob animation-delay-2000" />
       </UiDecor>
 
       <UiContainer class="relative z-10 w-full text-center">
@@ -31,7 +31,7 @@
         </UiStack>
 
         <UiText size="sm" tone="subtle" class="mt-4 flex items-center justify-center gap-2">
-          <ShieldCheck :size="16" :stroke-width="2" class="text-green-600 dark:text-green-400 [.tpl-classic_&]:text-classic-brand" />
+          <ShieldCheck :size="16" :stroke-width="2" class="text-status-green [.tpl-classic_&]:text-classic-brand" />
           {{ $t('trial.noCc') }}
         </UiText>
       </UiContainer>
@@ -45,7 +45,7 @@
  * to action and the "no credit card" note, all painted in the product's own accent colour.
  */
 import { Rocket, ShieldCheck, Zap } from 'lucide-vue-next'
-import { ACCENT_BRAND_CLASS, ACCENT_CLASSES, isAccentColor } from '~/utils/ui/accent'
+import { ACCENT_BRAND_CLASS, ACCENT_CLASSES, ACCENT_CLASSIC_SCOPE_CLASS, isAccentColor } from '~/utils/ui/accent'
 import { UiStackTag, UiTextTag } from '~/utils/ui/enums'
 
 /** Props of TrialHero. */

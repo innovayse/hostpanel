@@ -213,7 +213,7 @@ describe('InvoiceItemsSection', () => {
     expect(unitPrice?.classes()).toContain('w-px')
   })
 
-  it('ends the editor with the shared action row inside the card, Cancel before Save', async () => {
+  it('ends the editor with the shared action row under the table, Cancel before Save', async () => {
     const wrapper = mountWithApp(InvoiceItemsSection, { props: { invoice: invoiceFixture() } })
     await flushPromises()
 

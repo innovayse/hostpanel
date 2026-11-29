@@ -18,7 +18,7 @@ describe('UiAccent', () => {
   it('writes the readable ink colour next to the accent', () => {
     const wrapper = mountWithKit(UiAccent, { props: { color: '#fde047' } })
 
-    expect((wrapper.element as HTMLElement).style.getPropertyValue('--accent-ink')).toBe('#08090f')
+    expect((wrapper.element as HTMLElement).style.getPropertyValue('--accent-ink')).toBe('var(--accent-ink-dark)')
   })
 
   it('takes no part in the layout', () => {

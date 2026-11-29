@@ -76,7 +76,7 @@ public sealed class ListServicePackagesHandler
 
         var names = await PanelCall.RunAsync(
             () => _providerFactory.CreateFor(server).ListPackagesAsync(ct),
-            _logger, "Listing packages", service.Id, server.Id, HostpanelErrorCodes.SERVICE_PACKAGES_UPSTREAM_FAILED);
+            _logger, "Listing packages", service.Id, server.Id, ct, HostpanelErrorCodes.SERVICE_PACKAGES_UPSTREAM_FAILED);
         return names.IsFailure
             ? Result<ServicePackagesDto>.FailureCode(names.ErrorCode!)
             : Result<ServicePackagesDto>.Success(new ServicePackagesDto(names.Value!));

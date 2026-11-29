@@ -1,5 +1,5 @@
 <template>
-  <tfoot class="bg-gray-50 dark:bg-white/5 border-t border-gray-200 dark:border-white/10">
+  <tfoot class="bg-surface-row border-t border-border">
     <slot />
   </tfoot>
 </template>

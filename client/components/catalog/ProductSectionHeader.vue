@@ -3,7 +3,7 @@
     <UiHeading
       :level="UiHeadingLevel.H2"
       size="bare"
-      class="text-3xl font-bold tracking-tight text-gray-900 dark:text-white md:text-4xl [.tpl-classic_&]:text-classic-ink"
+      class="text-3xl font-bold tracking-tight text-text-primary md:text-4xl [.tpl-classic_&]:text-classic-ink"
       data-testid="product-section-title"
     >
       {{ title }}

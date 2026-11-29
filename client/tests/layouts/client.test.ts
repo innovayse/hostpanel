@@ -173,8 +173,7 @@ describe('client layout', () => {
     // The body keeps the dark page colour and white text outside the aurora template, so a
     // child that inherits (the sidebar brand) was white on the white light-mode sidebar.
     const classes = wrapper.find('[data-testid="client-layout"]').classes()
-    expect(classes).toContain('text-gray-900')
-    expect(classes).toContain('dark:text-white')
+    expect(classes).toContain('text-text-primary')
   })
 
   it('fetches the identity once and greets the person by name', async () => {

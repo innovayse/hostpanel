@@ -54,7 +54,7 @@ const props = withDefaults(defineProps<Props>(), {
 const isMultiLine = computed(() => props.shape === UiSkeletonShape.Line && props.lines > 1)
 
 /** Colour and animation shared by every placeholder. */
-const BASE_CLASSES = 'animate-pulse bg-gray-200 dark:bg-white/10'
+const BASE_CLASSES = 'animate-pulse bg-surface-track'
 
 /** Width utility per step, written out so Tailwind emits them. */
 const WIDTH_CLASSES: Record<`${UiSkeletonWidth}`, string> = {

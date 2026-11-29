@@ -121,6 +121,14 @@ export enum UiFormSpacing {
   Lg = 'lg',
 }
 
+/** Cell spacing of a UiTable. */
+export enum UiTableDensity {
+  /** The standard cell padding. */
+  Default = 'default',
+  /** Roomier cells from the medium breakpoint up, for a table that is the main content of a section. */
+  Roomy = 'roomy',
+}
+
 /** Horizontal text alignment of a table cell. */
 export enum UiAlign {
   /** Start-aligned. */

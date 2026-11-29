@@ -12,7 +12,7 @@
     <UiChatAvatar :label="assistantLabel" />
     <UiStack :gap="UiGap.Xs" class="min-w-0 max-w-[75ch] flex-1">
       <UiText v-if="assistantLabel" :as="UiTextTag.Span" :size="UiTextSize.Xs" :tone="UiTextTone.Muted" :weight="UiTextWeight.Medium" data-testid="plugin-chat-assistant-label">{{ assistantLabel }}</UiText>
-      <UiStack v-if="message.text !== '' || message.links.length" :gap="UiGap.Xs" class="text-sm text-gray-800 dark:text-gray-200" :data-testid="`plugin-chat-${message.role}`">
+      <UiStack v-if="message.text !== '' || message.links.length" :gap="UiGap.Xs" class="text-sm text-text-primary" :data-testid="`plugin-chat-${message.role}`">
         <UiMarkdownText
           v-if="message.text !== ''"
           :text="message.text"

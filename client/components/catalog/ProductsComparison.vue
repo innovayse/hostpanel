@@ -59,8 +59,8 @@
                     class="px-2 py-0.5 rounded-full bg-primary-500 text-on-primary inline-block normal-case tracking-normal [.tpl-classic_&]:rounded [.tpl-classic_&]:bg-classic-fill [.tpl-classic_&]:text-classic-on-brand"
                     :data-testid="`comparison-popular-${plan.id}`"
                   >{{ $t('products.comparison.headers.popular') }}</UiText>
-                  <UiText v-if="plan.price" :as="UiTextTag.Span" size="inherit" weight="bold" tone="inherit" class="text-2xl text-primary-700 dark:text-primary-300 normal-case tracking-normal [.tpl-classic_&]:text-classic-brand" :data-testid="`comparison-price-${plan.id}`">{{ plan.price }}</UiText>
-                  <UiText v-if="plan.price" :as="UiTextTag.Span" size="xs" tone="inherit" class="normal-case tracking-normal text-gray-600 dark:text-gray-400 [.tpl-classic_&]:text-classic-muted">{{ $t(`products.pricing.cycles.${PRICING_CYCLE_I18N_KEY[plan.billingCycle]}`) }}</UiText>
+                  <UiText v-if="plan.price" :as="UiTextTag.Span" size="inherit" weight="bold" tone="inherit" class="text-2xl text-text-accent normal-case tracking-normal [.tpl-classic_&]:text-classic-brand" :data-testid="`comparison-price-${plan.id}`">{{ plan.price }}</UiText>
+                  <UiText v-if="plan.price" :as="UiTextTag.Span" size="xs" tone="inherit" class="normal-case tracking-normal text-text-muted [.tpl-classic_&]:text-classic-muted">{{ $t(`products.pricing.cycles.${PRICING_CYCLE_I18N_KEY[plan.billingCycle]}`) }}</UiText>
                 </UiLink>
               </UiTableTh>
             </UiTableRow>
@@ -73,13 +73,13 @@
               group
               :data-testid="`comparison-row-${rowIndex}`"
             >
-              <UiTableTd class="font-medium text-gray-900 dark:text-white [.tpl-classic_&]:text-classic-ink">{{ row.label }}</UiTableTd>
+              <UiTableTd class="font-medium text-text-primary [.tpl-classic_&]:text-classic-ink">{{ row.label }}</UiTableTd>
               <UiTableTd
                 v-for="(value, index) in row.values"
                 :key="`${row.label}-${activeGroup.plans[index]?.id ?? index}`"
                 align="center"
                 :class="[
-                  value ? 'text-gray-900 dark:text-white [.tpl-classic_&]:text-classic-ink' : 'text-gray-500 dark:text-gray-400 [.tpl-classic_&]:text-classic-muted',
+                  value ? 'text-text-primary [.tpl-classic_&]:text-classic-ink' : 'text-text-muted [.tpl-classic_&]:text-classic-muted',
                   activeGroup.plans[index]?.isFeatured ? 'bg-primary-500/5 [.tpl-classic_&]:bg-classic-brand-soft' : '',
                 ]"
               >

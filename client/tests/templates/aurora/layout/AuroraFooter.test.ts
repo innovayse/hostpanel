@@ -15,7 +15,7 @@ describe('AuroraFooter', () => {
     await loadGlobals()
     const classes = mountWithKit(AuroraFooter).find('footer').classes()
 
-    expect(classes).toEqual(expect.arrayContaining(['bg-[color:var(--footer)]', 'border-t', 'border-line2']))
+    expect(classes).toEqual(expect.arrayContaining(['bg-footer', 'border-t', 'border-line2']))
     expect(classes.some((name) => name.startsWith('shadow-'))).toBe(true)
   })
 

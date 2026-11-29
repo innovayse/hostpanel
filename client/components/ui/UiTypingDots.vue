@@ -3,7 +3,7 @@
     <span
       v-for="delay in DELAYS"
       :key="delay"
-      :class="['size-1.5 animate-bounce rounded-full bg-gray-400 motion-reduce:animate-none dark:bg-gray-500', delay]"
+      :class="['size-1.5 animate-bounce rounded-full bg-control-track motion-reduce:animate-none', delay]"
     />
   </span>
 </template>

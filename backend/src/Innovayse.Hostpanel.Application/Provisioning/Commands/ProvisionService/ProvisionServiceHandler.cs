@@ -171,7 +171,7 @@ public sealed class ProvisionServiceHandler
         // stays Pending with its saved password and the retry adopts the account if the first attempt made it.
         var call = await PanelCall.RunAsync(
             () => _providerFactory.CreateFor(server).ProvisionAsync(order, ct),
-            _logger, "Provisioning", service.Id, server.Id, HostpanelErrorCodes.PROVISIONING_UPSTREAM_FAILED,
+            _logger, "Provisioning", service.Id, server.Id, ct, HostpanelErrorCodes.PROVISIONING_UPSTREAM_FAILED,
             HostpanelErrorCodes.CPANEL_USERNAME_INVALID, HostpanelErrorCodes.CPANEL_DOMAIN_INVALID, HostpanelErrorCodes.PROVISIONING_OUTCOME_UNKNOWN);
         if (call.IsFailure)
         {

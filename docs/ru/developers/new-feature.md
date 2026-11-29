@@ -45,7 +45,6 @@ description: Файл для каждого вида изменений и пр�
 
 Добавьте действие `GET /api/admin/labels` в `Innovayse.Hostpanel.API/Controllers/LabelsController.cs` (создайте файл, если его нет). Действие создаёт `GetLabelsQuery`, вызывает `await _bus.InvokeAsync<Result<IReadOnlyList<LabelDto>>>(query, ct)` и передаёт результат в `HandleResult`.
 
-
 **3. Хранилище и API-композабл панели администратора**
 
 Добавьте `admin/src/stores/labels.ts` с действием `fetchLabels`, которое вызывает `runAction`. Добавьте `admin/src/composables/apis/useLabelsApi.ts` с функцией `getLabels`, которая вызывает `useApi`.

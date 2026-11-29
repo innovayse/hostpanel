@@ -14,7 +14,7 @@
         class="border-line bg-surf text-center shadow-card"
       >
         <UiStack gap="xs" align="center">
-          <UiTile size="lg" :icon="ICONS[stat.key]" class="bg-tile-mint text-white" />
+          <UiTile size="lg" :icon="ICONS[stat.key]" class="bg-tile-mint text-on-brand" />
           <UiText :as="UiTextTag.Span" size="inherit" tone="inherit" weight="bold" class="font-display text-[clamp(26px,3vw,34px)] text-tx" :data-testid="`performance-value-${stat.key}`">{{ stat.value }}</UiText>
           <UiText :as="UiTextTag.Span" size="inherit" tone="inherit" class="text-[14px] text-mut">{{ t(`aurora.performance.${stat.key}`) }}</UiText>
         </UiStack>

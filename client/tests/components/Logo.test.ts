@@ -43,19 +43,19 @@ describe('Logo', () => {
   it('lays a light plate behind a lone upload in dark mode, and not behind a dark variant', async () => {
     await loadGlobals({ logo: '/api/uploads/light.png' })
     const lone = mountWithKit(Logo)
-    expect(lone.get('[data-testid="app-logo-light"]').classes()).toEqual(expect.arrayContaining(['dark:bg-white/90']))
+    expect(lone.get('[data-testid="app-logo-light"]').classes()).toEqual(expect.arrayContaining(['dark:bg-surface-paper']))
 
     await loadGlobals({ logo: '/api/uploads/light.png', logoDark: '/api/uploads/dark.png' })
     const pair = mountWithKit(Logo)
-    expect(pair.get('[data-testid="app-logo-light"]').classes()).not.toContain('dark:bg-white/90')
-    expect(pair.get('[data-testid="app-logo-dark"]').classes()).not.toContain('dark:bg-white/90')
+    expect(pair.get('[data-testid="app-logo-light"]').classes()).not.toContain('dark:bg-surface-paper')
+    expect(pair.get('[data-testid="app-logo-dark"]').classes()).not.toContain('dark:bg-surface-paper')
   })
 
   it('always plates a lone upload on an always-dark surface', async () => {
     await loadGlobals({ logo: '/api/uploads/light.png' })
     const wrapper = mountWithKit(Logo, { props: { surface: LogoSurface.Dark } })
 
-    expect(wrapper.get('[data-testid="app-logo-dark"]').classes()).toContain('bg-white/90')
+    expect(wrapper.get('[data-testid="app-logo-dark"]').classes()).toContain('bg-surface-paper')
   })
 
   it('renders only the dark-background wordmark on an always-dark surface', () => {

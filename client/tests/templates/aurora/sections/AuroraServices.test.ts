@@ -46,7 +46,7 @@ describe('AuroraServices', () => {
       const tile = wrapper.find(`[data-testid="service-icon-${key}"]`)
       expect(tile.find('svg').exists()).toBe(true)
       expect(tile.text()).toBe('')
-      expect(tile.classes()).toContain('text-white')
+      expect(tile.classes()).toContain('text-on-brand')
       expect(tile.classes()).toContain('h-10')
     }
     expect(wrapper.text()).not.toContain('Tag')

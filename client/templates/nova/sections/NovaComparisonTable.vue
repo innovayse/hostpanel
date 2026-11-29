@@ -16,6 +16,7 @@
     -->
     <UiTable
       scrollable
+      :density="UiTableDensity.Roomy"
       :label="t('nova.comparison.title')"
       class="mt-8 !border-nova-border !bg-nova-surface"
       data-testid="nova-comparison-table"
@@ -25,7 +26,7 @@
         <UiTableRow :hoverable="false">
           <UiTableTh
             scope="col"
-            class="sticky left-0 z-10 min-w-[200px] px-5 !bg-nova-surface !text-[13px] !tracking-[0.06em] !text-nova-muted"
+            class="sticky left-0 z-10 min-w-[200px] !bg-nova-surface !text-[13px] !tracking-[0.06em] !text-nova-muted"
           >
             {{ t('nova.comparison.feature') }}
           </UiTableTh>
@@ -33,7 +34,7 @@
             v-for="plan in plans"
             :key="plan.id"
             scope="col"
-            class="min-w-[160px] px-5 !text-[15px] !font-bold !normal-case !tracking-normal !text-nova-ink"
+            class="min-w-[160px] !text-[15px] !font-bold !normal-case !tracking-normal !text-nova-ink"
           >
             {{ plan.name }}
           </UiTableTh>
@@ -43,14 +44,14 @@
         <UiTableRow v-for="row in orderedRows" :key="row.label" :hoverable="false">
           <UiTableTh
             scope="row"
-            class="sticky left-0 z-10 px-5 py-3.5 !bg-nova-surface !text-[15px] !font-medium !normal-case !tracking-normal !text-nova-muted"
+            class="sticky left-0 z-10 !bg-nova-surface !text-[15px] !font-medium !normal-case !tracking-normal !text-nova-muted"
           >
             {{ row.label }}
           </UiTableTh>
           <UiTableTd
             v-for="(value, index) in row.values"
             :key="`${row.label}-${plans[index]?.id ?? index}`"
-            class="px-5 py-3.5 !text-[15px] text-nova-ink"
+            class="!text-[15px] text-nova-ink"
           >
             <!-- A plan without this line reads as absent, never as zero. -->
             <template v-if="value">{{ value }}</template>
@@ -80,7 +81,7 @@ import { orderComparisonRows } from '~/templates/nova/content'
 import { isComparable } from '~/utils/comparisonRows'
 import type { ComparisonRow } from '~/types/comparisonrow'
 import type { PlanCard } from '~/types/plancard'
-import { UiTextTag } from '~/utils/ui/enums'
+import { UiTableDensity, UiTextTag } from '~/utils/ui/enums'
 
 /** Props of ComparisonTable. */
 const props = withDefaults(defineProps<{

@@ -14,7 +14,7 @@
         class="border-line bg-surf shadow-card"
       >
         <UiStack gap="sm">
-          <UiTile size="lg" :icon="ICONS[item.key]" class="bg-tile-mint text-white" />
+          <UiTile size="lg" :icon="ICONS[item.key]" class="bg-tile-mint text-on-brand" />
           <UiText :as="UiTextTag.Span" size="inherit" tone="inherit" weight="bold" class="text-[18px] text-tx">{{ t(`aurora.guarantees.${item.key}Title`, { days: item.days ?? 0 }) }}</UiText>
           <UiText :as="UiTextTag.Span" size="inherit" tone="inherit" class="text-[15px] leading-relaxed text-mut">{{ t(`aurora.guarantees.${item.key}Body`, { days: item.days ?? 0 }) }}</UiText>
         </UiStack>

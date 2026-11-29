@@ -65,7 +65,7 @@ const activeAlign = ref<UiMenuAlign>(props.align as UiMenuAlign)
 /** Class list of the panel: the anchoring under the trigger, the surface, then the screen's width. */
 const panelClasses = computed(() => [
   menuAlignClasses(activeAlign.value),
-  'top-full mt-2 z-40 flex flex-col rounded-2xl border border-gray-200 bg-ui-popover p-2.5 shadow-2xl dark:border-white/15',
+  'top-full mt-2 z-40 flex flex-col rounded-2xl border border-border bg-ui-popover p-2.5 shadow-2xl',
   props.panelClass,
 ].filter(Boolean).join(' '))
 

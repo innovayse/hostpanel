@@ -14,10 +14,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
-- The sign-out from the portal under single sign on returns the visitor to the sign in page in the language they were reading (#1551).
+- The sign-out from the portal account menu under single sign on returns the visitor to the sign in page in the language they were reading (#1551).
 - The community invite link in the README, the contributing guide, the support page, the issue template and the docs site is the new permanent one, because the old one had expired (#1479).
 - The project rules describe how the demo gets its version from the `version:host` job, so the demo admin shows the release version instead of the placeholder after its next deploy (#1325).
-
 
 ## [0.10.3] - 2026-11-28
 
@@ -33,7 +32,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Fixed
 
 - Signing out of the client portal in local mode sends the visitor to the sign in page in the language they were reading (#1548).
-- The client area no longer offers the setup wizard for a digital service (#779). A service awaits setup only when it is a Pending service that is not digital, decided from the `isDigital` field the services API sends.
 
 ## [0.10.2] - 2026-11-28
 

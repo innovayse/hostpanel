@@ -4,7 +4,8 @@
  *
  * The trigger shows the `default` slot (a horizontal ellipsis icon when the slot is empty) and carries an accessible label
  * (`ariaLabel`, "Actions" by default).
- * With `block` the trigger fills the width of its parent, so a whole card can be the trigger. Destructive actions move to the end of the list in the danger tone; each still
+ * With `block` the trigger fills the width of its parent, so a whole card can be the trigger.
+ * Destructive actions move to the end of the list in the danger tone; each still
  * asks for confirmation in its own `onSelect`. The menu closes on Escape, on a click outside the component, and after
  * any action is activated. The list is drawn in the page body (a teleport), because a frosted card around it would
  * otherwise become the containing block of a fixed box; on a phone (below `sm`) the same list is a bottom sheet titled with

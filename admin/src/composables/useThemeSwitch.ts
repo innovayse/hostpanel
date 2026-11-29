@@ -29,6 +29,7 @@ export const useThemeSwitch = (): ThemeSwitch => {
   return {
     isLight: computed<boolean>(() => theme.isLight),
     icon: computed<string>(() => (theme.isLight ? Icon.Sun : Icon.Moon)),
+    /** Flips between the light and the dark theme. */
     toggle: () => theme.toggle(),
   }
 }

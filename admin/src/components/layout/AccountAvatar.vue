@@ -2,8 +2,8 @@
 /**
  * The round initials avatar of the signed-in account.
  *
- * Drawn by the account card beside the name, and alone as the menu trigger of the folded icon rail,
- * where it is sized (32px) to sit inside the rail's 40px tile with its border and padding.
+ * Drawn inside the account card, which is the menu trigger as a whole: beside the name in the full sidebar, and alone
+ * in the folded icon rail, where it is sized (32px) to sit inside the rail's 40px tile with its border and padding.
  */
 import UiText from '@/components/ui/UiText.vue'
 import { UiTextTag, UiTextTone } from '@/utils/ui/text'

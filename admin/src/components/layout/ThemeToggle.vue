@@ -7,7 +7,6 @@
  * Used by the top bar, the phone menu drawer and the pre-sign-in screens.
  */
 import { useI18n } from 'vue-i18n'
-import { Icon } from '@/lib/icons'
 import { useThemeSwitch } from '@/composables/useThemeSwitch'
 import UiIcon from '@/components/ui/UiIcon.vue'
 import UiIconButton from '@/components/ui/UiIconButton.vue'

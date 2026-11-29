@@ -101,7 +101,7 @@ const accountActions = computed<UiMenuAction[]>(() => [
       <AccountAvatar :initials="initials" :rail="rail" />
       <template v-if="!rail">
         <UiStack :as="UiStackTag.Span" :gap="UiGap.None" class="min-w-0 flex-1">
-          <UiText :as="UiTextTag.Span" :tone="UiTextTone.Plain" :size="UiTextSize.Sm" class="truncate font-semibold" :title="accountEmail" data-testid="account-name">{{ accountLabel }}</UiText>
+          <UiText :as="UiTextTag.Span" :size="UiTextSize.Sm" class="truncate font-semibold" :title="accountEmail" data-testid="account-name">{{ accountLabel }}</UiText>
           <UiText :as="UiTextTag.Span" :tone="UiTextTone.Muted" :size="UiTextSize.Xs" class="truncate" :title="roleLabel" data-testid="account-role">{{ roleLabel }}</UiText>
         </UiStack>
         <UiIcon :markup="Icon.MoreHorizontal" size="sm" class="text-text-muted" />

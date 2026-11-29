@@ -26,8 +26,8 @@ describe('moduleNameOf', () => {
     expect(moduleNameOf('examplepanel', options)).toBe('Example Panel')
   })
 
-  it('falls back to the host label, then to the id, when no option serves the module', () => {
+  it('falls back to the host label, then to the unavailable sentence carrying the id, when no option serves the module', () => {
     expect(moduleNameOf('CPanel', [])).toBe('cPanel / WHM')
-    expect(moduleNameOf('Unknown1', options)).toBe('Unknown1')
+    expect(moduleNameOf('Unknown1', options)).toBe('Unavailable module (Unknown1)')
   })
 })

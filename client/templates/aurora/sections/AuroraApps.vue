@@ -17,7 +17,7 @@
         class="border-line bg-surf shadow-card transition-colors hover:border-ac1"
       >
         <UiStack direction="row" align="center" gap="md">
-          <UiTile size="lg" :icon="ICONS[category]" class="bg-tile-pink text-white" />
+          <UiTile size="lg" :icon="ICONS[category]" class="bg-tile-pink text-on-brand" />
           <UiText :as="UiTextTag.Span" size="inherit" tone="inherit" weight="semibold" class="text-[16px] text-tx">{{ t(`aurora.apps.${category}`) }}</UiText>
         </UiStack>
       </UiCard>

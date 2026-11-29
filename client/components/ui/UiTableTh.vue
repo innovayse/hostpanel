@@ -1,5 +1,5 @@
 <template>
-  <th :class="['p-4 text-xs font-semibold text-gray-600 dark:text-gray-400 uppercase tracking-wider', alignClass]">
+  <th :class="[padding, 'text-xs font-semibold text-text-muted uppercase tracking-wider', alignClass]">
     <slot>{{ actions ? $t('common.actions') : '' }}</slot>
   </th>
 </template>
@@ -9,8 +9,9 @@
  * TableTh (`UiTableTh`). A header cell: small uppercase muted text, left-aligned by default. `actions` heads the row
  * actions column: right aligned and captioned "Actions" by default, so no table has a nameless actions column.
  */
-import { computed } from 'vue'
-import { UiAlign } from '~/utils/ui/enums'
+import { computed, inject, ref } from 'vue'
+import { UiAlign, UiTableDensity } from '~/utils/ui/enums'
+import { TABLE_DENSITY_KEY, tableCellPadding } from '~/utils/ui/tableDensity'
 
 /** Props of TableTh. */
 interface Props {
@@ -25,6 +26,12 @@ const props = withDefaults(defineProps<Props>(), {
   align: undefined,
   actions: false,
 })
+
+/** Spacing of the table the cell sits in; the standard one outside a UiTable. */
+const density = inject(TABLE_DENSITY_KEY, ref(UiTableDensity.Default))
+
+/** Padding utilities for the table's density. */
+const padding = computed(() => tableCellPadding(density.value))
 
 /** Alignment utility for the chosen `align`. */
 const alignClass = computed(() => {

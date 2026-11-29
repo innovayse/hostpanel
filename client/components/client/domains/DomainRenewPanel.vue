@@ -11,7 +11,7 @@
   <UiCard v-else data-testid="domain-renew">
     <UiCardHeader :title="$t('client.domains.tabRenew')" :icon="RefreshCw" />
 
-    <UiStack direction="row" align="center" justify="between" class="pb-4 border-b border-gray-100 dark:border-white/10 mb-5">
+    <UiStack direction="row" align="center" justify="between" class="pb-4 border-b border-border mb-5">
       <UiStack gap="none" class="min-w-0">
         <UiText weight="semibold" class="break-all">{{ fullName }}</UiText>
         <UiText size="xs" tone="muted">{{ $t('client.domains.renewExpiry') }} {{ formatDate(domain.expiresAt) }}</UiText>

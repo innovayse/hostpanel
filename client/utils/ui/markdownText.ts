@@ -24,8 +24,8 @@ export const MARKDOWN_TAG_CLASSES: Readonly<Record<string, string>> = {
   h4: 'mb-1 mt-2 font-semibold first:mt-0',
   ul: 'mb-2 list-disc space-y-1 pl-5 last:mb-0',
   ol: 'mb-2 list-decimal space-y-1 pl-5 last:mb-0',
-  code: 'rounded bg-gray-100 px-1 font-mono text-xs dark:bg-white/10',
-  pre: 'mb-2 overflow-x-auto whitespace-pre rounded-lg bg-gray-100 p-2 font-mono text-xs last:mb-0 dark:bg-white/5',
+  code: 'rounded bg-surface-hover px-1 font-mono text-xs',
+  pre: 'mb-2 overflow-x-auto whitespace-pre rounded-lg bg-surface-inset p-2 font-mono text-xs last:mb-0',
   // The blinking caret `appendCaret` puts at the end of a reply that is still being written.
   span: 'ml-0.5 inline-block h-4 w-0.5 translate-y-0.5 animate-pulse bg-current motion-reduce:animate-none',
 }
@@ -33,7 +33,7 @@ export const MARKDOWN_TAG_CLASSES: Readonly<Record<string, string>> = {
 /** The classes of a code block that carries a copy button: the margin moves to the wrapper and the button gets room. */
 export const MARKDOWN_COPYABLE_TAG_CLASSES: Readonly<Record<string, string>> = {
   ...MARKDOWN_TAG_CLASSES,
-  pre: 'overflow-x-auto whitespace-pre rounded-lg bg-gray-100 p-2 pr-10 font-mono text-xs dark:bg-white/5',
+  pre: 'overflow-x-auto whitespace-pre rounded-lg bg-surface-inset p-2 pr-10 font-mono text-xs',
 }
 
 /** The wrapper of a code block that carries a copy button, which anchors the button in the block's corner. */

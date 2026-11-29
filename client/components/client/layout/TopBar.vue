@@ -6,7 +6,7 @@
     align="center"
     justify="between"
     gap="none"
-    class="z-30 flex-shrink-0 border-b border-gray-200 bg-ui-surface px-4 py-3 dark:border-white/10 lg:px-8 lg:py-4"
+    class="z-30 flex-shrink-0 border-b border-border bg-ui-surface px-4 py-3 lg:px-8 lg:py-4"
     data-testid="client-topbar"
   >
     <!-- Left: the brand, the same lockup the storefront header draws, at every width -->

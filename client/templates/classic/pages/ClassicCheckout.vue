@@ -63,7 +63,7 @@
                 data-testid="checkout-signed-in"
               >
                 <UiStack direction="row" align="center" gap="md">
-                  <UiStack direction="row" align="center" justify="center" gap="none" class="h-9 w-9 rounded-full bg-green-500/15 text-green-700 dark:text-green-400">
+                  <UiStack direction="row" align="center" justify="center" gap="none" class="h-9 w-9 rounded-full bg-tint-green text-status-green">
                     <CheckCircle :size="18" />
                   </UiStack>
                   <UiStack gap="none">
@@ -269,7 +269,7 @@
               <CheckoutSubmitHint :message="submittingHint" />
 
               <UiText size="xs" tone="inherit" weight="medium" class="mt-5 flex items-center justify-center gap-2 text-classic-muted">
-                <ShieldCheck :size="14" class="text-green-600 dark:text-green-400" />
+                <ShieldCheck :size="14" class="text-status-green" />
                 {{ $t('cart.secureCheckout') }}
               </UiText>
             </UiCard>

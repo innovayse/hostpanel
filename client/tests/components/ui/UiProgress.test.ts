@@ -63,6 +63,6 @@ describe('UiProgress', () => {
   it('colours the fill by tone', () => {
     const wrapper = mountWithKit(UiProgress, { props: { value: 10, label: 'Disk', tone: UiTone.Danger } })
 
-    expect(wrapper.find('[data-testid="ui-progress-bar"]').classes()).toContain('fill-red-500')
+    expect(wrapper.find('[data-testid="ui-progress-bar"]').classes()).toContain('fill-status-red')
   })
 })

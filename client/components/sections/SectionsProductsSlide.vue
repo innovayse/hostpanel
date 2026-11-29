@@ -5,7 +5,7 @@
       <!-- Cover -->
       <UiStack
         gap="none"
-        :class="[accent.tintStrong, 'relative min-h-0 overflow-hidden rounded-2xl ring-1 ring-inset ring-[color:color-mix(in_srgb,var(--accent)_40%,transparent)] md:order-2']"
+        :class="[accent.tintStrong, 'relative min-h-0 overflow-hidden rounded-2xl ring-1 ring-inset ring-accent-item-edge-medium md:order-2']"
         :data-testid="`slider-cover-${item.id}`"
       >
         <UiImage

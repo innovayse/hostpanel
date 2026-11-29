@@ -3,8 +3,8 @@
     :to="item.to"
     class="group flex min-h-11 items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition-all duration-200"
     :class="active
-      ? 'border border-primary-500/20 bg-primary-500/10 text-primary-600 dark:text-primary-400'
-      : 'text-gray-600 hover:bg-gray-100 hover:text-gray-900 dark:text-gray-400 dark:hover:bg-white/5 dark:hover:text-white'"
+      ? 'border border-primary-500/20 bg-primary-500/10 text-text-accent'
+      : 'text-text-secondary hover:bg-surface-hover hover:text-text-primary'"
     :data-testid="testid"
     @click="$emit('navigate')"
   >
@@ -13,8 +13,8 @@
       :size="18"
       :stroke-width="2"
       :class="active
-        ? 'shrink-0 text-primary-600 dark:text-primary-400'
-        : 'shrink-0 text-gray-500 group-hover:text-gray-700 dark:group-hover:text-gray-300'"
+        ? 'shrink-0 text-text-accent'
+        : 'shrink-0 text-text-muted group-hover:text-text-secondary'"
     />
     <UiText :as="UiTextTag.Span" size="sm" tone="inherit" weight="medium" class="min-w-0 break-words">{{ item.label }}</UiText>
   </NuxtLink>

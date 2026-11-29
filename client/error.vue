@@ -3,7 +3,7 @@
     gap="none"
     align="center"
     justify="center"
-    class="relative min-h-dvh overflow-hidden bg-gray-50 dark:bg-gray-950"
+    class="relative min-h-dvh overflow-hidden bg-surface-base"
     data-testid="error-page"
   >
     <!-- Background -->
@@ -35,7 +35,7 @@
               :is="errorIcon"
               :size="64"
               :stroke-width="2"
-              class="animate-bounce text-primary-500 dark:text-primary-400"
+              class="animate-bounce text-text-accent"
             />
 
             <UiHeading :level="2" size="title" data-testid="error-title">

@@ -1,6 +1,7 @@
 using FluentValidation;
 using Hostpanel.Sdk.Plugins.Manifest;
 using Innovayse.Hostpanel.Application.Admin.Servers.Common;
+using Innovayse.Hostpanel.Application.Admin.Servers.Extensions;
 using Innovayse.Hostpanel.Application.Common;
 using Innovayse.Hostpanel.Application.Common.Validators;
 using Innovayse.Hostpanel.Application.Resources;
@@ -13,9 +14,6 @@ public sealed class CreateServerValidator : LocalizedValidator<CreateServerComma
 {
     /// <summary>Longest a server name may be.</summary>
     private const int NameMaxLength = 200;
-
-    /// <summary>Longest a hostname may be.</summary>
-    private const int HostnameMaxLength = 253;
 
     /// <summary>Longest an API username may be.</summary>
     private const int UsernameMaxLength = 100;
@@ -31,7 +29,7 @@ public sealed class CreateServerValidator : LocalizedValidator<CreateServerComma
             .MaximumLength(NameMaxLength).WithMessage(L["ServerNameTooLong", NameMaxLength]);
 
         RuleFor(x => x.Endpoint.Hostname).NotEmpty().WithMessage(L["ServerHostnameRequired"])
-            .MaximumLength(HostnameMaxLength).WithMessage(L["ServerHostnameTooLong", HostnameMaxLength]);
+            .MaximumLength(ServerApiHostRules.MaxLength).WithMessage(L["ServerHostnameTooLong", ServerApiHostRules.MaxLength]);
 
         RuleFor(x => x.Module).Must(PluginServerModules.IsWellFormed).WithMessage(L["ServerModuleInvalid"]);
 

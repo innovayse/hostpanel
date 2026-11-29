@@ -1,6 +1,7 @@
 <template>
   <UiCard :title="$t('client.users.currentUsers')" data-testid="account-team-list">
     <UiTable
+      flush
       scrollable
       :label="$t('client.users.currentUsers')"
       :columns="4"

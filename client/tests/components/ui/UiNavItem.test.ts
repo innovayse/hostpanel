@@ -49,7 +49,7 @@ describe('UiNavItem', () => {
   it('draws the warning tone in yellow', () => {
     const wrapper = mountWithKit(UiNavItem, { props: { tone: UiNavTone.Warning } })
 
-    expect(wrapper.classes()).toContain('text-yellow-700')
+    expect(wrapper.classes()).toContain('text-status-yellow')
   })
 
   it('swaps the icon for a spinner while loading and disables the button', () => {

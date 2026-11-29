@@ -84,7 +84,7 @@ const banner = useOutcomeToast()
 const { guideUrl } = useDocsGuide()
 
 /** The filters, the search text and the page of the list, kept in the address. */
-const { applied, draft, search, appliedSearch, page, activeCount, apply, reset, cancel, remove, clearAll, setPage, narrowed, loadOnChange, stepBackWhenEmpty, enumOf, chipsOf }
+const { draft, search, appliedSearch, page, activeCount, apply, reset, cancel, remove, clearAll, setPage, narrowed, loadOnChange, stepBackWhenEmpty, enumOf, textOf, chipsOf }
   = useListQuery(Object.values(FilterKey))
 
 /** Whether an import operation is in progress. */
@@ -109,7 +109,7 @@ const registrarOptions = computed(() => [{ value: '', label: t('shared.any') }, 
 const enabledOptions = computed(() => [{ value: '', label: t('shared.any') }, ...ENABLED_FILTER_OPTIONS])
 
 /** The registrar in the address (a plugin id), undefined when none is set. */
-const registrarOfAddress = computed<string | undefined>(() => applied.value[FilterKey.Registrar] || undefined)
+const registrarOfAddress = textOf(FilterKey.Registrar)
 
 /** The enabled state in the address as a filter choice, undefined when none is set or the value is not one. */
 const enabledOfAddress = enumOf(FilterKey.Enabled, EnabledFilter)

@@ -10,8 +10,8 @@
         :title="$t('ui.currencyFixed')"
         :class="triggerClasses"
       >
-        <span class="text-sm font-medium text-gray-900 dark:text-white" data-testid="currency-switcher-current">{{ currentCode }}</span>
-        <Lock :size="12" :stroke-width="2" class="text-gray-500 dark:text-gray-400" />
+        <span class="text-sm font-medium text-text-primary" data-testid="currency-switcher-current">{{ currentCode }}</span>
+        <Lock :size="12" :stroke-width="2" class="text-text-muted" />
       </button>
       <template #content>
         <span data-testid="currency-switcher-hint">{{ $t('ui.currencyFixed') }}</span>
@@ -28,8 +28,8 @@
         :class="triggerClasses"
         @click="isOpen = !isOpen"
       >
-        <span class="text-sm font-medium text-gray-900 dark:text-white" data-testid="currency-switcher-current">{{ currentCode }}</span>
-        <ChevronDown :size="14" :stroke-width="2" class="text-gray-500 dark:text-gray-400 transition-transform duration-200" :class="isOpen ? 'rotate-180' : ''" />
+        <span class="text-sm font-medium text-text-primary" data-testid="currency-switcher-current">{{ currentCode }}</span>
+        <ChevronDown :size="14" :stroke-width="2" class="text-text-muted transition-transform duration-200" :class="isOpen ? 'rotate-180' : ''" />
       </button>
 
       <Transition
@@ -49,13 +49,13 @@
             :data-testid="`currency-option-${option.code}`"
             class="w-full flex items-center gap-3 px-4 py-2.5 text-sm transition-colors duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary-500"
             :class="option.code === currentCode
-              ? 'bg-primary-100 dark:bg-primary-500/25 text-primary-700 dark:text-primary-300 font-medium'
-              : 'text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-white/10 hover:text-gray-900 dark:hover:text-white'"
+              ? 'bg-primary-500/15 text-text-accent font-medium'
+              : 'text-text-secondary hover:bg-surface-hover hover:text-text-primary'"
             @click="choose(option.code)"
           >
             <span class="flex-1 text-left">{{ option.code }}</span>
-            <span class="text-gray-500 dark:text-gray-400">{{ option.symbol }}</span>
-            <Check v-if="option.code === currentCode" :size="14" :stroke-width="2.5" class="text-primary-500 dark:text-primary-400 flex-shrink-0" />
+            <span class="text-text-muted">{{ option.symbol }}</span>
+            <Check v-if="option.code === currentCode" :size="14" :stroke-width="2.5" class="text-text-accent flex-shrink-0" />
           </button>
         </div>
       </Transition>
@@ -150,7 +150,7 @@ const triggerClasses = computed(() => [
 /** Class list of the menu panel. */
 const menuClasses = computed(() => [
   menuAlignClasses(props.align),
-  'w-36 rounded-xl border border-gray-200 dark:border-white/15 bg-ui-popover shadow-xl shadow-black/10 dark:shadow-black/40 overflow-hidden py-1 z-50',
+  'w-36 rounded-xl border border-border bg-ui-popover shadow-elevation-popover overflow-hidden py-1 z-50',
   props.placement === UiPlacement.Top ? 'bottom-full mb-2' : 'top-full mt-2',
 ].join(' '))
 

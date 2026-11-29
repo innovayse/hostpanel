@@ -35,7 +35,7 @@ public static class TextSearchExtensions
     /// </param>
     /// <returns>The query narrowed by the search, or <paramref name="source"/> when the term is blank.</returns>
     public static IQueryable<T> Search<T>(
-        this IQueryable<T> source, string? term, params Expression<Func<T, string?>>[] columns)
+        this IQueryable<T> source, string? term, params IReadOnlyList<Expression<Func<T, string?>>> columns)
     {
         return source.SearchCore(term, idColumn: null, alsoMatches: null, columns);
     }
@@ -54,7 +54,7 @@ public static class TextSearchExtensions
         this IQueryable<T> source,
         string? term,
         Expression<Func<T, int>> idColumn,
-        params Expression<Func<T, string?>>[] columns)
+        params IReadOnlyList<Expression<Func<T, string?>>> columns)
     {
         ArgumentNullException.ThrowIfNull(idColumn);
 
@@ -79,7 +79,7 @@ public static class TextSearchExtensions
         string? term,
         Expression<Func<T, int>> idColumn,
         Expression<Func<T, bool>> alsoMatches,
-        params Expression<Func<T, string?>>[] columns)
+        params IReadOnlyList<Expression<Func<T, string?>>> columns)
     {
         ArgumentNullException.ThrowIfNull(idColumn);
         ArgumentNullException.ThrowIfNull(alsoMatches);
@@ -103,7 +103,7 @@ public static class TextSearchExtensions
         this IQueryable<T> source,
         string? term,
         Expression<Func<T, IEnumerable<TChild>>> children,
-        params Expression<Func<TChild, string?>>[] columns)
+        params IReadOnlyList<Expression<Func<TChild, string?>>> columns)
     {
         ArgumentNullException.ThrowIfNull(source);
         ArgumentNullException.ThrowIfNull(children);
@@ -145,7 +145,7 @@ public static class TextSearchExtensions
     private static IQueryable<T> SearchCore<T>(
         this IQueryable<T> source, string? term, Expression<Func<T, int>>? idColumn,
         Expression<Func<T, bool>>? alsoMatches,
-        Expression<Func<T, string?>>[] columns)
+        IReadOnlyList<Expression<Func<T, string?>>> columns)
     {
         ArgumentNullException.ThrowIfNull(source);
         ArgumentNullException.ThrowIfNull(columns);
@@ -196,7 +196,8 @@ public static class TextSearchExtensions
     /// <param name="columns">The text to look in, one selector each.</param>
     /// <returns>The joined predicate, or <see langword="null"/> when no column is given.</returns>
     private static Expression? LikeAnyOf<TRow>(
-        ParameterExpression row, ConstantExpression holder, Expression<Func<TRow, string?>>[] columns)
+        ParameterExpression row, ConstantExpression holder,
+        IReadOnlyList<Expression<Func<TRow, string?>>> columns)
     {
         var functions = Expression.Property(null, typeof(EF), nameof(EF.Functions));
 

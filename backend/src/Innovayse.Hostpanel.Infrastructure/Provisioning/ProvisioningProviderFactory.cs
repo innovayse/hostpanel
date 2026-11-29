@@ -28,13 +28,6 @@ namespace Innovayse.Hostpanel.Infrastructure.Provisioning;
 /// </summary>
 public sealed class ProvisioningProviderFactory : IProvisioningProviderFactory
 {
-    /// <summary>
-    /// The modules <see cref="CreateFor"/> builds a real provider for; extend it with the switch there.
-    /// Read-only, so no caller can change the process-wide list; test doubles reference it rather
-    /// than copy it.
-    /// </summary>
-    public static IReadOnlyList<string> BuiltModules { get; } = ServerModules.Known;
-
     /// <summary>Factory for creating HTTP clients for provider API calls.</summary>
     private readonly IHttpClientFactory _httpClientFactory;
 
@@ -107,7 +100,7 @@ public sealed class ProvisioningProviderFactory : IProvisioningProviderFactory
             return ServerModules.Known;
         }
 
-        var modules = new List<string>(BuiltModules);
+        var modules = new List<string>(ServerModules.Known);
         foreach (var plugin in _registry.OfType(PluginType.Provisioning).Where(p => p.Manifest.Declares(PluginCapabilities.ProvisioningPanel)))
         {
             var prepared = await _activator.PrepareAsync<IProvisioningPanelPlugin>(plugin, ct);

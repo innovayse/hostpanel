@@ -45,7 +45,6 @@ description: Փոփոխության յուրաքանչյուր տեսակի ֆա
 
 Ավելացրեք `GET /api/admin/labels` action `Innovayse.Hostpanel.API/Controllers/LabelsController.cs` ֆայլում (ստեղծեք այն, եթե չկա)։ Action-ը ստեղծում է `GetLabelsQuery`, կանչում է `await _bus.InvokeAsync<Result<IReadOnlyList<LabelDto>>>(query, ct)` և արդյունքը փոխանցում է `HandleResult`-ին։
 
-
 **3. Ադմինի store և API կոմպոզաբլ**
 
 Ավելացրեք `admin/src/stores/labels.ts` ֆայլը `fetchLabels` action-ով, որը կանչում է `runAction`։ Ավելացրեք `admin/src/composables/apis/useLabelsApi.ts` ֆայլը `getLabels` ֆունկցիայով, որը կանչում է `useApi`։

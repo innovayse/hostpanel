@@ -7,7 +7,7 @@ import UiToneCard from '~/components/ui/UiToneCard.vue'
 import { UiTone } from '~/utils/ui/enums'
 
 describe('UiToneCard', () => {
-  it.each([[UiTone.Success, 'border-l-green-500'], [UiTone.Danger, 'border-l-red-500'], [UiTone.Info, 'border-l-blue-500']])('draws the %s edge', (tone, edge) => {
+  it.each([[UiTone.Success, 'border-l-status-green'], [UiTone.Danger, 'border-l-status-red'], [UiTone.Info, 'border-l-status-blue']])('draws the %s edge', (tone, edge) => {
     const wrapper = mountWithKit(UiToneCard, { props: { tone }, slots: { default: 'Body' } })
 
     expect(wrapper.classes()).toContain(edge)

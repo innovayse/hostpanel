@@ -23,7 +23,7 @@
 
         <UiHeading :level="1" size="display" class="mb-6 leading-tight">
           {{ $t('domains.promoTransferTitle') }}
-          <UiGradientText class="block pb-2 bg-gradient-to-r from-primary-700 to-cyan-700 dark:from-primary-300 dark:to-cyan-300">
+          <UiGradientText class="block pb-2 bg-gradient-to-r from-primary-700 to-status-cyan dark:from-primary-300">
             {{ $t('domains.card.name') }}
           </UiGradientText>
         </UiHeading>

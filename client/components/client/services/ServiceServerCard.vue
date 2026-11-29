@@ -33,10 +33,10 @@
       />
     </UiStack>
 
-    <UiStack v-if="hostingInfo.ssl" gap="none" class="mt-6 pt-6 border-t border-gray-100 dark:border-white/10" data-testid="service-ssl">
+    <UiStack v-if="hostingInfo.ssl" gap="none" class="mt-6 pt-6 border-t border-border" data-testid="service-ssl">
       <UiHeading :level="3" size="subsection" class="!text-sm mb-4 flex items-center gap-2">
-        <ShieldCheck v-if="hostingInfo.ssl.valid" :size="16" :stroke-width="2" class="text-green-500" />
-        <ShieldX v-else :size="16" :stroke-width="2" class="text-red-400" />
+        <ShieldCheck v-if="hostingInfo.ssl.valid" :size="16" :stroke-width="2" class="text-status-green" />
+        <ShieldX v-else :size="16" :stroke-width="2" class="text-status-red" />
         {{ $t('client.services.sslInfo') }}
       </UiHeading>
       <UiGrid :as="UiGridTag.Dl" cols="2" gap="md">
@@ -50,14 +50,14 @@
         <UiDescriptionItem :label="$t('client.services.sslExpiryDate')" :value="formatDate(hostingInfo.ssl.expiryDate)" />
       </UiGrid>
     </UiStack>
-    <UiStack v-else-if="service.domain" gap="none" class="mt-6 pt-6 border-t border-gray-100 dark:border-white/10">
+    <UiStack v-else-if="service.domain" gap="none" class="mt-6 pt-6 border-t border-border">
       <UiText size="sm" tone="subtle" class="flex items-center gap-2" data-testid="service-ssl-missing">
         <ShieldAlert :size="16" :stroke-width="2" />
         {{ $t('client.services.sslNotDetected') }}
       </UiText>
     </UiStack>
 
-    <UiStack v-if="service.domain" direction="row" wrap class="mt-6 pt-6 border-t border-gray-100 dark:border-white/10">
+    <UiStack v-if="service.domain" direction="row" wrap class="mt-6 pt-6 border-t border-border">
       <UiButton :href="websiteUrl(service.domain)" target="_blank" rel="noopener noreferrer" variant="subtle" size="sm" data-testid="service-visit-website">
         <Globe :size="15" :stroke-width="2" class="mr-2" />
         {{ $t('client.services.visitWebsite') }}

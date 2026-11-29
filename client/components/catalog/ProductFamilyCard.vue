@@ -3,8 +3,8 @@
     <UiCard
       hover
       padding="none"
-      class="group relative flex flex-col self-stretch overflow-hidden [.tpl-classic_&]:[--accent:rgb(var(--classic-brand))] hover:-translate-y-1 hover:shadow-lg dark:hover:shadow-none [.tpl-classic_&]:hover:translate-y-0 [.tpl-classic_&]:hover:shadow-md transition-all duration-300 animate-reveal-up motion-reduce:animate-none"
-      :class="revealDelay(index * 100)"
+      class="group relative flex flex-col self-stretch overflow-hidden hover:-translate-y-1 hover:shadow-lg dark:hover:shadow-none [.tpl-classic_&]:hover:translate-y-0 [.tpl-classic_&]:hover:shadow-md transition-all duration-300 animate-reveal-up motion-reduce:animate-none"
+      :class="[ACCENT_CLASSIC_SCOPE_CLASS, revealDelay(index * 100)]"
       :data-testid="`product-card-${product.id}`"
     >
       <NuxtLink :to="href" class="flex flex-col flex-1" :data-testid="`product-link-${product.id}`">
@@ -51,7 +51,7 @@
         <!-- Body: text and bullets take the room that is left, the action stays at the bottom -->
         <UiStack gap="none" class="flex-1 px-5 pb-5 pt-3 sm:px-6 sm:pb-6">
           <UiStack gap="none" class="flex-1">
-            <UiHeading :level="3" class="break-words text-xl font-bold group-hover:text-primary-700 dark:group-hover:text-primary-300 [.tpl-classic_&]:font-semibold [.tpl-classic_&]:text-classic-ink [.tpl-classic_&]:group-hover:text-classic-brand transition-colors">
+            <UiHeading :level="3" class="break-words text-xl font-bold group-hover:text-text-accent [.tpl-classic_&]:font-semibold [.tpl-classic_&]:text-classic-ink [.tpl-classic_&]:group-hover:text-classic-brand transition-colors">
               {{ product.name }}
             </UiHeading>
             <!-- Only the static domains card carries a tagline; families have no such field. -->
@@ -64,13 +64,13 @@
             <UiStack v-if="bullets.length" gap="xs" class="mt-4" data-testid="product-bullets">
               <UiStack v-for="(feature, featureIndex) in bullets" :key="featureIndex" direction="row" align="center" gap="xs">
                 <CheckCircle :size="16" :stroke-width="2" :class="[accent.text, 'shrink-0 [.tpl-classic_&]:text-classic-brand']" />
-                <UiText :as="UiTextTag.Span" size="xs" tone="inherit" class="text-gray-700 dark:text-gray-300 line-clamp-1 [.tpl-classic_&]:text-classic-ink">{{ feature }}</UiText>
+                <UiText :as="UiTextTag.Span" size="xs" tone="inherit" class="text-text-secondary line-clamp-1 [.tpl-classic_&]:text-classic-ink">{{ feature }}</UiText>
               </UiStack>
             </UiStack>
           </UiStack>
 
           <!-- Action (the whole card is the link) -->
-          <UiStack :as="UiStackTag.Span" direction="row" align="center" justify="center" gap="xs" :class="[accent.tintStrong, accent.borderMedium, 'relative mt-5 px-6 py-3 rounded-xl font-bold text-gray-900 dark:text-white border transition-all duration-300 overflow-hidden group/btn [.tpl-classic_&]:rounded-md [.tpl-classic_&]:border-transparent [.tpl-classic_&]:bg-classic-fill [.tpl-classic_&]:font-semibold [.tpl-classic_&]:text-classic-on-brand [.tpl-classic_&]:group-hover:bg-classic-fill-hover']">
+          <UiStack :as="UiStackTag.Span" direction="row" align="center" justify="center" gap="xs" :class="[accent.tintStrong, accent.borderMedium, 'relative mt-5 px-6 py-3 rounded-xl font-bold text-text-primary border transition-all duration-300 overflow-hidden group/btn [.tpl-classic_&]:rounded-md [.tpl-classic_&]:border-transparent [.tpl-classic_&]:bg-classic-fill [.tpl-classic_&]:font-semibold [.tpl-classic_&]:text-classic-on-brand [.tpl-classic_&]:group-hover:bg-classic-fill-hover']">
             <UiStack :as="UiStackTag.Span" direction="row" align="center" gap="xs" class="relative z-10 group-hover/btn:translate-x-1 [.tpl-classic_&]:group-hover/btn:translate-x-0 transition-transform">
               {{ $t('products.pricing.cta.learnMore') }}
               <Icon name="mdi:arrow-right" :size="18" />
@@ -99,7 +99,7 @@ import { computed } from 'vue'
 import { FAMILY_BULLET_LIMIT } from '~/constants/planFeatureLimit'
 import { productTypeCover } from '~/utils/productTypeCover'
 import { revealDelay } from '~/utils/reveal'
-import { ACCENT_CLASSES } from '~/utils/ui/accent'
+import { ACCENT_CLASSES, ACCENT_CLASSIC_SCOPE_CLASS } from '~/utils/ui/accent'
 import type { ProductFamily } from '~/types/productfamily'
 import { siteProductFamilyPath } from '~/constants/siteRoutes'
 import { UiDecorTag, UiStackTag, UiTextTag } from '~/utils/ui/enums'

@@ -57,9 +57,9 @@ interface Props {
 
 /** Props with their defaults applied. */
 const props = withDefaults(defineProps<Props>(), {
-  surfaceClass: 'border border-gray-200 bg-ui-surface dark:border-white/10',
-  textClass: 'text-gray-700 dark:text-gray-200',
-  chipClass: 'bg-primary-500/10 text-primary-600 dark:text-primary-400',
+  surfaceClass: 'border border-border bg-ui-surface',
+  textClass: 'text-text-secondary',
+  chipClass: 'bg-primary-500/10 text-text-accent',
 })
 
 /**

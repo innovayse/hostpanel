@@ -34,6 +34,9 @@ export const FAMILY_ICON = DEFAULT_PRODUCT_ICON
 /** Accent of the hosting family. */
 export const HOSTING_FAMILY_COLOR = '#0ea5e9'
 
+/** Accent of the domains card, which is not a catalogue family. */
+export const DOMAINS_CARD_COLOR = '#3b82f6'
+
 /** Accents a catalogue family is painted in; the catalogue stores no colour, so one is picked by key. */
 export const FAMILY_COLORS: readonly string[] = ['#8b5cf6', '#06b6d4', '#f59e0b', '#ec4899', '#ef4444', '#10b981']
 

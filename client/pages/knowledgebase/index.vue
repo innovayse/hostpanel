@@ -22,7 +22,7 @@
             testid="kb-search-input"
           >
             <template #prefix>
-              <Search :size="16" :stroke-width="2" class="text-gray-400" />
+              <Search :size="16" :stroke-width="2" class="text-text-muted" />
             </template>
           </UiInput>
           <UiButton variant="primary" type="submit" size="lg" data-testid="kb-search-submit">
@@ -72,7 +72,7 @@
             class="overflow-hidden"
             data-testid="kb-search-results"
           >
-            <UiStack gap="none" class="divide-y divide-gray-100 dark:divide-white/5 [.tpl-classic_&]:divide-classic-border">
+            <UiStack gap="none" class="divide-y divide-border-subtle [.tpl-classic_&]:divide-classic-border">
               <KbArticleRow v-for="article in searchResults" :key="article.id" :article="article" />
             </UiStack>
           </UiCard>
@@ -93,7 +93,7 @@
           <!-- Categories grid -->
           <UiStack gap="lg" data-testid="kb-categories">
             <UiHeading :level="2" size="subsection" class="flex items-center gap-2">
-              <FolderOpen :size="20" :stroke-width="2" class="text-primary-700 dark:text-primary-400 [.tpl-classic_&]:text-classic-brand" />
+              <FolderOpen :size="20" :stroke-width="2" class="text-text-accent [.tpl-classic_&]:text-classic-brand" />
               {{ t('kb.categories') }}
             </UiHeading>
 
@@ -117,12 +117,12 @@
                     <UiTile
                       :icon="Folder"
                       size="xl"
-                      class="border border-primary-500/20 bg-primary-500/10 text-primary-700 dark:text-primary-300 [.tpl-classic_&]:rounded-md [.tpl-classic_&]:border-classic-border [.tpl-classic_&]:bg-classic-brand-soft [.tpl-classic_&]:text-classic-brand"
+                      class="border border-primary-500/20 bg-primary-500/10 text-text-accent [.tpl-classic_&]:rounded-md [.tpl-classic_&]:border-classic-border [.tpl-classic_&]:bg-classic-brand-soft [.tpl-classic_&]:text-classic-brand"
                     />
                     <UiText
                       :as="UiTextTag.Span"
                       weight="semibold"
-                      class="transition-colors group-hover:text-primary-600 dark:group-hover:text-primary-400 group-hover:[.tpl-classic_&]:text-classic-brand"
+                      class="transition-colors group-hover:text-text-accent group-hover:[.tpl-classic_&]:text-classic-brand"
                     >
                       {{ cat.name }}
                     </UiText>
@@ -138,7 +138,7 @@
           <!-- The first page of published articles -->
           <UiStack gap="lg" data-testid="kb-articles">
             <UiHeading :level="2" size="subsection" class="flex items-center gap-2">
-              <FileText :size="20" :stroke-width="2" class="text-primary-600 dark:text-primary-400" />
+              <FileText :size="20" :stroke-width="2" class="text-text-accent" />
               {{ t('kb.articlesHeading') }}
             </UiHeading>
 
@@ -151,7 +151,7 @@
             </UiText>
 
             <UiCard v-else padding="none" class="overflow-hidden">
-              <UiStack gap="none" class="divide-y divide-gray-100 dark:divide-white/5 [.tpl-classic_&]:divide-classic-border">
+              <UiStack gap="none" class="divide-y divide-border-subtle [.tpl-classic_&]:divide-classic-border">
                 <KbArticleRow v-for="article in landingArticles" :key="article.id" :article="article" />
               </UiStack>
             </UiCard>

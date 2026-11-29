@@ -9,11 +9,11 @@
       :maxlength="maxLength"
       :data-testid="testid"
       rows="1"
-      class="max-h-36 min-w-0 flex-1 resize-none overflow-y-auto bg-transparent py-1.5 text-sm leading-6 text-gray-900 outline-none placeholder:text-gray-500 dark:text-white dark:placeholder:text-gray-400"
+      class="max-h-36 min-w-0 flex-1 resize-none overflow-y-auto bg-transparent py-1.5 text-sm leading-6 text-text-primary outline-none placeholder:text-text-muted"
       @input="handleInput"
       @keydown.enter.exact="handleEnter"
     />
-    <span v-if="showCount" class="shrink-0 pb-2 text-xs text-gray-500 dark:text-gray-400" data-testid="ui-chat-input-count">{{ length }}/{{ maxLength }}</span>
+    <span v-if="showCount" class="shrink-0 pb-2 text-xs text-text-muted" data-testid="ui-chat-input-count">{{ length }}/{{ maxLength }}</span>
     <div class="shrink-0 pb-0.5">
       <slot name="action" />
     </div>
@@ -75,8 +75,8 @@ const showCount = computed(() => props.maxLength !== undefined && length.value >
 
 /** Class list of the frame. */
 const frameClasses = computed(() => [
-  'flex w-full items-end gap-2 rounded-xl border bg-white px-3 py-1.5 transition-colors duration-200 dark:bg-white/5',
-  'border-gray-300 focus-within:border-primary-500 focus-within:ring-2 focus-within:ring-primary-500/50 dark:border-gray-700 dark:focus-within:border-primary-400',
+  'flex w-full items-end gap-2 rounded-xl border bg-surface-field px-3 py-1.5 transition-colors duration-200',
+  'border-border-control focus-within:border-primary-500 focus-within:ring-2 focus-within:ring-primary-500/50',
   props.disabled ? 'cursor-not-allowed opacity-60' : '',
 ].filter(Boolean).join(' '))
 

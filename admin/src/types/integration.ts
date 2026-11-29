@@ -176,10 +176,10 @@ export interface IntegrationDetailDto {
   connection: IntegrationConnection | null
 }
 
-/** An integration summary as the API sends it: a built-in integration's name is null, the store turns it into a key. */
+/** An integration summary as the API sends it: a built-in integration's name is null, `labelSummary` turns it into a key. */
 export type IntegrationWireDto = Omit<IntegrationDto, 'name'> & { name: string | null }
 
-/** An integration detail as the API sends it: a built-in integration's name and field labels are null. */
+/** An integration detail as the API sends it: a built-in integration's name and field labels are null, `labelDetail` turns them into keys. */
 export type IntegrationDetailWireDto = Omit<IntegrationDetailDto, 'name' | 'fieldDefinitions'> & {
   name: string | null
   fieldDefinitions: FieldDefinitionWire[]

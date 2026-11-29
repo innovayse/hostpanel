@@ -2,8 +2,8 @@
   <UiCard padding="md" data-testid="ui-stat-tile">
     <div class="flex items-start justify-between gap-3">
       <div class="min-w-0">
-        <p class="text-xs font-semibold uppercase tracking-wide text-gray-500 dark:text-gray-400">{{ label }}</p>
-        <p class="mt-1 text-2xl font-bold text-gray-900 dark:text-white truncate" data-testid="ui-stat-tile-value"><slot name="value">{{ value }}</slot></p>
+        <p class="text-xs font-semibold uppercase tracking-wide text-text-muted">{{ label }}</p>
+        <p class="mt-1 text-2xl font-bold text-text-primary truncate" data-testid="ui-stat-tile-value"><slot name="value">{{ value }}</slot></p>
         <p v-if="hint" class="mt-1 text-xs flex items-center gap-1" :class="trendClass">
           <component :is="trendIcon" v-if="trendIcon" :size="12" :stroke-width="2.5" />
           {{ hint }}
@@ -57,12 +57,12 @@ const iconToneClass = computed(() => ICON_TONE_CLASSES[props.tone as UiTone])
 /** Colour of the hint for the trend. */
 const trendClass = computed(() => {
   if (props.trend === UiStatTrend.Up) {
-    return 'text-green-600 dark:text-green-400'
+    return 'text-status-green'
   }
   if (props.trend === UiStatTrend.Down) {
-    return 'text-red-600 dark:text-red-400'
+    return 'text-status-red'
   }
-  return 'text-gray-500 dark:text-gray-400'
+  return 'text-text-muted'
 })
 
 /** Arrow for the trend, none when flat or unset. */

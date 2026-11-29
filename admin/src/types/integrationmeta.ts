@@ -157,11 +157,11 @@ const textLabel = (text: string): IntegrationLabel => ({ kind: IntegrationLabelK
  * Labels the name of an integration: a plugin's own text, else the catalogue's name key of a built-in integration.
  *
  * @param slug - Slug of the integration.
- * @param name - The name the API sent; null for a built-in integration.
+ * @param name - The name the API sent; null or empty for a built-in integration.
  * @returns The label; the slug itself as text when the integration is neither a plugin nor built in.
  */
-export const integrationNameLabel = (slug: string, name: string | null): IntegrationLabel => {
-  if (name !== null) {
+const integrationNameLabel = (slug: string, name: string | null): IntegrationLabel => {
+  if (name) {
     return textLabel(name)
   }
   const meta = integrationMetaOf(slug)
@@ -173,10 +173,10 @@ export const integrationNameLabel = (slug: string, name: string | null): Integra
  *
  * @param slug - Slug of the integration.
  * @param key - The field's key, as the API sends it.
- * @param label - The label the API sent; null for a built-in integration.
+ * @param label - The label the API sent; null or empty for a built-in integration.
  * @returns The label; the key itself as text when the integration declares no label for it.
  */
-export const fieldLabel = (slug: string, key: string, label: string | null | undefined): IntegrationLabel => {
+const fieldLabel = (slug: string, key: string, label: string | null | undefined): IntegrationLabel => {
   if (label) {
     return textLabel(label)
   }
@@ -192,7 +192,7 @@ export const fieldLabel = (slug: string, key: string, label: string | null | und
  * @param labels - The option texts the API sent; null or absent for a built-in integration.
  * @returns Option value to label for the options that have their own wording; undefined when none has.
  */
-export const optionLabels = (
+const labelOptions = (
   slug: string,
   key: string,
   labels: Record<string, string> | null | undefined,
@@ -225,7 +225,7 @@ export const integrationLabelText = (label: IntegrationLabel): string =>
 const labelField = (slug: string, field: FieldDefinitionWire): FieldDefinitionDto => ({
   ...field,
   label: fieldLabel(slug, field.key, field.label),
-  optionLabels: optionLabels(slug, field.key, field.optionLabels),
+  optionLabels: labelOptions(slug, field.key, field.optionLabels),
 })
 
 /**

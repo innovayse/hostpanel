@@ -81,6 +81,6 @@ public static class HostedAccountReadExtensions
 
         return await PanelCall.RunAsync(
             () => providerFactory.CreateFor(server).GetAccountAsync(order, ct),
-            logger, "Reading the account", order.ServiceId, server.Id, HostpanelErrorCodes.SERVICE_PANEL_SYNC_UPSTREAM_FAILED);
+            logger, "Reading the account", order.ServiceId, server.Id, ct, HostpanelErrorCodes.SERVICE_PANEL_SYNC_UPSTREAM_FAILED);
     }
 }

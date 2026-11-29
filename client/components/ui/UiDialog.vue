@@ -14,7 +14,7 @@
       >
         <!-- Backdrop -->
         <div
-          class="absolute inset-0 bg-black/50 backdrop-blur-sm"
+          class="absolute inset-0 bg-overlay-backdrop backdrop-blur-sm"
           data-testid="ui-dialog-backdrop"
           @click="onBackdropClick"
         />
@@ -29,9 +29,9 @@
           tabindex="-1"
           :class="panelClasses"
         >
-          <div v-if="title || $slots.header" :id="headerId" class="flex shrink-0 items-center justify-between gap-3 p-4 sm:p-6 border-b border-gray-200 dark:border-white/10">
+          <div v-if="title || $slots.header" :id="headerId" class="flex shrink-0 items-center justify-between gap-3 p-4 sm:p-6 border-b border-border">
             <slot name="header">
-              <h3 class="min-w-0 break-words text-xl font-semibold text-gray-900 dark:text-white">
+              <h3 class="min-w-0 break-words text-xl font-semibold text-text-primary">
                 {{ title }}
               </h3>
             </slot>
@@ -49,7 +49,7 @@
             <slot />
           </div>
 
-          <div v-if="$slots.footer" class="flex shrink-0 flex-wrap items-center justify-end gap-3 p-4 sm:p-6 border-t border-gray-200 dark:border-white/10 bg-gray-50 dark:bg-white/5">
+          <div v-if="$slots.footer" class="flex shrink-0 flex-wrap items-center justify-end gap-3 p-4 sm:p-6 border-t border-border bg-surface-row">
             <slot name="footer" />
           </div>
         </div>
@@ -126,7 +126,7 @@ const SIZE_CLASSES: Record<UiPanelSize, string> = {
 
 /** Class list of the panel. */
 const panelClasses = computed(() => [
-  'relative w-full bg-ui-surface border-gray-200 dark:border-white/15 shadow-2xl flex flex-col overflow-hidden',
+  'relative w-full bg-ui-surface border-border-strong shadow-elevation-overlay flex flex-col overflow-hidden',
   SIZE_CLASSES[props.size as UiPanelSize],
   props.sheet
     ? 'h-dvh rounded-none border-0 sm:h-auto sm:max-h-[90dvh] sm:rounded-xl sm:border'

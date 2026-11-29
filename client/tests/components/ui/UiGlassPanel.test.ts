@@ -10,7 +10,7 @@ describe('UiGlassPanel', () => {
     const wrapper = mountWithKit(UiGlassPanel, { slots: { default: 'copy' } })
 
     expect(wrapper.text()).toBe('copy')
-    expect(wrapper.classes()).toEqual(expect.arrayContaining(['bg-black/30', 'backdrop-blur-xl']))
+    expect(wrapper.classes()).toEqual(expect.arrayContaining(['bg-overlay-backdrop', 'backdrop-blur-xl']))
   })
 
   it('keeps the classes it is given', () => {

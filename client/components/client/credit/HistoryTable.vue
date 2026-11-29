@@ -3,6 +3,7 @@
     <UiCardHeader :title="$t('client.credit.history.title')" />
 
     <UiTable
+      flush
       scrollable
       :label="$t('client.credit.history.title')"
       :columns="5"

@@ -80,16 +80,16 @@ const props = withDefaults(defineProps<Props>(), {
 /** Frame and colours per variant, light and dark. */
 const VARIANT_CLASSES: Record<UiButtonVariant, string> = {
   [UiButtonVariant.Primary]: 'bg-primary-700 text-on-primary hover:bg-primary-800 active:bg-primary-900',
-  [UiButtonVariant.Secondary]: 'bg-gray-200 text-gray-800 hover:bg-gray-300 active:bg-gray-400 dark:bg-white/10 dark:text-gray-100 dark:hover:bg-white/20 dark:active:bg-white/[0.25]',
-  [UiButtonVariant.Outline]: 'border-2 border-primary-600 text-primary-600 dark:border-primary-400 dark:text-primary-400 hover:bg-primary-500/10 active:bg-primary-500/20',
-  [UiButtonVariant.Ghost]: 'text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-white/10 active:bg-gray-200 dark:active:bg-white/[0.15]',
-  [UiButtonVariant.Subtle]: 'bg-primary-500/10 border border-primary-500/30 text-primary-700 hover:bg-primary-500/15 hover:border-primary-500/50 active:bg-primary-500/25 dark:text-primary-300 dark:hover:bg-primary-500/20 dark:active:bg-primary-500/30',
-  [UiButtonVariant.Danger]: 'bg-red-600 text-white hover:bg-red-700 active:bg-red-800',
+  [UiButtonVariant.Secondary]: 'bg-surface-track text-text-primary hover:bg-border-strong active:bg-border-control',
+  [UiButtonVariant.Outline]: 'border-2 border-text-accent text-text-accent hover:bg-primary-500/10 active:bg-primary-500/20',
+  [UiButtonVariant.Ghost]: 'text-text-secondary hover:bg-surface-hover active:bg-surface-active',
+  [UiButtonVariant.Subtle]: 'bg-primary-500/10 border border-primary-500/30 text-text-accent hover:bg-primary-500/15 hover:border-primary-500/50 active:bg-primary-500/25',
+  [UiButtonVariant.Danger]: 'bg-status-red-fill text-on-brand hover:bg-status-red-fill-hover active:bg-status-red-fill-pressed',
   [UiButtonVariant.Bare]: '',
 }
 
 /** Colour of the focus-ring offset gap: the surface the button sits on, so the ring reads on white and on dark. */
-const OFFSET_SURFACE = 'ring-offset-white dark:ring-offset-ui-surface'
+const OFFSET_SURFACE = 'ring-offset-ui-surface'
 
 /** Element or component to render. */
 const tag = computed(() => {

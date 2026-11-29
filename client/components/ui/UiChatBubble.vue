@@ -25,8 +25,8 @@ withDefaults(defineProps<Props>(), {
 
 /** Surface and text colours per side, from the theme tokens. */
 const SIDE_CLASSES: Readonly<Record<`${UiChatBubbleSide}`, string>> = {
-  [UiChatBubbleSide.Own]: 'bg-primary-500/10 text-gray-900 dark:text-white',
+  [UiChatBubbleSide.Own]: 'bg-primary-500/10 text-text-primary',
   // The other side reads as the page's own text, so a long answer stays light and the reader's turns stand out.
-  [UiChatBubbleSide.Other]: 'text-gray-800 dark:text-gray-200',
+  [UiChatBubbleSide.Other]: 'text-text-primary',
 }
 </script>

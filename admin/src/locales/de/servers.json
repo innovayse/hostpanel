@@ -104,7 +104,8 @@
     "connectionHttp": "API über HTTP"
   },
   "module": {
-    "linux": "Linux-Server (ohne Bedienfeld)"
+    "linux": "Linux-Server (ohne Bedienfeld)",
+    "unknown": "Nicht verfügbares Modul ({id})"
   },
   "fillType": {
     "leastFull": "Zum am wenigsten ausgelasteten Server hinzufügen",

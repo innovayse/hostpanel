@@ -28,10 +28,10 @@
           :aria-label="$t('contact.info.quickConnect.liveChat')"
           @click.stop="openChat"
         >
-          <span class="absolute right-full mr-2 px-2.5 py-1 bg-gray-900/90 dark:bg-gray-800/95 dark:ring-1 dark:ring-white/15 text-white text-xs font-medium rounded-lg whitespace-nowrap opacity-0 group-hover:opacity-100 transition-opacity duration-200 pointer-events-none">
+          <span class="absolute right-full mr-2 px-2.5 py-1 bg-surface-ink text-on-brand text-xs font-medium rounded-lg whitespace-nowrap opacity-0 group-hover:opacity-100 transition-opacity duration-200 pointer-events-none">
             {{ $t('contact.info.quickConnect.liveChat') }}
           </span>
-          <span class="w-10 h-10 bg-primary-600 text-on-primary dark:bg-primary-500 rounded-full flex items-center justify-center shadow-lg shadow-primary-500/40 hover:scale-110 transition-transform duration-200">
+          <span class="w-10 h-10 bg-primary-600 text-on-primary rounded-full flex items-center justify-center shadow-lg shadow-primary-500/40 hover:scale-110 transition-transform duration-200">
             <MessageSquare :size="18" :stroke-width="2" />
           </span>
         </button>
@@ -56,11 +56,11 @@
           class="group absolute bottom-0 right-0 rounded-full flex items-center justify-center -translate-x-[55px] -translate-y-[55px] delay-[60ms]"
           :aria-label="$t('whatsapp.contactUs')"
         >
-          <span class="absolute right-full mr-2 px-2.5 py-1 bg-gray-900/90 dark:bg-gray-800/95 dark:ring-1 dark:ring-white/15 text-white text-xs font-medium rounded-lg whitespace-nowrap opacity-0 group-hover:opacity-100 transition-opacity duration-200 pointer-events-none">
+          <span class="absolute right-full mr-2 px-2.5 py-1 bg-surface-ink text-on-brand text-xs font-medium rounded-lg whitespace-nowrap opacity-0 group-hover:opacity-100 transition-opacity duration-200 pointer-events-none">
             {{ $t('contact.info.quickConnect.whatsapp') }}
           </span>
           <span class="w-10 h-10 bg-channel-whatsapp rounded-full flex items-center justify-center shadow-glow-whatsapp hover:scale-110 transition-transform duration-200">
-            <MessageCircle :size="18" :stroke-width="2" class="text-white" />
+            <MessageCircle :size="18" :stroke-width="2" class="text-on-brand" />
           </span>
         </a>
       </Transition>
@@ -84,11 +84,11 @@
           class="group absolute bottom-0 right-0 rounded-full flex items-center justify-center -translate-x-[75px] -translate-y-[5px] delay-[120ms]"
           :aria-label="$t('telegram.contactUs')"
         >
-          <span class="absolute right-full mr-2 px-2.5 py-1 bg-gray-900/90 dark:bg-gray-800/95 dark:ring-1 dark:ring-white/15 text-white text-xs font-medium rounded-lg whitespace-nowrap opacity-0 group-hover:opacity-100 transition-opacity duration-200 pointer-events-none">
+          <span class="absolute right-full mr-2 px-2.5 py-1 bg-surface-ink text-on-brand text-xs font-medium rounded-lg whitespace-nowrap opacity-0 group-hover:opacity-100 transition-opacity duration-200 pointer-events-none">
             {{ $t('contact.info.quickConnect.telegram') }}
           </span>
           <span class="w-10 h-10 bg-channel-telegram rounded-full flex items-center justify-center shadow-glow-telegram hover:scale-110 transition-transform duration-200">
-            <Send :size="18" :stroke-width="2" class="text-white" />
+            <Send :size="18" :stroke-width="2" class="text-on-brand" />
           </span>
         </a>
       </Transition>
@@ -100,7 +100,7 @@
       type="button"
       data-testid="floating-toggle"
       class="relative w-12 h-12 rounded-full flex items-center justify-center shadow-2xl transition-all duration-300 hover:scale-110 animate-reveal-up motion-reduce:animate-none"
-      :class="[FOCUS_RING, isOpen ? 'bg-gray-700 text-white rotate-45' : 'bg-primary-600 text-on-primary shadow-primary-500/40 hover:bg-primary-700 dark:bg-primary-500 dark:hover:bg-primary-400', revealDelay(800)]"
+      :class="[FOCUS_RING, isOpen ? 'bg-control-track text-on-brand rotate-45' : 'bg-primary-600 text-on-primary shadow-primary-500/40 hover:bg-primary-700', revealDelay(800)]"
       :aria-expanded="isOpen"
       :aria-label="$t('contact.info.quickConnect.toggle')"
       @click="isOpen = !isOpen"

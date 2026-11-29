@@ -104,13 +104,14 @@ server {
     # Everything else: Nuxt SSR
     location / {
         include snippets/security-headers.conf;
-        # The portal's own scripts, styles and fonts come from this origin. Nuxt inlines its payload and
-        # Vue writes style attributes, hence 'unsafe-inline'. The payment provider's script, frames and
-        # API are named; so are the optional tag manager and analytics. Frames and images are
-        # operator content (maps, videos, logos), so any https origin may supply them; a blob: frame holds a PDF being printed; a form may post to
-        # a payment page on any https origin. EDGE_CLIENT_CSP_SOURCES adds origins a deployment needs
-        # (a chat server, other analytics) to the script, connect, frame and image sources.
-        add_header Content-Security-Policy "default-src 'self'; script-src 'self' 'unsafe-inline' https://www.googletagmanager.com ${EDGE_CLIENT_CSP_SOURCES}; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob: https: ${EDGE_CLIENT_CSP_SOURCES}; connect-src 'self' https://*.google-analytics.com https://*.analytics.google.com https://www.googletagmanager.com ${EDGE_CLIENT_CSP_SOURCES}; frame-src 'self' https: blob:; object-src 'none'; base-uri 'self'; form-action 'self' https:; frame-ancestors 'none'" always;
+        # The portal's own scripts, styles and fonts come from this origin. Nuxt inlines its payload and Vue
+        # writes style attributes, hence 'unsafe-inline'. The payment provider's script, frames and API are
+        # named, and so are the optional tag manager and analytics (Google Analytics, Yandex Metrika). Frames
+        # and images are operator content (maps, videos, logos), so any https origin may supply them; a blob:
+        # frame holds a PDF being printed; a form may post to a payment page on any https origin.
+        # EDGE_CLIENT_CSP_SOURCES adds origins a deployment needs (a chat server, other analytics) to the
+        # script, connect, frame and image sources.
+        add_header Content-Security-Policy "default-src 'self'; script-src 'self' 'unsafe-inline' https://www.googletagmanager.com https://mc.yandex.ru ${EDGE_CLIENT_CSP_SOURCES}; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob: https: ${EDGE_CLIENT_CSP_SOURCES}; connect-src 'self' https://*.google-analytics.com https://*.analytics.google.com https://www.googletagmanager.com https://mc.yandex.ru https://mc.yandex.com ${EDGE_CLIENT_CSP_SOURCES}; frame-src 'self' https: blob:; object-src 'none'; base-uri 'self'; form-action 'self' https:; frame-ancestors 'none'" always;
         proxy_pass         http://client_frontend;
         proxy_http_version 1.1;
         proxy_set_header   Host $host;

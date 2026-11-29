@@ -9,6 +9,7 @@
 
 import { endSession } from '~/server/utils/portal-session'
 import { requireSsoSetting } from '~/server/utils/requireSsoSetting'
+import { ssoEndSessionUrl } from '~/utils/ssoEndSession'
 
 export default defineEventHandler(async (event) => {
   const config = useRuntimeConfig()
@@ -18,6 +19,6 @@ export default defineEventHandler(async (event) => {
   await endSession(event)
 
   const baseUrl = config.public.baseUrl || getRequestURL(event).origin
-  const endsessionUrl = `${ssoPublicUrl}/connect/endsession?post_logout_redirect_uri=${encodeURIComponent(baseUrl)}`
-  return sendRedirect(event, endsessionUrl, 302)
+  // A POST carries no page or language, so the return is the site address itself.
+  return sendRedirect(event, ssoEndSessionUrl(ssoPublicUrl, baseUrl), 302)
 })

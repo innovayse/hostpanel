@@ -15,7 +15,7 @@ translation and review makes a real difference.
 - **Improve the docs**: if something in the README tripped you up, it will trip the next
   person too. The published guides are at [hostpanel.innovayse.com/docs](https://hostpanel.innovayse.com/docs/),
   and [the contributor guide](https://hostpanel.innovayse.com/docs/developers/contributing) explains how they are built
-- **Answer questions** in [Discussions](../../discussions) or on [Discord](https://discord.gg/NfqTkyTgD)
+- **Answer questions** in [Discussions](../../discussions) or on [Discord](https://discord.gg/KUdQxTkXHC)
 - **Star the repo** so other hosting companies can find it
 
 ## Your first code contribution
@@ -168,7 +168,7 @@ See [README.md](README.md#architecture-in-brief) for a full overview of the code
 
 ## Questions
 
-Ask in [GitHub Discussions](../../discussions) or chat on [Discord](https://discord.gg/NfqTkyTgD). Security issues: see [SECURITY.md](SECURITY.md),
+Ask in [GitHub Discussions](../../discussions) or chat on [Discord](https://discord.gg/KUdQxTkXHC). Security issues: see [SECURITY.md](SECURITY.md),
 please do not open a public issue.
 
 Everyone taking part is expected to follow the [Code of Conduct](CODE_OF_CONDUCT.md).

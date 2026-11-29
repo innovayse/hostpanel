@@ -18,7 +18,7 @@
   <a href="https://hub.docker.com/r/innovayse/hostpanel"><img alt="Docker Hub" src="https://img.shields.io/docker/pulls/innovayse/hostpanel?logo=docker&logoColor=white&label=Docker%20Hub"></a>
   <a href="https://github.com/innovayse/hostpanel/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/innovayse/hostpanel/actions/workflows/ci.yml/badge.svg"></a>
   <a href="https://www.nuget.org/packages/Hostpanel.Sdk"><img alt="Hostpanel.Sdk on NuGet" src="https://img.shields.io/nuget/v/Hostpanel.Sdk?label=Hostpanel.Sdk"></a>
-  <a href="https://discord.gg/NfqTkyTgD"><img alt="Chat on Discord" src="https://img.shields.io/badge/chat-on%20Discord-5865F2?logo=discord&logoColor=white"></a>
+  <a href="https://discord.gg/KUdQxTkXHC"><img alt="Chat on Discord" src="https://img.shields.io/badge/chat-on%20Discord-5865F2?logo=discord&logoColor=white"></a>
 </p>
 
 <p align="center">
@@ -27,7 +27,7 @@
   <a href="https://plugins-hostpanel.innovayse.com">Plugin marketplace</a> ·
   <a href="https://github.com/innovayse/hostpanel-sdk">Plugin SDK</a> ·
   <a href="https://github.com/innovayse/hostpanel/releases">Releases</a> ·
-  <a href="https://discord.gg/NfqTkyTgD">Discord</a>
+  <a href="https://discord.gg/KUdQxTkXHC">Discord</a>
 </p>
 
 <p align="center">
@@ -367,7 +367,7 @@ More detail, including the rules for pull requests, is in [CONTRIBUTING.md](CONT
 - **Contributing:** start with [good first issues](https://github.com/innovayse/hostpanel/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22),
   read [CONTRIBUTING.md](CONTRIBUTING.md) and the [Code of Conduct](CODE_OF_CONDUCT.md). Questions go to
   [Discussions](https://github.com/innovayse/hostpanel/discussions).
-- **Community:** chat and ask questions on [Discord](https://discord.gg/NfqTkyTgD).
+- **Community:** chat and ask questions on [Discord](https://discord.gg/KUdQxTkXHC).
 - **Documentation:** [hostpanel.innovayse.com/docs](https://hostpanel.innovayse.com/docs/). Product site: [hostpanel.innovayse.com](https://hostpanel.innovayse.com).
 - **Changes and help:** see the [CHANGELOG](CHANGELOG.md) for release notes and [SUPPORT.md](SUPPORT.md) for where to get help.
 - **Security:** report problems privately as described in [SECURITY.md](SECURITY.md), not in a public issue.

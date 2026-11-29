@@ -247,7 +247,7 @@ export default defineConfig({
     },
 
     socialLinks: [
-      { icon: 'discord', link: 'https://discord.gg/NfqTkyTgD' },
+      { icon: 'discord', link: 'https://discord.gg/KUdQxTkXHC' },
       { icon: 'github', link: 'https://github.com/innovayse/hostpanel' },
     ],
 

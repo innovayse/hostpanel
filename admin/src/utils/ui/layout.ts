@@ -38,6 +38,7 @@ export const UiStackTag = {
   Ul: 'ul',
   Ol: 'ol',
   Li: 'li',
+  Span: 'span',
 } as const
 
 /** One of the elements a stack can be drawn as. */

@@ -1,15 +1,16 @@
 <script setup lang="ts">
 /**
  * The signed-in account at the foot of the sidebar: an initials avatar, the name, the role, and
- * the account menu (settings, sign-out) behind a "more" button, sized and padded like a navigation entry.
+ * the account menu (settings, sign-out). The whole card is the menu trigger, sized and padded like a navigation entry.
  *
  * Naming the account lets an operator tell which account they are acting as, which matters on a panel
- * where several people share one screen. In the icon rail only the avatar is drawn, and it is the menu trigger.
+ * where several people share one screen. In the icon rail only the avatar is drawn.
  */
 import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRouter } from 'vue-router'
 import AccountAvatar from '@/components/layout/AccountAvatar.vue'
+import UiIcon from '@/components/ui/UiIcon.vue'
 import UiMenu from '@/components/ui/UiMenu.vue'
 import UiStack from '@/components/ui/UiStack.vue'
 import UiText from '@/components/ui/UiText.vue'
@@ -17,10 +18,12 @@ import { AppRoute } from '@/lib/routes'
 import { useAuthStore } from '@/stores/auth'
 import { initialsOf } from '@/lib/format'
 import type { UiMenuAction } from '@/utils/ui/menu'
-import { UiTextSize, UiTextTone } from '@/utils/ui/text'
+import { useLocaleActions } from '@/composables/useLocaleActions'
+import { useThemeSwitch } from '@/composables/useThemeSwitch'
+import { UiTextSize, UiTextTag, UiTextTone } from '@/utils/ui/text'
 import { Icon } from '@/lib/icons'
 import { FloatingAlign } from '@/utils/ui/floating'
-import { UiAlignItems, UiDirection, UiGap } from '@/utils/ui/layout'
+import { UiAlignItems, UiDirection, UiGap, UiStackTag } from '@/utils/ui/layout'
 
 /** Props of the account card. */
 defineProps<{
@@ -46,6 +49,9 @@ const accountEmail = computed<string>(() => auth.user?.email ?? '')
 /** The most privileged role the account holds, in the language on screen; empty before the profile has loaded. */
 const roleLabel = computed<string>(() => (auth.primaryRole === null ? '' : t(`common.roles.${auth.primaryRole}`)))
 
+/** Accessible name of the trigger: the account and its role, or the plain menu name before the profile has loaded. */
+const triggerLabel = computed<string>(() => (roleLabel.value === '' ? t('layout.userMenu') : t('layout.userMenuFor', { name: accountLabel.value, role: roleLabel.value })))
+
 /** The avatar's initials, taken from the name shown. */
 const initials = computed<string>(() => initialsOf(accountLabel.value))
 
@@ -59,32 +65,47 @@ const signOut = async (): Promise<void> => {
   await router.push(AppRoute.Login)
 }
 
-/** The account menu: the settings page, then the sign-out action (the menu puts the destructive one last). */
+/** The language entries, shared with the top bar's language menu. */
+const localeActions = useLocaleActions()
+
+/** The theme in use: its icon and the switch, shared with the theme toggle. */
+const { isLight, icon: themeIcon, toggle: toggleTheme } = useThemeSwitch()
+
+/** The account menu: settings, the languages, the theme switch, then sign-out (the menu puts the destructive one last). */
 const accountActions = computed<UiMenuAction[]>(() => [
   { label: t('nav.settings'), icon: Icon.Settings, to: AppRoute.Settings, testid: 'sidebar-settings' },
+  ...localeActions.value,
+  { label: t('layout.theme.label'), icon: themeIcon.value, checked: !isLight.value, onSelect: toggleTheme, testid: 'sidebar-theme-toggle' },
   { label: t('shared.signOut'), icon: Icon.SignOut, danger: true, onSelect: signOut, testid: 'sidebar-sign-out' },
 ])
 </script>
 
 <template>
-  <UiStack
-    :direction="UiDirection.Row"
-    :align="UiAlignItems.Center"
-    :gap="UiGap.None"
-    class="border-border bg-surface-row"
-    :class="rail ? 'justify-center rounded-control border p-0.5' : 'gap-3 rounded-control border px-3 py-1'"
-    data-testid="account-card"
+  <!-- The whole card is the menu trigger (a button with the menu popup attributes), so a click or Enter anywhere on it opens the account menu. -->
+  <UiMenu
+    block
+    :actions="accountActions"
+    :align="rail ? FloatingAlign.Start : FloatingAlign.End"
+    :aria-label="triggerLabel"
+    testid="sidebar-user-menu"
   >
-    <AccountAvatar v-if="!rail" :initials="initials" />
-    <UiStack v-if="!rail" :gap="UiGap.None" class="min-w-0 flex-1">
-      <UiText :size="UiTextSize.Sm" class="truncate font-semibold" :title="accountEmail" data-testid="account-name">{{ accountLabel }}</UiText>
-      <UiText :tone="UiTextTone.Muted" :size="UiTextSize.Xs" class="truncate" :title="roleLabel" data-testid="account-role">{{ roleLabel }}</UiText>
-    </UiStack>
-    <!-- The kit's "more" button opens the account menu; the folded rail has no room beside the avatar, so there the avatar is the trigger. -->
-    <UiMenu :actions="accountActions" :align="rail ? FloatingAlign.Start : FloatingAlign.End" :aria-label="t('layout.userMenu')" testid="sidebar-user-menu">
-      <template v-if="rail" #default>
-        <AccountAvatar :initials="initials" rail />
+    <UiStack
+      :as="UiStackTag.Span"
+      :direction="UiDirection.Row"
+      :align="UiAlignItems.Center"
+      :gap="UiGap.None"
+      class="w-full min-w-0 border-border bg-surface-row transition-colors hover:bg-surface-hover"
+      :class="rail ? 'justify-center rounded-control border p-0.5' : 'gap-3 rounded-control border px-3 py-1'"
+      data-testid="account-card"
+    >
+      <AccountAvatar :initials="initials" :rail="rail" />
+      <template v-if="!rail">
+        <UiStack :as="UiStackTag.Span" :gap="UiGap.None" class="min-w-0 flex-1">
+          <UiText :as="UiTextTag.Span" :tone="UiTextTone.Plain" :size="UiTextSize.Sm" class="truncate font-semibold" :title="accountEmail" data-testid="account-name">{{ accountLabel }}</UiText>
+          <UiText :as="UiTextTag.Span" :tone="UiTextTone.Muted" :size="UiTextSize.Xs" class="truncate" :title="roleLabel" data-testid="account-role">{{ roleLabel }}</UiText>
+        </UiStack>
+        <UiIcon :markup="Icon.MoreHorizontal" size="sm" class="text-text-muted" />
       </template>
-    </UiMenu>
-  </UiStack>
+    </UiStack>
+  </UiMenu>
 </template>

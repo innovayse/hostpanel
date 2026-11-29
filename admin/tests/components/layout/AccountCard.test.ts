@@ -65,8 +65,8 @@ describe('AccountCard', () => {
 
   it('opens the settings and sign-out actions from the more button', async () => {
     const wrapper = await mountCard()
-    expect(wrapper.get('[data-testid="sidebar-user-menu"]').attributes('aria-label')).toBe('Account menu')
-    expect(wrapper.get('[data-testid="sidebar-user-menu"]').find('[data-testid="account-avatar"]').exists()).toBe(false)
+    expect(wrapper.get('[data-testid="sidebar-user-menu"]').attributes('aria-label')).toBe('Account menu: Ada Lovelace, Admin')
+    expect(wrapper.get('[data-testid="sidebar-user-menu"]').find('[data-testid="account-name"]').exists()).toBe(true)
     expect(wrapper.find('[data-testid="sidebar-settings"]').exists()).toBe(false)
 
     await wrapper.get('[data-testid="sidebar-user-menu"]').trigger('click')

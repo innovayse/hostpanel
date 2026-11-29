@@ -6,10 +6,9 @@
  * is on, and its one accessible name stays the same, so a screen reader announces the state instead of a changing label.
  * Used by the top bar, the phone menu drawer and the pre-sign-in screens.
  */
-import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { Icon } from '@/lib/icons'
-import { useThemeStore } from '@/stores/theme'
+import { useThemeSwitch } from '@/composables/useThemeSwitch'
 import UiIcon from '@/components/ui/UiIcon.vue'
 import UiIconButton from '@/components/ui/UiIconButton.vue'
 import { iconTriggerIconSize } from '@/utils/ui/button'
@@ -25,23 +24,16 @@ withDefaults(defineProps<{
 /** Translation function. */
 const { t } = useI18n()
 
-/** Theme store: the applied scheme and the switch. */
-const theme = useThemeStore()
-
-/**
- * Icon of the theme in use.
- *
- * @returns The moon while the dark theme is on, the sun while the light one is.
- */
-const currentIcon = computed<string>(() => (theme.isLight ? Icon.Sun : Icon.Moon))
+/** The theme in use: its state, its icon and the switch. */
+const { isLight, icon: currentIcon, toggle } = useThemeSwitch()
 </script>
 
 <template>
   <UiIconButton
     :label="t('layout.theme.label')"
-    :aria-pressed="!theme.isLight"
+    :aria-pressed="!isLight"
     :data-testid="testid"
-    @click="theme.toggle()"
+    @click="toggle"
   >
     <UiIcon :markup="currentIcon" :size="iconTriggerIconSize" />
   </UiIconButton>

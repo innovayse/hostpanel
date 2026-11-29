@@ -6,16 +6,13 @@
  * own names and marks the active one with a check. It is the shared {@link UiMenu}, so it brings the keyboard
  * behaviour and the radio-item roles. Used by the top bar, the phone menu drawer and the pre-sign-in screens.
  */
-import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { Icon } from '@/lib/icons'
-import { SUPPORTED_LOCALES, setLocale } from '@/i18n'
-import type { SupportedLocale } from '@/i18n'
+import { useLocaleActions } from '@/composables/useLocaleActions'
 import UiIcon from '@/components/ui/UiIcon.vue'
 import UiMenu from '@/components/ui/UiMenu.vue'
 import UiText from '@/components/ui/UiText.vue'
 import { iconTriggerClasses, iconTriggerIconSize } from '@/utils/ui/button'
-import type { UiMenuAction } from '@/utils/ui/menu'
 import { UiTextSize, UiTextTag, UiTextTone } from '@/utils/ui/text'
 
 /** Props of the language menu. */
@@ -29,34 +26,8 @@ withDefaults(defineProps<{
 /** Translation function and the active locale. */
 const { t, locale } = useI18n()
 
-/** Display labels of the supported languages. */
-const localeLabels = computed<Record<SupportedLocale, string>>(() => ({
-  en: t('layout.localeLabels.en'),
-  hy: t('layout.localeLabels.hy'),
-  ru: t('layout.localeLabels.ru'),
-  de: t('layout.localeLabels.de'),
-  es: t('layout.localeLabels.es'),
-}))
-
-/**
- * One menu action per supported language, the active one checked.
- *
- * @returns The languages with their own names.
- */
-const actions = computed<UiMenuAction[]>(() =>
-  SUPPORTED_LOCALES.map(code => ({
-    label: localeLabels.value[code],
-    icon: Icon.Globe,
-    checked: locale.value === code,
-    testid: `locale-option-${code}`,
-    /**
-     * Switches the interface to this language.
-     *
-     * @returns Nothing; the locale store applies the choice.
-     */
-    onSelect: () => setLocale(code),
-  })),
-)
+/** One menu action per supported language, the active one checked. */
+const actions = useLocaleActions()
 </script>
 
 <template>

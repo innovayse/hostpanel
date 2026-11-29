@@ -10,6 +10,7 @@
   "collapseSidebar": "Ծալել կողային մենյուն",
   "expandSidebar": "Բացել կողային մենյուն",
   "userMenu": "Հաշվի մենյու",
+  "userMenuFor": "Հաշվի մենյու՝ {name}, {role}",
   "menu": "Մենյու",
   "openMenu": "Բացել մենյուն",
   "breadcrumb": {

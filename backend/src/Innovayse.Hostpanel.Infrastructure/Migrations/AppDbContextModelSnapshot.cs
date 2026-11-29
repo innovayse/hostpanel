@@ -392,6 +392,9 @@ namespace Innovayse.Hostpanel.Infrastructure.Migrations
                     b.Property<bool>("IsEnabled")
                         .HasColumnType("boolean");
 
+                    b.Property<bool>("IsRateManual")
+                        .HasColumnType("boolean");
+
                     b.Property<string>("Numeric")
                         .IsRequired()
                         .HasMaxLength(3)
@@ -404,6 +407,9 @@ namespace Innovayse.Hostpanel.Infrastructure.Migrations
 
                     b.Property<decimal>("RateToBase")
                         .HasColumnType("numeric(18,8)");
+
+                    b.Property<DateTimeOffset?>("RateUpdatedAt")
+                        .HasColumnType("timestamp with time zone");
 
                     b.Property<string>("Suffix")
                         .IsRequired()
@@ -719,6 +725,16 @@ namespace Innovayse.Hostpanel.Infrastructure.Migrations
                     b.Property<DateTimeOffset?>("RenewalPeriodStart")
                         .HasColumnType("timestamp with time zone");
 
+                    b.Property<decimal>("TaxAmount")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("numeric(18,4)")
+                        .HasDefaultValue(0m);
+
+                    b.Property<decimal>("TaxRate")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("numeric(5,2)")
+                        .HasDefaultValue(0m);
+
                     b.Property<decimal>("UnitPrice")
                         .HasColumnType("numeric(18,4)");
 
@@ -1000,8 +1016,12 @@ namespace Innovayse.Hostpanel.Infrastructure.Migrations
 
                     NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
 
-                    b.Property<string>("Country")
+                    b.Property<string>("AppliesTo")
                         .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)");
+
+                    b.Property<string>("Country")
                         .HasMaxLength(2)
                         .HasColumnType("character varying(2)");
 
@@ -1020,12 +1040,17 @@ namespace Innovayse.Hostpanel.Infrastructure.Migrations
                         .HasMaxLength(100)
                         .HasColumnType("character varying(100)");
 
+                    b.Property<string>("Type")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)");
+
                     b.HasKey("Id");
 
-                    b.HasIndex("Country", "Region")
+                    b.HasIndex("Country", "Region", "AppliesTo")
                         .IsUnique();
 
-                    NpgsqlIndexBuilderExtensions.AreNullsDistinct(b.HasIndex("Country", "Region"), false);
+                    NpgsqlIndexBuilderExtensions.AreNullsDistinct(b.HasIndex("Country", "Region", "AppliesTo"), false);
 
                     b.ToTable("TaxRules", t =>
                         {
@@ -4349,6 +4374,11 @@ namespace Innovayse.Hostpanel.Infrastructure.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("boolean")
                         .HasDefaultValue(false);
+
+                    b.Property<int>("TrialDays")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer")
+                        .HasDefaultValue(0);
 
                     b.Property<DateTimeOffset?>("TrialEndsAt")
                         .HasColumnType("timestamp with time zone");

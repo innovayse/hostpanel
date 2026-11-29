@@ -79,7 +79,7 @@ const classes = computed(() => [
   props.pill ? 'rounded-full' : 'rounded-xl',
   FOCUS_RING_OFFSET,
   // The offset gap is painted in the surface colour so the ring reads on light and dark.
-  'ring-offset-white dark:ring-offset-ui-surface',
+  'ring-offset-ui-surface',
   ACCENT_BUTTON_CLASSES[props.appearance as UiAccentAppearance],
   BUTTON_SIZE_CLASSES[props.size as UiSize],
   props.fullWidth ? 'w-full' : '',

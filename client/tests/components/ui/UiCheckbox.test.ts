@@ -92,6 +92,6 @@ describe('UiCheckbox', () => {
     const box = mountWithKit(UiCheckbox).find('[role="checkbox"]')
 
     expect(box.classes()).toContain('focus-visible:ring-2')
-    expect(box.classes()).toContain('focus-visible:ring-primary-500')
+    expect(box.classes()).toContain('focus-visible:ring-text-accent')
   })
 })

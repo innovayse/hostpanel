@@ -1,5 +1,5 @@
 <template>
-  <tbody class="divide-y divide-gray-100 dark:divide-white/10">
+  <tbody class="divide-y divide-border">
     <slot />
   </tbody>
 </template>

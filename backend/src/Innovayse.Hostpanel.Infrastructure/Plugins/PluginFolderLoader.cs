@@ -25,8 +25,8 @@ namespace Innovayse.Hostpanel.Infrastructure.Plugins;
 /// </remarks>
 internal sealed class PluginFolderLoader
 {
-    /// <summary>The longest load error kept for the admin list, in characters.</summary>
-    private const int MaxLoadErrorLength = 300;
+    /// <summary>The reason the admin list shows for a plugin that did not load: fixed, so no exception text, path or type name reaches the screen (the detail is in the log).</summary>
+    private const string LoadFailedDetail = "The plugin could not be loaded. See the server log for the cause.";
 
     /// <summary>The registry a loaded or refused plugin is recorded in.</summary>
     private readonly PluginRegistry _registry;
@@ -373,7 +373,7 @@ internal sealed class PluginFolderLoader
 
         // The plugin is installed and its manifest was accepted, so it must not look healthy in the admin list:
         // the load error is kept beside it.
-        RefuseLoad(manifest.Id, origin, FirstLine(cause.Message));
+        RefuseLoad(manifest.Id, origin, LoadFailedDetail);
         context.Unload();
         return null;
     }
@@ -387,16 +387,5 @@ internal sealed class PluginFolderLoader
     private void RefuseLoad(string pluginId, PluginOrigin origin, string detail)
     {
         _registry.RegisterRefused(new RefusedPlugin(pluginId, PluginManifestRule.AssemblyLoadFailed, detail, origin == PluginOrigin.BuiltIn));
-    }
-
-    /// <summary>
-    /// Cuts a load error to its first line and a fixed length: the admin list shows what failed, never a stack.
-    /// </summary>
-    /// <param name="message">The exception message.</param>
-    /// <returns>The first line of the message, at most <see cref="MaxLoadErrorLength"/> characters.</returns>
-    private static string FirstLine(string message)
-    {
-        var line = message.Split('\n', 2)[0].Trim();
-        return line.Length <= MaxLoadErrorLength ? line : line[..MaxLoadErrorLength];
     }
 }

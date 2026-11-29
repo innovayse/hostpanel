@@ -15,7 +15,7 @@
         class="border-line bg-surf shadow-card transition-[border-color,transform] duration-200 hover:-translate-y-0.5 hover:border-ac1"
       >
         <UiStack gap="sm">
-          <UiTile size="lg" :icon="service.icon" :class="[service.tint, 'text-white']" :data-testid="`service-icon-${service.key}`" />
+          <UiTile size="lg" :icon="service.icon" :class="[service.tint, 'text-on-brand']" :data-testid="`service-icon-${service.key}`" />
           <UiText :as="UiTextTag.Span" size="inherit" tone="inherit" weight="bold" class="text-[18px] text-tx">{{ service.title }}</UiText>
           <UiText :as="UiTextTag.Span" size="inherit" tone="inherit" class="text-[15px] leading-relaxed text-mut">{{ service.body }}</UiText>
         </UiStack>

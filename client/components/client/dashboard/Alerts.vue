@@ -29,7 +29,7 @@
     <!-- Domains expiring soon -->
     <UiCard
       v-if="!domainsLoading && expiringDomains.length > 0"
-      class="border-l-4 !border-l-yellow-400 dark:!border-l-yellow-500"
+      class="border-l-4 !border-l-status-yellow"
       data-testid="dashboard-alert-expiring"
     >
       <UiCardHeader :title="$t('client.dashboard.expiringSoonTitle')" :icon="Globe">

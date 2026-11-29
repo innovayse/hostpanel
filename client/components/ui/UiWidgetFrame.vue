@@ -33,9 +33,9 @@ const el = ref<HTMLDivElement | null>(null)
 /** Frame colour for the current state; an error outranks readiness. */
 const stateClasses = computed(() => {
   if (props.invalid) {
-    return 'border-red-500 dark:border-red-400/60'
+    return 'border-status-red/60'
   }
-  return props.ready ? 'border-cyan-600/50 dark:border-cyan-400/40' : 'border-gray-300 dark:border-white/10'
+  return props.ready ? 'border-status-cyan/50' : 'border-border-control'
 })
 
 /** Class list of the box. */

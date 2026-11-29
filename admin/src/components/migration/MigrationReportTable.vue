@@ -14,14 +14,12 @@ import { migrationActionTone } from '@/lib/tones'
 import { MigrationEntityType, MigrationLogAction } from '@/types/migration'
 import type { MigrationLogEntry } from '@/types/migration'
 import UiBadge from '@/components/ui/UiBadge.vue'
-import UiCard from '@/components/ui/UiCard.vue'
+import UiDataTable from '@/components/ui/UiDataTable.vue'
 import UiEmptyState from '@/components/ui/UiEmptyState.vue'
 import UiErrorState from '@/components/ui/UiErrorState.vue'
 import UiHeading from '@/components/ui/UiHeading.vue'
-import UiPagination from '@/components/ui/UiPagination.vue'
 import UiSelect from '@/components/ui/UiSelect.vue'
 import UiStack from '@/components/ui/UiStack.vue'
-import UiTable from '@/components/ui/UiTable.vue'
 import UiTableBody from '@/components/ui/UiTableBody.vue'
 import UiTableCell from '@/components/ui/UiTableCell.vue'
 import UiTableHead from '@/components/ui/UiTableHead.vue'
@@ -30,8 +28,7 @@ import UiTableRow from '@/components/ui/UiTableRow.vue'
 import { DEFAULT_PAGE_SIZE } from '@/lib/limits'
 import { UiTableDensity } from '@/utils/ui/injection'
 import { UiColumnSize, UiCardRole } from '@/utils/ui/table'
-import { UiCardPadding } from '@/utils/ui/card'
-import { UiAlignItems, UiDirection, UiGap, UiJustify } from '@/utils/ui/layout'
+import { UiAlignItems, UiDirection, UiGap } from '@/utils/ui/layout'
 import { UiHeadingVariant } from '@/utils/ui/text'
 import { UiTone } from '@/utils/ui/tone'
 
@@ -139,9 +136,18 @@ watch(page, () => {
 </script>
 
 <template>
-  <UiCard :padding="UiCardPadding.Md" data-testid="migration-report">
-    <UiStack :gap="UiGap.Md">
-      <!-- Header + filters -->
+  <UiDataTable
+    :density="UiTableDensity.Compact"
+    :loading="loading && items.length === 0 && loadError === null"
+    :empty="loadError !== null || (!loading && items.length === 0)"
+    :page="page"
+    :total="totalCount"
+    :page-size="DEFAULT_PAGE_SIZE"
+    pagination-testid="migration-report-pagination"
+    data-testid="migration-report-table"
+    @update:page="page = $event"
+  >
+    <template #header>
       <UiStack :direction="UiDirection.Row" :align="UiAlignItems.Center" :gap="UiGap.Sm" wrap>
         <UiHeading :level="3" :variant="UiHeadingVariant.Card" class="min-w-0 flex-1">
           {{ t('migration.migrationReportTable.importReport') }}
@@ -164,7 +170,30 @@ watch(page, () => {
           data-testid="migration-report-action-filter"
         />
       </UiStack>
-
+    </template>
+    <UiTableHead>
+      <UiTableRow>
+        <UiTableHeader>{{ t('shared.type') }}</UiTableHeader>
+        <UiTableHeader>{{ t('migration.migrationReportTable.identifier') }}</UiTableHeader>
+        <UiTableHeader :size="UiColumnSize.Compact" :card-role="UiCardRole.Badge">{{ t('shared.status') }}</UiTableHeader>
+        <UiTableHeader :size="UiColumnSize.Grow">{{ t('shared.reason') }}</UiTableHeader>
+        <UiTableHeader :size="UiColumnSize.Compact">{{ t('migration.migrationReportTable.time') }}</UiTableHeader>
+      </UiTableRow>
+    </UiTableHead>
+    <UiTableBody>
+      <UiTableRow v-for="entry in items" :key="entry.id" hoverable>
+        <UiTableCell muted>{{ t(`migrationEntities.${toEntityKey(entry.entityType)}`) }}</UiTableCell>
+        <UiTableCell class="font-mono">{{ entry.identifier }}</UiTableCell>
+        <UiTableCell>
+          <UiBadge :tone="migrationActionTone[entry.action]" dot small>
+            {{ t(migrationActionLabelKey[entry.action]) }}
+          </UiBadge>
+        </UiTableCell>
+        <UiTableCell muted>{{ reasonText(entry) }}</UiTableCell>
+        <UiTableCell muted class="font-mono">{{ formatClock(entry.createdAt, locale) }}</UiTableCell>
+      </UiTableRow>
+    </UiTableBody>
+    <template #empty>
       <UiErrorState
         v-if="loadError !== null"
         :message="loadError"
@@ -172,51 +201,7 @@ watch(page, () => {
         testid="migration-report-error"
         @retry="load"
       />
-
-      <!-- Table -->
-      <UiTable
-        v-else
-        :density="UiTableDensity.Compact"
-        :loading="loading && items.length === 0"
-        :empty="!loading && items.length === 0"
-        data-testid="migration-report-table"
-      >
-        <UiTableHead>
-          <UiTableRow>
-            <UiTableHeader>{{ t('shared.type') }}</UiTableHeader>
-            <UiTableHeader>{{ t('migration.migrationReportTable.identifier') }}</UiTableHeader>
-            <UiTableHeader :size="UiColumnSize.Compact" :card-role="UiCardRole.Badge">{{ t('shared.status') }}</UiTableHeader>
-            <UiTableHeader :size="UiColumnSize.Grow">{{ t('shared.reason') }}</UiTableHeader>
-            <UiTableHeader :size="UiColumnSize.Compact">{{ t('migration.migrationReportTable.time') }}</UiTableHeader>
-          </UiTableRow>
-        </UiTableHead>
-        <UiTableBody>
-          <UiTableRow v-for="entry in items" :key="entry.id" hoverable>
-            <UiTableCell muted>{{ t(`migrationEntities.${toEntityKey(entry.entityType)}`) }}</UiTableCell>
-            <UiTableCell class="font-mono">{{ entry.identifier }}</UiTableCell>
-            <UiTableCell>
-              <UiBadge :tone="migrationActionTone[entry.action]" dot small>
-                {{ t(migrationActionLabelKey[entry.action]) }}
-              </UiBadge>
-            </UiTableCell>
-            <UiTableCell muted>{{ reasonText(entry) }}</UiTableCell>
-            <UiTableCell muted class="font-mono">{{ formatClock(entry.createdAt, locale) }}</UiTableCell>
-          </UiTableRow>
-        </UiTableBody>
-        <template #empty>
-          <UiEmptyState :title="t('migration.migrationReportTable.noRecordsFound')" />
-        </template>
-      </UiTable>
-
-      <!-- Pagination -->
-      <UiStack v-if="totalCount > DEFAULT_PAGE_SIZE" :direction="UiDirection.Row" :align="UiAlignItems.Center" :justify="UiJustify.Between">
-        <UiPagination
-          v-model:page="page"
-          :total="totalCount"
-          :page-size="DEFAULT_PAGE_SIZE"
-          testid="migration-report-pagination"
-        />
-      </UiStack>
-    </UiStack>
-  </UiCard>
+      <UiEmptyState v-else :title="t('migration.migrationReportTable.noRecordsFound')" />
+    </template>
+  </UiDataTable>
 </template>

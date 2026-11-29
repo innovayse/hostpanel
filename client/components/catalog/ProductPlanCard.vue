@@ -17,7 +17,7 @@
       <UiHeading
         :level="UiHeadingLevel.H3"
         size="bare"
-        class="text-xl font-semibold text-gray-900 dark:text-white md:text-2xl [.tpl-classic_&]:text-classic-ink"
+        class="text-xl font-semibold text-text-primary md:text-2xl [.tpl-classic_&]:text-classic-ink"
         data-testid="product-plan-name"
       >
         {{ plan.tier }}
@@ -39,7 +39,7 @@
           size="inherit"
           tone="inherit"
           weight="bold"
-          class="text-4xl leading-none tabular-nums text-gray-900 dark:text-white [.tpl-classic_&]:text-classic-ink"
+          class="text-4xl leading-none tabular-nums text-text-primary [.tpl-classic_&]:text-classic-ink"
           data-testid="product-plan-price"
         >
           {{ price || '—' }}
@@ -68,14 +68,14 @@
         <UiListItem
           v-for="feature in visibleFeatures"
           :key="feature"
-          class="flex items-start gap-3 text-sm text-gray-700 dark:text-gray-300 [.tpl-classic_&]:text-classic-ink"
+          class="flex items-start gap-3 text-sm text-text-secondary [.tpl-classic_&]:text-classic-ink"
         >
           <Check :size="16" :stroke-width="2.5" :class="[ACCENT_CLASSES.text, 'mt-0.5 flex-shrink-0']" />
           <UiText :as="UiTextTag.Span" size="inherit" tone="inherit" class="min-w-0 break-words">{{ feature }}</UiText>
         </UiListItem>
         <UiListItem
           v-if="hiddenCount > 0"
-          class="text-sm font-medium text-gray-600 dark:text-gray-400 [.tpl-classic_&]:text-classic-muted"
+          class="text-sm font-medium text-text-muted [.tpl-classic_&]:text-classic-muted"
           data-testid="product-plan-more"
         >
           {{ $t('products.pricing.more', { count: hiddenCount }) }}
@@ -163,13 +163,13 @@ const emit = defineEmits<{
 }>()
 
 /** The badge on the card's top edge, in the accent colour (the brand colour under classic). */
-const BADGE_CLASSES = 'absolute -top-3 left-1/2 z-10 -translate-x-1/2 whitespace-nowrap rounded-full bg-[color:var(--accent)] px-3 py-1 uppercase tracking-wider text-[color:var(--accent-ink,white)] [.tpl-classic_&]:rounded-md [.tpl-classic_&]:text-classic-on-brand'
+const BADGE_CLASSES = `absolute -top-3 left-1/2 z-10 -translate-x-1/2 whitespace-nowrap rounded-full ${ACCENT_CLASSES.fill} px-3 py-1 uppercase tracking-wider ${ACCENT_CLASSES.ink} [.tpl-classic_&]:rounded-md [.tpl-classic_&]:text-classic-on-brand`
 
 /** Structure of the card: it fills the height of its row and stacks its parts. */
 const CARD_CLASSES = 'relative flex h-full flex-col'
 
 /** The recommended card's frame; important so it beats the kit's hairline in every template. */
-const POPULAR_CARD_CLASSES = '!border-2 !border-[color:var(--accent)]'
+const POPULAR_CARD_CLASSES = '!border-2 !border-accent-item'
 
 /** The feature lines the card lists. */
 const visibleFeatures = computed(() => props.plan.features.slice(0, props.maxFeatures))

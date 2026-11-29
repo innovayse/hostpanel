@@ -17,7 +17,7 @@ describe('UiSection', () => {
   it('keeps the band full width: the container is an inner child, never the root', () => {
     const wrapper = mountWithKit(UiSection, { props: { tone: UiSectionTone.Muted }, slots: { default: 'content' } })
 
-    expect(wrapper.classes()).toContain('bg-gray-50')
+    expect(wrapper.classes()).toContain('bg-surface-row')
     expect(wrapper.classes()).not.toContain('container-custom')
     expect(wrapper.find('.container-custom').element.parentElement).toBe(wrapper.element)
   })
@@ -44,8 +44,8 @@ describe('UiSection', () => {
   })
 
   it('tints the muted tone only', () => {
-    expect(mountWithKit(UiSection, { props: { tone: UiSectionTone.Muted } }).classes()).toContain('bg-gray-50')
-    expect(mountWithKit(UiSection).classes()).not.toContain('bg-gray-50')
+    expect(mountWithKit(UiSection, { props: { tone: UiSectionTone.Muted } }).classes()).toContain('bg-surface-row')
+    expect(mountWithKit(UiSection).classes()).not.toContain('bg-surface-row')
   })
 
   it('renders the requested tag', () => {

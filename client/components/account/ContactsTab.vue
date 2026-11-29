@@ -8,6 +8,7 @@
     </UiCardHeader>
 
     <UiTable
+      flush
       scrollable
       :label="$t('client.contacts.title')"
       :columns="5"

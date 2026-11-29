@@ -74,7 +74,7 @@ describe('AuroraTestimonials', () => {
 
     expect(rating.attributes('aria-label')).toBe('aurora.testimonials.rating')
     expect(rating.findAll('svg')).toHaveLength(5)
-    expect(rating.findAll('svg.text-amber-500')).toHaveLength(4)
+    expect(rating.findAll('svg.text-status-yellow')).toHaveLength(4)
   })
 
   it('shows initials on the brand gradient without an avatar, and the picture with one', async () => {

@@ -35,13 +35,13 @@ describe('UiLogoWallItem', () => {
     const wrapper = mountWithKit(UiLogoWallItem, { props: { item: item(), testidPrefix: 'partner' } })
 
     expect(wrapper.find('[data-testid="partner-logo-1"]').classes()).toEqual(expect.arrayContaining(['dark:invert', 'dark:group-hover:invert-0', 'dark:group-focus-visible:invert-0']))
-    expect(wrapper.find('[data-testid="partner-1"]').classes()).toEqual(expect.arrayContaining(['dark:hover:bg-white', 'dark:focus-visible:bg-white']))
+    expect(wrapper.find('[data-testid="partner-1"]').classes()).toEqual(expect.arrayContaining(['dark:hover:bg-surface-paper', 'dark:focus-visible:bg-surface-paper']))
   })
 
   it('does not draw a light chip behind a text wordmark', () => {
     const wrapper = mountWithKit(UiLogoWallItem, { props: { item: item({ logoUrl: null }), testidPrefix: 'partner' } })
 
-    expect(wrapper.find('[data-testid="partner-1"]').classes()).not.toContain('dark:hover:bg-white')
+    expect(wrapper.find('[data-testid="partner-1"]').classes()).not.toContain('dark:hover:bg-surface-paper')
   })
 
   it('turns every transition off under reduced motion', () => {

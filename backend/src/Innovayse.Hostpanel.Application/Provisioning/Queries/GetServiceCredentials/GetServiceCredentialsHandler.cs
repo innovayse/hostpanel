@@ -81,7 +81,7 @@ public sealed class GetServiceCredentialsHandler
 
         var credentials = await PanelCall.RunAsync(
             () => _providerFactory.CreateFor(server).GetCredentialsAsync(new AccountCredentialsOrder(service.Id, account.Value!), ct),
-            _logger, "Reading credentials", service.Id, server.Id, HostpanelErrorCodes.SERVICE_CREDENTIALS_UPSTREAM_FAILED);
+            _logger, "Reading credentials", service.Id, server.Id, ct, HostpanelErrorCodes.SERVICE_CREDENTIALS_UPSTREAM_FAILED);
         if (credentials.IsFailure)
         {
             return Result<ServiceCredentialsDto>.FailureCode(credentials.ErrorCode!);

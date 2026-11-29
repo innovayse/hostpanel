@@ -4,12 +4,9 @@
  * `assets/css/ui.css`, `assets/css/templates/*.css` and `tailwind.config.ts`, and are used through the token utilities
  * (`bg-ui-surface`, `bg-ui-page`, `text-on-primary`, the brand `primary` and `secondary` ramps ...).
  *
- * The portal was built on the stock greys with a `dark:` partner on every class, so the screens are not all moved yet:
- * `rawColourDebt.ts` lists the files that still carry a literal. The list is a ratchet. A file that is not on it must be
- * clean, and a file on it that no longer holds a literal must leave it (the test fails on a stale entry), so the list can
- * only shrink. `ALLOWED` is the permanent exception: files whose literal is data or arithmetic, never a surface. The
- * admin has the same guard in `admin/tests/lint/noRawColours.test.ts` (without a debt list: it is fully moved); the two
- * apps cannot read each other's files, so each reads its own.
+ * Every source file must be clean. `ALLOWED` is the one exception: files whose literal is data or arithmetic, never a
+ * surface. The admin has the same guard in `admin/tests/lint/noRawColours.test.ts`; the two apps cannot read each
+ * other's files, so each reads its own.
  *
  * @module tests/config/noRawColours.test
  */
@@ -17,7 +14,6 @@
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs'
 import { join, relative, resolve, sep } from 'node:path'
 import { describe, expect, it } from 'vitest'
-import { RAW_COLOUR_DEBT } from './rawColourDebt'
 
 /** The client root. */
 const CLIENT_ROOT = resolve(import.meta.dirname, '..', '..')
@@ -106,27 +102,17 @@ const scanned: Array<[string, string | undefined]> = SOURCES
   .filter((name) => ALLOWED[name] === undefined)
   .map((name): [string, string | undefined] => [name, findLiteralColour(stripComments(readFileSync(join(CLIENT_ROOT, name), 'utf8')))])
 
-/** The files of the debt list. */
-const debt = new Set<string>(RAW_COLOUR_DEBT)
-
 describe('no raw colours', () => {
   it('finds the sources', () => {
     expect(scanned.length).toBeGreaterThan(300)
   })
 
   it('lists only files that exist, with a reason for every allowed one', () => {
-    for (const name of [...Object.keys(ALLOWED), ...RAW_COLOUR_DEBT]) {
+    for (const name of Object.keys(ALLOWED)) {
       expect(existsSync(join(CLIENT_ROOT, name)), `${name} is listed but does not exist`).toBe(true)
     }
     for (const [name, reason] of Object.entries(ALLOWED)) {
       expect(reason.length, name).toBeGreaterThan(10)
-    }
-  })
-
-  it('keeps the debt list sorted and free of allowed files', () => {
-    expect([...RAW_COLOUR_DEBT]).toEqual([...RAW_COLOUR_DEBT].sort())
-    for (const name of RAW_COLOUR_DEBT) {
-      expect(ALLOWED[name], `${name} is both allowed and in debt`).toBeUndefined()
     }
   })
 
@@ -152,11 +138,7 @@ describe('no raw colours', () => {
     expect(findLiteralColour(code)).toBeUndefined()
   })
 
-  it.each(scanned.filter(([name]) => !debt.has(name)))('%s paints with theme tokens only', (_name, literal) => {
+  it.each(scanned)('%s paints with theme tokens only', (_name, literal) => {
     expect(literal).toBeUndefined()
-  })
-
-  it.each(scanned.filter(([name]) => debt.has(name)))('%s still holds a literal, so it belongs on the debt list', (_name, literal) => {
-    expect(literal, 'the file is clean now: remove it from rawColourDebt.ts').toBeDefined()
   })
 })

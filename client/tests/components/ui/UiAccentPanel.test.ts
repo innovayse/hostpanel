@@ -10,14 +10,14 @@ describe('UiAccentPanel', () => {
     const wrapper = mountWithKit(UiAccentPanel, { slots: { default: 'plan' } })
 
     expect(wrapper.text()).toBe('plan')
-    expect(wrapper.classes()).toContain('border-gray-200')
+    expect(wrapper.classes()).toContain('border-border')
     expect(wrapper.classes()).not.toContain('md:scale-105')
   })
 
   it('takes the accent frame and grows when highlighted', () => {
     const wrapper = mountWithKit(UiAccentPanel, { props: { highlighted: true } })
 
-    expect(wrapper.classes()).toEqual(expect.arrayContaining(['md:scale-105', 'border-[color:var(--accent)]']))
-    expect(wrapper.classes()).not.toContain('border-gray-200')
+    expect(wrapper.classes()).toEqual(expect.arrayContaining(['md:scale-105', 'border-accent-item']))
+    expect(wrapper.classes()).not.toContain('border-border')
   })
 })

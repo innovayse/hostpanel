@@ -9,17 +9,17 @@
     <div class="text-center" data-testid="ui-confirm-dialog">
       <div
         class="w-12 h-12 rounded-full flex items-center justify-center mx-auto mb-4 border"
-        :class="isDanger ? 'bg-red-500/10 border-red-500/20' : 'bg-yellow-500/10 border-yellow-500/20'"
+        :class="isDanger ? 'bg-tint-red border-status-red/20' : 'bg-tint-yellow border-status-yellow/20'"
       >
         <component
           :is="isDanger ? Trash2 : AlertTriangle"
           :size="22"
           :stroke-width="2"
-          :class="isDanger ? 'text-red-600 dark:text-red-400' : 'text-yellow-600 dark:text-yellow-400'"
+          :class="isDanger ? 'text-status-red' : 'text-status-yellow'"
         />
       </div>
-      <h3 class="text-base font-bold text-gray-900 dark:text-white mb-2 break-words">{{ title }}</h3>
-      <p v-if="description" class="text-sm text-gray-500 dark:text-gray-400 leading-relaxed break-words">{{ description }}</p>
+      <h3 class="text-base font-bold text-text-primary mb-2 break-words">{{ title }}</h3>
+      <p v-if="description" class="text-sm text-text-muted leading-relaxed break-words">{{ description }}</p>
     </div>
 
     <div class="flex flex-wrap gap-3 mt-6">

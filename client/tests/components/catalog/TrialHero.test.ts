@@ -5,6 +5,7 @@ import { beforeEach, describe, expect, it } from 'vitest'
 import { mountWithKit } from '~/tests/helpers/mountWithKit'
 import { stubPublicPageRuntime } from '~/tests/helpers/publicPage'
 import TrialHero from '~/components/catalog/TrialHero.vue'
+import { ACCENT_BRAND_CLASS, ACCENT_CLASSIC_SCOPE_CLASS } from '~/utils/ui/accent'
 
 /** Mounts the hero. */
 const mountHero = () =>
@@ -48,14 +49,14 @@ describe('TrialHero', () => {
       props: { name: 'X', icon: 'mdi:cube-outline', color: '', trialUrl: '/p', learnMoreUrl: '/p' },
     })
 
-    expect(wrapper.find('[data-testid="trial-hero"]').classes().join(' ')).toContain('--brand-primary-500')
+    expect(wrapper.find('[data-testid="trial-hero"]').classes().join(' ')).toContain(ACCENT_BRAND_CLASS)
   })
 
   it('wears the classic look under the classic template and keeps the aurora classes', () => {
     const classes = mountHero().find('[data-testid="trial-hero"]').classes().join(' ')
 
     expect(classes).toContain('[.tpl-classic_&]:bg-classic-surface-2')
-    expect(classes).toContain('[.tpl-classic_&]:[--accent:rgb(var(--classic-brand))]')
+    expect(classes).toContain(ACCENT_CLASSIC_SCOPE_CLASS)
     expect(classes).toContain('md:py-32')
   })
 })

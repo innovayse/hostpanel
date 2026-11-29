@@ -2,7 +2,7 @@
   <UiStack
     :as="UiStackTag.Footer"
     gap="none"
-    class="relative border-t border-classic-border bg-classic-footer shadow-[0_-12px_32px_-20px_rgba(17,24,39,0.18)] dark:shadow-none"
+    class="relative border-t border-classic-border bg-classic-footer shadow-elevation-footer"
     data-testid="layout-footer"
   >
     <!-- Top band: one line of copy and the two ways in. -->

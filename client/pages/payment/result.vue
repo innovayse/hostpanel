@@ -6,7 +6,7 @@
       <template v-if="state === GatewayPaymentState.Verifying">
         <Loader2
           :size="40"
-          class="mx-auto text-cyan-700 dark:text-cyan-400 [.tpl-classic_&]:text-classic-brand animate-spin"
+          class="mx-auto text-status-cyan [.tpl-classic_&]:text-classic-brand animate-spin"
           role="status"
           aria-busy="true"
           :aria-label="$t('ui.loading')"
@@ -16,7 +16,7 @@
 
       <!-- Paid -->
       <template v-else-if="state === GatewayPaymentState.Paid">
-        <CheckCircle2 :size="48" class="mx-auto text-green-600 dark:text-green-400 mb-4" />
+        <CheckCircle2 :size="48" class="mx-auto text-status-green mb-4" />
         <UiHeading :level="1" size="subsection" class="text-xl mb-2" data-testid="payment-title">{{ $t('paymentResult.successTitle') }}</UiHeading>
         <UiText tone="muted" class="mb-8">{{ $t('paymentResult.successBody') }}</UiText>
         <UiButton variant="primary" :to="continueTarget" size="lg" class="font-bold" data-testid="payment-continue">
@@ -26,7 +26,7 @@
 
       <!-- Pending -->
       <template v-else-if="state === GatewayPaymentState.Pending">
-        <Clock :size="48" class="mx-auto text-yellow-600 dark:text-yellow-400 mb-4" />
+        <Clock :size="48" class="mx-auto text-status-yellow mb-4" />
         <UiHeading :level="1" size="subsection" class="text-xl mb-2" data-testid="payment-title">{{ $t('paymentResult.pendingTitle') }}</UiHeading>
         <UiText tone="muted" class="mb-8">{{ $t('paymentResult.pendingBody') }}</UiText>
         <UiButton variant="subtle" size="lg" class="font-bold" :disabled="checking" data-testid="payment-retry" @click="check">
@@ -36,7 +36,7 @@
 
       <!-- Declined -->
       <template v-else-if="state === GatewayPaymentState.Declined">
-        <XCircle :size="48" class="mx-auto text-red-600 dark:text-red-400 mb-4" />
+        <XCircle :size="48" class="mx-auto text-status-red mb-4" />
         <UiHeading :level="1" size="subsection" class="text-xl mb-2" data-testid="payment-title">{{ $t('paymentResult.declinedTitle') }}</UiHeading>
         <UiText tone="muted" class="mb-8">{{ $t('paymentResult.declinedBody') }}</UiText>
         <UiButton variant="subtle" size="lg" :to="retryTarget" class="font-bold" data-testid="payment-try-again">
@@ -47,7 +47,7 @@
       <!-- Missing: the URL carried neither ?order= nor ?invoice=, so there is nothing to check
            and nothing to retry; copy and layout must not imply a payment attempt exists. -->
       <template v-else-if="state === GatewayPaymentState.Missing">
-        <AlertTriangle :size="48" class="mx-auto text-yellow-600 dark:text-yellow-400 mb-4" />
+        <AlertTriangle :size="48" class="mx-auto text-status-yellow mb-4" />
         <UiHeading :level="1" size="subsection" class="text-xl mb-2" data-testid="payment-title">{{ $t('paymentResult.missingTitle') }}</UiHeading>
         <UiText tone="muted" class="mb-8">{{ $t('paymentResult.missingBody') }}</UiText>
         <UiButton variant="subtle" size="lg" :to="localePath(CLIENT_INVOICES_PATH)" class="font-bold" data-testid="payment-invoices">
@@ -57,7 +57,7 @@
 
       <!-- Unknown: the completion check could not be reached or parsed; no financial outcome is asserted. -->
       <template v-else>
-        <AlertTriangle :size="48" class="mx-auto text-yellow-600 dark:text-yellow-400 mb-4" />
+        <AlertTriangle :size="48" class="mx-auto text-status-yellow mb-4" />
         <UiHeading :level="1" size="subsection" class="text-xl mb-2" data-testid="payment-title">{{ $t('paymentResult.unknownTitle') }}</UiHeading>
         <UiText tone="muted" class="mb-8">{{ $t('paymentResult.unknownBody') }}</UiText>
         <UiButton variant="subtle" size="lg" class="font-bold" :disabled="checking" data-testid="payment-retry" @click="check">

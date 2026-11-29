@@ -10,7 +10,7 @@
       <UiKeyValue v-for="item in invoice.items" :key="item.id" :label="item.description" :value="money(item.amount)" />
     </UiStack>
 
-    <UiStack gap="sm" class="border-t border-gray-200 dark:border-white/10 pt-3">
+    <UiStack gap="sm" class="border-t border-border pt-3">
       <UiKeyValue :label="$t('client.invoices.subtotal')" :value="money(invoice.subTotal)" strong />
       <UiKeyValue :label="$t('client.invoices.creditApplied')" :value="money(invoice.credit)" />
       <UiKeyValue :label="$t('client.invoices.total')" :value="money(invoice.total)" strong />

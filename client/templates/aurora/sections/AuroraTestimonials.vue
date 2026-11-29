@@ -66,7 +66,7 @@
               :key="n"
               :size="14"
               aria-hidden="true"
-              :class="n <= item.rating ? 'fill-current text-amber-500' : 'fill-current text-mut2 opacity-30'"
+              :class="n <= item.rating ? 'fill-current text-status-yellow' : 'fill-current text-mut2 opacity-30'"
             />
           </UiStack>
 

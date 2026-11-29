@@ -94,7 +94,7 @@ public sealed class GetPanelSsoUrlHandler
         // server: the caller only learns that the session was not accepted.
         var url = await PanelCall.RunAsync(
             () => _providerFactory.CreateFor(server).GetPanelSsoUrlAsync(new PanelSsoOrder(service.Id, account.Value!, _caller.IpAddress), ct),
-            _logger, "Issuing a control panel SSO URL", service.Id, server.Id, HostpanelErrorCodes.SERVICE_PANEL_SSO_UPSTREAM_FAILED,
+            _logger, "Issuing a control panel SSO URL", service.Id, server.Id, ct, HostpanelErrorCodes.SERVICE_PANEL_SSO_UPSTREAM_FAILED,
             HostpanelErrorCodes.SERVICE_PANEL_SSO_URL_UPSTREAM_FAILED);
         return url.IsSuccess
             ? Result<PanelSsoDto>.Success(new PanelSsoDto(url.Value!))

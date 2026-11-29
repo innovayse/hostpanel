@@ -88,15 +88,16 @@ describe('CookieBanner', () => {
     expect(wrapper.find('[data-testid="cookie-banner"]').exists()).toBe(false)
   })
 
-  it('paints its dark surface with the plain token, never an opacity modifier', async () => {
+  it('paints its surface with the plain token, never an opacity modifier', async () => {
     const wrapper = mountWithKit(CookieBanner)
     await nextTick()
 
-    // `bg-ui-surface` holds a var() colour; Tailwind cannot apply `/95` to it, so the class is
-    // never generated and the banner stayed white in dark mode with white text on it.
+    // `bg-surface-glass-strong` holds a var() colour with its own alpha; Tailwind cannot apply an
+    // opacity modifier to it, so such a class is never generated and the banner stayed white in
+    // dark mode with white text on it.
     const classes = wrapper.find('[data-testid="cookie-banner"]').classes()
-    expect(classes).toContain('dark:bg-ui-surface')
-    expect(classes.some((c) => c.startsWith('dark:bg-ui-surface/'))).toBe(false)
+    expect(classes).toContain('bg-surface-glass-strong')
+    expect(classes.some((c) => c.startsWith('bg-surface-glass-strong/'))).toBe(false)
   })
 
   it('reserves room in the page flow on a phone only, so no blank band is left under the footer from sm up', async () => {

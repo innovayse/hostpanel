@@ -89,6 +89,71 @@ export default <Partial<Config>>{
           page: 'var(--ui-page)',
           raised: 'var(--ui-raised)',
         },
+        // Theme tokens shared with the admin vocabulary (values and light/dark pairs in assets/css/ui.css).
+        // Full-value tokens take no opacity modifier. Surfaces: bg-surface-card, bg-surface-hover ...
+        'surface-base': 'var(--surface-base)',
+        'surface-card': 'var(--surface-card)',
+        'surface-elevated': 'var(--surface-elevated)',
+        'surface-field': 'var(--surface-field)',
+        'surface-inset': 'var(--surface-inset)',
+        'surface-row': 'var(--surface-row)',
+        'surface-hover': 'var(--surface-hover)',
+        'surface-active': 'var(--surface-active)',
+        'surface-track': 'var(--surface-track)',
+        'surface-sheen': 'var(--surface-sheen)',
+        'surface-glass': 'var(--surface-glass)',
+        'surface-glass-strong': 'var(--surface-glass-strong)',
+        'surface-inverse': 'var(--surface-inverse)',
+        'surface-paper': 'var(--surface-paper)',
+        'surface-ink': 'var(--surface-ink)',
+        'control-track': 'var(--control-track)',
+        // Borders: border-border, border-border-subtle, border-border-strong, border-border-control.
+        border: 'var(--border)',
+        'border-subtle': 'var(--border-subtle)',
+        'border-strong': 'var(--border-strong)',
+        'border-control': 'var(--border-control)',
+        'border-control-hover': 'var(--border-control-hover)',
+        // Text: text-text-primary, text-text-secondary, text-text-muted, text-text-inverse, text-text-accent.
+        'text-primary': 'var(--text-primary)',
+        'text-secondary': 'var(--text-secondary)',
+        'text-muted': 'var(--text-muted)',
+        'text-inverse': 'var(--text-inverse)',
+        'text-accent': 'var(--text-accent)',
+        // The brand secondary as text, icon or dot, a deeper step on light and a lighter one on dark: text-accent-secondary,
+        // bg-accent-secondary/30. Its pill is bg-tint-secondary with text-accent-secondary-ink.
+        'accent-secondary': 'rgb(var(--accent-secondary) / <alpha-value>)',
+        'accent-secondary-ink': 'rgb(var(--accent-secondary-ink) / <alpha-value>)',
+        'tint-secondary': 'var(--tint-secondary)',
+        // The colour of one catalogue item, written as `--accent` by UiAccent (utils/ui/accent.ts): the solid, its tints
+        // and edges at fixed shares, the text that reads on the page in both modes and the ink that reads on the solid.
+        'accent-item': {
+          DEFAULT: 'var(--accent)',
+          text: 'color-mix(in srgb, var(--accent) var(--accent-text-weight), var(--accent-text-shade))',
+          ink: 'var(--accent-ink, var(--accent-ink-light))',
+          tint: 'color-mix(in srgb, var(--accent) 8%, transparent)',
+          'tint-soft': 'color-mix(in srgb, var(--accent) 10%, transparent)',
+          'tint-strong': 'color-mix(in srgb, var(--accent) 15%, transparent)',
+          'tint-hover': 'color-mix(in srgb, var(--accent) 20%, transparent)',
+          'edge-soft': 'color-mix(in srgb, var(--accent) 25%, transparent)',
+          'edge-medium': 'color-mix(in srgb, var(--accent) 40%, transparent)',
+        },
+        // Status colours are `r g b` triplets, so the opacity modifier works: border-status-red/20.
+        'status-red': 'rgb(var(--status-red) / <alpha-value>)',
+        'status-green': 'rgb(var(--status-green) / <alpha-value>)',
+        'status-yellow': 'rgb(var(--status-yellow) / <alpha-value>)',
+        'status-blue': 'rgb(var(--status-blue) / <alpha-value>)',
+        'status-cyan': 'rgb(var(--status-cyan) / <alpha-value>)',
+        // Solid fill of a destructive button, its hover and pressed shades (label: text-on-brand).
+        'status-red-fill': 'rgb(var(--status-red-fill) / <alpha-value>)',
+        'status-red-fill-hover': 'rgb(var(--status-red-fill-hover) / <alpha-value>)',
+        'status-red-fill-pressed': 'rgb(var(--status-red-fill-pressed) / <alpha-value>)',
+        // Status tints (full values): bg-tint-red, bg-tint-green, bg-tint-yellow, bg-tint-blue.
+        'tint-red': 'var(--tint-red)',
+        'tint-green': 'var(--tint-green)',
+        'tint-yellow': 'var(--tint-yellow)',
+        'tint-blue': 'var(--tint-blue)',
+        // The veil behind a dialog or drawer: bg-overlay-backdrop.
+        'overlay-backdrop': 'var(--overlay-backdrop)',
         // classic template surfaces (values in assets/css/templates/classic.css). `r g b`
         // triplets, so the opacity modifier works: bg-classic-surface/95.
         classic: {
@@ -135,6 +200,7 @@ export default <Partial<Config>>{
         // (ac1 is a var(), so the opacity modifier emits no CSS and the border falls back to grey).
         'line-brand': 'var(--line-brand)',
         surf: 'var(--surf)',
+        footer: 'var(--footer)',
         panel: 'var(--panel)',
         input: 'var(--input)',
         ac1: 'var(--ac1)',
@@ -151,6 +217,7 @@ export default <Partial<Config>>{
         // cannot decompose it: use border-nova-border, never /50.
         nova: {
           bg: 'var(--n-bg)',
+          footer: 'var(--n-footer)',
           surface: 'var(--n-surface)',
           'surface-2': 'var(--n-surface-2)',
           ink: 'var(--n-ink)',
@@ -191,7 +258,15 @@ export default <Partial<Config>>{
         'tile-rose': 'linear-gradient(135deg, #FF9CE0, #5D3FFF)',
       },
       boxShadow: {
+        // Theme elevations (assets/css/ui.css): the resting card, a floating panel, a dialog or drawer.
+        'elevation-card': 'var(--elevation-card)',
+        'elevation-popover': 'var(--elevation-popover)',
+        'elevation-overlay': 'var(--elevation-overlay)',
+        'elevation-footer': 'var(--elevation-footer)',
         panel: 'var(--sh)',
+        // The glow around, and the lift under, an accent-coloured element (UiAccent).
+        'accent-glow': '0 0 30px color-mix(in srgb, var(--accent) 20%, transparent)',
+        'accent-lift': '0 8px 30px color-mix(in srgb, var(--accent) 25%, transparent)',
         // The resting depth of an aurora content card (assets/css/templates/aurora.css).
         card: 'var(--sh-card)',
         'glow-whatsapp': '0 4px 20px rgba(37, 211, 102, 0.5)',

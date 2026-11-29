@@ -8,14 +8,13 @@
 import { computed, onMounted, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import UiButton from '@/components/ui/UiButton.vue'
-import UiCard from '@/components/ui/UiCard.vue'
+import UiDataTable from '@/components/ui/UiDataTable.vue'
 import UiFormActions from '@/components/ui/UiFormActions.vue'
 import UiHeading from '@/components/ui/UiHeading.vue'
 import UiNumberInput from '@/components/ui/UiNumberInput.vue'
 import UiRowActions from '@/components/ui/UiRowActions.vue'
 import type { UiMenuAction } from '@/utils/ui/menu'
 import UiStack from '@/components/ui/UiStack.vue'
-import UiTable from '@/components/ui/UiTable.vue'
 import UiTableBody from '@/components/ui/UiTableBody.vue'
 import UiTableCell from '@/components/ui/UiTableCell.vue'
 import UiTableHead from '@/components/ui/UiTableHead.vue'
@@ -34,7 +33,6 @@ import { useRowSelection } from '@/composables/useRowSelection'
 import { useBillingStore } from '@/stores/billing'
 import type { InvoiceDetail, InvoiceItemUpdate } from '@/types/invoice'
 import { UiButtonVariant } from '@/utils/ui/button'
-import { UiCardPadding } from '@/utils/ui/card'
 import { UiTableDensity } from '@/utils/ui/injection'
 import { UiAlignItems, UiDirection, UiGap, UiJustify } from '@/utils/ui/layout'
 import { UiSize } from '@/utils/ui/size'
@@ -267,127 +265,127 @@ watch(
 </script>
 
 <template>
-  <UiCard :padding="UiCardPadding.Md" data-testid="billing-invoice-items">
-    <UiStack :gap="UiGap.Sm">
-      <UiHeading :level="3" :variant="UiHeadingVariant.Card">
-        {{ t('shared.invoiceItems') }}
-      </UiHeading>
+  <UiStack :gap="UiGap.Sm" data-testid="billing-invoice-items">
+    <!-- Read-only lines -->
+    <UiDataTable
+      :empty-text="t('shared.noItems')"
+      v-if="readonly"
+      :density="UiTableDensity.Compact"
+      :empty="invoice.items.length === 0"
+      data-testid="billing-invoice-items-table"
+    >
+      <template #header>
+        <UiHeading :level="3" :variant="UiHeadingVariant.Card">{{ t('shared.invoiceItems') }}</UiHeading>
+      </template>
+      <UiSchemaTableHead :columns="INVOICE_ITEMS_TABLE.columns" />
+      <UiTableBody>
+        <UiTableRow v-for="item in invoice.items" :key="item.id" hoverable>
+          <UiTableCell>{{ item.description }}</UiTableCell>
+          <UiTableCell numeric muted>{{ item.taxRate }}%</UiTableCell>
+          <UiTableCell numeric muted>{{ formatPlainAmount(item.taxAmount, props.invoice.currency) }}</UiTableCell>
+          <UiTableCell numeric>{{ formatPlainAmount(item.amount, props.invoice.currency) }}</UiTableCell>
+        </UiTableRow>
+      </UiTableBody>
+      <UiTableTotals :rows="totalRows" />
+    </UiDataTable>
 
-      <!-- Read-only lines -->
-      <UiTable
-        :empty-text="t('shared.noItems')"
-        v-if="readonly"
-        :density="UiTableDensity.Compact"
-        :empty="invoice.items.length === 0"
-        data-testid="billing-invoice-items-table"
-      >
-        <UiSchemaTableHead :columns="INVOICE_ITEMS_TABLE.columns" />
-        <UiTableBody>
-          <UiTableRow v-for="item in invoice.items" :key="item.id" hoverable>
-            <UiTableCell>{{ item.description }}</UiTableCell>
-            <UiTableCell numeric muted>{{ item.taxRate }}%</UiTableCell>
-            <UiTableCell numeric muted>{{ formatPlainAmount(item.taxAmount, props.invoice.currency) }}</UiTableCell>
-            <UiTableCell numeric>{{ formatPlainAmount(item.amount, props.invoice.currency) }}</UiTableCell>
-          </UiTableRow>
-        </UiTableBody>
-        <UiTableTotals :rows="totalRows" />
-      </UiTable>
+    <!-- Editable lines -->
+    <UiDataTable
+      :empty-text="t('shared.noItems')"
+      v-else
+      :density="UiTableDensity.Compact"
+      :empty="lines.length === 0"
+      :selection="selection"
+      select-all-testid="billing-invoice-items-select-all"
+      data-testid="billing-invoice-items-editor"
+    >
+      <template #header>
+        <UiHeading :level="3" :variant="UiHeadingVariant.Card">{{ t('shared.invoiceItems') }}</UiHeading>
+      </template>
+      <UiTableHead>
+        <UiTableRow>
+          <UiTableHeader :size="UiColumnSize.Grow" :card-role="UiCardRole.Control">{{ t('shared.description') }}</UiTableHeader>
+          <UiTableHeader :size="UiColumnSize.Compact" :card-role="UiCardRole.Control">{{ t('shared.qty') }}</UiTableHeader>
+          <UiTableHeader :size="UiColumnSize.Compact" :card-role="UiCardRole.Control">{{ t('billing.quoteDetail.unitPrice') }}</UiTableHeader>
+          <UiTableHeader :size="UiColumnSize.Compact" numeric>{{ t('shared.amount') }}</UiTableHeader>
+          <UiTableHeader actions />
+        </UiTableRow>
+      </UiTableHead>
+      <UiTableBody>
+        <UiTableRow
+          v-for="(line, index) in lines"
+          :key="line.key"
+          :row-id="line.key"
+          :select-testid="`billing-invoice-item-select-${index}`"
+        >
+          <UiTableCell>
+            <UiTextarea
+              v-model="line.description"
+              rows="1"
+              :placeholder="t('shared.description')"
+              :data-testid="`billing-invoice-item-description-${index}`"
+            />
+          </UiTableCell>
+          <UiTableCell>
+            <UiNumberInput
+              v-model="line.quantity"
+              :step="1"
+              :min="1"
+              placeholder="1"
+              :data-testid="`billing-invoice-item-quantity-${index}`"
+            />
+          </UiTableCell>
+          <UiTableCell>
+            <UiNumberInput
+              v-model="line.unitPrice"
+              :step="0.01"
+              :min="0"
+              placeholder="0.00"
+              :data-testid="`billing-invoice-item-price-${index}`"
+            />
+          </UiTableCell>
+          <UiTableCell numeric>
+            {{ formatPlainAmount(lineTotal(line), props.invoice.currency) }}
+          </UiTableCell>
+          <UiTableCell actions>
+            <UiRowActions :actions="lineActions(index)" :testid="`billing-invoice-item-actions-${index}`" />
+          </UiTableCell>
+        </UiTableRow>
+      </UiTableBody>
+      <UiTableTotals :rows="totalRows" />
+    </UiDataTable>
 
-      <!-- Editable lines -->
-      <UiTable
-        :empty-text="t('shared.noItems')"
-        v-else
-        :density="UiTableDensity.Compact"
-        :empty="lines.length === 0"
-        :selection="selection"
-        select-all-testid="billing-invoice-items-select-all"
-        data-testid="billing-invoice-items-editor"
-      >
-        <UiTableHead>
-          <UiTableRow>
-            <UiTableHeader :size="UiColumnSize.Grow" :card-role="UiCardRole.Control">{{ t('shared.description') }}</UiTableHeader>
-            <UiTableHeader :size="UiColumnSize.Compact" :card-role="UiCardRole.Control">{{ t('shared.qty') }}</UiTableHeader>
-            <UiTableHeader :size="UiColumnSize.Compact" :card-role="UiCardRole.Control">{{ t('billing.quoteDetail.unitPrice') }}</UiTableHeader>
-            <UiTableHeader :size="UiColumnSize.Compact" numeric>{{ t('shared.amount') }}</UiTableHeader>
-            <UiTableHeader actions />
-          </UiTableRow>
-        </UiTableHead>
-        <UiTableBody>
-          <UiTableRow
-            v-for="(line, index) in lines"
-            :key="line.key"
-            :row-id="line.key"
-            :select-testid="`billing-invoice-item-select-${index}`"
-          >
-            <UiTableCell>
-              <UiTextarea
-                v-model="line.description"
-                rows="1"
-                :placeholder="t('shared.description')"
-                :data-testid="`billing-invoice-item-description-${index}`"
-              />
-            </UiTableCell>
-            <UiTableCell>
-              <UiNumberInput
-                v-model="line.quantity"
-                :step="1"
-                :min="1"
-                placeholder="1"
-                :data-testid="`billing-invoice-item-quantity-${index}`"
-              />
-            </UiTableCell>
-            <UiTableCell>
-              <UiNumberInput
-                v-model="line.unitPrice"
-                :step="0.01"
-                :min="0"
-                placeholder="0.00"
-                :data-testid="`billing-invoice-item-price-${index}`"
-              />
-            </UiTableCell>
-            <UiTableCell numeric>
-              {{ formatPlainAmount(lineTotal(line), props.invoice.currency) }}
-            </UiTableCell>
-            <UiTableCell actions>
-              <UiRowActions :actions="lineActions(index)" :testid="`billing-invoice-item-actions-${index}`" />
-            </UiTableCell>
-          </UiTableRow>
-        </UiTableBody>
-        <UiTableTotals :rows="totalRows" />
-      </UiTable>
-
-      <UiStack v-if="!readonly" :direction="UiDirection.Row" :justify="UiJustify.Between" :align="UiAlignItems.Center" wrap>
-        <UiStack :direction="UiDirection.Row" :gap="UiGap.Sm" :align="UiAlignItems.Center">
-          <UiText :tone="UiTextTone.Secondary" :size="UiTextSize.Md">{{ t('shared.withSelected') }}</UiText>
-          <UiButton :action="UiActionKind.Delete"
-            :variant="UiButtonVariant.Danger"
-            :size="UiSize.Sm"
-            :disabled="selection.count.value === 0"
-            data-testid="billing-invoice-items-delete-selected"
-            @click="deleteSelected"
-          >
-            {{ t('shared.delete') }}
-          </UiButton>
-        </UiStack>
-        <UiButton :action="UiActionKind.AddRow" :variant="UiButtonVariant.Secondary" :size="UiSize.Sm" data-testid="billing-invoice-items-add" @click="addLine">
-          {{ t('billing.actions.addItem') }}
+    <UiStack v-if="!readonly" :direction="UiDirection.Row" :justify="UiJustify.Between" :align="UiAlignItems.Center" wrap>
+      <UiStack :direction="UiDirection.Row" :gap="UiGap.Sm" :align="UiAlignItems.Center">
+        <UiText :tone="UiTextTone.Secondary" :size="UiTextSize.Md">{{ t('shared.withSelected') }}</UiText>
+        <UiButton :action="UiActionKind.Delete"
+          :variant="UiButtonVariant.Danger"
+          :size="UiSize.Sm"
+          :disabled="selection.count.value === 0"
+          data-testid="billing-invoice-items-delete-selected"
+          @click="deleteSelected"
+        >
+          {{ t('shared.delete') }}
         </UiButton>
       </UiStack>
-
-      <UiFormActions v-if="!readonly">
-        <UiButton :action="UiActionKind.Cancel" :variant="UiButtonVariant.Secondary" data-testid="billing-invoice-items-cancel" @click="populate">
-          {{ t('shared.cancel') }}
-        </UiButton>
-        <UiButton :action="UiActionKind.Save"
-          :variant="UiButtonVariant.Primary"
-          :loading="saving"
-          :disabled="saving"
-          data-testid="billing-invoice-items-save"
-          @click="save"
-        >
-          {{ t('shared.save') }}
-        </UiButton>
-      </UiFormActions>
+      <UiButton :action="UiActionKind.AddRow" :variant="UiButtonVariant.Secondary" :size="UiSize.Sm" data-testid="billing-invoice-items-add" @click="addLine">
+        {{ t('billing.actions.addItem') }}
+      </UiButton>
     </UiStack>
-  </UiCard>
+
+    <UiFormActions v-if="!readonly">
+      <UiButton :action="UiActionKind.Cancel" :variant="UiButtonVariant.Secondary" data-testid="billing-invoice-items-cancel" @click="populate">
+        {{ t('shared.cancel') }}
+      </UiButton>
+      <UiButton :action="UiActionKind.Save"
+        :variant="UiButtonVariant.Primary"
+        :loading="saving"
+        :disabled="saving"
+        data-testid="billing-invoice-items-save"
+        @click="save"
+      >
+        {{ t('shared.save') }}
+      </UiButton>
+    </UiFormActions>
+  </UiStack>
 </template>

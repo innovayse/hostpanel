@@ -519,7 +519,11 @@ public sealed class ClientService : BaseEntity, IAggregateRoot
     /// </param>
     /// <param name="source">Why it is suspended; decides whether a later payment may lift it.</param>
     /// <exception cref="DomainRuleException">Thrown when the service is not in Active status.</exception>
-    public void Suspend(DateTimeOffset now, string? reason = null, bool hostingAlreadyUpdated = false, SuspensionSource source = Enums.SuspensionSource.Manual)
+    public void Suspend(
+        DateTimeOffset now,
+        string? reason = null,
+        bool hostingAlreadyUpdated = false,
+        SuspensionSource source = Enums.SuspensionSource.Manual)
     {
         if (!CanSuspend)
         {
@@ -543,13 +547,15 @@ public sealed class ClientService : BaseEntity, IAggregateRoot
     /// and <see cref="ServiceTerminatedEvent"/>.
     /// </summary>
     /// <param name="now">The current moment (UTC), read by the caller; becomes <see cref="TerminatedAt"/> and is stamped on the domain events.</param>
-    /// <param name="reason">Human-readable reason for the termination.</param>
+    /// <param name="reason">
+    /// Human-readable reason for the termination, or <see langword="null"/> when none is given.
+    /// </param>
     /// <param name="hostingAlreadyUpdated">
     /// The caller has already terminated the hosting account itself, so
     /// <see cref="ServiceTerminatedEvent"/> is not raised and the account is not terminated twice.
     /// </param>
     /// <exception cref="DomainRuleException">Thrown when the service is already terminated.</exception>
-    public void Terminate(DateTimeOffset now, string reason = "", bool hostingAlreadyUpdated = false)
+    public void Terminate(DateTimeOffset now, string? reason = null, bool hostingAlreadyUpdated = false)
     {
         if (!CanTerminate)
         {

@@ -4,7 +4,7 @@
     align="center"
     justify="center"
     gap="none"
-    class="relative min-h-dvh overflow-hidden bg-gray-50 px-4 py-16 dark:bg-ui-surface"
+    class="relative min-h-dvh overflow-hidden bg-surface-base px-4 py-16"
     data-testid="auth-shell"
   >
     <UiBackdrop variant="aurora" />

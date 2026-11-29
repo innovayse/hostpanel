@@ -1,12 +1,12 @@
 <template>
-  <div :class="['overflow-hidden', !flush && 'rounded-2xl border border-gray-200 dark:border-white/10 bg-ui-surface']">
+  <div :class="['overflow-hidden', !flush && 'rounded-2xl border border-border bg-ui-surface']">
     <div
       :class="scrollable ? 'overflow-x-auto focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary-500' : undefined"
       :tabindex="scrollable && label ? 0 : undefined"
       :role="scrollable && label ? 'region' : undefined"
       :aria-label="scrollable ? label : undefined"
     >
-      <table class="w-full">
+      <table :class="['w-full', wide && 'md:min-w-[1100px]']">
         <slot name="head" />
 
         <!-- Placeholder rows: one skeleton per column, drawn instead of the body while the rows are read. -->
@@ -41,13 +41,17 @@
 /**
  * UiTable: the framed table shell; compose it with TableHead, TableBody, TableRow, TableTh and
  * TableTd (`UiTableHead` and the rest). The frame clips the corners; `scrollable` lets wide tables scroll
- * sideways inside it; `flush` drops the frame for a table that sits inside a section or card of its own.
+ * sideways inside it; `flush` drops the frame for a table that sits inside a section or card of its own; `density` sets the cell spacing
+ * and `wide` keeps a many-column table wide enough to scroll rather than squeeze.
  *
  * Put the header in the `head` slot and the body in the default slot. While `loading` the body is
  * replaced by placeholder rows, and when `empty` by one full-width row with the empty state, so a
  * screen never draws those states by hand. A table that needs neither can keep its header and body in the default slot.
  */
+import { provide, toRef } from 'vue'
 import type { Component } from 'vue'
+import { UiTableDensity } from '~/utils/ui/enums'
+import { TABLE_DENSITY_KEY } from '~/utils/ui/tableDensity'
 
 /** How many placeholder rows the loading state draws. */
 const LOADING_ROWS = 4
@@ -73,11 +77,16 @@ interface Props {
   emptyDescription?: string
   /** Lucide icon of the empty state. */
   emptyIcon?: Component
+  /** Cell spacing; the cells read it, so a screen never restyles single cells. */
+  density?: `${UiTableDensity}`
+  /** Keeps a many-column table at a comfortable width from the medium breakpoint up; it scrolls sideways (with `scrollable`) instead of squeezing its columns. */
+  wide?: boolean
   /** Number of header columns: how many placeholder cells a loading row has and how wide the empty row is. */
   columns?: number
 }
 
-withDefaults(defineProps<Props>(), {
+/** The props of the component. */
+const props = withDefaults(defineProps<Props>(), {
   scrollable: false,
   label: undefined,
   flush: false,
@@ -86,6 +95,11 @@ withDefaults(defineProps<Props>(), {
   emptyText: undefined,
   emptyDescription: undefined,
   emptyIcon: undefined,
+  density: UiTableDensity.Default,
+  wide: false,
   columns: 1,
 })
+
+// The header and data cells read the spacing from here, so it is decided once per table.
+provide(TABLE_DENSITY_KEY, toRef(props, 'density'))
 </script>

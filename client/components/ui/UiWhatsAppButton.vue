@@ -22,23 +22,23 @@
           :size="24"
           :stroke-width="2"
           fill="currentColor"
-          class="relative text-white group-hover:scale-110 transition-transform md:hidden"
+          class="relative text-on-brand group-hover:scale-110 transition-transform md:hidden"
         />
         <Send
           :size="28"
           :stroke-width="2"
           fill="currentColor"
-          class="relative text-white group-hover:scale-110 transition-transform hidden md:block"
+          class="relative text-on-brand group-hover:scale-110 transition-transform hidden md:block"
         />
       </div>
 
       <!-- Tooltip (hidden on mobile) -->
       <div
-        class="absolute right-full mr-3 top-1/2 -translate-y-1/2 px-4 py-2 bg-gray-900 dark:bg-gray-800 dark:ring-1 dark:ring-white/15 text-white text-sm font-medium rounded-lg shadow-lg whitespace-nowrap opacity-0 md:group-hover:opacity-100 transition-opacity duration-300 pointer-events-none hidden md:block"
+        class="absolute right-full mr-3 top-1/2 -translate-y-1/2 px-4 py-2 bg-surface-ink ring-1 ring-border-strong text-on-brand text-sm font-medium rounded-lg shadow-lg whitespace-nowrap opacity-0 md:group-hover:opacity-100 transition-opacity duration-300 pointer-events-none hidden md:block"
       >
         {{ $t('telegram.tooltip') }}
         <div class="absolute right-0 top-1/2 -translate-y-1/2 translate-x-full">
-          <div class="w-0 h-0 border-t-8 border-t-transparent border-b-8 border-b-transparent border-l-8 border-l-gray-900 dark:border-l-gray-800" />
+          <div class="w-0 h-0 border-t-8 border-t-transparent border-b-8 border-b-transparent border-l-8 border-l-surface-ink" />
         </div>
       </div>
     </a>
@@ -64,23 +64,23 @@
           :size="24"
           :stroke-width="2"
           fill="currentColor"
-          class="relative text-white group-hover:scale-110 transition-transform md:hidden"
+          class="relative text-on-brand group-hover:scale-110 transition-transform md:hidden"
         />
         <MessageCircle
           :size="28"
           :stroke-width="2"
           fill="currentColor"
-          class="relative text-white group-hover:scale-110 transition-transform hidden md:block"
+          class="relative text-on-brand group-hover:scale-110 transition-transform hidden md:block"
         />
       </div>
 
       <!-- Tooltip (hidden on mobile) -->
       <div
-        class="absolute right-full mr-3 top-1/2 -translate-y-1/2 px-4 py-2 bg-gray-900 dark:bg-gray-800 dark:ring-1 dark:ring-white/15 text-white text-sm font-medium rounded-lg shadow-lg whitespace-nowrap opacity-0 md:group-hover:opacity-100 transition-opacity duration-300 pointer-events-none hidden md:block"
+        class="absolute right-full mr-3 top-1/2 -translate-y-1/2 px-4 py-2 bg-surface-ink ring-1 ring-border-strong text-on-brand text-sm font-medium rounded-lg shadow-lg whitespace-nowrap opacity-0 md:group-hover:opacity-100 transition-opacity duration-300 pointer-events-none hidden md:block"
       >
         {{ $t('whatsapp.tooltip') }}
         <div class="absolute right-0 top-1/2 -translate-y-1/2 translate-x-full">
-          <div class="w-0 h-0 border-t-8 border-t-transparent border-b-8 border-b-transparent border-l-8 border-l-gray-900 dark:border-l-gray-800" />
+          <div class="w-0 h-0 border-t-8 border-t-transparent border-b-8 border-b-transparent border-l-8 border-l-surface-ink" />
         </div>
       </div>
     </a>

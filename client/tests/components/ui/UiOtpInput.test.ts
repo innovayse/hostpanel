@@ -77,7 +77,7 @@ describe('OtpInput', () => {
 
     expect(wrapper.text()).toContain('Wrong code')
     expect(wrapper.text()).toContain('Enter code')
-    expect(wrapper.find('[data-testid="otp-input-0"]').classes()).toContain('border-red-400')
+    expect(wrapper.find('[data-testid="otp-input-0"]').classes()).toContain('border-status-red')
   })
 
   it('draws a focus ring on every cell state, not only a scale', () => {
@@ -88,7 +88,7 @@ describe('OtpInput', () => {
     for (const cell of [empty.find('input'), filled.find('input'), failed.find('input')]) {
       expect(cell.classes()).toContain('focus-visible:ring-2')
     }
-    expect(failed.find('input').classes()).toContain('focus-visible:ring-red-500/50')
+    expect(failed.find('input').classes()).toContain('focus-visible:ring-status-red/50')
   })
 
   it('disables every cell', () => {

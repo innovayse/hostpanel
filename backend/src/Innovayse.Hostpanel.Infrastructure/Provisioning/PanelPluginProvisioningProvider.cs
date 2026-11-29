@@ -153,7 +153,8 @@ public sealed class PanelPluginProvisioningProvider : IProvisioningProvider
         var result = await RunOnPanelAsync<IProvisioningPanelPlugin, PanelActionResult>(
             nameof(IProvisioningPanelPlugin.TerminateAccountAsync),
             (plugin, server, token) => plugin.TerminateAccountAsync(
-                new PanelTerminateContext(server, new PanelService(req.ServiceId, req.ProvisioningRef), req.Reason), token),
+                new PanelTerminateContext(
+                    server, new PanelService(req.ServiceId, req.ProvisioningRef), req.Reason ?? string.Empty), token),
             ct);
 
         // An account the panel does not have is gone, which is what terminating asked for, so a retry is safe.

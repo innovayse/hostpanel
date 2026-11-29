@@ -47,7 +47,7 @@ describe('InvoiceItemsSection', () => {
     const wrapper = mountWithApp(InvoiceItemsSection, { props: { invoice: invoiceFixture(), readonly: true } })
 
     const headers = wrapper.get('[data-testid="billing-invoice-items-table"]').findAll('th').map((th) => th.text())
-    expect(headers).toEqual(['Description', 'Amount'])
+    expect(headers).toEqual(['Description', 'Tax rate', 'Tax', 'Amount'])
     // The captions are drawn from the invoice screen's schema, so the skeleton and the real card cannot differ.
     expect(headers).toHaveLength(INVOICE_ITEMS_TABLE.columns.length)
   })
@@ -213,7 +213,7 @@ describe('InvoiceItemsSection', () => {
     expect(unitPrice?.classes()).toContain('w-px')
   })
 
-  it('ends the editor with the shared action row inside the card, Cancel before Save', async () => {
+  it('ends the editor with the shared action row under the table, Cancel before Save', async () => {
     const wrapper = mountWithApp(InvoiceItemsSection, { props: { invoice: invoiceFixture() } })
     await flushPromises()
 

@@ -18,7 +18,7 @@
             :title="project.title"
             :slug="project.slug"
             :data-testid="`project-placeholder-${project.id}`"
-            class="h-44 w-full bg-nova-brand text-white"
+            class="h-44 w-full bg-nova-brand text-nova-on-brand"
           />
           <UiStack gap="sm" class="flex-1 p-6">
             <UiHeading :level="3" size="bare" class="text-lg font-bold text-nova-ink">{{ project.title }}</UiHeading>

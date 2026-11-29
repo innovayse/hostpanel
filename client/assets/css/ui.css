@@ -1,22 +1,142 @@
 /*
- * Kit tokens and the few rules the kit cannot express as Tailwind utilities.
+ * Theme tokens, one vocabulary with the admin (`admin/src/assets/main.css`): surfaces, borders, text, status
+ * colours and tints, overlays and elevations. Light values sit on `:root`, dark values on `.dark`, so a screen
+ * paints with one token utility (`bg-surface-card`, `text-text-muted`, `border-border`) and never carries a
+ * `dark:` partner. `tailwind.config.ts` maps every name below to a utility.
  *
- * `--ui-surface` paints cards, tables and dialogs; `--ui-popover` paints floating menus (select,
- * dropdown, language switcher, phone country list). Both flip with the `.dark` class, and
- * `tailwind.config.ts` exposes them as `bg-ui-surface` / `bg-ui-popover`, so no component carries
- * a raw colour.
+ * Full-value tokens (surfaces, borders, text, tints) hold a complete colour, several of them translucent, so
+ * the opacity modifier does not apply to them. The `--status-*` tokens are `r g b` triplets, so
+ * `border-status-red/20` and `ring-status-red/50` work.
  */
 :root {
-  --ui-surface: #ffffff;
-  --ui-popover: #ffffff;
-  --ui-page: #f9fafb;
+  /* Surfaces. */
+  --surface-base: #f9fafb;
+  --surface-card: #ffffff;
+  --surface-elevated: #ffffff;
+  --surface-field: #ffffff;
+  --surface-inset: #f3f4f6;
+  --surface-row: #f9fafb;
+  --surface-hover: #f3f4f6;
+  --surface-active: #e5e7eb;
+  --surface-track: #e5e7eb;
+  --surface-sheen: #f9fafb;
+  --surface-glass: rgb(255 255 255 / 0.6);
+  --surface-glass-strong: rgb(255 255 255 / 0.95);
+  --surface-inverse: #111827;
+  --surface-paper: #ffffff;
+  --surface-ink: #18181b;
+  --control-track: #6b7280;
+
+  /* Borders: decorative hairlines, then the visible edge of a control. */
+  --border: #e5e7eb;
+  --border-subtle: #f3f4f6;
+  --border-strong: #d1d5db;
+  --border-control: #858d9c;
+  --border-control-hover: #6b7280;
+
+  /* Text. The accent follows the primary brand colour of the install. */
+  --text-primary: #111827;
+  --text-secondary: #4b5563;
+  --text-muted: #6b7280;
+  --text-inverse: #ffffff;
+  --text-accent: rgb(var(--brand-primary-600, 3 105 161));
+
+  /* The brand secondary as text, an icon or a dot on the page, as an `r g b` triplet so `bg-accent-secondary/30` works;
+     the pill that carries it sits on a quiet fill with its own text colour. */
+  --accent-secondary: var(--brand-accent-600, 147 51 234);
+  --accent-secondary-ink: var(--brand-accent-800, 107 33 168);
+  --tint-secondary: rgb(var(--brand-accent-100, 243 232 255));
+
+  /* Per-item accent (`UiAccent` writes `--accent` on a wrapper): the share of the accent kept and the colour it is
+     mixed toward for text, the two inks that read on a solid accent fill, and the brand primary a tile falls back to. */
+  --accent-text-weight: 65%;
+  --accent-text-shade: #000000;
+  --accent-ink-light: #ffffff;
+  --accent-ink-dark: #08090f;
+  --accent-brand: rgb(var(--brand-primary-500, 2 119 182));
+
+  /* Status colours as `r g b` triplets (text, icon, border, ring), then the solid fill of a destructive button. */
+  --status-red: 185 28 28;
+  --status-green: 4 120 87;
+  --status-yellow: 146 64 14;
+  --status-blue: 37 84 201;
+  --status-cyan: 14 116 144;
+  --status-red-fill: 220 38 38;
+  --status-red-fill-hover: 185 28 28;
+  --status-red-fill-pressed: 153 27 27;
+
+  /* Status tints: the quiet fill a status pill, alert or hovered row sits on. */
+  --tint-red: rgb(220 38 38 / 0.1);
+  --tint-green: rgb(4 120 87 / 0.1);
+  --tint-yellow: rgb(180 83 9 / 0.1);
+  --tint-blue: rgb(47 95 224 / 0.1);
+
+  /* Overlays and elevations: the veil behind a dialog or drawer, and the shadow under cards, floating panels and the page footer. */
+  --overlay-backdrop: rgb(0 0 0 / 0.5);
+  --elevation-card: 0 1px 2px rgb(0 0 0 / 0.06);
+  --elevation-popover: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);
+  --elevation-overlay: 0 25px 50px -12px rgb(0 0 0 / 0.25);
+  --elevation-footer: 0 -12px 32px -20px rgb(17 24 39 / 0.2);
+
+  /* Kit surfaces, aliases of the tokens above (`--ui-raised` is the marketing raised panel). */
+  --ui-surface: var(--surface-card);
+  --ui-popover: var(--surface-elevated);
+  --ui-page: var(--surface-base);
   --ui-raised: #ffffff;
 }
 
 .dark {
-  --ui-surface: #0d0d12;
-  --ui-popover: #14141c;
-  --ui-page: #0a0a0f;
+  --surface-base: #0a0a0f;
+  --surface-card: #0d0d12;
+  --surface-elevated: #14141c;
+  --surface-field: rgb(255 255 255 / 0.05);
+  --surface-inset: rgb(255 255 255 / 0.05);
+  --surface-row: rgb(255 255 255 / 0.04);
+  --surface-hover: rgb(255 255 255 / 0.1);
+  --surface-active: rgb(255 255 255 / 0.15);
+  --surface-track: rgb(255 255 255 / 0.1);
+  --surface-sheen: rgb(255 255 255 / 0.16);
+  --surface-glass: rgb(13 13 18 / 0.6);
+  --surface-glass-strong: rgb(20 20 28 / 0.95);
+  --surface-inverse: #f3f4f6;
+  --control-track: #6b7894;
+
+  --border: rgb(255 255 255 / 0.1);
+  --border-subtle: rgb(255 255 255 / 0.05);
+  --border-strong: rgb(255 255 255 / 0.15);
+  --border-control: rgb(255 255 255 / 0.2);
+  --border-control-hover: rgb(255 255 255 / 0.3);
+
+  --text-primary: #ffffff;
+  --text-secondary: #d1d5db;
+  --text-muted: #9ca3af;
+  --text-inverse: #111827;
+  --text-accent: rgb(var(--brand-primary-400, 56 189 248));
+
+  --accent-secondary: var(--brand-accent-400, 192 132 252);
+  --accent-secondary-ink: var(--brand-accent-200, 233 213 255);
+  --tint-secondary: rgb(var(--brand-accent-500, 168 85 247) / 0.25);
+
+  --accent-text-weight: 75%;
+  --accent-text-shade: #ffffff;
+
+  --status-red: 248 113 113;
+  --status-green: 110 231 183;
+  --status-yellow: 252 211 77;
+  --status-blue: 124 160 255;
+  --status-cyan: 34 211 238;
+
+  --tint-red: rgb(248 113 113 / 0.12);
+  --tint-green: rgb(110 231 183 / 0.12);
+  --tint-yellow: rgb(252 211 77 / 0.12);
+  --tint-blue: rgb(124 160 255 / 0.12);
+
+  --overlay-backdrop: rgb(0 0 0 / 0.6);
+  --elevation-card: none;
+  --elevation-footer: none;
+  --elevation-popover: 0 12px 32px -8px rgb(0 0 0 / 0.5);
+  --elevation-overlay: 0 24px 64px -16px rgb(0 0 0 / 0.6);
+
   --ui-raised: #12121a;
 }
 

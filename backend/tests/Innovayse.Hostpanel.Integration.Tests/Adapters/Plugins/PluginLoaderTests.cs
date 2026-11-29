@@ -100,7 +100,7 @@ public sealed class PluginLoaderTests
     /// <summary>
     /// A plugin whose assembly cannot be loaded is not silently dropped: the loader keeps it as a refused plugin with
     /// the
-    /// rule <see cref="PluginManifestRule.AssemblyLoadFailed"/> and the load error, so the admin list shows it.
+    /// rule <see cref="PluginManifestRule.AssemblyLoadFailed"/> and a fixed load failure reason (the cause stays in the log), so the admin list shows it.
     /// </summary>
     [Fact]
     public void DiscoverAndRegister_AssemblyThatCannotBeLoaded_IsKeptRefusedWithItsLoadError()
@@ -127,7 +127,7 @@ public sealed class PluginLoaderTests
             registry.IsLoaded("broken-plugin").Should().BeFalse();
             var refused = registry.GetRefusedPlugins().Should().ContainSingle(r => r.PluginId == "broken-plugin").Subject;
             refused.Rule.Should().Be(PluginManifestRule.AssemblyLoadFailed);
-            refused.Detail.Should().NotBeNullOrWhiteSpace().And.NotContain("\n");
+            refused.Detail.Should().Be("The plugin could not be loaded. See the server log for the cause.");
         }
         finally
         {
@@ -162,12 +162,11 @@ public sealed class PluginLoaderTests
     }
 
     /// <summary>
-    /// A load error is cut to its first line and to 300 characters before it is kept beside the plugin: the entry point
-    /// is
-    /// named in the error, so a very long name would otherwise fill the admin list.
+    /// A load error never reaches the admin list: whatever the exception says (here an entry point named with a very long
+    /// name), the plugin is kept with the same fixed message and the cause stays in the log.
     /// </summary>
     [Fact]
-    public void DiscoverAndRegister_LongLoadError_IsCutToThreeHundredCharacters()
+    public void DiscoverAndRegister_LongLoadError_IsReplacedByTheFixedMessage()
     {
         var root = PluginSigningTestSeeds.NewFolder("loader-long-error");
         try
@@ -183,7 +182,7 @@ public sealed class PluginLoaderTests
 
             var refused = registry.GetRefusedPlugins().Should().ContainSingle(r => r.PluginId == "long-error-plugin").Subject;
             refused.Rule.Should().Be(PluginManifestRule.AssemblyLoadFailed);
-            refused.Detail.Should().HaveLength(300).And.NotContain("\n");
+            refused.Detail.Should().Be("The plugin could not be loaded. See the server log for the cause.");
         }
         finally
         {

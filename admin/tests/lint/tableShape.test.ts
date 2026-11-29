@@ -3,9 +3,10 @@
  *
  * Under `src/views` and `src/components` (the kit in `components/ui` excepted) a template must not:
  * - render raw `table`, `thead`, `tbody`, `tfoot`, `tr`, `td` or `th` markup (UiTable and its parts draw those);
- * - frame a UiTable in a UiCard of their own (UiDataTable is the one card, table and pager of a list);
- * - style the rows themselves: a `divided` or `bordered` attribute, or a `cursor-pointer` class, on a table part (the body
- *   always draws its dividers, and a row that opens its record says `clickable`);
+ * - put a UiTable or UiDataTable inside a UiCard of their own (UiDataTable is the one card, table and pager of a list, with
+ *   its `header` slot for a title row);
+ * - style the rows themselves: a `divided` or `bordered` attribute, or a `cursor-pointer`, `border` or `divide` class, on a
+ *   table part (the body always draws its dividers, and a row that opens its record says `clickable`);
  * - listen to a click on a UiTableRow without `clickable` (the row then shows no pointer);
  * - put two or more UiIconButton or UiButton controls in one UiTableCell (row actions go through UiRowActions);
  * - caption a column "Actions" without the `actions` prop on its UiTableHeader (the shared compact actions column);
@@ -138,13 +139,13 @@ const templateOf = (source: string): string => {
 const RAW_TAG = /<(table|thead|tbody|tfoot|tr|td|th)[\s>/]/g
 
 /** A UiCard whose first child is a UiTable. */
-const CARD_TABLE = /<UiCard\b(?:[^>"']|"[^"]*"|'[^']*')*>\s*<UiTable\b/
+const CARD_TABLE = /<UiCard\b(?:[^>"']|"[^"]*"|'[^']*')*>(?:(?!<\/UiCard>)[\s\S])*?<(?:UiTable|UiDataTable)\b/
 
 /** One opening tag of a table part with its attributes (group 2). */
 const PART = /<(UiTable|UiTableBody|UiTableRow|UiTableCell)\b((?:[^>"']|"[^"]*"|'[^']*')*)>/g
 
 /** A divider or border prop a part no longer takes, or the pointer cursor class. */
-const ROW_STYLE = /(?:^|\s)(?:divided|bordered)(?=\s|$|\/)|class="[^"]*\bcursor-pointer\b/
+const ROW_STYLE = /(?:^|\s)(?:divided|bordered)(?=\s|$|\/)|class="[^"]*(?:\bcursor-pointer\b|(?<![\w-])(?:border|divide)(?![a-z]))/
 
 /** A click listener among a tag's attributes (not a modifier-only listener such as `.stop` on a cell). */
 const CLICK = /@click(?![\w.])/
@@ -282,7 +283,7 @@ describe('table shape', () => {
 
     it('catches a screen card around a table', () => {
       expect(brokenRules('<UiCard clip>\n  <UiTable><UiTableBody /></UiTable></UiCard>')).toEqual([TableRule.CardTable])
-      expect(brokenRules('<UiCard><UiHeading /><UiTable /></UiCard>')).toEqual([])
+      expect(brokenRules('<UiCard><UiHeading /><UiTable /></UiCard>')).toEqual([TableRule.CardTable])
       expect(brokenRules('<UiDataTable><UiSchemaTableHead /></UiDataTable>')).toEqual([])
     })
 

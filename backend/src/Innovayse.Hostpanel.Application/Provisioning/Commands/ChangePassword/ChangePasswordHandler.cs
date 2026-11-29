@@ -79,6 +79,6 @@ public sealed class ChangePasswordHandler
 
         return await PanelCall.RunAsync(
             () => _providerFactory.CreateFor(server).ChangePasswordAsync(new ChangeAccountPasswordOrder(service.Id, account.Value!, cmd.NewPassword), ct),
-            _logger, "Changing password", service.Id, server.Id, HostpanelErrorCodes.SERVICE_PASSWORD_UPSTREAM_FAILED);
+            _logger, "Changing password", service.Id, server.Id, ct, HostpanelErrorCodes.SERVICE_PASSWORD_UPSTREAM_FAILED);
     }
 }

@@ -122,7 +122,7 @@ describe('UiDialog', () => {
   it('frames the panel with a border so it stays distinct from the page in dark mode', () => {
     const panel = open({ title: 'T' }).find('[role="dialog"]')
 
-    expect(panel.classes()).toEqual(expect.arrayContaining(['sm:border', 'dark:border-white/15']))
+    expect(panel.classes()).toEqual(expect.arrayContaining(['sm:border', 'border-border-strong']))
   })
 
   it('keeps the page locked until the last of two nested dialogs closes', () => {

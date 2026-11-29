@@ -19,6 +19,7 @@ public static class PanelCall
     /// <param name="action">What is being done, as a log phrase such as <c>Changing password</c>.</param>
     /// <param name="serviceId">The service the call is for.</param>
     /// <param name="serverId">The server the call goes to.</param>
+    /// <param name="ct">The caller's token: a call it cancelled is not a panel failure and is never reported as one.</param>
     /// <param name="upstreamFailedCode">The code answered for a failure that is not a coded refusal.</param>
     /// <param name="ownCodes">Codes the provider may refuse with besides the panel family, which the caller also passes through.</param>
     /// <returns>Success with the call's value, or the refusal's own code, or <paramref name="upstreamFailedCode"/>.</returns>
@@ -28,6 +29,7 @@ public static class PanelCall
         string action,
         int serviceId,
         int serverId,
+        CancellationToken ct,
         string upstreamFailedCode,
         params string[] ownCodes)
     {
@@ -42,6 +44,12 @@ public static class PanelCall
             // A refusal with a reason the caller can act on: the caller gets that sentence, not the generic failure.
             logger.LogWarning("{Action} for service {ServiceId} on server {ServerId} was refused: {ErrorCode}.", action, serviceId, serverId, ex.Code);
             return Result<T>.FailureCode(ex.Code);
+        }
+        catch (OperationCanceledException) when (ct.IsCancellationRequested)
+        {
+            // The caller gave up (a dropped request, a shutdown): that is not a panel failure, so it propagates. A timeout inside the
+            // provider cancels only its own token and still falls to the failure arm below.
+            throw;
         }
         catch (Exception ex)
         {
@@ -58,6 +66,7 @@ public static class PanelCall
     /// <param name="action">What is being done, as a log phrase such as <c>Changing password</c>.</param>
     /// <param name="serviceId">The service the call is for.</param>
     /// <param name="serverId">The server the call goes to.</param>
+    /// <param name="ct">The caller's token: a call it cancelled is not a panel failure and is never reported as one.</param>
     /// <param name="upstreamFailedCode">The code answered for a failure that is not a coded refusal.</param>
     /// <returns>Success, or the refusal's own code, or <paramref name="upstreamFailedCode"/>.</returns>
     public static async Task<Result> RunAsync(
@@ -66,6 +75,7 @@ public static class PanelCall
         string action,
         int serviceId,
         int serverId,
+        CancellationToken ct,
         string upstreamFailedCode)
     {
         ArgumentNullException.ThrowIfNull(call);
@@ -79,6 +89,7 @@ public static class PanelCall
             action,
             serviceId,
             serverId,
+            ct,
             upstreamFailedCode);
         return outcome.IsSuccess ? Result.Success() : Result.FailureCode(outcome.ErrorCode!);
     }

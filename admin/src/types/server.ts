@@ -321,10 +321,10 @@ export const MODULE_LABELS: Record<ServerModule, string> = {
  * The label of a control panel module.
  *
  * @param module - The module id of a server.
- * @returns The host's label for a module it knows, the id itself for one a plugin declares.
+ * @returns The host's label for a module it knows, a localised "unavailable" sentence carrying the id for one no declared option serves (a plugin that was removed).
  */
 export const moduleLabel = (module: string): string =>
-  (Object.values(ServerModule) as string[]).includes(module) ? MODULE_LABELS[module as ServerModule] : module
+  (Object.values(ServerModule) as string[]).includes(module) ? MODULE_LABELS[module as ServerModule] : translate('servers.module.unknown', { id: module })
 
 /**
  * The label of a module option: the plugin's own name for a plugin module, the host's label for a built in one.
@@ -340,7 +340,7 @@ export const moduleOptionLabel = (option: ServerModuleOptionDto): string =>
  *
  * @param module - The module id of a server.
  * @param options - The module options the API declares.
- * @returns The option's name; the host's label (the id itself for an unknown one) when no option serves the module.
+ * @returns The option's name; the host's label (the unavailable sentence for an unknown one) when no option serves the module.
  */
 export const moduleNameOf = (module: string, options: readonly ServerModuleOptionDto[]): string => {
   const option = options.find(candidate => candidate.id.toLowerCase() === module.toLowerCase())

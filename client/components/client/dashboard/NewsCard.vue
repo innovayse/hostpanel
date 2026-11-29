@@ -21,7 +21,7 @@
         v-for="announcement in announcements.slice(0, 3)"
         :key="announcement.id"
         gap="none"
-        class="rounded-xl bg-gray-50 p-3 dark:bg-white/5"
+        class="rounded-xl bg-surface-row p-3"
         :data-testid="`dashboard-news-${announcement.id}`"
       >
         <UiText size="sm" weight="medium">{{ announcement.title }}</UiText>

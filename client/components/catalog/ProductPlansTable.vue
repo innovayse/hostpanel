@@ -1,10 +1,10 @@
 <template>
-  <UiTable scrollable :label="$t('hosting.comparison.title')" data-testid="product-compare-table">
+  <UiTable scrollable :density="UiTableDensity.Roomy" :label="$t('hosting.comparison.title')" data-testid="product-compare-table">
     <UiTableHead>
       <UiTableRow :hoverable="false">
-        <UiTableTh class="min-w-[160px] !p-4 md:!p-5">{{ $t('hosting.comparison.feature') }}</UiTableTh>
-        <UiTableTh v-for="plan in plans" :key="plan.id" align="center" class="min-w-[120px] !p-4 md:!p-5">
-          <UiText size="sm" tone="inherit" weight="semibold" class="normal-case text-gray-900 dark:text-white [.tpl-classic_&]:text-classic-ink">
+        <UiTableTh class="min-w-[160px]">{{ $t('hosting.comparison.feature') }}</UiTableTh>
+        <UiTableTh v-for="plan in plans" :key="plan.id" align="center" class="min-w-[120px]">
+          <UiText size="sm" tone="inherit" weight="semibold" class="normal-case text-text-primary [.tpl-classic_&]:text-classic-ink">
             {{ plan.tier }}
           </UiText>
           <UiText
@@ -23,15 +23,14 @@
     <UiTableBody>
       <!-- One row per specification line, aligned by the shared comparisonRows logic. -->
       <UiTableRow v-for="row in rows" :key="row.label" group :data-testid="`product-compare-row-${row.label}`">
-        <UiTableTd class="!p-4 font-medium text-gray-600 dark:text-gray-400 md:!p-5 [.tpl-classic_&]:text-classic-muted">
+        <UiTableTd class="font-medium text-text-muted [.tpl-classic_&]:text-classic-muted">
           {{ row.label }}
         </UiTableTd>
         <UiTableTd
           v-for="(value, index) in row.values"
           :key="`${row.label}-${plans[index]?.id ?? index}`"
           align="center"
-          class="!p-4 md:!p-5"
-          :class="value ? 'text-gray-900 dark:text-white [.tpl-classic_&]:text-classic-ink' : 'text-gray-500 dark:text-gray-500 [.tpl-classic_&]:text-classic-muted'"
+          :class="value ? 'text-text-primary [.tpl-classic_&]:text-classic-ink' : 'text-text-muted [.tpl-classic_&]:text-classic-muted'"
         >
           <!-- A plan that does not carry this line reads as absent, not as zero. -->
           {{ value || $t('hosting.comparison.notIncluded') }}
@@ -50,6 +49,7 @@
  */
 import type { ComparisonRow } from '~/types/comparisonrow'
 import type { ProductPlan } from '~/types/productplan'
+import { UiTableDensity } from '~/utils/ui/enums'
 
 /** Props of ProductPlansTable. */
 interface Props {

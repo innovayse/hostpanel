@@ -30,7 +30,7 @@ public sealed class OrderServiceTrialTests(IntegrationTestFactory factory) : ICl
     private static readonly ProductTrial Trial = new(true, 14, true, [3, 1], 3);
 
     /// <summary>
-    /// A trial order creates the service as an active trial ending the trial length from now, and the record of the
+    /// A trial order creates the service as an active trial whose countdown has not started, and the record of the
     /// client's trial of the product, linked to that service.
     /// </summary>
     /// <returns>A task that completes when the test has run.</returns>
@@ -40,7 +40,6 @@ public sealed class OrderServiceTrialTests(IntegrationTestFactory factory) : ICl
         using var scope = factory.Services.CreateScope();
         var (clientId, productId) = await ServicesTestSeeds.SeedClientAndProductAsync(scope, monthlyPrice: 2.99m);
         var bus = scope.ServiceProvider.GetRequiredService<IMessageBus>();
-        var before = DateTimeOffset.UtcNow;
 
         var outcome = await bus.InvokeAsync<Result<int>>(TrialOrder(clientId, productId), CancellationToken.None);
 
@@ -48,8 +47,8 @@ public sealed class OrderServiceTrialTests(IntegrationTestFactory factory) : ICl
         var context = scope.ServiceProvider.GetRequiredService<IHostpanelDbContext>();
         var service = await context.ClientServices.AsNoTracking().SingleAsync(s => s.Id == outcome.Value, CancellationToken.None);
         service.TrialStatus.Should().Be(TrialStatus.Active);
-        service.TrialEndsAt.Should().BeOnOrAfter(before.AddDays(Trial.Days));
-        service.TrialEndsAt.Should().BeOnOrBefore(DateTimeOffset.UtcNow.AddDays(Trial.Days));
+        service.TrialDays.Should().Be(Trial.Days);
+        service.TrialEndsAt.Should().BeNull();
         (await context.ClientProductTrials.AsNoTracking()
             .CountAsync(t => t.ClientId == clientId && t.ProductId == productId, CancellationToken.None)).Should().Be(1);
     }

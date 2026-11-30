@@ -83,6 +83,10 @@ if [[ $CHECK -eq 1 ]]; then
     1) say WARN "${problems//$'\n'/; }" ;;
     *) say WARN "could not check the jail configuration (agent exit $rc); run $AGENT_DST --check-config to see why" ;;
   esac
+  [[ -k /tmp ]] && say OK "/tmp is sticky" || say WARN "/tmp is not sticky; run: chmod 1777 /tmp"
+  proc_options="$(awk '$2 == "/proc" && $3 == "proc" { print $4 }' /proc/mounts | tail -n 1)"
+  [[ ",$proc_options," =~ ,hidepid=(2|invisible|4), ]] && say OK "/proc is mounted with hidepid" \
+    || say WARN "/proc shows every account's processes and their arguments. Add hidepid=2 (or ProtectProc=invisible in systemd) with this /etc/fstab line, then run: mount -o remount,hidepid=2 /proc   proc /proc proc defaults,hidepid=2 0 0"
   for f in /etc/ssh/ssh_host_ed25519_key.pub; do [[ -f $f ]] && say INFO "host key $(ssh-keygen -lf "$f" -E sha256 | awk '{print $2}')"; done
   penalty_note
   exit $fail

@@ -1926,7 +1926,7 @@ addresses. Module `Products`; this slice stores and serves the options and does 
   `ExchangeRateFeed` (the download and its failure handling). The ECB feed is
   read with DTD processing prohibited and no resolver and is published on working days only, so a weekend refresh keeps the last set.
   The admin Currencies page edits the row through `ExchangeRateProviderCard`, so the key is card owned.
-`UpdateExchangeRatesCron` (03:00 UTC, `ScheduledJobsOptions.UpdateExchangeRatesHour`) refreshes the currency rates by running the same `UpdateExchangeRatesCommand` as the admin button, so the update has one implementation. A refusal (source down, no base currency) is logged and the next run is scheduled all the same; `ScheduledJobs:DisableExchangeRateUpdates` turns the outbound call off. It changes rates only: product prices are recomputed by `UpdateProductPricesCommand`, an operator's decision.
+`UpdateExchangeRatesCron` (03:00 UTC, `ScheduledJobsOptions.UpdateExchangeRatesHour`) refreshes the currency rates by running the same `UpdateExchangeRatesCommand` as the admin button, so the update has one implementation. A refusal (source down, no base currency) is logged and the next run is scheduled all the same; `ScheduledJobs:DisableExchangeRateUpdates` turns the outbound call off. A currency whose rate an admin set by hand is pinned (`Currency.IsRateManual`, set by `SetManualRate` when `UpsertCurrency` changes the rate; `MakeBase` clears it): the refresh does not ask the source for it and leaves its rate alone, and `UpdateExchangeRatesResultDto` lists it in `Manual` beside `Updated` and `Missing` (the cron log names all three). `POST /api/admin/currencies/{code}/release-manual-rate` (`ReleaseManualRate`, 204 or `CURRENCY_NOT_FOUND`) unpins it, keeping the stored rate until the next refresh. `Currency.RateUpdatedAt` is the moment the rate last changed (every `UpdateRate` writes it: refresh, manual edit, base switch) and both it and `IsRateManual` are on the admin `CurrencyDto`. A signed-in client picks their billing currency with `currency` on `PATCH /api/clients/me`, through the shared `UpdateClient` write (enabled currency, no live invoice, no credit balance). It changes rates only: product prices are recomputed by `UpdateProductPricesCommand`, an operator's decision.
 
 Renewal invoicing, payment and suspension run as four crons (UTC, the default hours of `ScheduledJobsOptions`):
 `ProcessRenewalsCron` 05:00 (applies paid but
@@ -2090,15 +2090,29 @@ The switches an admin sets on a client are enforced where the feature exists, an
 feature does not exist is not kept. The decisions:
 
 - **`TaxExempt`, `TaxId`, `TaxExemptionReason`.** A new invoice is taxed by the tax rules
-  (`TaxRules`, one rule per country and optional region, admin CRUD at `/api/admin/tax-rules`) at the
+  (`TaxRules`, one rule per country, optional region and audience, admin CRUD at `/api/admin/tax-rules`) at the
   rate `ClientTaxRateResolver` (`Billing/Common`) answers: 0 when the setting `billing.tax.enabled` is
-  off, when the client is tax exempt, when the client has no country or when no enabled rule matches;
-  otherwise the enabled rule of the client's region, else the enabled country-wide rule. Every use case
+  off, when the client is tax exempt or when no enabled rule matches;
+  otherwise the enabled rule of the client's region, else the enabled country-wide rule, else the enabled default
+  rule (a rule with no country, no region), which is the only rule a client with no country can match. At each of the three places the rule written for the client's kind wins
+  over the one written for everyone: `TaxRule.AppliesTo` is `All`, `Individuals` (no `TaxId`) or `Businesses` (a
+  `TaxId`), and `TaxRule.Type` (`Vat`, `Gst`, `SalesTax`, `Other`) is a label that does not change the maths. Every use case
   that raises an invoice from lines (`CreateOrderInvoice`, `RaiseClientRenewalInvoices`,
   `InvoiceClientBillableItems`, `InvoiceSelectedItems`, `ConvertQuoteToInvoice`, `CreateInvoice`)
-  fixes the answer on the invoice with `Invoice.ApplyTaxRate` after the lines and before any credit,
+  fixes the answer on the invoice with `ClientTaxRateResolver.Apply` after the lines and before any credit,
   so a later change of a rule never alters an issued invoice. A credit top-up invoice stays untaxed.
-  The exempt switch is also enforced on the manual rate: `UpdateInvoiceOptions` refuses a new or higher
+  The setting `billing.tax.prices_include_tax` says the prices already include tax: for a client taxed at a rate
+  above zero `Apply` calls `Invoice.ApplyTaxIncludedRate`, which turns the lines' listed total into the amount before
+  tax (the amount whose tax added back makes the total, when the currency's minor unit allows one), shares it over the
+  lines in proportion to their prices, each line rounded to the currency's minor unit (the line's unit price is its net
+  amount per unit to the stored four decimals), and applies the rate, so the invoice charges the listed total whatever
+  the quantities are, and at most one minor unit off where no amount before tax gives it; a client who owes no tax pays
+  the listed prices. Each line carries `TaxRate` and
+  `TaxAmount`; `Invoice.ShareTaxOverLines` (run by `RecalculateTotals` and `ImportTotals`) is the one place they are
+  worked out, sharing the invoice's rounded tax over the lines so they add up to it exactly; `RecalculateTotals` rounds
+  the sub-total to the minor unit as it does the tax, and an imported invoice's lines carry the rate its imported tax
+  amounts to. A rate is still one per
+  invoice. The exempt switch is also enforced on the manual rate: `UpdateInvoiceOptions` refuses a new or higher
   rate on a tax-exempt client's invoice with 409 `CLIENT_TAX_EXEMPT`. A rate the invoice already
   carries may stay.
 - **VAT rates per EU member state and the destination rate (#1145).** `VatRates` (`VatRate` in

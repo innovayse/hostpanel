@@ -10,10 +10,12 @@ import { SkeletonKind } from '@/utils/ui/skeletonSchema'
 import type { DetailSkeletonSchema, SkeletonTable } from '@/utils/ui/skeletonSchema'
 import { UiAlign, UiCardRole, UiColumnKind, UiColumnSize } from '@/utils/ui/table'
 
-/** The read-only line items: the description and the amount; the real card heads its table from these columns. */
+/** The read-only line items: the description, the tax rate and tax of the line, and the amount; the real card heads its table from these columns. */
 export const INVOICE_ITEMS_TABLE: SkeletonTable = {
   columns: [
     { key: 'description', label: 'shared.description', size: UiColumnSize.Grow },
+    { key: 'taxRate', label: 'billing.invoiceItems.taxRate', align: UiAlign.Right, numeric: true, size: UiColumnSize.Compact },
+    { key: 'tax', label: 'billing.invoiceItems.tax', align: UiAlign.Right, numeric: true, size: UiColumnSize.Compact },
     { key: 'amount', label: 'shared.amount', align: UiAlign.Right, numeric: true, size: UiColumnSize.Compact },
   ],
   rows: 3,

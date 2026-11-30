@@ -1636,6 +1636,9 @@
   <data name="ORDER_TRIAL_ALREADY_USED" xml:space="preserve">
     <value>Դուք արդեն օգտվել եք այս ապրանքի անվճար փորձնական ժամանակահատվածից։</value>
   </data>
+  <data name="TRIAL_EMAIL_NOT_VERIFIED" xml:space="preserve">
+    <value>Անվճար փորձնական ժամանակահատվածը սկսելու համար հաստատեք ձեր էլ. փոստի հասցեն։</value>
+  </data>
   <data name="PRODUCT_TRIAL_NOT_AVAILABLE" xml:space="preserve">
     <value>Այս ապրանքն անվճար փորձնական ժամանակահատված չունի։</value>
   </data>

@@ -32,6 +32,8 @@ internal static class TaxRuleTestSeeds
             region,
             ratePercent,
             isEnabled,
+            type = "Vat",
+            appliesTo = "All",
         };
 
     /// <summary>Creates a rule through the admin API.</summary>

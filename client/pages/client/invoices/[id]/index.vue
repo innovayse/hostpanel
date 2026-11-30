@@ -92,6 +92,15 @@
               >
                 {{ $t('client.invoices.groupDiscount', { percent: item.discountPercent }) }}
               </UiText>
+              <UiText
+                v-if="item.taxAmount > 0"
+                :as="UiTextTag.Span"
+                size="xs"
+                tone="muted"
+                data-testid="invoice-item-tax"
+              >
+                {{ $t('client.invoices.lineTax', { rate: item.taxRate, amount: money(item.taxAmount) }) }}
+              </UiText>
             </UiTableTd>
             <UiTableTd align="right">
               <UiText :as="UiTextTag.Span" size="sm" weight="medium">{{ money(item.amount) }}</UiText>
@@ -104,7 +113,7 @@
             <UiTableTd align="right"><UiText :as="UiTextTag.Span" size="sm">{{ money(invoice.subTotal) }}</UiText></UiTableTd>
           </UiTableRow>
           <UiTableRow v-if="invoice.tax > 0" :hoverable="false">
-            <UiTableTd><UiText :as="UiTextTag.Span" size="sm" tone="muted">{{ $t('client.invoices.tax') }}</UiText></UiTableTd>
+            <UiTableTd><UiText :as="UiTextTag.Span" size="sm" tone="muted">{{ $t('client.invoices.taxWithRate', { rate: invoice.taxRate }) }}</UiText></UiTableTd>
             <UiTableTd align="right"><UiText :as="UiTextTag.Span" size="sm">{{ money(invoice.tax) }}</UiText></UiTableTd>
           </UiTableRow>
           <UiTableRow v-if="invoice.credit > 0" :hoverable="false">

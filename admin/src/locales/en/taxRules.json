@@ -10,7 +10,9 @@
     "country": "Country",
     "region": "Region",
     "rate": "Rate",
-    "enabled": "Status"
+    "enabled": "Status",
+    "type": "Type",
+    "appliesTo": "Applies to"
   },
   "wholeCountry": "Whole country",
   "enabledBadge": "Enabled",
@@ -30,7 +32,8 @@
     },
     "country": {
       "label": "Country",
-      "placeholder": "Select a country"
+      "placeholder": "Select a country",
+      "hint": "Pick Default rule for the rate used where no other rule matches. A default rule has no region."
     },
     "region": {
       "label": "Region",
@@ -44,6 +47,40 @@
     "enabled": {
       "label": "Enabled",
       "hint": "Only enabled rules are used on new invoices."
+    },
+    "type": {
+      "label": "Tax type",
+      "placeholder": "Select a tax type"
+    },
+    "appliesTo": {
+      "label": "Applies to",
+      "placeholder": "Select who is taxed",
+      "hint": "A client with a tax ID is a business, any other client is an individual."
+    }
+  },
+  "defaultRule": "Default rule",
+  "types": {
+    "Vat": "VAT",
+    "Gst": "GST",
+    "SalesTax": "Sales tax",
+    "Other": "Other"
+  },
+  "audiences": {
+    "All": "All clients",
+    "Individuals": "Individuals",
+    "Businesses": "Businesses"
+  },
+  "settings": {
+    "title": "Tax settings",
+    "description": "Switches that decide whether and how tax is added to new invoices.",
+    "notSeeded": "The setting {key} does not exist yet. Restart the API so it is created.",
+    "enabled": {
+      "label": "Add tax to new invoices",
+      "hint": "When off, no invoice is taxed automatically."
+    },
+    "pricesIncludeTax": {
+      "label": "Prices include tax",
+      "hint": "When on, listed prices already contain the client's tax and the invoice shows the price before tax and the tax separately. A client who owes no tax pays the listed price."
     }
   }
 }

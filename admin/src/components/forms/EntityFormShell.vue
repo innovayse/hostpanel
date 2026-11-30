@@ -1,11 +1,11 @@
 <script setup lang="ts">
 /**
- * The page shell of a storefront content form: the page header (the one `<h1>`, the create or edit title), loading state, the failed-load state with
+ * The page shell of a full-page create / edit form (storefront content, tax rules): the page header (the one `<h1>`, the create or edit title), loading state, the failed-load state with
  * a retry, the Cancel / Save bar with the refusal of a save next to it, and the question asked when
  * the operator leaves with unsaved edits.
  *
  * The sections of the form go in the default slot. Loading, saving and the dirty flag come from
- * `useStorefrontForm`; the shell only draws them and reports Save and Cancel.
+ * `useEntityForm`; the shell only draws them and reports Save and Cancel.
  */
 import { provide, toRef } from 'vue'
 import { useI18n } from 'vue-i18n'
@@ -23,7 +23,7 @@ import { useUnsavedChangesGuard } from '@/composables/useUnsavedChangesGuard'
 
 const { t } = useI18n()
 
-/** Props for StorefrontFormShell. */
+/** Props for EntityFormShell. */
 const props = withDefaults(defineProps<{
   /** Prefix of the test ids: `<prefix>-form-view`, `<prefix>-form-load-error`, `<prefix>-form-error`. */
   testid: string
@@ -37,12 +37,15 @@ const props = withDefaults(defineProps<{
   saving: boolean
   /** True when the form has edits not yet saved. */
   dirty: boolean
+  /** True when the edits cannot be saved as they are (a required choice is still open); only Save is disabled. */
+  saveDisabled?: boolean
   /** Sentence for a refused save, null when none. */
   error: string | null
   /** Sentence for a failed load of the stored entry, null when none; shown instead of the form. */
   loadError?: string | null
 }>(), {
   loadError: null,
+  saveDisabled: false,
 })
 
 const emit = defineEmits<{
@@ -72,16 +75,16 @@ const leaveGuard = useUnsavedChangesGuard(() => props.dirty && !props.saving)
 
       <UiStatusMessage :message="error" :tone="UiTone.Danger" class="mb-5" :data-testid="`${testid}-form-error`" />
 
-      <SettingsFormFooter :save-label="saveLabel" :saving="saving" :dirty="!loading" @cancel="emit('cancel')" @save="emit('save')" />
+      <SettingsFormFooter :save-label="saveLabel" :saving="saving" :dirty="!loading" :save-disabled="saveDisabled" @cancel="emit('cancel')" @save="emit('save')" />
     </template>
 
     <!-- Unsaved-changes question, asked while the route change waits -->
     <UiDialog
       v-if="leaveGuard.pending.value"
       :variant="UiDialogVariant.Confirm"
-      :title="t('storefront.form.unsavedChanges')"
-      :message="t('storefront.form.unsavedChangesMessage')"
-      :confirm-label="t('storefront.form.leave')"
+      :title="t('shared.unsavedChanges')"
+      :message="t('shared.unsavedChangesMessage')"
+      :confirm-label="t('shared.leave')"
       :tone="UiTone.Warning"
       @confirm="leaveGuard.confirmLeave"
       @close="leaveGuard.cancelLeave"

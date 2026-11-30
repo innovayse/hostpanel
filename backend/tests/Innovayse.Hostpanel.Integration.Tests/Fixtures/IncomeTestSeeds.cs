@@ -61,7 +61,7 @@ public static class IncomeTestSeeds
         }
         else
         {
-            foreign.UpdateRate(ForeignRate);
+            foreign.UpdateRate(ForeignRate, DateTimeOffset.UtcNow);
         }
 
         var baseClient = Client.Create($"income-{Guid.NewGuid():N}", "Base", "Payer", $"base-{Guid.NewGuid():N}@example.test", TestMoments.Seeded);

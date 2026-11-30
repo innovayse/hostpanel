@@ -51,9 +51,10 @@ public sealed class UpdateMyProfileHandler
         }
 
         // Absent members keep what is stored; the staff-owned fields are not on the command and
-        // are always written back unchanged. Email, currency and status stay null, which the shared
-        // write reads as "leave it alone", as does a null language. The sign-in address never
-        // changes here: that takes the password and a mailed confirmation.
+        // are always written back unchanged. Email and status stay null, which the shared write reads
+        // as "leave it alone", as does a null language or currency. A requested currency goes through
+        // the shared write, which owns its rules (enabled, no live invoice, no credit balance). The
+        // sign-in address never changes here: that takes the password and a mailed confirmation.
         var current = stored.Value!;
         var update = new UpdateClientCommand(
             current.Id,
@@ -72,7 +73,7 @@ public sealed class UpdateMyProfileHandler
             current.Preferences with
             {
                 Language = cmd.Language,
-                Currency = null,
+                Currency = cmd.Currency,
                 PaymentMethod = cmd.PaymentMethod ?? current.Preferences.PaymentMethod,
             },
             cmd.Notifications ?? current.Notifications,

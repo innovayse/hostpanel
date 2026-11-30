@@ -21,7 +21,7 @@ const paid = (creditable = 120) =>
   invoiceFixture({
     creditableAmount: creditable,
     amounts: { subTotal: 100, credit: 0, tax: 20, taxRate: 20, total: 120 },
-    items: [{ id: 1, description: 'Hosting', unitPrice: 100, quantity: 1, amount: 100, sku: null }],
+    items: [{ id: 1, description: 'Hosting', unitPrice: 100, quantity: 1, amount: 100, taxRate: 0, taxAmount: 0, sku: null }],
   })
 
 /**

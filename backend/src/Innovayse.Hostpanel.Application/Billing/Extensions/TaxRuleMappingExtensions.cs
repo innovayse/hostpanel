@@ -16,6 +16,6 @@ public static class TaxRuleMappingExtensions
     {
         ArgumentNullException.ThrowIfNull(source);
 
-        return source.Select(r => new TaxRuleDto(r.Id, r.Name, r.Country, r.Region, r.RatePercent, r.IsEnabled));
+        return source.Select(r => new TaxRuleDto(r.Id, r.Name, r.Country, r.Region, r.RatePercent, r.IsEnabled, r.Type, r.AppliesTo));
     }
 }

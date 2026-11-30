@@ -43,7 +43,13 @@ public sealed class ClientService : BaseEntity, IAggregateRoot
     /// <summary>Gets where the service is in its free trial, or <see langword="null"/> when it is not a trial.</summary>
     public TrialStatus? TrialStatus { get; private set; }
 
-    /// <summary>Gets the UTC moment the trial ends, or <see langword="null"/> when it is not a trial.</summary>
+    /// <summary>Gets how many days the trial lasts once its countdown starts, or 0 when the service is not a trial.</summary>
+    public int TrialDays { get; private set; }
+
+    /// <summary>
+    /// Gets the UTC moment the trial ends, or <see langword="null"/> when it is not a trial or its countdown has not started:
+    /// the days count from the activation of the service, so a hosting trial the client has not set up yet has no end.
+    /// </summary>
     public DateTimeOffset? TrialEndsAt { get; private set; }
 
     /// <summary>Gets whether the trial turns into a paid service at its end.</summary>
@@ -278,23 +284,23 @@ public sealed class ClientService : BaseEntity, IAggregateRoot
 
         if (trial is not null)
         {
-            svc.StartTrial(trial, now);
+            svc.StartTrial(trial);
         }
 
         return svc;
     }
 
     /// <summary>
-    /// Makes the service a free trial under the product's rules: the trial is Active and ends the trial
-    /// length from <paramref name="now"/>; the rules are copied so later edits of the product do not change it.
+    /// Makes the service a free trial under the product's rules: the trial is Active, but its countdown starts only when the
+    /// service is activated (<see cref="StartBilling"/>), so the days cannot run out before a hosting account exists; the
+    /// rules are copied so later edits of the product do not change it.
     /// </summary>
     /// <param name="rules">The trial rules of the product.</param>
-    /// <param name="now">The moment the trial starts (UTC), read by the caller.</param>
     /// <exception cref="DomainRuleException">
     /// Thrown with <see cref="ServicesErrors.ServiceNotPending"/> when the service is not Pending or already is a trial:
     /// a trial can only be started on the service as <see cref="CreateOrdered"/> leaves it.
     /// </exception>
-    public void StartTrial(ProductTrial rules, DateTimeOffset now)
+    public void StartTrial(ProductTrial rules)
     {
         ArgumentNullException.ThrowIfNull(rules);
 
@@ -306,7 +312,7 @@ public sealed class ClientService : BaseEntity, IAggregateRoot
         }
 
         TrialStatus = Enums.TrialStatus.Active;
-        TrialEndsAt = now.AddDays(rules.Days);
+        TrialDays = rules.Days;
         TrialAutoConvert = rules.AutoConvert;
         TrialGracePeriodDays = rules.GracePeriodDays;
         TrialReminderDays = ProductTrial.FormatReminderDays(rules.ReminderDays);
@@ -435,11 +441,12 @@ public sealed class ClientService : BaseEntity, IAggregateRoot
 
         Status = ServiceStatus.Active;
 
-        // A running trial is not billed for a period: the first renewal is the end of the trial, which overrides a
-        // NextRenewalAt staff set earlier.
-        if (TrialStatus is Enums.TrialStatus.Active && TrialEndsAt is { } trialEnd)
+        // A running trial is not billed for a period: its countdown starts now, with the activation, and the first renewal
+        // is the end of the trial, which overrides a NextRenewalAt staff set earlier.
+        if (TrialStatus is Enums.TrialStatus.Active)
         {
-            NextRenewalAt = trialEnd;
+            TrialEndsAt = billingAnchor.AddDays(TrialDays);
+            NextRenewalAt = TrialEndsAt;
             return;
         }
 

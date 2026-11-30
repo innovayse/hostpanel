@@ -10,7 +10,9 @@
     "country": "Land",
     "region": "Region",
     "rate": "Satz",
-    "enabled": "Status"
+    "enabled": "Status",
+    "type": "Typ",
+    "appliesTo": "Gilt für"
   },
   "wholeCountry": "Ganzes Land",
   "enabledBadge": "Aktiviert",
@@ -30,7 +32,8 @@
     },
     "country": {
       "label": "Land",
-      "placeholder": "Land auswählen"
+      "placeholder": "Land auswählen",
+      "hint": "Wählen Sie Standardregel für den Satz, der gilt, wenn keine andere Regel passt. Eine Standardregel hat keine Region."
     },
     "region": {
       "label": "Region",
@@ -44,6 +47,40 @@
     "enabled": {
       "label": "Aktiviert",
       "hint": "Nur aktivierte Regeln werden für neue Rechnungen verwendet."
+    },
+    "type": {
+      "label": "Steuerart",
+      "placeholder": "Steuerart wählen"
+    },
+    "appliesTo": {
+      "label": "Gilt für",
+      "placeholder": "Besteuerte Kunden wählen",
+      "hint": "Ein Kunde mit Steuernummer gilt als Unternehmen, jeder andere als Privatperson."
+    }
+  },
+  "defaultRule": "Standardregel",
+  "types": {
+    "Vat": "MwSt.",
+    "Gst": "GST",
+    "SalesTax": "Verkaufssteuer",
+    "Other": "Sonstige"
+  },
+  "audiences": {
+    "All": "Alle Kunden",
+    "Individuals": "Privatpersonen",
+    "Businesses": "Unternehmen"
+  },
+  "settings": {
+    "title": "Steuereinstellungen",
+    "description": "Schalter, die bestimmen, ob und wie Steuer auf neue Rechnungen erhoben wird.",
+    "notSeeded": "Die Einstellung {key} existiert noch nicht. Starten Sie die API neu, damit sie angelegt wird.",
+    "enabled": {
+      "label": "Steuer auf neue Rechnungen erheben",
+      "hint": "Wenn aus, wird keine Rechnung automatisch besteuert."
+    },
+    "pricesIncludeTax": {
+      "label": "Preise enthalten Steuer",
+      "hint": "Wenn an, enthalten die Preise bereits die Steuer des Kunden, und die Rechnung weist Nettopreis und Steuer getrennt aus. Ein steuerfreier Kunde zahlt den angegebenen Preis."
     }
   }
 }

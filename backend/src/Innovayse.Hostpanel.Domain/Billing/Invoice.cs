@@ -101,7 +101,7 @@ public sealed class Invoice : BaseEntity, IAggregateRoot
     /// </summary>
     public string? ClientVatNumber { get; private set; }
 
-    /// <summary>Gets the computed tax amount (SubTotal × TaxRate / 100).</summary>
+    /// <summary>Gets the computed tax amount (SubTotal × TaxRate / 100), rounded to the currency's minor unit.</summary>
     public decimal Tax { get; private set; }
 
     /// <summary>Gets the total credit applied to the invoice.</summary>
@@ -783,7 +783,8 @@ public sealed class Invoice : BaseEntity, IAggregateRoot
     /// Carries over the tax and credit an invoice held in the billing system it is imported from,
     /// so the imported total is the one the client was billed rather than one recomputed here at
     /// <see cref="TaxRate"/>. The line items are added first; a later edit of the lines recomputes
-    /// the tax from <see cref="TaxRate"/> as for any invoice.
+    /// the tax from <see cref="TaxRate"/> as for any invoice. The lines are given the rate the imported tax amounts to,
+    /// so a line never shows a tax amount at a rate of 0.
     /// </summary>
     /// <param name="tax">Tax the source charged, in the invoice currency.</param>
     /// <param name="credit">Account credit the source applied, in the invoice currency.</param>
@@ -799,6 +800,12 @@ public sealed class Invoice : BaseEntity, IAggregateRoot
         Tax = CurrencyCode.RoundToMinorUnits(tax, Currency);
         Credit = credit;
         Total = CurrencyCode.RoundToMinorUnits(SubTotal + Tax - Credit, Currency);
+
+        // The source's tax is the truth, so the lines carry the rate it amounts to, not the rate the invoice was set to.
+        // A tax many times the sub-total (a tax-only adjustment) would not fit the line's rate column, so the rate is
+        // capped there; the tax amounts stay exact.
+        var importedRate = SubTotal == 0m ? 0m : Math.Round(Tax * 100 / SubTotal, 2, MidpointRounding.AwayFromZero);
+        ShareTaxOverLines(Math.Min(importedRate, InvoiceItem.MaxTaxRate));
     }
 
     /// <summary>
@@ -852,6 +859,38 @@ public sealed class Invoice : BaseEntity, IAggregateRoot
         }
 
         RecalculateTotals();
+    }
+
+    /// <summary>
+    /// Fixes the tax percentage of an invoice whose lines were priced with the tax already in them: the lines' total is
+    /// turned into the amount before tax at <paramref name="taxRate"/> (the one whose tax added back makes the total, when
+    /// the currency's minor unit allows one), shared over the lines in proportion to their prices, then the rate is applied as by
+    /// <see cref="ApplyTaxRate"/>. The invoice so charges what the prices said whatever the quantities are, to the single minor
+    /// unit at most where no amount before tax gives that total. Called once the lines are added, like <see cref="ApplyTaxRate"/>.
+    /// </summary>
+    /// <param name="taxRate">The tax percentage the line prices include; above zero.</param>
+    /// <exception cref="ArgumentOutOfRangeException"><paramref name="taxRate"/> is not above zero.</exception>
+    /// <exception cref="DomainRuleException">
+    /// The invoice is no longer editable, or the rate would make it charge less than the payments it already took.
+    /// </exception>
+    public void ApplyTaxIncludedRate(decimal taxRate)
+    {
+        ArgumentOutOfRangeException.ThrowIfNegativeOrZero(taxRate);
+        EnsureEditable();
+
+        var listedTotal = _items.Sum(i => i.Amount);
+        var netTotal = NetOf(CurrencyCode.RoundToMinorUnits(listedTotal, Currency), taxRate);
+        var runningListed = 0m;
+        var shared = 0m;
+        foreach (var item in _items)
+        {
+            runningListed += item.Amount;
+            var runningNet = listedTotal == 0m ? 0m : CurrencyCode.RoundToMinorUnits(netTotal * runningListed / listedTotal, Currency);
+            item.ExcludeTax(runningNet - shared);
+            shared = runningNet;
+        }
+
+        ApplyTaxRate(taxRate);
     }
 
     /// <summary>
@@ -1737,16 +1776,60 @@ public sealed class Invoice : BaseEntity, IAggregateRoot
         CurrencyCode.RoundToMinorUnits(subTotal * taxRate / 100, Currency);
 
     /// <summary>
+    /// The amount before tax of a total that includes tax at a rate: the total less its tax share, rounded to the currency's
+    /// minor unit, or the neighbouring amount when that one adds back to the total exactly and the first does not.
+    /// </summary>
+    /// <param name="grossTotal">The total including tax, rounded to the currency's minor unit.</param>
+    /// <param name="taxRate">The tax percentage the total includes.</param>
+    /// <returns>The amount before tax, an amount a payer can really be charged.</returns>
+    private decimal NetOf(decimal grossTotal, decimal taxRate)
+    {
+        var estimate = CurrencyCode.RoundToMinorUnits(grossTotal / (1 + (taxRate / 100)), Currency);
+        var step = 1m / CurrencyCode.MinorUnitScale(Currency);
+
+        foreach (var candidate in new[] { estimate, estimate + step, estimate - step })
+        {
+            if (candidate + TaxOn(candidate, taxRate) == grossTotal)
+            {
+                return candidate;
+            }
+        }
+
+        return estimate;
+    }
+
+    /// <summary>
     /// Recomputes <see cref="SubTotal"/>, <see cref="Tax"/>, and <see cref="Total"/> from current
-    /// line items, the tax and the total rounded to the currency's minor unit, and
+    /// line items, the sub-total, the tax and the total rounded to the currency's minor unit, and
     /// <see cref="HasDigitalItems"/> from the lines' snapshots. Every path that changes a line runs
     /// through here, so the stored flag cannot drift from the lines.
     /// </summary>
     private void RecalculateTotals()
     {
         HasDigitalItems = _items.Any(i => i.IsDigital);
-        SubTotal = _items.Sum(i => i.Amount);
+        SubTotal = CurrencyCode.RoundToMinorUnits(_items.Sum(i => i.Amount), Currency);
         Tax = TaxOn(SubTotal, TaxRate);
         Total = CurrencyCode.RoundToMinorUnits(SubTotal + Tax - Credit, Currency);
+        ShareTaxOverLines(TaxRate);
+    }
+
+    /// <summary>
+    /// Gives every line the tax rate and its share of <see cref="Tax"/>: the line's part of the running total of the
+    /// lines times the tax, rounded, less what the lines before it took, so the shares add up to the
+    /// invoice's rounded tax exactly. This is the one place a line's tax is worked out.
+    /// </summary>
+    /// <param name="lineRate">The tax percentage the lines are recorded at.</param>
+    private void ShareTaxOverLines(decimal lineRate)
+    {
+        var lineTotal = _items.Sum(i => i.Amount);
+        var runningAmount = 0m;
+        var shared = 0m;
+        foreach (var item in _items)
+        {
+            runningAmount += item.Amount;
+            var runningTax = lineTotal == 0m ? 0m : CurrencyCode.RoundToMinorUnits(Tax * runningAmount / lineTotal, Currency);
+            item.ApplyTax(lineRate, runningTax - shared);
+            shared = runningTax;
+        }
     }
 }

@@ -16,6 +16,6 @@ describe('CARD_OWNED_KEYS', () => {
   })
 
   it('leaves out a key no card edits', () => {
-    expect(CARD_OWNED_KEYS.has('billing.tax.enabled')).toBe(false)
+    expect(CARD_OWNED_KEYS.has('fraud.enabled')).toBe(false)
   })
 })

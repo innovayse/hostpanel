@@ -282,7 +282,7 @@ Credit notes add no income of their own. A note given as account credit leaves t
 
 ## Tax rules
 
-A tax rule sets the tax rate that new invoices are raised at. Each rule has a **Name**, a **Country**, an optional **Region**, a **Rate (%)** and an **Enabled** switch. There is at most one rule per country and region (`TAX_RULE_ALREADY_EXISTS`). A rule without a region covers the whole country; a rule with a region covers clients whose state matches it.
+A tax rule sets the tax rate that new invoices are raised at. Each rule has a **Name**, a **Country**, an optional **Region**, a **Tax type**, an **Applies to** audience, a **Rate (%)** and an **Enabled** switch. There is at most one rule per country, region and audience (`TAX_RULE_ALREADY_EXISTS`). A rule without a region covers the whole country; a rule with a region covers clients whose state matches it. The **Default rule** country (no country, no region) is the rate used for a client no other rule matches. The **Tax type** (VAT, GST, Sales tax or Other) is a label for people and reports; it does not change the calculation. **Applies to** says who the rule is for: all clients, individuals (clients with no Tax ID) or businesses (clients with a Tax ID).
 
 ### How the rate is picked
 
@@ -290,12 +290,13 @@ When a new invoice is raised for a client, the panel picks one rate for it:
 
 1. If **billing.tax.enabled** is off in System Settings, the invoice is not taxed. The setting is on by default and switches automatic tax off for everyone.
 2. If the client is **Tax Exempt**, the invoice is never taxed.
-3. If the client has no country, the invoice is not taxed.
-4. If the client is a business with a valid VAT number in an EU country other than the seller's country, or in the United Kingdom, the invoice is raised under the reverse charge: no tax is added (see [VAT numbers and the reverse charge](#vat-numbers-and-the-reverse-charge)).
-5. Otherwise the panel looks for an enabled rule for the client's country and region first, and then for an enabled rule for the whole country. The rate of the first one found is used.
-6. If there is no such rule, the invoice is not taxed.
+3. If the client is a business with a valid VAT number in an EU country other than the seller's country, or in the United Kingdom, the invoice is raised under the reverse charge: no tax is added (see [VAT numbers and the reverse charge](#vat-numbers-and-the-reverse-charge)).
+4. Otherwise the panel looks for an enabled rule for the client's country and region first, then for an enabled rule for the whole country, and last for the enabled default rule. At each of the three places a rule written for the client's own kind (individuals or businesses) wins over a rule written for all clients. The rate of the first one found is used. A client with no country can only be taxed by the default rule.
+5. If there is no such rule, the invoice is not taxed.
 
 This applies to order invoices, renewal invoices, invoices for billable items, invoices converted from a quote and invoices created by staff. Credit top-up invoices are never taxed.
+
+Each invoice line shows the tax rate and the amount of tax that falls on it; the line amounts add up to the invoice's tax exactly. One rate still applies to the whole invoice.
 
 The rate is fixed on the invoice when it is raised. Changing or deleting a rule later, or changing the client, does not change an invoice that was already issued.
 
@@ -343,6 +344,11 @@ Enter a **Region** only if the rule is for one state of the country. Leave it em
 </li>
 <li>
 
+Choose the **Tax type** and who the rule **Applies to**. To make the rule a default rule, choose **Default rule** as the Country; a default rule has no region.
+
+</li>
+<li>
+
 Enter the **Rate (%)**, from 0 to 100 with up to three decimals; any other value is refused with `TAX_RULE_RATE_INVALID`. Keep **Enabled** on, because only enabled rules are used on new invoices.
 
 </li>
@@ -384,12 +390,15 @@ A client in your own country keeps the rate of the tax rules. The rate is fixed 
 
 **Reports → OSS (One Stop Shop)** lists, for a quarter, the value invoiced and the VAT collected per EU member state, VAT rate and invoice currency, which is the data of the quarterly One Stop Shop VAT return. A rate that changed inside the quarter gives the country one row per rate, because each invoice is reported at the rate it was issued with. A refund and an account credit note are taken off the quarter they were made or issued in. The API route is `GET /api/reports/oss`.
 
+### Prices that include tax
+
+Turn on **billing.tax.prices_include_tax** in System Settings when the prices you list already include tax. A new invoice for a client who is taxed at a rate above zero then charges the listed prices: the panel takes the tax out of the lines to get the amount before tax, rounds each line to the currency's smallest unit and shows the amount before tax and the tax separately. The lines' prices are never rounded one by one, so the difference does not grow with the quantity: 1000 units at 1.00 with 20% tax come to a total of 1000.00. Where no amount before tax adds back to the listed total exactly, the total can differ from it by one smallest unit of the currency. A client who owes no tax (tax exempt, reverse charge or no rule) pays the listed prices as they are. The setting is off by default, and tax is then added on top of the prices.
+
 ### What is not covered yet
 
-- Tax per line item. One rate applies to the whole invoice.
+- Different tax rates on the lines of one invoice. Each line shows its tax, but one rate applies to the whole invoice.
 - VAT numbers outside the EU and the United Kingdom (for example Norway or Switzerland) are not checked, and the reverse charge does not apply to them.
 - Northern Ireland numbers with the `XI` prefix.
-- Tax included pricing. Tax is always added on top of the prices.
 
 ## Cancel and delete
 

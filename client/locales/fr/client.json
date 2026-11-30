@@ -477,11 +477,12 @@
       "paymentMethod": "Moyen de paiement",
       "colDescription": "Description",
       "subtotal": "Sous-total",
-      "tax": "Taxe",
       "creditApplied": "Crédit appliqué",
       "total": "Total",
       "unpaidBanner": "Cette facture est à régler. Veuillez payer pour garder vos services actifs.",
-      "reverseCharge": "Cette facture est établie en autoliquidation : aucune TVA n'est ajoutée et vous la déclarez vous-même. Votre numéro de TVA : {vatNumber}."
+      "reverseCharge": "Cette facture est établie en autoliquidation : aucune TVA n'est ajoutée et vous la déclarez vous-même. Votre numéro de TVA : {vatNumber}.",
+      "taxWithRate": "Taxe ({rate} %)",
+      "lineTax": "Taxe {rate} % : {amount}"
     },
     "tickets": {
       "title": "Tickets de support",
@@ -688,6 +689,7 @@
       "langGerman": "Allemand",
       "langSpanish": "Espagnol",
       "langFrench": "Français",
+      "currency": "Devise de facturation",
       "address1": "Adresse",
       "address2": "Complément d'adresse",
       "city": "Ville",

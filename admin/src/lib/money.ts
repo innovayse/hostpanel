@@ -1,12 +1,10 @@
 /**
  * Money formatting and the currency vocabulary shared by every screen: the one symbol table, the
- * formatters of the order, billing, dashboard and report screens, the price-book labels, and the
- * report currencies.
+ * formatters of the order, billing, dashboard and report screens, and the price-book labels.
  *
  * Everything that prints an amount goes through here, so two screens cannot disagree about a
  * symbol, a rounding or the shape of "12.50 USD".
  */
-import { translate } from '@/lib/translate'
 import { CurrencyCode } from '@/types/currency'
 
 /** The currencies in the order the price-book dropdowns list them. */
@@ -27,27 +25,8 @@ const CURRENCY_SYMBOLS: Record<CurrencyCode, string> = {
   [CurrencyCode.Rub]: '₽',
 }
 
-/** Closed set of currencies the report screens can display amounts in. */
-export const ReportCurrency = {
-  Usd: CurrencyCode.Usd,
-  Eur: CurrencyCode.Eur,
-  Rub: CurrencyCode.Rub,
-  Amd: CurrencyCode.Amd,
-} as const
-
-/** One of the report currencies. */
-export type ReportCurrency = (typeof ReportCurrency)[keyof typeof ReportCurrency]
-
 /** Locale whose digit grouping and symbols currency amounts are printed in, whatever the interface language. */
 const MONEY_FORMAT_LOCALE = 'en-US'
-
-/** Options for the currency `UiSelect` shown above a report; labels are read when shown. */
-export const REPORT_CURRENCY_OPTIONS: { value: ReportCurrency; label: string }[] = [
-  { value: ReportCurrency.Usd, get label() { return translate('reportCurrency.reportCurrencyOptions.usdUsDollar') } },
-  { value: ReportCurrency.Eur, get label() { return translate('reportCurrency.reportCurrencyOptions.eurEuro') } },
-  { value: ReportCurrency.Rub, get label() { return translate('reportCurrency.reportCurrencyOptions.rubRussianRuble') } },
-  { value: ReportCurrency.Amd, get label() { return translate('reportCurrency.reportCurrencyOptions.amdArmenianDram') } },
-]
 
 /**
  * Writes a number with thousands grouping and a fixed number of decimals, so every price and amount of the panel reads the

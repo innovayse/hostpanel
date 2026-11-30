@@ -1,6 +1,6 @@
 /**
  * Endpoints behind the currencies store: the configured-currency list, per-currency upsert,
- * base switching, exchange-rate refresh and the bulk product-price recompute.
+ * base switching, releasing a hand-set rate, exchange-rate refresh and the bulk product-price recompute.
  *
  * No state lives here; every function rejects with an `ApiError` carrying the problem+json body.
  */
@@ -45,6 +45,15 @@ export const useCurrenciesApi = () => {
     request<void>(`${ApiPath.AdminCurrencies}/${code}/make-base`, { method: HttpMethod.Post })
 
   /**
+   * Unpins a hand-set rate so the next refresh may overwrite it; the stored rate stays until then.
+   *
+   * @param code - ISO 4217 alpha code, any case.
+   * @returns Nothing; the API answers 204.
+   */
+  const releaseManualRate = (code: string): Promise<void> =>
+    request<void>(`${ApiPath.AdminCurrencies}/${code}/release-manual-rate`, { method: HttpMethod.Post })
+
+  /**
    * Refreshes every non-base rate from the exchange-rate source.
    *
    * @returns Which codes were updated and which the source did not quote.
@@ -64,5 +73,5 @@ export const useCurrenciesApi = () => {
       body: JSON.stringify({ currencies: codes }),
     })
 
-  return { listCurrencies, upsertCurrency, makeBaseCurrency, updateExchangeRates, updateProductPrices }
+  return { listCurrencies, upsertCurrency, makeBaseCurrency, releaseManualRate, updateExchangeRates, updateProductPrices }
 }

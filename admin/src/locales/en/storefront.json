@@ -7,7 +7,6 @@
     "es": "Spanish",
     "fr": "French"
   },
-  "notFound": "Entry #{id} was not found.",
   "list": {
     "reorder": "Reorder",
     "moveUp": "Move up",
@@ -15,9 +14,6 @@
     "orderSaved": "Order saved."
   },
   "form": {
-    "unsavedChanges": "Unsaved changes",
-    "unsavedChangesMessage": "You have unsaved changes. Are you sure you want to leave?",
-    "leave": "Leave",
     "removeImage": "Remove image",
     "imageHint": "JPEG, PNG, WebP, SVG, max 5MB",
     "pasteImageUrl": "Or paste image URL",

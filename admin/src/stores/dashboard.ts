@@ -55,7 +55,10 @@ export const useDashboardStore = defineStore('dashboard', () => {
   /** The period the charts and the revenue tile on screen cover; it moves only when a load of another period succeeds. */
   const period = ref<DashboardPeriod>(DashboardPeriod.Days30)
 
-  /** The chart series of `period`, null until the first load answers. */
+  /** The invoice currency the income on screen is limited to; empty for every currency. Moves with `period`, only on a successful load. */
+  const currency = ref('')
+
+  /** The chart series of `period` and `currency`, null until the first load answers. */
   const charts = ref<DashboardCharts | null>(null)
 
   /** True while the chart series are being fetched. */
@@ -64,8 +67,8 @@ export const useDashboardStore = defineStore('dashboard', () => {
   /** Sentence for the last failed chart load, null when no error. */
   const chartsError = ref<string | null>(null)
 
-  /** Period of the newest chart request; an older answer that arrives later is dropped. */
-  let latestChartsPeriod: DashboardPeriod | null = null
+  /** Identity (period and currency) of the newest chart request; an older answer that arrives later is dropped. */
+  let latestChartsRequest: string | null = null
 
   /** The lists the panels under the tiles read; each section fills as soon as its request answers. */
   const overview = ref<DashboardOverview>({
@@ -98,26 +101,29 @@ export const useDashboardStore = defineStore('dashboard', () => {
   }
 
   /**
-   * Loads the chart series of a period. The previous series stay on screen until the new ones arrive, and
-   * `period` changes only with them, so it always names the period the charts on screen cover, even after a
-   * failed load. A slower answer of an earlier period never replaces a newer one.
+   * Loads the chart series of a period and an income currency. The previous series stay on screen until the new ones
+   * arrive, and `period` and `currency` change only with them, so they always name what the charts on screen cover,
+   * even after a failed load. A slower answer of an earlier request never replaces a newer one.
    *
    * @param next - The period to load; the one the charts cover when omitted.
+   * @param nextCurrency - The invoice currency to limit the income to, empty for every currency; the one the charts cover when omitted.
    * @returns Promise that resolves when the attempt is over (see `chartsError`).
    */
-  const fetchCharts = async (next: DashboardPeriod = period.value): Promise<void> => {
-    latestChartsPeriod = next
+  const fetchCharts = async (next: DashboardPeriod = period.value, nextCurrency: string = currency.value): Promise<void> => {
+    const request = `${next}|${nextCurrency}`
+    latestChartsRequest = request
     chartsLoading.value = true
     chartsError.value = null
     /** Sentence of this request's failure; kept apart so a superseded request never writes into `chartsError`. */
     const failure = ref<string | null>(null)
-    const result = await runAction(failure, () => api.fetchCharts(next))
-    if (latestChartsPeriod !== next) {
+    const result = await runAction(failure, () => api.fetchCharts(next, nextCurrency))
+    if (latestChartsRequest !== request) {
       return
     }
     if (result.ok) {
       charts.value = result.value
       period.value = next
+      currency.value = nextCurrency
     }
     chartsError.value = failure.value
     chartsLoading.value = false
@@ -179,5 +185,5 @@ export const useDashboardStore = defineStore('dashboard', () => {
     overviewLoading.value = false
   }
 
-  return { stats, loading, error, fetchStats, period, charts, chartsLoading, chartsError, fetchCharts, overview, overviewLoading, overviewError, fetchOverview }
+  return { stats, loading, error, fetchStats, period, currency, charts, chartsLoading, chartsError, fetchCharts, overview, overviewLoading, overviewError, fetchOverview }
 })

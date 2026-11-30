@@ -745,7 +745,7 @@ class JailEnrolTests(AgentTestCase):
         agent.JAILKIT_INI = os.path.join(self.tmp.name, "no-jailkit.ini")
         code, out = self.check_config_output()
         self.assertEqual(code, 1)
-        self.assertIn("jail section basicshell is missing", out)
+        self.assertIn("jailkit is not installed", out)
         self.config["jail_enrol"] = False
         self.assertEqual(self.check_config_output(), (0, ""))
 

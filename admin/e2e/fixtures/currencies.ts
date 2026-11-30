@@ -11,6 +11,8 @@ export const usd: CurrencyDto = {
   suffix: '',
   decimals: 2,
   rateToBase: 1,
+  rateUpdatedAt: null,
+  isRateManual: false,
   isBase: true,
   isEnabled: true,
 }
@@ -23,6 +25,8 @@ export const eur: CurrencyDto = {
   suffix: '',
   decimals: 2,
   rateToBase: 0.92,
+  rateUpdatedAt: '2026-11-28T03:00:00Z',
+  isRateManual: false,
   isBase: false,
   isEnabled: true,
 }

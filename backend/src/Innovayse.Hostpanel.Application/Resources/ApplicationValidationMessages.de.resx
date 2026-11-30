@@ -1704,6 +1704,15 @@
   <data name="TaxRuleRegionInvalid" xml:space="preserve">
     <value>Die Region darf 100 Zeichen nicht überschreiten.</value>
   </data>
+  <data name="TaxRuleTypeInvalid" xml:space="preserve">
+    <value>Die Steuerart ist ungültig.</value>
+  </data>
+  <data name="TaxRuleAppliesToInvalid" xml:space="preserve">
+    <value>Die Zielgruppe der Steuerregel ist ungültig.</value>
+  </data>
+  <data name="TaxRuleDefaultRegionInvalid" xml:space="preserve">
+    <value>Die Standard-Steuerregel gilt für alle Länder und hat daher keine Region.</value>
+  </data>
   <data name="TaxRuleRateInvalid" xml:space="preserve">
     <value>Ein Steuersatz muss zwischen 0 und 100 Prozent liegen.</value>
   </data>

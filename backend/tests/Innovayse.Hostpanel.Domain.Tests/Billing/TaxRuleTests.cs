@@ -1,4 +1,5 @@
 using Innovayse.Hostpanel.Domain.Billing;
+using Innovayse.Hostpanel.Domain.Billing.Enums;
 
 namespace Innovayse.Hostpanel.Domain.Tests.Billing;
 
@@ -9,7 +10,7 @@ public class TaxRuleTests
     [Fact]
     public void Create_StoresTheFieldsAndNormalisesThePlace()
     {
-        var rule = TaxRule.Create(" Germany VAT ", " de ", "  Bayern ", 19m, isEnabled: true);
+        var rule = TaxRule.Create(" Germany VAT ", " de ", "  Bayern ", 19m, isEnabled: true, TaxType.Vat, TaxRuleAudience.All);
 
         rule.Name.Should().Be("Germany VAT");
         rule.Country.Should().Be("DE");
@@ -26,7 +27,7 @@ public class TaxRuleTests
     [InlineData("   ")]
     public void Create_WithoutARegion_IsCountryWide(string? region)
     {
-        var rule = TaxRule.Create("Germany VAT", "DE", region, 19m, isEnabled: true);
+        var rule = TaxRule.Create("Germany VAT", "DE", region, 19m, isEnabled: true, TaxType.Vat, TaxRuleAudience.All);
 
         rule.Region.Should().BeNull();
     }
@@ -38,7 +39,7 @@ public class TaxRuleTests
     [InlineData(100)]
     public void Create_AcceptsTheEndsOfTheRateRange(int ratePercent)
     {
-        var rule = TaxRule.Create("Edge", "DE", null, ratePercent, isEnabled: true);
+        var rule = TaxRule.Create("Edge", "DE", null, ratePercent, isEnabled: true, TaxType.Vat, TaxRuleAudience.All);
 
         rule.RatePercent.Should().Be(ratePercent);
     }
@@ -50,7 +51,7 @@ public class TaxRuleTests
     [InlineData(100.01)]
     public void Create_RefusesARateOutsideTheRange(double ratePercent)
     {
-        var act = () => TaxRule.Create("Bad", "DE", null, (decimal)ratePercent, isEnabled: true);
+        var act = () => TaxRule.Create("Bad", "DE", null, (decimal)ratePercent, isEnabled: true, TaxType.Vat, TaxRuleAudience.All);
 
         act.Should().Throw<DomainRuleException>().Which.Code.Should().Be(BillingErrors.TaxRuleRateInvalid);
     }
@@ -59,12 +60,12 @@ public class TaxRuleTests
     [Fact]
     public void Create_RefusesAnInvalidNameCountryOrRegion()
     {
-        var blankName = () => TaxRule.Create(" ", "DE", null, 1m, isEnabled: true);
-        var longName = () => TaxRule.Create(new string('a', TaxRule.NameMaxLength + 1), "DE", null, 1m, isEnabled: true);
-        var shortCountry = () => TaxRule.Create("Rule", "D", null, 1m, isEnabled: true);
-        var longCountry = () => TaxRule.Create("Rule", "DEU", null, 1m, isEnabled: true);
-        var digitCountry = () => TaxRule.Create("Rule", "D1", null, 1m, isEnabled: true);
-        var longRegion = () => TaxRule.Create("Rule", "DE", new string('a', TaxRule.RegionMaxLength + 1), 1m, isEnabled: true);
+        var blankName = () => TaxRule.Create(" ", "DE", null, 1m, isEnabled: true, TaxType.Vat, TaxRuleAudience.All);
+        var longName = () => TaxRule.Create(new string('a', TaxRule.NameMaxLength + 1), "DE", null, 1m, isEnabled: true, TaxType.Vat, TaxRuleAudience.All);
+        var shortCountry = () => TaxRule.Create("Rule", "D", null, 1m, isEnabled: true, TaxType.Vat, TaxRuleAudience.All);
+        var longCountry = () => TaxRule.Create("Rule", "DEU", null, 1m, isEnabled: true, TaxType.Vat, TaxRuleAudience.All);
+        var digitCountry = () => TaxRule.Create("Rule", "D1", null, 1m, isEnabled: true, TaxType.Vat, TaxRuleAudience.All);
+        var longRegion = () => TaxRule.Create("Rule", "DE", new string('a', TaxRule.RegionMaxLength + 1), 1m, isEnabled: true, TaxType.Vat, TaxRuleAudience.All);
 
         blankName.Should().Throw<ArgumentException>();
         longName.Should().Throw<ArgumentException>();
@@ -78,9 +79,9 @@ public class TaxRuleTests
     [Fact]
     public void Update_ReplacesEveryField()
     {
-        var rule = TaxRule.Create("Germany VAT", "DE", null, 19m, isEnabled: true);
+        var rule = TaxRule.Create("Germany VAT", "DE", null, 19m, isEnabled: true, TaxType.Vat, TaxRuleAudience.All);
 
-        rule.Update("Madeira VAT", "pt", "Madeira", 22m, isEnabled: false);
+        rule.Update("Madeira VAT", "pt", "Madeira", 22m, isEnabled: false, TaxType.Vat, TaxRuleAudience.All);
 
         rule.Name.Should().Be("Madeira VAT");
         rule.Country.Should().Be("PT");
@@ -93,9 +94,9 @@ public class TaxRuleTests
     [Fact]
     public void Update_WithARateOutsideTheRange_LeavesTheRuleUnchanged()
     {
-        var rule = TaxRule.Create("Germany VAT", "DE", null, 19m, isEnabled: true);
+        var rule = TaxRule.Create("Germany VAT", "DE", null, 19m, isEnabled: true, TaxType.Vat, TaxRuleAudience.All);
 
-        var act = () => rule.Update("Other", "FR", null, 101m, isEnabled: false);
+        var act = () => rule.Update("Other", "FR", null, 101m, isEnabled: false, TaxType.Vat, TaxRuleAudience.All);
 
         act.Should().Throw<DomainRuleException>();
         rule.Name.Should().Be("Germany VAT");

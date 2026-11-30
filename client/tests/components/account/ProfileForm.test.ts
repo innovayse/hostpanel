@@ -69,6 +69,7 @@ const mountForm = (ownsLanguage = true, profile: ClientUser = user) => {
       user: profile,
       ownsLanguage,
       paymentOptions: [{ value: '', label: 'Default' }],
+      currencyOptions: [{ value: 'USD', label: 'USD' }],
       languageOptions: [{ value: '', label: 'Default' }, { value: 'en', label: 'English' }]
     }
   })

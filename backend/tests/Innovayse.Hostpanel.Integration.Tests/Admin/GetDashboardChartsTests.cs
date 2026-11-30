@@ -541,7 +541,7 @@ public sealed class GetDashboardChartsTests(IntegrationTestFactory factory) : IC
         }
         else
         {
-            foreign.UpdateRate(IncomeTestSeeds.ForeignRate);
+            foreign.UpdateRate(IncomeTestSeeds.ForeignRate, DateTimeOffset.UtcNow);
         }
 
         await context.SaveChangesAsync(CancellationToken.None);

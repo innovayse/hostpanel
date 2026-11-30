@@ -21,16 +21,19 @@ public static class TaxRuleRuleExtensions
         return rule.NotEmpty().MaximumLength(TaxRule.NameMaxLength).WithMessage(message);
     }
 
-    /// <summary>Requires a country written as two letters.</summary>
+    /// <summary>Requires a country, when one is given, written as two letters; no country makes the rule the default one.</summary>
     /// <typeparam name="T">The command being validated.</typeparam>
     /// <param name="rule">The rule builder for the country property.</param>
     /// <param name="message">The localized sentence reported when the country is refused.</param>
     /// <returns>The rule builder, for chaining.</returns>
-    public static IRuleBuilderOptions<T, string> MustBeTaxRuleCountry<T>(this IRuleBuilder<T, string> rule, string message)
+    public static IRuleBuilderOptions<T, string?> MustBeTaxRuleCountry<T>(this IRuleBuilder<T, string?> rule, string message)
     {
         ArgumentNullException.ThrowIfNull(rule);
 
-        return rule.NotEmpty().Length(TaxRule.CountryLength).Must(c => c.All(char.IsAsciiLetter)).WithMessage(message);
+        // No country is valid: it names the default rule, so only a given country is checked.
+        return rule.Must(c => string.IsNullOrWhiteSpace(c)
+                || (c.Length == TaxRule.CountryLength && c.All(char.IsAsciiLetter)))
+            .WithMessage(message);
     }
 
     /// <summary>Requires a region, when one is given, to fit the stored column.</summary>
@@ -59,5 +62,21 @@ public static class TaxRuleRuleExtensions
         return rule.InclusiveBetween(0m, TaxRule.MaxRatePercent).WithMessage(rangeMessage)
             .PrecisionScale(TaxRule.RatePercentPrecision, TaxRule.RatePercentScale, ignoreTrailingZeros: true)
             .WithMessage(decimalsMessage);
+    }
+
+    /// <summary>Requires the default rule (the one with no country) to carry no region, because it covers every country.</summary>
+    /// <typeparam name="T">The command being validated.</typeparam>
+    /// <param name="rule">The rule builder for the region property.</param>
+    /// <param name="country">Reads the command's country.</param>
+    /// <param name="message">The localized sentence reported when a default rule names a region.</param>
+    /// <returns>The rule builder, for chaining.</returns>
+    public static IRuleBuilderOptions<T, string?> MustBeEmptyForDefaultTaxRule<T>(
+        this IRuleBuilder<T, string?> rule, Func<T, string?> country, string message)
+    {
+        ArgumentNullException.ThrowIfNull(rule);
+        ArgumentNullException.ThrowIfNull(country);
+
+        return rule.Must((command, region) => string.IsNullOrWhiteSpace(region) || !string.IsNullOrWhiteSpace(country(command)))
+            .WithMessage(message);
     }
 }

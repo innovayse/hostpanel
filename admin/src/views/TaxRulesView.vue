@@ -1,16 +1,16 @@
 <script setup lang="ts">
 /**
  * Admin Tax Rules settings view: a search box, the filter dialog with its removable chips, and a paged table of tax
- * rules (name, country, region, rate and status) with create, edit and delete.
+ * rules (name, country or default rule, region, type, audience, rate and status) with create and edit on their own pages, and delete.
  *
  * The search text, the enabled filter and the page live in the address (`useListQuery`), so a reload, a shared link
- * and the back button restore the same list, and the API applies them before it pages. The add and edit dialog shows
- * a refused save inside itself; a result banner reports a delete, which a confirmation dialog guards. A save or a
- * delete reads the page the address names again.
+ * and the back button restore the same list, and the API applies them before it pages. A result banner reports a delete,
+ * which a confirmation dialog guards; a delete reads the page the address names again. The tax settings card above the list
+ * holds the switches for adding tax to new invoices and for prices that include tax.
  */
-import { computed, ref } from 'vue'
+import { computed, onMounted, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
-import TaxRuleFormModal from '@/components/settings/TaxRuleFormModal.vue'
+import TaxSettingsCard from '@/components/settings/TaxSettingsCard.vue'
 import UiButton from '@/components/ui/UiButton.vue'
 import UiDataTable from '@/components/ui/UiDataTable.vue'
 import UiDialog from '@/components/ui/UiDialog.vue'
@@ -34,12 +34,14 @@ import { useOutcomeToast } from '@/composables/useOutcomeToast'
 import { ENABLED_FILTER_OPTIONS } from '@/lib/constants'
 import { enabledOfFilter } from '@/lib/enabledFilter'
 import { Icon } from '@/lib/icons'
+import { AppRoute, createPath, editPath } from '@/lib/routes'
 import { reportCountryName } from '@/lib/reportsCountry'
 import { statusLabel } from '@/lib/tones'
 import { schemaHeader } from '@/lib/schemaHeader'
+import { useSettingsStore } from '@/stores/settings'
 import { useTaxRulesStore } from '@/stores/taxRules'
 import { EnabledFilter } from '@/types/enabledfilter'
-import type { SaveTaxRulePayload, TaxRuleDto, TaxRuleListFilters } from '@/types/taxrule'
+import type { TaxRuleDto, TaxRuleListFilters } from '@/types/taxrule'
 import { UiButtonVariant } from '@/utils/ui/button'
 import { UiDialogVariant } from '@/utils/ui/dialog'
 import { UiTableDensity } from '@/utils/ui/injection'
@@ -54,7 +56,7 @@ const { t, locale } = useI18n()
 
 /** The header actions, each with its icon; on a phone only the primary one stays a button. */
 const headerActions = computed<UiHeaderAction[]>(() => [
-  headerAction(UiActionKind.Add, { label: t('taxRules.addRule'), variant: UiButtonVariant.Primary, testid: 'tax-rules-add', onSelect: openCreate }),
+  headerAction(UiActionKind.Add, { label: t('taxRules.addRule'), variant: UiButtonVariant.Primary, testid: 'tax-rules-add', to: createPath(AppRoute.SettingsTaxRules) }),
 ])
 
 /** The filter field the dialog edits; it is one query key and one `TaxRuleListFilters` member. */
@@ -64,6 +66,11 @@ const FilterKey = {
 
 /** Tax rules store: the page, the loading flag and the refusal sentences. */
 const store = useTaxRulesStore()
+
+/** Settings store: the rows the tax settings card reads and writes. */
+const settingsStore = useSettingsStore()
+
+onMounted(settingsStore.fetchSettings)
 
 /** The enabled filter, the search text and the page of the list, kept in the address. */
 const { draft, search, appliedSearch, page, activeCount, apply, reset, cancel, remove, clearAll, setPage, narrowed, loadOnChange, stepBackWhenEmpty, enumOf, chipsOf }
@@ -109,55 +116,11 @@ const initialLoading = computed<boolean>(() => store.loading && !hasRows.value)
 /** The result banner for a delete. */
 const banner = useOutcomeToast()
 
-/** Whether the add/edit tax rule dialog is visible. */
-const showModal = ref(false)
-
-/** Rule being edited, or null for create mode. */
-const editingRule = ref<TaxRuleDto | null>(null)
-
-/** True while a rule save is in flight. */
-const saving = ref(false)
-
 /** The rule pending a delete confirmation, or null when the dialog is closed. */
 const deleteTarget = ref<TaxRuleDto | null>(null)
 
 /** True while a delete request is in flight. */
 const deleting = ref(false)
-
-/** Opens the dialog in create mode. */
-const openCreate = (): void => {
-  store.actionError = null
-  editingRule.value = null
-  showModal.value = true
-}
-
-/**
- * Opens the dialog in edit mode for the given rule.
- *
- * @param rule - The rule to edit.
- */
-const openEdit = (rule: TaxRuleDto): void => {
-  store.actionError = null
-  editingRule.value = rule
-  showModal.value = true
-}
-
-/**
- * Saves the rule from the dialog (a new one, or the edited one), closes the dialog and reloads the page on success.
- *
- * @param payload - The rule's fields.
- */
-const handleSave = async (payload: SaveTaxRulePayload): Promise<void> => {
-  saving.value = true
-  const saved = editingRule.value === null
-    ? await store.create(payload)
-    : await store.update(editingRule.value.id, payload)
-  saving.value = false
-  if (saved) {
-    showModal.value = false
-    await load()
-  }
-}
 
 /**
  * Deletes the rule the dialog asked about, reports the outcome and reloads the page. When the delete emptied the last
@@ -198,14 +161,7 @@ const ruleActions = (rule: TaxRuleDto): UiMenuAction[] => [
     label: t('shared.edit'),
     icon: Icon.Edit,
     testid: `tax-rule-edit-${rule.id}`,
-    /**
-     * Opens the edit dialog for this rule.
-     *
-     * @returns Nothing.
-     */
-    onSelect: (): void => {
-      openEdit(rule)
-    },
+    to: editPath(AppRoute.SettingsTaxRules, rule.id),
   },
   {
     label: t('shared.delete'),
@@ -229,6 +185,16 @@ const ruleActions = (rule: TaxRuleDto): UiMenuAction[] => [
     <UiPageHeader :actions="headerActions" v-bind="schemaHeader(schema, t)">
     </UiPageHeader>
 
+
+    <!-- A refused settings load is said, never hidden: the card would otherwise claim the rows are not seeded. -->
+    <UiErrorState
+      v-if="settingsStore.error"
+      :message="settingsStore.error"
+      :loading="settingsStore.loading"
+      testid="tax-rules-settings-error"
+      @retry="settingsStore.fetchSettings()"
+    />
+    <TaxSettingsCard v-else-if="settingsStore.settings.length > 0" :settings="settingsStore.settings" :save="settingsStore.saveSetting" />
 
     <UiListToolbar
       v-model:search="search"
@@ -287,8 +253,10 @@ const ruleActions = (rule: TaxRuleDto): UiMenuAction[] => [
             :data-testid="`tax-rule-row-${rule.id}`"
           >
             <UiTableCell strong>{{ rule.name }}</UiTableCell>
-            <UiTableCell muted>{{ reportCountryName(rule.country, locale) }}</UiTableCell>
+            <UiTableCell muted>{{ rule.country === null ? t('taxRules.defaultRule') : reportCountryName(rule.country, locale) }}</UiTableCell>
             <UiTableCell muted>{{ rule.region ?? t('taxRules.wholeCountry') }}</UiTableCell>
+            <UiTableCell muted>{{ t(`taxRules.types.${rule.type}`) }}</UiTableCell>
+            <UiTableCell muted>{{ t(`taxRules.audiences.${rule.appliesTo}`) }}</UiTableCell>
             <UiTableCell numeric muted>{{ rule.ratePercent }}%</UiTableCell>
             <UiTableCell>
               <UiStatusBadge
@@ -318,16 +286,6 @@ const ruleActions = (rule: TaxRuleDto): UiMenuAction[] => [
         </UiEmptyState>
       </template>
     </UiDataTable>
-
-    <!-- Add/edit tax rule dialog -->
-    <TaxRuleFormModal
-      v-if="showModal"
-      :rule="editingRule"
-      :saving="saving"
-      :error="store.actionError"
-      @save="handleSave"
-      @close="showModal = false"
-    />
 
     <!-- Delete confirmation -->
     <UiDialog

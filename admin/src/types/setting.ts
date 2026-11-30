@@ -171,6 +171,10 @@ export type PluginSettingKey = (typeof PluginSettingKey)[keyof typeof PluginSett
 export const BillingSettingKey = {
   /** Which bank the currency exchange rates are taken from: an `ExchangeRateProvider` value. */
   RateProvider: 'billing.exchange_rates.provider',
+  /** Whether tax is added to new invoices from the tax rules (`true` or `false`). */
+  TaxEnabled: 'billing.tax.enabled',
+  /** Whether the prices of new invoices already include tax (`true` or `false`). */
+  PricesIncludeTax: 'billing.tax.prices_include_tax',
 } as const
 
 /** One of the {@link BillingSettingKey} values. */

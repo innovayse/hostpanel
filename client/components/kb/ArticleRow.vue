@@ -5,7 +5,7 @@
     tone="inherit"
     :underline="false"
     :testid="`kb-article-${article.id}`"
-    class="group flex items-start gap-3 px-5 py-4 hover:bg-gray-50 dark:hover:bg-white/5 [.tpl-classic_&]:hover:bg-classic-surface-2"
+    class="group flex items-start gap-3 px-5 py-4 hover:bg-surface-row [.tpl-classic_&]:hover:bg-classic-surface-2"
   >
     <FileText :size="16" :stroke-width="2" class="mt-0.5 flex-shrink-0 text-primary-700 dark:text-primary-400 [.tpl-classic_&]:text-classic-brand" />
     <UiStack gap="none" class="min-w-0">

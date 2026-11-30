@@ -427,7 +427,7 @@ onMounted(async () => {
         />
       </template>
 
-      <UiDataTable v-else-if="tab === OrderTab.Items" data-testid="order-items">
+      <UiDataTable v-else-if="tab === OrderTab.Items" :empty="order.items.length === 0" data-testid="order-items">
         <UiTableHead>
           <UiTableRow>
             <UiTableHeader :size="UiColumnSize.Grow">{{ t('orders.orderDetail.product') }}</UiTableHeader>

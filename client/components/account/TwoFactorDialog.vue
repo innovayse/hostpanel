@@ -19,7 +19,7 @@
           :width="180"
           :height="180"
           rounded="md"
-          class="bg-white p-3"
+          class="bg-surface-paper p-3"
           testid="account-2fa-qr"
         />
         <UiText size="xs" tone="subtle">{{ $t('client.twoFactor.setupScanHint') }}</UiText>

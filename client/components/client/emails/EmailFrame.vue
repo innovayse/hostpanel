@@ -4,7 +4,7 @@
     :srcdoc="html"
     :title="title"
     sandbox="allow-same-origin"
-    class="w-full rounded-2xl bg-white border-0 min-h-[500px] h-[var(--frame-height,500px)]"
+    class="w-full rounded-2xl bg-surface-paper border-0 min-h-[500px] h-[var(--frame-height,500px)]"
     data-testid="email-frame"
     @load="fitToContent"
   />

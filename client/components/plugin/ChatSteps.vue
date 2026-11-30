@@ -51,9 +51,9 @@ const STEP_ICONS: Readonly<Record<PluginChatStepState, Component>> = {
 /** The icon colour of each step state, light and dark. */
 const STEP_ICON_CLASSES: Readonly<Record<PluginChatStepState, string>> = {
   [PluginChatStepState.Running]: 'shrink-0 animate-spin text-primary-500 motion-reduce:animate-none',
-  [PluginChatStepState.Done]: 'shrink-0 text-green-600 dark:text-green-400',
-  [PluginChatStepState.Failed]: 'shrink-0 text-red-600 dark:text-red-400',
-  [PluginChatStepState.Stopped]: 'shrink-0 text-gray-400',
+  [PluginChatStepState.Done]: 'shrink-0 text-status-green',
+  [PluginChatStepState.Failed]: 'shrink-0 text-status-red',
+  [PluginChatStepState.Stopped]: 'shrink-0 text-text-muted',
 }
 
 /** How many of the steps have finished. */

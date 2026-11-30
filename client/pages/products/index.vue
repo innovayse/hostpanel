@@ -27,6 +27,7 @@ import { useBundleDiscountLabel } from '~/composables/useBundleDiscountLabel'
 import { useCartStore } from '~/stores/cart'
 import { useCatalogStore } from '~/stores/catalog'
 import { useCurrencyStore } from '~/stores/currency'
+import { DOMAINS_CARD_COLOR } from '~/utils/catalogGroups'
 import { formatMoney } from '~/utils/formatMoney'
 import { buildComparisonGroups } from '~/utils/comparisonGroups'
 import { buildProductFamilies } from '~/utils/productFamilies'
@@ -77,7 +78,7 @@ const domainsFamily = computed<ProductFamily>(() => ({
   id: 'domains',
   gid: null,
   icon: productTypeIcon(ProductType.Domain),
-  color: '#3b82f6',
+  color: DOMAINS_CARD_COLOR,
   demoUrl: '',
   learnMoreUrl: SITE_DOMAINS_PATH,
   name: t('domains.card.name'),

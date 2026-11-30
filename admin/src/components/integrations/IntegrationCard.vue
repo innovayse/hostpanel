@@ -47,6 +47,9 @@ const props = withDefaults(defineProps<{
 /** Static metadata for this integration (logo, color, description); absent while loading and for a plugin. */
 const meta = computed(() => (props.integration === null ? undefined : integrationMetaOf(props.integration.slug)))
 
+/** The integration's name in the admin's language; empty while loading. */
+const name = computed<string>(() => (props.integration === null ? '' : integrationLabelText(props.integration.name)))
+
 /** Body text: the plugin's own description, else the catalogue text of a built-in integration. */
 const description = computed<string | undefined>(() => props.integration?.description ?? meta.value?.shortDescription)
 </script>
@@ -63,7 +66,7 @@ const description = computed<string | undefined>(() => props.integration?.descri
           <UiSkeletonBar v-if="integration === null" class="h-12 w-12 rounded-control" aria-hidden="true" />
           <UiPluginAvatar
             v-else-if="integration.isPlugin"
-            :name="integrationLabelText(integration.name)"
+            :name="name"
             :icon-url="integration.iconUrl"
             :size="UiSize.Lg"
             decorative
@@ -73,7 +76,7 @@ const description = computed<string | undefined>(() => props.integration?.descri
             <UiImage
               v-if="meta?.logo"
               :src="meta.logo"
-              :alt="integrationLabelText(integration.name)"
+              :alt="name"
               class="h-full w-full object-contain brightness-0 invert"
             />
           </UiStack>
@@ -98,8 +101,8 @@ const description = computed<string | undefined>(() => props.integration?.descri
 
         <UiSkeletonBar v-if="integration === null" class="h-5 w-40 rounded-md" aria-hidden="true" />
         <UiStack v-else :direction="UiDirection.Row" :align="UiAlignItems.Center" :gap="UiGap.Sm" class="min-w-0">
-          <UiHeading :level="3" :variant="UiHeadingVariant.Card" class="min-w-0 truncate" :title="integrationLabelText(integration.name)" data-testid="integration-card-name">
-            {{ integrationLabelText(integration.name) }}
+          <UiHeading :level="3" :variant="UiHeadingVariant.Card" class="min-w-0 truncate" :title="name" data-testid="integration-card-name">
+            {{ name }}
           </UiHeading>
           <UiBadge v-if="integration.isPlugin" :tone="UiTone.Primary" small class="shrink-0" :data-testid="`integration-plugin-${integration.slug}`">
             {{ t('integrations.integrationCard.plugin') }}

@@ -53,7 +53,7 @@ describe('pages/acceptable-use', () => {
     const wrapper = await mountRenderedPage(Page, 'legal-document')
 
     const link = wrapper.find('[data-testid="legal-contact-link"]')
-    expect(link.classes()).toContain('bg-red-600')
+    expect(link.classes()).toContain('bg-status-red-fill')
     expect(link.text()).toContain('aup.contact.link')
     expect(link.find('svg').exists()).toBe(true)
   })

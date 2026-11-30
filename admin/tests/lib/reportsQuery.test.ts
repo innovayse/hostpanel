@@ -78,7 +78,9 @@ describe('reportPath', () => {
 
 describe('QUERY_REPORT_DEFAULT_PRESET', () => {
   it('is the current month, and the range it gives is the one the picker lights up', () => {
+    // A fixed mid-month day: on the last day of a 30-day month "this month" and "last 30 days" are the same range.
+    const today = new Date(2026, 5, 15)
     expect(QUERY_REPORT_DEFAULT_PRESET).toBe(DateRangePreset.ThisMonth)
-    expect(matchDateRangePreset(presetIsoRange(QUERY_REPORT_DEFAULT_PRESET))).toBe(QUERY_REPORT_DEFAULT_PRESET)
+    expect(matchDateRangePreset(presetIsoRange(QUERY_REPORT_DEFAULT_PRESET, today), today)).toBe(QUERY_REPORT_DEFAULT_PRESET)
   })
 })

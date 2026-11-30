@@ -44,7 +44,6 @@ const domain = (overrides: Record<string, unknown> = {}) => ({
     nameservers: [],
     dnsRecords: [],
     emailForwardingRules: [],
-    capabilities: { dnsManagement: true, emailForwarding: true, whois: true },
   },
   ...overrides
 })

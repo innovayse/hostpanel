@@ -3,12 +3,12 @@
     <slot name="header" />
     <h3
       v-if="title"
-      class="text-sm font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider mb-5"
+      class="text-sm font-semibold text-text-muted uppercase tracking-wider mb-5"
     >
       {{ title }}
     </h3>
     <slot />
-    <div v-if="$slots.footer" class="border-t border-gray-200 dark:border-white/10 pt-4 mt-4">
+    <div v-if="$slots.footer" class="border-t border-border pt-4 mt-4">
       <slot name="footer" />
     </div>
   </div>
@@ -59,9 +59,9 @@ const cardClasses = computed(() => {
     ? 'ui-card rounded-2xl border'
     // A whisper of shadow lifts the white card off the light page; the dark page has no room
     // for a shadow, so there the hairline alone carries the edge.
-    : 'ui-card rounded-2xl bg-ui-surface border border-gray-200 shadow-sm dark:border-white/10 dark:shadow-none'
+    : 'ui-card rounded-2xl bg-ui-surface border border-border shadow-elevation-card'
   const hoverClass = props.hover && props.tone !== UiCardTone.Bare
-    ? 'transition-colors duration-200 hover:border-gray-300 dark:hover:border-white/20'
+    ? 'transition-colors duration-200 hover:border-border-strong'
     : ''
   return [base, PADDING_CLASSES[props.padding as UiCardPadding], hoverClass].filter(Boolean).join(' ')
 })

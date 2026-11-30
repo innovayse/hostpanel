@@ -104,7 +104,8 @@
     "deleteGroupMessage": "Delete group \"{name}\"? Servers in it will be unassigned."
   },
   "module": {
-    "linux": "Linux server (no control panel)"
+    "linux": "Linux server (no control panel)",
+    "unknown": "Unavailable module ({id})"
   },
   "fillType": {
     "leastFull": "Add to the least full server",

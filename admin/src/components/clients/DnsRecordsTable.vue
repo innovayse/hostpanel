@@ -10,7 +10,7 @@ import { useI18n } from 'vue-i18n'
 import { useDomainsStore } from '@/stores/domains'
 import { useOutcomeToast } from '@/composables/useOutcomeToast'
 import { DNS_RECORD_TYPE_OPTIONS } from '@/lib/constants'
-import UiCard from '@/components/ui/UiCard.vue'
+import UiDataTable from '@/components/ui/UiDataTable.vue'
 import UiDialog from '@/components/ui/UiDialog.vue'
 import UiIcon from '@/components/ui/UiIcon.vue'
 import UiIconButton from '@/components/ui/UiIconButton.vue'
@@ -19,7 +19,6 @@ import UiNumberInput from '@/components/ui/UiNumberInput.vue'
 import UiSectionHeader from '@/components/ui/UiSectionHeader.vue'
 import UiSelect from '@/components/ui/UiSelect.vue'
 import UiStack from '@/components/ui/UiStack.vue'
-import UiTable from '@/components/ui/UiTable.vue'
 import UiRowActions from '@/components/ui/UiRowActions.vue'
 import type { UiMenuAction } from '@/utils/ui/menu'
 import UiTableBody from '@/components/ui/UiTableBody.vue'
@@ -28,7 +27,6 @@ import UiTableHead from '@/components/ui/UiTableHead.vue'
 import UiTableHeader from '@/components/ui/UiTableHeader.vue'
 import UiTableRow from '@/components/ui/UiTableRow.vue'
 import UiText from '@/components/ui/UiText.vue'
-import { UiCardPadding } from '@/utils/ui/card'
 import { UiDialogVariant } from '@/utils/ui/dialog'
 import { UiInputType } from '@/utils/ui/input'
 import { UiAlignItems, UiDirection, UiGap, UiJustify } from '@/utils/ui/layout'
@@ -304,8 +302,8 @@ const dnsRecordActions = (record: DnsRecordItem): UiMenuAction[] => [
 </script>
 
 <template>
-  <UiCard :padding="UiCardPadding.Md">
-    <UiStack>
+  <UiDataTable :empty-text="t('clients.dnsRecordsTable.noDnsRecordsFound')" :density="UiTableDensity.Compact" :scrollable="false" :empty="isEmpty" data-testid="clients-dns-table">
+    <template #header>
       <UiSectionHeader :level="2" :variant="UiHeadingVariant.Section">
         {{ t('clients.dnsRecordsTable.dnsRecords') }}
 
@@ -320,100 +318,96 @@ const dnsRecordActions = (record: DnsRecordItem): UiMenuAction[] => [
           </UiIconButton>
         </template>
       </UiSectionHeader>
+    </template>
+    <UiTableHead>
+      <UiTableRow>
+        <UiTableHeader :size="UiColumnSize.Compact" :card-role="UiCardRole.Control">{{ t('shared.type') }}</UiTableHeader>
+        <UiTableHeader :card-role="UiCardRole.Control">{{ t('clients.dnsRecordsTable.host') }}</UiTableHeader>
+        <UiTableHeader :size="UiColumnSize.Grow" :card-role="UiCardRole.Control">{{ t('shared.value') }}</UiTableHeader>
+        <UiTableHeader :size="UiColumnSize.Compact" :card-role="UiCardRole.Control">{{ t('clients.dnsRecordsTable.ttl') }}</UiTableHeader>
+        <UiTableHeader :size="UiColumnSize.Compact" :card-role="UiCardRole.Control">{{ t('shared.priority') }}</UiTableHeader>
+        <UiTableHeader actions />
+      </UiTableRow>
+    </UiTableHead>
+    <UiTableBody>
+      <UiTableRow v-for="row in tableRows" :key="row.key" :hoverable="!row.draft" :selected="row.draft">
+        <template v-if="row.draft">
+          <UiTableCell>
+            <UiSelect v-model="draftType" :options="DNS_RECORD_TYPE_OPTIONS" :placeholder="t('shared.type')" data-testid="clients-dns-draft-type" />
+          </UiTableCell>
+          <UiTableCell>
+            <UiInput
+              v-model="draftHost"
+              :type="UiInputType.Text"
+              placeholder="@"
+              data-testid="clients-dns-draft-host"
+            />
+          </UiTableCell>
+          <UiTableCell>
+            <UiInput
+              v-model="draftValue"
+              :type="UiInputType.Text"
+              :placeholder="t('shared.value')"
+              data-testid="clients-dns-draft-value"
+            />
+          </UiTableCell>
+          <UiTableCell>
+            <UiInput
+              v-model="draftTtl"
+              :type="UiInputType.Text"
+              :placeholder="DEFAULT_TTL"
+              data-testid="clients-dns-draft-ttl"
+            />
+          </UiTableCell>
+          <UiTableCell>
+            <UiNumberInput v-if="draftNeedsPriority" v-model="draftPriority" placeholder="10" data-testid="clients-dns-draft-priority" />
+            <UiText v-else :tone="UiTextTone.Muted">{{ EMPTY_VALUE }}</UiText>
+          </UiTableCell>
+          <UiTableCell actions>
+            <UiStack :direction="UiDirection.Row" :gap="UiGap.Xs" :justify="UiJustify.End" :align="UiAlignItems.Center">
+              <UiIconButton
+                :label="t('shared.save')"
+                :size="UiSize.Sm"
+                :disabled="saving"
+                data-testid="clients-dns-draft-save"
+                @click="saveDraft"
+              >
+                <UiIcon :markup="Icon.Check" :size="UiSize.Md" />
+              </UiIconButton>
+              <UiIconButton
+                :label="t('shared.cancel')"
+                :size="UiSize.Sm"
+                data-testid="clients-dns-draft-cancel"
+                @click="cancelDraft"
+              >
+                <UiIcon :markup="Icon.Close" :size="UiSize.Md" />
+              </UiIconButton>
+            </UiStack>
+          </UiTableCell>
+        </template>
+        <template v-else-if="row.record">
+          <UiTableCell>{{ row.record.type }}</UiTableCell>
+          <UiTableCell>{{ row.record.host }}</UiTableCell>
+          <UiTableCell>{{ row.record.value }}</UiTableCell>
+          <UiTableCell muted>{{ row.record.ttl }}</UiTableCell>
+          <UiTableCell muted>{{ row.record.priority ?? EMPTY_VALUE }}</UiTableCell>
+          <UiTableCell actions>
+            <UiRowActions :actions="dnsRecordActions(row.record)" :testid="`clients-dns-actions-${row.key}`" />
+          </UiTableCell>
+        </template>
+      </UiTableRow>
+    </UiTableBody>
+  </UiDataTable>
 
-
-      <UiTable :empty-text="t('clients.dnsRecordsTable.noDnsRecordsFound')" :density="UiTableDensity.Compact" :scrollable="false" :empty="isEmpty" data-testid="clients-dns-table">
-        <UiTableHead>
-          <UiTableRow>
-            <UiTableHeader :size="UiColumnSize.Compact" :card-role="UiCardRole.Control">{{ t('shared.type') }}</UiTableHeader>
-            <UiTableHeader :card-role="UiCardRole.Control">{{ t('clients.dnsRecordsTable.host') }}</UiTableHeader>
-            <UiTableHeader :size="UiColumnSize.Grow" :card-role="UiCardRole.Control">{{ t('shared.value') }}</UiTableHeader>
-            <UiTableHeader :size="UiColumnSize.Compact" :card-role="UiCardRole.Control">{{ t('clients.dnsRecordsTable.ttl') }}</UiTableHeader>
-            <UiTableHeader :size="UiColumnSize.Compact" :card-role="UiCardRole.Control">{{ t('shared.priority') }}</UiTableHeader>
-            <UiTableHeader actions />
-          </UiTableRow>
-        </UiTableHead>
-        <UiTableBody>
-          <UiTableRow v-for="row in tableRows" :key="row.key" :hoverable="!row.draft" :selected="row.draft">
-            <template v-if="row.draft">
-              <UiTableCell>
-                <UiSelect v-model="draftType" :options="DNS_RECORD_TYPE_OPTIONS" :placeholder="t('shared.type')" data-testid="clients-dns-draft-type" />
-              </UiTableCell>
-              <UiTableCell>
-                <UiInput
-                  v-model="draftHost"
-                  :type="UiInputType.Text"
-                  placeholder="@"
-                  data-testid="clients-dns-draft-host"
-                />
-              </UiTableCell>
-              <UiTableCell>
-                <UiInput
-                  v-model="draftValue"
-                  :type="UiInputType.Text"
-                  :placeholder="t('shared.value')"
-                  data-testid="clients-dns-draft-value"
-                />
-              </UiTableCell>
-              <UiTableCell>
-                <UiInput
-                  v-model="draftTtl"
-                  :type="UiInputType.Text"
-                  :placeholder="DEFAULT_TTL"
-                  data-testid="clients-dns-draft-ttl"
-                />
-              </UiTableCell>
-              <UiTableCell>
-                <UiNumberInput v-if="draftNeedsPriority" v-model="draftPriority" placeholder="10" data-testid="clients-dns-draft-priority" />
-                <UiText v-else :tone="UiTextTone.Muted">{{ EMPTY_VALUE }}</UiText>
-              </UiTableCell>
-              <UiTableCell actions>
-                <UiStack :direction="UiDirection.Row" :gap="UiGap.Xs" :justify="UiJustify.End" :align="UiAlignItems.Center">
-                  <UiIconButton
-                    :label="t('shared.save')"
-                    :size="UiSize.Sm"
-                    :disabled="saving"
-                    data-testid="clients-dns-draft-save"
-                    @click="saveDraft"
-                  >
-                    <UiIcon :markup="Icon.Check" :size="UiSize.Md" />
-                  </UiIconButton>
-                  <UiIconButton
-                    :label="t('shared.cancel')"
-                    :size="UiSize.Sm"
-                    data-testid="clients-dns-draft-cancel"
-                    @click="cancelDraft"
-                  >
-                    <UiIcon :markup="Icon.Close" :size="UiSize.Md" />
-                  </UiIconButton>
-                </UiStack>
-              </UiTableCell>
-            </template>
-            <template v-else-if="row.record">
-              <UiTableCell>{{ row.record.type }}</UiTableCell>
-              <UiTableCell>{{ row.record.host }}</UiTableCell>
-              <UiTableCell>{{ row.record.value }}</UiTableCell>
-              <UiTableCell muted>{{ row.record.ttl }}</UiTableCell>
-              <UiTableCell muted>{{ row.record.priority ?? EMPTY_VALUE }}</UiTableCell>
-              <UiTableCell actions>
-                <UiRowActions :actions="dnsRecordActions(row.record)" :testid="`clients-dns-actions-${row.key}`" />
-              </UiTableCell>
-            </template>
-          </UiTableRow>
-        </UiTableBody>
-      </UiTable>
-    </UiStack>
-
-    <UiDialog
-      v-if="deleteTargetId !== null"
-      :variant="UiDialogVariant.Confirm"
-      :title="t('clients.dnsRecordsTable.deleteDnsRecord')"
-      :message="t('clients.dnsRecordsTable.deleteThisDnsRecord')"
-      :confirm-label="t('shared.delete')"
-      :loading="deleting"
-      :tone="UiTone.Danger"
-      @confirm="confirmDelete"
-      @close="dismissDelete"
-    />
-  </UiCard>
+  <UiDialog
+    v-if="deleteTargetId !== null"
+    :variant="UiDialogVariant.Confirm"
+    :title="t('clients.dnsRecordsTable.deleteDnsRecord')"
+    :message="t('clients.dnsRecordsTable.deleteThisDnsRecord')"
+    :confirm-label="t('shared.delete')"
+    :loading="deleting"
+    :tone="UiTone.Danger"
+    @confirm="confirmDelete"
+    @close="dismissDelete"
+  />
 </template>

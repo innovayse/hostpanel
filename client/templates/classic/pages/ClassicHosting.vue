@@ -28,7 +28,7 @@
 
         <!-- Error -->
         <UiStack v-else-if="error" align="center" gap="none" class="text-center py-16 px-4" data-testid="classic-hosting-error">
-          <AlertCircle :size="40" :stroke-width="2" class="text-red-600 dark:text-red-400 mx-auto mb-4" />
+          <AlertCircle :size="40" :stroke-width="2" class="text-status-red mx-auto mb-4" />
           <UiText tone="inherit" class="text-classic-muted">{{ $t('hosting.loadError') }}</UiText>
           <UiButton variant="primary" size="sm" class="mt-4" data-testid="classic-hosting-retry" @click="refresh()">{{ $t('common.retry') }}</UiButton>
         </UiStack>
@@ -269,61 +269,59 @@
             </UiStack>
 
             <UiCard padding="none" class="relative overflow-hidden">
-              <UiStack gap="none" class="overflow-x-auto no-scrollbar scroll-smooth">
-                <UiTable flush class="min-w-[320px] md:min-w-[1100px]">
-                  <UiTableHead>
-                    <UiTableRow :hoverable="false" class="bg-classic-surface-2">
-                      <UiTableTh class="!p-4 md:!p-6 !text-xs font-semibold sticky left-0 bg-classic-surface-2 text-classic-ink z-30 min-w-[140px] md:min-w-[260px]">
-                        <UiStack direction="row" align="center" gap="xs">
-                          <Server :size="16" class="text-classic-brand" />
-                          {{ $t('hosting.comparison.feature') }}
-                        </UiStack>
-                      </UiTableTh>
-                      <UiTableTh v-for="plan in comparedPlans" :key="plan.id" align="center" class="!p-4 md:!p-6 min-w-[120px]">
-                        <UiText size="xs" tone="inherit" weight="semibold" class="md:text-sm mb-1 text-classic-ink leading-tight">
-                          {{ formatPlanName(plan.name) }}
-                        </UiText>
-                        <UiText v-if="planPrice(plan, selectedCycle) !== null" size="xs" tone="inherit" weight="medium" class="text-xs tabular-nums text-classic-muted">
-                          {{ formatMoney(planPrice(plan, selectedCycle), payerCurrency) }}
-                        </UiText>
-                      </UiTableTh>
-                    </UiTableRow>
-                  </UiTableHead>
-                  <UiTableBody>
-                    <!-- One row per specification line, aligned by the shared comparisonRows logic. -->
-                    <UiTableRow v-for="row in comparisonRows" :key="row.label" group class="hover:bg-classic-surface-2" :data-testid="`classic-hosting-compare-row-${row.label}`">
-                      <UiTableTd class="!p-4 md:!p-5 !text-xs md:!text-sm text-classic-muted font-medium sticky left-0 bg-classic-surface z-20 border-r border-classic-border">
-                        {{ row.label }}
-                      </UiTableTd>
-                      <UiTableTd
-                        v-for="(value, index) in row.values"
-                        :key="`${row.label}-${comparedPlans[index]?.id ?? index}`"
-                        align="center"
-                        class="!p-4 md:!p-5 !text-xs md:!text-sm"
-                        :class="value ? 'text-classic-ink' : 'text-classic-muted'"
+              <UiTable flush scrollable wide :density="UiTableDensity.Roomy" :label="$t('hosting.comparison.title')">
+                <UiTableHead>
+                  <UiTableRow :hoverable="false" class="bg-classic-surface-2">
+                    <UiTableTh class="!text-xs font-semibold sticky left-0 bg-classic-surface-2 text-classic-ink z-30 min-w-[140px] md:min-w-[260px]">
+                      <UiStack direction="row" align="center" gap="xs">
+                        <Server :size="16" class="text-classic-brand" />
+                        {{ $t('hosting.comparison.feature') }}
+                      </UiStack>
+                    </UiTableTh>
+                    <UiTableTh v-for="plan in comparedPlans" :key="plan.id" align="center" class="min-w-[120px]">
+                      <UiText size="xs" tone="inherit" weight="semibold" class="md:text-sm mb-1 text-classic-ink leading-tight">
+                        {{ formatPlanName(plan.name) }}
+                      </UiText>
+                      <UiText v-if="planPrice(plan, selectedCycle) !== null" size="xs" tone="inherit" weight="medium" class="text-xs tabular-nums text-classic-muted">
+                        {{ formatMoney(planPrice(plan, selectedCycle), payerCurrency) }}
+                      </UiText>
+                    </UiTableTh>
+                  </UiTableRow>
+                </UiTableHead>
+                <UiTableBody>
+                  <!-- One row per specification line, aligned by the shared comparisonRows logic. -->
+                  <UiTableRow v-for="row in comparisonRows" :key="row.label" group :data-testid="`classic-hosting-compare-row-${row.label}`">
+                    <UiTableTd class="!text-xs md:!text-sm text-classic-muted font-medium sticky left-0 bg-classic-surface z-20 border-r border-classic-border">
+                      {{ row.label }}
+                    </UiTableTd>
+                    <UiTableTd
+                      v-for="(value, index) in row.values"
+                      :key="`${row.label}-${comparedPlans[index]?.id ?? index}`"
+                      align="center"
+                      class="!text-xs md:!text-sm"
+                      :class="value ? 'text-classic-ink' : 'text-classic-muted'"
+                    >
+                      <!-- A plan that does not carry this line reads as absent, not as zero. -->
+                      {{ value || $t('hosting.comparison.notIncluded') }}
+                    </UiTableTd>
+                  </UiTableRow>
+                  <!-- Bottom action row -->
+                  <UiTableRow :hoverable="false">
+                    <UiTableTd class="sticky left-0 bg-classic-surface z-20 border-r border-classic-border" />
+                    <UiTableTd v-for="plan in comparedPlans" :key="plan.id" align="center">
+                      <UiButton
+                        :variant="cart.hasItem(plan.id, selectedCycle) ? 'secondary' : 'primary'"
+                        size="sm"
+                        class="px-4 md:px-6 whitespace-nowrap"
+                        data-testid="classic-hosting-compare-add"
+                        @click="addToCart(plan)"
                       >
-                        <!-- A plan that does not carry this line reads as absent, not as zero. -->
-                        {{ value || $t('hosting.comparison.notIncluded') }}
-                      </UiTableTd>
-                    </UiTableRow>
-                    <!-- Bottom action row -->
-                    <UiTableRow :hoverable="false">
-                      <UiTableTd class="!p-4 md:!p-6 sticky left-0 bg-classic-surface z-20 border-r border-classic-border" />
-                      <UiTableTd v-for="plan in comparedPlans" :key="plan.id" align="center" class="!p-4 md:!p-6">
-                        <UiButton
-                          :variant="cart.hasItem(plan.id, selectedCycle) ? 'secondary' : 'primary'"
-                          size="sm"
-                          class="px-4 md:px-6 whitespace-nowrap"
-                          data-testid="classic-hosting-compare-add"
-                          @click="addToCart(plan)"
-                        >
-                          {{ cart.hasItem(plan.id, selectedCycle) ? $t('hosting.inCart') : $t('common.select') }}
-                        </UiButton>
-                      </UiTableTd>
-                    </UiTableRow>
-                  </UiTableBody>
-                </UiTable>
-              </UiStack>
+                        {{ cart.hasItem(plan.id, selectedCycle) ? $t('hosting.inCart') : $t('common.select') }}
+                      </UiButton>
+                    </UiTableTd>
+                  </UiTableRow>
+                </UiTableBody>
+              </UiTable>
               <!-- Mobile scroll info -->
               <UiStack direction="row" align="center" justify="center" gap="xs" class="md:hidden py-3 bg-classic-surface-2 border-t border-classic-border">
                 <ArrowRight :size="10" class="text-classic-muted" />
@@ -359,7 +357,7 @@ import { formatMoney, formatMoneyDigits } from '~/utils/formatMoney'
 import { cycleAmount, pricedCycles } from '~/utils/productFamilies'
 import { parseDescription } from '~/utils/catalogGroups'
 import { isFreePlan } from '~/utils/isFreePlan'
-import { UiHeadingLevel, UiTextTag } from '~/utils/ui/enums'
+import { UiHeadingLevel, UiTableDensity, UiTextTag } from '~/utils/ui/enums'
 import type { HostingPlan } from '~/types/hostingplan'
 import type { SegmentedOption } from '~/types/segmentedoption'
 import { PricingCycle } from '~/types/pricingcycle'

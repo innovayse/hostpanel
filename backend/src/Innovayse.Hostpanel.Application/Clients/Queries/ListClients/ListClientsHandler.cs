@@ -52,7 +52,7 @@ public sealed class ListClientsHandler
             query.Search,
             c => c.Id,
             c => searchSubjects.Contains(c.UserId),
-            [.. ClientSearchColumns.All]);
+            ClientSearchColumns.All);
 
         clients = clients.Search(query.Phone, c => c.Phone);
 

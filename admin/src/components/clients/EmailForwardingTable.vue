@@ -9,14 +9,13 @@ import { ref, computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useDomainsStore } from '@/stores/domains'
 import { useOutcomeToast } from '@/composables/useOutcomeToast'
-import UiCard from '@/components/ui/UiCard.vue'
+import UiDataTable from '@/components/ui/UiDataTable.vue'
 import UiDialog from '@/components/ui/UiDialog.vue'
 import UiIcon from '@/components/ui/UiIcon.vue'
 import UiIconButton from '@/components/ui/UiIconButton.vue'
 import UiInput from '@/components/ui/UiInput.vue'
 import UiSectionHeader from '@/components/ui/UiSectionHeader.vue'
 import UiStack from '@/components/ui/UiStack.vue'
-import UiTable from '@/components/ui/UiTable.vue'
 import UiRowActions from '@/components/ui/UiRowActions.vue'
 import type { UiMenuAction } from '@/utils/ui/menu'
 import UiTableBody from '@/components/ui/UiTableBody.vue'
@@ -28,7 +27,6 @@ import UiText from '@/components/ui/UiText.vue'
 import UiToggle from '@/components/ui/UiToggle.vue'
 import { UiDialogVariant } from '@/utils/ui/dialog'
 import { UiAlignItems, UiDirection, UiGap, UiJustify } from '@/utils/ui/layout'
-import { UiCardPadding } from '@/utils/ui/card'
 import { UiInputType } from '@/utils/ui/input'
 import { UiSize } from '@/utils/ui/size'
 import { UiHeadingVariant, UiTextTone } from '@/utils/ui/text'
@@ -274,8 +272,8 @@ const forwardingRuleActions = (rule: EmailForwardingRuleItem): UiMenuAction[] =>
 </script>
 
 <template>
-  <UiCard :padding="UiCardPadding.Md">
-    <UiStack>
+  <UiDataTable :empty-text="t('clients.emailForwardingTable.noEmailForwardingRulesFound')" :density="UiTableDensity.Compact" :empty="isEmpty" data-testid="clients-forwarding-table">
+    <template #header>
       <UiSectionHeader :level="2" :variant="UiHeadingVariant.Section">
         {{ t('clients.emailForwardingTable.emailForwardingRules') }}
 
@@ -290,90 +288,86 @@ const forwardingRuleActions = (rule: EmailForwardingRuleItem): UiMenuAction[] =>
           </UiIconButton>
         </template>
       </UiSectionHeader>
+    </template>
+    <UiTableHead>
+      <UiTableRow>
+        <UiTableHeader :size="UiColumnSize.Grow" :card-role="UiCardRole.Control">{{ t('clients.emailForwardingTable.source') }}</UiTableHeader>
+        <UiTableHeader :card-role="UiCardRole.Control">{{ t('clients.emailForwardingTable.destination') }}</UiTableHeader>
+        <UiTableHeader :size="UiColumnSize.Compact">{{ t('shared.active') }}</UiTableHeader>
+        <UiTableHeader actions />
+      </UiTableRow>
+    </UiTableHead>
+    <UiTableBody>
+      <UiTableRow v-for="row in tableRows" :key="row.key" :hoverable="!row.draft" :selected="row.draft">
+        <template v-if="row.draft">
+          <UiTableCell>
+            <UiInput
+              v-model="draftSource"
+              :type="UiInputType.Text"
+              :placeholder="t('shared.examples.emailLocalPart')"
+              data-testid="clients-forwarding-draft-source"
+            />
+          </UiTableCell>
+          <UiTableCell>
+            <UiInput
+              v-model="draftDestination"
+              :type="UiInputType.Text"
+              :placeholder="t('shared.examples.email')"
+              data-testid="clients-forwarding-draft-destination"
+            />
+          </UiTableCell>
+          <UiTableCell>
+            <UiText :tone="UiTextTone.Muted">{{ EMPTY_VALUE }}</UiText>
+          </UiTableCell>
+          <UiTableCell actions>
+            <UiStack :direction="UiDirection.Row" :gap="UiGap.Xs" :justify="UiJustify.End" :align="UiAlignItems.Center">
+              <UiIconButton
+                :label="t('shared.save')"
+                :size="UiSize.Sm"
+                :disabled="saving"
+                data-testid="clients-forwarding-draft-save"
+                @click="saveDraft"
+              >
+                <UiIcon :markup="Icon.Check" :size="UiSize.Md" />
+              </UiIconButton>
+              <UiIconButton
+                :label="t('shared.cancel')"
+                :size="UiSize.Sm"
+                data-testid="clients-forwarding-draft-cancel"
+                @click="cancelDraft"
+              >
+                <UiIcon :markup="Icon.Close" :size="UiSize.Md" />
+              </UiIconButton>
+            </UiStack>
+          </UiTableCell>
+        </template>
+        <template v-else-if="row.rule">
+          <UiTableCell>{{ row.rule.source }}</UiTableCell>
+          <UiTableCell>{{ row.rule.destination }}</UiTableCell>
+          <UiTableCell>
+            <UiToggle
+              :model-value="row.rule.isActive"
+              :data-testid="`clients-forwarding-toggle-${row.rule.id}`"
+              @update:model-value="toggleActive(row.rule)"
+            />
+          </UiTableCell>
+          <UiTableCell actions>
+            <UiRowActions :actions="forwardingRuleActions(row.rule)" :testid="`clients-forwarding-actions-${row.key}`" />
+          </UiTableCell>
+        </template>
+      </UiTableRow>
+    </UiTableBody>
+  </UiDataTable>
 
-
-      <UiTable :empty-text="t('clients.emailForwardingTable.noEmailForwardingRulesFound')" :density="UiTableDensity.Compact" :empty="isEmpty" data-testid="clients-forwarding-table">
-        <UiTableHead>
-          <UiTableRow>
-            <UiTableHeader :size="UiColumnSize.Grow" :card-role="UiCardRole.Control">{{ t('clients.emailForwardingTable.source') }}</UiTableHeader>
-            <UiTableHeader :card-role="UiCardRole.Control">{{ t('clients.emailForwardingTable.destination') }}</UiTableHeader>
-            <UiTableHeader :size="UiColumnSize.Compact">{{ t('shared.active') }}</UiTableHeader>
-            <UiTableHeader actions />
-          </UiTableRow>
-        </UiTableHead>
-        <UiTableBody>
-          <UiTableRow v-for="row in tableRows" :key="row.key" :hoverable="!row.draft" :selected="row.draft">
-            <template v-if="row.draft">
-              <UiTableCell>
-                <UiInput
-                  v-model="draftSource"
-                  :type="UiInputType.Text"
-                  :placeholder="t('shared.examples.emailLocalPart')"
-                  data-testid="clients-forwarding-draft-source"
-                />
-              </UiTableCell>
-              <UiTableCell>
-                <UiInput
-                  v-model="draftDestination"
-                  :type="UiInputType.Text"
-                  :placeholder="t('shared.examples.email')"
-                  data-testid="clients-forwarding-draft-destination"
-                />
-              </UiTableCell>
-              <UiTableCell>
-                <UiText :tone="UiTextTone.Muted">{{ EMPTY_VALUE }}</UiText>
-              </UiTableCell>
-              <UiTableCell actions>
-                <UiStack :direction="UiDirection.Row" :gap="UiGap.Xs" :justify="UiJustify.End" :align="UiAlignItems.Center">
-                  <UiIconButton
-                    :label="t('shared.save')"
-                    :size="UiSize.Sm"
-                    :disabled="saving"
-                    data-testid="clients-forwarding-draft-save"
-                    @click="saveDraft"
-                  >
-                    <UiIcon :markup="Icon.Check" :size="UiSize.Md" />
-                  </UiIconButton>
-                  <UiIconButton
-                    :label="t('shared.cancel')"
-                    :size="UiSize.Sm"
-                    data-testid="clients-forwarding-draft-cancel"
-                    @click="cancelDraft"
-                  >
-                    <UiIcon :markup="Icon.Close" :size="UiSize.Md" />
-                  </UiIconButton>
-                </UiStack>
-              </UiTableCell>
-            </template>
-            <template v-else-if="row.rule">
-              <UiTableCell>{{ row.rule.source }}</UiTableCell>
-              <UiTableCell>{{ row.rule.destination }}</UiTableCell>
-              <UiTableCell>
-                <UiToggle
-                  :model-value="row.rule.isActive"
-                  :data-testid="`clients-forwarding-toggle-${row.rule.id}`"
-                  @update:model-value="toggleActive(row.rule)"
-                />
-              </UiTableCell>
-              <UiTableCell actions>
-                <UiRowActions :actions="forwardingRuleActions(row.rule)" :testid="`clients-forwarding-actions-${row.key}`" />
-              </UiTableCell>
-            </template>
-          </UiTableRow>
-        </UiTableBody>
-      </UiTable>
-    </UiStack>
-
-    <UiDialog
-      v-if="deleteTargetId !== null"
-      :variant="UiDialogVariant.Confirm"
-      :title="t('clients.emailForwardingTable.deleteForwardingRule')"
-      :message="t('clients.emailForwardingTable.deleteThisEmailForwardingRule')"
-      :confirm-label="t('shared.delete')"
-      :loading="deleting"
-      :tone="UiTone.Danger"
-      @confirm="confirmDelete"
-      @close="dismissDelete"
-    />
-  </UiCard>
+  <UiDialog
+    v-if="deleteTargetId !== null"
+    :variant="UiDialogVariant.Confirm"
+    :title="t('clients.emailForwardingTable.deleteForwardingRule')"
+    :message="t('clients.emailForwardingTable.deleteThisEmailForwardingRule')"
+    :confirm-label="t('shared.delete')"
+    :loading="deleting"
+    :tone="UiTone.Danger"
+    @confirm="confirmDelete"
+    @close="dismissDelete"
+  />
 </template>

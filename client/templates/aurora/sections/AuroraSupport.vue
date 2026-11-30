@@ -19,7 +19,7 @@
           class="h-full border-line bg-surf shadow-card transition-[border-color,transform] duration-200 hover:-translate-y-0.5 hover:border-ac1"
         >
           <UiStack gap="sm">
-            <UiTile size="lg" :icon="ICONS[channel.channel]" class="bg-tile-sky text-white" />
+            <UiTile size="lg" :icon="ICONS[channel.channel]" class="bg-tile-sky text-on-brand" />
             <UiText :as="UiTextTag.Span" size="inherit" tone="inherit" weight="bold" class="text-[18px] text-tx">{{ t(`aurora.support.${channel.channel}`) }}</UiText>
             <UiText v-if="channel.value" :as="UiTextTag.Span" size="inherit" tone="inherit" class="text-[15px] text-tx2" :data-testid="`support-value-${channel.channel}`">{{ channel.value }}</UiText>
             <UiText v-if="channel.responseTime" :as="UiTextTag.Span" size="inherit" tone="inherit" class="text-[14px] text-mut" :data-testid="`support-response-${channel.channel}`">

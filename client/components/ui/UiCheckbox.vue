@@ -23,8 +23,8 @@
       :class="[
         FOCUS_RING,
         modelValue
-          ? 'ui-check-on bg-primary-500 border-primary-500 dark:bg-primary-500 dark:border-primary-400'
-          : 'bg-white dark:bg-white/5 border-gray-400 dark:border-gray-500 hover:border-primary-500 dark:hover:border-primary-400',
+          ? 'ui-check-on bg-primary-500 border-primary-500'
+          : 'bg-surface-field border-border-control hover:border-text-accent',
         disabled ? 'cursor-not-allowed' : 'cursor-pointer',
       ]"
       @click="toggle"
@@ -35,14 +35,14 @@
       <label
         :id="labelId"
         :for="inputId"
-        class="font-medium text-gray-700 dark:text-gray-300 transition-colors"
-        :class="disabled ? 'cursor-not-allowed' : 'cursor-pointer hover:text-gray-900 dark:hover:text-white'"
+        class="font-medium text-text-secondary transition-colors"
+        :class="disabled ? 'cursor-not-allowed' : 'cursor-pointer hover:text-text-primary'"
         @click.prevent="toggle"
       >
         {{ label }}
         <slot />
       </label>
-      <p v-if="description" :id="descriptionId" class="text-gray-500 dark:text-gray-400 text-xs mt-1">{{ description }}</p>
+      <p v-if="description" :id="descriptionId" class="text-text-muted text-xs mt-1">{{ description }}</p>
     </div>
   </div>
 </template>

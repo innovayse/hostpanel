@@ -35,9 +35,9 @@ describe('tone maps', () => {
     expect(BUTTON_SIZE_CLASSES[size]).toBeTruthy()
   })
 
-  it('gives every tone a light and a dark variant', () => {
+  it('gives every tone a theme token class that follows the mode', () => {
     Object.values(UiTone).forEach((tone) => {
-      expect(BADGE_TONE_CLASSES[tone]).toContain('dark:')
+      expect(BADGE_TONE_CLASSES[tone]).toBeTruthy()
     })
   })
 })
@@ -46,7 +46,7 @@ describe('fieldStateClasses', () => {
   it('uses the idle look by default', () => {
     const classes = fieldStateClasses({})
 
-    expect(classes).toContain('border-gray-300')
+    expect(classes).toContain('border-border-control')
     expect(classes).toContain('focus-visible:ring-primary-500/50')
     expect(classes).not.toContain('opacity-60')
     expect(classes).not.toMatch(/(^|\s)focus:(ring|border)/)
@@ -55,8 +55,8 @@ describe('fieldStateClasses', () => {
   it('uses the error look', () => {
     const classes = fieldStateClasses({ error: true })
 
-    expect(classes).toContain('border-red-400')
-    expect(classes).not.toContain('border-gray-300')
+    expect(classes).toContain('border-status-red/50')
+    expect(classes).not.toContain('border-border-control')
   })
 
   it('keeps the focus look while a popup is open', () => {
@@ -66,8 +66,8 @@ describe('fieldStateClasses', () => {
   it('lets the error win over the open look', () => {
     const classes = fieldStateClasses({ error: true, open: true })
 
-    expect(classes).toContain('border-red-400')
-    expect(classes).not.toContain('ring-primary-500/50 bg-white')
+    expect(classes).toContain('border-status-red/50')
+    expect(classes).not.toContain('ring-primary-500/50 bg-surface-field')
   })
 
   it('dims a disabled field', () => {
@@ -86,11 +86,10 @@ describe('focus rings', () => {
     }
   })
 
-  it('use a solid ring colour with a dark-theme variant so the ring stays visible in both themes', () => {
+  it('use a solid theme-token ring colour so the ring stays visible in both themes', () => {
     for (const ring of [FOCUS_RING, FOCUS_RING_OFFSET]) {
-      expect(ring).toContain('focus-visible:ring-primary-500')
+      expect(ring).toContain('focus-visible:ring-text-accent')
       expect(ring).not.toContain('ring-primary-500/50')
-      expect(ring).toContain('dark:focus-visible:ring-primary-400')
     }
   })
 

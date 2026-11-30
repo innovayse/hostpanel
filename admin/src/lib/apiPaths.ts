@@ -59,6 +59,7 @@ export enum ApiPath {
   AdminServices = '/admin/services',
   /** `/admin/servers/options` the unpaged lean server lookup the pickers and the dashboard read. */
   AdminServerOptions = '/admin/servers/options',
+  /** `/admin/servers/modules`: the control panel modules a server can use, the host's own and the ones installed plugins declare. */
   AdminServerModules = '/admin/servers/modules',
   /** `/admin/release-status`: installed version and latest GitHub release. */
   AdminReleaseStatus = '/admin/release-status',

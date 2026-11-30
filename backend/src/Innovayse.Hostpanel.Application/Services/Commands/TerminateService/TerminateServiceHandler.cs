@@ -67,14 +67,14 @@ public sealed class TerminateServiceHandler
         }
 
         var outcome = await _hostedAccounts.TerminateAsync(
-            new HostedAccountTermination(HostedAccountTarget.Of(service), cmd.Reason ?? string.Empty), ct);
+            new HostedAccountTermination(HostedAccountTarget.Of(service), cmd.Reason), ct);
         if (outcome is HostedAccountOutcome.Failed)
         {
             return Result.FailureCode(HostpanelErrorCodes.SERVICE_TERMINATE_UPSTREAM_FAILED);
         }
 
         // The panel was asked above and its failure answered, so the event that would ask again is skipped.
-        service.Terminate(_clock.UtcNow, cmd.Reason ?? string.Empty, hostingAlreadyUpdated: true);
+        service.Terminate(_clock.UtcNow, cmd.Reason, hostingAlreadyUpdated: true);
 
         await _context.SaveChangesAsync(ct);
         if (outcome is HostedAccountOutcome.Updated)

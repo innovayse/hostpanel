@@ -79,6 +79,6 @@ public sealed class ChangePackageHandler
 
         return await PanelCall.RunAsync(
             () => _providerFactory.CreateFor(server).ChangePackageAsync(new ChangeAccountPackageOrder(service.Id, account.Value!, cmd.NewPackage), ct),
-            _logger, "Changing package", service.Id, server.Id, HostpanelErrorCodes.SERVICE_PACKAGE_UPSTREAM_FAILED);
+            _logger, "Changing package", service.Id, server.Id, ct, HostpanelErrorCodes.SERVICE_PACKAGE_UPSTREAM_FAILED);
     }
 }

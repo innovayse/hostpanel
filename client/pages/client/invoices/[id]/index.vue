@@ -56,7 +56,7 @@
         </UiAlert>
 
         <UiGrid :as="UiGridTag.Dl" cols="3" gap="md">
-          <UiDescriptionItem :label="$t('client.invoices.dueDate')" :value="formatDate(invoice.dueDate)" :value-class="isOverdue ? '!text-red-600 dark:!text-red-400' : ''" />
+          <UiDescriptionItem :label="$t('client.invoices.dueDate')" :value="formatDate(invoice.dueDate)" :value-class="isOverdue ? '!text-status-red' : ''" />
           <!-- `paidAt` is a moment, not a calendar day, so it is rendered with its time. -->
           <UiDescriptionItem v-if="formatDateTime(invoice.paidAt) !== EMPTY_DATE" :label="$t('client.invoices.datePaid')" :value="formatDateTime(invoice.paidAt)" />
           <UiDescriptionItem :label="$t('client.invoices.paymentMethod')" :value="invoice.paymentMethod ? paymentMethodNames.label(invoice.paymentMethod) : EMPTY_DATE" />

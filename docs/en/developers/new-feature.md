@@ -45,7 +45,6 @@ Create `Innovayse.Hostpanel.Application/Labels/Queries/GetLabels/GetLabelsQuery.
 
 Add a `GET /api/admin/labels` action to `Innovayse.Hostpanel.API/Controllers/LabelsController.cs` (create it if it does not exist). The action creates a `GetLabelsQuery`, calls `await _bus.InvokeAsync<Result<IReadOnlyList<LabelDto>>>(query, ct)` and passes the result to `HandleResult`.
 
-
 **3. Admin store and API composable**
 
 Add `admin/src/stores/labels.ts` with a `fetchLabels` action that calls `runAction`. Add `admin/src/composables/apis/useLabelsApi.ts` with a `getLabels` function that calls `useApi`.

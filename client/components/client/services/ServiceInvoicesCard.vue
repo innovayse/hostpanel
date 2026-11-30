@@ -17,6 +17,7 @@
     -->
     <UiTable
       v-else
+      flush
       scrollable
       :label="$t('client.services.relatedInvoices')"
       :columns="5"

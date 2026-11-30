@@ -22,12 +22,12 @@ withDefaults(defineProps<Props>(), {
 
 /** Band colour per tone, complete literals so Tailwind emits them. */
 const EDGE_CLASSES: Readonly<Record<UiTone, string>> = {
-  [UiTone.Default]: 'border-l-gray-400',
+  [UiTone.Default]: 'border-l-border-control',
   [UiTone.Primary]: 'border-l-primary-500',
   [UiTone.Secondary]: 'border-l-secondary-500',
-  [UiTone.Success]: 'border-l-green-500',
-  [UiTone.Warning]: 'border-l-yellow-500',
-  [UiTone.Danger]: 'border-l-red-500',
-  [UiTone.Info]: 'border-l-blue-500',
+  [UiTone.Success]: 'border-l-status-green',
+  [UiTone.Warning]: 'border-l-status-yellow',
+  [UiTone.Danger]: 'border-l-status-red',
+  [UiTone.Info]: 'border-l-status-blue',
 }
 </script>

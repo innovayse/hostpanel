@@ -1,6 +1,6 @@
 <template>
   <div class="w-full">
-    <div class="border-b border-gray-200 dark:border-white/10">
+    <div class="border-b border-border">
       <nav ref="tablist" class="-mb-px flex space-x-8 overflow-x-auto" :class="fadeClass" role="tablist" :aria-label="ariaLabel ?? $t('ui.tabs')">
         <button
           v-for="tab in tabs"
@@ -109,7 +109,7 @@ const selectTab = (value: string): void => {
 const getTabClasses = (value: string): string => {
   const base = 'ui-tab inline-flex shrink-0 items-center whitespace-nowrap border-b-2 py-4 px-1 text-sm font-medium transition-colors rounded-t-md focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary-500'
   return props.modelValue === value
-    ? `${base} ui-tab-active border-primary-500 text-primary-600 dark:text-primary-400`
-    : `${base} border-transparent text-gray-500 dark:text-gray-400 hover:border-gray-300 dark:hover:border-white/20 hover:text-gray-900 dark:hover:text-white`
+    ? `${base} ui-tab-active border-primary-500 text-text-accent`
+    : `${base} border-transparent text-text-muted hover:border-border-strong hover:text-text-primary`
 }
 </script>

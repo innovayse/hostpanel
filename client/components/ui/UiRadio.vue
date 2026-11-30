@@ -24,28 +24,28 @@
       :class="[
         FOCUS_RING,
         selected
-          ? 'ui-radio-on border-primary-500 dark:border-primary-400 bg-transparent'
-          : 'bg-transparent border-gray-400 dark:border-gray-500 hover:border-primary-500 dark:hover:border-primary-400',
+          ? 'ui-radio-on border-text-accent bg-transparent'
+          : 'bg-transparent border-border-control hover:border-text-accent',
         disabled ? 'cursor-not-allowed' : 'cursor-pointer',
       ]"
       @click="choose"
     >
       <span
         v-if="selected"
-        class="ui-radio-dot w-2.5 h-2.5 rounded-full bg-primary-500 dark:bg-primary-400"
+        class="ui-radio-dot w-2.5 h-2.5 rounded-full bg-text-accent"
       />
     </button>
 
     <label
       v-if="label || $slots.default"
       :for="inputId"
-      class="text-sm text-gray-700 dark:text-gray-300 leading-snug select-none"
-      :class="disabled ? 'cursor-not-allowed' : 'cursor-pointer hover:text-gray-900 dark:hover:text-white'"
+      class="text-sm text-text-secondary leading-snug select-none"
+      :class="disabled ? 'cursor-not-allowed' : 'cursor-pointer hover:text-text-primary'"
       @click.prevent="choose"
     >
       {{ label }}
       <slot />
-      <span v-if="description" class="block text-gray-500 dark:text-gray-400 text-xs mt-0.5 font-normal">{{ description }}</span>
+      <span v-if="description" class="block text-text-muted text-xs mt-0.5 font-normal">{{ description }}</span>
     </label>
   </div>
 </template>

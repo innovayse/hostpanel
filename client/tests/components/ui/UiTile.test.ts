@@ -52,8 +52,8 @@ describe('UiTile', () => {
   })
 
   it.each([
-    [UiTone.Success, 'bg-green-500/10'],
-    [UiTone.Danger, 'bg-red-500/10'],
+    [UiTone.Success, 'bg-tint-green'],
+    [UiTone.Danger, 'bg-tint-red'],
     [UiTone.Primary, 'bg-primary-500/10'],
   ])('paints the %s tone with %s', (tone, expected) => {
     const wrapper = mountWithKit(UiTile, { props: { icon: IconStub, tone } })
@@ -62,9 +62,9 @@ describe('UiTile', () => {
   })
 
   it('adds no tint without a tone so the caller can paint it', () => {
-    const wrapper = mountWithKit(UiTile, { attrs: { class: 'bg-cyan-500/20' } })
+    const wrapper = mountWithKit(UiTile, { attrs: { class: 'bg-tint-blue' } })
 
-    expect(wrapper.classes().filter((c) => c.startsWith('bg-') && c !== 'bg-cyan-500/20')).toHaveLength(0)
+    expect(wrapper.classes().filter((c) => c.startsWith('bg-') && c !== 'bg-tint-blue')).toHaveLength(0)
   })
 
   it('exposes a test id', () => {

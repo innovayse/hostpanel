@@ -14,7 +14,7 @@
         class="border-line bg-surf shadow-card transition-[border-color,transform] duration-200 hover:-translate-y-0.5 hover:border-ac1"
       >
         <UiStack direction="row" align="center" gap="md">
-          <UiTile size="xl" class="bg-tile-sky text-white" :data-testid="`location-code-${location.id}`">
+          <UiTile size="xl" class="bg-tile-sky text-on-brand" :data-testid="`location-code-${location.id}`">
             <UiText :as="UiTextTag.Span" size="inherit" tone="inherit" weight="bold" class="text-[13px] tracking-wider">{{ location.countryCode }}</UiText>
           </UiTile>
           <UiStack gap="none">

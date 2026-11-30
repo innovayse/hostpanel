@@ -7,6 +7,6 @@ namespace Innovayse.Hostpanel.Domain.Provisioning.Events;
 /// </summary>
 /// <param name="ServiceId">Internal service identifier from the platform.</param>
 /// <param name="ClientId">Identifier of the client who owns the service.</param>
-/// <param name="Reason">Human-readable reason for the termination.</param>
+/// <param name="Reason">Human-readable reason for the termination, or <see langword="null"/> when none was given.</param>
 /// <param name="OccurredAt">When the change was made, UTC, as the caller of the domain method read it.</param>
-public record ServiceTerminatedEvent(int ServiceId, int ClientId, string Reason, DateTimeOffset OccurredAt) : IDomainEvent;
+public record ServiceTerminatedEvent(int ServiceId, int ClientId, string? Reason, DateTimeOffset OccurredAt) : IDomainEvent;

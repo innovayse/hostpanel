@@ -2,10 +2,10 @@
   <UiSection v-if="partners.length" :contained="false" padding="none" class="py-10 sm:py-16 bg-ui-page relative overflow-hidden" data-testid="sections-partners">
     <!-- Background -->
     <UiDecor class="inset-0">
-      <UiDecor class="inset-0 bg-gradient-to-b from-transparent via-white/[0.02] to-transparent" />
+      <UiDecor class="inset-0 bg-gradient-to-b from-transparent via-on-brand/[0.02] to-transparent" />
       <UiDecor class="top-10 left-10 w-2 h-2 bg-primary-400/40 rounded-full animate-float" />
-      <UiDecor class="top-20 right-20 w-3 h-3 bg-secondary-600/30 dark:bg-secondary-400/30 rounded-full animate-float [animation-delay:1s]" />
-      <UiDecor class="bottom-10 left-1/3 w-2 h-2 bg-cyan-400/40 rounded-full animate-float [animation-delay:2s]" />
+      <UiDecor class="top-20 right-20 w-3 h-3 bg-accent-secondary/30 rounded-full animate-float [animation-delay:1s]" />
+      <UiDecor class="bottom-10 left-1/3 w-2 h-2 bg-status-cyan/40 rounded-full animate-float [animation-delay:2s]" />
     </UiDecor>
 
     <UiContainer class="relative z-10">
@@ -20,7 +20,7 @@
         :items="partners"
         testid-prefix="partner"
         :layout="marquee ? UiLogoWallLayout.Marquee : UiLogoWallLayout.Grid"
-        class="text-gray-500 dark:text-gray-400"
+        class="text-text-muted"
         :data-testid="marquee ? 'sections-partners-marquee' : 'sections-partners-static'"
       />
     </UiContainer>

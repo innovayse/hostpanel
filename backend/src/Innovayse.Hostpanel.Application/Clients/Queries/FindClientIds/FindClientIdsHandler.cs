@@ -45,7 +45,7 @@ public sealed class FindClientIdsHandler
         var clients = _context.Clients.AsNoTracking();
 
         var byName = clients
-            .Search(query.Search, [.. ClientSearchColumns.All])
+            .Search(query.Search, ClientSearchColumns.All)
             .Select(c => c.Id);
         var byAccount = clients.Where(c => subjects.Contains(c.UserId)).Select(c => c.Id);
 

@@ -19,7 +19,7 @@
       </UiText>
     </UiStack>
 
-    <UiList list-style="bare" class="divide-y divide-[color:var(--n-border)]">
+    <UiList list-style="bare" class="divide-y divide-nova-border">
       <UiStack
         v-for="row in DASHBOARD_ROWS"
         :key="row.key"

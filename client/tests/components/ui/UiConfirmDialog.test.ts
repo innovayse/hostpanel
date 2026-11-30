@@ -61,7 +61,7 @@ describe('UiConfirmDialog', () => {
   it('uses a red confirm button for the danger variant', () => {
     const wrapper = mountDialog({ variant: UiConfirmVariant.Danger })
 
-    expect(wrapper.find('[data-testid="ui-confirm-confirm"]').classes()).toContain('bg-red-600')
+    expect(wrapper.find('[data-testid="ui-confirm-confirm"]').classes()).toContain('bg-status-red-fill')
   })
 
   it('uses the primary confirm button otherwise', () => {

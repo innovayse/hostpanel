@@ -12,14 +12,14 @@ describe('UiAccentTile', () => {
     const icon = wrapper.find('[data-icon="mdi:school"]')
 
     expect(icon.exists()).toBe(true)
-    expect(icon.classes()).toContain('dark:text-[color:color-mix(in_srgb,var(--accent)_75%,white)]')
+    expect(icon.classes()).toContain('text-accent-item-text')
   })
 
   it('tints the square with the accent', () => {
     const wrapper = mountWithKit(UiAccentTile, { props: { icon: 'mdi:cube' } })
 
     expect(wrapper.classes()).toEqual(expect.arrayContaining(['w-14', 'h-14']))
-    expect(wrapper.classes().some((name) => name.includes('var(--accent)'))).toBe(true)
+    expect(wrapper.classes().some((name) => name.includes('accent-item'))).toBe(true)
   })
 
   it.each([

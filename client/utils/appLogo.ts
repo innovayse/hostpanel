@@ -28,10 +28,10 @@ export const STATIC_LOGO_MARK = '/favicon.svg'
  * on a dark surface. Used when the operator uploaded one logo only: it is the light-background
  * logo, and with no dark variant to swap to it would otherwise sit on black.
  */
-export const LOGO_PLATE_CLASSES = 'rounded-md bg-white/90 px-2 py-1'
+export const LOGO_PLATE_CLASSES = 'rounded-md bg-surface-paper px-2 py-1'
 
 /** {@link LOGO_PLATE_CLASSES} applied only while the page is in dark mode (the `dark:` variant). */
-export const LOGO_PLATE_CLASSES_DARK_MODE = 'dark:rounded-md dark:bg-white/90 dark:px-2 dark:py-1'
+export const LOGO_PLATE_CLASSES_DARK_MODE = 'dark:rounded-md dark:bg-surface-paper dark:px-2 dark:py-1'
 
 /** What `Logo` renders. */
 export interface AppLogoPlan {

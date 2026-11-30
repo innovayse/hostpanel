@@ -2,7 +2,7 @@
   <tr
     :class="[
       'transition-colors',
-      hoverable && 'hover:bg-gray-50 dark:hover:bg-white/5',
+      hoverable && 'hover:bg-surface-row',
       group && 'group',
       to && 'cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary-500'
     ]"

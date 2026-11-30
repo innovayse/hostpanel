@@ -48,16 +48,16 @@
               <UiCard
                 v-if="!isTldSupported"
                 padding="none"
-                class="p-5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 border-amber-500/50"
+                class="p-5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 border-status-yellow/50"
                 data-testid="classic-domains-unsupported"
               >
                 <UiStack direction="row" align="center" gap="md">
-                  <UiStack direction="row" align="center" justify="center" gap="none" class="w-10 h-10 rounded-md bg-amber-500/10">
-                    <AlertCircle :size="22" class="text-amber-600 dark:text-amber-400" />
+                  <UiStack direction="row" align="center" justify="center" gap="none" class="w-10 h-10 rounded-md bg-tint-yellow">
+                    <AlertCircle :size="22" class="text-status-yellow" />
                   </UiStack>
                   <UiStack gap="none" class="text-left">
                     <UiText tone="inherit" weight="semibold" class="text-lg text-classic-ink">{{ result.domain }}</UiText>
-                    <UiText size="xs" tone="inherit" weight="medium" class="mt-0.5 text-amber-700 dark:text-amber-400">
+                    <UiText size="xs" tone="inherit" weight="medium" class="mt-0.5 text-status-yellow">
                       {{ $t('domains.tldNotSupported') }}
                     </UiText>
                   </UiStack>
@@ -69,7 +69,7 @@
                 v-else
                 padding="none"
                 class="p-5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4"
-                :class="result.available ? 'border-green-600/50' : 'border-red-600/50'"
+                :class="result.available ? 'border-status-green/50' : 'border-status-red/50'"
                 data-testid="classic-domains-availability"
               >
                 <UiStack direction="row" align="center" gap="md">
@@ -79,10 +79,10 @@
                     justify="center"
                     gap="none"
                     class="w-10 h-10 rounded-md"
-                    :class="result.available ? 'bg-green-500/10' : 'bg-red-500/10'"
+                    :class="result.available ? 'bg-tint-green' : 'bg-tint-red'"
                   >
-                    <CheckCircle v-if="result.available" :size="22" class="text-green-600 dark:text-green-400" />
-                    <XCircle v-else :size="22" class="text-red-600 dark:text-red-400" />
+                    <CheckCircle v-if="result.available" :size="22" class="text-status-green" />
+                    <XCircle v-else :size="22" class="text-status-red" />
                   </UiStack>
                   <UiStack gap="none" class="text-left">
                     <UiText tone="inherit" weight="semibold" class="text-lg text-classic-ink">{{ result.domain }}</UiText>
@@ -158,19 +158,21 @@
 
             <!-- Desktop: table -->
             <UiCard padding="none" class="hidden md:block overflow-hidden">
-              <UiTable flush>
-                <UiTableHead>
-                  <UiTableRow :hoverable="false" class="bg-classic-surface-2">
-                    <UiTableTh class="!py-4 !px-6 text-xs font-semibold uppercase tracking-wider text-classic-muted">{{ $t('domains.pricing.extension') }}</UiTableTh>
-                    <UiTableTh align="center" class="text-xs font-semibold uppercase tracking-wider text-classic-muted">{{ $t('domains.pricing.register') }}</UiTableTh>
-                    <UiTableTh align="center" class="text-xs font-semibold uppercase tracking-wider text-classic-muted">{{ $t('domains.pricing.transfer') }}</UiTableTh>
-                    <UiTableTh align="center" class="text-xs font-semibold uppercase tracking-wider text-classic-muted">{{ $t('domains.pricing.renew') }}</UiTableTh>
-                    <UiTableTh actions class="!pr-6" />
-                  </UiTableRow>
-                </UiTableHead>
+              <UiTable flush :density="UiTableDensity.Roomy" :columns="5" :empty="!displayedTlds.length" :empty-text="$t('domains.pricing.noResults')">
+                <template #head>
+                  <UiTableHead>
+                    <UiTableRow :hoverable="false" class="bg-classic-surface-2">
+                      <UiTableTh class="text-classic-muted">{{ $t('domains.pricing.extension') }}</UiTableTh>
+                      <UiTableTh align="center" class="text-classic-muted">{{ $t('domains.pricing.register') }}</UiTableTh>
+                      <UiTableTh align="center" class="text-classic-muted">{{ $t('domains.pricing.transfer') }}</UiTableTh>
+                      <UiTableTh align="center" class="text-classic-muted">{{ $t('domains.pricing.renew') }}</UiTableTh>
+                      <UiTableTh actions />
+                    </UiTableRow>
+                  </UiTableHead>
+                </template>
                 <UiTableBody>
-                  <UiTableRow v-for="[ext, tld] in displayedTlds" :key="ext" group class="hover:bg-classic-surface-2" data-testid="classic-domains-row">
-                    <UiTableTd class="!py-4 !px-6">
+                  <UiTableRow v-for="[ext, tld] in displayedTlds" :key="ext" group data-testid="classic-domains-row">
+                    <UiTableTd>
                       <UiText :as="UiTextTag.Span" tone="inherit" weight="semibold" class="text-xl text-classic-ink group-hover:text-classic-brand transition-colors">.{{ ext }}</UiText>
                     </UiTableTd>
                     <UiTableTd align="center">
@@ -185,7 +187,7 @@
                       <UiText :as="UiTextTag.Span" tone="inherit" weight="semibold" class="block text-lg tabular-nums text-classic-ink">{{ formatPrice(priceForYears(tld.renew, DEFAULT_YEARS)) }}</UiText>
                       <UiText :as="UiTextTag.Span" size="xs" tone="inherit" class="text-classic-muted">{{ $t('domains.pricing.perYear') }}</UiText>
                     </UiTableTd>
-                    <UiTableTd align="right" class="!pr-6">
+                    <UiTableTd align="right">
                       <UiButton
                         size="sm"
                         variant="outline"
@@ -194,11 +196,6 @@
                       >
                         {{ $t('domains.search') }}
                       </UiButton>
-                    </UiTableTd>
-                  </UiTableRow>
-                  <UiTableRow v-if="!displayedTlds.length" :hoverable="false">
-                    <UiTableTd colspan="5" align="center" class="py-14 text-classic-muted">
-                      {{ $t('domains.pricing.noResults') }}
                     </UiTableTd>
                   </UiTableRow>
                 </UiTableBody>
@@ -328,7 +325,7 @@ import { isValidDomainName } from '~/utils/domainName'
 import { tldOf } from '~/utils/domainTld'
 import { tldPriceEntry } from '~/utils/tldPriceEntry'
 import { ONE_YEAR, priceForYears } from '~/utils/tldPeriodPrice'
-import { UiHeadingLevel, UiTextTag } from '~/utils/ui/enums'
+import { UiHeadingLevel, UiTableDensity, UiTextTag } from '~/utils/ui/enums'
 import { DOMAIN_BILLING_CYCLE } from '~/constants/pricingCycle'
 import { CartItemType } from '~/types/cartitemtype'
 import { DomainOrderAction } from '~/types/domainorderaction'

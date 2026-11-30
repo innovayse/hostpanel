@@ -1,6 +1,6 @@
 <template>
   <nav
-    class="flex flex-wrap items-center gap-1.5 sm:gap-2 text-xs sm:text-sm text-gray-500 dark:text-gray-400 animate-reveal-up motion-reduce:animate-none"
+    class="flex flex-wrap items-center gap-1.5 sm:gap-2 text-xs sm:text-sm text-text-muted animate-reveal-up motion-reduce:animate-none"
     :class="containerClass"
     :aria-label="$t('common.breadcrumb')"
   >
@@ -26,7 +26,7 @@
         v-else
         :aria-current="index === items.length - 1 ? 'page' : undefined"
         :class="[
-          index === items.length - 1 ? 'text-gray-900 dark:text-white font-medium' : '',
+          index === items.length - 1 ? 'text-text-primary font-medium' : '',
           'break-words max-w-[150px] sm:max-w-none truncate sm:whitespace-normal'
         ]"
       >
@@ -66,7 +66,7 @@ withDefaults(defineProps<Props>(), {
 })
 
 /** Look of a step that is a link: hover colour, transition and the shared focus ring. */
-const LINK_CLASSES = `rounded-sm transition-colors hover:text-primary-600 dark:hover:text-primary-400 ${FOCUS_RING}`
+const LINK_CLASSES = `rounded-sm transition-colors hover:text-text-accent ${FOCUS_RING}`
 
 /** Localised path builder from the i18n module. */
 const localePath = useLocalePath()

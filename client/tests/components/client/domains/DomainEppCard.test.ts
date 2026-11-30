@@ -56,6 +56,6 @@ describe('DomainEppCard', () => {
 
     await waitUntil(() => expect(wrapper.find('[data-testid="domain-epp-message"]').exists()).toBe(true))
     expect(wrapper.find('[data-testid="domain-epp-message"]').text()).toBe('Not allowed.')
-    expect(wrapper.find('[data-testid="domain-epp-message"]').classes()).toContain('bg-red-50')
+    expect(wrapper.find('[data-testid="domain-epp-message"]').classes()).toContain('bg-tint-red')
   })
 })

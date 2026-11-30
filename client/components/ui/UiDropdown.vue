@@ -1,8 +1,8 @@
 <template>
   <div ref="wrapperRef" class="relative w-full">
-    <label v-if="label" class="block text-sm font-medium text-gray-800 dark:text-gray-200 mb-2">
+    <label v-if="label" class="block text-sm font-medium text-text-primary mb-2">
       {{ label }}
-      <span v-if="required" class="text-primary-600 dark:text-primary-400">*</span>
+      <span v-if="required" class="text-text-accent">*</span>
     </label>
 
     <!-- Trigger -->
@@ -19,28 +19,28 @@
       <Icon
         v-if="icon"
         :name="icon"
-        class="absolute left-3 top-1/2 -translate-y-1/2 text-gray-600 dark:text-gray-400"
+        class="absolute left-3 top-1/2 -translate-y-1/2 text-text-muted"
       />
 
       <span v-if="selectedOption" class="block truncate text-left">
         {{ selectedOption.label }}
       </span>
-      <span v-else class="block truncate text-left text-gray-500 dark:text-gray-400">
+      <span v-else class="block truncate text-left text-text-muted">
         {{ placeholder ?? $t('ui.selectPlaceholder') }}
       </span>
 
       <ChevronDown
         :size="20"
         :stroke-width="2"
-        class="absolute right-3 top-1/2 -translate-y-1/2 text-gray-600 dark:text-gray-400 transition-transform duration-200"
+        class="absolute right-3 top-1/2 -translate-y-1/2 text-text-muted transition-transform duration-200"
         :class="{ 'rotate-180': isOpen }"
       />
     </button>
 
-    <p v-if="error" class="mt-2 text-sm text-red-600 dark:text-red-400">
+    <p v-if="error" class="mt-2 text-sm text-status-red">
       {{ error }}
     </p>
-    <p v-else-if="hint" class="mt-2 text-sm text-gray-500 dark:text-gray-400">
+    <p v-else-if="hint" class="mt-2 text-sm text-text-muted">
       {{ hint }}
     </p>
 
@@ -53,9 +53,9 @@
     >
       <div
         v-show="isOpen"
-        class="absolute z-50 mt-2 w-full rounded-xl bg-ui-popover border-2 border-gray-300 dark:border-gray-700 shadow-xl shadow-black/10 dark:shadow-black/50 overflow-hidden backdrop-blur-xl"
+        class="absolute z-50 mt-2 w-full rounded-xl bg-ui-popover border-2 border-border-control shadow-elevation-popover overflow-hidden backdrop-blur-xl"
       >
-        <div class="max-h-60 overflow-y-auto [&::-webkit-scrollbar]:w-2 [&::-webkit-scrollbar-track]:rounded [&::-webkit-scrollbar-track]:bg-gray-100 dark:[&::-webkit-scrollbar-track]:bg-white/5 [&::-webkit-scrollbar-thumb]:rounded [&::-webkit-scrollbar-thumb]:bg-gradient-to-b [&::-webkit-scrollbar-thumb]:from-primary-500 [&::-webkit-scrollbar-thumb]:to-secondary-500">
+        <div class="max-h-60 overflow-y-auto [&::-webkit-scrollbar]:w-2 [&::-webkit-scrollbar-track]:rounded [&::-webkit-scrollbar-track]:bg-surface-inset [&::-webkit-scrollbar-thumb]:rounded [&::-webkit-scrollbar-thumb]:bg-gradient-to-b [&::-webkit-scrollbar-thumb]:from-primary-500 [&::-webkit-scrollbar-thumb]:to-secondary-500">
           <button
             v-for="option in options"
             :key="option.value"
@@ -65,7 +65,7 @@
               'w-full px-4 py-3 text-left text-sm transition-all duration-200 flex items-center justify-between group focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary-500',
               modelValue === option.value
                 ? 'bg-gradient-to-r from-primary-500 to-secondary-500 text-on-primary font-semibold'
-                : 'text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-white/10 hover:text-gray-900 dark:hover:text-on-primary'
+                : 'text-text-secondary hover:bg-surface-hover hover:text-text-primary'
             ]"
             @click="selectOption(option)"
           >
@@ -189,18 +189,18 @@ onClickOutside(wrapperRef, closeDropdown)
 const triggerClasses = computed(() => {
   let state: string
   if (props.error) {
-    state = 'border-red-400 dark:border-red-500/50 focus-visible:border-red-500 focus-visible:ring-red-500/50 bg-red-50 dark:bg-red-500/5'
+    state = 'border-status-red/60 focus-visible:border-status-red focus-visible:ring-status-red/50 bg-tint-red'
   } else if (isOpen.value) {
-    state = 'border-primary-500 ring-2 ring-primary-500/50 bg-gray-100 dark:bg-white/10'
+    state = 'border-primary-500 ring-2 ring-primary-500/50 bg-surface-hover'
   } else {
-    state = 'border-gray-300 dark:border-gray-700 focus-visible:border-primary-500 focus-visible:ring-primary-500/50 bg-white dark:bg-white/5 hover:border-primary-500/50'
+    state = 'border-border-control focus-visible:border-primary-500 focus-visible:ring-primary-500/50 bg-surface-field hover:border-primary-500/50'
   }
   return [
-    'relative w-full border-2 rounded-lg transition-all duration-200 focus:outline-none focus-visible:ring-2 text-gray-900 dark:text-white text-left pr-10',
+    'relative w-full border-2 rounded-lg transition-all duration-200 focus:outline-none focus-visible:ring-2 text-text-primary text-left pr-10',
     CONTROL_SIZE_CLASSES[props.size as UiSize],
     props.icon ? 'pl-10' : '',
     state,
-    props.disabled ? 'bg-gray-100 dark:bg-gray-800/50 cursor-not-allowed opacity-60' : 'cursor-pointer',
+    props.disabled ? 'bg-surface-inset cursor-not-allowed opacity-60' : 'cursor-pointer',
   ].filter(Boolean).join(' ')
 })
 </script>

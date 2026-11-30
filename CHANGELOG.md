@@ -7,6 +7,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- The whole account card at the foot of the admin sidebar opens the account menu, and the menu holds the settings page, the language choices, the theme switch and sign out (#1388). The language and theme entries share their logic with the top bar, and the card is announced with the account name and role.
+- The edge policy of the client portal and the demos allows the Yandex Metrika analytics tag (#1326): `https://mc.yandex.ru` in the script sources, and `https://mc.yandex.ru` and `https://mc.yandex.com` in the connect sources, in both the Caddy and the nginx edge.
+
+### Fixed
+
+- The project rules describe how the demo gets its version from the `version:host` job, so the demo admin shows the release version instead of the placeholder after its next deploy (#1325).
+
 ## [0.11.0] - 2026-11-30
 
 ### Added
@@ -22,13 +31,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Accounts on a plain Linux server are isolated from each other (#1454, agent 1.9.0). `ensure-website` gives each account a private `tmp` and `.php-sessions` folder in its home and points the php-fpm pool at them, confines the pool to the home with `open_basedir`, disables `exec`, `passthru`, `shell_exec`, `system`, `proc_open`, `popen` and `pcntl_exec`, and refuses a server whose `/tmp` is not sticky. The `generic-linux` profile now turns `jail_enrol` on, so an account SSH login lands in its jail with `TMPDIR` set to its own `tmp` folder. `install.sh --check` warns when `/tmp` is not sticky and when `/proc` is mounted without `hidepid=2`, with the line to add. A server that already has an `agent.conf` keeps its settings.
 - The days of a free trial count from the activation of the service, not from the order (#1420). A hosting trial the client has not set up yet has no end date, and the end is set when the setup activates the service. A new `TrialDays` column on `ClientServices` holds the copied trial length.
 - A free trial is given only to a verified email address (#1420): `POST /api/me/services/trial` answers `403` with `TRIAL_EMAIL_NOT_VERIFIED` otherwise, so throwaway accounts cannot take the same trial again.
-- The whole account card at the foot of the admin sidebar opens the account menu, and the menu holds the settings page, the language choices, the theme switch and sign out (#1388). The language and theme entries share their logic with the top bar, and the card is announced with the account name and role.
-- The edge policy of the client portal and the demos allows the Yandex Metrika analytics tag (#1326): `https://mc.yandex.ru` in the script sources, and `https://mc.yandex.ru` and `https://mc.yandex.com` in the connect sources, in both the Caddy and the nginx edge.
-
-### Fixed
-
-- The sign-out from the portal account menu under single sign on returns the visitor to the sign in page in the language they were reading (#1551).
-- The project rules describe how the demo gets its version from the `version:host` job, so the demo admin shows the release version instead of the placeholder after its next deploy (#1325).
 
 ## [0.10.4] - 2026-11-30
 

@@ -127,7 +127,7 @@ public sealed class MyServicesController : BaseApiController
     /// <returns>
     /// 201 with the new service id; 400 with <c>VALIDATION_ERROR</c> for a malformed body or <c>PRODUCT_NOT_AVAILABLE</c> when
     /// the product is not on sale, <c>PRODUCT_PRICE_UNAVAILABLE</c> when it has no price; 401 without a session; 403 with <c>CLIENT_PERMISSION_DENIED</c> when the
-    /// user lacks <c>PlaceNewOrders</c>, or with <c>CLIENT_SUSPENDED</c> or <c>CLIENT_CLOSED</c>; 404 with
+    /// user lacks <c>PlaceNewOrders</c>, or with <c>CLIENT_SUSPENDED</c>, <c>CLIENT_CLOSED</c> or <c>TRIAL_EMAIL_NOT_VERIFIED</c> when the client's email address is not verified; 404 with
     /// <c>CLIENT_PROFILE_NOT_FOUND</c> or <c>PRODUCT_NOT_FOUND</c>; 409 with <c>PRODUCT_TRIAL_NOT_AVAILABLE</c> when the product
     /// offers no trial, <c>ORDER_TRIAL_ALREADY_USED</c> when the client already had it, or <c>ORDER_PRODUCT_SOLD_OUT</c> or
     /// <c>ORDER_PRODUCT_ONE_PER_CLIENT</c> when the product's limits refuse it; 429 when the rate limit is hit.

@@ -31,6 +31,8 @@ public sealed class CurrencyConfiguration : IEntityTypeConfiguration<Domain.Bill
         // Eight decimal places keeps 1/390 (0.00256410) exact enough that a round trip through
         // "update product prices" does not drift a whole dram.
         builder.Property(x => x.RateToBase).HasColumnType("numeric(18,8)").IsRequired();
+        builder.Property(x => x.RateUpdatedAt);
+        builder.Property(x => x.IsRateManual).IsRequired();
         builder.Property(x => x.IsBase).IsRequired();
         builder.Property(x => x.IsEnabled).IsRequired();
         // Only one base: a partial unique index over the true rows.

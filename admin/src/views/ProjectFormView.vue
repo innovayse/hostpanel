@@ -8,7 +8,7 @@
  */
 import { computed, reactive, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
-import StorefrontFormShell from '@/components/storefront/StorefrontFormShell.vue'
+import EntityFormShell from '@/components/forms/EntityFormShell.vue'
 import StorefrontImageField from '@/components/storefront/StorefrontImageField.vue'
 import UiButton from '@/components/ui/UiButton.vue'
 import UiIcon from '@/components/ui/UiIcon.vue'
@@ -20,7 +20,7 @@ import UiSchemaForm from '@/components/ui/UiSchemaForm.vue'
 import UiStack from '@/components/ui/UiStack.vue'
 import UiTextarea from '@/components/ui/UiTextarea.vue'
 import UiToggle from '@/components/ui/UiToggle.vue'
-import { useStorefrontForm } from '@/composables/useStorefrontForm'
+import { NUMERIC_ID_ROUTE_KEY, useEntityForm } from '@/composables/useEntityForm'
 import { Icon } from '@/lib/icons'
 import { blankTranslations, collectTranslations, filledLocales, formsFromTranslations, translationErrors } from '@/lib/storefrontTranslations'
 import { ContentLanguage } from '@/locales/contentLanguage'
@@ -122,7 +122,7 @@ const build = (): ProjectPayload => ({
 })
 
 /** The create / edit flow: loading, saving, the dirty flag. */
-const flow = useStorefrontForm<Project, ProjectPayload>({ store, form, listPath: AppRoute.StorefrontProjects, populate, build })
+const flow = useEntityForm<Project, ProjectPayload, number>({ store, routeKey: NUMERIC_ID_ROUTE_KEY, form, listPath: AppRoute.StorefrontProjects, populate, build })
 
 
 /** The sentences under the fields: the store's own, with the translations refusal under the title. */
@@ -164,7 +164,7 @@ const setImage = (index: number, url: string): void => {
 </script>
 
 <template>
-  <StorefrontFormShell
+  <EntityFormShell
     testid="project"
     :title="flow.isEditMode.value ? t('storefront.projects.edit') : t('storefront.projects.create')"
     :save-label="flow.isEditMode.value ? t('shared.save') : t('storefront.projects.create')"
@@ -265,5 +265,5 @@ const setImage = (index: number, url: string): void => {
         />
       </template>
     </UiSchemaForm>
-  </StorefrontFormShell>
+  </EntityFormShell>
 </template>

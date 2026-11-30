@@ -36,7 +36,7 @@ public sealed class ListCurrenciesHandler
             .OrderByDescending(c => c.IsBase)
             .ThenBy(c => c.Code)
             .Select(c => new CurrencyDto(
-                c.Code, c.Numeric, c.Prefix, c.Suffix, c.Decimals, c.RateToBase, c.IsBase, c.IsEnabled))
+                c.Code, c.Numeric, c.Prefix, c.Suffix, c.Decimals, c.RateToBase, c.RateUpdatedAt, c.IsRateManual, c.IsBase, c.IsEnabled))
             .ToListAsync(ct);
 
         return Result<IReadOnlyList<CurrencyDto>>.Success(rows);

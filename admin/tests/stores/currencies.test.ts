@@ -26,23 +26,23 @@ describe('currenciesStore mutations', () => {
     vi.unstubAllGlobals()
   })
 
-  it('upsert returns true and refreshes the list', async () => {
+  it('update returns true and refreshes the list', async () => {
     const fetchMock = vi.fn()
       .mockResolvedValueOnce(json({}))
       .mockResolvedValueOnce(json([]))
     vi.stubGlobal('fetch', fetchMock)
     const store = useCurrenciesStore()
 
-    expect(await store.upsert('EUR', {} as never)).toBe(true)
+    expect(await store.update('EUR', {} as never)).toBe(true)
     expect(fetchMock).toHaveBeenCalledTimes(2)
     expect(store.actionError).toBeNull()
   })
 
-  it('upsert returns false and stores the API sentence on refusal', async () => {
+  it('update returns false and stores the API sentence on refusal', async () => {
     vi.stubGlobal('fetch', vi.fn().mockResolvedValue(refusal()))
     const store = useCurrenciesStore()
 
-    expect(await store.upsert('EUR', {} as never)).toBe(false)
+    expect(await store.update('EUR', {} as never)).toBe(false)
     expect(store.actionError).toBe('Not allowed.')
   })
 

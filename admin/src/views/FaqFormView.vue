@@ -7,7 +7,7 @@
  */
 import { computed, reactive, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
-import StorefrontFormShell from '@/components/storefront/StorefrontFormShell.vue'
+import EntityFormShell from '@/components/forms/EntityFormShell.vue'
 import UiInput from '@/components/ui/UiInput.vue'
 import UiLocalizedField from '@/components/ui/UiLocalizedField.vue'
 import UiNumberInput from '@/components/ui/UiNumberInput.vue'
@@ -15,7 +15,7 @@ import UiSchemaForm from '@/components/ui/UiSchemaForm.vue'
 import UiSelect from '@/components/ui/UiSelect.vue'
 import UiTextarea from '@/components/ui/UiTextarea.vue'
 import UiToggle from '@/components/ui/UiToggle.vue'
-import { useStorefrontForm } from '@/composables/useStorefrontForm'
+import { NUMERIC_ID_ROUTE_KEY, useEntityForm } from '@/composables/useEntityForm'
 import { blankTranslations, collectTranslations, filledLocales, formsFromTranslations } from '@/lib/storefrontTranslations'
 import { ContentLanguage } from '@/locales/contentLanguage'
 import { useFaqsStore } from '@/stores/faqs'
@@ -96,12 +96,12 @@ const build = (): FaqPayload => ({
 })
 
 /** The create / edit flow: loading, saving, the dirty flag. */
-const flow = useStorefrontForm<Faq, FaqPayload>({ store, form, listPath: AppRoute.StorefrontFaqs, populate, build })
+const flow = useEntityForm<Faq, FaqPayload, number>({ store, routeKey: NUMERIC_ID_ROUTE_KEY, form, listPath: AppRoute.StorefrontFaqs, populate, build })
 
 </script>
 
 <template>
-  <StorefrontFormShell
+  <EntityFormShell
     testid="faq"
     :title="flow.isEditMode.value ? t('storefront.faqs.edit') : t('storefront.faqs.create')"
     :save-label="flow.isEditMode.value ? t('shared.save') : t('storefront.faqs.create')"
@@ -152,5 +152,5 @@ const flow = useStorefrontForm<Faq, FaqPayload>({ store, form, listPath: AppRout
         />
       </template>
     </UiSchemaForm>
-  </StorefrontFormShell>
+  </EntityFormShell>
 </template>

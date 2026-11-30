@@ -20,7 +20,7 @@ import UiStatusBadge from '@/components/ui/UiStatusBadge.vue'
 
 /** The base currency. */
 const usd: CurrencyDto = {
-  code: 'USD', numeric: '840', prefix: '$', suffix: '', decimals: 2, rateToBase: 1, isBase: true, isEnabled: true,
+  code: 'USD', numeric: '840', prefix: '$', suffix: '', decimals: 2, rateToBase: 1, isBase: true, isEnabled: true, rateUpdatedAt: null, isRateManual: false,
 }
 
 /** A second currency a product can be sold in. */

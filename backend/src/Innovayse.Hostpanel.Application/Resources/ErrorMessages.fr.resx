@@ -1579,6 +1579,9 @@
   <data name="ORDER_TRIAL_ALREADY_USED" xml:space="preserve">
     <value>Vous avez déjà utilisé l'essai gratuit de ce produit.</value>
   </data>
+  <data name="TRIAL_EMAIL_NOT_VERIFIED" xml:space="preserve">
+    <value>Vérifiez votre adresse e-mail pour démarrer l'essai gratuit.</value>
+  </data>
   <data name="PRODUCT_TRIAL_NOT_AVAILABLE" xml:space="preserve">
     <value>Ce produit ne propose pas d'essai gratuit.</value>
   </data>

@@ -14,5 +14,6 @@ public sealed class GetDashboardChartsValidator : LocalizedValidator<GetDashboar
         : base(localizer)
     {
         RuleFor(x => x.Period).IsInEnum().WithMessage(L["DashboardPeriodInvalid"]);
+        RuleFor(x => x.Currency).MustBeCurrencyCode(L["CurrencyCodeInvalid"]).When(x => x.Currency is not null);
     }
 }

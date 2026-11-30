@@ -22,7 +22,8 @@
     "decimals": "Decimales",
     "rateToBase": "Tasa a la base",
     "base": "Base",
-    "enabled": "Habilitada"
+    "enabled": "Habilitada",
+    "rateUpdatedAt": "Tasa actualizada"
   },
   "makeBase": "Establecer como base",
   "baseBadge": "Base",
@@ -47,7 +48,9 @@
     "ratesUpdated": "Tasas actualizadas: {updated}{missing}",
     "ratesMissing": "; no cotizadas: {codes}",
     "pricesUpdated": "{count} fila de precio de producto recalculada. | {count} filas de precio de producto recalculadas.",
-    "none": "ninguna"
+    "none": "ninguna",
+    "rateReleased": "La tasa de {code} ya no está fijada y la próxima actualización puede cambiarla.",
+    "ratesManual": "; se mantienen como se fijaron a mano: {codes}"
   },
   "form": {
     "editTitle": "Editar moneda",
@@ -70,11 +73,19 @@
     "formatSample": "Ejemplo de formato: 2.99 → {sample}",
     "decimals": "Decimales",
     "rateToBase": "Tasa a la base",
+    "decimalsPlaceholder": "ej. 2",
+    "rateToBasePlaceholder": "ej. 1",
     "rateToBaseBaseHint": "La moneda base siempre vale 1 de sí misma.",
     "enabled": {
       "label": "Habilitada",
       "baseHint": "La moneda base siempre está habilitada.",
       "hint": "Si los pagadores pueden ser facturados en esta moneda"
-    }
-  }
+    },
+    "display": "Formato",
+    "rate": "Tasa",
+    "rateToBasePinHint": "Cambiar la tasa la fija: la actualización diaria y el botón de actualizar omiten esta moneda hasta que la liberes.",
+    "notFound": "No se encontró la moneda {key}."
+  },
+  "releaseRate": "Liberar tasa manual",
+  "manualBadge": "Manual"
 }

@@ -1710,6 +1710,15 @@
   <data name="TaxRuleRegionInvalid" xml:space="preserve">
     <value>Մարզը չպետք է գերազանցի 100 նիշը։</value>
   </data>
+  <data name="TaxRuleTypeInvalid" xml:space="preserve">
+    <value>Հարկի տեսակը անվավեր է։</value>
+  </data>
+  <data name="TaxRuleAppliesToInvalid" xml:space="preserve">
+    <value>Հարկի կանոնի լսարանը անվավեր է։</value>
+  </data>
+  <data name="TaxRuleDefaultRegionInvalid" xml:space="preserve">
+    <value>Լռելյայն հարկի կանոնը գործում է բոլոր երկրների համար, ուստի այն մարզ չունի։</value>
+  </data>
   <data name="TaxRuleRateInvalid" xml:space="preserve">
     <value>Հարկի դրույքը պետք է լինի 0-ից 100 տոկոս։</value>
   </data>

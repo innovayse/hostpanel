@@ -281,6 +281,8 @@ watch(
       <UiTableBody>
         <UiTableRow v-for="item in invoice.items" :key="item.id" hoverable>
           <UiTableCell>{{ item.description }}</UiTableCell>
+          <UiTableCell numeric muted>{{ item.taxRate }}%</UiTableCell>
+          <UiTableCell numeric muted>{{ formatPlainAmount(item.taxAmount, props.invoice.currency) }}</UiTableCell>
           <UiTableCell numeric>{{ formatPlainAmount(item.amount, props.invoice.currency) }}</UiTableCell>
         </UiTableRow>
       </UiTableBody>

@@ -9,6 +9,7 @@
           <UiDescriptionItem :label="$t('client.profile.email')" :value="user.email" value-class="break-all" />
           <UiDescriptionItem :label="$t('client.profile.paymentMethod')" :value="paymentMethodLabel" />
           <UiDescriptionItem v-if="ownsLanguage" :label="$t('client.profile.language')" :value="languageLabel" />
+          <UiDescriptionItem v-if="user.currency" :label="$t('client.profile.currency')" :value="currencyLabel" data-testid="profile-view-currency" />
         </UiGrid>
       </UiCard>
 
@@ -59,6 +60,8 @@ interface Props {
   paymentMethodLabel: string
   /** The stored language as a name a person reads. */
   languageLabel: string
+  /** The billing currency as a name a person reads. */
+  currencyLabel: string
   /** Whether this deployment stores the language (false under SSO). */
   ownsLanguage: boolean
   /** The decoded email preferences. */

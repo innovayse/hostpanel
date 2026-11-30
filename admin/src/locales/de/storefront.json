@@ -7,7 +7,6 @@
     "es": "Spanisch",
     "fr": "Französisch"
   },
-  "notFound": "Eintrag #{id} wurde nicht gefunden.",
   "list": {
     "reorder": "Neu anordnen",
     "moveUp": "Nach oben",
@@ -15,9 +14,6 @@
     "orderSaved": "Reihenfolge gespeichert."
   },
   "form": {
-    "unsavedChanges": "Ungespeicherte Änderungen",
-    "unsavedChangesMessage": "Sie haben ungespeicherte Änderungen. Möchten Sie die Seite wirklich verlassen?",
-    "leave": "Verlassen",
     "removeImage": "Bild entfernen",
     "imageHint": "JPEG, PNG, WebP, SVG, max. 5 MB",
     "pasteImageUrl": "Oder Bild-URL einfügen",

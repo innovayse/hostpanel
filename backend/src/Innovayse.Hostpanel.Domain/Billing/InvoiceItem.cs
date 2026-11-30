@@ -11,6 +11,12 @@ public sealed class InvoiceItem : BaseEntity
     /// <summary>Longest line description an invoice stores, the column's limit; every writer of a description stays within it.</summary>
     public const int DescriptionMaxLength = 500;
 
+    /// <summary>Highest tax rate in percent a line stores, the limit of its numeric(5,2) column.</summary>
+    public const decimal MaxTaxRate = 999.99m;
+
+    /// <summary>Decimals the stored unit price keeps; a price before tax worked out from a line's net amount is rounded to them.</summary>
+    private const int UnitPriceDecimals = 4;
+
     /// <summary>Gets the FK to the parent <see cref="Invoice"/> (set by EF after save).</summary>
     public int InvoiceId { get; private set; }
 
@@ -106,8 +112,21 @@ public sealed class InvoiceItem : BaseEntity
     /// <summary>Gets the number of units.</summary>
     public int Quantity { get; private set; }
 
-    /// <summary>Gets the line total (<see cref="UnitPrice"/> × <see cref="Quantity"/>).</summary>
+    /// <summary>
+    /// Gets the line total (<see cref="UnitPrice"/> × <see cref="Quantity"/>), except on a line raised from a price that
+    /// includes tax, where it is the net amount in the invoice currency's minor unit and <see cref="UnitPrice"/> is that
+    /// amount per unit to four decimals.
+    /// </summary>
     public decimal Amount { get; private set; }
+
+    /// <summary>Gets the tax rate in percent this line was taxed at: the invoice's rate when it was last recalculated, 0 for a line of an untaxed or reverse charge invoice.</summary>
+    public decimal TaxRate { get; private set; }
+
+    /// <summary>
+    /// Gets the tax charged on this line, in the invoice currency. The lines' amounts add up to the invoice's
+    /// <see cref="Invoice.Tax"/> exactly, because the invoice shares its rounded tax out over the lines.
+    /// </summary>
+    public decimal TaxAmount { get; private set; }
 
     /// <summary>EF Core parameterless constructor: do not call directly.</summary>
     private InvoiceItem() { }
@@ -295,5 +314,27 @@ public sealed class InvoiceItem : BaseEntity
         UnitPrice = unitPrice;
         Quantity = quantity;
         Amount = unitPrice * quantity;
+    }
+
+    /// <summary>Records the tax the invoice put on this line. Only <see cref="Invoice"/> calls it, whenever it recalculates its totals.</summary>
+    /// <param name="taxRate">The invoice's tax rate in percent.</param>
+    /// <param name="taxAmount">The part of the invoice's tax that falls on this line, in the invoice currency.</param>
+    internal void ApplyTax(decimal taxRate, decimal taxAmount)
+    {
+        TaxRate = taxRate;
+        TaxAmount = taxAmount;
+    }
+
+    /// <summary>
+    /// Replaces the line total, which includes tax, with its net amount, and sets the unit price to that amount per unit to
+    /// the four decimals the price is stored with. The amount is kept as given, not recomputed from the rounded unit price,
+    /// so the error of the rounding does not grow with the quantity. Only <see cref="Invoice"/> calls it, when a new invoice
+    /// is raised from prices that include tax.
+    /// </summary>
+    /// <param name="netAmount">The line's amount before tax, already rounded to the invoice currency's minor unit.</param>
+    internal void ExcludeTax(decimal netAmount)
+    {
+        UnitPrice = Math.Round(netAmount / Quantity, UnitPriceDecimals, MidpointRounding.AwayFromZero);
+        Amount = netAmount;
     }
 }

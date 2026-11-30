@@ -26,6 +26,7 @@ export const CURRENCIES_TABLE: SkeletonTable = {
     { key: 'format', label: 'currencies.table.format', align: 'left' },
     { key: 'decimals', label: 'currencies.table.decimals', numeric: true },
     { key: 'rateToBase', label: 'currencies.table.rateToBase', numeric: true },
+    { key: 'rateUpdatedAt', label: 'currencies.table.rateUpdatedAt', align: 'left' },
     { key: 'base', label: 'currencies.table.base', align: 'left', kind: UiColumnKind.Status },
     { key: 'enabled', label: 'currencies.table.enabled', align: 'left', kind: UiColumnKind.Status },
     { key: 'actions', actions: true },

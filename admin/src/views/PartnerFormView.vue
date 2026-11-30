@@ -7,14 +7,14 @@
  */
 import { computed, reactive, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
-import StorefrontFormShell from '@/components/storefront/StorefrontFormShell.vue'
+import EntityFormShell from '@/components/forms/EntityFormShell.vue'
 import StorefrontImageField from '@/components/storefront/StorefrontImageField.vue'
 import UiInput from '@/components/ui/UiInput.vue'
 import UiLocalizedField from '@/components/ui/UiLocalizedField.vue'
 import UiNumberInput from '@/components/ui/UiNumberInput.vue'
 import UiSchemaForm from '@/components/ui/UiSchemaForm.vue'
 import UiToggle from '@/components/ui/UiToggle.vue'
-import { useStorefrontForm } from '@/composables/useStorefrontForm'
+import { NUMERIC_ID_ROUTE_KEY, useEntityForm } from '@/composables/useEntityForm'
 import { blankTranslations, collectTranslations, filledLocales, formsFromTranslations, translationErrors } from '@/lib/storefrontTranslations'
 import { ContentLanguage } from '@/locales/contentLanguage'
 import { usePartnersStore } from '@/stores/partners'
@@ -88,7 +88,7 @@ const activeLocale = ref<ContentLanguage>(ContentLanguage.En)
 const filled = computed(() => filledLocales(form.translations, isFilled))
 
 /** The create / edit flow: loading, saving, the dirty flag. */
-const flow = useStorefrontForm<Partner, PartnerPayload>({ store, form, listPath: AppRoute.StorefrontPartners, populate, build })
+const flow = useEntityForm<Partner, PartnerPayload, number>({ store, routeKey: NUMERIC_ID_ROUTE_KEY, form, listPath: AppRoute.StorefrontPartners, populate, build })
 
 
 /** The sentences under the fields: the store's own, with the translations refusal under the name. */
@@ -99,7 +99,7 @@ const hints = computed(() => ({ isActive: t('storefront.partners.activeHint') })
 </script>
 
 <template>
-  <StorefrontFormShell
+  <EntityFormShell
     testid="partner"
     :title="flow.isEditMode.value ? t('storefront.partners.edit') : t('storefront.partners.create')"
     :save-label="flow.isEditMode.value ? t('shared.save') : t('storefront.partners.create')"
@@ -143,5 +143,5 @@ const hints = computed(() => ({ isActive: t('storefront.partners.activeHint') })
         <UiInput :id="id" v-model="form.translations[activeLocale].name" type="text" :placeholder="t('storefront.partners.namePlaceholder')" data-testid="partner-form-name" />
       </template>
     </UiSchemaForm>
-  </StorefrontFormShell>
+  </EntityFormShell>
 </template>

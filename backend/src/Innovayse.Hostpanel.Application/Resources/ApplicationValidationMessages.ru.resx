@@ -1710,6 +1710,15 @@
   <data name="TaxRuleRegionInvalid" xml:space="preserve">
     <value>Регион не должен превышать 100 символов.</value>
   </data>
+  <data name="TaxRuleTypeInvalid" xml:space="preserve">
+    <value>Недопустимый вид налога.</value>
+  </data>
+  <data name="TaxRuleAppliesToInvalid" xml:space="preserve">
+    <value>Недопустимая аудитория правила налога.</value>
+  </data>
+  <data name="TaxRuleDefaultRegionInvalid" xml:space="preserve">
+    <value>Правило налога по умолчанию действует для всех стран, поэтому у него нет региона.</value>
+  </data>
   <data name="TaxRuleRateInvalid" xml:space="preserve">
     <value>Налоговая ставка должна быть от 0 до 100 процентов.</value>
   </data>

@@ -87,8 +87,8 @@ public static class StatusMapping
             // Exact row: the product has no free trial to order, a state conflict whose name carries no CONFLICT / ALREADY token.
             // (ORDER_TRIAL_ALREADY_USED reaches 409 through the ALREADY token arm.)
             "PRODUCT_TRIAL_NOT_AVAILABLE" => new(409, "Conflict"),
-            // Exact rows: fraud detection refused the request, a policy refusal and not a malformed request.
-            "ORDER_FRAUD_REJECTED" or "REGISTRATION_FRAUD_REJECTED" => new(403, "Forbidden"),
+            // Exact rows: fraud detection refused the request, or the free trial needs a verified email: a policy refusal and not a malformed request.
+            "ORDER_FRAUD_REJECTED" or "REGISTRATION_FRAUD_REJECTED" or "TRIAL_EMAIL_NOT_VERIFIED" => new(403, "Forbidden"),
             // Exact row: the plan change request is in a status that refuses the move, or the service left its plan since it was
             // made, a state conflict whose name carries no CONFLICT / ALREADY token for the generic arms.
             "SERVICE_CHANGE_INVALID_STATE" => new(409, "Conflict"),

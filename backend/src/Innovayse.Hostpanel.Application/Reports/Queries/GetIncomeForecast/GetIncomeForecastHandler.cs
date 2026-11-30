@@ -47,7 +47,7 @@ public sealed class GetIncomeForecastHandler
 
         var year = query.Year ?? _clock.UtcNow.UtcDateTime.Year;
 
-        var income = await _context.GetYearIncomeAsync(year, ct);
+        var income = await _context.GetYearIncomeAsync(year, null, ct);
         var monthly = income.Months;
 
         // Each window is trailing and clamped at January, so the early months sum fewer than

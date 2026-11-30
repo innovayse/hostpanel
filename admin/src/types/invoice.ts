@@ -19,6 +19,10 @@ export interface InvoiceItem {
   quantity: number
   /** Line total (unitPrice x quantity). */
   amount: number
+  /** Tax rate in percent the line was taxed at; 0 when the invoice carries no tax. */
+  taxRate: number
+  /** Tax on the line, in the invoice currency; the lines' tax adds up to the invoice's tax. */
+  taxAmount: number
   /** SKU of the product the line was sold from, from its product snapshot; `null` for a line without one (a domain, a manual line). */
   sku: string | null
 }

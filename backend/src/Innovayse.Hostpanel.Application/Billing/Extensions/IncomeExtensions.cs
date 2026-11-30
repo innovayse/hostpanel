@@ -89,6 +89,23 @@ public static class IncomeExtensions
         return entries.Where(e => e.At >= from && e.At < to);
     }
 
+    /// <summary>Limits the income rows to the invoices of one currency.</summary>
+    /// <param name="entries">The income rows.</param>
+    /// <param name="currency">ISO 4217 code of the invoice currency to keep (any case), or <see langword="null"/> or empty for every currency.</param>
+    /// <returns>The filtered query; a code no invoice carries keeps nothing.</returns>
+    public static IQueryable<IncomeEntry> InCurrency(this IQueryable<IncomeEntry> entries, string? currency)
+    {
+        ArgumentNullException.ThrowIfNull(entries);
+
+        if (string.IsNullOrEmpty(currency))
+        {
+            return entries;
+        }
+
+        var code = currency.ToUpperInvariant();
+        return entries.Where(e => e.Currency == code);
+    }
+
     /// <summary>Sums the income inside a window per calendar day and currency, as the database groups it.</summary>
     /// <param name="entries">The income rows.</param>
     /// <param name="window">The days to sum on; rows outside it are left out.</param>
@@ -131,9 +148,10 @@ public static class IncomeExtensions
     /// <summary>Sums the income of each month of a calendar year, converted to the base currency.</summary>
     /// <param name="context">The module's data context.</param>
     /// <param name="year">The calendar year (UTC).</param>
+    /// <param name="currency">ISO 4217 code of the invoice currency to count only, or <see langword="null"/> or empty for every currency.</param>
     /// <param name="ct">Cancellation token.</param>
     /// <returns>Twelve monthly amounts in the base currency.</returns>
-    public static async Task<YearIncome> GetYearIncomeAsync(this IHostpanelDbContext context, int year, CancellationToken ct)
+    public static async Task<YearIncome> GetYearIncomeAsync(this IHostpanelDbContext context, int year, string? currency, CancellationToken ct)
     {
         ArgumentNullException.ThrowIfNull(context);
 
@@ -143,6 +161,7 @@ public static class IncomeExtensions
         // The database sums per currency and month; only those few rows come back to be converted.
         var sums = await context.IncomeEntries()
             .Within(from, to)
+            .InCurrency(currency)
             .GroupBy(e => new { e.Currency, e.At.Month })
             .Select(g => new { g.Key.Currency, g.Key.Month, Amount = g.Sum(e => e.Amount) })
             .ToListAsync(ct);

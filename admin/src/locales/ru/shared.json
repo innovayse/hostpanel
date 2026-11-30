@@ -234,5 +234,10 @@
   "signOut": "Выйти",
   "viewAll": "Показать все",
   "createQuote": "Создать предложение",
-  "createInvoice": "Создать счёт"
+  "createInvoice": "Создать счёт",
+  "allCurrencies": "Все валюты",
+  "entryNotFound": "Запись №{key} не найдена.",
+  "unsavedChanges": "Несохранённые изменения",
+  "unsavedChangesMessage": "У вас есть несохранённые изменения. Вы уверены, что хотите уйти?",
+  "leave": "Уйти"
 }

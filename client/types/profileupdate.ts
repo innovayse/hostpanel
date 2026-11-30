@@ -8,8 +8,7 @@ import type { ContactNotifications } from '~/types/contactnotifications'
 
 /**
  * The members a client may change on their own profile, under the backend's camelCase names.
- * Every member is optional: one left out keeps the stored value. Staff-owned fields (currency,
- * admin notes, billing settings, status) are not part of it, and neither is the sign-in address,
+ * Every member is optional: one left out keeps the stored value. Staff-owned fields (admin notes, billing settings, status) are not part of it, and neither is the sign-in address,
  * which changes only through `EmailChangeInput` and a mailed confirmation.
  */
 export interface ProfileUpdate {
@@ -42,6 +41,8 @@ export interface ProfileUpdate {
   paymentMethod?: string
   /** VAT number, with or without its country prefix; empty clears it. It is checked against the VAT number service once saved. */
   vatNumber?: string
+  /** ISO 4217 code of the enabled currency to bill in; the backend refuses a change while a live invoice or a credit balance exists. */
+  currency?: string
   /** Email notification flags, replaced as a group. */
   notifications?: ContactNotifications
 }

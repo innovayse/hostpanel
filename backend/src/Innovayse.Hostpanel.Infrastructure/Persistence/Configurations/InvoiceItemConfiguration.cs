@@ -86,5 +86,9 @@ public sealed class InvoiceItemConfiguration : IEntityTypeConfiguration<InvoiceI
         builder.Property(x => x.DiscountPercent).HasColumnType("numeric(5,2)").HasDefaultValue(0m).IsRequired();
         builder.Property(x => x.Quantity).IsRequired();
         builder.Property(x => x.Amount).HasColumnType("numeric(18,4)").IsRequired();
+
+        // The tax this line carries, as the invoice shared it out when it last recalculated: same widths as the invoice's own rate and tax.
+        builder.Property(x => x.TaxRate).HasColumnType("numeric(5,2)").HasDefaultValue(0m).IsRequired();
+        builder.Property(x => x.TaxAmount).HasColumnType("numeric(18,4)").HasDefaultValue(0m).IsRequired();
     }
 }

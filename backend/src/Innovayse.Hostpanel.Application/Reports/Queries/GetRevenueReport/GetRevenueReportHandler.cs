@@ -24,7 +24,7 @@ public sealed class GetRevenueReportHandler
     /// <summary>
     /// Returns daily income totals for the requested window, in the base currency.
     /// </summary>
-    /// <param name="query">The revenue report query with its start and end.</param>
+    /// <param name="query">The revenue report query with its start and end and, if any, the invoice currency to limit it to.</param>
     /// <param name="ct">Cancellation token.</param>
     /// <returns>
     /// Success with one item per day that had income, ordered by date. A start after the end simply
@@ -38,6 +38,7 @@ public sealed class GetRevenueReportHandler
         // The database sums per currency and day; only those rows come back to be converted.
         var sums = await _context.IncomeEntries()
             .Within(query.StartDate, query.EndDate)
+            .InCurrency(query.Currency)
             .GroupBy(e => new { e.Currency, e.At.Year, e.At.Month, e.At.Day })
             .Select(g => new { g.Key.Currency, g.Key.Year, g.Key.Month, g.Key.Day, Amount = g.Sum(e => e.Amount) })
             .ToListAsync(ct);

@@ -769,6 +769,9 @@ public static class HostpanelErrorCodes
     /// <summary>The client already used the free trial of this product, which is granted once per client (409).</summary>
     public const string ORDER_TRIAL_ALREADY_USED = "ORDER_TRIAL_ALREADY_USED";
 
+    /// <summary>The caller's email is not verified, and a free trial is given only to a verified email so throwaway accounts cannot take it again (403).</summary>
+    public const string TRIAL_EMAIL_NOT_VERIFIED = "TRIAL_EMAIL_NOT_VERIFIED";
+
     /// <summary>The product offers no free trial, so a trial cannot be ordered for it (409).</summary>
     public const string PRODUCT_TRIAL_NOT_AVAILABLE = "PRODUCT_TRIAL_NOT_AVAILABLE";
 

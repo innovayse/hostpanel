@@ -14,16 +14,17 @@ public sealed class ClientServiceTrialTests
     /// <summary>The trial rules used: 14 days, auto-convert, reminders 3 and 1, grace 3.</summary>
     private static readonly ProductTrial Rules = new(true, 14, true, new[] { 3, 1 }, 3);
 
-    /// <summary>Starting a trial sets Active, the end date and a copy of the product's rules.</summary>
+    /// <summary>Starting a trial sets Active, the length and a copy of the product's rules, and leaves the countdown unstarted.</summary>
     [Fact]
-    public void StartTrial_SetsActiveStatusEndDateAndTheProductsRules()
+    public void StartTrial_SetsActiveStatusLengthAndTheProductsRulesWithoutAnEndDate()
     {
         var service = ClientService.Create(1, 2, BillingCycle.Monthly, Now);
 
-        service.StartTrial(Rules, Now);
+        service.StartTrial(Rules);
 
         service.TrialStatus.Should().Be(TrialStatus.Active);
-        service.TrialEndsAt.Should().Be(Now.AddDays(14));
+        service.TrialDays.Should().Be(14);
+        service.TrialEndsAt.Should().BeNull();
         service.TrialAutoConvert.Should().BeTrue();
         service.TrialGracePeriodDays.Should().Be(3);
         service.TrialReminderDays.Should().Be("3,1");
@@ -36,36 +37,40 @@ public sealed class ClientServiceTrialTests
         var active = ClientService.Create(1, 2, BillingCycle.Monthly, Now);
         active.ActivateDigital(Now);
         var trial = ClientService.Create(1, 2, BillingCycle.Monthly, Now);
-        trial.StartTrial(Rules, Now);
+        trial.StartTrial(Rules);
 
-        var onActive = () => active.StartTrial(Rules, Now);
-        var onTrial = () => trial.StartTrial(Rules, Now);
+        var onActive = () => active.StartTrial(Rules);
+        var onTrial = () => trial.StartTrial(Rules);
 
         onActive.Should().Throw<DomainRuleException>();
         onTrial.Should().Throw<DomainRuleException>();
     }
 
-    /// <summary>Digital activation of a trial renews at the trial end.</summary>
+    /// <summary>Digital activation of a trial starts the countdown and renews at the trial end.</summary>
     [Fact]
-    public void ActivateDigital_OfATrialSetsNextRenewalToTheTrialEnd()
+    public void ActivateDigital_OfATrialStartsTheCountdownAndRenewsAtTheTrialEnd()
     {
         var service = ClientService.Create(1, 2, BillingCycle.Monthly, Now);
-        service.StartTrial(Rules, Now);
+        service.StartTrial(Rules);
 
         service.ActivateDigital(Now);
 
+        service.TrialEndsAt.Should().Be(Now.AddDays(14));
         service.NextRenewalAt.Should().Be(service.TrialEndsAt);
     }
 
-    /// <summary>Provisioned activation of a trial renews at the trial end.</summary>
+    /// <summary>Provisioned activation of a trial counts the days from the activation, not from the order, and renews at the trial end.</summary>
     [Fact]
-    public void Activate_OfATrialSetsNextRenewalToTheTrialEnd()
+    public void Activate_OfATrialCountsTheDaysFromTheActivationAndRenewsAtTheTrialEnd()
     {
         var service = ClientService.Create(1, 2, BillingCycle.Annual, Now);
-        service.StartTrial(Rules, Now);
+        service.StartTrial(Rules);
 
-        service.Activate("acct", Now, Now);
+        var activatedAt = Now.AddDays(5);
 
+        service.Activate("acct", activatedAt, activatedAt);
+
+        service.TrialEndsAt.Should().Be(activatedAt.AddDays(14));
         service.NextRenewalAt.Should().Be(service.TrialEndsAt);
     }
 
@@ -88,7 +93,7 @@ public sealed class ClientServiceTrialTests
         var service = ClientService.CreateOrdered(1, 2, BillingCycle.Monthly, null, 0m, 10m, null, null, Now, trial: Rules);
 
         service.TrialStatus.Should().Be(TrialStatus.Active);
-        service.TrialEndsAt.Should().Be(Now.AddDays(14));
+        service.TrialEndsAt.Should().BeNull();
         service.TrialAutoConvert.Should().BeTrue();
         service.TrialGracePeriodDays.Should().Be(3);
         service.TrialReminderDays.Should().Be("3,1");
@@ -127,7 +132,8 @@ public sealed class ClientServiceTrialTests
     public void TrialDaysLeft_OfAnActiveTrial_RoundsUp(int hoursAfterStart, int expected)
     {
         var service = ClientService.Create(1, 2, BillingCycle.Monthly, Now);
-        service.StartTrial(Rules, Now);
+        service.StartTrial(Rules);
+        service.ActivateDigital(Now);
 
         service.TrialDaysLeft(Now.AddHours(hoursAfterStart)).Should().Be(expected);
     }
@@ -137,7 +143,8 @@ public sealed class ClientServiceTrialTests
     public void TrialDaysLeft_AfterTheEnd_IsZero()
     {
         var service = ClientService.Create(1, 2, BillingCycle.Monthly, Now);
-        service.StartTrial(Rules, Now);
+        service.StartTrial(Rules);
+        service.ActivateDigital(Now);
 
         service.TrialDaysLeft(Now.AddDays(14)).Should().Be(0);
         service.TrialDaysLeft(Now.AddDays(30)).Should().Be(0);

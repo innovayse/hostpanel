@@ -36,6 +36,18 @@ The **base currency** is always enabled and always has a rate of 1. It cannot be
 Update Product Prices overwrites your existing product prices. This cannot be undone.
 </Callout>
 
+### Pinned rates and the update date
+
+Changing the **Rate to Base** of a currency by hand pins it: the daily update and the **Update Exchange Rates** button then skip that currency, and the result message lists it as kept as set by hand. A pinned currency carries a **Manual** badge in the list. Use **Release manual rate** in its row actions to let the next update overwrite the rate again; releasing does not change the stored rate. Making a currency the base clears its pin. The **Rate updated** column shows when the rate last changed, whether by an update, a manual edit or a base switch, and stays empty until it has.
+
+### Which currency a client pays in
+
+A client chooses the billing currency in the **Currency** field of their profile in the client area. The field appears only when more than one currency is enabled, and the list holds the enabled currencies only. The change is refused while the account has an invoice or holds a credit balance, so amounts already invoiced or credited are never left in the old currency. A staff member changes a client's currency from the client's profile under the same rules.
+
+### Currency filter in income reports
+
+The revenue and annual income reports have a **Currency** filter. It limits the report to the invoices issued in that currency, and **All currencies** counts every invoice. The amounts are always shown in the base currency, converted at the configured rates, whichever currency the filter names.
+
 ## Exchange rate source
 
 The **Exchange rate source** card above the table chooses the bank the rates are taken from, for the daily update and the button alike. The choice is the `billing.exchange_rates.provider` setting and applies from the next update, without a restart.
@@ -76,7 +88,6 @@ Individual services can override the automatic suspension and termination behavi
 - **Automatic billing**: whether renewal invoices are raised automatically for this service.
 - **Override Auto-Suspend**: prevent the global rule from suspending this service.
 - **Auto-Terminate End of Cycle**: terminate at the end of the billing period instead of waiting for the global rule.
-
 
 ## Renewal settings
 

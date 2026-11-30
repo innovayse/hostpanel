@@ -10,7 +10,9 @@
     "country": "País",
     "region": "Región",
     "rate": "Tipo",
-    "enabled": "Estado"
+    "enabled": "Estado",
+    "type": "Tipo",
+    "appliesTo": "Se aplica a"
   },
   "wholeCountry": "Todo el país",
   "enabledBadge": "Activado",
@@ -30,7 +32,8 @@
     },
     "country": {
       "label": "País",
-      "placeholder": "Selecciona un país"
+      "placeholder": "Selecciona un país",
+      "hint": "Elija Regla predeterminada para la tarifa que se usa cuando ninguna otra regla coincide. No tiene región."
     },
     "region": {
       "label": "Región",
@@ -44,6 +47,40 @@
     "enabled": {
       "label": "Activado",
       "hint": "Solo se usan las reglas activadas en las facturas nuevas."
+    },
+    "type": {
+      "label": "Tipo de impuesto",
+      "placeholder": "Seleccione un tipo de impuesto"
+    },
+    "appliesTo": {
+      "label": "Se aplica a",
+      "placeholder": "Seleccione a quién se aplica",
+      "hint": "Un cliente con identificación fiscal es una empresa, cualquier otro es un particular."
+    }
+  },
+  "defaultRule": "Regla predeterminada",
+  "types": {
+    "Vat": "IVA",
+    "Gst": "GST",
+    "SalesTax": "Impuesto sobre ventas",
+    "Other": "Otro"
+  },
+  "audiences": {
+    "All": "Todos los clientes",
+    "Individuals": "Particulares",
+    "Businesses": "Empresas"
+  },
+  "settings": {
+    "title": "Ajustes de impuestos",
+    "description": "Interruptores que deciden si se añade impuesto a las facturas nuevas y cómo.",
+    "notSeeded": "El ajuste {key} aún no existe. Reinicie la API para que se cree.",
+    "enabled": {
+      "label": "Añadir impuesto a las facturas nuevas",
+      "hint": "Si está desactivado, ninguna factura recibe impuesto automáticamente."
+    },
+    "pricesIncludeTax": {
+      "label": "Los precios incluyen impuesto",
+      "hint": "Si está activado, los precios ya incluyen el impuesto del cliente y la factura muestra el precio sin impuesto y el impuesto por separado. Un cliente que no debe impuesto paga el precio indicado."
     }
   }
 }

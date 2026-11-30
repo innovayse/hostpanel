@@ -42,7 +42,7 @@ public sealed class GetDashboardChartsHandler
     }
 
     /// <summary>Reads the series for the period.</summary>
-    /// <param name="query">The period to cover.</param>
+    /// <param name="query">The period to cover and, if any, the invoice currency to limit the income series to.</param>
     /// <param name="ct">Cancellation token.</param>
     /// <returns>Success with the series, every amount in the base currency. This use case refuses nothing.</returns>
     public async Task<Result<DashboardChartsDto>> HandleAsync(GetDashboardChartsQuery query, CancellationToken ct)
@@ -52,7 +52,7 @@ public sealed class GetDashboardChartsHandler
         var window = DashboardWindow.Create(query.Period, _clock.UtcNow, _clock.TimeZone);
         var rates = await _context.GetBaseCurrencyRatesAsync(ct);
 
-        var income = await ReadIncomeAsync(window, rates, ct);
+        var income = await ReadIncomeAsync(window, query.Currency, rates, ct);
 
         // Orders count as the monthly orders report counts them: a cancelled or fraud order sold nothing.
         var newOrders = await _context.Orders
@@ -94,14 +94,15 @@ public sealed class GetDashboardChartsHandler
 
     /// <summary>Reads income per day, its total and the total of the period before, as every income report reads it.</summary>
     /// <param name="window">The periods to read.</param>
+    /// <param name="currency">ISO 4217 code of the invoice currency to count only, or <see langword="null"/> for every currency.</param>
     /// <param name="rates">The base currency and the rates to it.</param>
     /// <param name="ct">Cancellation token.</param>
     /// <returns>The income series.</returns>
-    private async Task<DashboardIncomeDto> ReadIncomeAsync(DashboardWindow window, BaseCurrencyRates rates, CancellationToken ct)
+    private async Task<DashboardIncomeDto> ReadIncomeAsync(DashboardWindow window, string? currency, BaseCurrencyRates rates, CancellationToken ct)
     {
         // The money is in each invoice's own currency, so it is summed per currency first and converted after:
         // adding drams to dollars never happens. One read serves both periods.
-        var entries = await _context.IncomeEntries().SumPerDayAsync(window.Span, ct);
+        var entries = await _context.IncomeEntries().InCurrency(currency).SumPerDayAsync(window.Span, ct);
         var current = entries.Where(e => e.Day >= window.Current.First).ToList();
         var previous = entries.Where(e => e.Day < window.Current.First).ToList();
 

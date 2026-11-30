@@ -35,8 +35,8 @@ const PRODUCTS: Product[] = [
 
 /** The configured currencies. */
 const CURRENCIES: CurrencyDto[] = [
-  { code: 'USD', numeric: '840', prefix: '$', suffix: '', decimals: 2, rateToBase: 1, isBase: true, isEnabled: true },
-  { code: 'EUR', numeric: '978', prefix: '€', suffix: '', decimals: 2, rateToBase: 0.92, isBase: false, isEnabled: true },
+  { code: 'USD', numeric: '840', prefix: '$', suffix: '', decimals: 2, rateToBase: 1, isBase: true, isEnabled: true, rateUpdatedAt: null, isRateManual: false },
+  { code: 'EUR', numeric: '978', prefix: '€', suffix: '', decimals: 2, rateToBase: 0.92, isBase: false, isEnabled: true, rateUpdatedAt: null, isRateManual: false },
 ]
 
 /** A stored bundle with two products, a domain for three years and a fixed discount. */

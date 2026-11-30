@@ -7,7 +7,7 @@
  */
 import { computed, reactive, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
-import StorefrontFormShell from '@/components/storefront/StorefrontFormShell.vue'
+import EntityFormShell from '@/components/forms/EntityFormShell.vue'
 import StorefrontImageField from '@/components/storefront/StorefrontImageField.vue'
 import UiDatePicker from '@/components/ui/UiDatePicker.vue'
 import UiInput from '@/components/ui/UiInput.vue'
@@ -17,7 +17,7 @@ import UiSchemaForm from '@/components/ui/UiSchemaForm.vue'
 import UiSelect from '@/components/ui/UiSelect.vue'
 import UiTextarea from '@/components/ui/UiTextarea.vue'
 import UiToggle from '@/components/ui/UiToggle.vue'
-import { useStorefrontForm } from '@/composables/useStorefrontForm'
+import { NUMERIC_ID_ROUTE_KEY, useEntityForm } from '@/composables/useEntityForm'
 import { blankTranslations, collectTranslations, filledLocales, formsFromTranslations, translationErrors } from '@/lib/storefrontTranslations'
 import { ContentLanguage } from '@/locales/contentLanguage'
 import { useTestimonialsStore } from '@/stores/testimonials'
@@ -107,7 +107,7 @@ const build = (): TestimonialPayload => ({
 })
 
 /** The create / edit flow: loading, saving, the dirty flag. */
-const flow = useStorefrontForm<Testimonial, TestimonialPayload>({ store, form, listPath: AppRoute.StorefrontTestimonials, populate, build })
+const flow = useEntityForm<Testimonial, TestimonialPayload, number>({ store, routeKey: NUMERIC_ID_ROUTE_KEY, form, listPath: AppRoute.StorefrontTestimonials, populate, build })
 
 
 /** The sentences under the fields: the store's own, with the translations refusal under the role and the quote. */
@@ -121,7 +121,7 @@ const hints = computed(() => ({
 </script>
 
 <template>
-  <StorefrontFormShell
+  <EntityFormShell
     testid="testimonial"
     :title="flow.isEditMode.value ? t('storefront.testimonials.edit') : t('storefront.testimonials.create')"
     :save-label="flow.isEditMode.value ? t('shared.save') : t('storefront.testimonials.create')"
@@ -188,5 +188,5 @@ const hints = computed(() => ({
         />
       </template>
     </UiSchemaForm>
-  </StorefrontFormShell>
+  </EntityFormShell>
 </template>

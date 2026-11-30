@@ -8,8 +8,8 @@ import { defineComponent, h, reactive } from 'vue'
 import { useStorefrontApi } from '@/composables/apis/useStorefrontApi'
 import { ApiPath } from '@/lib/apiPaths'
 import { useStorefrontCrud } from '@/composables/useStorefrontCrud'
-import { useStorefrontForm } from '@/composables/useStorefrontForm'
-import type { StorefrontForm } from '@/composables/useStorefrontForm'
+import { NUMERIC_ID_ROUTE_KEY, useEntityForm } from '@/composables/useEntityForm'
+import type { EntityForm } from '@/composables/useEntityForm'
 import { json, problem } from '../helpers/fetch'
 import { mountScreen } from '../helpers/mount'
 import { requestsOf, stubRouteTable } from '../helpers/routes'
@@ -29,7 +29,7 @@ interface Host {
   /** The reactive form state. */
   form: { name: string }
   /** The flow under test. */
-  flow: StorefrontForm
+  flow: EntityForm
 }
 
 /** The host created by the last mount. */
@@ -53,7 +53,7 @@ const Harness = defineComponent({
   setup: () => {
     const store = useStorefrontCrud<Widget, { name: string }>(useStorefrontApi<Widget, { name: string }>(ApiPath.AdminFaqs))
     const form = reactive({ name: '' })
-    const flow = useStorefrontForm<Widget, { name: string }>({
+    const flow = useEntityForm<Widget, { name: string }, number>({
       store: {
         fetchOne: store.fetchOne,
         create: store.create,
@@ -66,6 +66,7 @@ const Harness = defineComponent({
         },
         resetErrors: store.resetErrors,
       },
+      routeKey: NUMERIC_ID_ROUTE_KEY,
       form,
       listPath: '/list',
       populate: (item) => {
@@ -83,7 +84,7 @@ afterEach(() => {
   host = undefined
 })
 
-describe('useStorefrontForm', () => {
+describe('useEntityForm', () => {
   it('create mode: saving posts the payload and returns to the list', async () => {
     const mock = stubRouteTable({ 'POST /admin/faqs': () => json(5), 'GET /admin/faqs': () => json([]) })
     const { router } = await mountScreen(Harness, {}, '/new', '/new')

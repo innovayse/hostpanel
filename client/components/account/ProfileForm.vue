@@ -40,6 +40,16 @@
             class="sm:col-span-2"
           />
           <UiSelect
+            v-if="currencyOptions.length > 1"
+            v-model="currency"
+            data-testid="profile-currency"
+            :label="$t('client.profile.currency')"
+            :placeholder="$t('ui.selectPlaceholder')"
+            :options="currencyOptions"
+            size="sm"
+            class="sm:col-span-2"
+          />
+          <UiSelect
             v-if="ownsLanguage" v-model="form.language"
             data-testid="profile-language"
             :label="$t('client.profile.language')"
@@ -187,6 +197,8 @@ interface Props {
   paymentOptions: Option[]
   /** The language choices. */
   languageOptions: Option[]
+  /** The billing-currency choices. */
+  currencyOptions: Option[]
 }
 
 /** The props. */
@@ -240,6 +252,12 @@ const form = reactive<ProfileDraft>({
   language: props.ownsLanguage ? (props.user.language ?? '') : undefined
 })
 
+/**
+ * The chosen billing currency, kept apart from the draft: it is sent only when it changed, because the backend
+ * refuses a currency write (even to the same code) while the account has a live invoice or a credit balance.
+ */
+const currency = ref(props.user.currency ?? '')
+
 /** The draft of the email preferences. */
 const emailPrefs = ref(decodeEmailPrefs(props.user.notifications))
 
@@ -257,6 +275,7 @@ const onSubmit = async (): Promise<void> => {
   const prefs = emailPrefs.value
   const profile: ProfileUpdate = {
     ...form,
+    currency: currency.value !== (props.user.currency ?? '') ? currency.value : undefined,
     notifications: {
       general: prefs[EmailPreference.General],
       invoice: prefs[EmailPreference.Invoice],

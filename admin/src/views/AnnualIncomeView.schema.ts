@@ -1,5 +1,5 @@
 /**
- * Skeleton schema of the annual income report: the refresh action, the year filter, three tiles (total, monthly
+ * Skeleton schema of the annual income report: the refresh action, the year and currency filters, three tiles (total, monthly
  * average, best month), the bar chart of the months, the table of the months and the note naming the base currency.
  */
 import { SkeletonKind } from '@/utils/ui/skeletonSchema'
@@ -13,7 +13,7 @@ const schema: ChartReportSkeletonSchema = {
   kind: SkeletonKind.Report,
   actions: [ReportAction.Refresh],
   header: { title: 'reports.annualIncome.annualIncomeReport', subtitle: 'reports.annualIncome.totalIncomePerMonthFor' },
-  filters: [{ key: 'year', label: 'shared.year' }],
+  filters: [{ key: 'year', label: 'shared.year' }, { key: 'currency', label: 'shared.currency' }],
   stats: [
     { key: 'total', label: 'reports.annualIncome.totalIncome' },
     { key: 'average', label: 'reports.annualIncome.averageMonth' },

@@ -41,7 +41,6 @@ import UiStack from '@/components/ui/UiStack.vue'
 import UiText from '@/components/ui/UiText.vue'
 import { REPORT_EMPTY, createReportEmptyScope } from '@/lib/reportEmpty'
 import { REPORT_LOADING } from '@/lib/reportLoading'
-import type { ReportCurrency } from '@/lib/money'
 import { reportColumns, reportHeadline, reportStats } from '@/lib/reportsSchema'
 import { useReportsStore } from '@/stores/reports'
 import type { ReportChartData } from '@/types/reportchartdata'
@@ -148,8 +147,8 @@ const year = defineModel<number>('year')
 /** Chosen month of a schema with a `month` filter. */
 const month = defineModel<number>('month')
 
-/** Chosen display currency of a schema with a `currency` filter. */
-const currency = defineModel<ReportCurrency>('currency')
+/** Chosen invoice currency of a schema with a `currency` filter; empty for every currency. */
+const currency = defineModel<string>('currency')
 
 const store = useReportsStore()
 

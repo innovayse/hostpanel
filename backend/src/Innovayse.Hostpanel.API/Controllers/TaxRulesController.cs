@@ -61,9 +61,9 @@ public sealed class TaxRulesController : BaseApiController
     }
 
     /// <summary>Creates a tax rule for a country, or for one region of it.</summary>
-    /// <param name="command">The rule's name, country, region, rate and switch.</param>
+    /// <param name="command">The rule's name, country, region, rate, switch, tax type and audience.</param>
     /// <param name="ct">Cancellation token.</param>
-    /// <returns>201 with the new rule's id; 400 when a field is refused; 409 with <c>TAX_RULE_ALREADY_EXISTS</c> when the country and region have a rule; 401 without a session; 403 for a caller who is not an admin; 429 when the rate limit is hit.</returns>
+    /// <returns>201 with the new rule's id; 400 when a field is refused; 409 with <c>TAX_RULE_ALREADY_EXISTS</c> when the country, region and audience have a rule; 401 without a session; 403 for a caller who is not an admin; 429 when the rate limit is hit.</returns>
     [HttpPost]
     [ProducesResponseType(typeof(int), StatusCodes.Status201Created)]
     [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status400BadRequest)]
@@ -76,11 +76,11 @@ public sealed class TaxRulesController : BaseApiController
         return HandleResult(outcome, id => CreatedResult($"/api/admin/tax-rules/{id}", id));
     }
 
-    /// <summary>Replaces a tax rule's name, country, region, rate and switch.</summary>
+    /// <summary>Replaces a tax rule's name, country, region, rate, switch, tax type and audience.</summary>
     /// <param name="id">The rule's primary key; wins over any id in the body.</param>
     /// <param name="command">The rule's new fields.</param>
     /// <param name="ct">Cancellation token.</param>
-    /// <returns>204 on success; 404 with <c>TAX_RULE_NOT_FOUND</c>; 409 with <c>TAX_RULE_ALREADY_EXISTS</c> when another rule holds the country and region; 400 when a field is refused; 401 without a session; 403 for a caller who is not an admin; 429 when the rate limit is hit.</returns>
+    /// <returns>204 on success; 404 with <c>TAX_RULE_NOT_FOUND</c>; 409 with <c>TAX_RULE_ALREADY_EXISTS</c> when another rule holds the country, region and audience; 400 when a field is refused; 401 without a session; 403 for a caller who is not an admin; 429 when the rate limit is hit.</returns>
     [HttpPut("{id:int}")]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
     [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status400BadRequest)]

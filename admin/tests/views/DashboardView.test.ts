@@ -54,6 +54,9 @@ const answer = (url: string): Response => {
   if (url.includes('/dashboard/charts')) {
     return json(dashboardCharts())
   }
+  if (url.includes('/admin/currencies')) {
+    return json([])
+  }
   if (url.includes('/orders')) {
     return json(pageOf([{ id: 4, orderNumber: 'ORD-0004', clientName: 'Bob', status: 'Pending', total: 25, currency: 'USD' }]))
   }

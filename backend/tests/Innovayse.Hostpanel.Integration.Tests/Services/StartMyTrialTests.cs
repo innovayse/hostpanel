@@ -67,8 +67,9 @@ public sealed class StartMyTrialTests(IntegrationTestFactory factory) : IClassFi
         var mine = await client.GetFromJsonAsync<JsonElement>("/api/me/services");
         var trial = mine.EnumerateArray().Single(e => e.GetProperty("id").GetInt32() == serviceId);
         trial.GetProperty("trialStatus").ToString().Should().Be("Active");
-        trial.GetProperty("trialDaysLeft").GetInt32().Should().Be(14);
-        trial.GetProperty("trialEndsAt").GetDateTimeOffset().Should().BeCloseTo(DateTimeOffset.UtcNow.AddDays(14), TimeSpan.FromMinutes(5));
+        // A hosting trial counts its days from the activation, so a Pending one has no end and no days left yet.
+        trial.GetProperty("trialDaysLeft").ValueKind.Should().Be(JsonValueKind.Null);
+        trial.GetProperty("trialEndsAt").ValueKind.Should().Be(JsonValueKind.Null);
         var ordinary = mine.EnumerateArray().Single(e => e.GetProperty("id").GetInt32() != serviceId);
         ordinary.GetProperty("trialStatus").ValueKind.Should().Be(JsonValueKind.Null);
         ordinary.GetProperty("trialEndsAt").ValueKind.Should().Be(JsonValueKind.Null);
@@ -77,13 +78,13 @@ public sealed class StartMyTrialTests(IntegrationTestFactory factory) : IClassFi
         var admin = await ProductsTestSeeds.AdminClientAsync(factory);
         var detail = await admin.GetFromJsonAsync<JsonElement>($"/api/services/{serviceId}");
         detail.GetProperty("trialStatus").ToString().Should().Be("Active");
-        detail.GetProperty("trialDaysLeft").GetInt32().Should().Be(14);
-        detail.GetProperty("trialEndsAt").ValueKind.Should().Be(JsonValueKind.String);
+        detail.GetProperty("trialDaysLeft").ValueKind.Should().Be(JsonValueKind.Null);
+        detail.GetProperty("trialEndsAt").ValueKind.Should().Be(JsonValueKind.Null);
         var list = await admin.GetFromJsonAsync<JsonElement>($"/api/services?page=1&pageSize=50&clientId={clientId}");
         var items = list.GetProperty("items").EnumerateArray().ToList();
         var listed = items.Single(e => e.GetProperty("id").GetInt32() == serviceId);
         listed.GetProperty("trialStatus").ToString().Should().Be("Active");
-        listed.GetProperty("trialDaysLeft").GetInt32().Should().Be(14);
+        listed.GetProperty("trialDaysLeft").ValueKind.Should().Be(JsonValueKind.Null);
         items.Single(e => e.GetProperty("id").GetInt32() != serviceId).GetProperty("trialStatus").ValueKind.Should().Be(JsonValueKind.Null);
     }
 

@@ -591,6 +591,14 @@
         "component": "CurrenciesView.vue"
       },
       {
+        "path": "settings/currencies/create",
+        "component": "CurrencyFormView.vue"
+      },
+      {
+        "path": "settings/currencies/:code/edit",
+        "component": "CurrencyFormView.vue"
+      },
+      {
         "path": "settings/tax-rules",
         "component": "TaxRulesView.vue"
       },

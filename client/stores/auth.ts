@@ -33,6 +33,7 @@ import { SignInOutcome } from '~/types/signinoutcome'
 import { PortalErrorCode, apiErrorCode, apiErrorMessage, apiFieldErrors } from '~/lib/errorHandler'
 import { translate } from '~/utils/translate'
 import { asClientUser } from '~/utils/asClientUser'
+import { ssoEndSessionUrl } from '~/utils/ssoEndSession'
 import { AuthMode } from '~/types/authmode'
 import { SessionCookie } from '~/constants/sessionCookie'
 import { clearPluginChatDrafts } from '~/composables/usePluginChatDraft'
@@ -462,8 +463,9 @@ export const useAuthStore = defineStore('auth', () => {
       await navigateTo(localePath(CLIENT_LOGIN_PATH))
       return
     }
-    const returnTo = encodeURIComponent(window.location.origin)
-    window.location.href = `${ssoPublicUrl}/connect/endsession?post_logout_redirect_uri=${returnTo}`
+    // The return address must be one the sign-on client registered, which is the site address itself: a page path
+    // (with a language prefix) is refused by the provider and would strand the visitor on the sign-on service.
+    window.location.href = ssoEndSessionUrl(ssoPublicUrl, window.location.origin)
   }
 
   /** The sentence for a refused registration; empty when there is none to show. */

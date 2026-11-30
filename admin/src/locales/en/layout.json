@@ -10,6 +10,7 @@
   "collapseSidebar": "Collapse sidebar",
   "expandSidebar": "Expand sidebar",
   "userMenu": "Account menu",
+  "userMenuFor": "Account menu: {name}, {role}",
   "menu": "Menu",
   "openMenu": "Open menu",
   "breadcrumb": {

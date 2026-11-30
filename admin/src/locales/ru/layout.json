@@ -10,6 +10,7 @@
   "collapseSidebar": "Свернуть боковое меню",
   "expandSidebar": "Развернуть боковое меню",
   "userMenu": "Меню аккаунта",
+  "userMenuFor": "Меню аккаунта: {name}, {role}",
   "menu": "Меню",
   "openMenu": "Открыть меню",
   "breadcrumb": {

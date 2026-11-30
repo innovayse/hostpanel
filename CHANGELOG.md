@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.11.0] - 2026-11-30
+
 ### Added
 
 - Tax rules gain a default rule, a tax type and an audience (#65). A rule with no country and no region is the default rule, used where no rule of the client's region or country matches. A rule has a type (VAT, GST, sales tax or other, a label that does not change the maths) and says who it applies to: everyone, individuals (clients without a tax ID) or businesses (clients with one). At each of the three places the rule written for the client's kind wins over the one written for everyone. The tax rule create and edit forms are full pages, and the create form asks for a country or the explicit Default rule choice instead of starting on it.

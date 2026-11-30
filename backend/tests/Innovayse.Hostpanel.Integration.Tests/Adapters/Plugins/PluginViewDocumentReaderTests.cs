@@ -579,6 +579,29 @@ public sealed class PluginViewDocumentReaderTests : IDisposable
         read.Violation.Should().BeNull();
     }
 
+    /// <summary>A form submit may carry a <c>confirm</c> text key, like an action; a key the plugin declares is accepted.</summary>
+    [Fact]
+    public void Read_FormSubmitConfirm_IsAccepted()
+    {
+        Write("views/a.json", """{"schema":1,"blocks":[{"kind":"form","fields":[],"submit":{"route":{"method":"post","path":"/publish"},"label":"Create","confirm":"pages.title"}}]}""");
+
+        var read = PluginViewDocumentReader.Read(_folder, AdminPageManifest(), MaxViewBytes);
+
+        read.Violation.Should().BeNull();
+    }
+
+    /// <summary>A submit <c>confirm</c> shaped like a text key that English lacks breaks LabelKeyMissing, as an action's does.</summary>
+    /// <param name="block">The block JSON.</param>
+    [Theory]
+    [InlineData("""{"kind":"form","fields":[],"submit":{"route":{"method":"post","path":"/publish"},"label":"Create","confirm":"pages.missing"}}""")]
+    [InlineData("""{"kind":"action","label":"Go","route":{"method":"post","path":"/publish"},"confirm":"pages.missing"}""")]
+    public void Read_ConfirmKeyMissingInEnglish_BreaksLabelKeyMissing(string block)
+    {
+        Write("views/a.json", $$"""{"schema":1,"blocks":[{{block}}]}""");
+
+        AssertBreaks(AdminPageManifest(), PluginManifestRule.LabelKeyMissing);
+    }
+
     /// <summary>A condition that is not exactly a GET route, a dotted field and a value or bounded list of scalars breaks ViewConditionInvalid.</summary>
     /// <param name="condition">The condition JSON.</param>
     [Theory]

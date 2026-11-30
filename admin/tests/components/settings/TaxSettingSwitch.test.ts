@@ -58,7 +58,7 @@ describe('TaxSettingsCard', () => {
     const save = async () => ({ saved: true, error: null })
     const { wrapper } = await mountSettingsCard(TaxSettingsCard, rows, { save })
 
-    expect(wrapper.get('[data-testid="tax-settings"]').exists()).toBe(true)
+    expect(wrapper.find('[data-testid="tax-settings"]').exists()).toBe(true)
     expect(wrapper.find('[data-testid="tax-settings-enabled"]').exists()).toBe(true)
     expect(wrapper.find('[data-testid="tax-settings-prices-include-tax"]').exists()).toBe(true)
   })

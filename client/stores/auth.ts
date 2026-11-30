@@ -463,8 +463,9 @@ export const useAuthStore = defineStore('auth', () => {
       await navigateTo(localePath(CLIENT_LOGIN_PATH))
       return
     }
-    // The same page local mode lands on, in the visitor's language.
-    window.location.href = ssoEndSessionUrl(ssoPublicUrl, `${window.location.origin}${localePath(CLIENT_LOGIN_PATH)}`)
+    // The return address must be one the sign-on client registered, which is the site address itself: a page path
+    // (with a language prefix) is refused by the provider and would strand the visitor on the sign-on service.
+    window.location.href = ssoEndSessionUrl(ssoPublicUrl, window.location.origin)
   }
 
   /** The sentence for a refused registration; empty when there is none to show. */

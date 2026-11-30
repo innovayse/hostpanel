@@ -40,6 +40,22 @@ describe('useLocaleActions', () => {
     expect(actions.value.every(a => typeof a.label === 'string' && a.label.length > 0)).toBe(true)
   })
 
+  it('puts the given prefix before each test id', () => {
+    const i18n = createTestI18n()
+    let result!: ReturnType<typeof useLocaleActions>
+    mount(
+      defineComponent({
+        setup() {
+          result = useLocaleActions('sidebar-')
+          return () => null
+        },
+      }),
+      { global: { plugins: [i18n] } },
+    )
+
+    expect(result.value.map(a => a.testid)).toEqual(SUPPORTED_LOCALES.map(code => `sidebar-locale-option-${code}`))
+  })
+
   it('checks only the active language', () => {
     const { actions, i18n } = run()
     const active = i18n.global.locale.value

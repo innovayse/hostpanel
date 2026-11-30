@@ -51,4 +51,4 @@ npm run audit         # conformance counters, all zero
 2. State in `src/stores/<area>.ts`, requests in `src/composables/apis/use<Area>Api.ts`; the view
    never calls the API composable.
 3. Every sentence as `t('area.key')` in `src/locales/{en,ru,hy}/<area>.json`.
-4. No new tests or e2e specs since 2026-11-27; existing ones stay as they are.
+4. A test under `tests/` (the coverage-shape test fails without one) and, for a flow, a spec in `e2e/`.

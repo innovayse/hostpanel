@@ -14,9 +14,10 @@ import type { UiMenuAction } from '@/utils/ui/menu'
 /**
  * One menu action per supported language, the active one checked.
  *
+ * @param testidPrefix - Put before each entry's test id, so two menus listing the languages on one page stay apart.
  * @returns The reactive list of actions; each `onSelect` switches the interface to its language.
  */
-export const useLocaleActions = (): ComputedRef<UiMenuAction[]> => {
+export const useLocaleActions = (testidPrefix = ''): ComputedRef<UiMenuAction[]> => {
   /** Translation function and the active locale. */
   const { t, locale } = useI18n()
 
@@ -34,7 +35,7 @@ export const useLocaleActions = (): ComputedRef<UiMenuAction[]> => {
       label: localeLabels.value[code],
       icon: Icon.Globe,
       checked: locale.value === code,
-      testid: `locale-option-${code}`,
+      testid: `${testidPrefix}locale-option-${code}`,
       /**
        * Switches the interface to this language.
        *

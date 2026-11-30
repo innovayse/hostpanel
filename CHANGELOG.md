@@ -21,6 +21,21 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The days of a free trial count from the activation of the service, not from the order (#1420). A hosting trial the client has not set up yet has no end date, and the end is set when the setup activates the service. A new `TrialDays` column on `ClientServices` holds the copied trial length.
 - A free trial is given only to a verified email address (#1420): `POST /api/me/services/trial` answers `403` with `TRIAL_EMAIL_NOT_VERIFIED` otherwise, so throwaway accounts cannot take the same trial again.
 
+## [0.10.4] - 2026-11-30
+
+### Changed
+
+- The admin lists use one shared table shape (#1555): each list is one data table with its own header and empty state, and rows no longer style their own borders.
+- The client portal paints with theme tokens that mirror the admin vocabulary (#1555), so light and dark colours come from the tokens instead of a dark variant on every colour.
+- Panel calls pass a cancelled request on as a cancellation instead of reporting it as an upstream failure (#1555).
+- A plugin that fails to load shows a fixed message in the admin plugin list (#1555); the cause is written to the server log.
+
+### Fixed
+
+- The server API address check refuses a host whose last label is numeric or a hex number, such as 127.1 or 0x7f.1 (#1555). An existing server with such an address fails validation the next time it is saved.
+- The server list shows a readable label for a provisioning module the host does not know (#1555).
+- The Discord invite links in the README, the contributing guide, the support page, the issue templates and the docs point to the new permanent invite (#1553).
+
 ## [0.10.3] - 2026-11-28
 
 ### Added
@@ -635,7 +650,8 @@ Upgrade notes, read before upgrading:
 - Backend sources were tracked as a submodule; they are now part of the repository.
 - Repository URLs in the README and clone instructions.
 
-[Unreleased]: https://github.com/innovayse/hostpanel/compare/v0.10.3...HEAD
+[Unreleased]: https://github.com/innovayse/hostpanel/compare/v0.10.4...HEAD
+[0.10.4]: https://github.com/innovayse/hostpanel/compare/v0.10.3...v0.10.4
 [0.10.3]: https://github.com/innovayse/hostpanel/compare/v0.10.2...v0.10.3
 [0.10.2]: https://github.com/innovayse/hostpanel/compare/v0.10.1...v0.10.2
 [0.10.1]: https://github.com/innovayse/hostpanel/compare/v0.10.0...v0.10.1

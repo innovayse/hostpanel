@@ -132,8 +132,9 @@ internal static class DomainsTestSeeds
 
     /// <summary>
     /// Registers a second client user who owns nothing: the "somebody else" of every ownership
-    /// test. Its own <c>Client</c> row need not exist yet: a caller with no client record refuses
-    /// exactly like a caller whose client record does not own the domain.
+    /// test. It waits for the stranger's own <c>Client</c> row, which Wolverine creates after
+    /// registration: until that row exists, a route behind <c>RequiresClientPermission</c> answers
+    /// 403 <c>CLIENT_PERMISSION_DENIED</c> instead of the 404 an ownership test expects.
     /// </summary>
     /// <param name="factory">The shared API + PostgreSQL host.</param>
     /// <param name="label">A short label folded into the unique email, for readable test failures.</param>
@@ -141,6 +142,7 @@ internal static class DomainsTestSeeds
     public static async Task<HttpClient> RegisterStrangerAsync(IntegrationTestFactory factory, string label)
     {
         var account = await RegisterClientAsync(factory, label);
+        await WaitForClientIdAsync(account.Client);
         return account.Client;
     }
 

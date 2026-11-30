@@ -121,7 +121,9 @@ public static class ServicesTestSeeds
 
     /// <summary>
     /// Registers a second client user who owns nothing: the "somebody else" of every ownership
-    /// test.
+    /// test. It waits for the stranger's own <c>Client</c> row, which Wolverine creates after
+    /// registration: until that row exists, a route behind <c>RequiresClientPermission</c> answers
+    /// 403 <c>CLIENT_PERMISSION_DENIED</c> instead of the 404 an ownership test expects.
     /// </summary>
     /// <param name="factory">The shared API + PostgreSQL host.</param>
     /// <returns>An authenticated client for the stranger.</returns>
@@ -140,6 +142,7 @@ public static class ServicesTestSeeds
 
         var token = await factory.GetClientTokenAsync(email, TestPassword);
         httpClient.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", token);
+        await DomainsTestSeeds.WaitForClientIdAsync(httpClient);
         return httpClient;
     }
 

@@ -67,7 +67,6 @@ public sealed class CreateTaxRuleTests(IntegrationTestFactory factory) : IClassF
     /// <returns>A task that completes when the test has run.</returns>
     [Theory]
     [InlineData("", "DE", 19)]
-    [InlineData("Valid", "", 19)]
     [InlineData("Valid", "DEU", 19)]
     [InlineData("Valid", "D1", 19)]
     [InlineData("Valid", "DE", -0.5)]

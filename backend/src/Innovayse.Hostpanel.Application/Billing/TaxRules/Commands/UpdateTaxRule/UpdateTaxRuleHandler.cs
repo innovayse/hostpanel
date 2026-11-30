@@ -6,7 +6,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace Innovayse.Hostpanel.Application.Billing.TaxRules.Commands.UpdateTaxRule;
 
-/// <summary>Updates a tax rule, refusing a move onto a country and region another rule holds.</summary>
+/// <summary>Updates a tax rule, refusing a move onto a country, region and audience another rule holds.</summary>
 public sealed class UpdateTaxRuleHandler
 {
     /// <summary>The module's data context.</summary>
@@ -22,7 +22,7 @@ public sealed class UpdateTaxRuleHandler
     /// <summary>Handles the command.</summary>
     /// <param name="cmd">The rule to update and its new fields.</param>
     /// <param name="ct">Cancellation token.</param>
-    /// <returns>Success, <c>TAX_RULE_NOT_FOUND</c> when the id names no rule, or <c>TAX_RULE_ALREADY_EXISTS</c> when another rule holds the place.</returns>
+    /// <returns>Success, <c>TAX_RULE_NOT_FOUND</c> when the id names no rule, or <c>TAX_RULE_ALREADY_EXISTS</c> when another rule holds the place and audience.</returns>
     public async Task<Result> HandleAsync(UpdateTaxRuleCommand cmd, CancellationToken ct)
     {
         ArgumentNullException.ThrowIfNull(cmd);
@@ -33,8 +33,8 @@ public sealed class UpdateTaxRuleHandler
             return Result.FailureCode(HostpanelErrorCodes.TAX_RULE_NOT_FOUND);
         }
 
-        rule.Update(cmd.Name, cmd.Country, cmd.Region, cmd.RatePercent, cmd.IsEnabled);
-        if (await _context.TaxRules.AsNoTracking().ForPlace(rule.Country, rule.Region).AnyAsync(r => r.Id != rule.Id, ct))
+        rule.Update(cmd.Name, cmd.Country, cmd.Region, cmd.RatePercent, cmd.IsEnabled, cmd.Type, cmd.AppliesTo);
+        if (await _context.TaxRules.AsNoTracking().ForPlace(rule.Country, rule.Region, rule.AppliesTo).AnyAsync(r => r.Id != rule.Id, ct))
         {
             return Result.FailureCode(HostpanelErrorCodes.TAX_RULE_ALREADY_EXISTS);
         }

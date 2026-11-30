@@ -10,13 +10,13 @@ describe('TableRow', () => {
     const wrapper = mountWithKit(TableRow)
 
     expect(wrapper.element.tagName).toBe('TR')
-    expect(wrapper.classes()).toContain('hover:bg-gray-50')
+    expect(wrapper.classes()).toContain('hover:bg-surface-row')
   })
 
   it('can opt out of the hover highlight', () => {
     const wrapper = mountWithKit(TableRow, { props: { hoverable: false } })
 
-    expect(wrapper.classes()).not.toContain('hover:bg-gray-50')
+    expect(wrapper.classes()).not.toContain('hover:bg-surface-row')
   })
 
   it('marks itself as a group on request', () => {

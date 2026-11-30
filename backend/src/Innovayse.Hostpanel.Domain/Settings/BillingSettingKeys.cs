@@ -50,6 +50,9 @@ public static class BillingSettingKeys
     /// <summary>Whether tax is added to new invoices from the tax rules; when off, no invoice is taxed automatically.</summary>
     public const string TaxEnabled = "billing.tax.enabled";
 
+    /// <summary>Whether the prices of the catalogue and of the lines typed on a new invoice already include tax; when off, tax is added on top.</summary>
+    public const string PricesIncludeTax = "billing.tax.prices_include_tax";
+
     /// <summary>
     /// The ISO 3166-1 alpha-2 country the seller is established in, or empty when none is set. A consumer in an EU member state
     /// other than this one is invoiced for electronic services at the VAT rate of their own country, and a business client with a
@@ -132,6 +135,7 @@ public static class BillingSettingKeys
             [AutoApplyCredit] = TrueOrFalse,
             [AutoApproveDowngrades] = TrueOrFalse,
             [TaxEnabled] = TrueOrFalse,
+            [PricesIncludeTax] = TrueOrFalse,
             [SellerCountry] = new(
                 new Regex("^([A-Za-z]{2})?$", RegexOptions.CultureInvariant),
                 "a two-letter country code like DE, or empty",
@@ -157,6 +161,7 @@ public static class BillingSettingKeys
         new(CreditTopUpMaxOpen, "3", "Most unpaid top-up invoices a client can hold at once; they pay or cancel one before raising another."),
         new(AutoApproveDowngrades, "false", "Approve a client's downgrade to a cheaper plan at once and credit the rest of the billing cycle to their balance (true/false). When off, staff approve each downgrade."),
         new(TaxEnabled, "true", "Add tax to new invoices from the tax rules of the client's country (true/false). When off, no invoice is taxed automatically."),
+        new(PricesIncludeTax, "false", "Prices already include tax (true/false). When on, a new invoice's lines are priced with the client's tax in them and the invoice shows the price before tax and the tax separately; a client who owes no tax pays the listed price. When off, tax is added on top of the prices."),
         new(SellerCountry, "", "Country the seller is established in, as a two-letter code like DE. A consumer in another EU member state is invoiced for electronic services at the VAT rate of their own country. A business client with a valid VAT number in another EU country or in the UK is invoiced without VAT (reverse charge). Empty turns both off, and the tax rules alone decide the rate."),
         new(RateProvider, nameof(ExchangeRateProvider.Cba), "Bank the currency exchange rates are taken from: Cba (Central Bank of Armenia) or Ecb (European Central Bank). Cba by default."),
     ];

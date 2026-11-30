@@ -128,6 +128,8 @@ class GenericLinuxCase(test_ops.OpsTestCase):
         write_executable(os.path.join(root, "usr/bin/systemctl"), FAKE_SYSTEMCTL)
         write_executable(os.path.join(root, "usr/bin/chown"), test_ops.FAKE_LOGGER)
         os.makedirs(os.path.join(root, scenario.vhost_dir))
+        os.makedirs(os.path.join(root, "tmp"), exist_ok=True)
+        os.chmod(os.path.join(root, "tmp"), 0o1777)
         write_executable(os.path.join(root, "usr/sbin", {"apache2": "apache2ctl", "httpd": "httpd", "nginx": "nginx"}[scenario.unit]),
                          FAKE_WEB_TEST)
         if scenario.unit == "apache2":

@@ -6,6 +6,7 @@ import { HttpMethod } from '../src/types/http'
 import { expect, test } from '@playwright/test'
 import type { Page } from '@playwright/test'
 import type { PaginatedList } from '../src/types/paginatedlist'
+import { TaxRuleAudience, TaxType } from '../src/types/taxrule'
 import type { TaxRuleDto } from '../src/types/taxrule'
 import { fieldOf } from './support/locators'
 import { stubApi } from './support/stubApi'
@@ -14,11 +15,14 @@ import type { StubApi } from './support/stubApi'
 /** The list endpoint the screen reads. */
 const LIST_PATH = '/api/admin/tax-rules'
 
+/** The settings endpoint the tax settings card reads; an empty list keeps the card out of these flows. */
+const SETTINGS_PATH = '/api/admin/settings'
+
 /** A country-wide rule that new invoices use. */
-const germany: TaxRuleDto = { id: 1, name: 'Germany VAT', country: 'DE', region: null, ratePercent: 19, isEnabled: true }
+const germany: TaxRuleDto = { id: 1, name: 'Germany VAT', country: 'DE', region: null, ratePercent: 19, isEnabled: true, type: TaxType.Vat, appliesTo: TaxRuleAudience.All }
 
 /** A switched-off regional rule, the one the enabled filter must keep. */
-const bavaria: TaxRuleDto = { id: 2, name: 'Bavaria VAT', country: 'DE', region: 'Bavaria', ratePercent: 7.5, isEnabled: false }
+const bavaria: TaxRuleDto = { id: 2, name: 'Bavaria VAT', country: 'DE', region: 'Bavaria', ratePercent: 7.5, isEnabled: false, type: TaxType.Vat, appliesTo: TaxRuleAudience.All }
 
 /** Every rule the stubbed list holds. */
 const allRules: TaxRuleDto[] = [germany, bavaria]
@@ -33,6 +37,7 @@ const stubRuleList = (page: Page): Promise<StubApi> =>
   stubApi(page, {
     signedIn: true,
     routes: [
+      { method: HttpMethod.Get, path: SETTINGS_PATH, respond: () => ({ body: [] }) },
       {
         method: HttpMethod.Get,
         path: LIST_PATH,

@@ -1,7 +1,7 @@
 <template>
   <UiSection :padding="UiSectionPadding.Md" :contained="false" class="relative overflow-hidden bg-ui-page" data-testid="cart-content">
     <UiDecor class="inset-0 [.tpl-classic_&]:hidden">
-      <UiDecor class="inset-0 bg-gradient-to-bl from-primary-500/5 via-transparent to-cyan-500/5" />
+      <UiDecor class="inset-0 bg-gradient-to-bl from-primary-500/5 via-transparent to-status-cyan/5" />
     </UiDecor>
 
     <UiContainer class="relative z-10">
@@ -74,7 +74,7 @@
             <UiDivider class="mt-3" />
             <UiStack :direction="UiDirection.Row" :justify="UiJustify.Between" :gap="UiGap.None" class="pt-3">
               <UiText :as="UiTextTag.Span" :weight="UiTextWeight.Bold">{{ $t('cart.total') }}</UiText>
-              <UiText :as="UiTextTag.Span" :tone="UiTextTone.Inherit" :weight="UiTextWeight.Bold" class="text-cyan-700 dark:text-cyan-400 [.tpl-classic_&]:text-classic-ink" data-testid="cart-total">{{ totalLabel }}</UiText>
+              <UiText :as="UiTextTag.Span" :tone="UiTextTone.Inherit" :weight="UiTextWeight.Bold" class="text-status-cyan [.tpl-classic_&]:text-classic-ink" data-testid="cart-total">{{ totalLabel }}</UiText>
             </UiStack>
           </UiStack>
         </UiCard>

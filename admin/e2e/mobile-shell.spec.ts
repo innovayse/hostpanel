@@ -19,6 +19,7 @@ import { newTransaction, refundTransaction } from './fixtures/transactions'
 import { boxOf, settingsPanel } from './support/locators'
 import { json, stubApi } from './support/stubApi'
 import { DashboardPeriod } from '../src/types/dashboardcharts'
+import type { ClientGroup } from '../src/types/clientgroup'
 import type { Setting } from '../src/types/setting'
 import type { TransactionsResult } from '../src/types/transaction'
 
@@ -26,6 +27,9 @@ test.use({ viewport: { width: 390, height: 800 } })
 
 /** A free-form setting the raw table of the Advanced tab edits. */
 const timezone: Setting = { id: 90, key: 'general.timezone', value: 'UTC', description: 'Default time zone' }
+
+/** The client group whose edit dialog is checked as a bottom sheet. */
+const vipGroup: ClientGroup = { id: 5, name: 'VIP', description: null, discountPercent: 10, color: '#7c3aed', isDefault: false, clientCount: 3 }
 
 /** The billing ledger the list-page sheets are checked on: two rows, with a row menu, filters, a select and a period picker. */
 const ledger: TransactionsResult = {
@@ -117,13 +121,15 @@ test('the menu sheet closes when its grip is dragged down', async ({ page }) => 
 })
 
 test('a form dialog is a bottom sheet with its save row pinned to the bottom edge', async ({ page }) => {
-  await stubApi(page, { signedIn: true, routes: [json(HttpMethod.Get, '/api/admin/currencies', [usd, eur])] })
+  // A currency is edited on its own page now, so the client group form is the dialog checked here.
+  await stubApi(page, { signedIn: true, routes: [json(HttpMethod.Get, '/api/admin/client-groups', [vipGroup])] })
 
-  await page.goto('/settings/currencies')
-  await page.getByTestId(`currency-actions-${eur.code}`).click()
-  await page.getByTestId(`currency-edit-${eur.code}`).click()
+  await page.goto('/clients/groups')
+  await page.getByTestId(`client-group-actions-${vipGroup.id}`).click()
+  await page.getByTestId(`client-group-edit-${vipGroup.id}`).click()
 
-  const panel = page.getByTestId('dialog-panel')
+  // The form names its panel, which replaces the dialog's own dialog-panel test id.
+  const panel = page.getByTestId('client-group-form')
   await expect(panel).toBeVisible()
   // The row menu sheet that led here is still leaving while the dialog rises, so the grip is awaited until it is the dialog's alone.
   await expect(page.getByTestId('drawer-grip')).toHaveCount(1)
@@ -136,12 +142,12 @@ test('a form dialog is a bottom sheet with its save row pinned to the bottom edg
   expect((await boxOf(panel)).height).toBe(800)
 
   // The save button is reachable without scrolling the dialog and sits inside the viewport.
-  const save = page.getByTestId('currency-form-save')
+  const save = page.getByTestId('client-group-form-save')
   await expect(save).toBeInViewport()
   // The action row sticks to the bottom edge: it sits in the last strip of the screen, not wherever the form ends (the buttons stack, the save on top of the cancel).
-  const actions = page.getByTestId('ui-form-actions')
+  // The cancel is the lowest button of the footer row, so its bottom edge is where the row ends.
   await expect.poll(async () => {
-    const box = await actions.boundingBox()
+    const box = await page.getByTestId('client-group-form-cancel').boundingBox()
     return box === null ? 0 : 800 - (box.y + box.height)
   }).toBeLessThanOrEqual(32)
   expect(await sidewaysOverflow(page)).toBeLessThanOrEqual(0)

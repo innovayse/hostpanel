@@ -1,5 +1,5 @@
 <template>
-  <UiCard padding="sm" class="!bg-gray-50 dark:!bg-white/5" :data-testid="testid">
+  <UiCard padding="sm" class="!bg-surface-row" :data-testid="testid">
     <UiStack direction="row" align="center" justify="between">
       <UiStack gap="none" class="min-w-0">
         <UiText :as="UiTextTag.Span" size="sm" weight="medium">{{ enabled ? onLabel : offLabel }}</UiText>

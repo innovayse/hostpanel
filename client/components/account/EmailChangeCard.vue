@@ -3,7 +3,7 @@
     <UiStack gap="sm">
       <UiStack direction="row" align="center" justify="between" gap="md">
         <UiStack direction="row" align="center" gap="sm" class="min-w-0">
-          <AtSign :size="22" :stroke-width="1.5" class="text-gray-500 dark:text-gray-400 flex-shrink-0" />
+          <AtSign :size="22" :stroke-width="1.5" class="text-text-muted flex-shrink-0" />
           <UiStack gap="none" class="min-w-0">
             <UiText size="sm" weight="semibold">{{ $t('client.emailChange.cardTitle') }}</UiText>
             <UiText size="xs" tone="muted" class="break-all" data-testid="account-email-change-current">{{ email }}</UiText>

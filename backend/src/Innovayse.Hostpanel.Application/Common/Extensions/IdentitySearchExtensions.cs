@@ -24,7 +24,8 @@ public static class IdentitySearchExtensions
             return [];
         }
 
-        var matches = await identity.ListAsync(new IdentityAccountListQuery(term.Trim(), 1, PagingLimits.MaxSearchMatches), ct);
+        var matches = await identity.ListAsync(
+            new IdentityAccountListQuery(term.Trim(), 1, PagingLimits.MaxSearchMatches), ct);
 
         return matches.Items.Select(m => m.Subject).ToList();
     }

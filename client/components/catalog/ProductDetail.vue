@@ -5,7 +5,7 @@
       <UiSection
         :contained="false"
         padding="lg"
-        :class="[HEADER_CLASSES, ACCENT_SCOPE_CLASS]"
+        :class="[HEADER_CLASSES, ACCENT_CLASSIC_SCOPE_CLASS]"
         data-testid="product-header"
       >
         <UiBackdrop variant="aurora" class="[.tpl-classic_&]:hidden" />
@@ -45,7 +45,7 @@
             <UiListItem
               v-for="feature in product.features"
               :key="feature"
-              class="flex items-start gap-3 text-sm text-gray-700 dark:text-gray-300 [.tpl-classic_&]:text-classic-ink"
+              class="flex items-start gap-3 text-sm text-text-secondary [.tpl-classic_&]:text-classic-ink"
             >
               <CheckCircle :size="18" :stroke-width="2" :class="[ACCENT_CLASSES.text, 'mt-0.5 flex-shrink-0']" />
               <UiText :as="UiTextTag.Span" size="inherit" tone="inherit" class="min-w-0 break-words">{{ feature }}</UiText>
@@ -55,7 +55,7 @@
       </UiSection>
 
       <!-- Plans block: heading, billing-cycle choice and the balanced grid of plan cards. -->
-      <UiSection :contained="false" padding="lg" :class="ACCENT_SCOPE_CLASS" data-testid="product-plans">
+      <UiSection :contained="false" padding="lg" :class="ACCENT_CLASSIC_SCOPE_CLASS" data-testid="product-plans">
         <UiContainer>
           <CatalogProductSectionHeader :title="$t('products.pricing.title')" class="mb-8" />
 
@@ -96,7 +96,7 @@
         :id="COMPARE_PLANS_ANCHOR"
         :contained="false"
         padding="lg"
-        :class="[SURFACE_CLASSES, ACCENT_SCOPE_CLASS]"
+        :class="[SURFACE_CLASSES, ACCENT_CLASSIC_SCOPE_CLASS]"
         data-testid="product-compare"
       >
         <UiContainer>
@@ -109,13 +109,13 @@
       <slot name="faq" />
 
       <!-- Bottom band: for a visitor who is still unsure. -->
-      <UiSection :contained="false" padding="lg" :class="[SURFACE_CLASSES, 'border-t border-gray-200 dark:border-white/10 [.tpl-classic_&]:border-classic-border']" data-testid="product-help">
+      <UiSection :contained="false" padding="lg" :class="[SURFACE_CLASSES, 'border-t border-border [.tpl-classic_&]:border-classic-border']" data-testid="product-help">
         <UiContainer>
           <UiStack align="center" gap="none" class="text-center">
             <UiHeading
               :level="UiHeadingLevel.H2"
               size="bare"
-              class="mb-4 text-3xl font-bold tracking-tight text-gray-900 dark:text-white md:text-4xl [.tpl-classic_&]:text-classic-ink"
+              class="mb-4 text-3xl font-bold tracking-tight text-text-primary md:text-4xl [.tpl-classic_&]:text-classic-ink"
             >
               {{ $t('products.help.title') }}
             </UiHeading>
@@ -156,7 +156,7 @@ import type { SegmentedOption } from '~/types/segmentedoption'
 import { isComparable } from '~/utils/comparisonRows'
 import { recommendedPlanId } from '~/utils/productFamilies'
 import { revealDelay } from '~/utils/reveal'
-import { ACCENT_CLASSES } from '~/utils/ui/accent'
+import { ACCENT_CLASSES, ACCENT_CLASSIC_SCOPE_CLASS } from '~/utils/ui/accent'
 import { UiButtonVariant, UiHeadingLevel, UiTextTag } from '~/utils/ui/enums'
 
 /** Props of ProductDetail. */
@@ -200,9 +200,6 @@ const HEADER_CLASSES = 'relative overflow-hidden [.tpl-classic_&]:border-b [.tpl
 
 /** The raised band the comparison and the closing band sit on. */
 const SURFACE_CLASSES = 'bg-ui-surface [.tpl-classic_&]:bg-classic-surface-2'
-
-/** Points the accent at the brand colour under classic, whose pages carry one colour only. */
-const ACCENT_SCOPE_CLASS = '[.tpl-classic_&]:[--accent:rgb(var(--classic-brand))]'
 
 /** Translation helpers. */
 const { t } = useI18n()

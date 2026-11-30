@@ -5,7 +5,7 @@
         <template #title>
           <i18n-t keypath="products.testimonials.title" tag="span">
             <template #thousands>
-              <UiText :as="UiTextTag.Span" size="inherit" tone="inherit" weight="bold" class="text-secondary-700 dark:text-secondary-400 [.tpl-classic_&]:text-classic-brand">{{ $t('products.testimonials.thousandsHighlight') }}</UiText>
+              <UiText :as="UiTextTag.Span" size="inherit" tone="inherit" weight="bold" class="text-secondary-500 [.tpl-classic_&]:text-classic-brand">{{ $t('products.testimonials.thousandsHighlight') }}</UiText>
             </template>
           </i18n-t>
         </template>
@@ -20,10 +20,10 @@
           :class="revealDelay(index * 100)"
         >
           <UiStack direction="row" gap="none" class="gap-1 mb-4">
-            <Star v-for="star in testimonial.rating" :key="star" :size="14" :stroke-width="2" fill="currentColor" class="text-secondary-700 dark:text-secondary-400 [.tpl-classic_&]:text-classic-brand" />
+            <Star v-for="star in testimonial.rating" :key="star" :size="14" :stroke-width="2" fill="currentColor" class="text-secondary-500 [.tpl-classic_&]:text-classic-brand" />
           </UiStack>
 
-          <UiText size="sm" class="mb-4 italic leading-relaxed text-gray-700 dark:text-gray-300 [.tpl-classic_&]:not-italic [.tpl-classic_&]:text-classic-ink">"{{ testimonial.text }}"</UiText>
+          <UiText size="sm" class="mb-4 italic leading-relaxed text-text-secondary [.tpl-classic_&]:not-italic [.tpl-classic_&]:text-classic-ink">"{{ testimonial.text }}"</UiText>
 
           <UiStack direction="row" align="center" gap="sm">
             <UiAvatar :first-name="testimonial.name" />

@@ -18,7 +18,7 @@ import UiStatusBadge from '@/components/ui/UiStatusBadge.vue'
 
 /** The base currency. */
 const usd: CurrencyDto = {
-  code: 'USD', numeric: '840', prefix: '$', suffix: '', decimals: 2, rateToBase: 1, isBase: true, isEnabled: true,
+  code: 'USD', numeric: '840', prefix: '$', suffix: '', decimals: 2, rateToBase: 1, isBase: true, isEnabled: true, rateUpdatedAt: null, isRateManual: false,
 }
 
 /** A non-base currency. */
@@ -103,33 +103,13 @@ describe('CurrenciesView', () => {
     expect(wrapper.find('[data-testid="currencies-settings-error-retry"]').exists()).toBe(true)
   })
 
-  it('opens the edit dialog with the stored values and closes it again', async () => {
+  it('links each row to its edit page and the header to the create page', async () => {
     stubRouteTable({ 'GET /admin/currencies': () => json([usd, eur]) })
     const { wrapper } = await mountScreen(CurrenciesView)
 
     await wrapper.get('[data-testid="currency-actions-EUR"]').trigger('click')
-    await wrapper.get('[data-testid="currency-edit-EUR"]').trigger('click')
-    expect((wrapper.get('[data-testid="currency-form-prefix"]').element as HTMLInputElement).value).toBe('€')
-
-    await wrapper.get('[data-testid="currency-form-cancel"]').trigger('click')
-    expect(wrapper.find('[data-testid="currency-form"]').exists()).toBe(false)
-  })
-
-  it('saves an edit through PUT and closes the dialog', async () => {
-    const mock = stubRouteTable({
-      'GET /admin/currencies': () => json([usd, eur]),
-      'PUT /admin/currencies/EUR': () => new Response(null, { status: 204 }),
-    })
-    const { wrapper } = await mountScreen(CurrenciesView)
-
-    await wrapper.get('[data-testid="currency-actions-EUR"]').trigger('click')
-    await wrapper.get('[data-testid="currency-edit-EUR"]').trigger('click')
-    await wrapper.get('[data-testid="currency-form"]').trigger('submit')
-    await vi.waitFor(() => {
-      expect(wrapper.find('[data-testid="currency-form"]').exists()).toBe(false)
-    })
-
-    expect(requestsOf(mock)).toContain('PUT /admin/currencies/EUR')
+    expect(wrapper.get('[data-testid="currency-edit-EUR"]').attributes('href')).toBe('/settings/currencies/EUR/edit')
+    expect(wrapper.get('[data-testid="currencies-add"]').attributes('href')).toBe('/settings/currencies/create')
   })
 
   it('asks before making a currency the base, then reports it', async () => {
@@ -162,7 +142,7 @@ describe('CurrenciesView', () => {
   it('refreshes the rates and names the codes that changed', async () => {
     stubRouteTable({
       'GET /admin/currencies': () => json([usd, eur]),
-      'POST /admin/currencies/update-rates': () => json({ updated: ['EUR'], missing: ['AMD'] }),
+      'POST /admin/currencies/update-rates': () => json({ updated: ['EUR'], missing: ['AMD'], manual: [] }),
     })
     const { wrapper } = await mountScreen(CurrenciesView)
 

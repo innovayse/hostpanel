@@ -12,7 +12,7 @@ describe('UiText', () => {
 
     expect(wrapper.element.tagName).toBe('P')
     expect(wrapper.text()).toBe('Hello')
-    expect(wrapper.classes()).toEqual(expect.arrayContaining(['text-base', 'font-normal', 'text-gray-900']))
+    expect(wrapper.classes()).toEqual(expect.arrayContaining(['text-base', 'font-normal', 'text-text-primary']))
   })
 
   it('renders the requested tag', () => {
@@ -33,18 +33,13 @@ describe('UiText', () => {
   })
 
   it.each([
-    [UiTextTone.Muted, 'text-gray-600'],
-    [UiTextTone.Subtle, 'text-gray-500'],
-    [UiTextTone.Primary, 'text-primary-600'],
-    [UiTextTone.Success, 'text-green-700'],
-    [UiTextTone.Danger, 'text-red-600'],
+    [UiTextTone.Muted, 'text-text-secondary'],
+    [UiTextTone.Subtle, 'text-text-muted'],
+    [UiTextTone.Primary, 'text-text-accent'],
+    [UiTextTone.Success, 'text-status-green'],
+    [UiTextTone.Danger, 'text-status-red'],
   ])('paints the %s role with %s', (tone, expected) => {
     expect(mountWithKit(UiText, { props: { tone } }).classes()).toContain(expected)
-  })
-
-  it('keeps the muted and subtle roles readable on the dark surface', () => {
-    expect(mountWithKit(UiText, { props: { tone: UiTextTone.Muted } }).classes()).toContain('dark:text-gray-300')
-    expect(mountWithKit(UiText, { props: { tone: UiTextTone.Subtle } }).classes()).toContain('dark:text-gray-400')
   })
 
   it.each([
@@ -64,7 +59,7 @@ describe('UiText', () => {
     const classes = mountWithKit(UiText, { props: { tone: UiTextTone.Inherit, size: UiTextSize.Inherit } }).classes()
 
     expect(classes).not.toContain('text-base')
-    expect(classes.some(name => name.startsWith('text-gray'))).toBe(false)
+    expect(classes.some(name => name.startsWith('text-text-') || name.startsWith('text-status-'))).toBe(false)
     expect(classes).toContain('font-normal')
   })
 })

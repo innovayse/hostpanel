@@ -9,10 +9,10 @@
     :class="trackClasses"
     @click="emit('update:modelValue', !modelValue)"
   >
-    <Loader2 v-if="loading" :size="14" :class="['absolute top-0.5 left-0.5 w-5 h-5 animate-spin', modelValue ? 'text-on-primary' : 'text-gray-700 dark:text-white']" />
+    <Loader2 v-if="loading" :size="14" :class="['absolute top-0.5 left-0.5 w-5 h-5 animate-spin', modelValue ? 'text-on-primary' : 'text-text-primary']" />
     <span
       v-else
-      :class="['absolute top-0.5 left-0.5 w-5 h-5 rounded-full bg-white transition-transform duration-300 shadow-sm', modelValue ? 'translate-x-6 dark:bg-on-primary' : 'translate-x-0 dark:bg-gray-200']"
+      :class="['absolute top-0.5 left-0.5 w-5 h-5 rounded-full transition-transform duration-300 shadow-sm', modelValue ? 'translate-x-6 bg-on-primary' : 'translate-x-0 bg-surface-paper']"
     />
   </button>
 </template>
@@ -61,7 +61,7 @@ const trackClasses = computed(() => [
   'ui-toggle relative w-12 h-6 before:absolute before:inset-x-0 before:-inset-y-2.5 rounded-full border transition-all duration-300 flex-shrink-0 disabled:cursor-not-allowed disabled:opacity-70',
   FOCUS_RING,
   props.modelValue
-    ? 'ui-toggle-on bg-primary-500 border-primary-600 dark:border-primary-400'
-    : 'bg-gray-400 dark:bg-white/20 border-gray-500 hover:bg-gray-500 dark:hover:bg-white/30',
+    ? 'ui-toggle-on bg-primary-500 border-text-accent'
+    : 'bg-control-track border-border-control hover:border-border-control-hover',
 ].join(' '))
 </script>

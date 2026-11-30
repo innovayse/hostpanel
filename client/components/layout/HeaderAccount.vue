@@ -70,7 +70,7 @@
       <UiButton
         variant="bare"
         role="menuitem"
-        :class="[HEADER_MENU_ROW, 'w-full items-center justify-start text-red-600 dark:text-red-400']"
+        :class="[HEADER_MENU_ROW, 'w-full items-center justify-start text-status-red']"
         data-testid="header-account-sign-out"
         @click="onSignOut"
       >

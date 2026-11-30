@@ -10,7 +10,7 @@ import { mountSettingsCard } from '../../helpers/settingsPage'
 /** One card-owned key and two the table lists. */
 const rows: Setting[] = [
   { id: 1, key: 'portal.site.name', value: 'Acme' },
-  { id: 2, key: 'billing.tax.enabled', value: 'false', description: 'Charge tax on invoices.' },
+  { id: 2, key: 'fraud.mode', value: 'false', description: 'Charge tax on invoices.' },
   { id: 3, key: 'fraud.enabled', value: 'true' },
 ]
 

@@ -3,7 +3,7 @@
     <Search
       :size="14"
       :stroke-width="2"
-      class="absolute left-3 top-1/2 -translate-y-1/2 text-gray-500 dark:text-gray-400 pointer-events-none"
+      class="absolute left-3 top-1/2 -translate-y-1/2 text-text-muted pointer-events-none"
     />
     <input
       :value="modelValue"
@@ -63,11 +63,11 @@ defineEmits<{
 }>()
 
 /** Class list of the clear button: muted icon, one hover step, the kit focus ring. */
-const clearClasses = `absolute right-2.5 top-1/2 -translate-y-1/2 rounded text-gray-500 dark:text-gray-400 hover:text-gray-800 dark:hover:text-gray-200 transition-colors ${FOCUS_RING}`
+const clearClasses = `absolute right-2.5 top-1/2 -translate-y-1/2 rounded text-text-muted hover:text-text-primary transition-colors ${FOCUS_RING}`
 
 /** Class list of the input. */
 const inputClasses = computed(() => [
-  'ui-field w-full pl-8 pr-7 rounded-lg border bg-white dark:bg-white/5 text-gray-900 dark:text-white placeholder:text-gray-500 dark:placeholder:text-gray-400 border-gray-300 dark:border-gray-700 hover:border-gray-400 dark:hover:border-gray-600 focus-visible:border-primary-500 transition-all duration-200',
+  'ui-field w-full pl-8 pr-7 rounded-lg border bg-surface-field text-text-primary placeholder:text-text-muted border-border-control hover:border-border-control-hover focus-visible:border-primary-500 transition-all duration-200',
   FOCUS_RING,
   props.size === UiSize.Md ? 'py-2 text-base' : 'py-1.5 text-sm',
 ].join(' '))

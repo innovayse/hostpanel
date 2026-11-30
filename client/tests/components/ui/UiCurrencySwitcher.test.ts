@@ -86,7 +86,7 @@ describe('UiCurrencySwitcher', () => {
     const classes = wrapper.find('[data-testid="currency-switcher-trigger"]').classes()
 
     expect(classes).toEqual(expect.arrayContaining(['border-primary-500/30', 'hover:bg-primary-500/10']))
-    expect(classes).not.toContain('bg-gray-100')
+    expect(classes).not.toContain('bg-surface-hover')
   })
 
   it('keeps the menu closed until the trigger is clicked, then lists every enabled currency', async () => {

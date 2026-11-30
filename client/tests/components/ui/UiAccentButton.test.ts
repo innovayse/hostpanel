@@ -27,7 +27,7 @@ describe('UiAccentButton', () => {
   })
 
   it.each([
-    [UiAccentAppearance.Solid, 'bg-[color:var(--accent)]'],
+    [UiAccentAppearance.Solid, 'bg-accent-item'],
     [UiAccentAppearance.Soft, 'border'],
     [UiAccentAppearance.Outline, 'border-2'],
   ])('applies the %s appearance', (appearance, expected) => {

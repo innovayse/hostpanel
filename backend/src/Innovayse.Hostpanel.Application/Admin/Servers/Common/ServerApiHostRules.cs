@@ -19,7 +19,9 @@ public static partial class ServerApiHostRules
     /// <summary>
     /// Tells whether an address is a host name or an IP address: dot separated labels of letters, digits and hyphens (a label
     /// neither starts nor ends with a hyphen), or an IPv4 or IPv6 literal. A scheme, a path, a port, credentials, a query, a
-    /// fragment, brackets, a zone id and any space inside make it something else and are refused. Spaces around the address are
+    /// fragment, brackets, a zone id and any space inside make it something else and are refused. So is a name whose last label is
+    /// all digits or a <c>0x</c> hex number (<c>2130706433</c>, <c>127.1</c>, <c>0x7f.1</c>): a resolver reads those as short IPv4
+    /// forms, so they would dodge the dialability check, and a real top level domain is never numeric. Spaces around the address are
     /// ignored, as the server entity trims what it stores.
     /// </summary>
     /// <param name="value">The address as typed, or <see langword="null"/> or blank for none.</param>
@@ -39,7 +41,7 @@ public static partial class ServerApiHostRules
             return TryParseLiteral(address, out _);
         }
 
-        return address.Length <= MaxLength && HostNamePattern().IsMatch(address);
+        return address.Length <= MaxLength && HostNamePattern().IsMatch(address) && !NumericLastLabelPattern().IsMatch(address);
     }
 
     /// <summary>
@@ -86,6 +88,11 @@ public static partial class ServerApiHostRules
     /// <returns>The compiled pattern.</returns>
     [GeneratedRegex(@"^\d{1,3}\.\d{1,3}\.\d{1,3}\.\d{1,3}$", RegexOptions.CultureInvariant)]
     private static partial Regex Ipv4Pattern();
+
+    /// <summary>The last label of a name is all decimal digits or a <c>0x</c> hex number, the shapes a resolver reads as a short IPv4 form.</summary>
+    /// <returns>The compiled pattern.</returns>
+    [GeneratedRegex(@"(?:^|\.)(?:\d+|0[xX][0-9A-Fa-f]*)$", RegexOptions.CultureInvariant)]
+    private static partial Regex NumericLastLabelPattern();
 
     /// <summary>One or more dot separated labels of 1 to 63 letters, digits and hyphens that neither start nor end with a hyphen.</summary>
     /// <returns>The compiled pattern.</returns>

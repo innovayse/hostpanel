@@ -6,8 +6,8 @@
       <UiDecor class="top-1/4 right-1/4 w-96 h-96 bg-primary-500/15 rounded-full blur-[140px] animate-blob" />
       <UiDecor class="bottom-1/3 left-1/3 w-80 h-80 bg-secondary-500/10 rounded-full blur-[130px] animate-blob animation-delay-2000" />
       <UiDecor class="top-20 left-1/4 w-2 h-2 bg-primary-400/60 rounded-full animate-float [animation-delay:0.6s]" />
-      <UiDecor class="top-1/3 right-1/3 w-3 h-3 bg-secondary-600/50 dark:bg-secondary-400/50 rounded-full animate-float [animation-delay:1.4s]" />
-      <UiDecor class="bottom-1/4 left-1/2 w-2 h-2 bg-cyan-400/60 rounded-full animate-float [animation-delay:2.1s]" />
+      <UiDecor class="top-1/3 right-1/3 w-3 h-3 bg-accent-secondary/50 rounded-full animate-float [animation-delay:1.4s]" />
+      <UiDecor class="bottom-1/4 left-1/2 w-2 h-2 bg-status-cyan/60 rounded-full animate-float [animation-delay:2.1s]" />
       <UiDecor class="inset-0 opacity-[0.015] pattern-grid-50" />
       <UiDecor class="top-0 left-1/3 w-px h-full bg-gradient-to-b from-transparent via-primary-500/10 to-transparent" />
       <UiDecor class="top-0 right-1/3 w-px h-full bg-gradient-to-b from-transparent via-secondary-500/10 to-transparent" />
@@ -77,7 +77,7 @@
           <UiDecor class="top-0 right-0 w-32 h-32 bg-primary-500/10 rounded-full blur-3xl" />
           <UiDecor class="bottom-0 left-0 w-24 h-24 bg-secondary-500/10 rounded-full blur-2xl" />
 
-          <MessageCircle :size="48" :stroke-width="2" class="relative text-primary-600 dark:text-primary-400 mx-auto mb-4 group-hover:scale-110 group-hover:rotate-6 transition-transform duration-300" />
+          <MessageCircle :size="48" :stroke-width="2" class="relative text-text-accent mx-auto mb-4 group-hover:scale-110 group-hover:rotate-6 transition-transform duration-300" />
           <UiHeading :level="3" size="subsection" class="relative text-xl mb-2">{{ $t('faq.cta.title') }}</UiHeading>
           <UiText tone="muted" size="sm" class="relative mb-6 max-w-[75ch] mx-auto">{{ $t('faq.cta.description') }}</UiText>
           <UiButton class="relative" :to="localePath(SITE_CONTACT_PATH)" variant="primary" size="md" data-testid="faq-contact-button">

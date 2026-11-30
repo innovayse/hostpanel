@@ -1,6 +1,6 @@
 /**
- * Currencies flow: editing a non-base currency opens the form with its stored values, submits
- * the upsert payload, closes the modal and shows the new rate in the table.
+ * Currencies flow: editing a non-base currency opens its edit page with the stored values, submits
+ * the upsert payload, returns to the list and shows the new rate in the table.
  */
 import { HttpMethod } from '../src/types/http'
 import { expect, test } from '@playwright/test'
@@ -38,6 +38,7 @@ test('editing a currency saves the new prefix and rate and shows them in the tab
 
   await page.getByTestId(`currency-actions-${eur.code}`).click()
   await page.getByTestId(`currency-edit-${eur.code}`).click()
+  await expect(page).toHaveURL(new RegExp(`/settings/currencies/${eur.code}/edit$`))
   await expect(page.getByTestId('currency-form')).toBeVisible()
   await expect(fieldOf(page, 'currency-form-prefix')).toHaveValue(eur.prefix)
 
@@ -45,9 +46,9 @@ test('editing a currency saves the new prefix and rate and shows them in the tab
   await fieldOf(page, 'currency-form-rate').fill('0.95')
   // The number input commits on blur.
   await fieldOf(page, 'currency-form-rate').press('Tab')
-  await page.getByTestId('currency-form-save').click()
+  await page.getByTestId('settings-form-save').click()
 
-  await expect(page.getByTestId('currency-form')).toHaveCount(0)
+  await expect(page).toHaveURL(/\/settings\/currencies$/)
   await expect(page.getByTestId(`currency-row-${eur.code}`)).toContainText('0.95000000')
   await expect(page.getByTestId(`currency-row-${eur.code}`)).toContainText('EUR2.99')
 

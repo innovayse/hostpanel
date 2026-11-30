@@ -6,7 +6,7 @@
       <UiDecor class="bottom-0 right-1/4 w-[400px] h-[400px] bg-secondary-500/20 rounded-full blur-[140px] animate-blob animation-delay-2000" />
       <UiDecor class="inset-0 opacity-[0.02] pattern-grid-60" />
       <UiDecor class="top-1/4 left-1/3 w-2 h-2 bg-primary-400/60 rounded-full animate-float [animation-delay:0.5s]" />
-      <UiDecor class="bottom-1/3 right-1/4 w-3 h-3 bg-secondary-600/50 dark:bg-secondary-400/50 rounded-full animate-float [animation-delay:1.5s]" />
+      <UiDecor class="bottom-1/3 right-1/4 w-3 h-3 bg-secondary-500/50 rounded-full animate-float [animation-delay:1.5s]" />
     </UiDecor>
     <UiDecor class="top-0 right-0 w-48 h-48 border-r-2 border-t-2 border-secondary-500/30" />
     <UiDecor class="bottom-0 left-0 w-48 h-48 border-l-2 border-b-2 border-primary-500/30" />
@@ -46,7 +46,7 @@
           <!-- The price and its period share one text line so they sit on one baseline. -->
           <UiText size="inherit" class="[.tpl-classic_&]:text-classic-ink">
             <UiText :as="UiTextTag.Span" size="inherit" tone="inherit" weight="bold" class="text-5xl" data-testid="hosting-plan-price">{{ price }}</UiText>
-            <UiText :as="UiTextTag.Span" size="sm" tone="inherit" class="ml-1.5 text-gray-600 dark:text-gray-400 [.tpl-classic_&]:text-classic-muted">{{ period }}</UiText>
+            <UiText :as="UiTextTag.Span" size="sm" tone="inherit" class="ml-1.5 text-text-muted [.tpl-classic_&]:text-classic-muted">{{ period }}</UiText>
           </UiText>
           <UiButton
             variant="primary"

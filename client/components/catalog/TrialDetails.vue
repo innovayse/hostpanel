@@ -1,7 +1,7 @@
 <template>
   <UiAccent :color="color">
     <!-- Features -->
-    <UiStack v-if="features.length > 0" :as="UiStackTag.Section" gap="none" :class="[brandFallback, 'py-16 bg-ui-surface [.tpl-classic_&]:[--accent:rgb(var(--classic-brand))] [.tpl-classic_&]:bg-classic-surface-2 [.tpl-classic_&]:py-12']" data-testid="trial-features">
+    <UiStack v-if="features.length > 0" :as="UiStackTag.Section" gap="none" :class="[brandFallback, ACCENT_CLASSIC_SCOPE_CLASS, 'py-16 bg-ui-surface [.tpl-classic_&]:bg-classic-surface-2 [.tpl-classic_&]:py-12']" data-testid="trial-features">
       <UiContainer class="w-full">
         <UiHeading :level="2" class="text-center mb-10 [.tpl-classic_&]:font-semibold [.tpl-classic_&]:text-classic-ink">{{ $t('trial.featuresTitle', { product: name }) }}</UiHeading>
         <UiGrid cols="1" gap="md" class="md:grid-cols-2">
@@ -13,14 +13,14 @@
             :class="revealDelay(index * 60)"
           >
             <CheckCircle :size="18" :stroke-width="2" :class="[accent.text, 'flex-shrink-0']" />
-            <UiText :as="UiTextTag.Span" size="sm" tone="inherit" class="text-gray-700 dark:text-gray-300">{{ feature }}</UiText>
+            <UiText :as="UiTextTag.Span" size="sm" tone="inherit" class="text-text-secondary">{{ feature }}</UiText>
           </UiCard>
         </UiGrid>
       </UiContainer>
     </UiStack>
 
     <!-- Perks -->
-    <UiStack :as="UiStackTag.Section" gap="none" :class="[brandFallback, 'py-16 [.tpl-classic_&]:[--accent:rgb(var(--classic-brand))] [.tpl-classic_&]:bg-classic-page [.tpl-classic_&]:py-12']" data-testid="trial-perks">
+    <UiStack :as="UiStackTag.Section" gap="none" :class="[brandFallback, ACCENT_CLASSIC_SCOPE_CLASS, 'py-16 [.tpl-classic_&]:bg-classic-page [.tpl-classic_&]:py-12']" data-testid="trial-perks">
       <UiContainer class="w-full">
         <UiGrid cols="1" gap="lg" class="md:grid-cols-3">
           <UiCard
@@ -57,7 +57,7 @@
 import { revealDelay } from '~/utils/reveal'
 import { CheckCircle, Clock, CreditCard, Headphones, Rocket } from 'lucide-vue-next'
 import { TrialPerk } from '~/types/trialperk'
-import { ACCENT_BRAND_CLASS, ACCENT_CLASSES, isAccentColor } from '~/utils/ui/accent'
+import { ACCENT_BRAND_CLASS, ACCENT_CLASSES, ACCENT_CLASSIC_SCOPE_CLASS, isAccentColor } from '~/utils/ui/accent'
 import { UiStackTag, UiTextTag } from '~/utils/ui/enums'
 
 /** Props of TrialDetails. */

@@ -7,7 +7,6 @@
     "es": "Español",
     "fr": "Francés"
   },
-  "notFound": "Entrada #{id} no encontrada.",
   "list": {
     "reorder": "Reordenar",
     "moveUp": "Subir",
@@ -15,9 +14,6 @@
     "orderSaved": "Orden guardada."
   },
   "form": {
-    "unsavedChanges": "Cambios sin guardar",
-    "unsavedChangesMessage": "Tienes cambios sin guardar. ¿Estás seguro de que quieres irte?",
-    "leave": "Ir",
     "removeImage": "Eliminar imagen",
     "imageHint": "JPEG, PNG, WebP, SVG — máximo 5 MB",
     "pasteImageUrl": "O pega la URL de la imagen...",

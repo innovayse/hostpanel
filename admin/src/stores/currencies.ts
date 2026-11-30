@@ -1,8 +1,8 @@
 /**
  * Pinia store for admin currency configuration.
  *
- * Provides the configured currency list, per-currency upsert, base switching,
- * exchange-rate refresh, and the bulk product-price recompute. The only caller of
+ * Provides the configured currency list, the read of one currency and its create and update, base switching,
+ * releasing a hand-set rate, exchange-rate refresh, and the bulk product-price recompute. The only caller of
  * `useCurrenciesApi`; a refusal is kept as the API's own sentence, never thrown.
  */
 
@@ -10,7 +10,7 @@ import { defineStore } from 'pinia'
 import { computed, ref } from 'vue'
 import { useCurrenciesApi } from '@/composables/apis/useCurrenciesApi'
 import { runAction } from '@/lib/runAction'
-import type { CurrencyDto, UpdateExchangeRatesResult, UpsertCurrencyPayload } from '@/types/currency'
+import type { CurrencyDto, SaveCurrencyPayload, UpdateExchangeRatesResult, UpsertCurrencyPayload } from '@/types/currency'
 
 /** Manages the configured-currency list and admin currency operations. */
 export const useCurrenciesStore = defineStore('currencies', () => {
@@ -45,6 +45,12 @@ export const useCurrenciesStore = defineStore('currencies', () => {
     }
   }
 
+  /** Clears every refusal sentence, so a previous page's errors do not carry over. */
+  const resetErrors = (): void => {
+    error.value = null
+    actionError.value = null
+  }
+
   /**
    * Creates a currency under the code, or rewrites the one already stored there, then refreshes.
    *
@@ -61,6 +67,30 @@ export const useCurrenciesStore = defineStore('currencies', () => {
   }
 
   /**
+   * Creates a currency under the code in the payload.
+   *
+   * @param payload - The code and the currency's numeric code, display, rate and switch.
+   * @param payload.code - ISO 4217 alpha code of the new currency, any case.
+   * @returns The stored (upper-cased) code, or null when refused (see `actionError`).
+   */
+  const create = async ({ code, ...body }: SaveCurrencyPayload): Promise<string | null> => {
+    const stored = code.trim().toUpperCase()
+    return (await upsert(stored, body)) ? stored : null
+  }
+
+  /**
+   * Rewrites the currency stored under the code; the code in the payload is the key and is not sent again.
+   *
+   * @param code - ISO 4217 alpha code of the currency, any case.
+   * @param payload - The form's fields.
+   * @param payload.code - The code the form carries; ignored, since the code argument is the key.
+   * @returns True when saved; false when refused (see `actionError`).
+   */
+  const update = async (code: string, { code: _key, ...body }: SaveCurrencyPayload): Promise<boolean> => {
+    return upsert(code, body)
+  }
+
+  /**
    * Makes the given currency the base and refreshes the list.
    *
    * @param code - ISO 4217 alpha code, any case.
@@ -68,6 +98,31 @@ export const useCurrenciesStore = defineStore('currencies', () => {
    */
   const makeBase = async (code: string): Promise<boolean> => {
     const result = await runAction(actionError, () => api.makeBaseCurrency(code))
+    if (result.ok) {
+      await fetchAll()
+    }
+    return result.ok
+  }
+
+  /**
+   * Reads the list afresh and finds one currency in it, for the edit page.
+   *
+   * @param code - ISO 4217 alpha code, any case.
+   * @returns The currency, or undefined when the list could not be read (see `error`) or holds no such code.
+   */
+  const fetchOne = async (code: string): Promise<CurrencyDto | undefined> => {
+    await fetchAll()
+    return currencies.value.find(c => c.code === code.toUpperCase())
+  }
+
+  /**
+   * Unpins the hand-set rate of a currency and refreshes the list.
+   *
+   * @param code - ISO 4217 alpha code, any case.
+   * @returns True when released; false when refused (see `actionError`).
+   */
+  const releaseManualRate = async (code: string): Promise<boolean> => {
+    const result = await runAction(actionError, () => api.releaseManualRate(code))
     if (result.ok) {
       await fetchAll()
     }
@@ -101,6 +156,6 @@ export const useCurrenciesStore = defineStore('currencies', () => {
 
   return {
     currencies, loading, error, actionError, enabledCurrencies,
-    fetchAll, upsert, makeBase, updateRates, updateProductPrices,
+    fetchAll, fetchOne, resetErrors, create, update, makeBase, releaseManualRate, updateRates, updateProductPrices,
   }
 })

@@ -45,8 +45,8 @@
         data-testid="cart-drawer-item"
       >
         <UiStack direction="row" gap="md">
-          <UiStack direction="row" align="center" justify="center" gap="none" class="w-12 h-12 flex-shrink-0 rounded-xl bg-cyan-500/10 border border-cyan-500/20 group-hover:scale-110 transition-transform [html[data-template=classic]_&]:rounded-md [html[data-template=classic]_&]:border-classic-border [html[data-template=classic]_&]:bg-classic-brand-soft [html[data-template=classic]_&]:group-hover:scale-100">
-            <Server :size="22" class="text-cyan-400 [html[data-template=classic]_&]:text-classic-brand" />
+          <UiStack direction="row" align="center" justify="center" gap="none" class="w-12 h-12 flex-shrink-0 rounded-xl bg-status-cyan/10 border border-status-cyan/20 group-hover:scale-110 transition-transform [html[data-template=classic]_&]:rounded-md [html[data-template=classic]_&]:border-classic-border [html[data-template=classic]_&]:bg-classic-brand-soft [html[data-template=classic]_&]:group-hover:scale-100">
+            <Server :size="22" class="text-status-cyan [html[data-template=classic]_&]:text-classic-brand" />
           </UiStack>
           <UiStack gap="none" class="flex-1 min-w-0">
             <UiText weight="bold" truncate class="pr-6">{{ item.name }}</UiText>
@@ -74,9 +74,9 @@
             <UiText size="sm" weight="medium">{{ cart.count }} {{ $t('cart.items') }}</UiText>
           </UiStack>
           <CheckoutBundleSummary :name="bundleName" :offer="bundleOffer" :discount="bundleDiscount" />
-          <UiStack direction="row" align="center" justify="between" gap="none" class="pt-2 border-t border-gray-200 dark:border-white/5">
+          <UiStack direction="row" align="center" justify="between" gap="none" class="pt-2 border-t border-border">
             <UiText size="lg" weight="bold">{{ $t('cart.total') }}</UiText>
-            <UiGradientText class="text-3xl font-black bg-gradient-to-r from-cyan-400 to-primary-400 [html[data-template=classic]_&]:bg-none [html[data-template=classic]_&]:text-classic-ink [html[data-template=classic]_&]:text-2xl [html[data-template=classic]_&]:font-bold" data-testid="cart-drawer-total">{{ totalLabel }}</UiGradientText>
+            <UiGradientText class="text-3xl font-black bg-gradient-to-r from-status-cyan to-primary-400 [html[data-template=classic]_&]:bg-none [html[data-template=classic]_&]:text-classic-ink [html[data-template=classic]_&]:text-2xl [html[data-template=classic]_&]:font-bold" data-testid="cart-drawer-total">{{ totalLabel }}</UiGradientText>
           </UiStack>
         </UiStack>
 

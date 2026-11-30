@@ -45,9 +45,9 @@ describe('UiToggle', () => {
     const off = mountWithKit(UiToggle, { props: { modelValue: false, label: 'Lock' } })
 
     expect(on.find('button').classes()).toContain('bg-primary-500')
-    expect(on.find('button').classes()).not.toContain('bg-gray-400')
-    expect(off.find('button').classes()).toContain('bg-gray-400')
-    expect(off.find('button').classes()).toContain('border-gray-500')
+    expect(on.find('button').classes()).not.toContain('bg-control-track')
+    expect(off.find('button').classes()).toContain('bg-control-track')
+    expect(off.find('button').classes()).toContain('border-border-control')
     expect(on.find('span').classes()).toContain('translate-x-6')
     expect(off.find('span').classes()).toContain('translate-x-0')
   })

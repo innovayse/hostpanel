@@ -23,7 +23,7 @@ describe('useDashboardApi', () => {
   it('fetchCharts reads /admin/dashboard/charts for the chosen period', async () => {
     const mock = stubFetch(json({ currency: 'USD' }))
 
-    expect(await useDashboardApi().fetchCharts(DashboardPeriod.Days90)).toEqual({ currency: 'USD' })
+    expect(await useDashboardApi().fetchCharts(DashboardPeriod.Days90, '')).toEqual({ currency: 'USD' })
     expect(String(mock.mock.calls[0]?.[0])).toContain('/admin/dashboard/charts?period=Days90')
   })
 

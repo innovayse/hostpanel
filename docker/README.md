@@ -219,6 +219,11 @@ A key added to `.env.example` needs its GitLab variable before the next deploy, 
   `default-src 'none'; sandbox`. `/uploads/` is one snippet (`snippets/uploads-location.conf`) shared by both
   hosts.
 
+- **Content-Security-Policy on an edge of your own.** An edge outside this repository sends no policy until you give it one, and then the portal
+  pages carry none (`/client/apps/*` keeps only the plugin page's narrow `frame-src`). Copy the client policy from the Caddyfile (the `header Content-Security-Policy "default-src 'self'; ..."` line;
+  `scripts/check-edge-csp.sh` holds the nginx template to it) and roll it out in steps: send it as `Content-Security-Policy-Report-Only`, read the violations from real traffic including a full checkout and each payment gateway redirect,
+  allow each legitimate origin through `EDGE_CLIENT_CSP_SOURCES` (never widen `script-src` any other way), then rename the header to `Content-Security-Policy`. To roll back, rename it to `-Report-Only` again or remove it; the portal then falls back to the plugin page's header alone. A proxy in front of the edge must neither strip nor duplicate the header.
+
 ## Demo
 
 `docker-compose.demo.yml` is an overlay that runs a second, self-contained copy of the stack in demo

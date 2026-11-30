@@ -1,14 +1,14 @@
 /**
  * Tests for TaxRulesView: the table, the search, the enabled filter and the page kept in the address and sent to the
- * API, each applied filter as a removable chip, the create and edit dialog with its refusal, and the delete with its
+ * API, each applied filter as a removable chip, and the delete with its
  * confirmation, all through the store at network level.
  */
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { flushPromises } from '@vue/test-utils'
 import TaxRulesView from '@/views/TaxRulesView.vue'
 import schema from '@/views/TaxRulesView.schema'
-import UiCountrySelect from '@/components/ui/UiCountrySelect.vue'
 import { EnabledFilter } from '@/types/enabledfilter'
+import { TaxRuleAudience, TaxType } from '@/types/taxrule'
 import type { TaxRuleDto } from '@/types/taxrule'
 import { json, problem } from '../helpers/fetch'
 import { applyListFilter } from '../helpers/listFilter'
@@ -23,10 +23,10 @@ import UiStatusBadge from '@/components/ui/UiStatusBadge.vue'
 const PATH = '/settings/tax-rules'
 
 /** A country-wide rule. */
-const germany: TaxRuleDto = { id: 1, name: 'Germany VAT', country: 'DE', region: null, ratePercent: 19, isEnabled: true }
+const germany: TaxRuleDto = { id: 1, name: 'Germany VAT', country: 'DE', region: null, ratePercent: 19, isEnabled: true, type: TaxType.Vat, appliesTo: TaxRuleAudience.All }
 
 /** A disabled regional rule. */
-const bavaria: TaxRuleDto = { id: 2, name: 'Bavaria VAT', country: 'DE', region: 'Bavaria', ratePercent: 7.5, isEnabled: false }
+const bavaria: TaxRuleDto = { id: 2, name: 'Bavaria VAT', country: 'DE', region: 'Bavaria', ratePercent: 7.5, isEnabled: false, type: TaxType.Vat, appliesTo: TaxRuleAudience.All }
 
 /**
  * Wraps rows in the page shape the list endpoint answers with.
@@ -202,63 +202,6 @@ describe('TaxRulesView', () => {
     await flushPromises()
 
     expect(wrapper.find('[data-testid="tax-rule-row-1"]').exists()).toBe(true)
-  })
-
-  it('creates a rule through POST, closes the dialog and reloads the page', async () => {
-    const mock = stubRoutes({
-      'GET /api/admin/tax-rules?': () => json(page([germany])),
-      'POST /api/admin/tax-rules': () => json(9, 201),
-    })
-    const { wrapper } = await mountListAt(`${PATH}?search=vat`)
-    const before = listUrls(mock).length
-
-    await wrapper.get('[data-testid="tax-rules-add"]').trigger('click')
-    await wrapper.get('[data-testid="tax-rule-form-name"]').setValue('France VAT')
-    wrapper.getComponent(UiCountrySelect).vm.$emit('update:modelValue', 'FR')
-    await wrapper.get('[data-testid="tax-rule-form"]').trigger('submit')
-    await vi.waitFor(() => {
-      expect(wrapper.find('[data-testid="tax-rule-form"]').exists()).toBe(false)
-    })
-
-    expect(requestsOf(mock)).toContain('POST /api/admin/tax-rules')
-    await vi.waitFor(() => {
-      expect(listUrls(mock).length).toBe(before + 1)
-    })
-    expect(listUrls(mock).at(-1)).toBe('/api/admin/tax-rules?page=1&pageSize=20&search=vat')
-  })
-
-  it('keeps the dialog open and shows the refusal of a save', async () => {
-    stubRoutes({
-      'GET /api/admin/tax-rules?': () => json(page([germany])),
-      'POST /api/admin/tax-rules': () => problem('A rule for this country exists.', 409),
-    })
-    const { wrapper } = await mountListAt()
-
-    await wrapper.get('[data-testid="tax-rules-add"]').trigger('click')
-    await wrapper.get('[data-testid="tax-rule-form"]').trigger('submit')
-
-    await vi.waitFor(() => {
-      expect(wrapper.get('[data-testid="tax-rule-form-error"]').text()).toBe('A rule for this country exists.')
-    })
-  })
-
-  it('opens the edit dialog with the stored values and saves through PUT', async () => {
-    const mock = stubRoutes({
-      'GET /api/admin/tax-rules?': () => json(page([germany, bavaria])),
-      'PUT /api/admin/tax-rules/2': () => new Response(null, { status: 204 }),
-    })
-    const { wrapper } = await mountListAt()
-
-    await wrapper.get('[data-testid="tax-rule-actions-2"]').trigger('click')
-    await wrapper.get('[data-testid="tax-rule-edit-2"]').trigger('click')
-    expect((wrapper.get('[data-testid="tax-rule-form-region"]').element as HTMLInputElement).value).toBe('Bavaria')
-
-    await wrapper.get('[data-testid="tax-rule-form"]').trigger('submit')
-    await vi.waitFor(() => {
-      expect(wrapper.find('[data-testid="tax-rule-form"]').exists()).toBe(false)
-    })
-
-    expect(requestsOf(mock)).toContain('PUT /api/admin/tax-rules/2')
   })
 
   it('asks before deleting, then deletes, reports it and reloads the page', async () => {

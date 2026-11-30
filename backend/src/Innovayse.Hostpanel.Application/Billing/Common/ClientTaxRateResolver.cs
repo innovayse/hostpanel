@@ -24,15 +24,19 @@ namespace Innovayse.Hostpanel.Application.Billing.Common;
 /// </summary>
 /// <remarks>
 /// The rate is 0 when tax is switched off (<see cref="BillingSettingKeys.TaxEnabled"/>), when the client is tax exempt (the manual
-/// override, which wins over everything below), or when the client has no country. A business client whose VAT number last
+/// override, which wins over everything below). A business client whose VAT number last
 /// checked valid, no longer ago than <see cref="ScheduledJobsOptions.VatCheckValidForDays"/> (an older verdict nobody renewed no
 /// longer counts, so the reverse charge fails closed), in an EU country other than the seller's (<see cref="BillingSettingKeys.SellerCountry"/>) or in the United
 /// Kingdom, is invoiced under the reverse charge: rate 0, and the invoice states it and shows their number. A client in the
 /// seller's own country is taxed, and so is one whose number is invalid, never checked or missing. For a consumer (no tax
 /// identification number) in an EU member state other than the seller's, an invoice whose every line is a digital service is
 /// taxed at the standard VAT rate of the client's country that was in force on the invoice date (<see cref="VatRate"/>). Every
-/// other invoice takes the enabled tax rule of the client's region, or else the enabled country-wide rule, and none when no
-/// rule matches.
+/// other invoice takes the enabled tax rule of the client's region, or else the enabled country-wide rule, or else the
+/// enabled default rule (the one with no country), and none when no rule matches; a client with no country takes the default rule
+/// alone, and never the destination rate or the reverse charge, which need a country; at either place a rule written for the client's kind (a business holds a tax identification number, an
+/// individual does not) wins over one written for every client. When prices include tax
+/// (<see cref="BillingSettingKeys.PricesIncludeTax"/>) and a rate above zero applies, the treatment says so and
+/// <see cref="Apply"/> takes the tax out of the line prices; a client who owes no tax pays the listed prices.
 /// </remarks>
 public sealed class ClientTaxRateResolver
 {
@@ -103,6 +107,12 @@ public sealed class ClientTaxRateResolver
             return;
         }
 
+        if (treatment.PricesIncludeTax)
+        {
+            invoice.ApplyTaxIncludedRate(treatment.Rate);
+            return;
+        }
+
         invoice.ApplyTaxRate(treatment.Rate);
     }
 
@@ -126,7 +136,7 @@ public sealed class ClientTaxRateResolver
             return Result.FailureCode(HostpanelErrorCodes.CLIENT_TAX_EXEMPT);
         }
 
-        var (taxEnabled, sellerCountry) = await ReadTaxSwitchesAsync(ct);
+        var (taxEnabled, sellerCountry, _) = await ReadTaxSwitchesAsync(ct);
         return taxEnabled && IsReverseCharge(client, sellerCountry)
             ? Result.FailureCode(HostpanelErrorCodes.CLIENT_REVERSE_CHARGE_APPLIES)
             : Result.Success();
@@ -157,43 +167,48 @@ public sealed class ClientTaxRateResolver
         ArgumentNullException.ThrowIfNull(client);
         ArgumentNullException.ThrowIfNull(invoice);
 
-        if (client.Settings.TaxExempt || string.IsNullOrWhiteSpace(client.Address.Country))
+        if (client.Settings.TaxExempt)
         {
-            return new ClientTaxTreatment(0m);
+            return new ClientTaxTreatment(0m, false);
         }
 
-        var (taxEnabled, sellerCountry) = await ReadTaxSwitchesAsync(ct);
+        var (taxEnabled, sellerCountry, pricesIncludeTax) = await ReadTaxSwitchesAsync(ct);
         if (!taxEnabled)
         {
-            return new ClientTaxTreatment(0m);
+            return new ClientTaxTreatment(0m, false);
         }
 
         if (IsReverseCharge(client, sellerCountry))
         {
-            return new ClientTaxTreatment(0m, client.Settings.TaxId);
+            return new ClientTaxTreatment(0m, false, client.Settings.TaxId);
         }
 
-        var country = client.Address.Country.Trim().ToUpperInvariant();
-        if (IsDestinationRateDue(client, invoice, country, sellerCountry))
+        var country = string.IsNullOrWhiteSpace(client.Address.Country) ? null : client.Address.Country.Trim().ToUpperInvariant();
+        if (country is not null && IsDestinationRateDue(client, invoice, country, sellerCountry))
         {
             var vatRate = await StandardVatRateAsync(country, DateOnly.FromDateTime(invoice.InvoiceDate.UtcDateTime), ct);
             if (vatRate is { } destinationRate)
             {
-                return new ClientTaxTreatment(destinationRate);
+                return new ClientTaxTreatment(destinationRate, pricesIncludeTax && destinationRate > 0m);
             }
         }
 
-        return new ClientTaxTreatment(await RuleRateAsync(client, country, ct));
+        var ruleRate = await RuleRateAsync(client, country, ct);
+        return new ClientTaxTreatment(ruleRate, pricesIncludeTax && ruleRate > 0m);
     }
 
-    /// <summary>Reads the two settings every tax decision starts from.</summary>
+    /// <summary>Reads the settings every tax decision starts from.</summary>
     /// <param name="ct">Cancellation token.</param>
-    /// <returns>Whether tax is switched on, and the seller's country (empty when the operator has set none).</returns>
-    private async Task<(bool TaxEnabled, string SellerCountry)> ReadTaxSwitchesAsync(CancellationToken ct)
+    /// <returns>Whether tax is switched on, the seller's country (empty when the operator has set none), and whether prices already include tax.</returns>
+    private async Task<(bool TaxEnabled, string SellerCountry, bool PricesIncludeTax)> ReadTaxSwitchesAsync(CancellationToken ct)
     {
-        var rows = await _settings.ReadRowsAsync([BillingSettingKeys.TaxEnabled, BillingSettingKeys.SellerCountry], ct);
+        var rows = await _settings.ReadRowsAsync(
+            [BillingSettingKeys.TaxEnabled, BillingSettingKeys.SellerCountry, BillingSettingKeys.PricesIncludeTax], ct);
 
-        return (bool.Parse(_settings.Value(rows, BillingSettingKeys.TaxEnabled)), _settings.Value(rows, BillingSettingKeys.SellerCountry));
+        return (
+            bool.Parse(_settings.Value(rows, BillingSettingKeys.TaxEnabled)),
+            _settings.Value(rows, BillingSettingKeys.SellerCountry),
+            bool.Parse(_settings.Value(rows, BillingSettingKeys.PricesIncludeTax)));
     }
 
     /// <summary>The standard VAT rate of a member state that was in force on a day.</summary>
@@ -226,20 +241,29 @@ public sealed class ClientTaxRateResolver
         && invoice.Items.Count > 0
         && invoice.Items.All(i => i.IsDigitalService);
 
-    /// <summary>The rate of the enabled tax rule that matches the client's address.</summary>
+    /// <summary>The rate of the enabled tax rule that matches the client's address and kind.</summary>
     /// <param name="client">The brief of the invoice's client.</param>
-    /// <param name="country">The client's country, upper case.</param>
+    /// <param name="country">The client's country, upper case, or null when the client has none, which leaves only the default rule.</param>
     /// <param name="ct">Cancellation token.</param>
     /// <returns>The rate in percent; 0 when no enabled rule matches.</returns>
-    private async Task<decimal> RuleRateAsync(ClientBriefDto client, string country, CancellationToken ct)
+    private async Task<decimal> RuleRateAsync(ClientBriefDto client, string? country, CancellationToken ct)
     {
         var enabled = _context.TaxRules.AsNoTracking().Where(r => r.IsEnabled);
+        var audience = string.IsNullOrWhiteSpace(client.Settings.TaxId) ? TaxRuleAudience.Individuals : TaxRuleAudience.Businesses;
 
         // The region rule wins over the country-wide one; a client with no state is taxed at the country-wide rule only.
-        var rule = string.IsNullOrWhiteSpace(client.Address.State)
-            ? null
-            : await enabled.ForPlace(country, client.Address.State).FirstOrDefaultAsync(ct);
-        rule ??= await enabled.ForPlace(country, region: null).FirstOrDefaultAsync(ct);
+        // At either place the rule written for the client's own kind wins over the one written for every client.
+        TaxRule? rule = null;
+        if (country is not null)
+        {
+            rule = string.IsNullOrWhiteSpace(client.Address.State)
+                ? null
+                : await enabled.ForPlace(country, client.Address.State).ForAudience(audience).FirstOrDefaultAsync(ct);
+            rule ??= await enabled.ForPlace(country, region: null).ForAudience(audience).FirstOrDefaultAsync(ct);
+        }
+
+        // No rule for the client's own country, or no country at all: the default rule, which has no country, takes the client.
+        rule ??= await enabled.ForPlace(country: null, region: null).ForAudience(audience).FirstOrDefaultAsync(ct);
 
         return rule?.RatePercent ?? 0m;
     }

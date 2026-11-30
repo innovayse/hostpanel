@@ -38,6 +38,15 @@ public sealed class Currency : BaseEntity, IAggregateRoot
     /// <summary>How much of the base currency one unit of this currency is worth. The base has 1.</summary>
     public decimal RateToBase { get; private set; }
 
+    /// <summary>When the rate last changed (a rate source refresh, a manual edit or a base switch); null until it has.</summary>
+    public DateTimeOffset? RateUpdatedAt { get; private set; }
+
+    /// <summary>
+    /// Whether the rate was set by hand and so is left alone by the rate source refresh until an admin releases it.
+    /// Always false for the base.
+    /// </summary>
+    public bool IsRateManual { get; private set; }
+
     /// <summary>Whether this is the base currency. Exactly one row is.</summary>
     public bool IsBase { get; private set; }
 
@@ -143,9 +152,10 @@ public sealed class Currency : BaseEntity, IAggregateRoot
 
     /// <summary>Replaces the rate to base.</summary>
     /// <param name="rateToBase">The new rate; must be positive, and 1 when this is the base.</param>
+    /// <param name="updatedAt">The moment the rate changed, passed in because the domain has no clock.</param>
     /// <exception cref="ArgumentOutOfRangeException">The rate is not positive.</exception>
     /// <exception cref="InvalidOperationException">This is the base and the rate is not 1.</exception>
-    public void UpdateRate(decimal rateToBase)
+    public void UpdateRate(decimal rateToBase, DateTimeOffset updatedAt)
     {
         if (rateToBase <= 0)
         {
@@ -158,13 +168,31 @@ public sealed class Currency : BaseEntity, IAggregateRoot
         }
 
         RateToBase = rateToBase;
+        RateUpdatedAt = updatedAt;
     }
 
-    /// <summary>Makes this the base currency; its rate becomes 1. The caller demotes the old base.</summary>
+    /// <summary>
+    /// Sets the rate by hand and pins it, so the rate source refresh no longer overwrites it.
+    /// </summary>
+    /// <param name="rateToBase">The new rate; must be positive.</param>
+    /// <param name="updatedAt">The moment the rate changed, passed in because the domain has no clock.</param>
+    /// <exception cref="ArgumentOutOfRangeException">The rate is not positive.</exception>
+    /// <exception cref="InvalidOperationException">This is the base and the rate is not 1.</exception>
+    public void SetManualRate(decimal rateToBase, DateTimeOffset updatedAt)
+    {
+        UpdateRate(rateToBase, updatedAt);
+        IsRateManual = true;
+    }
+
+    /// <summary>Lets the rate source refresh overwrite the rate again. The stored rate stays until the next refresh.</summary>
+    public void ReleaseManualRate() => IsRateManual = false;
+
+    /// <summary>Makes this the base currency; its rate becomes 1 and is no longer manual. The caller demotes the old base.</summary>
     public void MakeBase()
     {
         IsBase = true;
         RateToBase = BaseRate;
+        IsRateManual = false;
     }
 
     /// <summary>Stops this being the base. The caller promotes another row first.</summary>

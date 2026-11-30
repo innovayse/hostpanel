@@ -1,5 +1,5 @@
 <template>
-  <UiStack gap="none" class="fixed inset-0 overflow-hidden bg-gray-50 text-gray-900 dark:bg-gray-950 dark:text-white" data-testid="client-layout">
+  <UiStack gap="none" class="fixed inset-0 overflow-hidden bg-surface-base text-text-primary" data-testid="client-layout">
     <!-- Demo-mode notice; renders nothing outside a demo -->
     <LayoutDemoBanner />
 
@@ -36,7 +36,7 @@
       >
         <UiBlock
           v-if="sidebarOpen"
-          class="absolute inset-0 z-10 bg-black/50 lg:hidden"
+          class="absolute inset-0 z-10 bg-overlay-backdrop lg:hidden"
           data-testid="client-sidebar-backdrop"
           @click="sidebarOpen = false"
         />

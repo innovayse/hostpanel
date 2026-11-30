@@ -7,7 +7,7 @@
   >
     <UiDecor class="inset-0 [.tpl-classic_&]:hidden">
       <UiDecor class="top-0 left-1/4 w-[500px] h-[500px] bg-primary-500/20 rounded-full blur-[140px] animate-blob" />
-      <UiDecor class="bottom-0 right-1/3 w-[400px] h-[400px] bg-cyan-500/15 rounded-full blur-[130px] animate-blob animation-delay-2000" />
+      <UiDecor class="bottom-0 right-1/3 w-[400px] h-[400px] bg-status-cyan/15 rounded-full blur-[130px] animate-blob animation-delay-2000" />
     </UiDecor>
 
     <UiContainer class="relative z-10 text-center [.tpl-classic_&]:text-left">

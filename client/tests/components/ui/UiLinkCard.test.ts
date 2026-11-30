@@ -26,8 +26,8 @@ describe('UiLinkCard', () => {
     const plain = mountWithKit(UiLinkCard, { props: { to: '/x' } })
     const highlighted = mountWithKit(UiLinkCard, { props: { to: '/x', highlight: true } })
 
-    expect(plain.classes()).not.toContain('border-blue-500/20')
-    expect(highlighted.classes()).toContain('border-blue-500/20')
+    expect(plain.classes()).not.toContain('border-status-blue/25')
+    expect(highlighted.classes()).toContain('border-status-blue/25')
   })
 
   it('draws a keyboard focus ring', () => {

@@ -52,7 +52,7 @@ export const unpaidInvoiceDetail: InvoiceDetail = {
   clientVatNumber: null,
   payment: { method: null, gatewayTransactionId: null },
   notes: null,
-  items: [{ id: 1, description: 'Hosting', unitPrice: 120, quantity: 1, amount: 120, sku: null }],
+  items: [{ id: 1, description: 'Hosting', unitPrice: 120, quantity: 1, amount: 120, taxRate: 0, taxAmount: 0, sku: null }],
   transactions: [],
 }
 

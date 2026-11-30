@@ -16,6 +16,7 @@
         :owns-language="ownsLanguage"
         :payment-options="paymentOptions"
         :language-options="languageOptions"
+        :currency-options="currencyOptions"
         @cancel="editing = false"
       />
 
@@ -30,6 +31,7 @@
           :user="user"
           :payment-method-label="paymentMethodLabel"
           :language-label="languageLabel"
+          :currency-label="currencyLabel"
           :owns-language="ownsLanguage"
           :email-prefs="emailPrefs"
         />
@@ -64,6 +66,7 @@ import { APP_LOCALES } from '~/constants/appLocales'
 import { Permission } from '~/types/permission'
 import { useAccountStore } from '~/stores/account'
 import { useClientStore } from '~/stores/client'
+import { useCurrencyStore } from '~/stores/currency'
 import { usePaymentMethodNamesStore } from '~/stores/paymentmethodnames'
 import { AppLocale } from '~/types/applocale'
 import { decodeEmailPrefs } from '~/utils/emailPreferences'
@@ -82,8 +85,14 @@ const { gatewayMethods } = storeToRefs(useAccountStore())
 /** Names a default gateway that is no longer offered, the way every other page names a stored method. */
 const paymentMethodNames = usePaymentMethodNamesStore()
 
-// The names are read once the page is up; until then such a gateway shows its stored id.
-onMounted(() => paymentMethodNames.load())
+/** The billing currencies the account can be switched between. */
+const currencyStore = useCurrencyStore()
+
+// The names and currencies are read once the page is up; until then such a gateway shows its stored id.
+onMounted(() => {
+  void paymentMethodNames.load()
+  void currencyStore.load()
+})
 
 /** Whether the person may change the master profile; without it the details are read-only. */
 const canEdit = computed<boolean>(() => client.mayDo(Permission.ModifyMasterProfile))
@@ -134,6 +143,17 @@ const languageOptions = computed(() => [
   { value: '', label: t('client.profile.langDefault') },
   ...APP_LOCALES.map(code => ({ value: code, label: t(LANGUAGE_LABEL_KEYS[code]) }))
 ])
+
+/** The choices for the billing currency: every currency a client may be billed in, by code and symbol. */
+const currencyOptions = computed(() =>
+  currencyStore.currencies.map(currency => ({ value: currency.code, label: `${currency.code} ${(currency.prefix || currency.suffix).trim()}`.trim() }))
+)
+
+/** The billing currency as a name a person reads; the bare code until the currency list has loaded. */
+const currencyLabel = computed<string>(() => {
+  const code = user.value?.currency
+  return currencyOptions.value.find(option => option.value === code)?.label ?? code ?? ''
+})
 
 /** The default payment method as a name a person reads. */
 const paymentMethodLabel = computed<string>(() => {

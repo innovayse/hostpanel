@@ -74,7 +74,7 @@ import sys
 import time
 
 CONTRACT_VERSION = 1
-AGENT_VERSION = "1.8.0"
+AGENT_VERSION = "1.9.0"
 CONFIG_PATH = "/etc/hostpanel-ssh-key-agent/agent.conf"
 MAX_REQUEST_BYTES = 16 * 1024
 MAX_AUTHORIZED_KEYS_BYTES = 256 * 1024
@@ -150,6 +150,15 @@ PRIVATE_KEY_FILE_PATTERNS = ("*.key", "ssh_host_*_key", "privkey*.pem", "*.p12",
 SAFE_TRUST_PATHS = ("/etc/pki/tls/certs", "/etc/pki/ca-trust/extracted", "/etc/ssl/certs")
 # jailkit's catalogue of sections; install.sh --check warns when a configured `jail_sections` entry is not in it.
 JAILKIT_INI = "/etc/jailkit/jk_init.ini"
+# The jail's /etc/profile, the file a bash login shell reads first, carries one block of ours between these markers: the
+# shell inside keeps its temporary files in the account's own tmp folder of the home (made by the provider's
+# ensure-website helper) instead of the jail's shared /tmp. The file is created when the jail has none; the rest of it
+# is never touched.
+JAIL_PROFILE = "etc/profile"
+JAIL_PROFILE_BEGIN = "# hostpanel-ssh-key-agent begin"
+JAIL_PROFILE_END = "# hostpanel-ssh-key-agent end"
+JAIL_PROFILE_BLOCK = (JAIL_PROFILE_BEGIN + '\nif [ -d "$HOME/tmp" ]; then\n    export TMPDIR="$HOME/tmp"\nfi\n'
+                      + JAIL_PROFILE_END + "\n")
 
 
 class AgentError(Exception):
@@ -624,6 +633,31 @@ def _jail_identity(jail, account):
             handle.write(row)
 
 
+def _jail_login_profile(jail):
+    """
+    Puts the TMPDIR block into the jail's /etc/profile: replaces our block when the file has one, appends it otherwise,
+    creates the file when the jail has none. Nothing outside the markers changes, and an unchanged file is not rewritten.
+    """
+    _root_dir(os.path.join(jail, "etc"))
+    path = os.path.join(jail, JAIL_PROFILE)
+    if os.path.islink(path):
+        raise AgentError("internal_error")
+    current = ""
+    if os.path.exists(path):
+        with open(path, encoding="utf-8") as handle:
+            current = handle.read()
+    pattern = re.compile(re.escape(JAIL_PROFILE_BEGIN) + r".*?" + re.escape(JAIL_PROFILE_END) + r"\n?", re.DOTALL)
+    if pattern.search(current):
+        updated = pattern.sub(lambda _: JAIL_PROFILE_BLOCK, current, count=1)
+    else:
+        updated = current + ("" if not current or current.endswith("\n") else "\n") + JAIL_PROFILE_BLOCK
+    if updated == current:
+        return
+    with open(path, "w", encoding="utf-8") as handle:
+        handle.write(updated)
+    os.chmod(path, 0o644)
+
+
 def _host_files(path):
     """The host path itself, or every entry below it when it is a directory (links not followed)."""
     if not os.path.isdir(path) or os.path.islink(path):
@@ -728,6 +762,7 @@ def enrol_jail(account, config):
     if stale:
         _jail_run(["/usr/sbin/jk_cp", "-f", "-j", jail] + stale)
     _jail_identity(jail, dict(account, jail_shell=config["jail_shell"]))
+    _jail_login_profile(jail)
 
     where = os.path.join(jail, "home", name)
     _root_dir(os.path.join(jail, "home"))
@@ -1176,19 +1211,16 @@ def _on_timeout(signum, frame):
     raise AgentError("timeout")
 
 
-def missing_jail_sections(config):
+def jailkit_sections():
     """
-    The configured `jail_sections` that jailkit's catalogue (`JAILKIT_INI`) does not define; all of them when the
-    catalogue cannot be read, which is what a server without jailkit looks like. Empty unless `jail_enrol` is on.
+    The sections jailkit's catalogue (`JAILKIT_INI`) defines, or None when the catalogue cannot be read, which is
+    what a server without jailkit looks like.
     """
-    if not config.get("jail_enrol"):
-        return []
     try:
         with open(JAILKIT_INI, encoding="utf-8", errors="replace") as handle:
-            defined = set(re.findall(r"^\[([^\]]+)\]", handle.read(), re.MULTILINE))
+            return set(re.findall(r"^\[([^\]]+)\]", handle.read(), re.MULTILINE))
     except OSError:
-        defined = set()
-    return [section for section in config["jail_sections"] if section not in defined]
+        return None
 
 
 def check_config():
@@ -1196,22 +1228,33 @@ def check_config():
     install.sh --check: prints a line per problem of the jail configuration and returns 1 when there is one, 0 when
     there is none, and 2 (message on stderr) when the configuration cannot be read, so the caller tells a failure
     from a problem. A problem is an unsafe entry of `jail_extras(config)` (the configured paths plus the provider's
-    `jail-extras` helper), listed with the safe trust paths, or a configured jail section missing from `JAILKIT_INI`.
+    `jail-extras` helper), listed with the safe trust paths, or, with `jail_enrol` on, jailkit not installed (the
+    first key add of every account is then refused) or a configured jail section missing from `JAILKIT_INI`.
     """
     try:
         config = load_config()
         unsafe = unsafe_jail_extras(jail_extras(config))
-        missing = missing_jail_sections(config)
     except (AgentError, OSError, ValueError) as exc:
         sys.stderr.write("cannot check the configuration: %s\n" % exc)
         return 2
+    problems = 0
     for extra in unsafe:
         sys.stdout.write("jail_extras entry %s is or contains private keys\n" % extra)
     if unsafe:
         sys.stdout.write("customer jails must only get public trust material (%s)\n" % ", ".join(SAFE_TRUST_PATHS))
-    for section in missing:
-        sys.stdout.write("jail section %s is missing from %s\n" % (section, JAILKIT_INI))
-    return 1 if unsafe or missing else 0
+        problems = 1
+    if config.get("jail_enrol"):
+        defined = jailkit_sections()
+        if defined is None:
+            sys.stdout.write("jailkit is not installed (%s cannot be read) but jail_enrol is on: adding a key is "
+                             "refused until jailkit is installed or jail_enrol is set to false\n" % JAILKIT_INI)
+            problems = 1
+        else:
+            for section in config["jail_sections"]:
+                if section not in defined:
+                    sys.stdout.write("jail section %s is missing from %s\n" % (section, JAILKIT_INI))
+                    problems = 1
+    return problems
 
 
 def main():

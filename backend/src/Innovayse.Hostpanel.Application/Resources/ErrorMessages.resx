@@ -1636,6 +1636,9 @@
   <data name="ORDER_TRIAL_ALREADY_USED" xml:space="preserve">
     <value>You have already used the free trial of this product.</value>
   </data>
+  <data name="TRIAL_EMAIL_NOT_VERIFIED" xml:space="preserve">
+    <value>Verify your email address to start a free trial.</value>
+  </data>
   <data name="PRODUCT_TRIAL_NOT_AVAILABLE" xml:space="preserve">
     <value>This product has no free trial.</value>
   </data>

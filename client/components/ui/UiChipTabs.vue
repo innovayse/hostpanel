@@ -76,7 +76,7 @@ const TAB_BASE = 'ui-chip inline-flex shrink-0 items-center justify-center white
 const TAB_ACTIVE = 'ui-chip-active border-transparent bg-brand text-on-brand shadow-md focus-visible:ring-on-brand/80'
 
 /** An available chip: readable token text and a hairline frame that brighten on hover; its ring uses the brand. */
-const TAB_IDLE = 'border-gray-200 text-gray-600 hover:bg-black/[0.04] hover:text-gray-900 focus-visible:ring-primary-500 dark:border-white/10 dark:text-gray-300 dark:hover:bg-white/5 dark:hover:text-white'
+const TAB_IDLE = 'border-border text-text-secondary hover:bg-surface-hover hover:text-text-primary focus-visible:ring-primary-500'
 
 /** Rendered chip elements, by index, for moving focus with the keyboard. */
 const tabRefs = ref<HTMLButtonElement[]>([])

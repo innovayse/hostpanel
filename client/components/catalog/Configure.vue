@@ -1,5 +1,5 @@
 <template>
-  <UiStack :gap="UiGap.None" class="bg-ui-page py-10 md:py-16 [.tpl-classic_&]:[--accent:rgb(var(--classic-brand))]" data-testid="configure">
+  <UiStack :gap="UiGap.None" class="bg-ui-page py-10 md:py-16" :class="ACCENT_CLASSIC_SCOPE_CLASS" data-testid="configure">
     <UiContainer class="w-full">
       <UiLink :to="localePath(SITE_PRODUCTS_PATH)" :tone="UiLinkTone.Muted" :underline="false" class="inline-flex items-center gap-2 text-sm mb-8" testid="configure-back">
         <ArrowLeft :size="16" :stroke-width="2" />
@@ -51,7 +51,7 @@
               <UiHeading :level="UiHeadingLevel.H2" :size="UiHeadingSize.Label" class="mb-4 tracking-widest">{{ $t('configure.includedFeatures') }}</UiHeading>
               <UiList :list-style="UiListStyle.Plain">
                 <UiListItem v-for="feature in features" :key="feature" class="flex items-center gap-2 text-sm">
-                  <CheckCircle :size="15" :stroke-width="2" class="text-cyan-700 dark:text-cyan-400 flex-shrink-0 [.tpl-classic_&]:text-classic-brand" />
+                  <CheckCircle :size="15" :stroke-width="2" class="text-status-cyan flex-shrink-0 [.tpl-classic_&]:text-classic-brand" />
                   {{ feature }}
                 </UiListItem>
               </UiList>
@@ -65,7 +65,7 @@
                   v-for="option in cycles"
                   :key="option.cycle"
                   :padding="UiCardPadding.Sm"
-                  :class="[selectedCycle === option.cycle ? 'ring-2 ring-cyan-500/60 [.tpl-classic_&]:ring-1 [.tpl-classic_&]:ring-classic-brand [.tpl-classic_&]:border-classic-brand' : '', 'flex items-center justify-between cursor-pointer transition-all duration-200']"
+                  :class="[selectedCycle === option.cycle ? 'ring-2 ring-status-cyan/60 [.tpl-classic_&]:ring-1 [.tpl-classic_&]:ring-classic-brand [.tpl-classic_&]:border-classic-brand' : '', 'flex items-center justify-between cursor-pointer transition-all duration-200']"
                   :data-testid="`configure-cycle-${option.cycle}`"
                   @click="emit('update:selectedCycle', option.cycle)"
                 >
@@ -86,7 +86,7 @@
         <!-- Order summary -->
         <template #aside>
           <UiCard :padding="UiCardPadding.None" class="overflow-hidden" data-testid="configure-summary">
-            <UiStack :gap="UiGap.None" class="px-6 py-4 bg-white dark:bg-white/5 border-b border-gray-200 dark:border-white/10 [.tpl-classic_&]:border-classic-border [.tpl-classic_&]:bg-classic-surface-2">
+            <UiStack :gap="UiGap.None" class="px-6 py-4 bg-surface-field border-b border-border [.tpl-classic_&]:border-classic-border [.tpl-classic_&]:bg-classic-surface-2">
               <UiHeading :level="UiHeadingLevel.H2" :size="UiHeadingSize.Subsection">{{ $t('configure.orderSummary') }}</UiHeading>
             </UiStack>
 
@@ -96,13 +96,13 @@
                 <UiText :size="UiTextSize.Sm" :tone="UiTextTone.Muted" class="italic">{{ groupName }}</UiText>
               </UiStack>
 
-              <UiStack :gap="UiGap.Xs" class="pt-2 border-t border-gray-200 dark:border-white/10">
+              <UiStack :gap="UiGap.Xs" class="pt-2 border-t border-border">
                 <UiKeyValue :label="productName" :value="selectedPrice" />
                 <UiKeyValue :label="$t('configure.setupFees')" :value="setupFee" />
                 <UiKeyValue :label="selectedCycleLabel" :value="selectedPrice" />
               </UiStack>
 
-              <UiStack :gap="UiGap.None" class="pt-3 border-t border-gray-200 dark:border-white/10">
+              <UiStack :gap="UiGap.None" class="pt-3 border-t border-border">
                 <UiText :as="UiTextTag.Span" :size="UiTextSize.Inherit" :weight="UiTextWeight.Bold" class="text-2xl" data-testid="configure-total">{{ selectedPrice }}</UiText>
                 <UiText :size="UiTextSize.Xs" :tone="UiTextTone.Muted" class="text-right mt-0.5">{{ $t('configure.totalDueToday') }}</UiText>
               </UiStack>
@@ -145,6 +145,7 @@ import { AlertCircle, ArrowLeft, ArrowRight, CheckCircle, HelpCircle } from 'luc
 import type { PricingCycle } from '~/types/pricingcycle'
 import type { PricingCycleOption } from '~/types/pricingcycleoption'
 import { SITE_CONTACT_PATH, SITE_PRODUCTS_PATH } from '~/constants/siteRoutes'
+import { ACCENT_CLASSIC_SCOPE_CLASS } from '~/utils/ui/accent'
 
 /** Props of Configure. */
 interface Props {

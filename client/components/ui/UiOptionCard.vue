@@ -35,13 +35,13 @@
       v-if="icon"
       size="md"
       :icon="icon"
-      class="border border-gray-200 bg-white/60 dark:border-white/10 dark:bg-white/5"
+      class="border border-border bg-surface-field"
       :class="selected ? accentClass : mutedClass"
     />
 
     <span class="flex min-w-0 flex-1 flex-col">
-      <span class="text-sm font-medium leading-snug text-gray-900 dark:text-white">{{ label }}</span>
-      <span v-if="description" class="text-xs leading-snug text-gray-500 dark:text-gray-400">{{ description }}</span>
+      <span class="text-sm font-medium leading-snug text-text-primary">{{ label }}</span>
+      <span v-if="description" class="text-xs leading-snug text-text-muted">{{ description }}</span>
     </span>
   </label>
 </template>
@@ -100,9 +100,9 @@ const props = withDefaults(defineProps<Props>(), {
   disabled: false,
   testid: undefined,
   activeClass: 'border-primary-500 bg-primary-500/5 dark:border-primary-400',
-  idleClass: 'border-gray-200 bg-ui-surface hover:border-primary-500/50 dark:border-white/10 dark:hover:border-primary-400/50',
-  accentClass: 'text-primary-500 dark:text-primary-400',
-  mutedClass: 'text-gray-400 dark:text-gray-500',
+  idleClass: 'border-border bg-ui-surface hover:border-primary-500/50 dark:hover:border-primary-400/50',
+  accentClass: 'text-text-accent',
+  mutedClass: 'text-text-muted opacity-70',
 })
 
 /** Emits the component raises. */

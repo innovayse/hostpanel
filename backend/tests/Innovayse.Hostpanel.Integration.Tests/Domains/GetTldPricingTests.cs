@@ -191,7 +191,7 @@ public sealed class GetTldPricingTests(IntegrationTestFactory factory) : IClassF
             var client = factory.CreateClient();
             foreach (var rate in new[] { 0.0025m, 0.005m })
             {
-                amd.UpdateRate(rate);
+                amd.UpdateRate(rate, DateTimeOffset.UtcNow);
                 await context.SaveChangesAsync(CancellationToken.None);
                 cache.Remove("tld-pricing-configs");
 
@@ -204,7 +204,7 @@ public sealed class GetTldPricingTests(IntegrationTestFactory factory) : IClassF
         }
         finally
         {
-            amd.UpdateRate(originalRate);
+            amd.UpdateRate(originalRate, DateTimeOffset.UtcNow);
             context.TldConfigs.Remove(tld);
             await context.SaveChangesAsync(CancellationToken.None);
             cache.Remove("tld-pricing-configs");

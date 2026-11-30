@@ -5,7 +5,6 @@
 import { describe, expect, it } from 'vitest'
 import {
   CURRENCY_CODES,
-  REPORT_CURRENCY_OPTIONS,
   currencyLabel,
   baseCurrencyFormatter,
   currencySymbol,
@@ -77,13 +76,6 @@ describe('formatCurrencyWhole', () => {
   it('formats a dashboard total with grouping, no decimals and the code after it', () => {
     expect(formatCurrencyWhole(12500, 'USD')).toBe('12,500 USD')
     expect(formatCurrencyWhole(12500.6, 'AMD')).toBe('12,501 AMD')
-  })
-})
-
-describe('REPORT_CURRENCY_OPTIONS', () => {
-  it('offers the four display currencies with a readable label', () => {
-    expect(REPORT_CURRENCY_OPTIONS.map(option => option.value)).toEqual(['USD', 'EUR', 'RUB', 'AMD'])
-    expect(REPORT_CURRENCY_OPTIONS[0]?.label).toContain('USD')
   })
 })
 

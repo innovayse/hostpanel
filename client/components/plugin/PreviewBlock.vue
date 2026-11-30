@@ -22,7 +22,7 @@
         v-if="address"
         size="xs"
         tone="muted"
-        class="min-w-40 flex-1 truncate rounded-md border border-gray-200 bg-gray-50 px-2.5 py-1.5 font-mono dark:border-white/10 dark:bg-white/5"
+        class="min-w-40 flex-1 truncate rounded-md border border-border bg-surface-row px-2.5 py-1.5 font-mono"
         data-testid="plugin-preview-address"
       >{{ address }}</UiText>
       <UiSegmentedControl
@@ -54,7 +54,7 @@
       </UiCard>
       <UiAlert v-else-if="insecureContext" :variant="UiAlertVariant.Warning" class="w-full" data-testid="plugin-preview-insecure">{{ $t('plugins.previewInsecure') }}</UiAlert>
       <UiText v-else-if="!loading" size="sm" tone="muted" data-testid="plugin-preview-empty">{{ $t('plugins.previewEmpty') }}</UiText>
-      <UiBadge v-if="showFrame && noteText" class="absolute right-3 top-3 !bg-gray-900 !text-white shadow-lg" data-testid="plugin-preview-note">{{ noteText }}</UiBadge>
+      <UiBadge v-if="showFrame && noteText" class="absolute right-3 top-3 !bg-surface-ink !text-on-brand shadow-lg" data-testid="plugin-preview-note">{{ noteText }}</UiBadge>
     </UiStack>
   </UiStack>
 </template>

@@ -48,12 +48,12 @@ const SIZE_CLASSES: Record<UiTextSize, string> = {
 
 /** Colour utilities per role. */
 const TONE_CLASSES: Record<UiTextTone, string> = {
-  [UiTextTone.Default]: 'text-gray-900 dark:text-white',
-  [UiTextTone.Muted]: 'text-gray-600 dark:text-gray-300',
-  [UiTextTone.Subtle]: 'text-gray-500 dark:text-gray-400',
-  [UiTextTone.Primary]: 'text-primary-600 dark:text-primary-400',
-  [UiTextTone.Success]: 'text-green-700 dark:text-green-400',
-  [UiTextTone.Danger]: 'text-red-600 dark:text-red-400',
+  [UiTextTone.Default]: 'text-text-primary',
+  [UiTextTone.Muted]: 'text-text-secondary',
+  [UiTextTone.Subtle]: 'text-text-muted',
+  [UiTextTone.Primary]: 'text-text-accent',
+  [UiTextTone.Success]: 'text-status-green',
+  [UiTextTone.Danger]: 'text-status-red',
   [UiTextTone.Inherit]: '',
 }
 

@@ -1,27 +1,38 @@
 /**
- * The create / edit flow shared by the storefront content forms: edit mode from the route, loading
- * the stored entry into the form, the dirty flag, saving through the store and returning to the
- * list.
+ * The create / edit flow shared by the full-page create / edit forms (storefront content, tax rules, currencies): edit mode from the
+ * route, loading the stored entry into the form (again when the route's key changes, dropping an answer that is no longer awaited),
+ * the dirty flag, saving through the store and returning to the list.
  */
 
-import { computed, onMounted, ref } from 'vue'
+import { computed, onMounted, ref, watch } from 'vue'
 import type { ComputedRef, Ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRoute, useRouter } from 'vue-router'
 import { useFormDirty } from '@/composables/useFormDirty'
-import type { StorefrontCrud } from '@/composables/useStorefrontCrud'
-import type { StorefrontEntity } from '@/types/storefront'
+
+/** What identifies the entry of a form: the route param that carries its key and how the key is read from it. */
+export interface EntityRouteKey<TKey extends string | number> {
+  /** Name of the route param holding the key. */
+  param: string
+  /** Reads the key out of the param's text. */
+  parse: (raw: string) => TKey
+  /** i18n key of the sentence shown when the entry does not exist; it receives the key as `{key}`. */
+  notFound: string
+}
+
+/** The key of an entry that is addressed by a numeric `id` route param. */
+export const NUMERIC_ID_ROUTE_KEY: EntityRouteKey<number> = { param: 'id', parse: Number, notFound: 'shared.entryNotFound' }
 
 /** What the flow needs from the form that uses it. */
-export interface StorefrontFormOptions<TItem extends StorefrontEntity, TPayload> {
-  /** The content store. */
+export interface EntityFormOptions<TItem, TPayload, TKey extends string | number> {
+  /** The store of the entity: reads, creates and updates it, and exposes the sentences of what it refused. */
   store: {
-    /** Finds the entry to edit. */
-    fetchOne: StorefrontCrud<TItem, TPayload>['fetchOne']
-    /** Creates an entry. */
-    create: StorefrontCrud<TItem, TPayload>['create']
-    /** Updates an entry. */
-    update: StorefrontCrud<TItem, TPayload>['update']
+    /** Finds the entry to edit; undefined when it is missing or the read was refused. */
+    fetchOne: (key: TKey) => Promise<TItem | undefined>
+    /** Creates an entry; answers its key, or null when refused. */
+    create: (payload: TPayload) => Promise<TKey | null>
+    /** Updates an entry; answers false when refused. */
+    update: (key: TKey, payload: TPayload) => Promise<boolean>
     /** Sentence for the last refused create or update, as a store exposes it (unwrapped). */
     actionError: string | null
     /** Sentence for the last failed load, as a store exposes it (unwrapped). */
@@ -29,6 +40,8 @@ export interface StorefrontFormOptions<TItem extends StorefrontEntity, TPayload>
     /** Clears every earlier refusal. */
     resetErrors: () => void
   }
+  /** The route param of the entry's key; its presence makes the form an edit form. */
+  routeKey: EntityRouteKey<TKey>
   /** The reactive form state; any deep change marks the form dirty. */
   form: object
   /** Route of the list page, where a save or cancel returns. */
@@ -39,8 +52,8 @@ export interface StorefrontFormOptions<TItem extends StorefrontEntity, TPayload>
   build: () => TPayload
 }
 
-/** What {@link useStorefrontForm} hands the form view. */
-export interface StorefrontForm {
+/** What {@link useEntityForm} hands the form view. */
+export interface EntityForm {
   /** Whether the route carries an entry id. */
   isEditMode: ComputedRef<boolean>
   /** True while the stored entry is loading. */
@@ -64,18 +77,27 @@ export interface StorefrontForm {
 /**
  * Creates the create / edit flow of one content form.
  *
- * @param options - The store, the form state and the two converters.
+ * @param options - The store, the route key, the form state and the two converters.
  * @returns The flow's state and its two actions.
  */
-export const useStorefrontForm = <TItem extends StorefrontEntity, TPayload>(
-  options: StorefrontFormOptions<TItem, TPayload>,
-): StorefrontForm => {
+export const useEntityForm = <TItem, TPayload, TKey extends string | number>(
+  options: EntityFormOptions<TItem, TPayload, TKey>,
+): EntityForm => {
   const { t } = useI18n()
   const route = useRoute()
   const router = useRouter()
 
-  /** Whether the route carries an entry id. */
-  const isEditMode = computed<boolean>(() => !!route.params.id)
+  /** The route's raw key text, empty on the create route. */
+  const rawKey = computed<string>(() => {
+    const raw = route.params[options.routeKey.param]
+    return typeof raw === 'string' ? raw : ''
+  })
+
+  /** Whether the route carries an entry key. */
+  const isEditMode = computed<boolean>(() => rawKey.value !== '')
+
+  /** Identity of the latest load; an answer that finds another one here is stale and is dropped. */
+  let latestLoad = 0
 
   /** True while the stored entry is loading. */
   const loadingEntry = ref(false)
@@ -94,14 +116,19 @@ export const useStorefrontForm = <TItem extends StorefrontEntity, TPayload>(
 
   /** Loads the stored entry into the form; a refusal or a missing entry is kept in `loadError`. */
   const reload = async (): Promise<void> => {
+    const load = ++latestLoad
     loadError.value = null
     loadingEntry.value = true
-    const id = Number(route.params.id)
-    const item = await options.store.fetchOne(id)
+    const key = options.routeKey.parse(rawKey.value)
+    const item = await options.store.fetchOne(key)
+    if (load !== latestLoad) {
+      // The route moved on while this answer was on its way: it belongs to an entry the form no longer shows.
+      return
+    }
     loadingEntry.value = false
     if (!item) {
       // A refused load carries the API's own sentence; "not found" is only for a list that loaded without the entry.
-      loadError.value = options.store.error ?? t('storefront.notFound', { id })
+      loadError.value = options.store.error ?? t(options.routeKey.notFound, { key })
       return
     }
     options.populate(item)
@@ -116,6 +143,17 @@ export const useStorefrontForm = <TItem extends StorefrontEntity, TPayload>(
     }
   })
 
+  // The same form instance serves /x/1/edit and /x/2/edit; a new key loads its entry, and leaving for the create route
+  // drops the load still in flight.
+  watch(rawKey, async () => {
+    if (isEditMode.value) {
+      await reload()
+    } else {
+      latestLoad++
+      loadingEntry.value = false
+    }
+  })
+
   /** Saves the form through the store and returns to the list on success. */
   const save = async (): Promise<void> => {
     saving.value = true
@@ -123,7 +161,7 @@ export const useStorefrontForm = <TItem extends StorefrontEntity, TPayload>(
     const payload = options.build()
     let saved: boolean
     if (isEditMode.value) {
-      saved = await options.store.update(Number(route.params.id), payload)
+      saved = await options.store.update(options.routeKey.parse(rawKey.value), payload)
     } else {
       saved = (await options.store.create(payload)) !== null
     }

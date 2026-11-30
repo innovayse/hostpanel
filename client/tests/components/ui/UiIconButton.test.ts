@@ -35,9 +35,9 @@ describe('UiIconButton', () => {
 
   it.each([
     [UiIconButtonVariant.Primary, 'bg-primary-600'],
-    [UiIconButtonVariant.Danger, 'text-red-600'],
+    [UiIconButtonVariant.Danger, 'text-status-red'],
     [UiIconButtonVariant.Ghost, 'border-transparent'],
-    [UiIconButtonVariant.Subtle, 'bg-gray-100'],
+    [UiIconButtonVariant.Subtle, 'bg-surface-inset'],
     [UiIconButtonVariant.Bare, 'rounded-lg'],
   ])('paints the %s variant with %s', (variant, expected) => {
     const wrapper = mountWithKit(UiIconButton, { props: { label: 'x', variant } })

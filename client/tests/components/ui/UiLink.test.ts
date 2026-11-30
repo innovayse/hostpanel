@@ -38,8 +38,8 @@ describe('UiLink', () => {
   })
 
   it.each([
-    [UiLinkTone.Primary, 'text-primary-600'],
-    [UiLinkTone.Muted, 'text-gray-500'],
+    [UiLinkTone.Primary, 'text-text-accent'],
+    [UiLinkTone.Muted, 'text-text-muted'],
     [UiLinkTone.Inherit, 'hover:opacity-80'],
   ])('paints the %s tone with %s', (tone, expected) => {
     const wrapper = mountWithKit(UiLink, { props: { to: '/x', tone } })

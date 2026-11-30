@@ -477,11 +477,12 @@
       "paymentMethod": "Método de pago",
       "colDescription": "Descripción",
       "subtotal": "Subtotal",
-      "tax": "Impuestos",
       "creditApplied": "Crédito aplicado",
       "total": "Total",
       "unpaidBanner": "Esta factura está vencida. Realice el pago para mantener activos sus servicios.",
-      "reverseCharge": "Esta factura se emite con inversión del sujeto pasivo: no se añade IVA y usted lo declara. Su número de IVA: {vatNumber}."
+      "reverseCharge": "Esta factura se emite con inversión del sujeto pasivo: no se añade IVA y usted lo declara. Su número de IVA: {vatNumber}.",
+      "taxWithRate": "Impuestos ({rate} %)",
+      "lineTax": "Impuestos {rate} %: {amount}"
     },
     "tickets": {
       "title": "Tickets de soporte",
@@ -688,6 +689,7 @@
       "langGerman": "Alemán",
       "langSpanish": "Español",
       "langFrench": "Francés",
+      "currency": "Moneda de facturación",
       "address1": "Dirección",
       "address2": "Dirección 2",
       "city": "Ciudad",

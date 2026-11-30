@@ -1701,6 +1701,15 @@
   <data name="TaxRuleRegionInvalid" xml:space="preserve">
     <value>La région ne doit pas dépasser 100 caractères.</value>
   </data>
+  <data name="TaxRuleTypeInvalid" xml:space="preserve">
+    <value>Le type de taxe n’est pas valide.</value>
+  </data>
+  <data name="TaxRuleAppliesToInvalid" xml:space="preserve">
+    <value>Le public de la règle de taxe n’est pas valide.</value>
+  </data>
+  <data name="TaxRuleDefaultRegionInvalid" xml:space="preserve">
+    <value>La règle de taxe par défaut couvre tous les pays, elle n’a donc pas de région.</value>
+  </data>
   <data name="TaxRuleRateInvalid" xml:space="preserve">
     <value>Un taux de taxe doit être compris entre 0 et 100 pour cent.</value>
   </data>

@@ -234,5 +234,10 @@
   "signOut": "Cerrar sesión",
   "viewAll": "Ver todo",
   "createQuote": "Crear cotización",
-  "createInvoice": "Crear factura"
+  "createInvoice": "Crear factura",
+  "allCurrencies": "Todas las monedas",
+  "entryNotFound": "Entrada #{key} no encontrada.",
+  "unsavedChanges": "Cambios sin guardar",
+  "unsavedChangesMessage": "Tienes cambios sin guardar. ¿Estás seguro de que quieres irte?",
+  "leave": "Ir"
 }

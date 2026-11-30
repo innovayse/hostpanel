@@ -7,16 +7,41 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- Tax rules gain a default rule, a tax type and an audience (#65). A rule with no country and no region is the default rule, used where no rule of the client's region or country matches. A rule has a type (VAT, GST, sales tax or other, a label that does not change the maths) and says who it applies to: everyone, individuals (clients without a tax ID) or businesses (clients with one). At each of the three places the rule written for the client's kind wins over the one written for everyone. The tax rule create and edit forms are full pages, and the create form asks for a country or the explicit Default rule choice instead of starting on it.
+- Prices can include tax (#65). The setting `billing.tax.prices_include_tax` (off by default) says the listed prices already contain the client's tax: a new invoice then shows each line's price before tax with the tax separately, and a client who owes no tax pays the listed price. Each invoice line now carries its own tax rate and tax amount, which add up to the invoice's tax exactly. The admin tax rules page has a Tax settings card with the switches.
+- A rate set by hand is pinned (#66). Changing the rate of a currency in the admin panel pins it, and the daily update and the Update Exchange Rates button skip a pinned currency and list it in their result as kept as set by hand. The new endpoint `POST /api/admin/currencies/{code}/release-manual-rate` and the Release manual rate row action let the next update overwrite it again; making a currency the base clears its pin. A currency also stores and shows when its rate last changed (`RateUpdatedAt`).
+- A client can choose their billing currency (#66). The client portal profile has a Currency field when more than one currency is enabled, and the change is refused with `CLIENT_CURRENCY_ALREADY_INVOICED` or `CLIENT_CURRENCY_LOCKED_BY_CREDIT` under the same rules as when staff change it.
+
 ### Changed
 
+- The currency filter of the revenue and annual income reports now means the invoice currency (#66): the report counts only the invoices issued in the chosen currency, and every amount stays in the base currency, converted at the configured rates. The filter offers the enabled currencies and an All currencies choice, and the fixed list of display currencies is removed. The income forecast has no currency filter and counts every currency.
+- Accounts on a plain Linux server are isolated from each other (#1454, agent 1.9.0). `ensure-website` gives each account a private `tmp` and `.php-sessions` folder in its home and points the php-fpm pool at them, confines the pool to the home with `open_basedir`, disables `exec`, `passthru`, `shell_exec`, `system`, `proc_open`, `popen` and `pcntl_exec`, and refuses a server whose `/tmp` is not sticky. The `generic-linux` profile now turns `jail_enrol` on, so an account SSH login lands in its jail with `TMPDIR` set to its own `tmp` folder. `install.sh --check` warns when `/tmp` is not sticky and when `/proc` is mounted without `hidepid=2`, with the line to add. A server that already has an `agent.conf` keeps its settings.
+- The days of a free trial count from the activation of the service, not from the order (#1420). A hosting trial the client has not set up yet has no end date, and the end is set when the setup activates the service. A new `TrialDays` column on `ClientServices` holds the copied trial length.
+- A free trial is given only to a verified email address (#1420): `POST /api/me/services/trial` answers `403` with `TRIAL_EMAIL_NOT_VERIFIED` otherwise, so throwaway accounts cannot take the same trial again.
 - The whole account card at the foot of the admin sidebar opens the account menu, and the menu holds the settings page, the language choices, the theme switch and sign out (#1388). The language and theme entries share their logic with the top bar, and the card is announced with the account name and role.
 - The edge policy of the client portal and the demos allows the Yandex Metrika analytics tag (#1326): `https://mc.yandex.ru` in the script sources, and `https://mc.yandex.ru` and `https://mc.yandex.com` in the connect sources, in both the Caddy and the nginx edge.
 
 ### Fixed
 
 - The sign-out from the portal account menu under single sign on returns the visitor to the sign in page in the language they were reading (#1551).
-- The community invite link in the README, the contributing guide, the support page, the issue template and the docs site is the new permanent one, because the old one had expired (#1479).
 - The project rules describe how the demo gets its version from the `version:host` job, so the demo admin shows the release version instead of the placeholder after its next deploy (#1325).
+
+## [0.10.4] - 2026-11-30
+
+### Changed
+
+- The admin lists use one shared table shape (#1555): each list is one data table with its own header and empty state, and rows no longer style their own borders.
+- The client portal paints with theme tokens that mirror the admin vocabulary (#1555), so light and dark colours come from the tokens instead of a dark variant on every colour.
+- Panel calls pass a cancelled request on as a cancellation instead of reporting it as an upstream failure (#1555).
+- A plugin that fails to load shows a fixed message in the admin plugin list (#1555); the cause is written to the server log.
+
+### Fixed
+
+- The server API address check refuses a host whose last label is numeric or a hex number, such as 127.1 or 0x7f.1 (#1555). An existing server with such an address fails validation the next time it is saved.
+- The server list shows a readable label for a provisioning module the host does not know (#1555).
+- The Discord invite links in the README, the contributing guide, the support page, the issue templates and the docs point to the new permanent invite (#1553).
 
 ## [0.10.3] - 2026-11-28
 
@@ -632,7 +657,8 @@ Upgrade notes, read before upgrading:
 - Backend sources were tracked as a submodule; they are now part of the repository.
 - Repository URLs in the README and clone instructions.
 
-[Unreleased]: https://github.com/innovayse/hostpanel/compare/v0.10.3...HEAD
+[Unreleased]: https://github.com/innovayse/hostpanel/compare/v0.10.4...HEAD
+[0.10.4]: https://github.com/innovayse/hostpanel/compare/v0.10.3...v0.10.4
 [0.10.3]: https://github.com/innovayse/hostpanel/compare/v0.10.2...v0.10.3
 [0.10.2]: https://github.com/innovayse/hostpanel/compare/v0.10.1...v0.10.2
 [0.10.1]: https://github.com/innovayse/hostpanel/compare/v0.10.0...v0.10.1

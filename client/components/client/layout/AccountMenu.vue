@@ -65,7 +65,7 @@
         variant="ghost"
         role="menuitem"
         full-width
-        class="!justify-start gap-3 hover:!text-red-500"
+        class="!justify-start gap-3 hover:!text-status-red"
         data-testid="client-account-sign-out"
         @click="onSignOut"
       >

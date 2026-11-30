@@ -33,7 +33,7 @@ public sealed class CurrencyTests
     public void UpdateRate_RejectsNonPositive()
     {
         var c = Currency.Create("AMD", "051", "", " ֏", 0, 0.0025m, isBase: false);
-        Assert.Throws<ArgumentOutOfRangeException>(() => c.UpdateRate(0m));
+        Assert.Throws<ArgumentOutOfRangeException>(() => c.UpdateRate(0m, DateTimeOffset.UtcNow));
     }
 
     /// <summary>Formatting uses this currency's own decimals, prefix and suffix, never the locale.</summary>

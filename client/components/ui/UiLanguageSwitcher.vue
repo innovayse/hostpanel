@@ -10,8 +10,8 @@
       @click="isOpen = !isOpen"
     >
       <NuxtImg :src="flagOf(currentLocale.code)" :alt="currentLocale.name" width="20" height="20" class="w-5 h-5 flex-shrink-0" />
-      <span class="text-sm font-medium text-gray-900 dark:text-white">{{ currentLocale.code.toUpperCase() }}</span>
-      <ChevronDown :size="14" :stroke-width="2" class="text-gray-500 dark:text-gray-400 transition-transform duration-200" :class="isOpen ? 'rotate-180' : ''" />
+      <span class="text-sm font-medium text-text-primary">{{ currentLocale.code.toUpperCase() }}</span>
+      <ChevronDown :size="14" :stroke-width="2" class="text-text-muted transition-transform duration-200" :class="isOpen ? 'rotate-180' : ''" />
     </button>
 
     <!-- Cards: the responsive layout below xl -->
@@ -26,12 +26,12 @@
           FOCUS_RING,
           locale === loc.code
             ? 'bg-primary-500/20 ring-2 ring-primary-500 shadow-lg shadow-primary-500/30'
-            : 'bg-gray-100 dark:bg-white/5 hover:bg-gray-200 dark:hover:bg-white/10 border border-gray-200 dark:border-white/10'
+            : 'bg-surface-inset hover:bg-surface-active border border-border'
         ]"
         @click="switchLanguage(loc.code)"
       >
         <NuxtImg :src="flagOf(loc.code)" :alt="loc.name" width="32" height="32" class="w-6 h-6 sm:w-7 sm:h-7 flex-shrink-0" />
-        <span class="text-sm sm:text-base font-bold text-gray-900 dark:text-white whitespace-nowrap">{{ loc.code.toUpperCase() }}</span>
+        <span class="text-sm sm:text-base font-bold text-text-primary whitespace-nowrap">{{ loc.code.toUpperCase() }}</span>
       </button>
     </div>
 
@@ -57,13 +57,13 @@
           :data-testid="`language-option-${loc.code}`"
           class="w-full flex items-center gap-3 px-4 py-2.5 text-sm transition-colors duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary-500"
           :class="locale === loc.code
-            ? 'bg-primary-100 dark:bg-primary-500/25 text-primary-700 dark:text-primary-300 font-medium'
-            : 'text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-white/10 hover:text-gray-900 dark:hover:text-white'"
+            ? 'bg-primary-500/15 text-text-accent font-medium'
+            : 'text-text-secondary hover:bg-surface-hover hover:text-text-primary'"
           @click="switchLanguage(loc.code)"
         >
           <NuxtImg :src="flagOf(loc.code)" :alt="loc.name" width="20" height="20" class="w-5 h-5 flex-shrink-0" />
           <span class="flex-1 text-left">{{ loc.name }}</span>
-          <Check v-if="locale === loc.code" :size="14" :stroke-width="2.5" class="text-primary-500 dark:text-primary-400 flex-shrink-0" />
+          <Check v-if="locale === loc.code" :size="14" :stroke-width="2.5" class="text-text-accent flex-shrink-0" />
         </button>
       </div>
     </Transition>
@@ -155,7 +155,7 @@ const triggerClasses = computed(() => [
 /** Class list of the menu panel. */
 const menuClasses = computed(() => [
   menuAlignClasses(props.align),
-  'w-44 rounded-xl border border-gray-200 dark:border-white/15 bg-ui-popover shadow-xl shadow-black/10 dark:shadow-black/40 overflow-hidden py-1 z-50',
+  'w-44 rounded-xl border border-border-strong bg-ui-popover shadow-elevation-popover overflow-hidden py-1 z-50',
   isResponsive.value ? 'hidden xl:block' : '',
   props.placement === UiPlacement.Top ? 'bottom-full mb-2' : 'top-full mt-2',
 ].join(' '))

@@ -99,7 +99,7 @@ describe('UiChipTabs', () => {
     const wrapper = mountTabs('tech')
     const idle = wrapper.find('[data-testid="chip-all"]').classes()
 
-    expect(idle).toEqual(expect.arrayContaining(['text-gray-600', 'dark:text-gray-300', 'hover:text-gray-900', 'dark:hover:text-white', 'focus-visible:ring-2']))
+    expect(idle).toEqual(expect.arrayContaining(['text-text-secondary', 'hover:text-text-primary', 'focus-visible:ring-2']))
     expect(idle).not.toContain('bg-brand')
     wrapper.unmount()
   })

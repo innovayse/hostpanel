@@ -21,7 +21,7 @@ public static class ServiceSearchBusExtensions
     public static Task<IReadOnlyList<int>> FindServiceIdsMatchingAsync(
         this IMessageBus bus, string? term, CancellationToken ct)
     {
-        return SendAsync(bus, term, query => new FindServiceIdsBySearchQuery(query), ct);
+        return bus.FindServiceIdsMatchingAsync(term, scopedClientId: null, ct);
     }
 
     /// <summary>
@@ -33,20 +33,8 @@ public static class ServiceSearchBusExtensions
     /// <param name="scopedClientId">The client the list is scoped to, or <see langword="null"/> for every client.</param>
     /// <param name="ct">Cancellation token.</param>
     /// <returns>The matching service ids, at most one search's worth, or none when the term is blank.</returns>
-    public static Task<IReadOnlyList<int>> FindServiceIdsMatchingAsync(
+    public static async Task<IReadOnlyList<int>> FindServiceIdsMatchingAsync(
         this IMessageBus bus, string? term, int? scopedClientId, CancellationToken ct)
-    {
-        return SendAsync(bus, term, query => new FindServiceIdsBySearchQuery(query, scopedClientId), ct);
-    }
-
-    /// <summary>Dispatches the lookup for a non-blank term and unwraps its answer.</summary>
-    /// <param name="bus">The Wolverine bus to dispatch the query through.</param>
-    /// <param name="term">What the person typed.</param>
-    /// <param name="build">Builds the query from the trimmed term.</param>
-    /// <param name="ct">Cancellation token.</param>
-    /// <returns>The matching service ids, or none when the term is blank.</returns>
-    private static async Task<IReadOnlyList<int>> SendAsync(
-        IMessageBus bus, string? term, Func<string, FindServiceIdsBySearchQuery> build, CancellationToken ct)
     {
         ArgumentNullException.ThrowIfNull(bus);
 
@@ -55,7 +43,8 @@ public static class ServiceSearchBusExtensions
             return [];
         }
 
-        var result = await bus.InvokeAsync<Result<IReadOnlyList<int>>>(build(term.Trim()), ct);
+        var result = await bus.InvokeAsync<Result<IReadOnlyList<int>>>(
+            new FindServiceIdsBySearchQuery(term.Trim(), scopedClientId), ct);
 
         return result.Value ?? [];
     }

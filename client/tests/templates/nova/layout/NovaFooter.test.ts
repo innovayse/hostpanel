@@ -16,7 +16,7 @@ describe('NovaFooter', () => {
     await loadGlobals()
     const classes = mountWithKit(NovaFooter).find('footer').classes()
 
-    expect(classes).toEqual(expect.arrayContaining(['bg-[color:var(--n-footer)]', 'border-t', 'border-nova-border']))
+    expect(classes).toEqual(expect.arrayContaining(['bg-nova-footer', 'border-t', 'border-nova-border']))
     expect(classes).not.toContain('bg-nova-bg')
     expect(classes.some((name) => name.startsWith('shadow-'))).toBe(true)
   })

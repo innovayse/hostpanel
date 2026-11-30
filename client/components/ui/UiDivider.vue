@@ -1,5 +1,5 @@
 <template>
-  <hr class="h-px w-full border-0 bg-gray-200 dark:bg-white/10" data-testid="ui-divider">
+  <hr class="h-px w-full border-0 bg-border" data-testid="ui-divider">
 </template>
 
 <script setup lang="ts">

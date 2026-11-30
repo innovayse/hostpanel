@@ -96,7 +96,7 @@ describe('UiSegmentedControl', () => {
     const wrapper = mountControl('monthly')
     const idle = wrapper.find('[data-testid="seg-annual"]').classes()
 
-    expect(idle).toEqual(expect.arrayContaining(['rounded-full', 'text-gray-600', 'dark:text-gray-300', 'hover:text-gray-900']))
+    expect(idle).toEqual(expect.arrayContaining(['rounded-full', 'text-text-secondary', 'hover:text-text-primary']))
     expect(idle).not.toContain('bg-brand')
     expect(idle.some((c) => c === 'border' || c.startsWith('border-'))).toBe(false)
     wrapper.unmount()

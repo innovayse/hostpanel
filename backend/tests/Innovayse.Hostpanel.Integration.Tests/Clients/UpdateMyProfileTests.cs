@@ -65,8 +65,9 @@ public sealed class UpdateMyProfileTests(IntegrationTestFactory factory) : IClas
     }
 
     /// <summary>
-    /// Staff-owned members in the body are not part of the command and change nothing: currency,
-    /// admin notes, billing settings and status stay as stored.
+    /// Staff-owned members in the body are not part of the command and change nothing: admin notes,
+    /// billing settings and status stay as stored. Currency is not staff-owned (the client may request
+    /// an enabled one), so it is not sent here.
     /// </summary>
     /// <returns>A task that completes when the test has run.</returns>
     [Fact]
@@ -78,7 +79,7 @@ public sealed class UpdateMyProfileTests(IntegrationTestFactory factory) : IClas
 
         var response = await client.PatchAsJsonAsync(
             Route,
-            new { lastName = "Changed", currency = "JPY", adminNotes = "self-written", taxExempt = true, status = "Closed" });
+            new { lastName = "Changed", adminNotes = "self-written", taxExempt = true, status = "Closed" });
 
         response.StatusCode.Should().Be(HttpStatusCode.OK);
         var body = await response.Content.ReadFromJsonAsync<JsonElement>();

@@ -27,13 +27,13 @@ describe('UiStatTile', () => {
     const wrapper = mountWithKit(UiStatTile, { props: { label: 'x', value: 1, icon: Users, tone: UiTone.Success } })
 
     expect(wrapper.find('svg').exists()).toBe(true)
-    expect(wrapper.html()).toContain('bg-green-500/10')
+    expect(wrapper.html()).toContain('bg-tint-green')
   })
 
   it.each([
-    [UiStatTrend.Up, 'text-green-600'],
-    [UiStatTrend.Down, 'text-red-600'],
-    [UiStatTrend.Flat, 'text-gray-500'],
+    [UiStatTrend.Up, 'text-status-green'],
+    [UiStatTrend.Down, 'text-status-red'],
+    [UiStatTrend.Flat, 'text-text-muted'],
   ])('colours the %s hint with %s', (trend, expected) => {
     const wrapper = mountWithKit(UiStatTile, { props: { label: 'x', value: 1, hint: '+4%', trend } })
 

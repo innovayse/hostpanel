@@ -1,6 +1,6 @@
 <template>
   <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mt-4">
-    <div class="flex items-center gap-2 text-sm text-gray-500 dark:text-gray-400">
+    <div class="flex items-center gap-2 text-sm text-text-muted">
       <span>{{ $t('ui.pagination.show') }}</span>
       <div class="w-24">
         <UiSelect
@@ -88,13 +88,13 @@ const emit = defineEmits<{
 }>()
 
 /** Frame shared by the prev, next and page buttons: shape, surface, transition and focus ring. */
-const NAV_BASE = `rounded-lg border text-sm transition-all bg-white dark:bg-transparent ${FOCUS_RING}`
+const NAV_BASE = `rounded-lg border text-sm transition-all bg-surface-field ${FOCUS_RING}`
 
 /** Look of an enabled, non-current button. */
-const NAV_ENABLED = 'border-gray-200 dark:border-white/10 text-gray-600 dark:text-gray-300 hover:border-primary-500/40 hover:text-gray-900 dark:hover:text-white'
+const NAV_ENABLED = 'border-border text-text-secondary hover:border-primary-500/40 hover:text-text-primary'
 
 /** Look of a disabled prev/next button: dimmed but still readable. */
-const NAV_DISABLED = 'border-gray-200 dark:border-white/5 text-gray-500 dark:text-gray-400 opacity-60 cursor-not-allowed'
+const NAV_DISABLED = 'border-border text-text-muted opacity-60 cursor-not-allowed'
 
 /** Look of the current page: solid primary with the on-primary text, in both themes. */
 const PAGE_CURRENT = 'bg-primary-600 border-primary-600 text-on-primary font-semibold hover:bg-primary-700'

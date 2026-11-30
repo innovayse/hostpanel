@@ -71,7 +71,7 @@ public sealed class ClientProfileController : BaseApiController
     /// <param name="command">The members to change. Staff-owned fields are not part of it, and a client id in the body, if any, is ignored.</param>
     /// <param name="ct">Cancellation token.</param>
     /// <returns>
-    /// 200 with the updated profile; 404 with <c>CLIENT_PROFILE_NOT_FOUND</c>; 400 when the body, query or route fails validation; 401 without a session; 403 for a caller who is not a client or lacks the profile permission;
+    /// 200 with the updated profile; 404 with <c>CLIENT_PROFILE_NOT_FOUND</c> or <c>CURRENCY_NOT_FOUND</c>; 409 when the currency cannot change (<c>CLIENT_CURRENCY_ALREADY_INVOICED</c>, <c>CLIENT_CURRENCY_LOCKED_BY_CREDIT</c>); 400 when the body, query or route fails validation; 401 without a session; 403 for a caller who is not a client or lacks the profile permission;
     /// 429 when the rate limit is hit.
     /// </returns>
     [HttpPatch]
@@ -82,6 +82,7 @@ public sealed class ClientProfileController : BaseApiController
     [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status401Unauthorized)]
     [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status403Forbidden)]
     [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status404NotFound)]
+    [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status409Conflict)]
     public async Task<IActionResult> UpdateMyProfileAsync([FromBody] UpdateMyProfileCommand command, CancellationToken ct)
     {
         var outcome = await _bus.InvokeAsync<Result<MyProfileDto>>(command, ct);

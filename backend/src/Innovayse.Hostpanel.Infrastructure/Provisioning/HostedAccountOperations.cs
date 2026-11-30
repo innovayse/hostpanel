@@ -104,6 +104,7 @@ public sealed class HostedAccountOperations : IHostedAccountOperations
             $"{operation} of the hosting account",
             account.ServiceId,
             server.Id,
+            ct,
             UpstreamFailedCode(operation));
         return outcome.IsSuccess ? HostedAccountOutcome.Updated : HostedAccountOutcome.Failed;
     }

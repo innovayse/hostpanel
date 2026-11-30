@@ -5,6 +5,7 @@
  */
 import { describe, expect, it } from 'vitest'
 import { mount } from '@vue/test-utils'
+import { createPinia } from 'pinia'
 import ReportSchemaFilters from '@/components/reports/ReportSchemaFilters.vue'
 import { ReportFieldWidth } from '@/utils/ui/reportField'
 import { SkeletonKind } from '@/utils/ui/skeletonSchema'
@@ -30,7 +31,7 @@ const mountFilters = (props: Record<string, unknown> = {}) =>
       'field-year': '<span data-testid="control-year">year</span>',
       'field-dateRange': '<span data-testid="control-range">range</span>',
     },
-    global: { plugins: [createTestI18n()] },
+    global: { plugins: [createTestI18n(), createPinia()] },
   })
 
 /** A schema with the month before the year, as the month reports have it, and the currency. */
@@ -88,7 +89,7 @@ describe('ReportSchemaFilters', () => {
      * @returns The wrapper.
      */
     const mountPeriod = (filterSchema: ReportSkeletonSchema, props: Record<string, unknown> = {}) =>
-      mount(ReportSchemaFilters, { props: { schema: filterSchema, year: 2024, ...props }, global: { plugins: [createTestI18n()] } })
+      mount(ReportSchemaFilters, { props: { schema: filterSchema, year: 2024, ...props }, global: { plugins: [createTestI18n(), createPinia()] } })
 
     it('draws only the dropdowns the schema names', () => {
       const wrapper = mountPeriod(schema)
@@ -118,7 +119,7 @@ describe('ReportSchemaFilters', () => {
       const wrapper = mount(ReportSchemaFilters, {
         props: { schema: periodSchema, year: 2024 },
         slots: { 'field-year': '<span data-testid="own-year">own</span>' },
-        global: { plugins: [createTestI18n()] },
+        global: { plugins: [createTestI18n(), createPinia()] },
       })
 
       expect(wrapper.find('[data-testid="own-year"]').exists()).toBe(true)

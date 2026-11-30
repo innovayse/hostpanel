@@ -13,7 +13,7 @@
       >
         <!-- Backdrop -->
         <div
-          class="absolute inset-0 bg-black/50 backdrop-blur-sm"
+          class="absolute inset-0 bg-overlay-backdrop backdrop-blur-sm"
           data-testid="ui-drawer-backdrop"
           @click="onBackdropClick"
         />
@@ -27,9 +27,9 @@
           :aria-label="title"
           :class="panelClasses"
         >
-          <div class="flex shrink-0 items-center justify-between gap-3 p-5 border-b border-gray-200 dark:border-white/10">
+          <div class="flex shrink-0 items-center justify-between gap-3 p-5 border-b border-border">
             <slot name="header">
-              <h2 class="min-w-0 break-words text-lg font-semibold text-gray-900 dark:text-white">
+              <h2 class="min-w-0 break-words text-lg font-semibold text-text-primary">
                 {{ title }}
               </h2>
             </slot>
@@ -46,7 +46,7 @@
             <slot />
           </div>
 
-          <div v-if="$slots.footer" class="flex shrink-0 flex-wrap items-center gap-3 p-5 border-t border-gray-200 dark:border-white/10">
+          <div v-if="$slots.footer" class="flex shrink-0 flex-wrap items-center gap-3 p-5 border-t border-border">
             <slot name="footer" />
           </div>
         </aside>
@@ -109,10 +109,10 @@ const SIZE_CLASSES: Record<UiPanelSize, string> = {
 
 /** Class list of the panel. */
 const panelClasses = computed(() => [
-  'absolute inset-y-0 flex w-full flex-col overflow-hidden bg-ui-surface shadow-2xl',
+  'absolute inset-y-0 flex w-full flex-col overflow-hidden bg-ui-surface shadow-elevation-overlay',
   SIZE_CLASSES[props.size as UiPanelSize],
   props.side === UiDrawerSide.Left ? 'left-0 border-r' : 'right-0 border-l',
-  'border-gray-200 dark:border-white/15',
+  'border-border-strong',
 ].join(' '))
 
 /** Closes the drawer and tells the parent. */

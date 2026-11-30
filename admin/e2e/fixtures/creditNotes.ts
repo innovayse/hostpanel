@@ -17,7 +17,7 @@ export const paidInvoiceDetail: InvoiceDetail = {
   amountDue: 0,
   creditableAmount: 120,
   dates: { ...unpaidInvoiceDetail.dates, paidAt: '2026-10-01T09:00:00Z' },
-  items: [{ id: 1, description: 'Hosting', unitPrice: 100, quantity: 1, amount: 100, sku: null }],
+  items: [{ id: 1, description: 'Hosting', unitPrice: 100, quantity: 1, amount: 100, taxRate: 0, taxAmount: 0, sku: null }],
 }
 
 /** An Applied account credit note of 60 against the paid invoice. */

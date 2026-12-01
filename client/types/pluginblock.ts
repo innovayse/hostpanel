@@ -156,6 +156,8 @@ export interface PluginFormBlock extends PluginBlockBase {
     resetOnSuccess?: boolean
     /** The blocks read again after a successful submit until a route read reaches a final value. */
     followUp?: PluginFollowUp
+    /** The question asked before the form is sent; when set, nothing is sent until the reader agrees. */
+    confirm?: string
   }
 }
 

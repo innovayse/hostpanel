@@ -121,6 +121,45 @@ describe('PluginFormBlock', () => {
     expect((plain.get('input[data-testid="plugin-form-name"]').element as HTMLInputElement).value).toBe('Blog')
   })
 
+  it('asks first when the submit sets a confirmation, and sends nothing on cancel', async () => {
+    api = await startPluginApi({ [`POST ${ROUTES_URL}/sites/7/publish`]: { status: 204 } })
+    const wrapper = mountBlocks([{ ...form, submit: { ...form.submit, confirm: 'Save the settings?' } }])
+
+    await wrapper.get('input[data-testid="plugin-form-name"]').setValue('Blog')
+    await wrapper.get('[data-testid="plugin-form"] form').trigger('submit')
+    expect(wrapper.get('[data-testid="ui-confirm-dialog"]').text()).toContain('Save the settings?')
+    expect(api.requests).toHaveLength(0)
+
+    await wrapper.get('[data-testid="ui-confirm-cancel"]').trigger('click')
+    await settle()
+    expect(api.requests).toHaveLength(0)
+  })
+
+  it('sends the body as it was when the form was submitted, not as it is when the reader confirms', async () => {
+    api = await startPluginApi({ [`POST ${ROUTES_URL}/sites/7/publish`]: { status: 204 } })
+    const wrapper = mountBlocks([{ ...form, submit: { ...form.submit, confirm: 'Save the settings?' } }])
+
+    await wrapper.get('input[data-testid="plugin-form-name"]').setValue('Blog')
+    await wrapper.get('[data-testid="plugin-form"] form').trigger('submit')
+    await wrapper.get('input[data-testid="plugin-form-name"]').setValue('Shop')
+    await wrapper.get('[data-testid="ui-confirm-confirm"]').trigger('click')
+    await settle()
+
+    expect(api.requests).toHaveLength(1)
+    expect(JSON.parse(api.requests[0]!.body)).toEqual({ name: 'Blog', pages: '', token: '', public: false })
+  })
+
+  it('sends at once when the submit sets no confirmation', async () => {
+    api = await startPluginApi({ [`POST ${ROUTES_URL}/sites/7/publish`]: { status: 204 } })
+    const wrapper = mountBlocks([form])
+
+    await wrapper.get('[data-testid="plugin-form"] form').trigger('submit')
+    await settle()
+
+    expect(wrapper.find('[data-testid="ui-confirm-dialog"]').exists()).toBe(false)
+    expect(api.requests).toHaveLength(1)
+  })
+
   it('reads the follow-up blocks again at the host interval until the condition holds', async () => {
     vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] })
     let reads = 0

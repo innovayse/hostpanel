@@ -744,6 +744,7 @@ when the block's own `id` is refreshed. Hide a create form once a site exists:
     "route": { "method": "post", "path": "/services/{serviceId}/site" },
     "label": "site.create",
     "refresh": ["create-site", "site"],
+    "confirm": "site.create.confirm",
     "resetOnSuccess": true
   }
 }
@@ -756,6 +757,10 @@ conversation turn begins or ends. A block that appears later takes the answer th
 one state route in ten places costs one request per refresh, not ten. The panel keeps no read past that moment, none
 older than ten seconds and none from another page. A route read by
 several blocks is still read once for each refresh, so keep it cheap to answer.
+
+**`confirm`** is a text key, only inside a form's `submit`, and optional. Its text is the question the panel asks before
+the form is sent, in the client portal and in the admin; nothing is sent unless the reader agrees. It works like the
+`confirm` of an action block, and a host older than this member ignores it and sends the form at once.
 
 **`resetOnSuccess`** is `true` or `false`, only inside a form's `submit`. After a successful submit every field goes
 back to empty.

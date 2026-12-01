@@ -1,12 +1,14 @@
 /**
  * Unit tests for PluginFormBlock: every field kind carries a placeholder, the body is sent typed, a
- * refusal shows the API's field sentences, and a success shows the plugin's sentence and resets the fields.
+ * refusal shows the API's field sentences, and a success shows the plugin's sentence and resets the fields, and a submit with a confirm
+ * question asks first and sends the body as it was at submit time.
  */
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { flushPromises } from '@vue/test-utils'
 import { PluginBlockKind, PluginFieldType } from '@/types/pluginview'
 import type { PluginFormBlock } from '@/types/pluginview'
 import { invalid, json } from '../../../helpers/fetch'
+import { requestsOf } from '../../../helpers/routes'
 import { ext, mountPluginView } from '../../../helpers/pluginView'
 
 afterEach(() => {
@@ -17,9 +19,10 @@ afterEach(() => {
  * Builds the form under test.
  *
  * @param resetOnSuccess - Whether a success empties the fields.
+ * @param confirm - The question asked before sending; none when omitted.
  * @returns The form block.
  */
-const form = (resetOnSuccess = false): PluginFormBlock => ({
+const form = (resetOnSuccess = false, confirm?: string): PluginFormBlock => ({
   kind: PluginBlockKind.Form,
   title: 'New site',
   fields: [
@@ -29,7 +32,7 @@ const form = (resetOnSuccess = false): PluginFormBlock => ({
     { key: 'token', label: 'Token', type: PluginFieldType.Secret },
     { key: 'public', label: 'Public', type: PluginFieldType.Boolean },
   ],
-  submit: { route: { method: 'post', path: '/sites' }, label: 'Create', resetOnSuccess },
+  submit: { route: { method: 'post', path: '/sites' }, label: 'Create', resetOnSuccess, confirm },
 })
 
 describe('PluginFormBlock', () => {
@@ -83,5 +86,57 @@ describe('PluginFormBlock', () => {
 
     expect(wrapper.get('[data-testid="plugin-form-name-error"]').text()).toBe('Name is taken.')
     expect(wrapper.get('[data-testid="plugin-form-message"]').text()).toBe('Check the fields.')
+  })
+
+  it('sends at once when the submit has no confirmation', async () => {
+    const { wrapper, fetch } = await mountPluginView([form()], {
+      routes: { [`POST ${ext('sites')}`]: () => json({}) },
+    })
+
+    await wrapper.get('form').trigger('submit')
+    await flushPromises()
+
+    expect(wrapper.find('[data-testid="dialog-confirm"]').exists()).toBe(false)
+    expect(requestsOf(fetch)).toEqual([`POST ${ext('sites')}`])
+  })
+
+  it('asks first and sends nothing when the reader cancels', async () => {
+    const { wrapper, fetch } = await mountPluginView([form(false, 'Create the site?')], {
+      routes: { [`POST ${ext('sites')}`]: () => json({}) },
+    })
+
+    await wrapper.get('form').trigger('submit')
+    await flushPromises()
+    expect(fetch).not.toHaveBeenCalled()
+    expect(wrapper.text()).toContain('Create the site?')
+
+    await wrapper.get('[data-testid="dialog-cancel"]').trigger('click')
+    await flushPromises()
+    expect(fetch).not.toHaveBeenCalled()
+    expect(wrapper.text()).not.toContain('Create the site?')
+  })
+
+  it('sends the body as it was at submit time once the reader confirms', async () => {
+    let sent: unknown = null
+    const { wrapper, fetch } = await mountPluginView([form(false, 'Create the site?')], {
+      routes: {
+        [`POST ${ext('sites')}`]: (body) => {
+          sent = body
+          return json({ message: 'Created.' })
+        },
+      },
+    })
+
+    await wrapper.get('input[data-testid="plugin-form-name"]').setValue('Shop')
+    await wrapper.get('form').trigger('submit')
+    await flushPromises()
+    await wrapper.get('input[data-testid="plugin-form-name"]').setValue('Changed')
+    expect(fetch).not.toHaveBeenCalled()
+
+    await wrapper.get('[data-testid="dialog-confirm"]').trigger('click')
+    await flushPromises()
+
+    expect(sent).toEqual({ name: 'Shop', pages: '', notes: '', token: '', public: false })
+    expect(wrapper.get('[data-testid="plugin-form-message"]').text()).toBe('Created.')
   })
 })

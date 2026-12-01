@@ -441,6 +441,12 @@
   <data name="SERVICE_CREDENTIALS_UPSTREAM_FAILED" xml:space="preserve">
     <value>El servidor de hosting no devolvió las credenciales de la cuenta. Inténtelo de nuevo en unos minutos y contacte con soporte si el error continúa.</value>
   </data>
+  <data name="SERVICE_NOT_VIRTUAL_SERVER" xml:space="preserve">
+    <value>Este servicio no es un servidor virtual, por lo que la acción no se aplica.</value>
+  </data>
+  <data name="SERVICE_VIRTUAL_SERVER_UPSTREAM_FAILED" xml:space="preserve">
+    <value>La plataforma de servidores virtuales no completó la acción. Inténtelo de nuevo en unos minutos y contacte con soporte si el fallo continúa.</value>
+  </data>
   <data name="PRODUCT_GROUP_NOT_FOUND" xml:space="preserve">
     <value>No existe ese grupo de productos.</value>
   </data>
@@ -1673,6 +1679,9 @@
   </data>
   <data name="PANEL_PASSWORD_REJECTED" xml:space="preserve">
     <value>El panel de control rechazó la contraseña. Elija una más segura.</value>
+  </data>
+  <data name="PANEL_IMAGE_UNKNOWN" xml:space="preserve">
+    <value>La plataforma no conoce la imagen elegida. Elija una de la lista.</value>
   </data>
   <data name="PANEL_LIMIT_REACHED" xml:space="preserve">
     <value>El panel de control alcanzó un límite, como una cuota de cuentas o de recursos, y no puede aceptar este cambio. Libere capacidad o aumente el límite en el panel de control.</value>

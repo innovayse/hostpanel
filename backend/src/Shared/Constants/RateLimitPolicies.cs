@@ -53,6 +53,13 @@ public static class RateLimitPolicies
     public const string SshKeys = "ssh-keys";
 
     /// <summary>
+    /// Signed-in actions on a client's virtual server: power, rebuild, root password, console, usage and the image list. Each one is
+    /// a call to the virtual server platform's API, so it is bounded per user rather than sharing the anonymous
+    /// <see cref="Strict"/> budget, and the platform's own quota and bill are what the budget protects.
+    /// </summary>
+    public const string VirtualServer = "virtual-server";
+
+    /// <summary>
     /// What a plugin may change on a client's hosting through the host API: websites and databases, and reading what the
     /// server can do. Not a route tier: it is taken inside a plugin call, per plugin and client, because every permit is
     /// an SSH connection to a managed server and a helper that runs for up to a minute.

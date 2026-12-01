@@ -18,6 +18,7 @@ Each budget is a number of requests in a sliding window, counted per signed-in u
   { name: 'upstream', type: 'budget', default: '60 per 60 s', description: 'Endpoints where each call costs a call to a third party, such as the domain registrar or a WHOIS server.' },
   { name: 'strict', type: 'budget', default: '5 per 60 s', description: 'Endpoints that send something out of the install, such as the contact form and guest checkout.' },
   { name: 'ssh-keys', type: 'budget', default: '20 per 60 s', description: 'Adding and removing the SSH keys of a hosting account. Each call opens an SSH connection to a managed server.' },
+  { name: 'virtual-server', type: 'budget', default: '30 per 60 s', description: 'What a client does with their virtual server: power, rebuild, root password, console, usage and the image list. Each call is a call to the virtual server platform.' },
   { name: 'concurrent', type: 'in flight', default: '5 at once', description: 'Operations that are costly for what they hold, such as report exports and migration runs. Counted by how many run at the same time, not per minute.' },
   { name: 'plugin-default', type: 'budget', default: '120 per 60 s', description: 'A plugin route that names no tier. Counted per plugin and per caller.' },
   { name: 'plugin-strict', type: 'budget', default: '20 per 60 s', description: 'A plugin route that is costly or sensitive, such as one that sends messages. Counted per plugin and per caller.' },

@@ -69,6 +69,7 @@ public static class DependencyInjection
 
         // Decides whether a service's server is a hosting panel or a virtual server platform and sends the provisioning lifecycle to it.
         services.AddScoped<ServiceProvisioningRouter>();
+        services.AddScoped<VirtualServerTargetResolver>();
 
         // The connection state of plugin integrations (IPluginStatus), cached and worded for the Integrations page.
         services.AddScoped<PluginConnectionReader>();

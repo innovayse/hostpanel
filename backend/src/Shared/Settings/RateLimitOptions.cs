@@ -105,6 +105,17 @@ public sealed class RateLimitOptions
     public RateLimitTierOptions SshKeys { get; set; } = new() { PermitLimit = 20, WindowSeconds = 60 };
 
     /// <summary>
+    /// Gets or sets the tier for <see cref="Constants.RateLimitPolicies.VirtualServer"/>: what a client does with their virtual
+    /// server (power, rebuild, root password, console, usage, images). 30 a minute.
+    /// </summary>
+    /// <remarks>
+    /// Every permit is a call to the virtual server platform's API, which some platforms bill or cap per account. Thirty a minute
+    /// covers a portal card that refreshes the usage every few seconds and a person clicking through the actions, and is far below
+    /// what would let one account keep the platform's API busy.
+    /// </remarks>
+    public RateLimitTierOptions VirtualServer { get; set; } = new() { PermitLimit = 30, WindowSeconds = 60 };
+
+    /// <summary>
     /// Gets or sets the tier for <see cref="Constants.RateLimitPolicies.HostingResources"/>: what a plugin changes on a
     /// client's hosting, counted per plugin and client account. 10 a minute.
     /// </summary>

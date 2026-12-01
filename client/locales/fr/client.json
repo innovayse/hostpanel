@@ -164,6 +164,68 @@
       "tabOverview": "Aperçu",
       "tabChangePassword": "Changer le mot de passe",
       "tabSsh": "Clés SSH",
+      "serverActions": {
+        "title": "Contrôle du serveur",
+        "powerTitle": "Alimentation",
+        "rebuildTitle": "Réinstaller à partir d'une image",
+        "rebuildHint": "Le système d'exploitation est réinstallé. Tout ce qui se trouve sur le disque du serveur est effacé et un nouveau mot de passe root est émis.",
+        "image": "Image du système d'exploitation",
+        "imagePlaceholder": "Choisissez une image",
+        "accessTitle": "Accès",
+        "actions": {
+          "start": "Démarrer",
+          "stop": "Arrêter",
+          "reboot": "Redémarrer",
+          "rebuild": "Réinstaller le serveur",
+          "resetRootPassword": "Nouveau mot de passe root",
+          "console": "Ouvrir la console"
+        },
+        "state": {
+          "Running": "En marche",
+          "Stopped": "Arrêté",
+          "Suspended": "Suspendu",
+          "Provisioning": "En préparation"
+        },
+        "confirm": {
+          "stop": {
+            "title": "Arrêter ce serveur ?",
+            "description": "Le serveur est éteint et tout ce qu'il sert devient inaccessible jusqu'à ce que vous le démarriez de nouveau.",
+            "confirm": "Arrêter"
+          },
+          "reboot": {
+            "title": "Redémarrer ce serveur ?",
+            "description": "Le serveur est redémarré. Tout ce qu'il sert est brièvement indisponible.",
+            "confirm": "Redémarrer"
+          },
+          "rebuild": {
+            "title": "Réinstaller ce serveur ?",
+            "description": "Le serveur est réinstallé avec {image}. Tout ce qui se trouve sur son disque est effacé et ne peut pas être récupéré. Un nouveau mot de passe root est émis.",
+            "confirm": "Réinstaller"
+          },
+          "resetRootPassword": {
+            "title": "Émettre un nouveau mot de passe root ?",
+            "description": "Le mot de passe root actuel cesse de fonctionner immédiatement. Le nouveau n'est affiché qu'une seule fois.",
+            "confirm": "Émettre le mot de passe"
+          }
+        },
+        "password": {
+          "title": "Nouveau mot de passe root",
+          "notice": "Copiez-le maintenant. Il n'est affiché qu'une seule fois et ne pourra pas être affiché de nouveau. Si vous quittez la page ou fermez ce cadre, il disparaît de l'écran.",
+          "dismiss": "Je l'ai enregistré"
+        },
+        "usage": {
+          "title": "Utilisation",
+          "of": "{used} / {limit}",
+          "updated": "Mis à jour {time}",
+          "empty": "Le serveur n'a pas encore signalé de chiffres.",
+          "meters": {
+            "cpu": "Processeur",
+            "memory": "Mémoire",
+            "disk": "Disque",
+            "bandwidth": "Trafic"
+          }
+        }
+      },
       "ssh": {
         "title": "Clés SSH",
         "hostname": "Nom d'hôte",

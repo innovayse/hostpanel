@@ -35,6 +35,7 @@ public sealed class PanelRefusalCodesTests(IntegrationTestFactory factory) : ICl
         HostpanelErrorCodes.PANEL_USERNAME_INVALID,
         HostpanelErrorCodes.PANEL_DOMAIN_INVALID,
         HostpanelErrorCodes.PANEL_PASSWORD_REJECTED,
+        HostpanelErrorCodes.PANEL_IMAGE_UNKNOWN,
         HostpanelErrorCodes.PANEL_LIMIT_REACHED,
         HostpanelErrorCodes.PANEL_ACCESS_DENIED,
         HostpanelErrorCodes.PANEL_REFUSED,

@@ -435,6 +435,12 @@
 <data name="SERVICE_CREDENTIALS_UPSTREAM_FAILED" xml:space="preserve">
     <value>Le serveur d'hébergement n'a pas renvoyé les identifiants du compte. Réessayez dans quelques minutes et contactez le support si l'erreur persiste.</value>
   </data>
+<data name="SERVICE_NOT_VIRTUAL_SERVER" xml:space="preserve">
+  <value>Ce service n'est pas un serveur virtuel, l'action ne s'y applique donc pas.</value>
+</data>
+<data name="SERVICE_VIRTUAL_SERVER_UPSTREAM_FAILED" xml:space="preserve">
+  <value>La plateforme de serveurs virtuels n'a pas terminé l'action. Réessayez dans quelques minutes et contactez l'assistance si l'erreur persiste.</value>
+</data>
 <data name="PRODUCT_GROUP_NOT_FOUND" xml:space="preserve">
     <value>Ce groupe de produits n'existe pas.</value>
   </data>
@@ -1675,6 +1681,9 @@
 <data name="PANEL_PASSWORD_REJECTED" xml:space="preserve">
     <value>Le panneau de contrôle a rejeté le mot de passe. Choisissez-en un plus robuste.</value>
   </data>
+<data name="PANEL_IMAGE_UNKNOWN" xml:space="preserve">
+  <value>La plateforme ne connaît pas l'image choisie. Choisissez-en une dans la liste.</value>
+</data>
 <data name="PANEL_LIMIT_REACHED" xml:space="preserve">
     <value>Le panneau de contrôle a atteint une limite, comme un quota de comptes ou de ressources, et ne peut pas accepter cette modification. Libérez de la capacité ou relevez la limite dans le panneau de contrôle.</value>
   </data>

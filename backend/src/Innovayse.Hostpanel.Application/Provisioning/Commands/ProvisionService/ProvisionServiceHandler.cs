@@ -1,4 +1,3 @@
-using System.Security.Cryptography;
 using Innovayse.Hostpanel.Application.Admin.Servers.Common;
 using Innovayse.Hostpanel.Application.Clients.Extensions;
 using Innovayse.Hostpanel.Application.Common.Errors;
@@ -31,12 +30,6 @@ namespace Innovayse.Hostpanel.Application.Provisioning.Commands.ProvisionService
 /// </remarks>
 public sealed class ProvisionServiceHandler
 {
-    /// <summary>Length, in bytes, of the random password generated for a new hosting account.</summary>
-    private const int GeneratedPasswordByteLength = 12;
-
-    /// <summary>Length, in characters, the generated password is truncated to.</summary>
-    private const int GeneratedPasswordLength = 16;
-
     /// <summary>The module's data context.</summary>
     private readonly IHostpanelDbContext _context;
 
@@ -153,7 +146,7 @@ public sealed class ProvisionServiceHandler
 
         // A staff-provisioned service may have no password yet; the generated one is stored with
         // the other details so the account's credentials are never known to the panel alone.
-        var password = string.IsNullOrEmpty(service.Password) ? GeneratePassword() : service.Password;
+        var password = string.IsNullOrEmpty(service.Password) ? HostingPasswordGenerator.Generate() : service.Password;
         service.AssignHostingAccount(service.Domain, service.Username, password);
 
         // Saved before the panel is called: if the answer is lost after the panel created the
@@ -261,13 +254,5 @@ public sealed class ProvisionServiceHandler
             // Nothing the read-back does may undo a provisioning that already succeeded and was saved.
             _logger.LogWarning(ex, "Service {ServiceId} was provisioned but reading its account back from the panel failed.", serviceId);
         }
-    }
-
-    /// <summary>Generates a cryptographically random password for the new hosting account.</summary>
-    /// <returns>A 16-character password string.</returns>
-    private static string GeneratePassword()
-    {
-        var bytes = RandomNumberGenerator.GetBytes(GeneratedPasswordByteLength);
-        return Convert.ToBase64String(bytes).Replace("=", string.Empty, StringComparison.Ordinal)[..GeneratedPasswordLength];
     }
 }

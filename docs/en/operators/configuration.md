@@ -241,6 +241,8 @@ The following settings are set directly on the API service in a compose override
 | `RateLimit__Strict__WindowSeconds` | `60` | Strict window length in seconds |
 | `RateLimit__SshKeys__PermitLimit` | `20` | SSH key endpoints limit per window |
 | `RateLimit__SshKeys__WindowSeconds` | `60` | SSH key window length in seconds |
+| `RateLimit__VirtualServer__PermitLimit` | `30` | Virtual server actions limit per window (power, rebuild, root password, console, usage, images) |
+| `RateLimit__VirtualServer__WindowSeconds` | `60` | Virtual server window length in seconds |
 | `RateLimit__HostingResources__PermitLimit` | `10` | Limit per window for what a plugin changes on a client's hosting (websites and databases). Counted per plugin and client account |
 | `RateLimit__HostingResources__WindowSeconds` | `60` | Hosting changes window length in seconds |
 | `RateLimit__PluginOrderRead__PermitLimit` | `6` | Limit per window for the reads a payment plugin's callback may ask the host for. Counted per plugin and gateway order |

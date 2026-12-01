@@ -804,6 +804,12 @@
   <data name="ServicePasswordRequired" xml:space="preserve">
     <value>Le mot de passe est requis.</value>
   </data>
+  <data name="ServerActionInvalid" xml:space="preserve">
+    <value>Choisissez une action de serveur valide.</value>
+  </data>
+  <data name="ServerImageIdInvalid" xml:space="preserve">
+    <value>Choisissez une image à installer.</value>
+  </data>
   <data name="ServicePasswordInvalid" xml:space="preserve">
     <value>Le mot de passe doit comporter au moins 8 caractères.</value>
   </data>

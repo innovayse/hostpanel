@@ -39,6 +39,37 @@ public sealed class FakeVirtualServerScript
     /// <summary>Gets or sets what the connection test operation answers.</summary>
     public PanelConnectionTestResult Test { get; set; } = PanelConnectionTestResult.Connected("9.8.7", 12);
 
+    /// <summary>Gets or sets what the start operation answers.</summary>
+    public PanelActionResult Start { get; set; } = PanelActionResult.Done();
+
+    /// <summary>Gets or sets what the stop operation answers.</summary>
+    public PanelActionResult Stop { get; set; } = PanelActionResult.Done();
+
+    /// <summary>Gets or sets what the reboot operation answers.</summary>
+    public PanelActionResult Reboot { get; set; } = PanelActionResult.Done();
+
+    /// <summary>Gets or sets what the rebuild operation answers; by default the platform applied the password it was sent.</summary>
+    public ValueResult<VirtualServerRootPassword, PanelRefusalReason> Rebuild { get; set; } =
+        ValueResult<VirtualServerRootPassword, PanelRefusalReason>.Done(new VirtualServerRootPassword(null));
+
+    /// <summary>Gets or sets what the root password reset answers; by default the platform applied the password it was sent.</summary>
+    public ValueResult<VirtualServerRootPassword, PanelRefusalReason> ResetPassword { get; set; } =
+        ValueResult<VirtualServerRootPassword, PanelRefusalReason>.Done(new VirtualServerRootPassword(null));
+
+    /// <summary>Gets or sets what the console operation answers; by default an https address that expires in ten minutes.</summary>
+    public ValueResult<VirtualServerConsole, PanelRefusalReason> Console { get; set; } =
+        ValueResult<VirtualServerConsole, PanelRefusalReason>.Done(new VirtualServerConsole("https://console.example.test/session/abc", TestMoments.Present().AddMinutes(10)));
+
+    /// <summary>Gets or sets what the usage operation answers.</summary>
+    public ValueResult<VirtualServerUsage, PanelRefusalReason> Usage { get; set; } =
+        ValueResult<VirtualServerUsage, PanelRefusalReason>.Done(
+            new VirtualServerUsage(VirtualServerPowerState.Running, 12.5, 1024, 2048, 10, 100, 5, 500, TestMoments.Seeded));
+
+    /// <summary>Gets or sets what the image list answers.</summary>
+    public ValueResult<IReadOnlyList<VirtualServerImage>, PanelRefusalReason> Images { get; set; } =
+        ValueResult<IReadOnlyList<VirtualServerImage>, PanelRefusalReason>.Done(
+            [new VirtualServerImage("img-ubuntu", "Ubuntu 24.04"), new VirtualServerImage("img-debian", "Debian 12")]);
+
     /// <summary>Gets or sets what every operation throws instead of answering, when set.</summary>
     public Exception? Throw { get; set; }
 

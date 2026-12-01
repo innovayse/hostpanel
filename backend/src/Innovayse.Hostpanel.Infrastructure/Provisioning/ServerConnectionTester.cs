@@ -2,6 +2,7 @@ using Hostpanel.Sdk.Plugins.Enums;
 using Hostpanel.Sdk.Plugins.HostingPanel;
 using Hostpanel.Sdk.Plugins.Manifest;
 using Hostpanel.Sdk.Plugins.Provisioning;
+using Hostpanel.Sdk.Plugins.VirtualServers;
 using Innovayse.Hostpanel.Application.Admin.Servers.Common;
 using Innovayse.Hostpanel.Application.Admin.Servers.Common.Enums;
 using Innovayse.Hostpanel.Application.Admin.Servers.Extensions;
@@ -21,8 +22,8 @@ using Microsoft.Extensions.Options;
 namespace Innovayse.Hostpanel.Infrastructure.Provisioning;
 
 /// <summary>
-/// Tests server connectivity: through the installed panel plugin that serves the server's module when there is one, otherwise
-/// with the host's own cPanel client.
+/// Tests server connectivity: through the installed panel plugin or virtual server plugin that serves the server's module when there is
+/// one, otherwise with the host's own cPanel client.
 /// </summary>
 public sealed class ServerConnectionTester : IServerConnectionTester
 {
@@ -41,7 +42,7 @@ public sealed class ServerConnectionTester : IServerConnectionTester
     /// <summary>Finds the installed plugin that serves a server module.</summary>
     private readonly IServerModulePluginResolver _resolver;
 
-    /// <summary>Activates a panel plugin and runs its connection test.</summary>
+    /// <summary>Activates a panel or virtual server plugin and runs its connection test.</summary>
     private readonly PanelPluginCaller _caller;
 
     /// <summary>Initializes a new instance of the <see cref="ServerConnectionTester"/> class.</summary>
@@ -69,21 +70,37 @@ public sealed class ServerConnectionTester : IServerConnectionTester
 
     /// <summary>
     /// Tests connectivity to the server using its stored credentials.
-    /// A module an installed plugin serves is tested through the plugin; otherwise cPanel is tested with the
-    /// host's own client, and any other module answers <c>PANEL_PLUGIN_UNAVAILABLE</c>, as every provisioning call does.
+    /// A module an installed panel plugin or virtual server plugin serves is tested through the plugin; otherwise cPanel is tested
+    /// with the host's own client, and any other module answers <c>PANEL_PLUGIN_UNAVAILABLE</c>, as every provisioning call does.
+    /// A panel plugin that serves the module wins over a virtual server plugin, as it does for every provisioning call.
     /// </summary>
     /// <param name="server">The server to test.</param>
     /// <param name="ct">Cancellation token.</param>
     /// <returns>The connection result.</returns>
     public async Task<ServerConnectionTestResult> TestAsync(Server server, CancellationToken ct)
     {
-        var match = _resolver.Find(server.Module, PluginCapabilities.ProvisioningPanel);
-        if (match.Outcome is ServerModulePluginOutcome.Served)
+        var panel = _resolver.Find(server.Module, PluginCapabilities.ProvisioningPanel);
+        if (panel.Outcome is ServerModulePluginOutcome.Served)
         {
-            return await TestPluginAsync(match.PluginId!, server, ct);
+            return await TestPluginAsync<IProvisioningPanelPlugin>(
+                panel.PluginId!, server, nameof(IProvisioningPanelPlugin.TestConnectionAsync),
+                (plugin, context, token) => plugin.TestConnectionAsync(context, token), ct);
         }
 
-        if (match.Outcome is ServerModulePluginOutcome.Conflict)
+        if (panel.Outcome is ServerModulePluginOutcome.Conflict)
+        {
+            return ServerConnectionTestResult.Failed(HostpanelErrorCodes.PANEL_PLUGIN_CONFLICT);
+        }
+
+        var virtualServer = _resolver.Find(server.Module, PluginCapabilities.VirtualServer);
+        if (virtualServer.Outcome is ServerModulePluginOutcome.Served)
+        {
+            return await TestPluginAsync<IVirtualServerPlugin>(
+                virtualServer.PluginId!, server, nameof(IVirtualServerPlugin.TestServerConnectionAsync),
+                (plugin, context, token) => plugin.TestServerConnectionAsync(context, token), ct);
+        }
+
+        if (virtualServer.Outcome is ServerModulePluginOutcome.Conflict)
         {
             return ServerConnectionTestResult.Failed(HostpanelErrorCodes.PANEL_PLUGIN_CONFLICT);
         }
@@ -93,18 +110,30 @@ public sealed class ServerConnectionTester : IServerConnectionTester
             : ServerConnectionTestResult.Failed(HostpanelErrorCodes.PANEL_PLUGIN_UNAVAILABLE);
     }
 
-    /// <summary>Tests connectivity to a server through the panel plugin that serves its module.</summary>
+    /// <summary>
+    /// Tests connectivity to a server through the plugin that serves its module, whichever contract it is. The one place a plugin's
+    /// answer and its failures become a <see cref="ServerConnectionTestResult"/>.
+    /// </summary>
+    /// <typeparam name="TContract">The contract the plugin is activated as: the panel contract or the virtual server one.</typeparam>
     /// <param name="pluginId">The serving plugin.</param>
     /// <param name="server">The server to test; its stored password goes to the plugin with the other connection details.</param>
+    /// <param name="operation">The contract method name, for the log.</param>
+    /// <param name="test">The connection test on the activated plugin.</param>
     /// <param name="ct">Cancellation token.</param>
     /// <returns>The connection result; a plugin that is off, unconfigured or throwing is a failed test, never an exception.</returns>
-    private async Task<ServerConnectionTestResult> TestPluginAsync(string pluginId, Server server, CancellationToken ct)
+    private async Task<ServerConnectionTestResult> TestPluginAsync<TContract>(
+        string pluginId,
+        Server server,
+        string operation,
+        Func<TContract, PanelTestConnectionContext, CancellationToken, Task<PanelConnectionTestResult>> test,
+        CancellationToken ct)
+        where TContract : class
     {
         var context = new PanelTestConnectionContext(server.ToConnection().ToPanelConnection(server.Password));
         try
         {
-            var answer = await _caller.RunAsync<IProvisioningPanelPlugin, PanelConnectionTestResult>(
-                pluginId, nameof(IProvisioningPanelPlugin.TestConnectionAsync), (plugin, token) => plugin.TestConnectionAsync(context, token), ct);
+            var answer = await _caller.RunAsync<TContract, PanelConnectionTestResult>(
+                pluginId, operation, (plugin, token) => test(plugin, context, token), ct);
 
             return answer.Outcome switch
             {

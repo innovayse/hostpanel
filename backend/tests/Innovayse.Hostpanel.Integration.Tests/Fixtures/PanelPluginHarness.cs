@@ -2,11 +2,13 @@ using System.Security.Cryptography;
 using Hostpanel.Sdk.Plugins.Enums;
 using Hostpanel.Sdk.Plugins.Manifest;
 using Hostpanel.Sdk.Plugins.Provisioning;
+using Hostpanel.Sdk.Plugins.VirtualServers;
 using Innovayse.Hostpanel.Application.Admin.Plugins.Common;
 using Innovayse.Hostpanel.Application.Admin.Servers.Common;
 using Innovayse.Hostpanel.Application.Admin.Servers.Extensions;
 using Innovayse.Hostpanel.Application.Common.Settings;
 using Innovayse.Hostpanel.Application.Plugins.Common;
+using Innovayse.Hostpanel.Application.Provisioning.Common;
 using Innovayse.Hostpanel.Domain.Servers;
 using Innovayse.Hostpanel.Infrastructure.Persistence;
 using Innovayse.Hostpanel.Infrastructure.Plugins;
@@ -20,7 +22,7 @@ using Microsoft.Extensions.Options;
 namespace Innovayse.Hostpanel.Integration.Tests.Fixtures;
 
 /// <summary>
-/// One hosting panel plugin that is installed, switched on and serving one unique module, with a stored server on that module and a
+/// One hosting panel or virtual server plugin that is installed, switched on and serving one unique module, with a stored server on that module and a
 /// <see cref="FakePanelScript"/> to steer its answers: the real registry, activator, resolver and caller over the test container,
 /// so a test drives the provider, the tester and the reader exactly as the host builds them.
 /// </summary>
@@ -40,7 +42,8 @@ internal sealed class PanelPluginHarness : IDisposable
     /// <param name="pluginId">The installed plugin's id.</param>
     /// <param name="module">The module the plugin serves.</param>
     /// <param name="server">The stored server on that module.</param>
-    /// <param name="script">The script the plugin follows.</param>
+    /// <param name="script">The script a hosting panel plugin follows.</param>
+    /// <param name="virtualServerScript">The script a virtual server plugin follows.</param>
     /// <param name="registry">The registry the plugin is installed in.</param>
     /// <param name="activator">The activator over the test container.</param>
     private PanelPluginHarness(
@@ -49,6 +52,7 @@ internal sealed class PanelPluginHarness : IDisposable
         string module,
         Server server,
         FakePanelScript script,
+        FakeVirtualServerScript virtualServerScript,
         PluginRegistry registry,
         PluginActivator activator)
     {
@@ -57,6 +61,7 @@ internal sealed class PanelPluginHarness : IDisposable
         Module = module;
         Server = server;
         Script = script;
+        VirtualServerScript = virtualServerScript;
         Registry = registry;
         Activator = activator;
         Resolver = new ServerModulePluginResolver(registry, NullLogger<ServerModulePluginResolver>.Instance);
@@ -75,6 +80,9 @@ internal sealed class PanelPluginHarness : IDisposable
 
     /// <summary>Gets the script the plugin follows.</summary>
     public FakePanelScript Script { get; }
+
+    /// <summary>Gets the script a virtual server plugin follows; unused by a hosting panel plugin.</summary>
+    public FakeVirtualServerScript VirtualServerScript { get; }
 
     /// <summary>Gets the registry the plugin is installed in.</summary>
     public PluginRegistry Registry { get; }
@@ -96,7 +104,7 @@ internal sealed class PanelPluginHarness : IDisposable
 
     /// <summary>Installs a plugin, optionally switches it on, and stores a server on its module.</summary>
     /// <param name="factory">The shared API + PostgreSQL host.</param>
-    /// <param name="implementation">The CLR type that answers, <see cref="FakePanelPlugin"/> or <see cref="FakeLoginlessPanelPlugin"/>.</param>
+    /// <param name="implementation">The CLR type that answers, <see cref="FakePanelPlugin"/>, <see cref="FakeLoginlessPanelPlugin"/> or <see cref="FakeVirtualServerPlugin"/>.</param>
     /// <param name="enabled">Whether the plugin is switched on.</param>
     /// <param name="serverModule">The module id to declare and store; unique when omitted.</param>
     /// <returns>The harness; dispose it when the test ends.</returns>
@@ -107,7 +115,17 @@ internal sealed class PanelPluginHarness : IDisposable
         var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
         var pluginId = PluginActivationTestSeeds.NewId("panel");
         var module = serverModule ?? $"mod-{Guid.NewGuid():N}";
-        var capabilities = new List<string> { PluginCapabilities.ProvisioningPanel };
+        var capabilities = new List<string>();
+        if (typeof(IProvisioningPanelPlugin).IsAssignableFrom(implementation))
+        {
+            capabilities.Add(PluginCapabilities.ProvisioningPanel);
+        }
+
+        if (typeof(IVirtualServerPlugin).IsAssignableFrom(implementation))
+        {
+            capabilities.Add(PluginCapabilities.VirtualServer);
+        }
+
         if (typeof(IProvisioningPanelLoginPlugin).IsAssignableFrom(implementation))
         {
             capabilities.Add(PluginCapabilities.ProvisioningPanelLogin);
@@ -140,8 +158,9 @@ internal sealed class PanelPluginHarness : IDisposable
         await db.SaveChangesAsync(CancellationToken.None);
 
         var script = FakePanelScript.Register(server.Name);
+        var virtualServerScript = FakeVirtualServerScript.Register(server.Name);
         var activator = PluginActivationTestSeeds.Activator(factory, db, scope.ServiceProvider, registry);
-        return new PanelPluginHarness(scope, pluginId, module, server, script, registry, activator);
+        return new PanelPluginHarness(scope, pluginId, module, server, script, virtualServerScript, registry, activator);
     }
 
     /// <summary>Builds a loaded provisioning plugin that declares capabilities and server modules, as if read from a validated manifest.</summary>
@@ -195,6 +214,42 @@ internal sealed class PanelPluginHarness : IDisposable
             new PanelConnectionReader(Db),
             _references,
             NullLogger<PanelPluginProvisioningProvider>.Instance);
+    }
+
+    /// <summary>Builds the gateway the host's virtual server factory would hand out for the stored server.</summary>
+    /// <returns>A gateway that reaches the plugin through the real caller.</returns>
+    public PanelPluginVirtualServerGateway Gateway()
+    {
+        return new PanelPluginVirtualServerGateway(
+            PluginId,
+            Connection,
+            Caller,
+            new PanelConnectionReader(Db),
+            _references,
+            NullLogger<PanelPluginVirtualServerGateway>.Instance);
+    }
+
+    /// <summary>Builds the host's virtual server factory over the harness's registry, activator and caller.</summary>
+    /// <param name="resolver">The resolver to use instead of the harness's own, or null.</param>
+    /// <returns>The factory.</returns>
+    public VirtualServerGatewayFactory GatewayFactory(ServerModulePluginResolver? resolver = null)
+    {
+        return new VirtualServerGatewayFactory(
+            resolver ?? Resolver,
+            Registry,
+            Activator,
+            Caller,
+            new PanelConnectionReader(Db),
+            _references,
+            NullLoggerFactory.Instance);
+    }
+
+    /// <summary>Builds the router over the harness's real panel factory and virtual server factory.</summary>
+    /// <param name="resolver">The resolver to use instead of the harness's own, or null.</param>
+    /// <returns>The router the provisioning handlers call.</returns>
+    public ServiceProvisioningRouter Router(ServerModulePluginResolver? resolver = null)
+    {
+        return new ServiceProvisioningRouter(resolver ?? Resolver, Factory(resolver: resolver), GatewayFactory(resolver));
     }
 
     /// <summary>Builds the host's provisioning factory over the harness's registry, activator and caller.</summary>

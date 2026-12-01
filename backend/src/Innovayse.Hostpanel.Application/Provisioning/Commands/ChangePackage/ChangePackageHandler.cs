@@ -21,8 +21,8 @@ public sealed class ChangePackageHandler
     /// <summary>Reads the service's server from the Admin module.</summary>
     private readonly IMessageBus _bus;
 
-    /// <summary>Creates the provisioning provider configured for the service's server.</summary>
-    private readonly IProvisioningProviderFactory _providerFactory;
+    /// <summary>Sends the change to the panel or the virtual server platform of the service's server.</summary>
+    private readonly ServiceProvisioningRouter _router;
 
     /// <summary>Logs a provider failure without putting its detail on the wire.</summary>
     private readonly ILogger<ChangePackageHandler> _logger;
@@ -30,17 +30,17 @@ public sealed class ChangePackageHandler
     /// <summary>Initializes the handler.</summary>
     /// <param name="context">The module's data context.</param>
     /// <param name="bus">Reads the service's server from the Admin module.</param>
-    /// <param name="providerFactory">Creates the provisioning provider configured for the service's server.</param>
+    /// <param name="router">Sends the change to the panel or the virtual server platform of the service's server.</param>
     /// <param name="logger">Logs a provider failure without putting its detail on the wire.</param>
     public ChangePackageHandler(
         IHostpanelDbContext context,
         IMessageBus bus,
-        IProvisioningProviderFactory providerFactory,
+        ServiceProvisioningRouter router,
         ILogger<ChangePackageHandler> logger)
     {
         _context = context;
         _bus = bus;
-        _providerFactory = providerFactory;
+        _router = router;
         _logger = logger;
     }
 
@@ -78,7 +78,7 @@ public sealed class ChangePackageHandler
         }
 
         return await PanelCall.RunAsync(
-            () => _providerFactory.CreateFor(server).ChangePackageAsync(new ChangeAccountPackageOrder(service.Id, account.Value!, cmd.NewPackage), ct),
+            () => _router.ChangePackageAsync(server, new ChangeAccountPackageOrder(service.Id, account.Value!, cmd.NewPackage), ct),
             _logger, "Changing package", service.Id, server.Id, ct, HostpanelErrorCodes.SERVICE_PACKAGE_UPSTREAM_FAILED);
     }
 }

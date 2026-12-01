@@ -551,6 +551,28 @@ exists, so create must be idempotent by user name and answer `AlreadyApplied` fo
 token and `Password`, with `Port` null because the host keeps no panel port. The secrets print as `***` in a log line or an exception, and
 the plugin logs none of them. The stored password is read for a plugin call only; no provider built into the host receives it.
 
+### Virtual server plugins {#virtual-server-plugins}
+
+A `Provisioning` plugin that declares `virtualServer` and implements `IVirtualServerPlugin` is called for every server whose module it
+serves, through the same provisioning code as a hosting panel: a virtual server is a service on a server the host knows. Which kind of
+plugin drives a service is decided in one place, from the capability of the plugin that serves the server's module, never from the
+module's name. A module that a hosting panel plugin also serves stays with the panel plugin.
+
+| Operation | When the host calls it |
+| --- | --- |
+| `CreateServerAsync` | an order is provisioned. The service's domain is the server's name and host name (it is stored before the first call, so a retry sends the same name and the plugin answers `AlreadyApplied` with the same reference), the product's package name is the plan and the service's password is the root password. The product names no image yet, so the image id is empty. |
+| `SuspendServerAsync`, `UnsuspendServerAsync` | staff or the billing cycle suspend or unsuspend the service. |
+| `TerminateServerAsync` | the service is terminated. A server the platform no longer has counts as done. |
+| `ChangePlanAsync` | **Change package** on the service. |
+| `TestServerConnectionAsync` | **Test connection** on the server in the admin panel. |
+
+The answers are the ones of a hosting panel: `Succeeded`, `AlreadyApplied` and `Pending` are done, `NotFound` is `PANEL_ACCOUNT_NOT_FOUND`,
+`NotSupported` is `PANEL_OPERATION_NOT_SUPPORTED` and a refusal answers the code of its `PanelRefusalReason`. A plugin that cannot set
+the root password it was sent and generates one answers it in `VirtualServerInstance.GeneratedPassword`, and the host stores it on the
+service. A plugin that throws is logged by plugin id, operation and exception type only, and a create that throws leaves the service
+pending with `PROVISIONING_OUTCOME_UNKNOWN`, so the retry adopts the server by its name. The other operations of the contract (power,
+rebuild, root password reset, console, usage, images and plans, the listing) are not called by the host yet.
+
 ### SSH agent profile of a hosting panel plugin {#ssh-agent-profile}
 
 A server of a panel plugin can have its SSH keys managed through the SSH key agent the host keeps (see [SSH key agent](../servers/ssh-key-agent.md)). The agent needs a profile that tells it how to recognise the panel's accounts, and a plugin ships its own, so the host names no panel. A plugin that declares `provisioningPanel` sets `sshAgentProfile` in the manifest and carries the files in its package:

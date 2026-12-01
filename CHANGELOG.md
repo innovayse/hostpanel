@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- Virtual server plugins now provision services (#1354). A server whose module is served by an installed plugin that declares `virtualServer` is driven through a new `IVirtualServerGateway` port: an order creates the virtual server (the service's domain is its name, the product's package name is the plan, the service's password is the root password, and a root password the platform generated is stored on the service), and suspend, unsuspend, terminate and change package reach the same server by its reference. One router decides between a hosting panel and a virtual server platform from the plugin's capability, a module a hosting panel plugin also serves stays with the panel, and the modules of activated virtual server plugins are offered to new orders. **Test connection** on such a server runs the plugin's `TestServerConnectionAsync`. An operation the plugin does not support answers `PANEL_OPERATION_NOT_SUPPORTED`. The client actions, the image and plan lists and the server listing follow in later changes.
 - A plugin view's form block `submit` takes an optional `confirm` text key (#1453): the client portal and the admin ask the question before the form is sent and send nothing unless the reader agrees, like the `confirm` of an action block, and an older host ignores the member.
 
 ### Changed

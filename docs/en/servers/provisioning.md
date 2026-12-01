@@ -55,6 +55,10 @@ If the service record has no domain or username yet, provisioning fails with `SE
 
 On success the client receives the `service-provisioned` email.
 
+### Virtual servers
+
+When the server's module is served by a virtual server plugin (a plugin that declares `virtualServer`), the same lifecycle creates, suspends, unsuspends, terminates and changes the plan of a virtual server instead of a hosting account: **Create** asks the plugin to create a server named after the service's domain, with the product's **Package Name** as the plan and the service's password as the root password; **Suspend**, **Unsuspend**, **Terminate** and **Change Package** go to the same server by its stored reference. Servers of an activated virtual server plugin are offered to orders like the servers of a hosting panel. The answers use the same codes (`PANEL_OPERATION_NOT_SUPPORTED` when the plugin does not support an action, `PANEL_PLUGIN_UNAVAILABLE` and `PANEL_PLUGIN_CONFLICT` as for a panel plugin). **Test connection** on the server works the same way. The product does not choose an image yet, so a plugin that needs one refuses the create until it can; if the platform generates the root password, the service stores that one. See [Virtual server plugins](../developers/write-a-plugin.md#virtual-server-plugins).
+
 ### Failed domain registrations on the same order
 
 When an order contains both a hosting service and a domain, and the domain registration fails, the domain's cost is refunded automatically (through the original gateway or as credit). The hosting service is still provisioned.

@@ -15,7 +15,7 @@ import {
   SERVICE_MANAGED,
   SERVICE_VIRTUAL_SERVER,
   VIRTUAL_SERVER_CONSOLE_URL,
-  VIRTUAL_SERVER_IMAGES,
+  VIRTUAL_SERVER_REBUILD_IMAGE,
   VIRTUAL_SERVER_PASSWORD
 } from './support/fixtures.mjs'
 import { resetStub, scriptStub, signIn, stubRequests, waitForHydration } from './support/helpers'
@@ -82,7 +82,7 @@ for (const size of SIZES) {
 
     test('a rebuild names the image, sends only its id and shows the new root password once', async ({ page, request }) => {
       await openServer(page)
-      const image = VIRTUAL_SERVER_IMAGES[1]
+      const image = VIRTUAL_SERVER_REBUILD_IMAGE
 
       await page.getByTestId('server-rebuild-image').click()
       await page.getByTestId(`ui-select-option-${image.id}`).click()

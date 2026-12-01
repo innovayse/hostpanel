@@ -1159,10 +1159,13 @@ export const SERVICE_PANEL_BY_HAND = {
 /** The actions the stub offers for {@link SERVICE_VIRTUAL_SERVER}, as the API names them: every one the card can draw. */
 export const VIRTUAL_SERVER_ACTIONS = ['start', 'stop', 'reboot', 'rebuild', 'root-password', 'console', 'usage']
 
+/** The image the rebuild spec picks: not the first one listed, so the choice is the reader's, not a default. */
+export const VIRTUAL_SERVER_REBUILD_IMAGE = { id: 'img-debian', name: 'Debian 12' }
+
 /** The images the stub lists for a rebuild of {@link SERVICE_VIRTUAL_SERVER}. */
 export const VIRTUAL_SERVER_IMAGES = [
   { id: 'img-ubuntu', name: 'Ubuntu 24.04' },
-  { id: 'img-debian', name: 'Debian 12' },
+  VIRTUAL_SERVER_REBUILD_IMAGE,
 ]
 
 /** The root password the stub answers to a rebuild and to a reset: shown once, then gone. */

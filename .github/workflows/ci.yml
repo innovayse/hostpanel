@@ -311,3 +311,26 @@ jobs:
           submodules: true
       - run: npm ci
       - run: npm run e2e
+
+  # Playwright flows against the production build with the C# API replaced by
+  # e2e/support/stub-backend.mjs, so no backend runs. Mirrors client:e2e in .gitlab-ci.yml, which
+  # only runs on main, so without this job the client flows ran nowhere before a merge. The image
+  # tag must match the @playwright/test version pinned in client/package.json (and
+  # PLAYWRIGHT_CLIENT_IMAGE in .gitlab-ci.yml): the image carries the browsers that version expects.
+  client-e2e:
+    name: Client portal (e2e)
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    needs: client
+    container:
+      image: mcr.microsoft.com/playwright:v1.64.1-noble
+    defaults:
+      run:
+        working-directory: client
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          submodules: true
+      - run: corepack enable && corepack prepare yarn@1.22.22 --activate
+      - run: yarn install --frozen-lockfile
+      - run: yarn e2e

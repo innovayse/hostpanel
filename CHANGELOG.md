@@ -18,7 +18,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
-- The client area sidebar keeps the reader's language. Its links carried no language prefix, so a reader in Russian or Armenian who followed one was switched to English, and the current section was not highlighted under a prefix.
+- The client area keeps the reader's language: the sidebar links and the links a plugin page opens (a table row, an action's next page) carried no language prefix, so a reader in Russian or Armenian who followed one was switched to English, and the current section was not highlighted under a prefix.
 - The product cards of the classic storefront show their cover art again when a product has no image. The UI sweep had turned the cover into a decorative layer, which the classic template hides.
 - The project rules describe how the demo gets its version from the `version:host` job, so the demo admin shows the release version instead of the placeholder after its next deploy (#1325).
 

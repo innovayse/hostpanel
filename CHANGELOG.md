@@ -21,6 +21,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- A plugin setting's manifest `default` is used: the plugin reads it while the admin has not saved a value, it satisfies a required setting, and the admin form shows it in the field. Before, the host ignored it, so the plugin got nothing and the form showed only the placeholder. A secret's default is never sent to the panel.
 - A bundle's order page shows its configurator again. Its page composable set the page metadata after awaiting the catalogue, where Nuxt no longer knows the component, so the page failed and showed an empty body; the metadata is now set before the first await.
 - The client area keeps the reader's language: the sidebar links and the links a plugin page opens (a table row, an action's next page) carried no language prefix, so a reader in Russian or Armenian who followed one was switched to English, and the current section was not highlighted under a prefix.
 - The product cards of the classic storefront show their cover art again when a product has no image. The UI sweep had turned the cover into a decorative layer, which the classic template hides.

@@ -2,6 +2,7 @@ using Hostpanel.Sdk.Plugins.Enums;
 using Hostpanel.Sdk.Plugins.Manifest;
 using Hostpanel.Sdk.Plugins.Payment;
 using Innovayse.Hostpanel.Application.Plugins.Common;
+using Innovayse.Hostpanel.Domain.Settings;
 using Innovayse.Hostpanel.Infrastructure.Persistence;
 using Innovayse.Hostpanel.Infrastructure.Plugins;
 using Innovayse.Hostpanel.Infrastructure.Plugins.Enums;
@@ -12,7 +13,8 @@ namespace Innovayse.Hostpanel.Integration.Tests.Adapters.Plugins;
 /// <summary>
 /// <see cref="PluginActivator"/>'s required check: it reads the manifest's settings through
 /// <c>GetSettings()</c>, so a required setting of a version 2 manifest gates the plugin, a legacy required field
-/// does the same when the manifest has no settings, and the settings win when a manifest lists both.
+/// does the same when the manifest has no settings, the settings win when a manifest lists both, and a setting
+/// with nothing stored takes the manifest's default.
 /// </summary>
 /// <param name="factory">The shared API + PostgreSQL host.</param>
 public sealed class PluginActivatorRequiredSettingTests(IntegrationTestFactory factory)
@@ -50,7 +52,14 @@ public sealed class PluginActivatorRequiredSettingTests(IntegrationTestFactory f
     /// <param name="plugin">The plugin to activate.</param>
     /// <param name="storedValue">The value stored under <see cref="RequiredKey"/>, or <see langword="null"/> for none.</param>
     /// <returns>The activation outcome.</returns>
-    private async Task<PluginActivationOutcome> ActivateAsync(LoadedPlugin plugin, string? storedValue)
+    private async Task<PluginActivationOutcome> ActivateAsync(LoadedPlugin plugin, string? storedValue) =>
+        (await ActivateWithInstanceAsync(plugin, storedValue)).Outcome;
+
+    /// <summary>Enables the plugin, optionally stores its required value, and activates it.</summary>
+    /// <param name="plugin">The plugin to activate.</param>
+    /// <param name="storedValue">The value stored under <see cref="RequiredKey"/>, or <see langword="null"/> for none.</param>
+    /// <returns>The activation, with the plugin instance when it activated.</returns>
+    private async Task<PluginActivation<IPaymentPlugin>> ActivateWithInstanceAsync(LoadedPlugin plugin, string? storedValue)
     {
         using var scope = factory.Services.CreateScope();
         var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
@@ -60,10 +69,8 @@ public sealed class PluginActivatorRequiredSettingTests(IntegrationTestFactory f
             await PluginActivationTestSeeds.StoreAsync(db, plugin.Manifest.Id, RequiredKey, storedValue);
         }
 
-        var activation = await PluginActivationTestSeeds.Activator(factory, db)
+        return await PluginActivationTestSeeds.Activator(factory, db)
             .ActivateAsync<IPaymentPlugin>(plugin, CancellationToken.None);
-
-        return activation.Outcome;
     }
 
     /// <summary>A required setting of a version 2 manifest that is stored lets the plugin activate.</summary>
@@ -137,5 +144,36 @@ public sealed class PluginActivatorRequiredSettingTests(IntegrationTestFactory f
             fields: [new PluginField { Key = RequiredKey, Label = "E", Type = "text", Required = true }]);
 
         (await ActivateAsync(plugin, null)).Should().Be(PluginActivationOutcome.Activated);
+    }
+
+    /// <summary>A required setting with a manifest default activates with nothing stored, and the plugin reads the default.</summary>
+    /// <returns>A task that completes when the test has run.</returns>
+    [Fact]
+    public async Task RequiredSetting_WithDefault_NotStored_ActivatesWithTheDefault()
+    {
+        var plugin = Plugin(
+            PluginActivationTestSeeds.NewId("req-def"),
+            settings: [new PluginSetting { Key = RequiredKey, Label = "E", Type = PluginSettingType.Text, Required = true, Default = "hello" }]);
+
+        var activation = await ActivateWithInstanceAsync(plugin, null);
+
+        activation.Outcome.Should().Be(PluginActivationOutcome.Activated);
+        var configured = activation.Instance.Should().BeOfType<ConfigurationCapturingPaymentPlugin>().Subject;
+        configured.Configuration[IntegrationSettingKeys.FieldKey(plugin.Manifest.Id, RequiredKey)].Should().Be("hello");
+    }
+
+    /// <summary>A stored value wins over the manifest default.</summary>
+    /// <returns>A task that completes when the test has run.</returns>
+    [Fact]
+    public async Task StoredValue_WinsOverTheDefault()
+    {
+        var plugin = Plugin(
+            PluginActivationTestSeeds.NewId("req-def"),
+            settings: [new PluginSetting { Key = RequiredKey, Label = "E", Type = PluginSettingType.Text, Default = "hello" }]);
+
+        var activation = await ActivateWithInstanceAsync(plugin, "saved");
+
+        var configured = activation.Instance.Should().BeOfType<ConfigurationCapturingPaymentPlugin>().Subject;
+        configured.Configuration[IntegrationSettingKeys.FieldKey(plugin.Manifest.Id, RequiredKey)].Should().Be("saved");
     }
 }

@@ -937,9 +937,9 @@ export const PLUGIN_CHAT_PAUSE_MS = 150
  * already localised texts in the language of the request's `X-Language`.
  */
 export const PLUGIN_TEXTS = {
-  en: { menu: 'My sites', sites: 'Sites', site: 'Site', status: 'Status', publish: 'Publish', preview: 'Open preview', elsewhere: 'Elsewhere', name: 'Name' },
-  ru: { menu: 'Мои сайты', sites: 'Сайты', site: 'Сайт', status: 'Статус', publish: 'Опубликовать', preview: 'Открыть превью', elsewhere: 'В другом месте', name: 'Название' },
-  hy: { menu: 'Իմ կայքերը', sites: 'Կայքեր', site: 'Կայք', status: 'Կարգավիճակ', publish: 'Հրապարակել', preview: 'Բացել նախադիտումը', elsewhere: 'Այլ տեղ', name: 'Անվանում' },
+  en: { menu: 'My sites', sites: 'Sites', site: 'Site', status: 'Status', publish: 'Publish', preview: 'Open preview', elsewhere: 'Elsewhere', name: 'Name', title: 'Site title', save: 'Save', confirm: 'Save the new title for the whole site and everyone who edits it, including the pages that have not been published yet?' },
+  ru: { menu: 'Мои сайты', sites: 'Сайты', site: 'Сайт', status: 'Статус', publish: 'Опубликовать', preview: 'Открыть превью', elsewhere: 'В другом месте', name: 'Название', title: 'Заголовок сайта', save: 'Сохранить', confirm: 'Сохранить новый заголовок для всего сайта и для всех, кто его редактирует, включая страницы, которые ещё не опубликованы?' },
+  hy: { menu: 'Իմ կայքերը', sites: 'Կայքեր', site: 'Կայք', status: 'Կարգավիճակ', publish: 'Հրապարակել', preview: 'Բացել նախադիտումը', elsewhere: 'Այլ տեղ', name: 'Անվանում', title: 'Կայքի վերնագիր', save: 'Պահպանել', confirm: 'Պահպանե՞լ նոր վերնագիրը ամբողջ կայքի և այն խմբագրող բոլոր մարդկանց համար, ներառյալ դեռ չհրապարակված էջերը:' },
 }
 
 /**
@@ -986,6 +986,24 @@ export const pluginPage = (address, language) => {
             { blocks: [{ kind: 'text', text: text.site }, { kind: 'chat', send: { method: 'post', path: '/workspace/chat' }, selection: true }] },
             { blocks: [{ kind: 'preview', id: 'site-preview', sources: [{ id: 'preview', label: text.preview, route: { method: 'get', path: '/workspace/site' }, field: 'previewUrl' }], selection: { sources: ['preview'], route: { method: 'post', path: '/workspace/selection' }, release: { route: { method: 'get', path: '/workspace/site' }, field: 'release' } } }] },
           ],
+        }],
+      },
+    }
+  }
+  if (segments.length === 1 && segments[0] === 'settings') {
+    // A form whose submit asks a question first (#1453): nothing is sent until the reader agrees.
+    return {
+      ...base,
+      id: 'settings',
+      path: '/settings',
+      title: text.site,
+      view: {
+        schema: 1,
+        blocks: [{
+          kind: 'form',
+          title: text.title,
+          fields: [{ key: 'title', label: text.title, type: 'text' }],
+          submit: { route: { method: 'post', path: '/settings' }, label: text.save, confirm: text.confirm },
         }],
       },
     }

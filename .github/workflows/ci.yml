@@ -331,6 +331,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           submodules: true
-      - run: corepack enable && corepack prepare yarn@1.22.22 --activate
+      # The Playwright image ships a Node without corepack (dropped from Node 25), so it is installed first.
+      - run: npm install --global corepack@0.36.0 && corepack enable && corepack prepare yarn@1.22.22 --activate
       - run: yarn install --frozen-lockfile
       - run: yarn e2e

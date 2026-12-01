@@ -126,7 +126,7 @@
     "steps": {
       "upload": "Upload",
       "download": "Download",
-      "verify": "Verify signature",
+      "verify": "Check the package",
       "stage": "Stage",
       "remove": "Remove files",
       "apply": "Apply",

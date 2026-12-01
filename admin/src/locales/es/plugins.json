@@ -126,7 +126,7 @@
     "steps": {
       "upload": "Subir",
       "download": "Descargar",
-      "verify": "Verificar la firma",
+      "verify": "Comprobar el paquete",
       "stage": "Preparar",
       "remove": "Eliminar archivos",
       "apply": "Aplicar",

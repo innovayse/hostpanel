@@ -844,7 +844,7 @@ export enum PluginProgressStep {
   Upload = 'upload',
   /** The package comes down from the registry. */
   Download = 'download',
-  /** The checksum, the manifest and the signature are checked. */
+  /** The package is checked: its checksum, its manifest and views, its version rules and its signature. A refusal of any of them fails this step. */
   Verify = 'verify',
   /** The checked package is put in place. */
   Stage = 'stage',

@@ -51,6 +51,7 @@ import {
   ANNOUNCEMENT,
   BANK_TRANSFER_DETAILS,
   BUNDLE,
+  BUNDLE_ORDER_TOTAL,
   EMPTY_BANK_TRANSFER_DETAILS,
   CREDIT,
   CREDIT_NOTES,
@@ -944,7 +945,7 @@ const route = (method, path, body, res, query = new URLSearchParams(), language 
   }
   // Order placement: the order, its invoice and the token that proves the order is the caller's.
   if (method === 'POST' && path === '/api/orders') {
-    send(res, 200, ORDER)
+    send(res, 200, body?.bundleId === BUNDLE.id ? { ...ORDER, total: BUNDLE_ORDER_TOTAL } : ORDER)
     return true
   }
   // Hosted-gateway payment of a placed order: start answers the address of the bank's page; the return check

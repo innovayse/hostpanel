@@ -38,7 +38,9 @@ public static class ProductExtensions
             product.IsDigitalService,
             product.MaxActiveServices,
             product.OnePerClient,
-            product.Trial.ToDto());
+            product.Trial.ToDto(),
+            product.ImageId,
+            product.RebuildImageIds);
     }
 
     /// <summary>Maps a product to the facts a billed line keeps a copy of.</summary>

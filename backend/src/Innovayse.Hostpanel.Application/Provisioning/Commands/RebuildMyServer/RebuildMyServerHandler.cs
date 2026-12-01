@@ -10,7 +10,7 @@ namespace Innovayse.Hostpanel.Application.Provisioning.Commands.RebuildMyServer;
 
 /// <summary>
 /// Reinstalls the calling client's own virtual server from an image, refusing every service that is not theirs, not Active or not a
-/// virtual server, and every image the platform does not list for it.
+/// virtual server, and every image the platform does not list for it or its product does not allow.
 /// </summary>
 /// <remarks>
 /// The image is checked against the platform's own list before anything is erased, so a typo or a stale page is refused here instead of
@@ -28,6 +28,9 @@ public sealed class RebuildMyServerHandler
     /// <summary>Creates the gateway configured for the service's platform server.</summary>
     private readonly IVirtualServerGatewayFactory _gateways;
 
+    /// <summary>Narrows the platform's images to the ones the service's product allows a rebuild from.</summary>
+    private readonly VirtualServerRebuildImages _rebuildImages;
+
     /// <summary>The module's data context, the unit of work the audit entry is saved in.</summary>
     private readonly IHostpanelDbContext _context;
 
@@ -41,6 +44,7 @@ public sealed class RebuildMyServerHandler
     /// <param name="ownership">The rule that says a client may only touch their own services.</param>
     /// <param name="targets">Finds the virtual server of the service and refuses a service that has none to act on.</param>
     /// <param name="gateways">Creates the gateway configured for the service's platform server.</param>
+    /// <param name="rebuildImages">Narrows the platform's images to the ones the service's product allows a rebuild from.</param>
     /// <param name="context">The module's data context, the unit of work the audit entry is saved in.</param>
     /// <param name="activity">Writes the client's activity log.</param>
     /// <param name="logger">Logs a platform failure without putting its detail on the wire.</param>
@@ -48,6 +52,7 @@ public sealed class RebuildMyServerHandler
         IServiceOwnership ownership,
         VirtualServerTargetResolver targets,
         IVirtualServerGatewayFactory gateways,
+        VirtualServerRebuildImages rebuildImages,
         IHostpanelDbContext context,
         IActivityLogger activity,
         ILogger<RebuildMyServerHandler> logger)
@@ -55,6 +60,7 @@ public sealed class RebuildMyServerHandler
         _ownership = ownership;
         _targets = targets;
         _gateways = gateways;
+        _rebuildImages = rebuildImages;
         _context = context;
         _activity = activity;
         _logger = logger;
@@ -67,7 +73,7 @@ public sealed class RebuildMyServerHandler
     /// The new root password, or <c>SERVICE_NOT_FOUND</c> when the service is not the caller's, when no such service exists, or when the
     /// caller has no client record, <c>SERVICE_NOT_ACTIVE</c>, <c>SERVICE_NOT_VIRTUAL_SERVER</c>, <c>SERVICE_NOT_PROVISIONED</c>,
     /// <c>SERVICE_HOSTING_ACCOUNT_REMOVED</c> or <c>SERVICE_NO_SERVER_ASSIGNED</c> when the service is not a server to act on,
-    /// <c>PANEL_IMAGE_UNKNOWN</c> when the platform does not list the image, the platform's own refusal code
+    /// <c>PANEL_IMAGE_UNKNOWN</c> when the platform does not list the image or the product does not allow it, the platform's own refusal code
     /// (<see cref="PanelErrorCodes"/>), or <c>SERVICE_VIRTUAL_SERVER_UPSTREAM_FAILED</c>.
     /// </returns>
     /// <exception cref="UnauthorizedAccessException">Thrown when the request carries no subject.</exception>
@@ -96,7 +102,9 @@ public sealed class RebuildMyServerHandler
         }
 
         // The platform's own list is the only authority on which image ids exist: nothing the client typed reaches the platform unchecked.
-        var image = images.Value!.FirstOrDefault(i => string.Equals(i.Id, cmd.ImageId, StringComparison.Ordinal));
+        // A product may narrow the images a client rebuilds from; the platform's list stays the authority on which ids exist.
+        var allowed = await _rebuildImages.AllowedAsync(server.ProductId, images.Value!, ct);
+        var image = allowed.FirstOrDefault(i => string.Equals(i.Id, cmd.ImageId, StringComparison.Ordinal));
         if (image is null)
         {
             return Result<VirtualServerPasswordDto>.FailureCode(HostpanelErrorCodes.PANEL_IMAGE_UNKNOWN);

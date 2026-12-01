@@ -444,6 +444,9 @@
 <data name="SERVICE_NOT_VIRTUAL_SERVER" xml:space="preserve">
   <value>Այս ծառայությունը վիրտուալ սերվեր չէ, ուստի գործողությունը չի կիրառվում։</value>
 </data>
+<data name="SERVER_NOT_VIRTUAL_SERVER" xml:space="preserve">
+  <value>Այս սերվերը վիրտուալ սերվերների հարթակ չէ, ուստի պլանները, պատկերները և սերվերների ցանկերը նրա վրա չեն կիրառվում։</value>
+</data>
 <data name="SERVICE_VIRTUAL_SERVER_UPSTREAM_FAILED" xml:space="preserve">
   <value>Վիրտուալ սերվերների հարթակը չկատարեց գործողությունը։ Փորձեք կրկին մի քանի րոպեից, իսկ եթե սխալը կրկնվում է, դիմեք աջակցությանը։</value>
 </data>

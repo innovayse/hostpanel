@@ -58,6 +58,14 @@ namespace Innovayse.Hostpanel.Application.Products.Commands.CreateProduct;
 /// Optional free-trial settings of the product. Null creates the product with the trial off and the
 /// default settings (<see cref="ProductTrial.Default"/>).
 /// </param>
+/// <param name="ImageId">
+/// Optional id of the image a virtual server of the product is created from, as the platform lists it. Null or blank creates the
+/// product without one.
+/// </param>
+/// <param name="RebuildImageIds">
+/// Optional ids of the images a client may rebuild a virtual server of the product from. Null or empty allows every image the platform
+/// lists.
+/// </param>
 public sealed record CreateProductCommand(
     int GroupId,
     string Name,
@@ -79,4 +87,6 @@ public sealed record CreateProductCommand(
     bool IsDigitalService = false,
     int? MaxActiveServices = null,
     bool OnePerClient = false,
-    ProductTrialDto? Trial = null);
+    ProductTrialDto? Trial = null,
+    string? ImageId = null,
+    IReadOnlyList<string>? RebuildImageIds = null);

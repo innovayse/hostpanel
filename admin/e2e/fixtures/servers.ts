@@ -3,8 +3,16 @@
  * with its SSH key management settings and agent installer setup.
  */
 import type { PaginatedList } from '../../src/types/paginatedlist'
-import type { ServerDto, ServerModuleOptionDto, TestConnectionResultDto } from '../../src/types/server'
-import { ServerModuleSource } from '../../src/types/serverenums'
+import type {
+  ServerDto,
+  ServerGroupDto,
+  ServerModuleOptionDto,
+  TestConnectionResultDto,
+  VirtualServerImageDto,
+  VirtualServerPlanDto,
+  VirtualServerReconciliationRowDto,
+} from '../../src/types/server'
+import { ServerModuleSource, VirtualServerLinkState, VirtualServerRemoteStatus } from '../../src/types/serverenums'
 import type { ServerSshSettingsDto, ServerSshSetupDto } from '../../src/types/serverssh'
 
 /** The control panel modules the server form and the module filter offer: the host's own and one a plugin declares. */
@@ -108,3 +116,56 @@ export const hostServerSshSetup: ServerSshSetupDto = {
   bundlePath: '/api/public/ssh-agent/bundle.tar.gz',
   sourceAddresses: [],
 }
+
+/** The module a virtual server plugin declares. */
+export const VIRTUAL_SERVER_MODULE = 'cloudvps'
+
+/** The module options when a virtual server plugin and a hosting panel plugin are installed. */
+export const virtualServerModules: ServerModuleOptionDto[] = [
+  ...serverModules,
+  { id: VIRTUAL_SERVER_MODULE, name: 'Cloud VPS', source: ServerModuleSource.Plugin },
+]
+
+/** A server of the virtual server platform. */
+export const platformServer: ServerDto = { ...hostServer, id: 21, name: 'cloud-1', module: VIRTUAL_SERVER_MODULE, serverGroupId: 31, serverGroupName: 'Cloud' }
+
+/** A server of a hosting panel plugin: asked for plans, it answers that it is no virtual server platform. */
+export const panelPluginServer: ServerDto = { ...hostServer, id: 22, name: 'hestia-1', module: 'hestiacp', serverGroupId: 32, serverGroupName: 'Hestia' }
+
+/** The server group of the virtual server platform. */
+export const platformGroup: ServerGroupDto = { id: 31, name: 'Cloud', fillType: 'LeastFull', servers: [platformServer], createdAt: '2026-01-01T00:00:00Z' }
+
+/** The server group of the hosting panel plugin. */
+export const panelPluginGroup: ServerGroupDto = { id: 32, name: 'Hestia', fillType: 'LeastFull', servers: [panelPluginServer], createdAt: '2026-01-01T00:00:00Z' }
+
+/** The plans the platform offers. */
+export const platformPlans: VirtualServerPlanDto[] = [
+  { name: 'Small', cpuCores: 2, memoryBytes: 4 * 1024 ** 3, diskBytes: 80 * 1024 ** 3 },
+  { name: 'Large', cpuCores: null, memoryBytes: null, diskBytes: null },
+]
+
+/** The images the platform offers. */
+export const platformImages: VirtualServerImageDto[] = [
+  { id: 'img-ubuntu', name: 'Ubuntu 24.04' },
+  { id: 'img-debian', name: 'Debian 12' },
+]
+
+/** The comparison of the platform's servers with the host's services: one of each state. */
+export const platformReconciliation: VirtualServerReconciliationRowDto[] = [
+  { state: VirtualServerLinkState.Linked, provisioningRef: 'vm-1', name: 'web-1', status: VirtualServerRemoteStatus.Active, plan: 'Small', serviceId: 5 },
+  { state: VirtualServerLinkState.Unlinked, provisioningRef: 'vm-2', name: 'stray-2', status: VirtualServerRemoteStatus.Suspended, plan: 'Large', serviceId: null },
+  { state: VirtualServerLinkState.ServiceMissing, provisioningRef: 'vm-3', name: null, status: null, plan: null, serviceId: 9 },
+]
+
+/**
+ * The problem body a refused virtual server read answers.
+ *
+ * @param code - The machine-readable code, carried in `type`.
+ * @returns The 409 body.
+ */
+export const virtualServerRefusal = (code: string): { type: string; title: string; status: number; detail: string } => ({
+  type: code,
+  title: 'Refused',
+  status: 409,
+  detail: 'The platform cannot do that.',
+})

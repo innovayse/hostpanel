@@ -7,7 +7,8 @@ using Microsoft.Extensions.Logging;
 namespace Innovayse.Hostpanel.Application.Provisioning.Queries.ListMyServerImages;
 
 /// <summary>
-/// Lists the images the calling client's own virtual server can be rebuilt from, refusing every service that is not theirs, not Active
+/// Lists the images the calling client's own virtual server can be rebuilt from (the platform's images, narrowed to the ones the
+/// product allows), refusing every service that is not theirs, not Active
 /// or not a virtual server.
 /// </summary>
 public sealed class ListMyServerImagesHandler
@@ -21,6 +22,9 @@ public sealed class ListMyServerImagesHandler
     /// <summary>Creates the gateway configured for the service's platform server.</summary>
     private readonly IVirtualServerGatewayFactory _gateways;
 
+    /// <summary>Narrows the platform's images to the ones the service's product allows a rebuild from.</summary>
+    private readonly VirtualServerRebuildImages _rebuildImages;
+
     /// <summary>Logs a platform failure without putting its detail on the wire.</summary>
     private readonly ILogger<ListMyServerImagesHandler> _logger;
 
@@ -28,16 +32,19 @@ public sealed class ListMyServerImagesHandler
     /// <param name="ownership">The rule that says a client may only reach their own services.</param>
     /// <param name="targets">Finds the virtual server of the service and refuses a service that has none to act on.</param>
     /// <param name="gateways">Creates the gateway configured for the service's platform server.</param>
+    /// <param name="rebuildImages">Narrows the platform's images to the ones the service's product allows a rebuild from.</param>
     /// <param name="logger">Logs a platform failure without putting its detail on the wire.</param>
     public ListMyServerImagesHandler(
         IServiceOwnership ownership,
         VirtualServerTargetResolver targets,
         IVirtualServerGatewayFactory gateways,
+        VirtualServerRebuildImages rebuildImages,
         ILogger<ListMyServerImagesHandler> logger)
     {
         _ownership = ownership;
         _targets = targets;
         _gateways = gateways;
+        _rebuildImages = rebuildImages;
         _logger = logger;
     }
 
@@ -66,9 +73,12 @@ public sealed class ListMyServerImagesHandler
         }
 
         var server = target.Value!;
-        return await PanelCall.RunAsync(
+        var images = await PanelCall.RunAsync(
             () => _gateways.CreateFor(server.Server).ListImagesAsync(ct),
             _logger, "Listing the images of a virtual server", server.ServiceId, server.Server.Id, ct,
             HostpanelErrorCodes.SERVICE_VIRTUAL_SERVER_UPSTREAM_FAILED);
+        return images.IsFailure
+            ? images
+            : Result<IReadOnlyList<VirtualServerImageDto>>.Success(await _rebuildImages.AllowedAsync(server.ProductId, images.Value!, ct));
     }
 }

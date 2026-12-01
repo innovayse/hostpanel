@@ -190,6 +190,9 @@
   <data name="SERVICE_NOT_VIRTUAL_SERVER" xml:space="preserve">
     <value>Dieser Dienst ist kein virtueller Server, daher gilt die Aktion für ihn nicht.</value>
   </data>
+  <data name="SERVER_NOT_VIRTUAL_SERVER" xml:space="preserve">
+    <value>Dieser Server ist keine Plattform für virtuelle Server, daher gelten Pläne, Images und Serverlisten für ihn nicht.</value>
+  </data>
   <data name="SERVICE_VIRTUAL_SERVER_UPSTREAM_FAILED" xml:space="preserve">
     <value>Die Plattform für virtuelle Server hat die Aktion nicht ausgeführt. Versuchen Sie es in einigen Minuten erneut und wenden Sie sich an den Support, wenn der Fehler bestehen bleibt.</value>
   </data>

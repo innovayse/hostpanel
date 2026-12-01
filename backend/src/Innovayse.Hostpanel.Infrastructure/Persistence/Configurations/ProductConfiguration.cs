@@ -1,5 +1,7 @@
+using System.Text.Json;
 using Innovayse.Hostpanel.Domain.Products;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.ChangeTracking;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 
 namespace Innovayse.Hostpanel.Infrastructure.Persistence.Configurations;
@@ -7,6 +9,15 @@ namespace Innovayse.Hostpanel.Infrastructure.Persistence.Configurations;
 /// <summary>EF Core table and column configuration for <see cref="Product"/>.</summary>
 public sealed class ProductConfiguration : IEntityTypeConfiguration<Product>
 {
+    /// <summary>
+    /// Compares two image id lists by content and order: the list is stored as one jsonb value, so without it EF would compare
+    /// references and miss a list changed in place.
+    /// </summary>
+    private static readonly ValueComparer<IReadOnlyList<string>> RebuildImageIdsComparer = new(
+        (a, b) => a == null ? b == null : b != null && a.SequenceEqual(b),
+        v => v.Aggregate(0, (hash, item) => HashCode.Combine(hash, item)),
+        v => v.ToList());
+
     /// <inheritdoc/>
     public void Configure(EntityTypeBuilder<Product> builder)
     {
@@ -17,6 +28,22 @@ public sealed class ProductConfiguration : IEntityTypeConfiguration<Product>
         builder.Property(x => x.Website).HasMaxLength(Product.WebsiteMaxLength);
         builder.Property(x => x.Slug).HasMaxLength(200);
         builder.Property(x => x.PackageName).HasMaxLength(100);
+
+        // The virtual server image: null for a product that names none, which is what every row that existed before the column holds.
+        builder.Property(x => x.ImageId).HasMaxLength(Product.ImageIdMaxLength);
+
+        // jsonb list of the image ids a client may rebuild from; empty allows every image the platform lists, which is also what the
+        // rows that existed before the column get from the default.
+        builder.Property(x => x.RebuildImageIds)
+            .HasColumnType("jsonb")
+            .HasDefaultValueSql("'[]'::jsonb")
+            .HasConversion(
+                v => JsonSerializer.Serialize(v, (JsonSerializerOptions?)null),
+                v => JsonSerializer.Deserialize<List<string>>(v, (JsonSerializerOptions?)null)
+                     ?? new List<string>(),
+                RebuildImageIdsComparer)
+            .HasField("_rebuildImageIds")
+            .UsePropertyAccessMode(PropertyAccessMode.Field);
         builder.Property(x => x.Type).IsRequired().HasConversion<string>().HasMaxLength(30);
         builder.Property(x => x.Status).IsRequired().HasConversion<string>().HasMaxLength(30);
         builder.Property(x => x.MonthlyPrice).IsRequired().HasColumnType("numeric(18,4)");

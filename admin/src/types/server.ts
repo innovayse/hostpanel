@@ -4,6 +4,7 @@
 
 import { translate } from '@/lib/translate'
 import { ServerModuleSource } from '@/types/serverenums'
+import type { VirtualServerLinkState, VirtualServerRemoteStatus } from '@/types/serverenums'
 
 /**
  * The module ids the host names itself (cPanel, and a plain Linux server with no control panel), spelled as a server stores them. A server's module
@@ -25,6 +26,42 @@ export interface ServerModuleOptionDto {
   name: string
   /** Where the module comes from. */
   source: ServerModuleSource
+}
+
+/** A size a virtual server platform offers for a product (`GET /admin/servers/{id}/virtual-server/plans`). */
+export interface VirtualServerPlanDto {
+  /** The plan name exactly as the platform knows it; a product stores it as its package. */
+  name: string
+  /** Number of virtual processors, or null when the platform does not say. */
+  cpuCores: number | null
+  /** Memory in bytes, or null when the platform does not say. */
+  memoryBytes: number | null
+  /** Disk size in bytes, or null when the platform does not say. */
+  diskBytes: number | null
+}
+
+/** An operating system image a virtual server platform offers (`GET /admin/servers/{id}/virtual-server/images`). */
+export interface VirtualServerImageDto {
+  /** The platform's id of the image, which a product stores. */
+  id: string
+  /** The name shown to the admin. */
+  name: string
+}
+
+/** One line of the comparison of a platform's servers with the host's services (`GET /admin/servers/{id}/virtual-server/remote-servers`). */
+export interface VirtualServerReconciliationRowDto {
+  /** How the server and the service stand to each other. */
+  state: VirtualServerLinkState
+  /** The reference the platform lists the server under, which the service stores. */
+  provisioningRef: string
+  /** The server's name on the platform, or null when the platform does not say or does not hold it. */
+  name: string | null
+  /** The server's status on the platform, or null when the platform does not hold it. */
+  status: VirtualServerRemoteStatus | null
+  /** The server's plan on the platform, or null when unknown. */
+  plan: string | null
+  /** The service that points at the server, or null when none does. */
+  serviceId: number | null
 }
 
 /** Closed set of account distribution strategies of a server group. */

@@ -466,7 +466,15 @@
     "domain": "Domain",
     "domainPricedByTlds": "Ein Domain-Produkt hat kein eigenes Paket, keine Servergruppe, keine Testphase und keinen eigenen Preis: Die Domain-Preisliste bepreist jede Domain. Gegen dieses Produkt wird eine Domain im Warenkorb bestellt.",
     "other": "Sonstiges",
-    "vps": "VPS"
+    "vps": "VPS",
+    "plan": "Plan",
+    "planHint": "Die Größe des virtuellen Servers, gewählt aus den Plänen der Plattform.",
+    "selectAPlan": "Plan wählen",
+    "image": "Image",
+    "imageHint": "Das Betriebssystem-Image, aus dem ein neuer Server erstellt wird.",
+    "noImage": "Kein Image",
+    "rebuildImages": "Images für die Neuinstallation durch den Kunden",
+    "rebuildImagesHint": "Wählen Sie die Images, aus denen ein Kunde seinen Server neu installieren darf. Ohne Auswahl sind alle Images der Plattform erlaubt."
   },
   "emailTemplates": {
     "emailTemplates": "E-Mail-Vorlagen",

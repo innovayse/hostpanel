@@ -133,6 +133,11 @@ internal sealed class PanelPluginHarness : IDisposable
             capabilities.Add(PluginCapabilities.VirtualServer);
         }
 
+        if (typeof(IVirtualServerListPlugin).IsAssignableFrom(implementation))
+        {
+            capabilities.Add(PluginCapabilities.VirtualServerList);
+        }
+
         if (typeof(IProvisioningPanelLoginPlugin).IsAssignableFrom(implementation))
         {
             capabilities.Add(PluginCapabilities.ProvisioningPanelLogin);

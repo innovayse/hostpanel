@@ -15,10 +15,10 @@ namespace Innovayse.Hostpanel.Infrastructure.Provisioning;
 public sealed class PanelPluginAccountReader
 {
     /// <summary>
-    /// The most pages one listing may take, the same ceiling the SDK's own contract check uses, so a plugin that never stops
-    /// answering a next page cannot hold the report forever.
+    /// The most pages one listing of a plugin's accounts or servers may take, the same ceiling the SDK's own contract check uses, so
+    /// a plugin that never stops answering a next page cannot hold the caller forever.
     /// </summary>
-    private const int MaxPages = 1000;
+    internal const int MaxPages = 1000;
 
     /// <summary>Bytes in a megabyte, the unit the report keeps.</summary>
     private const long BytesPerMegabyte = 1024L * 1024L;

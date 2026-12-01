@@ -33,13 +33,21 @@ public sealed class FakeVirtualServerGateway : IVirtualServerGateway
     public IReadOnlyList<VirtualServerImageDto> Images { get; set; } =
         [new VirtualServerImageDto("img-ubuntu", "Ubuntu 24.04"), new VirtualServerImageDto("img-debian", "Debian 12")];
 
+    /// <summary>Gets or sets the plans the platform lists.</summary>
+    public IReadOnlyList<VirtualServerPlanDto> Plans { get; set; } =
+        [new VirtualServerPlanDto("Small", 1, 1024, 20480), new VirtualServerPlanDto("Large", null, null, null)];
+
+    /// <summary>Gets or sets the servers the platform holds.</summary>
+    public IReadOnlyList<VirtualServerRemoteDto> RemoteServers { get; set; } = [];
+
     /// <summary>Gets every order received, in order.</summary>
     public IReadOnlyCollection<object> Received => _received;
 
     /// <inheritdoc/>
     public Task<ProvisioningResult> ProvisionAsync(VirtualServerProvisionOrder req, CancellationToken ct)
     {
-        throw new NotSupportedException("The client use cases never provision.");
+        Note(req);
+        return Task.FromResult(ProvisioningResult.Created($"vm-{req.ServiceId}"));
     }
 
     /// <inheritdoc/>
@@ -106,6 +114,20 @@ public sealed class FakeVirtualServerGateway : IVirtualServerGateway
     {
         Note(nameof(ListImagesAsync));
         return Task.FromResult(Images);
+    }
+
+    /// <inheritdoc/>
+    public Task<IReadOnlyList<VirtualServerPlanDto>> ListPlansAsync(CancellationToken ct)
+    {
+        Note(nameof(ListPlansAsync));
+        return Task.FromResult(Plans);
+    }
+
+    /// <inheritdoc/>
+    public Task<IReadOnlyList<VirtualServerRemoteDto>> ListServersAsync(CancellationToken ct)
+    {
+        Note(nameof(ListServersAsync));
+        return Task.FromResult(RemoteServers);
     }
 
     /// <summary>Records an order and throws the scripted failure, if any.</summary>

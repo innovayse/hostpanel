@@ -891,6 +891,9 @@ public static class HostpanelErrorCodes
     /// <summary>The id names no configured provisioning server (404).</summary>
     public const string SERVER_NOT_FOUND = "SERVER_NOT_FOUND";
 
+    /// <summary>The server is not served by a virtual server plugin, so a plan, image or server listing does not apply to it (409).</summary>
+    public const string SERVER_NOT_VIRTUAL_SERVER = "SERVER_NOT_VIRTUAL_SERVER";
+
     /// <summary>The id names no configured server group (404).</summary>
     public const string SERVER_GROUP_NOT_FOUND = "SERVER_GROUP_NOT_FOUND";
 

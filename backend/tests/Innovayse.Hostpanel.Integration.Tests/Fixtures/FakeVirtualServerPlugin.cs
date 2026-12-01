@@ -11,7 +11,7 @@ namespace Innovayse.Hostpanel.Integration.Tests.Fixtures;
 /// the host provisions with, and answers <see cref="PanelOperationOutcome.NotSupported"/> for the rest. Built by the activator like a
 /// real plugin: it asks for its own configuration and for the host's <see cref="IPanelTransport"/>.
 /// </summary>
-public sealed class FakeVirtualServerPlugin : IVirtualServerPlugin
+public class FakeVirtualServerPlugin : IVirtualServerPlugin
 {
     /// <summary>Initializes the plugin the way the activator does.</summary>
     /// <param name="configuration">The plugin's own configuration, which the activator hands every plugin; unused here.</param>
@@ -135,6 +135,8 @@ public sealed class FakeVirtualServerPlugin : IVirtualServerPlugin
     /// <inheritdoc/>
     public Task<ValueResult<IReadOnlyList<VirtualServerPlan>, PanelRefusalReason>> ListPlansAsync(VirtualServerCatalogContext context, CancellationToken ct)
     {
-        return Task.FromResult(ValueResult<IReadOnlyList<VirtualServerPlan>, PanelRefusalReason>.NotSupported());
+        var script = FakeVirtualServerScript.For(context.Server);
+        script.Note(context);
+        return Task.FromResult(script.Plans);
     }
 }

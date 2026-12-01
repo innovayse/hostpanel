@@ -466,7 +466,15 @@
     "domain": "Domain",
     "domainPricedByTlds": "A domain product has no package, server group, trial or price of its own: the domain price list prices every domain. It is the product a domain in the cart is ordered against.",
     "other": "Other",
-    "vps": "VPS"
+    "vps": "VPS",
+    "plan": "Plan",
+    "planHint": "The size of the virtual server, chosen from the plans the platform offers.",
+    "selectAPlan": "Select a plan",
+    "image": "Image",
+    "imageHint": "The operating system image a new server is created from.",
+    "noImage": "No image",
+    "rebuildImages": "Images a client may rebuild from",
+    "rebuildImagesHint": "Tick the images a client may reinstall their server from. None ticked allows every image the platform offers."
   },
   "currencies": {},
   "emailTemplates": {

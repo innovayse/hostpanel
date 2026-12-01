@@ -70,7 +70,7 @@ public sealed class VirtualServerTargetResolver
         }
 
         return _router.IsVirtualServer(server)
-            ? Result<VirtualServerTarget>.Success(new VirtualServerTarget(service.Id, service.ClientId, account.Value!, server))
+            ? Result<VirtualServerTarget>.Success(new VirtualServerTarget(service.Id, service.ClientId, service.ProductId, account.Value!, server))
             : Result<VirtualServerTarget>.FailureCode(HostpanelErrorCodes.SERVICE_NOT_VIRTUAL_SERVER);
     }
 }

@@ -18,6 +18,12 @@ public sealed class Product : BaseEntity, IAggregateRoot
     /// <summary>Longest a website URL may be: matches the <c>Products.Website</c> column.</summary>
     public const int WebsiteMaxLength = 500;
 
+    /// <summary>Longest an image id may be: matches the <c>Products.ImageId</c> column and far above any platform's.</summary>
+    public const int ImageIdMaxLength = 200;
+
+    /// <summary>The most images a product may list for a rebuild.</summary>
+    public const int MaxRebuildImages = 100;
+
     /// <summary>The grace period a product starts with, in days.</summary>
     public const int DefaultGracePeriodDays = 7;
 
@@ -50,6 +56,22 @@ public sealed class Product : BaseEntity, IAggregateRoot
 
     /// <summary>Gets the optional hosting package name used for provisioning (e.g. "starter", "pro").</summary>
     public string? PackageName { get; private set; }
+
+    /// <summary>
+    /// Gets the id of the operating system image a virtual server of this product is created from, as the platform lists it, or
+    /// <see langword="null"/> when the product names none (a hosting product, or a virtual server product made before images were
+    /// chosen, which the platform then creates without one).
+    /// </summary>
+    public string? ImageId { get; private set; }
+
+    /// <summary>Backing field for the images a client may rebuild a virtual server of this product from.</summary>
+    private List<string> _rebuildImageIds = [];
+
+    /// <summary>
+    /// Gets the ids of the images a client may rebuild a virtual server of this product from; empty means every image the platform
+    /// lists, which is what a product has until an operator restricts it.
+    /// </summary>
+    public IReadOnlyList<string> RebuildImageIds => _rebuildImageIds.AsReadOnly();
 
     /// <summary>Gets the product type (hosting, VPS, domain, etc.).</summary>
     public ProductType Type { get; private set; }
@@ -370,6 +392,37 @@ public sealed class Product : BaseEntity, IAggregateRoot
                 ProductsErrors.ProductMetadataInvalid,
                 "Product metadata must be a JSON object.");
         Metadata = parsed.ToJsonString();
+    }
+
+    /// <summary>
+    /// Replaces the image a virtual server of this product is created from and the images a client may rebuild it from. Ids are kept
+    /// exactly as the platform wrote them (they are matched as they are), a blank one is dropped and one listed twice is kept once.
+    /// </summary>
+    /// <param name="imageId">The image to create the server from, or <see langword="null"/> or blank for none.</param>
+    /// <param name="rebuildImageIds">The images a client may rebuild from; an empty list allows every image the platform lists.</param>
+    /// <exception cref="DomainRuleException">
+    /// <see cref="ProductsErrors.ProductDomainShapeInvalid"/>: an image is given to a <see cref="ProductType.Domain"/> product.
+    /// </exception>
+    /// <exception cref="ArgumentOutOfRangeException">An id is longer than <see cref="ImageIdMaxLength"/> or more than <see cref="MaxRebuildImages"/> are listed.</exception>
+    public void SetImages(string? imageId, IEnumerable<string> rebuildImageIds)
+    {
+        ArgumentNullException.ThrowIfNull(rebuildImageIds);
+
+        var image = string.IsNullOrWhiteSpace(imageId) ? null : imageId;
+        var rebuild = rebuildImageIds.Where(id => !string.IsNullOrWhiteSpace(id)).Distinct(StringComparer.Ordinal).ToList();
+        if (IsDomain && (image is not null || rebuild.Count > 0))
+        {
+            throw new DomainRuleException(
+                ProductsErrors.ProductDomainShapeInvalid, "A domain product has no images: nothing is provisioned on it.");
+        }
+
+        if (image?.Length > ImageIdMaxLength || rebuild.Any(id => id.Length > ImageIdMaxLength) || rebuild.Count > MaxRebuildImages)
+        {
+            throw new ArgumentOutOfRangeException(nameof(rebuildImageIds), "An image id or the number of images is beyond what a product keeps.");
+        }
+
+        ImageId = image;
+        _rebuildImageIds = rebuild;
     }
 
     /// <summary>Sets how many days a service stays usable after its due date before it is suspended.</summary>

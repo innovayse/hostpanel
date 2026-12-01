@@ -337,3 +337,10 @@ jobs:
       # The flows run against the production build (.output), as client/README.md describes.
       - run: yarn build
       - run: yarn e2e
+      # The screenshots, traces and error contexts of failed flows, as the GitLab client:e2e job keeps them.
+      - if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: client-e2e-results
+          path: client/test-results/
+          retention-days: 3

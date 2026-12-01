@@ -334,4 +334,6 @@ jobs:
       # The Playwright image has no corepack but ships Yarn classic itself, so that Yarn runs the install.
       - run: yarn --version
       - run: yarn install --frozen-lockfile
+      # The flows run against the production build (.output), as client/README.md describes.
+      - run: yarn build
       - run: yarn e2e

@@ -58,7 +58,7 @@ for (const { language, prefix } of LANGUAGES) {
 
       // A row opens the site page, its parameter filled from the row.
       await row.getByTestId('plugin-table-row-open').click()
-      await expect(page).toHaveURL(new RegExp(`/client/apps/${PLUGIN_ID}/sites/${PLUGIN_SITE.id}$`))
+      await expect(page).toHaveURL(new RegExp(`${prefix}/client/apps/${PLUGIN_ID}/sites/${PLUGIN_SITE.id}$`))
       await expect(page.getByTestId('plugin-stat')).toContainText(PLUGIN_SITE.status)
 
       // Publishing calls the plugin and makes the stat read again.

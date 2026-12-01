@@ -3,6 +3,8 @@ using Innovayse.Hostpanel.Application.Common.Interfaces;
 using Innovayse.Hostpanel.Application.Provisioning.Common;
 using Innovayse.Hostpanel.Application.Provisioning.Common.Enums;
 using Innovayse.Hostpanel.Application.Services.Commands.RemoveTerminatedAccountJail;
+using Innovayse.Hostpanel.Shared.Constants;
+using Innovayse.Hostpanel.Shared.Infrastructure;
 using Innovayse.Hostpanel.Shared.Models;
 using Microsoft.EntityFrameworkCore;
 using Wolverine;
@@ -76,7 +78,17 @@ public sealed class TerminateServiceHandler
         // The panel was asked above and its failure answered, so the event that would ask again is skipped.
         service.Terminate(_clock.UtcNow, cmd.Reason, hostingAlreadyUpdated: true);
 
-        await _context.SaveChangesAsync(ct);
+        try
+        {
+            await _context.SaveChangesAsync(ct);
+        }
+        catch (ConcurrencyConflictException)
+        {
+            // Another change of the service was saved first: this one is dropped, and the caller is told so.
+            _context.DetachAll();
+            return Result.FailureCode(SharedErrorCodes.Conflict);
+        }
+
         if (outcome is HostedAccountOutcome.Updated)
         {
             // The panel deleted the account: its SSH jail on the server (kept for re-enrolment) can go too.

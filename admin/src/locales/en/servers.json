@@ -199,5 +199,26 @@
     "networkCsf": "CSF",
     "networkFirewalld": "firewalld",
     "networkUfw": "ufw"
+  },
+  "remote": {
+    "open": "Platform servers",
+    "title": "Servers of {name}",
+    "note": "What the platform holds, set against your services. Nothing here is changed automatically.",
+    "unsupported": "This platform cannot list its servers, so there is nothing to compare.",
+    "empty": "The platform holds no servers and no service points at one.",
+    "colState": "State",
+    "colName": "Server",
+    "colStatus": "Status",
+    "colPlan": "Plan",
+    "colService": "Service",
+    "stateLinked": "Linked",
+    "stateUnlinked": "Not linked to a service",
+    "stateServiceMissing": "Missing on the platform",
+    "statusActive": "Active",
+    "statusSuspended": "Suspended",
+    "serviceNumber": "Service #{id}",
+    "planCpu": "{count} vCPU",
+    "planMemory": "{size} RAM",
+    "planDisk": "{size} disk"
   }
 }

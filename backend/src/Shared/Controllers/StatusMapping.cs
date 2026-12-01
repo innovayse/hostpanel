@@ -69,9 +69,9 @@ public static class StatusMapping
             // Exact rows: the account a service is added for is not on the server, or the panel cannot say, so the admin has to
             // confirm it: a state conflict, and neither name carries a CONFLICT / ALREADY token.
             "SERVICE_HOSTING_ACCOUNT_NOT_ON_SERVER" or "SERVICE_HOSTING_ACCOUNT_UNVERIFIED" => new(409, "Conflict"),
-            // Exact row: the service is not on a virtual server platform, so a virtual server action does not apply to it, a state
-            // conflict, and the name carries no CONFLICT token.
-            "SERVICE_NOT_VIRTUAL_SERVER" => new(409, "Conflict"),
+            // Exact rows: the service or the server is not on a virtual server platform, so a virtual server action or read does not
+            // apply to it, a state conflict, and the names carry no CONFLICT token.
+            "SERVICE_NOT_VIRTUAL_SERVER" or "SERVER_NOT_VIRTUAL_SERVER" => new(409, "Conflict"),
             // Exact rows: the stored service or product is not ready to provision, a state conflict
             // rather than a malformed request, and neither name carries a CONFLICT token.
             "SERVICE_HOSTING_DETAILS_MISSING" or "CPANEL_USERNAME_INVALID" or "CPANEL_DOMAIN_INVALID" or "PRODUCT_PACKAGE_MISSING" or "PRODUCT_SERVER_GROUP_REQUIRED" => new(409, "Conflict"),

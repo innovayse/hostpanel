@@ -69,7 +69,7 @@ Go to **Settings → Products → Create Product** and fill in the form.
 </li>
 <li>
 
-**Package Name**: the hosting package used when an account is created on the server. Required for provisioned types; leave blank for Add-on, Digital and Other (`PRODUCT_PACKAGE_MISSING` if the provisioner expects it but it is missing).
+**Package Name**: the hosting package used when an account is created on the server. Required for provisioned types; leave blank for Add-on, Digital and Other (`PRODUCT_PACKAGE_MISSING` if the provisioner expects it but it is missing). When the **Server Group** holds a server of a virtual server platform, this field becomes a **Plan** list read from that platform, together with an **Image** list (the image a new server is created from, or **No image**) and **Images a client may rebuild from** (tick none to allow every image the platform offers). If the platform cannot list its plans, the field stays a text box. See [Virtual servers](/servers/provisioning#virtual-servers).
 
 </li>
 <li>

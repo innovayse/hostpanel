@@ -466,7 +466,15 @@
     "domain": "Dominio",
     "domainPricedByTlds": "Un producto de dominio no tiene paquete, grupo de servidores, prueba ni precio propios: la lista de precios de dominios fija el precio de cada dominio. Es el producto contra el que se pide un dominio del carrito.",
     "other": "Otro",
-    "vps": "VPS"
+    "vps": "VPS",
+    "plan": "Plan",
+    "planHint": "El tamaño del servidor virtual, elegido entre los planes que ofrece la plataforma.",
+    "selectAPlan": "Seleccione un plan",
+    "image": "Imagen",
+    "imageHint": "La imagen del sistema operativo con la que se crea un servidor nuevo.",
+    "noImage": "Sin imagen",
+    "rebuildImages": "Imágenes desde las que un cliente puede reinstalar",
+    "rebuildImagesHint": "Marque las imágenes desde las que un cliente puede reinstalar su servidor. Si no marca ninguna, se permiten todas las de la plataforma."
   },
   "currencies": {},
   "emailTemplates": {

@@ -20,6 +20,9 @@ import type {
   ServerOptionDto,
   ServerPayload,
   TestConnectionResultDto,
+  VirtualServerImageDto,
+  VirtualServerPlanDto,
+  VirtualServerReconciliationRowDto,
 } from '@/types/server'
 
 /** Manages all provisioning server and server group state for the admin panel. */
@@ -58,6 +61,15 @@ export const useServersStore = defineStore('servers', () => {
 
   /** Per-field sentences of the last refused create or update (camelCase keys), empty when none. */
   const fieldErrors = ref<Record<string, string>>({})
+
+  /** True while the plans and images, or the remote servers, of a virtual server platform are being read. */
+  const virtualServerLoading = ref(false)
+
+  /** Sentence for the last refused virtual server read, null when none. */
+  const virtualServerError = ref<string | null>(null)
+
+  /** Machine-readable code of the last refused virtual server read, null when none; it tells "not a virtual server" from a failure. */
+  const virtualServerCode = ref<string | null>(null)
 
   /**
    * Loads one page of the server list. The page, the search and the filters come from the list's address, so the store
@@ -196,6 +208,37 @@ export const useServersStore = defineStore('servers', () => {
    */
   const deleteGroup = (id: number): Promise<boolean> => mutate(() => api.deleteServerGroup(id))
 
+  /**
+   * Reads the plans and the images the virtual server platform behind a server offers, for the product form.
+   *
+   * @param id - Server id.
+   * @returns The plans and the images, or null when refused (see `virtualServerError` and `virtualServerCode`).
+   */
+  const fetchVirtualServerCatalog = async (id: number): Promise<{ plans: VirtualServerPlanDto[]; images: VirtualServerImageDto[] } | null> => {
+    virtualServerLoading.value = true
+    const result = await runAction(
+      virtualServerError,
+      async () => ({ plans: await api.listVirtualServerPlans(id), images: await api.listVirtualServerImages(id) }),
+      undefined,
+      virtualServerCode,
+    )
+    virtualServerLoading.value = false
+    return result.ok ? result.value : null
+  }
+
+  /**
+   * Reads the servers the virtual server platform behind a server holds, compared with the host's services. Read only.
+   *
+   * @param id - Server id.
+   * @returns The comparison rows, or null when refused (see `virtualServerError` and `virtualServerCode`).
+   */
+  const fetchVirtualServerRemoteServers = async (id: number): Promise<VirtualServerReconciliationRowDto[] | null> => {
+    virtualServerLoading.value = true
+    const result = await runAction(virtualServerError, () => api.listVirtualServerRemoteServers(id), undefined, virtualServerCode)
+    virtualServerLoading.value = false
+    return result.ok ? result.value : null
+  }
+
   return {
     servers,
     pageSize,
@@ -208,6 +251,9 @@ export const useServersStore = defineStore('servers', () => {
     error,
     actionError,
     fieldErrors,
+    virtualServerLoading,
+    virtualServerError,
+    virtualServerCode,
     fetchServers,
     fetchServerOptions,
     fetchModuleOptions,
@@ -219,5 +265,7 @@ export const useServersStore = defineStore('servers', () => {
     createGroup,
     updateGroup,
     deleteGroup,
+    fetchVirtualServerCatalog,
+    fetchVirtualServerRemoteServers,
   }
 })

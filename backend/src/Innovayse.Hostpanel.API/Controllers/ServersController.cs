@@ -12,6 +12,10 @@ using Innovayse.Hostpanel.Application.Admin.Servers.Queries.GetServerSshSetup;
 using Innovayse.Hostpanel.Application.Admin.Servers.Queries.ListServerModules;
 using Innovayse.Hostpanel.Application.Admin.Servers.Queries.ListServerOptions;
 using Innovayse.Hostpanel.Application.Admin.Servers.Queries.ListServers;
+using Innovayse.Hostpanel.Application.Provisioning.Common;
+using Innovayse.Hostpanel.Application.Provisioning.Queries.ListVirtualServerImages;
+using Innovayse.Hostpanel.Application.Provisioning.Queries.ListVirtualServerPlans;
+using Innovayse.Hostpanel.Application.Provisioning.Queries.ListVirtualServerReconciliation;
 using Innovayse.Hostpanel.Application.Services.Commands.RevokeServerSshKeys;
 using Innovayse.Hostpanel.Application.Services.Common;
 using Innovayse.Hostpanel.Shared.Authorization;
@@ -334,6 +338,84 @@ public sealed class ServersController : BaseApiController
     public async Task<IActionResult> RevokeServerSshKeysAsync(int id, CancellationToken ct)
     {
         var outcome = await _bus.InvokeAsync<Result<RevokeServerSshKeysResultDto>>(new RevokeServerSshKeysCommand(id), ct);
+        return HandleResult(outcome);
+    }
+
+    /// <summary>Lists the plans of the virtual server platform a server stands for, so a product can be sized from them.</summary>
+    /// <param name="id">Server identifier.</param>
+    /// <param name="ct">Cancellation token.</param>
+    /// <returns>
+    /// 200 with the plans, each listed once; 400 with <c>VALIDATION_ERROR</c> for a non-positive id; 401 when the caller is not signed in; 403 for a
+    /// caller who is not staff; 404 with <c>SERVER_NOT_FOUND</c> when the id names no server; 409 with <c>SERVER_NOT_VIRTUAL_SERVER</c>
+    /// when no virtual server plugin serves its module or a panel code (<c>PANEL_OPERATION_NOT_SUPPORTED</c> when the plugin cannot do
+    /// it, or <c>PANEL_PLUGIN_CONFLICT</c>); 502 with <c>PANEL_ACCESS_DENIED</c>, <c>PANEL_REFUSED</c> or
+    /// <c>SERVICE_VIRTUAL_SERVER_UPSTREAM_FAILED</c>; 503 with <c>PANEL_PLUGIN_UNAVAILABLE</c> when the plugin is switched off or not
+    /// configured; 429 when the rate limit is hit.
+    /// </returns>
+    [HttpGet("{id:int}/virtual-server/plans")]
+    [ProducesResponseType(typeof(IReadOnlyList<VirtualServerPlanDto>), StatusCodes.Status200OK)]
+    [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status403Forbidden)]
+    [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status404NotFound)]
+    [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status409Conflict)]
+    [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status502BadGateway)]
+    [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status503ServiceUnavailable)]
+    public async Task<IActionResult> ListVirtualServerPlansAsync(int id, CancellationToken ct)
+    {
+        var outcome = await _bus.InvokeAsync<Result<IReadOnlyList<VirtualServerPlanDto>>>(new ListVirtualServerPlansQuery(id), ct);
+        return HandleResult(outcome);
+    }
+
+    /// <summary>Lists the images of the virtual server platform a server stands for, so a product can install and rebuild from them.</summary>
+    /// <param name="id">Server identifier.</param>
+    /// <param name="ct">Cancellation token.</param>
+    /// <returns>
+    /// 200 with the images, each listed once; 400 with <c>VALIDATION_ERROR</c> for a non-positive id; 401 when the caller is not signed in; 403 for a
+    /// caller who is not staff; 404 with <c>SERVER_NOT_FOUND</c> when the id names no server; 409 with <c>SERVER_NOT_VIRTUAL_SERVER</c>
+    /// when no virtual server plugin serves its module or a panel code (<c>PANEL_OPERATION_NOT_SUPPORTED</c> when the plugin cannot do
+    /// it, or <c>PANEL_PLUGIN_CONFLICT</c>); 502 with <c>PANEL_ACCESS_DENIED</c>, <c>PANEL_REFUSED</c> or
+    /// <c>SERVICE_VIRTUAL_SERVER_UPSTREAM_FAILED</c>; 503 with <c>PANEL_PLUGIN_UNAVAILABLE</c> when the plugin is switched off or not
+    /// configured; 429 when the rate limit is hit.
+    /// </returns>
+    [HttpGet("{id:int}/virtual-server/images")]
+    [ProducesResponseType(typeof(IReadOnlyList<VirtualServerImageDto>), StatusCodes.Status200OK)]
+    [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status403Forbidden)]
+    [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status404NotFound)]
+    [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status409Conflict)]
+    [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status502BadGateway)]
+    [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status503ServiceUnavailable)]
+    public async Task<IActionResult> ListVirtualServerImagesAsync(int id, CancellationToken ct)
+    {
+        var outcome = await _bus.InvokeAsync<Result<IReadOnlyList<VirtualServerImageDto>>>(new ListVirtualServerImagesQuery(id), ct);
+        return HandleResult(outcome);
+    }
+
+    /// <summary>Lists the servers the virtual server platform holds, each marked linked to a service, unlinked or a service whose server the platform does not hold. Read only: nothing is changed on either side.</summary>
+    /// <param name="id">Server identifier.</param>
+    /// <param name="ct">Cancellation token.</param>
+    /// <returns>
+    /// 200 with the comparison; 400 with <c>VALIDATION_ERROR</c> for a non-positive id; 401 when the caller is not signed in; 403 for a
+    /// caller who is not staff; 404 with <c>SERVER_NOT_FOUND</c> when the id names no server; 409 with <c>SERVER_NOT_VIRTUAL_SERVER</c>
+    /// when no virtual server plugin serves its module or a panel code (<c>PANEL_OPERATION_NOT_SUPPORTED</c> when the plugin cannot do
+    /// it, or <c>PANEL_PLUGIN_CONFLICT</c>); 502 with <c>PANEL_ACCESS_DENIED</c>, <c>PANEL_REFUSED</c> or
+    /// <c>SERVICE_VIRTUAL_SERVER_UPSTREAM_FAILED</c>; 503 with <c>PANEL_PLUGIN_UNAVAILABLE</c> when the plugin is switched off or not
+    /// configured; 429 when the rate limit is hit.
+    /// </returns>
+    [HttpGet("{id:int}/virtual-server/remote-servers")]
+    [ProducesResponseType(typeof(IReadOnlyList<VirtualServerReconciliationRowDto>), StatusCodes.Status200OK)]
+    [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status403Forbidden)]
+    [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status404NotFound)]
+    [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status409Conflict)]
+    [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status502BadGateway)]
+    [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status503ServiceUnavailable)]
+    public async Task<IActionResult> ListVirtualServerReconciliationAsync(int id, CancellationToken ct)
+    {
+        var outcome = await _bus.InvokeAsync<Result<IReadOnlyList<VirtualServerReconciliationRowDto>>>(new ListVirtualServerReconciliationQuery(id), ct);
         return HandleResult(outcome);
     }
 }

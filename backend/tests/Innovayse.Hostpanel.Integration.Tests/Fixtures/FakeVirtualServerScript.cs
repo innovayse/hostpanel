@@ -70,6 +70,17 @@ public sealed class FakeVirtualServerScript
         ValueResult<IReadOnlyList<VirtualServerImage>, PanelRefusalReason>.Done(
             [new VirtualServerImage("img-ubuntu", "Ubuntu 24.04"), new VirtualServerImage("img-debian", "Debian 12")]);
 
+    /// <summary>Gets or sets what the plan list answers.</summary>
+    public ValueResult<IReadOnlyList<VirtualServerPlan>, PanelRefusalReason> Plans { get; set; } =
+        ValueResult<IReadOnlyList<VirtualServerPlan>, PanelRefusalReason>.Done(
+            [new VirtualServerPlan("Small", 1, 1024L * 1024 * 1024, 20L * 1024 * 1024 * 1024), new VirtualServerPlan("Large", null, null, null)]);
+
+    /// <summary>
+    /// Gets or sets the pages the server listing answers: the first page for no cursor and page <c>n</c> for the cursor <c>n</c>, which
+    /// a page names in its own next cursor. By default the platform holds no server.
+    /// </summary>
+    public IReadOnlyList<PanelAccountListResult> ServerPages { get; set; } = [PanelAccountListResult.Page([], null)];
+
     /// <summary>Gets or sets what every operation throws instead of answering, when set.</summary>
     public Exception? Throw { get; set; }
 

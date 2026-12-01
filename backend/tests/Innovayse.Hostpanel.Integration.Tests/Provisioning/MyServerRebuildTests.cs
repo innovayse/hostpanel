@@ -37,6 +37,42 @@ public sealed class MyServerRebuildTests(IntegrationTestFactory factory) : IClas
         order.RootPassword.Should().Be(password).And.HaveLength(16);
     }
 
+    /// <summary>A product that lists the images a client may rebuild from keeps every other platform image out: it is neither offered nor installed.</summary>
+    /// <returns>A task that completes when the assertions have run.</returns>
+    [Fact]
+    public async Task ProductRestrictingImages_OffersAndInstallsOnlyThoseAsync()
+    {
+        var gateway = new FakeVirtualServerGateway();
+        var owner = await VirtualServerTestSeeds.OwnerWithServerAsync(factory, VirtualServerTestSeeds.Host(factory, gateway), "srv-rebuild-restricted");
+        await VirtualServerTestSeeds.RestrictRebuildImagesAsync(factory, owner.ServiceId, "img-ubuntu");
+
+        var listed = await owner.Http.GetAsync($"{owner.Route}/images");
+        var refused = await owner.Http.PostAsJsonAsync($"{owner.Route}/rebuild", new { imageId = "img-debian" });
+        var allowed = await owner.Http.PostAsJsonAsync($"{owner.Route}/rebuild", new { imageId = "img-ubuntu" });
+
+        (await listed.Content.ReadFromJsonAsync<JsonElement>()).EnumerateArray().Select(i => i.GetProperty("id").GetString())
+            .Should().Equal("img-ubuntu");
+        refused.StatusCode.Should().Be(HttpStatusCode.Conflict);
+        (await ProvisioningTestSeeds.CodeOfAsync(refused)).Should().Be(HostpanelErrorCodes.PANEL_IMAGE_UNKNOWN);
+        allowed.StatusCode.Should().Be(HttpStatusCode.OK);
+        gateway.Received.OfType<VirtualServerRebuildOrder>().Should().ContainSingle().Which.ImageId.Should().Be("img-ubuntu");
+    }
+
+    /// <summary>A product that lists an image the platform no longer has never lets that id reach the platform: the platform's list stays the authority.</summary>
+    /// <returns>A task that completes when the assertions have run.</returns>
+    [Fact]
+    public async Task ProductListingAnImageThePlatformLacks_StillRefusesItAsync()
+    {
+        var gateway = new FakeVirtualServerGateway();
+        var owner = await VirtualServerTestSeeds.OwnerWithServerAsync(factory, VirtualServerTestSeeds.Host(factory, gateway), "srv-rebuild-gone");
+        await VirtualServerTestSeeds.RestrictRebuildImagesAsync(factory, owner.ServiceId, "img-retired");
+
+        var response = await owner.Http.PostAsJsonAsync($"{owner.Route}/rebuild", new { imageId = "img-retired" });
+
+        response.StatusCode.Should().Be(HttpStatusCode.Conflict);
+        gateway.Received.OfType<VirtualServerRebuildOrder>().Should().BeEmpty();
+    }
+
     /// <summary>When the platform could only generate a password of its own, that is the one the client is shown.</summary>
     /// <returns>A task that completes when the assertions have run.</returns>
     [Fact]

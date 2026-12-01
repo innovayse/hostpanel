@@ -47,6 +47,8 @@ const stored: Product = {
   maxActiveServices: 50,
   onePerClient: true,
   trial: { enabled: true, days: 30, autoConvert: false, reminderDays: [7, 2], gracePeriodDays: 5 },
+  imageId: null,
+  rebuildImageIds: [],
 }
 
 /** What the API answers for the trial defaults and limits. */
@@ -142,6 +144,8 @@ describe('ProductFormModal', () => {
       website: null,
       slug: 'plan',
       packageName: null,
+      imageId: '',
+      rebuildImageIds: [],
       type: 'Vps',
       prices: [{ currencyCode: 'USD', monthly: null, annual: null, quarterly: null, semiAnnual: null, biennial: null }],
       serverGroupId: null,

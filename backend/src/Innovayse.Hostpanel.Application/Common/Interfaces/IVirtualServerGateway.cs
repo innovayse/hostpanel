@@ -121,7 +121,7 @@ public interface IVirtualServerGateway
     /// <returns>The reading; a figure the platform does not report is <see langword="null"/>.</returns>
     public Task<VirtualServerUsageDto> GetUsageAsync(VirtualServerOrder req, CancellationToken ct);
 
-    /// <summary>Lists the images a virtual server on this platform can be rebuilt from.</summary>
+    /// <summary>Lists the images a virtual server on this platform can be created or rebuilt from.</summary>
     /// <param name="ct">Cancellation token.</param>
     /// <exception cref="Innovayse.Hostpanel.Domain.DomainRuleException">
     /// Thrown with the platform's code when it does not support the read or refuses, and with <c>PANEL_PLUGIN_UNAVAILABLE</c> when the
@@ -129,4 +129,22 @@ public interface IVirtualServerGateway
     /// </exception>
     /// <returns>The images, each listed once.</returns>
     public Task<IReadOnlyList<VirtualServerImageDto>> ListImagesAsync(CancellationToken ct);
+
+    /// <summary>Lists the plans a virtual server on this platform can be sized by.</summary>
+    /// <param name="ct">Cancellation token.</param>
+    /// <exception cref="Innovayse.Hostpanel.Domain.DomainRuleException">
+    /// Thrown with the platform's code when it does not support the read or refuses, and with <c>PANEL_PLUGIN_UNAVAILABLE</c> when the
+    /// plugin cannot be used.
+    /// </exception>
+    /// <returns>The plans, each listed once.</returns>
+    public Task<IReadOnlyList<VirtualServerPlanDto>> ListPlansAsync(CancellationToken ct);
+
+    /// <summary>Lists every virtual server the platform holds, for reconciling the host's services against it. Read only.</summary>
+    /// <param name="ct">Cancellation token.</param>
+    /// <exception cref="Innovayse.Hostpanel.Domain.DomainRuleException">
+    /// Thrown with <c>PANEL_OPERATION_NOT_SUPPORTED</c> when the plugin does not declare the listing or says it cannot list, with the
+    /// platform's refusal code when it refuses, and with <c>PANEL_PLUGIN_UNAVAILABLE</c> when the plugin cannot be used.
+    /// </exception>
+    /// <returns>The servers, each listed once.</returns>
+    public Task<IReadOnlyList<VirtualServerRemoteDto>> ListServersAsync(CancellationToken ct);
 }

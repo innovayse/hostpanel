@@ -1,4 +1,6 @@
+using System.Text;
 using Innovayse.Hostpanel.Domain.Provisioning.Enums;
+using Innovayse.Hostpanel.SharedKernel.Domain;
 
 namespace Innovayse.Hostpanel.Domain.Provisioning;
 
@@ -23,6 +25,13 @@ public sealed record ProvisioningResult(
     string? ExistingAccountDomain,
     string? ErrorMessage)
 {
+    /// <summary>
+    /// Gets the password the provider set for the account when it could not set the one it was sent (a virtual server platform that
+    /// generates the root password), or <see langword="null"/> when the account has the password the order carried. The host stores it.
+    /// </summary>
+    [SecretMember]
+    public string? AssignedPassword { get; init; }
+
     /// <summary>Builds the answer for an account the provider created.</summary>
     /// <param name="provisioningRef">Provider-assigned reference of the new account.</param>
     /// <returns>A <see cref="ProvisioningOutcome.Created"/> result.</returns>
@@ -47,4 +56,12 @@ public sealed record ProvisioningResult(
     /// <returns>A <see cref="ProvisioningOutcome.Refused"/> result.</returns>
     public static ProvisioningResult Refused(string errorMessage) =>
         new(ProvisioningOutcome.Refused, null, null, errorMessage);
+
+    /// <summary>Prints the record without its secret members; see <see cref="SecretMembers"/>.</summary>
+    /// <param name="builder">The builder the generated <c>ToString</c> is assembling.</param>
+    /// <returns><see langword="true"/> when at least one member was written.</returns>
+    private bool PrintMembers(StringBuilder builder)
+    {
+        return SecretMembers.Print(this, builder);
+    }
 }

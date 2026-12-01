@@ -1,3 +1,4 @@
+using Innovayse.Hostpanel.Application.Admin.Servers.Common;
 using Innovayse.Hostpanel.Application.Common.Errors;
 using Innovayse.Hostpanel.Application.Common.Interfaces;
 using Innovayse.Hostpanel.Application.Provisioning.Common;
@@ -15,23 +16,23 @@ public sealed class HostedAccountOperations : IHostedAccountOperations
     /// <summary>Reads the server the service's account lives on from the Admin module.</summary>
     private readonly IMessageBus _bus;
 
-    /// <summary>Creates the provisioning provider configured for that server.</summary>
-    private readonly IProvisioningProviderFactory _providerFactory;
+    /// <summary>Sends each call to the panel or the virtual server platform of that server.</summary>
+    private readonly ServiceProvisioningRouter _router;
 
     /// <summary>Records a panel failure, whose detail never reaches a caller.</summary>
     private readonly ILogger<HostedAccountOperations> _logger;
 
     /// <summary>Initializes the operations.</summary>
     /// <param name="bus">Reads the server the service's account lives on from the Admin module.</param>
-    /// <param name="providerFactory">Creates the provisioning provider configured for that server.</param>
+    /// <param name="router">Sends each call to the panel or the virtual server platform of that server.</param>
     /// <param name="logger">Records a panel failure, whose detail never reaches a caller.</param>
     public HostedAccountOperations(
         IMessageBus bus,
-        IProvisioningProviderFactory providerFactory,
+        ServiceProvisioningRouter router,
         ILogger<HostedAccountOperations> logger)
     {
         _bus = bus;
-        _providerFactory = providerFactory;
+        _router = router;
         _logger = logger;
     }
 
@@ -41,8 +42,8 @@ public sealed class HostedAccountOperations : IHostedAccountOperations
         ArgumentNullException.ThrowIfNull(input);
         return RunAsync(
             input.Account,
-            (provider, provisioningRef) => provider.SuspendAsync(
-                new SuspendAccountOrder(input.Account.ServiceId, provisioningRef, input.Reason), ct),
+            (server, provisioningRef) => _router.SuspendAsync(
+                server, new SuspendAccountOrder(input.Account.ServiceId, provisioningRef, input.Reason), ct),
             HostedAccountOperation.Suspend,
             ct);
     }
@@ -53,8 +54,8 @@ public sealed class HostedAccountOperations : IHostedAccountOperations
         ArgumentNullException.ThrowIfNull(input);
         return RunAsync(
             input.Account,
-            (provider, provisioningRef) => provider.UnsuspendAsync(
-                new UnsuspendAccountOrder(input.Account.ServiceId, provisioningRef), ct),
+            (server, provisioningRef) => _router.UnsuspendAsync(
+                server, new UnsuspendAccountOrder(input.Account.ServiceId, provisioningRef), ct),
             HostedAccountOperation.Unsuspend,
             ct);
     }
@@ -65,21 +66,21 @@ public sealed class HostedAccountOperations : IHostedAccountOperations
         ArgumentNullException.ThrowIfNull(input);
         return RunAsync(
             input.Account,
-            (provider, provisioningRef) => provider.TerminateAsync(
-                new TerminateAccountOrder(input.Account.ServiceId, provisioningRef, input.Reason), ct),
+            (server, provisioningRef) => _router.TerminateAsync(
+                server, new TerminateAccountOrder(input.Account.ServiceId, provisioningRef, input.Reason), ct),
             HostedAccountOperation.Terminate,
             ct);
     }
 
     /// <summary>Finds the account's server, sends one call to its panel and logs a failure.</summary>
     /// <param name="account">The account acted on.</param>
-    /// <param name="call">The provider call, given the provider and the account's provisioning reference.</param>
+    /// <param name="call">The call, given the account's server and its provisioning reference.</param>
     /// <param name="operation">Which operation this is, for the log line.</param>
     /// <param name="ct">Cancellation token.</param>
     /// <returns>The outcome of the call.</returns>
     private async Task<HostedAccountOutcome> RunAsync(
         HostedAccountTarget account,
-        Func<IProvisioningProvider, string, Task> call,
+        Func<ServerConnectionDto, string, Task> call,
         HostedAccountOperation operation,
         CancellationToken ct)
     {
@@ -99,7 +100,7 @@ public sealed class HostedAccountOperations : IHostedAccountOperations
         // than swallowing it, and the provider's own message stays in the log and never reaches a caller; the outcome is only
         // Failed, because the account may now be out of step with the platform.
         var outcome = await PanelCall.RunAsync(
-            () => call(_providerFactory.CreateFor(server), provisioningRef),
+            () => call(server, provisioningRef),
             _logger,
             $"{operation} of the hosting account",
             account.ServiceId,

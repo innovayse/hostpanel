@@ -1,0 +1,76 @@
+using System.Collections.Concurrent;
+using Hostpanel.Sdk.Plugins.Enums;
+using Hostpanel.Sdk.Plugins.Provisioning;
+using Hostpanel.Sdk.Plugins.Results;
+using Hostpanel.Sdk.Plugins.VirtualServers;
+
+namespace Innovayse.Hostpanel.Integration.Tests.Fixtures;
+
+/// <summary>
+/// What a <see cref="FakeVirtualServerPlugin"/> answers per operation and what it received. The host builds a new plugin instance for
+/// every call, so the script lives outside it, found by the name of the server the call is for: a test names its server uniquely and
+/// registers a script under that name with <see cref="Register"/>. Each operation has its own answer, so a test scripts success,
+/// already done, not found, refused, not supported or a throw for exactly the operation it exercises.
+/// </summary>
+public sealed class FakeVirtualServerScript
+{
+    /// <summary>The scripts of the running tests, by server name.</summary>
+    private static readonly ConcurrentDictionary<string, FakeVirtualServerScript> Scripts = new(StringComparer.Ordinal);
+
+    /// <summary>Every context the plugin received, in order, whichever operation it was.</summary>
+    private readonly ConcurrentQueue<object> _received = new();
+
+    /// <summary>Gets or sets what the create operation answers.</summary>
+    public ValueResult<VirtualServerInstance, PanelRefusalReason> Create { get; set; } =
+        ValueResult<VirtualServerInstance, PanelRefusalReason>.Done(new VirtualServerInstance("vm-1", "203.0.113.50", null, null));
+
+    /// <summary>Gets or sets what the suspend operation answers.</summary>
+    public PanelActionResult Suspend { get; set; } = PanelActionResult.Done();
+
+    /// <summary>Gets or sets what the unsuspend operation answers.</summary>
+    public PanelActionResult Unsuspend { get; set; } = PanelActionResult.Done();
+
+    /// <summary>Gets or sets what the terminate operation answers.</summary>
+    public PanelActionResult Terminate { get; set; } = PanelActionResult.Done();
+
+    /// <summary>Gets or sets what the change plan operation answers.</summary>
+    public PanelActionResult ChangePlan { get; set; } = PanelActionResult.Done();
+
+    /// <summary>Gets or sets what the connection test operation answers.</summary>
+    public PanelConnectionTestResult Test { get; set; } = PanelConnectionTestResult.Connected("9.8.7", 12);
+
+    /// <summary>Gets or sets what every operation throws instead of answering, when set.</summary>
+    public Exception? Throw { get; set; }
+
+    /// <summary>Gets every context the plugin received, in order.</summary>
+    public IReadOnlyCollection<object> Received => _received;
+
+    /// <summary>Registers a script under a server name, so a plugin call for that server finds it.</summary>
+    /// <param name="serverName">The test's unique server name.</param>
+    /// <returns>The new script, to be filled in by the test.</returns>
+    public static FakeVirtualServerScript Register(string serverName)
+    {
+        var script = new FakeVirtualServerScript();
+        Scripts[serverName] = script;
+        return script;
+    }
+
+    /// <summary>Finds the script of the server a plugin call is for.</summary>
+    /// <param name="server">The connection the plugin received.</param>
+    /// <returns>The script registered for the server's name.</returns>
+    internal static FakeVirtualServerScript For(PanelServerConnection server)
+    {
+        return Scripts[server.Name];
+    }
+
+    /// <summary>Records a received context and throws the scripted exception, if any.</summary>
+    /// <param name="context">The context the plugin received.</param>
+    internal void Note(object context)
+    {
+        _received.Enqueue(context);
+        if (Throw is not null)
+        {
+            throw Throw;
+        }
+    }
+}

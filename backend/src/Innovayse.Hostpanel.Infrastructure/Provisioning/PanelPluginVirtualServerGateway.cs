@@ -1,0 +1,245 @@
+using Hostpanel.Sdk.Plugins.Enums;
+using Hostpanel.Sdk.Plugins.Provisioning;
+using Hostpanel.Sdk.Plugins.Results;
+using Hostpanel.Sdk.Plugins.VirtualServers;
+using Innovayse.Hostpanel.Application.Admin.Servers.Common;
+using Innovayse.Hostpanel.Application.Common.Errors;
+using Innovayse.Hostpanel.Application.Common.Interfaces;
+using Innovayse.Hostpanel.Domain;
+using Innovayse.Hostpanel.Domain.Provisioning;
+using Innovayse.Hostpanel.Infrastructure.Plugins;
+using Innovayse.Hostpanel.Infrastructure.Provisioning.Extensions;
+using Microsoft.Extensions.Logging;
+
+namespace Innovayse.Hostpanel.Infrastructure.Provisioning;
+
+/// <summary>
+/// <see cref="IVirtualServerGateway"/> backed by an installed virtual server plugin. Each call is one contract call through
+/// <see cref="PanelPluginCaller"/>; what the plugin answers is mapped onto the port by <see cref="PanelOutcomeExtensions"/>, the table
+/// the hosting panel provider uses: an operation that was done, was already done or was accepted returns normally, and every other
+/// answer is a refusal with a code (<c>PANEL_OPERATION_NOT_SUPPORTED</c> for an operation the plugin does not support). Nothing the
+/// plugin says, and no password, is logged.
+/// </summary>
+public sealed class PanelPluginVirtualServerGateway : IVirtualServerGateway
+{
+    /// <summary>The plugin that serves the server's module.</summary>
+    private readonly string _pluginId;
+
+    /// <summary>The server every call is made for.</summary>
+    private readonly ServerConnectionDto _server;
+
+    /// <summary>Activates the plugin and runs one call on it.</summary>
+    private readonly PanelPluginCaller _caller;
+
+    /// <summary>Builds the connection the plugin receives, reading the server's stored password.</summary>
+    private readonly PanelConnectionReader _connections;
+
+    /// <summary>Gives the plugin the opaque reference it sees for a client.</summary>
+    private readonly IPluginReferences _references;
+
+    /// <summary>Records an accepted but unfinished operation, and a password the platform generated.</summary>
+    private readonly ILogger<PanelPluginVirtualServerGateway> _logger;
+
+    /// <summary>Initializes a new instance of the <see cref="PanelPluginVirtualServerGateway"/> class.</summary>
+    /// <param name="pluginId">The plugin that serves the server's module.</param>
+    /// <param name="server">The server every call is made for.</param>
+    /// <param name="caller">Activates the plugin and runs one call on it.</param>
+    /// <param name="connections">Builds the connection the plugin receives, reading the server's stored password.</param>
+    /// <param name="references">Gives the plugin the opaque reference it sees for a client.</param>
+    /// <param name="logger">Records an accepted but unfinished operation, and a password the platform generated.</param>
+    public PanelPluginVirtualServerGateway(
+        string pluginId,
+        ServerConnectionDto server,
+        PanelPluginCaller caller,
+        PanelConnectionReader connections,
+        IPluginReferences references,
+        ILogger<PanelPluginVirtualServerGateway> logger)
+    {
+        _pluginId = pluginId;
+        _server = server;
+        _caller = caller;
+        _connections = connections;
+        _references = references;
+        _logger = logger;
+    }
+
+    /// <inheritdoc/>
+    /// <exception cref="DomainRuleException">
+    /// Thrown with the platform's refusal code when the plugin refuses with a reason, <c>PANEL_OPERATION_NOT_SUPPORTED</c> when it
+    /// cannot create servers, <c>PANEL_PLUGIN_UNAVAILABLE</c> when it cannot be activated, and <c>PROVISIONING_OUTCOME_UNKNOWN</c>
+    /// when it throws: the server may exist, and the retry adopts it by its name.
+    /// </exception>
+    public async Task<ProvisioningResult> ProvisionAsync(VirtualServerProvisionOrder req, CancellationToken ct)
+    {
+        ArgumentNullException.ThrowIfNull(req);
+
+        ValueResult<VirtualServerInstance, PanelRefusalReason> result;
+        try
+        {
+            result = await RunOnPlatformAsync<ValueResult<VirtualServerInstance, PanelRefusalReason>>(
+                nameof(IVirtualServerPlugin.CreateServerAsync),
+                (plugin, server, token) => plugin.CreateServerAsync(
+                    new VirtualServerCreateContext(
+                        server,
+                        new PanelService(req.ServiceId, null),
+                        new PanelClientRef(_references.ForClient(_pluginId, req.ClientId), req.ClientEmail, req.ClientName),
+                        new PanelPackage(req.Plan),
+                        req.ImageId,
+                        req.Name,
+                        req.RootPassword,
+                        null),
+                    token),
+                ct);
+        }
+        catch (PanelPluginCallException)
+        {
+            throw new DomainRuleException(
+                HostpanelErrorCodes.PROVISIONING_OUTCOME_UNKNOWN, "The virtual server plugin failed while creating the server.");
+        }
+
+        switch (result.Outcome)
+        {
+            case PanelOperationOutcome.Refused:
+                throw new DomainRuleException(result.Reason.ToErrorCode(), "The virtual server platform refused to create the server.");
+            case PanelOperationOutcome.NotSupported:
+                throw new DomainRuleException(
+                    HostpanelErrorCodes.PANEL_OPERATION_NOT_SUPPORTED, "The virtual server platform does not support creating servers.");
+        }
+
+        // A success, a server that already exists and one still being built all name the server: without a reference no later suspend,
+        // unsuspend or terminate could find it, so any other answer, or none, is a failure.
+        if (result.Outcome is not (PanelOperationOutcome.Succeeded or PanelOperationOutcome.AlreadyApplied or PanelOperationOutcome.Pending)
+            || result.Value is not { } instance
+            || string.IsNullOrWhiteSpace(instance.ProvisioningRef))
+        {
+            return ProvisioningResult.Refused($"The virtual server plugin answered {result.Outcome} without a server the host can use.");
+        }
+
+        // A platform that cannot set the root password generates one; a retry that finds the server again may not know it.
+        var assigned = string.IsNullOrEmpty(instance.GeneratedPassword) ? null : instance.GeneratedPassword;
+        if (instance.PasswordUnknown)
+        {
+            _logger.LogWarning(
+                "Virtual server {ServiceId} already exists on the platform and its root password is not known to the host.", req.ServiceId);
+        }
+
+        // The server's name is the create's key, so a server found under it is this service's own: the name stands for its domain.
+        return result.Outcome switch
+        {
+            PanelOperationOutcome.AlreadyApplied => ProvisioningResult.AlreadyExists(instance.ProvisioningRef, req.Name) with { AssignedPassword = assigned },
+            PanelOperationOutcome.Pending => ProvisioningResult.Pending(instance.ProvisioningRef),
+            _ => ProvisioningResult.Created(instance.ProvisioningRef) with { AssignedPassword = assigned },
+        };
+    }
+
+    /// <inheritdoc/>
+    public async Task SuspendAsync(SuspendAccountOrder req, CancellationToken ct)
+    {
+        ArgumentNullException.ThrowIfNull(req);
+
+        await RunActionAsync(
+            nameof(IVirtualServerPlugin.SuspendServerAsync),
+            req.ServiceId,
+            // The published SDK contract takes a non-null reason; a plugin treats blank as none.
+            (plugin, server, token) => plugin.SuspendServerAsync(
+                new PanelSuspendContext(server, new PanelService(req.ServiceId, req.ProvisioningRef), req.Reason ?? string.Empty), token),
+            ct);
+    }
+
+    /// <inheritdoc/>
+    public async Task UnsuspendAsync(UnsuspendAccountOrder req, CancellationToken ct)
+    {
+        ArgumentNullException.ThrowIfNull(req);
+
+        await RunActionAsync(
+            nameof(IVirtualServerPlugin.UnsuspendServerAsync),
+            req.ServiceId,
+            (plugin, server, token) => plugin.UnsuspendServerAsync(
+                new PanelAccountContext(server, new PanelService(req.ServiceId, req.ProvisioningRef)), token),
+            ct);
+    }
+
+    /// <inheritdoc/>
+    public async Task TerminateAsync(TerminateAccountOrder req, CancellationToken ct)
+    {
+        ArgumentNullException.ThrowIfNull(req);
+
+        var result = await RunOnPlatformAsync<PanelActionResult>(
+            nameof(IVirtualServerPlugin.TerminateServerAsync),
+            (plugin, server, token) => plugin.TerminateServerAsync(
+                new PanelTerminateContext(
+                    server, new PanelService(req.ServiceId, req.ProvisioningRef), req.Reason ?? string.Empty), token),
+            ct);
+
+        // A server the platform does not have is gone, which is what terminating asked for, so a retry is safe.
+        if (result.Outcome is PanelOperationOutcome.NotFound)
+        {
+            _logger.LogInformation("Terminating service {ServiceId}: the platform has no such server, so it is already gone.", req.ServiceId);
+            return;
+        }
+
+        Finish(result, nameof(IVirtualServerPlugin.TerminateServerAsync), req.ServiceId);
+    }
+
+    /// <inheritdoc/>
+    public async Task ChangePlanAsync(ChangeAccountPackageOrder req, CancellationToken ct)
+    {
+        ArgumentNullException.ThrowIfNull(req);
+
+        await RunActionAsync(
+            nameof(IVirtualServerPlugin.ChangePlanAsync),
+            req.ServiceId,
+            (plugin, server, token) => plugin.ChangePlanAsync(
+                new PanelChangePackageContext(server, new PanelService(req.ServiceId, req.ProvisioningRef), new PanelPackage(req.NewPackage)), token),
+            ct);
+    }
+
+    /// <summary>
+    /// Runs one call on the plugin. The server's stored password is read only once the plugin is resolved, available and inside its
+    /// time limit, so a plugin that is off, missing or broken never costs a read of it and never sees it.
+    /// </summary>
+    /// <typeparam name="TResult">What the call answers.</typeparam>
+    /// <param name="operation">The contract method name, for the log.</param>
+    /// <param name="call">The call on the activated plugin, given the connection to put in its context and the token it must honour.</param>
+    /// <param name="ct">Cancellation token.</param>
+    /// <returns>What the plugin answered.</returns>
+    private Task<TResult> RunOnPlatformAsync<TResult>(
+        string operation, Func<IVirtualServerPlugin, PanelServerConnection, CancellationToken, Task<TResult>> call, CancellationToken ct)
+    {
+        return _caller.RunAsync<IVirtualServerPlugin, TResult>(
+            _pluginId, operation, async (plugin, token) => await call(plugin, await _connections.ReadAsync(_server, token), token), ct);
+    }
+
+    /// <summary>Runs one operation that answers with a <see cref="PanelActionResult"/> and maps the answer onto the port.</summary>
+    /// <param name="operation">The contract method name, for the log.</param>
+    /// <param name="serviceId">The service the operation is for, for the log.</param>
+    /// <param name="call">The call on the activated plugin, given the connection to put in its context and the token it must honour.</param>
+    /// <param name="ct">Cancellation token.</param>
+    /// <returns>A task that completes when the plugin did the work, found it done or accepted it.</returns>
+    private async Task RunActionAsync(
+        string operation,
+        int serviceId,
+        Func<IVirtualServerPlugin, PanelServerConnection, CancellationToken, Task<PanelActionResult>> call,
+        CancellationToken ct)
+    {
+        var result = await RunOnPlatformAsync(operation, call, ct);
+        Finish(result, operation, serviceId);
+    }
+
+    /// <summary>
+    /// Maps one answer onto the port (see <see cref="PanelOutcomeExtensions.EnsureDone"/>) and records an accepted but unfinished
+    /// operation. The platform already holds the state the caller wanted and nothing waits on it, so
+    /// <see cref="PanelOperationOutcome.Pending"/> is success here; only creating a server has follow up state.
+    /// </summary>
+    /// <param name="result">How the plugin answered.</param>
+    /// <param name="operation">The contract method name, for the log.</param>
+    /// <param name="serviceId">The service the operation is for, for the log.</param>
+    private void Finish(PanelActionResult result, string operation, int serviceId)
+    {
+        result.Outcome.EnsureDone(result.Reason);
+        if (result.Outcome is PanelOperationOutcome.Pending)
+        {
+            _logger.LogInformation("{Operation} for service {ServiceId} was accepted by the platform and is still being applied.", operation, serviceId);
+        }
+    }
+}

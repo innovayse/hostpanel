@@ -9,7 +9,6 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import { makeEvent, refusal, startBackend, signedIn } from '../../../../../../../helpers/bffHarness'
 import type { RouteModule } from '../../../../../../../helpers/bffHarness'
 import type { StubServer } from '../../../../../../../helpers/stubServer'
-import { HttpMethod } from '~/types/httpmethod'
 
 /** The stub playing the C# API. */
 let backend: StubServer

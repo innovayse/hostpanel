@@ -99,11 +99,17 @@ useOverlay(() => props.open, () => emit('close'), () => (asideRef.value?.$el as 
 /** The current route, read for its query and path. */
 const route = useRoute()
 
+/** Prefixes a path with the reader's language, as the links themselves are. */
+const localePath = useLocalePath()
+
 /**
  * Whether a link's section contains the current route.
  *
- * @param path - The link target.
+ * @param path - The link target, without the language prefix.
  * @returns True for the page itself and everything below it.
  */
-const isActive = (path: string): boolean => route.path === path || route.path.startsWith(`${path}/`)
+const isActive = (path: string): boolean => {
+  const target = localePath(path)
+  return route.path === target || route.path.startsWith(`${target}/`)
+}
 </script>

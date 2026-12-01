@@ -648,6 +648,12 @@ export const ORDER = {
   currency: 'USD',
 }
 
+/**
+ * What an order of {@link BUNDLE} bills: hosting $48 + mailbox $30 + domain $10 a year, less the bundle's 10%. The client
+ * compares the billed total with the one it showed, so the stub bills the bundle as the backend would.
+ */
+export const BUNDLE_ORDER_TOTAL = 79.2
+
 /** Id of an order whose hosted-gateway payment the stub reports as declined (the placed order, {@link ORDER}, is the paid one). */
 export const ORDER_DECLINED_ID = 302
 

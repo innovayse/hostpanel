@@ -26,9 +26,11 @@
             class="absolute inset-0 w-full h-full"
             testid="product-cover-image"
           />
-          <UiDecor
+          <!-- The cover art stands in for a missing image, so it is content, not a .ui-decor layer the classic template hides. -->
+          <UiStack
             v-else
-            :class="[accent.fill, coverClass, 'inset-0 opacity-80 [.tpl-classic_&]:bg-classic-fill [.tpl-classic_&]:opacity-60']"
+            aria-hidden="true"
+            :class="[accent.fill, coverClass, 'absolute inset-0 opacity-80 [.tpl-classic_&]:bg-classic-fill [.tpl-classic_&]:opacity-60']"
             data-testid="product-cover-art"
           />
           <UiBadge

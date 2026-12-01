@@ -1,6 +1,6 @@
 <template>
   <NuxtLink
-    :to="item.to"
+    :to="localePath(item.to)"
     class="group flex min-h-11 items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition-all duration-200"
     :class="active
       ? 'border border-primary-500/20 bg-primary-500/10 text-text-accent'
@@ -43,6 +43,9 @@ defineEmits<{
   /** The link was followed, so a mobile drawer can close. */
   navigate: []
 }>()
+
+/** Prefixes a path with the reader's language, so following the link keeps it. */
+const localePath = useLocalePath()
 
 /** `data-testid` derived from the target: `/client/domains` becomes `nav-client-domains`. */
 const testid = computed(() => `nav-${props.item.to.replace(/^\//, '').replace(/\//g, '-')}`)

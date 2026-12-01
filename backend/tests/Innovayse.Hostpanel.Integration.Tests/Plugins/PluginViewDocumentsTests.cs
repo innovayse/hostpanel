@@ -133,6 +133,30 @@ public sealed class PluginViewDocumentsTests
         chat.GetProperty("send").GetProperty("path").GetString().Should().Be("/chat");
     }
 
+    /// <summary>A form submit's <c>confirm</c> text key is localised like an action's, and the route beside it is left as written.</summary>
+    [Fact]
+    public void FormSubmitConfirm_IsLocalised()
+    {
+        const string formPath = "views/form.json";
+        using var document = JsonDocument.Parse("""
+            {"schema":1,"blocks":[{"kind":"form","fields":[],"submit":{"route":{"method":"post","path":"/publish"},"label":"form.go","confirm":"form.sure"}}]}
+            """);
+        var views = new PluginViewDocuments(
+            new Dictionary<string, JsonElement>(StringComparer.Ordinal) { [formPath] = document.RootElement.Clone() });
+        var manifest = Manifest(new Dictionary<string, IReadOnlyDictionary<string, string>>
+        {
+            ["en"] = new Dictionary<string, string> { ["form.go"] = "Go", ["form.sure"] = "Are you sure?" },
+            ["ru"] = new Dictionary<string, string> { ["form.go"] = "Вперёд", ["form.sure"] = "Вы уверены?" },
+        });
+
+        var submit = InCulture("ru", () => views.Localised(formPath, PluginUiTexts.For(manifest)))!.Value
+            .GetProperty("blocks")[0].GetProperty("submit");
+
+        submit.GetProperty("confirm").GetString().Should().Be("Вы уверены?");
+        submit.GetProperty("label").GetString().Should().Be("Вперёд");
+        submit.GetProperty("route").GetProperty("path").GetString().Should().Be("/publish");
+    }
+
     /// <summary>Builds the documents of a plugin holding one view whose title is a locale key.</summary>
     /// <returns>The documents.</returns>
     private static PluginViewDocuments Views()

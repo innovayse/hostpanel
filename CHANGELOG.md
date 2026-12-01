@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- A plugin view's form block `submit` takes an optional `confirm` text key (#1453): the client portal and the admin ask the question before the form is sent and send nothing unless the reader agrees, like the `confirm` of an action block, and an older host ignores the member.
+
 ### Changed
 
 - The whole account card at the foot of the admin sidebar opens the account menu, and the menu holds the settings page, the language choices, the theme switch and sign out (#1388). The language and theme entries share their logic with the top bar, and the card is announced with the account name and role.

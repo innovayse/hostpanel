@@ -507,6 +507,10 @@ const routePlugin = (method, path, res, query, language, body) => {
     send(res, 204)
     return true
   }
+  if (method === 'POST' && path === `${own}/settings`) {
+    send(res, 200, { message: 'Saved.' })
+    return true
+  }
   if (method === 'POST' && path === `${own}/sites/${PLUGIN_SITE.id}/chat`) {
     void streamPluginChat(res)
     return true

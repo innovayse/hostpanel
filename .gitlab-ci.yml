@@ -641,8 +641,11 @@ client:e2e:
   needs: [client:test]
   script:
     - cd client
-    - corepack enable && corepack prepare yarn@${YARN_VERSION} --activate
+    # The Playwright image has no corepack but ships Yarn classic itself, so that Yarn runs the install.
+    - yarn --version
     - yarn install --frozen-lockfile
+    # The flows run against the production build (.output), as client/README.md describes.
+    - yarn build
     - yarn e2e
   artifacts:
     when: on_failure

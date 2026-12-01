@@ -62,6 +62,17 @@ export const useBundlePage = async (id: number) => {
     currencyStore.load()
   })
 
+  /** The bundle, or null when the id matches none. */
+  const bundle = computed(() => catalogStore.bundleFor(id))
+
+  // Every composable runs before the first await: Nuxt restores the component instance across an await only in
+  // <script setup> itself, not inside a composable, so a composable called after it has no instance and the page fails.
+  useSeo(() => ({
+    title: detailTitle(t('bundles.title'), bundle.value?.name ?? siteName.value),
+    description: bundle.value?.description ?? t('bundles.subtitle'),
+    path: siteBundlePath(id),
+  }))
+
   /** Whether the catalogue reads are still running. */
   const { pending } = await usePayerAsyncData(`bundle:${id}`, async () => {
     await catalogStore.loadBundles()
@@ -73,9 +84,6 @@ export const useBundlePage = async (id: number) => {
   }, {
     watch: [locale],
   })
-
-  /** The bundle, or null when the id matches none. */
-  const bundle = computed(() => catalogStore.bundleFor(id))
 
   /** Price table and name lookup state of the domains store. */
   const { priceRows, lookupResults, lookupPending } = storeToRefs(domainsStore)
@@ -227,12 +235,6 @@ export const useBundlePage = async (id: number) => {
     cart.startBundle(toCartBundle(current), bundleCartItems(current, rows.value, domainLine.value, currency))
     navigateTo(localePath(SITE_CHECKOUT_PATH))
   }
-
-  useSeo(() => ({
-    title: detailTitle(t('bundles.title'), bundle.value?.name ?? siteName.value),
-    description: bundle.value?.description ?? t('bundles.subtitle'),
-    path: siteBundlePath(id),
-  }))
 
   return {
     pending,

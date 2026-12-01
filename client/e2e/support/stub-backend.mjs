@@ -51,6 +51,7 @@ import {
   ANNOUNCEMENT,
   BANK_TRANSFER_DETAILS,
   BUNDLE,
+  BUNDLE_ORDER_TOTAL,
   EMPTY_BANK_TRANSFER_DETAILS,
   CREDIT,
   CREDIT_NOTES,
@@ -944,7 +945,7 @@ const route = (method, path, body, res, query = new URLSearchParams(), language 
   }
   // Order placement: the order, its invoice and the token that proves the order is the caller's.
   if (method === 'POST' && path === '/api/orders') {
-    send(res, 200, ORDER)
+    send(res, 200, body?.bundleId === BUNDLE.id ? { ...ORDER, total: BUNDLE_ORDER_TOTAL } : ORDER)
     return true
   }
   // Hosted-gateway payment of a placed order: start answers the address of the bank's page; the return check
@@ -1011,6 +1012,8 @@ const routeManagement = (method, path, body, res) => {
         keyId: `00000000-0000-4000-8000-${String(lastSshKey).padStart(12, '0')}`,
         label: String(body?.label ?? ''),
         fingerprint: `SHA256:e2e-fingerprint-${lastSshKey}`,
+        // The addresses the key may be used from; a key added by the client works from anywhere, so none (SshKeyDto.AllowedFrom).
+        allowedFrom: [],
         createdAt: '2026-10-27T00:00:00Z',
         syncState: 'Installed',
         isStale: false,

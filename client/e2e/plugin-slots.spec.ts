@@ -55,9 +55,11 @@ test('a widget slower than its time limit gives way to a note, the page and the 
   await page.goto('/client/dashboard')
   // The page never waits for a plugin: the header is there while the slow widget still loads.
   await expect(page.getByTestId('dashboard-title')).toBeVisible()
+  // Seen before waiting for hydration: that wait ends only when the network is idle, which the slow view holds off past
+  // the widget's limit, by when the loading placeholder has already given way to the note.
+  await expect(page.getByTestId('plugin-slot-loading-acme-sites-slow')).toBeVisible()
   await waitForHydration(page)
 
-  await expect(page.getByTestId('plugin-slot-loading-acme-sites-slow')).toBeVisible()
   await expect(page.getByTestId('plugin-slot-widget-acme-sites-ok')).toContainText('Site is live')
   // The widget limit is 5 s and the stub answers the slow view after 8 s.
   await expect(page.getByTestId('plugin-slot-unavailable-acme-sites-slow')).toBeVisible({ timeout: 7000 })

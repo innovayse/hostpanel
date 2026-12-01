@@ -33,8 +33,10 @@ enableAutoUnmount(afterEach)
 
 describe('ClientLayoutSidebar', () => {
   // The theme toggle and language switcher in the drawer read the real colour mode and settings composables.
+  // A reader in Russian: the links and the route both carry the language prefix.
   beforeEach(() => {
     stubAuthRuntime()
+    vi.stubGlobal('useLocalePath', () => (path: string) => `/ru${path}`)
   })
 
   it('renders one link per item', () => {
@@ -46,7 +48,7 @@ describe('ClientLayoutSidebar', () => {
   })
 
   it('highlights the section the route is inside, including nested pages', () => {
-    routeAt(clientServiceSetupPath(16))
+    routeAt(`/ru${clientServiceSetupPath(16)}`)
     const wrapper = mountClient(Sidebar, { props: { items: ITEMS, open: false } })
 
     expect(wrapper.find('[data-testid="nav-client-services"]').classes()).toContain('bg-primary-500/10')
@@ -54,7 +56,7 @@ describe('ClientLayoutSidebar', () => {
   })
 
   it('does not treat a longer sibling path as the same section', () => {
-    routeAt('/client/services-archive')
+    routeAt('/ru/client/services-archive')
     const wrapper = mountClient(Sidebar, { props: { items: ITEMS, open: false } })
 
     expect(wrapper.find('[data-testid="nav-client-services"]').classes()).not.toContain('bg-primary-500/10')

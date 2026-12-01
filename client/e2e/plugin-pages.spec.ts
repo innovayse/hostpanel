@@ -12,6 +12,7 @@ import type { Locator, Page } from '@playwright/test'
 import { expect, test } from './support/test'
 import { PLUGIN_CHAT_REPLY, PLUGIN_ID, PLUGIN_SITE, PLUGIN_TEXTS } from './support/fixtures.mjs'
 import { resetStub, signIn, stubRequests, waitForHydration } from './support/helpers'
+import { CLIENT_DASHBOARD_PATH } from '../constants/clientRoutes'
 
 /** Each published language with the path prefix that selects it (English has none). */
 const LANGUAGES = [
@@ -34,7 +35,8 @@ for (const { language, prefix } of LANGUAGES) {
       await context.addCookies([{ name: 'color-mode', value: mode, url: baseURL ?? 'http://127.0.0.1:3100' }])
       const text = PLUGIN_TEXTS[language]
 
-      await page.goto(`${prefix}/client`)
+      // `/client` itself is no page (the client area starts at its dashboard), so a visit there shows the not-found page without the menu.
+      await page.goto(`${prefix}${CLIENT_DASHBOARD_PATH}`)
       await waitForHydration(page)
       if (mode === 'dark') {
         await expect(page.locator('html')).toHaveClass(/\bdark\b/)

@@ -1011,6 +1011,8 @@ const routeManagement = (method, path, body, res) => {
         keyId: `00000000-0000-4000-8000-${String(lastSshKey).padStart(12, '0')}`,
         label: String(body?.label ?? ''),
         fingerprint: `SHA256:e2e-fingerprint-${lastSshKey}`,
+        // The addresses the key may be used from; a key added by the client works from anywhere, so none (SshKeyDto.AllowedFrom).
+        allowedFrom: [],
         createdAt: '2026-10-27T00:00:00Z',
         syncState: 'Installed',
         isStale: false,

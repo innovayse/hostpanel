@@ -164,6 +164,68 @@
       "tabOverview": "Resumen",
       "tabChangePassword": "Cambiar contraseña",
       "tabSsh": "Claves SSH",
+      "serverActions": {
+        "title": "Control del servidor",
+        "powerTitle": "Encendido",
+        "rebuildTitle": "Reinstalar desde una imagen",
+        "rebuildHint": "Se vuelve a instalar el sistema operativo. Todo lo que hay en el disco del servidor se borra y se emite una nueva contraseña de root.",
+        "image": "Imagen del sistema operativo",
+        "imagePlaceholder": "Elija una imagen",
+        "accessTitle": "Acceso",
+        "actions": {
+          "start": "Iniciar",
+          "stop": "Detener",
+          "reboot": "Reiniciar",
+          "rebuild": "Reinstalar servidor",
+          "resetRootPassword": "Nueva contraseña de root",
+          "console": "Abrir consola"
+        },
+        "state": {
+          "Running": "En ejecución",
+          "Stopped": "Detenido",
+          "Suspended": "Suspendido",
+          "Provisioning": "En preparación"
+        },
+        "confirm": {
+          "stop": {
+            "title": "¿Detener este servidor?",
+            "description": "El servidor se apaga y todo lo que sirve queda fuera de línea hasta que lo inicie de nuevo.",
+            "confirm": "Detener"
+          },
+          "reboot": {
+            "title": "¿Reiniciar este servidor?",
+            "description": "El servidor se reinicia. Todo lo que sirve no estará disponible durante unos instantes.",
+            "confirm": "Reiniciar"
+          },
+          "rebuild": {
+            "title": "¿Reinstalar este servidor?",
+            "description": "El servidor se reinstala con {image}. Todo lo que hay en su disco se borra y no se puede recuperar. Se emite una nueva contraseña de root.",
+            "confirm": "Reinstalar"
+          },
+          "resetRootPassword": {
+            "title": "¿Emitir una nueva contraseña de root?",
+            "description": "La contraseña de root actual deja de funcionar de inmediato. La nueva se muestra una sola vez.",
+            "confirm": "Emitir contraseña"
+          }
+        },
+        "password": {
+          "title": "Nueva contraseña de root",
+          "notice": "Cópiela ahora. Se muestra una sola vez y no se podrá mostrar de nuevo. Si sale de la página o cierra este recuadro, desaparece de la pantalla.",
+          "dismiss": "Ya la he guardado"
+        },
+        "usage": {
+          "title": "Uso",
+          "of": "{used} / {limit}",
+          "updated": "Actualizado {time}",
+          "empty": "El servidor todavía no ha informado de ninguna cifra.",
+          "meters": {
+            "cpu": "Procesador",
+            "memory": "Memoria",
+            "disk": "Disco",
+            "bandwidth": "Tráfico"
+          }
+        }
+      },
       "ssh": {
         "title": "Claves SSH",
         "hostname": "Nombre de host",

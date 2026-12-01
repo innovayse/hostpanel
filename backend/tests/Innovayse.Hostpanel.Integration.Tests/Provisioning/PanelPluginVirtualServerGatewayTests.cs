@@ -147,7 +147,7 @@ public sealed class PanelPluginVirtualServerGatewayTests(IntegrationTestFactory 
     [InlineData(PanelRefusalReason.PackageUnknown, HostpanelErrorCodes.PANEL_PACKAGE_UNKNOWN)]
     [InlineData(PanelRefusalReason.LimitReached, HostpanelErrorCodes.PANEL_LIMIT_REACHED)]
     [InlineData(PanelRefusalReason.AccessDenied, HostpanelErrorCodes.PANEL_ACCESS_DENIED)]
-    [InlineData(PanelRefusalReason.ImageUnknown, HostpanelErrorCodes.PANEL_REFUSED)]
+    [InlineData(PanelRefusalReason.ImageUnknown, HostpanelErrorCodes.PANEL_IMAGE_UNKNOWN)]
     [InlineData(PanelRefusalReason.NameInvalid, HostpanelErrorCodes.PANEL_REFUSED)]
     [InlineData(PanelRefusalReason.Other, HostpanelErrorCodes.PANEL_REFUSED)]
     public async Task Provision_Refused_ThrowsTheReasonsCodeAsync(PanelRefusalReason reason, string code)
@@ -357,6 +357,7 @@ public sealed class PanelPluginVirtualServerGatewayTests(IntegrationTestFactory 
             harness.Caller,
             new PanelConnectionReader(closed),
             scope.ServiceProvider.GetRequiredService<Innovayse.Hostpanel.Application.Common.Interfaces.IPluginReferences>(),
+            scope.ServiceProvider.GetRequiredService<Innovayse.Hostpanel.Application.Common.Interfaces.IClock>(),
             Microsoft.Extensions.Logging.Abstractions.NullLogger<PanelPluginVirtualServerGateway>.Instance);
 
         var act = () => gateway.SuspendAsync(new SuspendAccountOrder(7, "vm-7", "Overdue"), CancellationToken.None);

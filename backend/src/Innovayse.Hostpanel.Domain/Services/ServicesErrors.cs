@@ -12,7 +12,7 @@ namespace Innovayse.Hostpanel.Domain.Services;
 /// </remarks>
 public static class ServicesErrors
 {
-    /// <summary>The service is not Active, so it cannot be suspended (400): <see cref="ClientService.Suspend"/>.</summary>
+    /// <summary>The service is not Active, so it cannot be suspended (400): <see cref="ClientService.Suspend"/>, and a client may not run an action on its virtual server.</summary>
     public const string ServiceNotActive = "SERVICE_NOT_ACTIVE";
 
     /// <summary>The service is not Active, so it cannot change plan (400): <see cref="ClientService.ChangePlan"/>.</summary>

@@ -565,13 +565,24 @@ module's name. A module that a hosting panel plugin also serves stays with the p
 | `TerminateServerAsync` | the service is terminated. A server the platform no longer has counts as done. |
 | `ChangePlanAsync` | **Change package** on the service. |
 | `TestServerConnectionAsync` | **Test connection** on the server in the admin panel. |
+| `StartServerAsync`, `StopServerAsync`, `RebootServerAsync` | the client runs **Start**, **Stop** or **Restart** on the **Server controls** card of an Active service. |
+| `RebuildServerAsync` | the client rebuilds the server. The host first reads `ListImagesAsync` and refuses an image id the list does not hold (`PANEL_IMAGE_UNKNOWN`) before it calls the plugin. It sends a root password the host generated. |
+| `ResetRootPasswordAsync` | the client asks for a new root password; the host sends one it generated. |
+| `CreateConsoleSessionAsync` | the client opens the console. Called only when the plugin declares `virtualServerConsole`. |
+| `GetServerUsageAsync` | the card reads the server's state and use. |
+| `ListImagesAsync` | the card lists the images a rebuild may use. |
 
 The answers are the ones of a hosting panel: `Succeeded`, `AlreadyApplied` and `Pending` are done, `NotFound` is `PANEL_ACCOUNT_NOT_FOUND`,
 `NotSupported` is `PANEL_OPERATION_NOT_SUPPORTED` and a refusal answers the code of its `PanelRefusalReason`. A plugin that cannot set
 the root password it was sent and generates one answers it in `VirtualServerInstance.GeneratedPassword`, and the host stores it on the
 service. A plugin that throws is logged by plugin id, operation and exception type only, and a create that throws leaves the service
-pending with `PROVISIONING_OUTCOME_UNKNOWN`, so the retry adopts the server by its name. The other operations of the contract (power,
-rebuild, root password reset, console, usage, images and plans, the listing) are not called by the host yet.
+pending with `PROVISIONING_OUTCOME_UNKNOWN`, so the retry adopts the server by its name. A root password the platform generated (`VirtualServerRootPassword.GeneratedPassword`) is the one the client is shown, and otherwise the
+one the host sent. The host answers it once with `Cache-Control: no-store` and never stores, logs or audits it. A console address is a
+credential too: the host hands it on only when it is an absolute `https` address without user info and `ExpiresAt` is set, is in the
+future and is at most one hour away (a platform that does not say when the address expires is refused, with `SERVICE_VIRTUAL_SERVER_UPSTREAM_FAILED`),
+and it is never logged. The address may be on any host, because platforms serve consoles from hosts of their own, so keep the lifetime
+short. A usage figure that is negative or not a number is dropped, and a processor use above 100 is shown as 100. The plan list and the
+server listing are not called by the host yet.
 
 ### SSH agent profile of a hosting panel plugin {#ssh-agent-profile}
 

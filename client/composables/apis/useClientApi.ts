@@ -33,6 +33,14 @@ import type { PanelLoginDetails } from '~/types/panellogindetails'
 import type { ServicePlanChangeOption } from '~/types/serviceplanchangeoption'
 import type { ServicePlanChangeResult } from '~/types/serviceplanchangeresult'
 import { HttpMethod } from '~/types/httpmethod'
+import type {
+  VirtualServerAction,
+  VirtualServerCapabilities,
+  VirtualServerConsole,
+  VirtualServerImage,
+  VirtualServerSecret,
+  VirtualServerUsage
+} from '~/types/virtualserver'
 
 /**
  * The `/api/portal/client` surface, one function per endpoint.
@@ -393,6 +401,81 @@ export const useClientApi = () => {
   const setUpService = (id: string, body: Record<string, unknown>): Promise<unknown> =>
     apiFetch(`/api/portal/client/services/${id}/setup`, { method: HttpMethod.Post, body })
 
+  /**
+   * Reads what the client may do with the service's virtual server.
+   *
+   * @param id - Service id.
+   * @returns The capability flags; all false for a service that is not an active virtual server.
+   * @throws Whatever `apiFetch` throws.
+   */
+  const fetchServerCapabilities = (id: string): Promise<VirtualServerCapabilities> =>
+    apiFetch<VirtualServerCapabilities>(`/api/portal/client/services/${id}/server/capabilities`)
+
+  /**
+   * Reads the live state and resource use of the service's virtual server.
+   *
+   * @param id - Service id.
+   * @returns The reading; figures the provider does not report are null.
+   * @throws Whatever `apiFetch` throws.
+   */
+  const fetchServerUsage = (id: string): Promise<VirtualServerUsage> =>
+    apiFetch<VirtualServerUsage>(`/api/portal/client/services/${id}/server/usage`)
+
+  /**
+   * Lists the images the service's virtual server can be rebuilt from.
+   *
+   * @param id - Service id.
+   * @returns The images.
+   * @throws Whatever `apiFetch` throws.
+   */
+  const fetchServerImages = (id: string): Promise<VirtualServerImage[]> =>
+    apiFetch<VirtualServerImage[]>(`/api/portal/client/services/${id}/server/images`)
+
+  /**
+   * Powers the service's virtual server on or off, or restarts it.
+   *
+   * @param id - Service id.
+   * @param action - Which power action to run.
+   * @returns Nothing useful; success is the absence of a throw.
+   * @throws Whatever `apiFetch` throws: the API's own refusal, which the caller shows as it is.
+   */
+  const runServerPowerAction = (
+    id: string,
+    action: VirtualServerAction.Start | VirtualServerAction.Stop | VirtualServerAction.Reboot
+  ): Promise<unknown> =>
+    apiFetch(`/api/portal/client/services/${id}/server/${action}`, { method: HttpMethod.Post })
+
+  /**
+   * Reinstalls the service's virtual server from an image. Wipes its disk.
+   *
+   * @param id - Service id.
+   * @param imageId - The provider's id of the image, from {@link fetchServerImages}.
+   * @returns The new root password, to be shown once.
+   * @throws Whatever `apiFetch` throws.
+   */
+  const rebuildServer = (id: string, imageId: string): Promise<VirtualServerSecret> =>
+    apiFetch<VirtualServerSecret>(`/api/portal/client/services/${id}/server/rebuild`, { method: HttpMethod.Post, body: { imageId } })
+
+  /**
+   * Issues a new root password for the service's virtual server.
+   *
+   * @param id - Service id.
+   * @returns The new root password, to be shown once.
+   * @throws Whatever `apiFetch` throws.
+   */
+  const resetServerRootPassword = (id: string): Promise<VirtualServerSecret> =>
+    apiFetch<VirtualServerSecret>(`/api/portal/client/services/${id}/server/root-password`, { method: HttpMethod.Post })
+
+  /**
+   * Asks for a one-time web console address for the service's virtual server.
+   *
+   * @param id - Service id.
+   * @returns The address and when it expires; it is opened at once, never rendered or kept.
+   * @throws Whatever `apiFetch` throws.
+   */
+  const openServerConsole = (id: string): Promise<VirtualServerConsole> =>
+    apiFetch<VirtualServerConsole>(`/api/portal/client/services/${id}/server/console`, { method: HttpMethod.Post })
+
   return {
     fetchMe,
     fetchMeOnce,
@@ -427,6 +510,13 @@ export const useClientApi = () => {
     fetchSshAccess,
     fetchSshKeys,
     addSshKey,
-    revokeSshKey
+    revokeSshKey,
+    fetchServerCapabilities,
+    fetchServerUsage,
+    fetchServerImages,
+    runServerPowerAction,
+    rebuildServer,
+    resetServerRootPassword,
+    openServerConsole
   }
 }

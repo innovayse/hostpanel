@@ -39,6 +39,9 @@ public sealed class VirtualServerGatewayFactory : IVirtualServerGatewayFactory
     /// <summary>Gives a plugin the opaque reference it sees for a client.</summary>
     private readonly IPluginReferences _references;
 
+    /// <summary>The clock a gateway judges a console address's expiry against.</summary>
+    private readonly IClock _clock;
+
     /// <summary>Factory for the typed logger of each gateway.</summary>
     private readonly ILoggerFactory _loggerFactory;
 
@@ -49,6 +52,7 @@ public sealed class VirtualServerGatewayFactory : IVirtualServerGatewayFactory
     /// <param name="caller">Runs the calls of a virtual server gateway.</param>
     /// <param name="connections">Builds the connection a virtual server plugin receives.</param>
     /// <param name="references">Gives a plugin the opaque reference it sees for a client.</param>
+    /// <param name="clock">The clock a gateway judges a console address's expiry against.</param>
     /// <param name="loggerFactory">Factory for the typed logger of each gateway.</param>
     public VirtualServerGatewayFactory(
         IServerModulePluginResolver resolver,
@@ -57,6 +61,7 @@ public sealed class VirtualServerGatewayFactory : IVirtualServerGatewayFactory
         PanelPluginCaller caller,
         PanelConnectionReader connections,
         IPluginReferences references,
+        IClock clock,
         ILoggerFactory loggerFactory)
     {
         _resolver = resolver;
@@ -65,6 +70,7 @@ public sealed class VirtualServerGatewayFactory : IVirtualServerGatewayFactory
         _caller = caller;
         _connections = connections;
         _references = references;
+        _clock = clock;
         _loggerFactory = loggerFactory;
     }
 
@@ -104,7 +110,7 @@ public sealed class VirtualServerGatewayFactory : IVirtualServerGatewayFactory
         return match.Outcome switch
         {
             ServerModulePluginOutcome.Served => new PanelPluginVirtualServerGateway(
-                match.PluginId!, server, _caller, _connections, _references,
+                match.PluginId!, server, _caller, _connections, _references, _clock,
                 _loggerFactory.CreateLogger<PanelPluginVirtualServerGateway>()),
             ServerModulePluginOutcome.Conflict => throw new DomainRuleException(
                 HostpanelErrorCodes.PANEL_PLUGIN_CONFLICT, $"More than one installed plugin serves the module '{server.Module}'."),

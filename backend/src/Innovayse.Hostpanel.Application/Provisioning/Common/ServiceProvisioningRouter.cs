@@ -139,9 +139,24 @@ public sealed class ServiceProvisioningRouter
     /// </summary>
     /// <param name="server">The server the call is for.</param>
     /// <returns><see langword="true"/> when the call goes to the virtual server gateway.</returns>
-    private bool IsVirtualServer(ServerConnectionDto server)
+    public bool IsVirtualServer(ServerConnectionDto server)
     {
+        ArgumentNullException.ThrowIfNull(server);
+
         return _resolver.Find(server.Module, PluginCapabilities.ProvisioningPanel).Outcome is ServerModulePluginOutcome.NotServed
             && _resolver.Find(server.Module, PluginCapabilities.VirtualServer).Outcome is not ServerModulePluginOutcome.NotServed;
+    }
+
+    /// <summary>
+    /// Tells whether the virtual server plugin that serves the server's module declares the web console capability. Only a plugin that
+    /// declares it is asked for a console; a module nobody serves, or two plugins serve, has none.
+    /// </summary>
+    /// <param name="server">The server the question is about.</param>
+    /// <returns><see langword="true"/> when exactly one installed plugin serves the module and declares the console capability.</returns>
+    public bool SupportsConsole(ServerConnectionDto server)
+    {
+        ArgumentNullException.ThrowIfNull(server);
+
+        return _resolver.Find(server.Module, PluginCapabilities.VirtualServerConsole).Outcome is ServerModulePluginOutcome.Served;
     }
 }

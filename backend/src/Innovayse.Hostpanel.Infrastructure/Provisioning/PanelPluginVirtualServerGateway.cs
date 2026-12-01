@@ -5,8 +5,10 @@ using Hostpanel.Sdk.Plugins.VirtualServers;
 using Innovayse.Hostpanel.Application.Admin.Servers.Common;
 using Innovayse.Hostpanel.Application.Common.Errors;
 using Innovayse.Hostpanel.Application.Common.Interfaces;
+using Innovayse.Hostpanel.Application.Provisioning.Common;
 using Innovayse.Hostpanel.Domain;
 using Innovayse.Hostpanel.Domain.Provisioning;
+using Innovayse.Hostpanel.Domain.Provisioning.Enums;
 using Innovayse.Hostpanel.Infrastructure.Plugins;
 using Innovayse.Hostpanel.Infrastructure.Provisioning.Extensions;
 using Microsoft.Extensions.Logging;
@@ -22,6 +24,9 @@ namespace Innovayse.Hostpanel.Infrastructure.Provisioning;
 /// </summary>
 public sealed class PanelPluginVirtualServerGateway : IVirtualServerGateway
 {
+    /// <summary>The highest processor use a reading shows: the client's meter runs from 0 to 100.</summary>
+    private const double MaxCpuPercent = 100d;
+
     /// <summary>The plugin that serves the server's module.</summary>
     private readonly string _pluginId;
 
@@ -37,7 +42,10 @@ public sealed class PanelPluginVirtualServerGateway : IVirtualServerGateway
     /// <summary>Gives the plugin the opaque reference it sees for a client.</summary>
     private readonly IPluginReferences _references;
 
-    /// <summary>Records an accepted but unfinished operation, and a password the platform generated.</summary>
+    /// <summary>The clock a console address's expiry is judged against.</summary>
+    private readonly IClock _clock;
+
+    /// <summary>Records an accepted but unfinished operation, a password the platform generated and a refused console address.</summary>
     private readonly ILogger<PanelPluginVirtualServerGateway> _logger;
 
     /// <summary>Initializes a new instance of the <see cref="PanelPluginVirtualServerGateway"/> class.</summary>
@@ -46,13 +54,15 @@ public sealed class PanelPluginVirtualServerGateway : IVirtualServerGateway
     /// <param name="caller">Activates the plugin and runs one call on it.</param>
     /// <param name="connections">Builds the connection the plugin receives, reading the server's stored password.</param>
     /// <param name="references">Gives the plugin the opaque reference it sees for a client.</param>
-    /// <param name="logger">Records an accepted but unfinished operation, and a password the platform generated.</param>
+    /// <param name="clock">The clock a console address's expiry is judged against.</param>
+    /// <param name="logger">Records an accepted but unfinished operation, a password the platform generated and a refused console address.</param>
     public PanelPluginVirtualServerGateway(
         string pluginId,
         ServerConnectionDto server,
         PanelPluginCaller caller,
         PanelConnectionReader connections,
         IPluginReferences references,
+        IClock clock,
         ILogger<PanelPluginVirtualServerGateway> logger)
     {
         _pluginId = pluginId;
@@ -60,6 +70,7 @@ public sealed class PanelPluginVirtualServerGateway : IVirtualServerGateway
         _caller = caller;
         _connections = connections;
         _references = references;
+        _clock = clock;
         _logger = logger;
     }
 
@@ -194,6 +205,137 @@ public sealed class PanelPluginVirtualServerGateway : IVirtualServerGateway
             ct);
     }
 
+    /// <inheritdoc/>
+    public async Task PowerAsync(VirtualServerPowerOrder req, CancellationToken ct)
+    {
+        ArgumentNullException.ThrowIfNull(req);
+
+        await RunActionAsync(
+            req.Action switch
+            {
+                VirtualServerPowerAction.Start => nameof(IVirtualServerPlugin.StartServerAsync),
+                VirtualServerPowerAction.Stop => nameof(IVirtualServerPlugin.StopServerAsync),
+                VirtualServerPowerAction.Reboot => nameof(IVirtualServerPlugin.RebootServerAsync),
+                _ => throw new ArgumentOutOfRangeException(nameof(req), req.Action, "The host does not know this power action."),
+            },
+            req.ServiceId,
+            (plugin, server, token) =>
+            {
+                var context = new PanelAccountContext(server, new PanelService(req.ServiceId, req.ProvisioningRef));
+                return req.Action switch
+                {
+                    VirtualServerPowerAction.Start => plugin.StartServerAsync(context, token),
+                    VirtualServerPowerAction.Stop => plugin.StopServerAsync(context, token),
+                    _ => plugin.RebootServerAsync(context, token),
+                };
+            },
+            ct);
+    }
+
+    /// <inheritdoc/>
+    public async Task<VirtualServerPasswordDto> RebuildAsync(VirtualServerRebuildOrder req, CancellationToken ct)
+    {
+        ArgumentNullException.ThrowIfNull(req);
+
+        var result = await RunOnPlatformAsync<ValueResult<VirtualServerRootPassword, PanelRefusalReason>>(
+            nameof(IVirtualServerPlugin.RebuildServerAsync),
+            (plugin, server, token) => plugin.RebuildServerAsync(
+                new VirtualServerRebuildContext(server, new PanelService(req.ServiceId, req.ProvisioningRef), req.ImageId, req.RootPassword), token),
+            ct);
+
+        return ToPassword(result, req.RootPassword, nameof(IVirtualServerPlugin.RebuildServerAsync), req.ServiceId);
+    }
+
+    /// <inheritdoc/>
+    public async Task<VirtualServerPasswordDto> ResetRootPasswordAsync(ChangeAccountPasswordOrder req, CancellationToken ct)
+    {
+        ArgumentNullException.ThrowIfNull(req);
+
+        var result = await RunOnPlatformAsync<ValueResult<VirtualServerRootPassword, PanelRefusalReason>>(
+            nameof(IVirtualServerPlugin.ResetRootPasswordAsync),
+            (plugin, server, token) => plugin.ResetRootPasswordAsync(
+                new PanelChangePasswordContext(server, new PanelService(req.ServiceId, req.ProvisioningRef), req.NewPassword), token),
+            ct);
+
+        return ToPassword(result, req.NewPassword, nameof(IVirtualServerPlugin.ResetRootPasswordAsync), req.ServiceId);
+    }
+
+    /// <inheritdoc/>
+    public async Task<VirtualServerConsoleDto> CreateConsoleAsync(VirtualServerOrder req, CancellationToken ct)
+    {
+        ArgumentNullException.ThrowIfNull(req);
+
+        var result = await RunOnPlatformAsync<ValueResult<VirtualServerConsole, PanelRefusalReason>>(
+            nameof(IVirtualServerPlugin.CreateConsoleSessionAsync),
+            (plugin, server, token) => plugin.CreateConsoleSessionAsync(
+                new PanelAccountContext(server, new PanelService(req.ServiceId, req.ProvisioningRef)), token),
+            ct);
+
+        result.Outcome.EnsureDone(result.Reason);
+        if (result.Value is not { } console)
+        {
+            throw new DomainRuleException(
+                HostpanelErrorCodes.SERVICE_VIRTUAL_SERVER_UPSTREAM_FAILED, "The virtual server plugin answered success without a console.");
+        }
+
+        // The address is a credential for the server, so the host alone decides whether it may be handed to a browser. Nothing of a
+        // refused address is logged or returned, because it carries the session.
+        var link = PanelLinkRules.AcceptConsole(console.Url, console.ExpiresAt, _clock.UtcNow);
+        if (link is null || console.ExpiresAt is not { } expiresAt)
+        {
+            _logger.LogWarning(
+                "Virtual server plugin {PluginId} answered a console that is not an https address without user info, or whose expiry is missing, past or too far away.",
+                _pluginId);
+            throw new DomainRuleException(
+                HostpanelErrorCodes.SERVICE_VIRTUAL_SERVER_UPSTREAM_FAILED, "The virtual server plugin answered a console the host will not hand on.");
+        }
+
+        return new VirtualServerConsoleDto(link.AbsoluteUri, expiresAt);
+    }
+
+    /// <inheritdoc/>
+    public async Task<VirtualServerUsageDto> GetUsageAsync(VirtualServerOrder req, CancellationToken ct)
+    {
+        ArgumentNullException.ThrowIfNull(req);
+
+        var result = await RunOnPlatformAsync<ValueResult<VirtualServerUsage, PanelRefusalReason>>(
+            nameof(IVirtualServerPlugin.GetServerUsageAsync),
+            (plugin, server, token) => plugin.GetServerUsageAsync(
+                new PanelAccountContext(server, new PanelService(req.ServiceId, req.ProvisioningRef)), token),
+            ct);
+
+        result.Outcome.EnsureDone(result.Reason);
+        if (result.Value is not { } usage)
+        {
+            throw new DomainRuleException(
+                HostpanelErrorCodes.SERVICE_VIRTUAL_SERVER_UPSTREAM_FAILED, "The virtual server plugin answered success without a reading.");
+        }
+
+        // A reading is shown as it is, so a figure that cannot be one (negative, not a number) is dropped rather than drawn.
+        return new VirtualServerUsageDto(
+            usage.State.ToVirtualServerState(),
+            usage.CpuPercent is { } cpu && double.IsFinite(cpu) ? Math.Clamp(cpu, 0d, MaxCpuPercent) : null,
+            NonNegative(usage.MemoryUsedBytes),
+            NonNegative(usage.MemoryLimitBytes),
+            NonNegative(usage.DiskUsedBytes),
+            NonNegative(usage.DiskLimitBytes),
+            NonNegative(usage.BandwidthUsedBytes),
+            NonNegative(usage.BandwidthLimitBytes),
+            usage.ReadAt);
+    }
+
+    /// <inheritdoc/>
+    public async Task<IReadOnlyList<VirtualServerImageDto>> ListImagesAsync(CancellationToken ct)
+    {
+        var result = await RunOnPlatformAsync<ValueResult<IReadOnlyList<VirtualServerImage>, PanelRefusalReason>>(
+            nameof(IVirtualServerPlugin.ListImagesAsync),
+            (plugin, server, token) => plugin.ListImagesAsync(new VirtualServerCatalogContext(server), token),
+            ct);
+
+        result.Outcome.EnsureDone(result.Reason);
+        return (result.Value ?? []).Select(image => new VirtualServerImageDto(image.Id, image.Name)).ToList();
+    }
+
     /// <summary>
     /// Runs one call on the plugin. The server's stored password is read only once the plugin is resolved, available and inside its
     /// time limit, so a plugin that is off, missing or broken never costs a read of it and never sees it.
@@ -241,5 +383,35 @@ public sealed class PanelPluginVirtualServerGateway : IVirtualServerGateway
         {
             _logger.LogInformation("{Operation} for service {ServiceId} was accepted by the platform and is still being applied.", operation, serviceId);
         }
+    }
+
+    /// <summary>
+    /// Maps the answer to a rebuild or a reset onto the password the client is shown: the one the platform generated when it could not
+    /// set the requested one, and otherwise the requested one it applied. Nothing of it is logged.
+    /// </summary>
+    /// <param name="result">How the plugin answered.</param>
+    /// <param name="requested">The password the host asked the platform to set.</param>
+    /// <param name="operation">The contract method name, for the log.</param>
+    /// <param name="serviceId">The service the operation is for, for the log.</param>
+    /// <returns>The root password the server has.</returns>
+    private VirtualServerPasswordDto ToPassword(
+        ValueResult<VirtualServerRootPassword, PanelRefusalReason> result, string requested, string operation, int serviceId)
+    {
+        result.Outcome.EnsureDone(result.Reason);
+        if (result.Outcome is PanelOperationOutcome.Pending)
+        {
+            _logger.LogInformation("{Operation} for service {ServiceId} was accepted by the platform and is still being applied.", operation, serviceId);
+        }
+
+        var generated = result.Value?.GeneratedPassword;
+        return new VirtualServerPasswordDto(string.IsNullOrEmpty(generated) ? requested : generated);
+    }
+
+    /// <summary>Drops a size or a count a platform cannot have: a negative one.</summary>
+    /// <param name="value">What the plugin reported.</param>
+    /// <returns>The value, or <see langword="null"/> when it is missing or negative.</returns>
+    private static long? NonNegative(long? value)
+    {
+        return value is >= 0 ? value : null;
     }
 }

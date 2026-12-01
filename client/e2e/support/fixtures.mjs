@@ -1155,3 +1155,52 @@ export const SERVICE_PANEL_BY_HAND = {
   suspensionSource: null,
   usage: null,
 }
+
+/** The actions the stub offers for {@link SERVICE_VIRTUAL_SERVER}, as the API names them: every one the card can draw. */
+export const VIRTUAL_SERVER_ACTIONS = ['start', 'stop', 'reboot', 'rebuild', 'root-password', 'console', 'usage']
+
+/** The image the rebuild spec picks: not the first one listed, so the choice is the reader's, not a default. */
+export const VIRTUAL_SERVER_REBUILD_IMAGE = { id: 'img-debian', name: 'Debian 12' }
+
+/** The images the stub lists for a rebuild of {@link SERVICE_VIRTUAL_SERVER}. */
+export const VIRTUAL_SERVER_IMAGES = [
+  { id: 'img-ubuntu', name: 'Ubuntu 24.04' },
+  VIRTUAL_SERVER_REBUILD_IMAGE,
+]
+
+/** The root password the stub answers to a rebuild and to a reset: shown once, then gone. */
+export const VIRTUAL_SERVER_PASSWORD = 'e2e-Root-Passw0rd'
+
+/** The address the stub answers to a console request: an https address that is opened in a new window and never drawn on the page. */
+export const VIRTUAL_SERVER_CONSOLE_URL = 'https://console.e2e.test/session/e2e-token'
+
+/** What the stub's platform reports for {@link SERVICE_VIRTUAL_SERVER} while it runs; the state follows the power actions. Sizes are bytes. */
+export const VIRTUAL_SERVER_USAGE = {
+  cpuPercent: 12.5,
+  memoryUsedBytes: 1073741824,
+  memoryLimitBytes: 2147483648,
+  diskUsedBytes: 10737418240,
+  diskLimitBytes: 42949672960,
+  bandwidthUsedBytes: 5368709120,
+  bandwidthLimitBytes: 1099511627776,
+  readAt: '2030-01-15T00:00:00Z',
+}
+
+/** An active service that is a virtual server: the card of server controls is shown for it and for no other (no domain, for the same reason as {@link SERVICE_MANAGED}). */
+export const SERVICE_VIRTUAL_SERVER = {
+  id: 28,
+  productId: PLAN.id,
+  productName: PLAN.name,
+  billingCycle: 'monthly',
+  status: 'Active',
+  nextRenewalAt: '2030-02-01T00:00:00Z',
+  domain: null,
+  username: 'e2evps',
+  price: 5,
+  firstPaymentAmount: 5,
+  paymentMethod: null,
+  server: { name: 'e2e-vps', hostname: 'vps.e2e.test', ipAddress: null, panelPlugin: null },
+  createdAt: '2030-01-01T00:00:00Z',
+  suspensionSource: null,
+  usage: null,
+}

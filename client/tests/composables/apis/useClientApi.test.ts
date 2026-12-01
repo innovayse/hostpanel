@@ -16,6 +16,7 @@ import { makeContactInput } from '~/tests/helpers/accountContact'
 import { CancellationType } from '~/types/cancellationtype'
 import { HttpMethod } from '~/types/httpmethod'
 import { InvitePermissionMode } from '~/types/invitepermissionmode'
+import { VirtualServerAction } from '~/types/virtualserver'
 
 /** The stub started by the current test. */
 let stub: StubServer | undefined
@@ -59,6 +60,15 @@ const rows: ExpectedRequest[] = [
   { name: 'fetchPanelSsoUrl reads the sign-in address', call: () => api.fetchPanelSsoUrl('9'), method: HttpMethod.Get, url: '/api/portal/client/services/9/panel-sso' },
   { name: 'fetchPanelLoginDetails reads how to sign in by hand', call: () => api.fetchPanelLoginDetails('9'), method: HttpMethod.Get, url: '/api/portal/client/services/9/panel-login' },
   { name: 'setUpService posts the setup answers', call: () => api.setUpService('9', { domain: 'a.com' }), method: HttpMethod.Post, url: '/api/portal/client/services/9/setup', body: { domain: 'a.com' } },
+  { name: 'fetchServerCapabilities reads what the virtual server allows', call: () => api.fetchServerCapabilities('9'), method: HttpMethod.Get, url: '/api/portal/client/services/9/server/capabilities' },
+  { name: 'fetchServerUsage reads the live reading', call: () => api.fetchServerUsage('9'), method: HttpMethod.Get, url: '/api/portal/client/services/9/server/usage' },
+  { name: 'fetchServerImages reads the rebuild images', call: () => api.fetchServerImages('9'), method: HttpMethod.Get, url: '/api/portal/client/services/9/server/images' },
+  { name: 'runServerPowerAction posts a start with no body', call: () => api.runServerPowerAction('9', VirtualServerAction.Start), method: HttpMethod.Post, url: '/api/portal/client/services/9/server/start' },
+  { name: 'runServerPowerAction posts a stop with no body', call: () => api.runServerPowerAction('9', VirtualServerAction.Stop), method: HttpMethod.Post, url: '/api/portal/client/services/9/server/stop' },
+  { name: 'runServerPowerAction posts a reboot with no body', call: () => api.runServerPowerAction('9', VirtualServerAction.Reboot), method: HttpMethod.Post, url: '/api/portal/client/services/9/server/reboot' },
+  { name: 'rebuildServer posts the image id', call: () => api.rebuildServer('9', 'img-1'), method: HttpMethod.Post, url: '/api/portal/client/services/9/server/rebuild', body: { imageId: 'img-1' } },
+  { name: 'resetServerRootPassword posts with no body', call: () => api.resetServerRootPassword('9'), method: HttpMethod.Post, url: '/api/portal/client/services/9/server/root-password' },
+  { name: 'openServerConsole posts with no body', call: () => api.openServerConsole('9'), method: HttpMethod.Post, url: '/api/portal/client/services/9/server/console' },
 ]
 
 describe('useClientApi', () => {

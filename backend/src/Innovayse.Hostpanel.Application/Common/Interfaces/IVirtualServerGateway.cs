@@ -1,3 +1,4 @@
+using Innovayse.Hostpanel.Application.Provisioning.Common;
 using Innovayse.Hostpanel.Domain.Provisioning;
 using Innovayse.Hostpanel.Domain.Provisioning.Enums;
 
@@ -68,4 +69,64 @@ public interface IVirtualServerGateway
     /// </exception>
     /// <returns>A task that completes when the server is on the new plan.</returns>
     public Task ChangePlanAsync(ChangeAccountPackageOrder req, CancellationToken ct);
+
+    /// <summary>Powers a virtual server on or off, or restarts it; one already in the wanted state is success, so a retry is safe.</summary>
+    /// <param name="req">The service, the platform's reference for the server and the power action.</param>
+    /// <param name="ct">Cancellation token.</param>
+    /// <exception cref="Innovayse.Hostpanel.Domain.DomainRuleException">
+    /// Thrown with the platform's code when it does not have the server, does not support the action or refuses, and with
+    /// <c>PANEL_PLUGIN_UNAVAILABLE</c> when the plugin cannot be used.
+    /// </exception>
+    /// <returns>A task that completes when the platform did the work, found it done or accepted it.</returns>
+    public Task PowerAsync(VirtualServerPowerOrder req, CancellationToken ct);
+
+    /// <summary>Reinstalls a virtual server from an image, which erases its disk. Not idempotent: every call erases the disk again.</summary>
+    /// <param name="req">The service, the platform's reference for the server, the image and the root password to set.</param>
+    /// <param name="ct">Cancellation token.</param>
+    /// <exception cref="Innovayse.Hostpanel.Domain.DomainRuleException">
+    /// Thrown with the platform's code when it does not have the server, does not know the image, does not support the action or
+    /// refuses, and with <c>PANEL_PLUGIN_UNAVAILABLE</c> when the plugin cannot be used.
+    /// </exception>
+    /// <returns>The root password the rebuilt server has: the one the platform generated, or else the one in <paramref name="req"/>.</returns>
+    public Task<VirtualServerPasswordDto> RebuildAsync(VirtualServerRebuildOrder req, CancellationToken ct);
+
+    /// <summary>Sets the root password of a virtual server.</summary>
+    /// <param name="req">The service, the platform's reference for the server and the new password.</param>
+    /// <param name="ct">Cancellation token.</param>
+    /// <exception cref="Innovayse.Hostpanel.Domain.DomainRuleException">
+    /// Thrown with the platform's code when it does not have the server, rejects the password, does not support the action or refuses,
+    /// and with <c>PANEL_PLUGIN_UNAVAILABLE</c> when the plugin cannot be used.
+    /// </exception>
+    /// <returns>The root password the server has: the one the platform generated, or else the one in <paramref name="req"/>.</returns>
+    public Task<VirtualServerPasswordDto> ResetRootPasswordAsync(ChangeAccountPasswordOrder req, CancellationToken ct);
+
+    /// <summary>Opens a web console session on a virtual server. Every call issues a new address.</summary>
+    /// <param name="req">The service and the platform's reference for the server.</param>
+    /// <param name="ct">Cancellation token.</param>
+    /// <exception cref="Innovayse.Hostpanel.Domain.DomainRuleException">
+    /// Thrown with the platform's code when it does not have the server, does not support consoles or refuses, with
+    /// <c>SERVICE_VIRTUAL_SERVER_UPSTREAM_FAILED</c> when the address is not an https address without user info, or has no expiry, an
+    /// expiry that has passed or one beyond the host's cap, and with <c>PANEL_PLUGIN_UNAVAILABLE</c> when the plugin cannot be used.
+    /// </exception>
+    /// <returns>The address and when it expires; a secret the caller hands to the client once.</returns>
+    public Task<VirtualServerConsoleDto> CreateConsoleAsync(VirtualServerOrder req, CancellationToken ct);
+
+    /// <summary>Reads the state and resource use of a virtual server.</summary>
+    /// <param name="req">The service and the platform's reference for the server.</param>
+    /// <param name="ct">Cancellation token.</param>
+    /// <exception cref="Innovayse.Hostpanel.Domain.DomainRuleException">
+    /// Thrown with the platform's code when it does not have the server, does not support the read or refuses, and with
+    /// <c>PANEL_PLUGIN_UNAVAILABLE</c> when the plugin cannot be used.
+    /// </exception>
+    /// <returns>The reading; a figure the platform does not report is <see langword="null"/>.</returns>
+    public Task<VirtualServerUsageDto> GetUsageAsync(VirtualServerOrder req, CancellationToken ct);
+
+    /// <summary>Lists the images a virtual server on this platform can be rebuilt from.</summary>
+    /// <param name="ct">Cancellation token.</param>
+    /// <exception cref="Innovayse.Hostpanel.Domain.DomainRuleException">
+    /// Thrown with the platform's code when it does not support the read or refuses, and with <c>PANEL_PLUGIN_UNAVAILABLE</c> when the
+    /// plugin cannot be used.
+    /// </exception>
+    /// <returns>The images, each listed once.</returns>
+    public Task<IReadOnlyList<VirtualServerImageDto>> ListImagesAsync(CancellationToken ct);
 }

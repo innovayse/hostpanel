@@ -92,6 +92,27 @@ public abstract class BaseApiController : ControllerBase
         return Content(result.Value!, "text/plain", System.Text.Encoding.UTF8);
     }
 
+    /// <summary>200 with a one-time secret that no cache may keep, or the mapped refusal.</summary>
+    /// <remarks>
+    /// For an answer that is a credential the caller sees once (a root password, a console address): <c>Cache-Control: no-store</c>
+    /// on the success, so neither the browser nor a proxy in between keeps a copy for the next person at the same machine.
+    /// </remarks>
+    /// <typeparam name="T">The secret's DTO type.</typeparam>
+    /// <param name="result">The handler's outcome.</param>
+    /// <returns>The response.</returns>
+    protected IActionResult HandleSecret<T>(Result<T> result)
+    {
+        ArgumentNullException.ThrowIfNull(result);
+
+        if (result.IsFailure)
+        {
+            return MapFailure(result);
+        }
+
+        Response.Headers.CacheControl = "no-store";
+        return Ok(result.Value);
+    }
+
     /// <summary>204, or the mapped refusal.</summary>
     /// <param name="result">The handler's outcome.</param>
     /// <returns>The response.</returns>

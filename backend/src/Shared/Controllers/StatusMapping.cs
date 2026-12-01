@@ -59,7 +59,7 @@ public static class StatusMapping
             // PANEL_ACCOUNT_NOT_FOUND must not answer 404, which would read as a missing route; the names carry no CONFLICT /
             // ALREADY token and one carries NOT_FOUND.
             "PANEL_OPERATION_NOT_SUPPORTED" or "PANEL_ACCOUNT_NOT_FOUND" or "PANEL_PACKAGE_UNKNOWN" or "PANEL_USERNAME_INVALID"
-                or "PANEL_DOMAIN_INVALID" or "PANEL_PASSWORD_REJECTED" or "PANEL_LIMIT_REACHED" => new(409, "Conflict"),
+                or "PANEL_DOMAIN_INVALID" or "PANEL_PASSWORD_REJECTED" or "PANEL_IMAGE_UNKNOWN" or "PANEL_LIMIT_REACHED" => new(409, "Conflict"),
             // Exact rows: the panel refused the host's own credentials or the request outright, an upstream failure (502); the
             // access denied code must not answer 403, which would read as the caller lacking a permission.
             "PANEL_ACCESS_DENIED" or "PANEL_REFUSED" => new(502, "Bad Gateway"),
@@ -69,6 +69,9 @@ public static class StatusMapping
             // Exact rows: the account a service is added for is not on the server, or the panel cannot say, so the admin has to
             // confirm it: a state conflict, and neither name carries a CONFLICT / ALREADY token.
             "SERVICE_HOSTING_ACCOUNT_NOT_ON_SERVER" or "SERVICE_HOSTING_ACCOUNT_UNVERIFIED" => new(409, "Conflict"),
+            // Exact row: the service is not on a virtual server platform, so a virtual server action does not apply to it, a state
+            // conflict, and the name carries no CONFLICT token.
+            "SERVICE_NOT_VIRTUAL_SERVER" => new(409, "Conflict"),
             // Exact rows: the stored service or product is not ready to provision, a state conflict
             // rather than a malformed request, and neither name carries a CONFLICT token.
             "SERVICE_HOSTING_DETAILS_MISSING" or "CPANEL_USERNAME_INVALID" or "CPANEL_DOMAIN_INVALID" or "PRODUCT_PACKAGE_MISSING" or "PRODUCT_SERVER_GROUP_REQUIRED" => new(409, "Conflict"),

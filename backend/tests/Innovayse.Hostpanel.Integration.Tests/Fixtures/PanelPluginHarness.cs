@@ -6,6 +6,7 @@ using Hostpanel.Sdk.Plugins.VirtualServers;
 using Innovayse.Hostpanel.Application.Admin.Plugins.Common;
 using Innovayse.Hostpanel.Application.Admin.Servers.Common;
 using Innovayse.Hostpanel.Application.Admin.Servers.Extensions;
+using Innovayse.Hostpanel.Application.Common.Interfaces;
 using Innovayse.Hostpanel.Application.Common.Settings;
 using Innovayse.Hostpanel.Application.Plugins.Common;
 using Innovayse.Hostpanel.Application.Provisioning.Common;
@@ -16,6 +17,7 @@ using Innovayse.Hostpanel.Infrastructure.Provisioning;
 using Innovayse.Hostpanel.Infrastructure.Provisioning.Settings;
 using Innovayse.Hostpanel.Integration.Tests.Adapters.Plugins;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Abstractions;
 using Microsoft.Extensions.Options;
 
@@ -107,9 +109,14 @@ internal sealed class PanelPluginHarness : IDisposable
     /// <param name="implementation">The CLR type that answers, <see cref="FakePanelPlugin"/>, <see cref="FakeLoginlessPanelPlugin"/> or <see cref="FakeVirtualServerPlugin"/>.</param>
     /// <param name="enabled">Whether the plugin is switched on.</param>
     /// <param name="serverModule">The module id to declare and store; unique when omitted.</param>
+    /// <param name="extraCapabilities">Capabilities the manifest declares beyond the ones the implementation's interfaces imply, such as the console one.</param>
     /// <returns>The harness; dispose it when the test ends.</returns>
     public static async Task<PanelPluginHarness> CreateAsync(
-        IntegrationTestFactory factory, Type implementation, bool enabled = true, string? serverModule = null)
+        IntegrationTestFactory factory,
+        Type implementation,
+        bool enabled = true,
+        string? serverModule = null,
+        params string[] extraCapabilities)
     {
         var scope = factory.Services.CreateScope();
         var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
@@ -141,6 +148,7 @@ internal sealed class PanelPluginHarness : IDisposable
             capabilities.Add(PluginCapabilities.ProvisioningPanelPackages);
         }
 
+        capabilities.AddRange(extraCapabilities);
         var registry = PluginActivationTestSeeds.Registry(Plugin(pluginId, implementation, [module], [.. capabilities]));
         if (enabled)
         {
@@ -217,8 +225,9 @@ internal sealed class PanelPluginHarness : IDisposable
     }
 
     /// <summary>Builds the gateway the host's virtual server factory would hand out for the stored server.</summary>
+    /// <param name="logger">The logger the gateway writes to, or <see langword="null"/> to discard what it writes.</param>
     /// <returns>A gateway that reaches the plugin through the real caller.</returns>
-    public PanelPluginVirtualServerGateway Gateway()
+    public PanelPluginVirtualServerGateway Gateway(ILogger<PanelPluginVirtualServerGateway>? logger = null)
     {
         return new PanelPluginVirtualServerGateway(
             PluginId,
@@ -226,7 +235,8 @@ internal sealed class PanelPluginHarness : IDisposable
             Caller,
             new PanelConnectionReader(Db),
             _references,
-            NullLogger<PanelPluginVirtualServerGateway>.Instance);
+            Service<IClock>(),
+            logger ?? NullLogger<PanelPluginVirtualServerGateway>.Instance);
     }
 
     /// <summary>Builds the host's virtual server factory over the harness's registry, activator and caller.</summary>
@@ -241,6 +251,7 @@ internal sealed class PanelPluginHarness : IDisposable
             Caller,
             new PanelConnectionReader(Db),
             _references,
+            Service<IClock>(),
             NullLoggerFactory.Instance);
     }
 

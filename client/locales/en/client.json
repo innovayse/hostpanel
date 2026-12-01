@@ -164,6 +164,68 @@
       "tabOverview": "Overview",
       "tabChangePassword": "Change password",
       "tabSsh": "SSH keys",
+      "serverActions": {
+        "title": "Server controls",
+        "powerTitle": "Power",
+        "rebuildTitle": "Rebuild from an image",
+        "rebuildHint": "Reinstalls the operating system. Everything on the server's disk is erased and a new root password is issued.",
+        "image": "Operating system image",
+        "imagePlaceholder": "Choose an image",
+        "accessTitle": "Access",
+        "actions": {
+          "start": "Start",
+          "stop": "Stop",
+          "reboot": "Restart",
+          "rebuild": "Rebuild server",
+          "resetRootPassword": "New root password",
+          "console": "Open console"
+        },
+        "state": {
+          "Running": "Running",
+          "Stopped": "Stopped",
+          "Suspended": "Suspended",
+          "Provisioning": "Being set up"
+        },
+        "confirm": {
+          "stop": {
+            "title": "Stop this server?",
+            "description": "The server is switched off and everything it serves goes offline until you start it again.",
+            "confirm": "Stop"
+          },
+          "reboot": {
+            "title": "Restart this server?",
+            "description": "The server is restarted. Everything it serves is briefly unavailable.",
+            "confirm": "Restart"
+          },
+          "rebuild": {
+            "title": "Rebuild this server?",
+            "description": "The server is reinstalled with {image}. Everything on its disk is erased and cannot be recovered. A new root password is issued.",
+            "confirm": "Rebuild"
+          },
+          "resetRootPassword": {
+            "title": "Issue a new root password?",
+            "description": "The current root password stops working at once. The new one is shown once.",
+            "confirm": "Issue password"
+          }
+        },
+        "password": {
+          "title": "New root password",
+          "notice": "Copy it now. It is shown only once and cannot be shown again. Leaving this page or dismissing this box removes it from the screen.",
+          "dismiss": "I have saved it"
+        },
+        "usage": {
+          "title": "Usage",
+          "of": "{used} / {limit}",
+          "updated": "Updated {time}",
+          "empty": "The server has not reported any figures yet.",
+          "meters": {
+            "cpu": "Processor",
+            "memory": "Memory",
+            "disk": "Disk",
+            "bandwidth": "Traffic"
+          }
+        }
+      },
       "ssh": {
         "title": "SSH Keys",
         "hostname": "Hostname",

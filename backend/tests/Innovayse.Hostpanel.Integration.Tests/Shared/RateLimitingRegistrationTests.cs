@@ -148,6 +148,19 @@ public sealed class RateLimitingRegistrationTests
         limits.PluginOrderRead.Should().BeEquivalentTo(new RateLimitTierOptions { PermitLimit = 6, WindowSeconds = 60 });
     }
 
+    /// <summary>With nothing configured the virtual server tier has its documented budget, and the section binds it.</summary>
+    [Fact]
+    public void VirtualServerBudget_HasItsDocumentedDefaultAndIsBoundFromTheSection()
+    {
+        using var defaults = Build([]);
+        using var tuned = Build(new() { ["RateLimit:VirtualServer:PermitLimit"] = "12", ["RateLimit:VirtualServer:WindowSeconds"] = "30" });
+
+        defaults.GetRequiredService<IOptions<RateLimitOptions>>().Value.VirtualServer
+            .Should().BeEquivalentTo(new RateLimitTierOptions { PermitLimit = 30, WindowSeconds = 60 });
+        tuned.GetRequiredService<IOptions<RateLimitOptions>>().Value.VirtualServer
+            .Should().BeEquivalentTo(new RateLimitTierOptions { PermitLimit = 12, WindowSeconds = 30 });
+    }
+
     /// <summary>The plugin tiers and the stream cap are bound from the section.</summary>
     [Fact]
     public void PluginBudgets_AreBoundFromTheSection()
@@ -176,6 +189,7 @@ public sealed class RateLimitingRegistrationTests
     [InlineData("RateLimit:PluginHeavy:PermitLimit")]
     [InlineData("RateLimit:HostingResources:PermitLimit")]
     [InlineData("RateLimit:PluginOrderRead:PermitLimit")]
+    [InlineData("RateLimit:VirtualServer:PermitLimit")]
     public void PluginTierAboveGlobal_IsRefused(string key)
     {
         using var provider = Build(new() { ["RateLimit:Global:PermitLimit"] = "10", [key] = "11" });
@@ -198,6 +212,8 @@ public sealed class RateLimitingRegistrationTests
     [InlineData("RateLimit:PluginOrderRead:PermitLimit")]
     [InlineData("RateLimit:PluginOrderRead:WindowSeconds")]
     [InlineData("RateLimit:PluginStreamPermitLimit")]
+    [InlineData("RateLimit:VirtualServer:PermitLimit")]
+    [InlineData("RateLimit:VirtualServer:WindowSeconds")]
     public void NonPositivePluginBudget_IsRefused(string key)
     {
         using var provider = Build(new() { [key] = "0" });

@@ -241,6 +241,8 @@ visitor → [extra proxy] → edge (Caddy/nginx) → client portal → API
 | `RateLimit__Strict__WindowSeconds` | `60` | Длина строгого окна в секундах |
 | `RateLimit__SshKeys__PermitLimit` | `20` | Предел для конечных точек SSH-ключей за окно |
 | `RateLimit__SshKeys__WindowSeconds` | `60` | Длина окна SSH-ключей в секундах |
+| `RateLimit__VirtualServer__PermitLimit` | `30` | Предел действий с виртуальным сервером за окно (питание, пересборка, пароль root, консоль, использование, образы) |
+| `RateLimit__VirtualServer__WindowSeconds` | `60` | Длина окна действий с виртуальным сервером в секундах |
 | `RateLimit__HostingResources__PermitLimit` | `10` | Предел за окно для того, что плагин меняет на хостинге клиента (сайты и базы данных). Считается для каждого плагина и каждой учётной записи клиента |
 | `RateLimit__HostingResources__WindowSeconds` | `60` | Длина окна изменений хостинга в секундах |
 | `RateLimit__PluginOrderRead__PermitLimit` | `6` | Предел за окно для чтений, которые обратный вызов платёжного плагина может запросить у хоста. Считается для каждого плагина и каждого заказа шлюза |

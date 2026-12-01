@@ -3,10 +3,17 @@ using Innovayse.Hostpanel.Application.Billing.Queries.GetMyServiceInvoices;
 using Innovayse.Hostpanel.Application.Common.Interfaces;
 using Innovayse.Hostpanel.Application.Provisioning.Commands.ChangeMyServicePassword;
 using Innovayse.Hostpanel.Application.Provisioning.Commands.ChangePassword;
+using Innovayse.Hostpanel.Application.Provisioning.Commands.CreateMyServerConsole;
+using Innovayse.Hostpanel.Application.Provisioning.Commands.RebuildMyServer;
+using Innovayse.Hostpanel.Application.Provisioning.Commands.ResetMyServerRootPassword;
+using Innovayse.Hostpanel.Application.Provisioning.Commands.RunMyServerPowerAction;
+using Innovayse.Hostpanel.Application.Provisioning.Queries.GetMyServerCapabilities;
+using Innovayse.Hostpanel.Application.Provisioning.Queries.GetMyServerUsage;
 using Innovayse.Hostpanel.Application.Provisioning.Queries.GetMyServicePanelLoginDetails;
 using Innovayse.Hostpanel.Application.Provisioning.Queries.GetMyServicePanelSsoUrl;
 using Innovayse.Hostpanel.Application.Provisioning.Queries.GetPanelLoginDetails;
 using Innovayse.Hostpanel.Application.Provisioning.Queries.GetPanelSsoUrl;
+using Innovayse.Hostpanel.Application.Provisioning.Queries.ListMyServerImages;
 using Innovayse.Hostpanel.Application.Services.Commands.AddMySshKey;
 using Innovayse.Hostpanel.Application.Services.Commands.CancelMyService;
 using Innovayse.Hostpanel.Application.Services.Commands.CancelService;
@@ -109,6 +116,13 @@ public sealed class CallerScopedServiceMessageTests
         Assert.True(typeof(ICallerScopedServiceMessage).IsAssignableFrom(typeof(ListMySshKeysQuery)));
         Assert.True(typeof(ICallerScopedServiceMessage).IsAssignableFrom(typeof(AddMySshKeyCommand)));
         Assert.True(typeof(ICallerScopedServiceMessage).IsAssignableFrom(typeof(RevokeMySshKeyCommand)));
+        Assert.True(typeof(ICallerScopedServiceMessage).IsAssignableFrom(typeof(GetMyServerCapabilitiesQuery)));
+        Assert.True(typeof(ICallerScopedServiceMessage).IsAssignableFrom(typeof(GetMyServerUsageQuery)));
+        Assert.True(typeof(ICallerScopedServiceMessage).IsAssignableFrom(typeof(ListMyServerImagesQuery)));
+        Assert.True(typeof(ICallerScopedServiceMessage).IsAssignableFrom(typeof(RunMyServerPowerActionCommand)));
+        Assert.True(typeof(ICallerScopedServiceMessage).IsAssignableFrom(typeof(RebuildMyServerCommand)));
+        Assert.True(typeof(ICallerScopedServiceMessage).IsAssignableFrom(typeof(ResetMyServerRootPasswordCommand)));
+        Assert.True(typeof(ICallerScopedServiceMessage).IsAssignableFrom(typeof(CreateMyServerConsoleCommand)));
     }
 
     /// <summary>

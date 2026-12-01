@@ -441,6 +441,12 @@
 <data name="SERVICE_CREDENTIALS_UPSTREAM_FAILED" xml:space="preserve">
     <value>The hosting server did not return the account credentials. Try again in a few minutes, and contact support if it keeps failing.</value>
   </data>
+<data name="SERVICE_NOT_VIRTUAL_SERVER" xml:space="preserve">
+  <value>This service is not a virtual server, so the action does not apply to it.</value>
+</data>
+<data name="SERVICE_VIRTUAL_SERVER_UPSTREAM_FAILED" xml:space="preserve">
+  <value>The virtual server platform did not complete the action. Try again in a few minutes, and contact support if it keeps failing.</value>
+</data>
 <data name="PRODUCT_GROUP_NOT_FOUND" xml:space="preserve">
     <value>No such product group.</value>
   </data>
@@ -1674,6 +1680,9 @@
   </data>
   <data name="PANEL_PASSWORD_REJECTED" xml:space="preserve">
     <value>The control panel rejected the password. Choose a stronger one.</value>
+  </data>
+  <data name="PANEL_IMAGE_UNKNOWN" xml:space="preserve">
+    <value>The platform does not know the chosen image. Choose one from the list.</value>
   </data>
   <data name="PANEL_LIMIT_REACHED" xml:space="preserve">
     <value>The control panel has reached a limit, such as an account or resource quota, and cannot take this change. Free up capacity or raise the limit in the control panel.</value>

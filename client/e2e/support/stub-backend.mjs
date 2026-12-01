@@ -108,6 +108,7 @@ import {
   SERVICE_MANAGED,
   SERVICE_PANEL,
   SERVICE_PANEL_BY_HAND,
+  SERVICE_VIRTUAL_SERVER,
   SSH_ACCESS,
   SERVICE_PENDING,
   SERVICE_SUSPENDED,
@@ -123,6 +124,11 @@ import {
   WHOIS_RECORD,
   TWO_FACTOR,
   TWO_FACTOR_REFUSED,
+  VIRTUAL_SERVER_ACTIONS,
+  VIRTUAL_SERVER_CONSOLE_URL,
+  VIRTUAL_SERVER_IMAGES,
+  VIRTUAL_SERVER_PASSWORD,
+  VIRTUAL_SERVER_USAGE,
   PLUGIN_CHAT_PAUSE_MS,
   PLUGIN_FRAME_ORIGIN,
   PLUGIN_CHAT_REPLY,
@@ -264,9 +270,9 @@ let profile = { ...CLIENT }
 /**
  * Builds the services the stub starts with, so a reset can restore them.
  *
- * @returns {Record<string, unknown>[]} A fresh list: the set-up service with a domain, the set-up one without, the one that needs setup, the suspended one, the one on a plugin served server and the one whose panel cannot sign anybody in.
+ * @returns {Record<string, unknown>[]} A fresh list: the set-up service with a domain, the set-up one without, the one that needs setup, the suspended one, the one on a plugin served server, the one whose panel cannot sign anybody in and the virtual server.
  */
-const seedServices = () => [{ ...SERVICE }, { ...SERVICE_MANAGED }, { ...SERVICE_PENDING }, { ...SERVICE_SUSPENDED }, { ...SERVICE_PANEL }, { ...SERVICE_PANEL_BY_HAND }]
+const seedServices = () => [{ ...SERVICE }, { ...SERVICE_MANAGED }, { ...SERVICE_PENDING }, { ...SERVICE_SUSPENDED }, { ...SERVICE_PANEL }, { ...SERVICE_PANEL_BY_HAND }, { ...SERVICE_VIRTUAL_SERVER }]
 
 /** @type {Record<string, unknown>[]} The customer's services; a finished setup gives one a control-panel user, a reset restores them. */
 let services = seedServices()
@@ -297,6 +303,9 @@ let contacts = [{ ...SEEDED_CONTACT }]
 
 /** @type {Record<string, unknown>[]} The account's team; a removal changes it. */
 let team = [{ ...TEAM_OWNER }, { ...TEAM_MEMBER }]
+
+/** @type {string} The power state of the virtual server; a start, a stop and a reboot change it, a reset restores it. */
+let virtualServerState = 'Running'
 
 /** @type {Record<string, unknown>[]} SSH keys of the managed service; an add and a revoke change them, a reset empties them. */
 let sshKeys = []
@@ -771,6 +780,49 @@ const route = (method, path, body, res, query = new URLSearchParams(), language 
   if (isGet && panelSsoMatch) {
     send(res, 200, { url: PANEL_SSO_URL })
     return true
+  }
+  // The virtual server of one service: what it offers, its usage and images, the power actions, a rebuild, a root password and a
+  // console. Any other service is not a virtual server, so it offers nothing and refuses the actions as the API does.
+  const serverMatch = path.match(/^\/api\/me\/services\/(\d+)\/server\/([a-z-]+)$/)
+  if (serverMatch) {
+    const [, serviceId, action] = serverMatch
+    if (isGet && action === 'capabilities') {
+      send(res, 200, Number(serviceId) === SERVICE_VIRTUAL_SERVER.id ? { isVirtualServer: true, actions: VIRTUAL_SERVER_ACTIONS } : { isVirtualServer: false, actions: [] })
+      return true
+    }
+    if (Number(serviceId) !== SERVICE_VIRTUAL_SERVER.id) {
+      sendProblem(res, 409, 'SERVICE_NOT_VIRTUAL_SERVER', 'This service is not a virtual server.')
+      return true
+    }
+    if (isGet && action === 'usage') {
+      send(res, 200, { state: virtualServerState, ...VIRTUAL_SERVER_USAGE })
+      return true
+    }
+    if (isGet && action === 'images') {
+      send(res, 200, VIRTUAL_SERVER_IMAGES)
+      return true
+    }
+    if (method === 'POST' && (action === 'start' || action === 'stop' || action === 'reboot')) {
+      virtualServerState = action === 'stop' ? 'Stopped' : 'Running'
+      send(res, 204)
+      return true
+    }
+    if (method === 'POST' && action === 'rebuild') {
+      if (!VIRTUAL_SERVER_IMAGES.some((image) => image.id === body?.imageId)) {
+        sendProblem(res, 409, 'PANEL_IMAGE_UNKNOWN', 'The platform does not know the chosen image.')
+        return true
+      }
+      send(res, 200, { password: VIRTUAL_SERVER_PASSWORD })
+      return true
+    }
+    if (method === 'POST' && action === 'root-password') {
+      send(res, 200, { password: VIRTUAL_SERVER_PASSWORD })
+      return true
+    }
+    if (method === 'POST' && action === 'console') {
+      send(res, 200, { url: VIRTUAL_SERVER_CONSOLE_URL, expiresAt: new Date(Date.now() + 5 * 60 * 1000).toISOString() })
+      return true
+    }
   }
   if (isGet && path === `/api/me/plugins/${PANEL_PLUGIN.id}/icon`) {
     // Raw bytes: `send` would serialise the markup as a JSON string.
@@ -1291,6 +1343,7 @@ on('forge-unknown', { event: 'toggle', id: 'pages.9.title' })
     contacts = [{ ...SEEDED_CONTACT }]
     team = [{ ...TEAM_OWNER }, { ...TEAM_MEMBER }]
     sshKeys = []
+    virtualServerState = 'Running'
     pluginSiteStatus = PLUGIN_SITE.status
     pluginVersions = { stage: 14, live: 13 }
     lastSshKey = 0

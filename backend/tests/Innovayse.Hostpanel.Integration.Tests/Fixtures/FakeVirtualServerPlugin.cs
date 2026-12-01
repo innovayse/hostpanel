@@ -71,49 +71,65 @@ public sealed class FakeVirtualServerPlugin : IVirtualServerPlugin
     /// <inheritdoc/>
     public Task<PanelActionResult> StartServerAsync(PanelAccountContext context, CancellationToken ct)
     {
-        return Task.FromResult(PanelActionResult.NotSupported());
+        var script = FakeVirtualServerScript.For(context.Server);
+        script.Note(context);
+        return Task.FromResult(script.Start);
     }
 
     /// <inheritdoc/>
     public Task<PanelActionResult> StopServerAsync(PanelAccountContext context, CancellationToken ct)
     {
-        return Task.FromResult(PanelActionResult.NotSupported());
+        var script = FakeVirtualServerScript.For(context.Server);
+        script.Note(context);
+        return Task.FromResult(script.Stop);
     }
 
     /// <inheritdoc/>
     public Task<PanelActionResult> RebootServerAsync(PanelAccountContext context, CancellationToken ct)
     {
-        return Task.FromResult(PanelActionResult.NotSupported());
+        var script = FakeVirtualServerScript.For(context.Server);
+        script.Note(context);
+        return Task.FromResult(script.Reboot);
     }
 
     /// <inheritdoc/>
     public Task<ValueResult<VirtualServerRootPassword, PanelRefusalReason>> RebuildServerAsync(VirtualServerRebuildContext context, CancellationToken ct)
     {
-        return Task.FromResult(ValueResult<VirtualServerRootPassword, PanelRefusalReason>.NotSupported());
+        var script = FakeVirtualServerScript.For(context.Server);
+        script.Note(context);
+        return Task.FromResult(script.Rebuild);
     }
 
     /// <inheritdoc/>
     public Task<ValueResult<VirtualServerRootPassword, PanelRefusalReason>> ResetRootPasswordAsync(PanelChangePasswordContext context, CancellationToken ct)
     {
-        return Task.FromResult(ValueResult<VirtualServerRootPassword, PanelRefusalReason>.NotSupported());
+        var script = FakeVirtualServerScript.For(context.Server);
+        script.Note(context);
+        return Task.FromResult(script.ResetPassword);
     }
 
     /// <inheritdoc/>
     public Task<ValueResult<VirtualServerConsole, PanelRefusalReason>> CreateConsoleSessionAsync(PanelAccountContext context, CancellationToken ct)
     {
-        return Task.FromResult(ValueResult<VirtualServerConsole, PanelRefusalReason>.NotSupported());
+        var script = FakeVirtualServerScript.For(context.Server);
+        script.Note(context);
+        return Task.FromResult(script.Console);
     }
 
     /// <inheritdoc/>
     public Task<ValueResult<VirtualServerUsage, PanelRefusalReason>> GetServerUsageAsync(PanelAccountContext context, CancellationToken ct)
     {
-        return Task.FromResult(ValueResult<VirtualServerUsage, PanelRefusalReason>.NotSupported());
+        var script = FakeVirtualServerScript.For(context.Server);
+        script.Note(context);
+        return Task.FromResult(script.Usage);
     }
 
     /// <inheritdoc/>
     public Task<ValueResult<IReadOnlyList<VirtualServerImage>, PanelRefusalReason>> ListImagesAsync(VirtualServerCatalogContext context, CancellationToken ct)
     {
-        return Task.FromResult(ValueResult<IReadOnlyList<VirtualServerImage>, PanelRefusalReason>.NotSupported());
+        var script = FakeVirtualServerScript.For(context.Server);
+        script.Note(context);
+        return Task.FromResult(script.Images);
     }
 
     /// <inheritdoc/>

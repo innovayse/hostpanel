@@ -741,6 +741,12 @@
   <data name="ServicePasswordRequired" xml:space="preserve">
     <value>Գաղտնաբառը պարտադիր է։</value>
   </data>
+  <data name="ServerActionInvalid" xml:space="preserve">
+    <value>Ընտրեք սերվերի թույլատրելի գործողություն։</value>
+  </data>
+  <data name="ServerImageIdInvalid" xml:space="preserve">
+    <value>Ընտրեք տեղադրման պատկեր։</value>
+  </data>
   <data name="ServicePasswordInvalid" xml:space="preserve">
     <value>Գաղտնաբառը պետք է պարունակի առնվազն 8 նիշ։</value>
   </data>

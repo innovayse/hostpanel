@@ -18,6 +18,6 @@ The client portal is where you manage your hosting services, domains, invoices a
 - [Domains](./domains): manage nameservers, renewal, locks and transfers
 - [Support tickets](./tickets): open tickets and follow up
 
-## The menu on a phone
+## The menu on a phone or tablet {#the-menu-on-a-phone}
 
-On a phone the menu opens as a drawer from the menu button. While it is open the page does not scroll, Tab and Shift+Tab move only between the drawer's links, and Escape closes it and returns to the menu button.
+On a phone or a tablet the menu opens as a drawer from the menu button. While it is open the page does not scroll, Tab and Shift+Tab move only between the drawer's links, and Escape closes it and returns to the menu button.

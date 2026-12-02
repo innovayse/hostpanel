@@ -1,4 +1,3 @@
-using System.Security.Cryptography;
 using Innovayse.Hostpanel.Application.Admin.Servers.Common;
 using Innovayse.Hostpanel.Application.Clients.Extensions;
 using Innovayse.Hostpanel.Application.Common.Errors;
@@ -31,20 +30,14 @@ namespace Innovayse.Hostpanel.Application.Provisioning.Commands.ProvisionService
 /// </remarks>
 public sealed class ProvisionServiceHandler
 {
-    /// <summary>Length, in bytes, of the random password generated for a new hosting account.</summary>
-    private const int GeneratedPasswordByteLength = 12;
-
-    /// <summary>Length, in characters, the generated password is truncated to.</summary>
-    private const int GeneratedPasswordLength = 16;
-
     /// <summary>The module's data context.</summary>
     private readonly IHostpanelDbContext _context;
 
     /// <summary>The bus the service's product is read through.</summary>
     private readonly IMessageBus _bus;
 
-    /// <summary>Creates the provisioning provider configured for the selected server.</summary>
-    private readonly IProvisioningProviderFactory _providerFactory;
+    /// <summary>Lists the modules an order may be placed on and sends the create to the panel or the virtual server platform of the selected server.</summary>
+    private readonly ServiceProvisioningRouter _router;
 
     /// <summary>Selects the optimal server using the proportional-fill strategy.</summary>
     private readonly IServerSelector _serverSelector;
@@ -58,21 +51,21 @@ public sealed class ProvisionServiceHandler
     /// <summary>Initializes the handler.</summary>
     /// <param name="context">The module's data context.</param>
     /// <param name="bus">The bus the service's product is read through.</param>
-    /// <param name="providerFactory">Creates the provisioning provider configured for the selected server.</param>
+    /// <param name="router">Lists the modules an order may be placed on and sends the create to the panel or the virtual server platform of the selected server.</param>
     /// <param name="serverSelector">Selects the optimal server using the proportional-fill strategy.</param>
     /// <param name="logger">Logs a provider failure without putting its detail on the wire.</param>
     /// <param name="clock">Reads the current moment.</param>
     public ProvisionServiceHandler(
         IHostpanelDbContext context,
         IMessageBus bus,
-        IProvisioningProviderFactory providerFactory,
+        ServiceProvisioningRouter router,
         IServerSelector serverSelector,
         ILogger<ProvisionServiceHandler> logger,
         IClock clock)
     {
         _context = context;
         _bus = bus;
-        _providerFactory = providerFactory;
+        _router = router;
         _serverSelector = serverSelector;
         _logger = logger;
         _clock = clock;
@@ -127,7 +120,7 @@ public sealed class ProvisionServiceHandler
 
         // Only a server whose panel the factory can drive is ever chosen, in a group or not: any
         // other would only fail the order at the panel.
-        var supported = await _providerFactory.SupportedModulesAsync(ct);
+        var supported = await _router.SupportedModulesAsync(ct);
         ServerConnectionDto? server;
         if (product.ServerGroupId is { } groupId)
         {
@@ -153,7 +146,7 @@ public sealed class ProvisionServiceHandler
 
         // A staff-provisioned service may have no password yet; the generated one is stored with
         // the other details so the account's credentials are never known to the panel alone.
-        var password = string.IsNullOrEmpty(service.Password) ? GeneratePassword() : service.Password;
+        var password = string.IsNullOrEmpty(service.Password) ? HostingPasswordGenerator.Generate() : service.Password;
         service.AssignHostingAccount(service.Domain, service.Username, password);
 
         // Saved before the panel is called: if the answer is lost after the panel created the
@@ -170,7 +163,7 @@ public sealed class ProvisionServiceHandler
         // value); PROVISIONING_OUTCOME_UNKNOWN is a create that may or may not have happened, which is not a refusal: the service
         // stays Pending with its saved password and the retry adopts the account if the first attempt made it.
         var call = await PanelCall.RunAsync(
-            () => _providerFactory.CreateFor(server).ProvisionAsync(order, ct),
+            () => _router.ProvisionAsync(server, order, product.ImageId, ct),
             _logger, "Provisioning", service.Id, server.Id, ct, HostpanelErrorCodes.PROVISIONING_UPSTREAM_FAILED,
             HostpanelErrorCodes.CPANEL_USERNAME_INVALID, HostpanelErrorCodes.CPANEL_DOMAIN_INVALID, HostpanelErrorCodes.PROVISIONING_OUTCOME_UNKNOWN);
         if (call.IsFailure)
@@ -216,6 +209,13 @@ public sealed class ProvisionServiceHandler
             return Result.FailureCode(HostpanelErrorCodes.PROVISIONING_UPSTREAM_FAILED);
         }
 
+        // A platform that cannot set the password it was sent (a virtual server platform that generates the root password) answers the
+        // one it set: the service must hold that one, or the client is handed a password that does not work.
+        if (!string.IsNullOrEmpty(result.AssignedPassword))
+        {
+            service.AssignHostingAccount(service.Domain, service.Username, result.AssignedPassword);
+        }
+
         // Record the server alongside the activation: the suspend, unsuspend, terminate and
         // single-sign-on handlers all give up when ServerId is null, so a service activated
         // without one could never be acted on again. The billing period is anchored on the
@@ -254,13 +254,5 @@ public sealed class ProvisionServiceHandler
             // Nothing the read-back does may undo a provisioning that already succeeded and was saved.
             _logger.LogWarning(ex, "Service {ServiceId} was provisioned but reading its account back from the panel failed.", serviceId);
         }
-    }
-
-    /// <summary>Generates a cryptographically random password for the new hosting account.</summary>
-    /// <returns>A 16-character password string.</returns>
-    private static string GeneratePassword()
-    {
-        var bytes = RandomNumberGenerator.GetBytes(GeneratedPasswordByteLength);
-        return Convert.ToBase64String(bytes).Replace("=", string.Empty, StringComparison.Ordinal)[..GeneratedPasswordLength];
     }
 }

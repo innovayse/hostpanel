@@ -199,5 +199,26 @@
     "networkCsf": "CSF",
     "networkFirewalld": "firewalld",
     "networkUfw": "ufw"
+  },
+  "remote": {
+    "open": "Серверы платформы",
+    "title": "Серверы {name}",
+    "note": "Что хранит платформа в сравнении с вашими услугами. Здесь ничего не меняется автоматически.",
+    "unsupported": "Эта платформа не умеет перечислять свои серверы, поэтому сравнивать нечего.",
+    "empty": "На платформе нет серверов, и ни одна услуга ни на какой не указывает.",
+    "colState": "Состояние",
+    "colName": "Сервер",
+    "colStatus": "Статус",
+    "colPlan": "План",
+    "colService": "Услуга",
+    "stateLinked": "Связан",
+    "stateUnlinked": "Не связан с услугой",
+    "stateServiceMissing": "Отсутствует на платформе",
+    "statusActive": "Активен",
+    "statusSuspended": "Приостановлен",
+    "serviceNumber": "Услуга №{id}",
+    "planCpu": "{count} vCPU",
+    "planMemory": "{size} ОЗУ",
+    "planDisk": "{size} диск"
   }
 }

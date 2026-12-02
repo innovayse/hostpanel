@@ -139,7 +139,7 @@ public sealed class PanelPluginProvisioningProviderTests(IntegrationTestFactory 
     [InlineData(PanelRefusalReason.LimitReached, HostpanelErrorCodes.PANEL_LIMIT_REACHED)]
     [InlineData(PanelRefusalReason.AccessDenied, HostpanelErrorCodes.PANEL_ACCESS_DENIED)]
     [InlineData(PanelRefusalReason.Other, HostpanelErrorCodes.PANEL_REFUSED)]
-    [InlineData(PanelRefusalReason.ImageUnknown, HostpanelErrorCodes.PANEL_REFUSED)]
+    [InlineData(PanelRefusalReason.ImageUnknown, HostpanelErrorCodes.PANEL_IMAGE_UNKNOWN)]
     [InlineData(PanelRefusalReason.NameInvalid, HostpanelErrorCodes.PANEL_REFUSED)]
     public async Task Provision_Refused_ThrowsTheReasonsCodeAsync(PanelRefusalReason reason, string code)
     {

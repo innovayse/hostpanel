@@ -27,6 +27,8 @@ namespace Innovayse.Hostpanel.Application.Products.Common;
 /// <param name="MaxActiveServices">How many services of the product may be live at once, or null when unlimited.</param>
 /// <param name="OnePerClient">Whether a client may hold only one live service of the product.</param>
 /// <param name="Trial">The free-trial settings; the trial is off for a product that has none.</param>
+/// <param name="ImageId">The id of the image a virtual server of the product is created from, or null when it names none.</param>
+/// <param name="RebuildImageIds">The ids of the images a client may rebuild from; empty means every image the platform lists.</param>
 public sealed record ProductDto(
     int Id,
     int GroupId,
@@ -48,4 +50,6 @@ public sealed record ProductDto(
     bool IsDigitalService,
     int? MaxActiveServices,
     bool OnePerClient,
-    ProductTrialDto Trial);
+    ProductTrialDto Trial,
+    string? ImageId,
+    IReadOnlyList<string> RebuildImageIds);

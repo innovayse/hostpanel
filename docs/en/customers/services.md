@@ -52,6 +52,24 @@ Click a service to open it. The **Overview** tab shows your plan, billing detail
 - **Request Cancellation**: choose **Immediate** (cancels straight away) or **End of Billing Period** (runs until the end of the current period), enter a reason and click **Submit Cancellation Request**. Requires the **Place New Orders/Upgrades/Cancellations** permission.
 - **Change Plan**: the **Change Plan** tab lists the other plans of the same product group with the prorated amount for the rest of the current billing period. An upgrade raises an invoice and the plan changes once you pay it. A downgrade credits the amount to your balance, at once or after staff approve it, depending on how your provider has set it up.
 
+## Virtual server controls {#virtual-server-controls}
+
+When a service runs on a virtual server, its **Overview** tab shows a **Server controls** card. It is offered only while the service is **Active**, and what it lists depends on the platform your provider uses.
+
+| Control | What it does |
+|---------|--------------|
+| **Start**, **Stop**, **Restart** | Switch the server on, switch it off or restart it. **Stop** and **Restart** ask you to confirm first, because everything the server serves goes offline. |
+| **Rebuild server** | Choose an operating system image and reinstall the server with it. Everything on the server's disk is erased and cannot be recovered. A new root password is shown once. |
+| **New root password** | Issues a new root password. The current one stops working at once, and the new one is shown once. |
+| **Open console** | Opens the server's web console in a new tab. The address works for a short time only and is never shown on the page. Not every platform offers it. |
+| **Usage** | The server's state (Running, Stopped, Suspended or Being set up) and its processor, memory, disk and traffic use. A figure the platform does not report is left out. |
+
+<Callout type="danger">
+A root password is shown only once and is not stored anywhere, not even by the host. Copy it when it appears; if you lose it, issue a new one.
+</Callout>
+
+Reading the usage and the list of images needs the **View Products & Services** permission. Starting, stopping, restarting, rebuilding, a new root password and the console need **View & Modify Product Passwords**. If the platform refuses an action you see its message, and nothing changes.
+
 ## SSH keys
 
 An SSH key is a pair of files: a private key that stays on your computer and a public key that you add to a server. When you connect, the server checks that your private key matches the public key on file. You never need a password, and your private key never leaves your computer.

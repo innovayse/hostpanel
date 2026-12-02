@@ -798,6 +798,12 @@
   <data name="ServicePasswordRequired" xml:space="preserve">
     <value>Das Passwort ist erforderlich.</value>
   </data>
+  <data name="ServerActionInvalid" xml:space="preserve">
+    <value>Wählen Sie eine gültige Serveraktion.</value>
+  </data>
+  <data name="ServerImageIdInvalid" xml:space="preserve">
+    <value>Wählen Sie ein Image zur Installation.</value>
+  </data>
   <data name="ServicePasswordInvalid" xml:space="preserve">
     <value>Das Passwort muss mindestens 8 Zeichen lang sein.</value>
   </data>

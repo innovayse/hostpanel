@@ -3,7 +3,9 @@
  * Dropdown menu of named actions behind one trigger button.
  *
  * The trigger shows the `default` slot (a horizontal ellipsis icon when the slot is empty) and carries an accessible label
- * (`ariaLabel`, "Actions" by default). Destructive actions move to the end of the list in the danger tone; each still
+ * (`ariaLabel`, "Actions" by default).
+ * With `block` the trigger fills the width of its parent, so a whole card can be the trigger.
+ * Destructive actions move to the end of the list in the danger tone; each still
  * asks for confirmation in its own `onSelect`. The menu closes on Escape, on a click outside the component, and after
  * any action is activated. The list is drawn in the page body (a teleport), because a frosted card around it would
  * otherwise become the containing block of a fixed box; on a phone (below `sm`) the same list is a bottom sheet titled with
@@ -46,8 +48,11 @@ const props = withDefaults(defineProps<{
   menuTestid?: string
   /** The trigger edge the menu lines up with: the end edge (growing leftwards) by default, the start edge for a trigger at the left of the screen. */
   align?: FloatingAlign
+  /** Stretches the trigger over the full width of its parent, for a slot that draws a whole card; an inline trigger by default. */
+  block?: boolean
 }>(), {
   align: FloatingAlign.End,
+  block: false,
 })
 
 /** Resolves the locale keys of the menu's own captions. */
@@ -149,7 +154,7 @@ watch(open, async (val) => {
 </script>
 
 <template>
-  <div v-if="ordered.length > 0" ref="root" class="relative inline-block" @focusout="onFocusOut">
+  <div v-if="ordered.length > 0" ref="root" class="relative" :class="block ? 'block w-full' : 'inline-block'" @focusout="onFocusOut">
     <!-- Trigger: the slot content, an ellipsis by default -->
     <button
       ref="trigger"
@@ -157,7 +162,8 @@ watch(open, async (val) => {
       :aria-label="triggerLabel"
       aria-haspopup="menu"
       :aria-expanded="open"
-      class="group inline-flex items-center justify-center rounded-control focus-visible:outline-2 focus-visible:outline-primary-500"
+      class="group items-center rounded-control focus-visible:outline-2 focus-visible:outline-primary-500"
+      :class="block ? 'flex w-full text-left' : 'inline-flex justify-center'"
       :data-testid="triggerTestid"
       @click="toggle"
       @keydown="onKeydown"

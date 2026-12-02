@@ -55,6 +55,8 @@ const plan: Product = {
   maxActiveServices: null,
   onePerClient: false,
   trial: { enabled: false, days: 14, autoConvert: true, reminderDays: [3, 1], gracePeriodDays: 3 },
+  imageId: null,
+  rebuildImageIds: [],
 }
 
 /** The address the screen is registered under. */

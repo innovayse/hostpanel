@@ -12,6 +12,7 @@ import type { Locator, Page } from '@playwright/test'
 import { expect, test } from './support/test'
 import { PLUGIN_CHAT_REPLY, PLUGIN_ID, PLUGIN_SITE, PLUGIN_TEXTS } from './support/fixtures.mjs'
 import { resetStub, signIn, stubRequests, waitForHydration } from './support/helpers'
+import { CLIENT_DASHBOARD_PATH } from '../constants/clientRoutes'
 
 /** Each published language with the path prefix that selects it (English has none). */
 const LANGUAGES = [
@@ -34,7 +35,8 @@ for (const { language, prefix } of LANGUAGES) {
       await context.addCookies([{ name: 'color-mode', value: mode, url: baseURL ?? 'http://127.0.0.1:3100' }])
       const text = PLUGIN_TEXTS[language]
 
-      await page.goto(`${prefix}/client`)
+      // `/client` itself is no page (the client area starts at its dashboard), so a visit there shows the not-found page without the menu.
+      await page.goto(`${prefix}${CLIENT_DASHBOARD_PATH}`)
       await waitForHydration(page)
       if (mode === 'dark') {
         await expect(page.locator('html')).toHaveClass(/\bdark\b/)
@@ -56,7 +58,7 @@ for (const { language, prefix } of LANGUAGES) {
 
       // A row opens the site page, its parameter filled from the row.
       await row.getByTestId('plugin-table-row-open').click()
-      await expect(page).toHaveURL(new RegExp(`/client/apps/${PLUGIN_ID}/sites/${PLUGIN_SITE.id}$`))
+      await expect(page).toHaveURL(new RegExp(`${prefix}/client/apps/${PLUGIN_ID}/sites/${PLUGIN_SITE.id}$`))
       await expect(page.getByTestId('plugin-stat')).toContainText(PLUGIN_SITE.status)
 
       // Publishing calls the plugin and makes the stat read again.

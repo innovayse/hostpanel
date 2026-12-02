@@ -3469,6 +3469,10 @@ namespace Innovayse.Hostpanel.Infrastructure.Migrations
                     b.Property<int>("GroupId")
                         .HasColumnType("integer");
 
+                    b.Property<string>("ImageId")
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)");
+
                     b.Property<bool>("IsDigitalService")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("boolean")
@@ -3497,6 +3501,12 @@ namespace Innovayse.Hostpanel.Infrastructure.Migrations
                     b.Property<string>("PackageName")
                         .HasMaxLength(100)
                         .HasColumnType("character varying(100)");
+
+                    b.Property<string>("RebuildImageIds")
+                        .IsRequired()
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("jsonb")
+                        .HasDefaultValueSql("'[]'::jsonb");
 
                     b.Property<int?>("ServerGroupId")
                         .HasColumnType("integer");

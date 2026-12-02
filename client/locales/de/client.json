@@ -164,6 +164,68 @@
       "tabOverview": "Übersicht",
       "tabChangePassword": "Passwort ändern",
       "tabSsh": "SSH-Schlüssel",
+      "serverActions": {
+        "title": "Serversteuerung",
+        "powerTitle": "Betrieb",
+        "rebuildTitle": "Aus einem Image neu aufsetzen",
+        "rebuildHint": "Das Betriebssystem wird neu installiert. Alles auf der Festplatte des Servers wird gelöscht und ein neues Root-Passwort wird vergeben.",
+        "image": "Betriebssystem-Image",
+        "imagePlaceholder": "Image auswählen",
+        "accessTitle": "Zugang",
+        "actions": {
+          "start": "Starten",
+          "stop": "Stoppen",
+          "reboot": "Neu starten",
+          "rebuild": "Server neu aufsetzen",
+          "resetRootPassword": "Neues Root-Passwort",
+          "console": "Konsole öffnen"
+        },
+        "state": {
+          "Running": "Läuft",
+          "Stopped": "Gestoppt",
+          "Suspended": "Gesperrt",
+          "Provisioning": "Wird eingerichtet"
+        },
+        "confirm": {
+          "stop": {
+            "title": "Diesen Server stoppen?",
+            "description": "Der Server wird ausgeschaltet und alles, was auf ihm läuft, ist nicht erreichbar, bis Sie ihn wieder starten.",
+            "confirm": "Stoppen"
+          },
+          "reboot": {
+            "title": "Diesen Server neu starten?",
+            "description": "Der Server wird neu gestartet. Alles, was auf ihm läuft, ist kurz nicht erreichbar.",
+            "confirm": "Neu starten"
+          },
+          "rebuild": {
+            "title": "Diesen Server neu aufsetzen?",
+            "description": "Der Server wird mit {image} neu installiert. Alles auf seiner Festplatte wird gelöscht und lässt sich nicht wiederherstellen. Ein neues Root-Passwort wird vergeben.",
+            "confirm": "Neu aufsetzen"
+          },
+          "resetRootPassword": {
+            "title": "Neues Root-Passwort vergeben?",
+            "description": "Das aktuelle Root-Passwort funktioniert sofort nicht mehr. Das neue wird einmalig angezeigt.",
+            "confirm": "Passwort vergeben"
+          }
+        },
+        "password": {
+          "title": "Neues Root-Passwort",
+          "notice": "Kopieren Sie es jetzt. Es wird nur einmal angezeigt und kann nicht erneut angezeigt werden. Wenn Sie die Seite verlassen oder dieses Feld schließen, verschwindet es vom Bildschirm.",
+          "dismiss": "Ich habe es gespeichert"
+        },
+        "usage": {
+          "title": "Auslastung",
+          "of": "{used} / {limit}",
+          "updated": "Aktualisiert {time}",
+          "empty": "Der Server hat noch keine Werte gemeldet.",
+          "meters": {
+            "cpu": "Prozessor",
+            "memory": "Arbeitsspeicher",
+            "disk": "Festplatte",
+            "bandwidth": "Datenverkehr"
+          }
+        }
+      },
       "ssh": {
         "title": "SSH-Schlüssel",
         "hostname": "Hostname",

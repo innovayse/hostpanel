@@ -15,7 +15,7 @@ public static class PanelOutcomeExtensions
     /// <param name="reason">The reason the plugin gave, or <see langword="null"/> when it gave none.</param>
     /// <returns>
     /// The code that names the reason; <c>PANEL_REFUSED</c> for <see cref="PanelRefusalReason.Other"/>, for a reason the host does
-    /// not name yet (the virtual server ones until they are mapped) and for no reason at all.
+    /// not name yet (the virtual server name one) and for no reason at all.
     /// </returns>
     public static string ToErrorCode(this PanelRefusalReason? reason)
     {
@@ -25,6 +25,7 @@ public static class PanelOutcomeExtensions
             PanelRefusalReason.UsernameInvalid => HostpanelErrorCodes.PANEL_USERNAME_INVALID,
             PanelRefusalReason.DomainInvalid => HostpanelErrorCodes.PANEL_DOMAIN_INVALID,
             PanelRefusalReason.PasswordRejected => HostpanelErrorCodes.PANEL_PASSWORD_REJECTED,
+            PanelRefusalReason.ImageUnknown => HostpanelErrorCodes.PANEL_IMAGE_UNKNOWN,
             PanelRefusalReason.LimitReached => HostpanelErrorCodes.PANEL_LIMIT_REACHED,
             PanelRefusalReason.AccessDenied => HostpanelErrorCodes.PANEL_ACCESS_DENIED,
             _ => HostpanelErrorCodes.PANEL_REFUSED,

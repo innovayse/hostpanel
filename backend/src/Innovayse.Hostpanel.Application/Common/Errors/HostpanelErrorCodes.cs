@@ -877,10 +877,22 @@ public static class HostpanelErrorCodes
     /// <summary>The provisioning provider could not return the account's credentials (502).</summary>
     public const string SERVICE_CREDENTIALS_UPSTREAM_FAILED = "SERVICE_CREDENTIALS_UPSTREAM_FAILED";
 
+    /// <summary>The service is not on a virtual server platform, so a virtual server action does not apply to it (409).</summary>
+    public const string SERVICE_NOT_VIRTUAL_SERVER = "SERVICE_NOT_VIRTUAL_SERVER";
+
+    /// <summary>
+    /// The virtual server platform failed on a server action, or its plugin answered a console address the host will not hand on
+    /// (not https, user info in it, no expiry or one that is past or too far away) (502).
+    /// </summary>
+    public const string SERVICE_VIRTUAL_SERVER_UPSTREAM_FAILED = "SERVICE_VIRTUAL_SERVER_UPSTREAM_FAILED";
+
     // Admin: servers
 
     /// <summary>The id names no configured provisioning server (404).</summary>
     public const string SERVER_NOT_FOUND = "SERVER_NOT_FOUND";
+
+    /// <summary>The server is not served by a virtual server plugin, so a plan, image or server listing does not apply to it (409).</summary>
+    public const string SERVER_NOT_VIRTUAL_SERVER = "SERVER_NOT_VIRTUAL_SERVER";
 
     /// <summary>The id names no configured server group (404).</summary>
     public const string SERVER_GROUP_NOT_FOUND = "SERVER_GROUP_NOT_FOUND";
@@ -940,6 +952,9 @@ public static class HostpanelErrorCodes
 
     /// <summary>The panel rejected the password (409).</summary>
     public const string PANEL_PASSWORD_REJECTED = "PANEL_PASSWORD_REJECTED";
+
+    /// <summary>The platform does not know the image a virtual server is to be installed from (409).</summary>
+    public const string PANEL_IMAGE_UNKNOWN = "PANEL_IMAGE_UNKNOWN";
 
     /// <summary>The panel reached a limit and cannot take the change (409).</summary>
     public const string PANEL_LIMIT_REACHED = "PANEL_LIMIT_REACHED";
@@ -2049,7 +2064,7 @@ public static class HostpanelErrorCodes
     /// </summary>
     public const string PRODUCT_OPTION_GROUP_ORDER_MISMATCH = "PRODUCT_OPTION_GROUP_ORDER_MISMATCH";
 
-    /// <summary>The service is not Active, so it cannot be suspended (400): <see cref="Domain.Services.ClientService.Suspend"/>.</summary>
+    /// <summary>The service is not Active, so it cannot be suspended (400): <see cref="Domain.Services.ClientService.Suspend"/>, and a client may not run an action on its virtual server.</summary>
     public const string SERVICE_NOT_ACTIVE = Domain.Services.ServicesErrors.ServiceNotActive;
 
     /// <summary>The service is not Active, so it cannot change plan (400): <see cref="Domain.Services.ClientService.ChangePlan"/>.</summary>

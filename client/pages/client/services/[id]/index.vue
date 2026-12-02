@@ -51,6 +51,8 @@
             </UiAlert>
             <ClientServicesServiceDetailsCard :service="service" :currency="clientCurrency" />
             <ClientServicesServiceServerCard :service="service" :hosting-info="hostingInfo" />
+            <!-- Asks for the server's capabilities, so only a service that can be active is shown it; the card draws nothing for any other kind. -->
+            <ClientServicesServiceServerActionsCard v-if="service.status === ServiceStatus.Active" :service-id="serviceId" />
             <ClientServicesServiceQuickActions
               :service="service"
               :sso-loading="ssoLoading"
@@ -87,7 +89,7 @@
 <script setup lang="ts">
 /**
  * Service detail: header and notices, a side menu and the panel it selects (overview with
- * the suspension reason, details, server and usage, and invoices; change password; change plan; request cancellation). Every
+ * the suspension reason, details, server and usage, the virtual server's controls for an active service, and invoices; change password; change plan; request cancellation). Every
  * in-flight flag and refusal sentence belongs to the service management store; the panels read
  * them there. A service that has no control-panel account yet is sent to its setup wizard. The
  * tabs plugins add follow the host's own, each an isolated widget.

@@ -52,6 +52,9 @@ const props = withDefaults(defineProps<Props>(), {
 /** The plugin store: the index's pages a link may open. */
 const store = usePluginsStore()
 
+/** Prefixes a path with the reader's language, so opening a plugin page keeps it. */
+const localePath = useLocalePath()
+
 /** How many times each block id was asked to read again; a block watches its own count. */
 const refreshes = ref<Record<string, number>>({})
 
@@ -117,7 +120,7 @@ const open = (link: PluginPageLink, row: unknown): void => {
   }
   const path = fillPluginPath(page.path, values)
   if (path !== null) {
-    void navigateTo(clientPluginPagePath(props.pluginId, path))
+    void navigateTo(localePath(clientPluginPagePath(props.pluginId, path)))
   }
 }
 

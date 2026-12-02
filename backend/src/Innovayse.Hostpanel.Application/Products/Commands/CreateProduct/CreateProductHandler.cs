@@ -76,6 +76,7 @@ public sealed class CreateProductHandler
         // 0 and null both mean unlimited, which the aggregate stores as null.
         product.SetMaxActiveServices(cmd.MaxActiveServices is > 0 ? cmd.MaxActiveServices : null);
         product.SetOnePerClient(cmd.OnePerClient);
+        product.SetImages(cmd.ImageId, cmd.RebuildImageIds ?? []);
 
         // Hidden is the Inactive status: the public catalogue and order paths only take active products.
         if (cmd.IsHidden)

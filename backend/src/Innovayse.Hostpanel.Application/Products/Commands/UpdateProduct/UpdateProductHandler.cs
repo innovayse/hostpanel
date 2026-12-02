@@ -101,6 +101,12 @@ public sealed class UpdateProductHandler
             product.SetOnePerClient(onePerClient);
         }
 
+        // Null keeps the stored image or list; an empty one clears it.
+        if (cmd.ImageId is not null || cmd.RebuildImageIds is not null)
+        {
+            product.SetImages(cmd.ImageId ?? product.ImageId, cmd.RebuildImageIds ?? product.RebuildImageIds);
+        }
+
         // Hidden is the Inactive status; null leaves the status as stored.
         if (cmd.IsHidden == true)
         {

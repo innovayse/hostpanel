@@ -119,6 +119,8 @@ it restarts itself. The plugin manager shows where each change stands:
 | Loaded and running | The new version is loaded and answers. |
 | Failed | The new version could not be loaded. The row shows the reason and the version that was restored. |
 
+While an install, update, removal, upload or restart runs, a window shows the plugin, a progress bar, the elapsed time and each step. The window cannot be closed until the job ends. When the job fails, the heading says so, the bar is hidden, the failed step is marked red and the reason is shown below it.
+
 ### Reloading one plugin in place
 
 Every plugin is loaded in its own unloadable .NET load context. A change is reloaded in place when the plugin is already

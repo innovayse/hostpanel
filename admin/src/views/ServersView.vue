@@ -22,6 +22,7 @@ import { UiTone } from '@/utils/ui/tone'
 import ServerCard from '@/components/servers/ServerCard.vue'
 import GroupFormModal from '@/components/servers/GroupFormModal.vue'
 import ServerFormModal from '@/components/servers/ServerFormModal.vue'
+import ServerRemoteServersModal from '@/components/servers/ServerRemoteServersModal.vue'
 import ServerSshSettingsModal from '@/components/servers/ServerSshSettingsModal.vue'
 import UiButton from '@/components/ui/UiButton.vue'
 import UiDetailCards from '@/components/ui/UiDetailCards.vue'
@@ -44,7 +45,7 @@ import UiRowActions from '@/components/ui/UiRowActions.vue'
 import type { UiMenuAction } from '@/utils/ui/menu'
 import { UiTableDensity } from '@/utils/ui/injection'
 import type { UiSelectOption } from '@/utils/ui/select'
-import { SERVER_STATE_KEYS, serverOnlineMessage } from '@/lib/servers'
+import { SERVER_STATE_KEYS, isPluginServer, serverOnlineMessage } from '@/lib/servers'
 import { useListQuery } from '@/composables/useListQuery'
 import UiText from '@/components/ui/UiText.vue'
 import { useOutcomeToast } from '@/composables/useOutcomeToast'
@@ -100,6 +101,9 @@ const showGroupModal = ref(false)
 
 /** The server awaiting delete confirmation, or null when nothing is staged. */
 const deleteServerTarget = ref<ServerDto | null>(null)
+
+/** Server whose platform servers dialog is open, null when closed. */
+const remoteServerTarget = ref<ServerDto | null>(null)
 
 /** Server whose SSH key management settings dialog is open, null when closed. */
 const sshServerTarget = ref<ServerDto | null>(null)
@@ -380,6 +384,11 @@ const serverActions = (server: ServerDto): UiMenuAction[] => {
    */
   const onSsh = (): void => { sshServerTarget.value = server }
   /**
+   * Opens the dialog of the servers the platform behind this server row holds.
+   * @returns Nothing.
+   */
+  const onRemote = (): void => { remoteServerTarget.value = server }
+  /**
    * Opens the edit dialog for this server row.
    * @returns Nothing.
    */
@@ -389,9 +398,14 @@ const serverActions = (server: ServerDto): UiMenuAction[] => {
    * @returns Nothing.
    */
   const onDelete = (): void => { deleteServerTarget.value = server }
+  // Only a server a plugin declares can stand for a virtual server platform; the API tells a hosting panel plugin apart when asked.
+  const remote: UiMenuAction[] = isPluginServer(server, store.moduleOptions)
+    ? [{ label: t('servers.remote.open'), icon: Icon.Cloud, testid: `server-remote-${server.id}`, onSelect: onRemote }]
+    : []
   return [
     { label: t('shared.testConnection'), icon: Icon.Zap, testid: `server-test-${server.id}`, disabled: testingIds.value.includes(server.id), onSelect: onTest },
     { label: t('servers.ssh.open'), icon: Icon.Terminal, testid: `server-ssh-${server.id}`, onSelect: onSsh },
+    ...remote,
     { label: t('shared.edit'), icon: Icon.Edit, testid: `server-edit-${server.id}`, onSelect: onEdit },
     { label: t('shared.delete'), icon: Icon.Trash, testid: `server-delete-${server.id}`, onSelect: onDelete, danger: true },
   ]
@@ -565,6 +579,13 @@ onMounted(() => {
       :server-id="sshServerTarget.id"
       :server-name="sshServerTarget.name"
       @close="sshServerTarget = null"
+    />
+
+    <ServerRemoteServersModal
+      v-if="remoteServerTarget"
+      :server-id="remoteServerTarget.id"
+      :server-name="remoteServerTarget.name"
+      @close="remoteServerTarget = null"
     />
 
     <ServerFormModal

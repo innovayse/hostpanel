@@ -33,11 +33,12 @@ test('a visitor configures a bundle and the order carries the bundle with its li
   // Nothing can be continued with until the domain is picked.
   await expect(page.getByTestId('bundle-continue')).toBeDisabled()
 
-  // A yearly cycle for each component.
-  await page.getByTestId(`bundle-cycle-${PLAN.id}`).click()
-  await page.getByTestId('ui-select-option-annual').click()
-  await page.getByTestId(`bundle-cycle-${MAILBOX_PLAN.id}`).click()
-  await page.getByTestId('ui-select-option-annual').click()
+  // A yearly cycle for each component; every component has its own cycle list, so each choice is made inside its row.
+  for (const product of [PLAN, MAILBOX_PLAN]) {
+    const row = page.getByTestId(`bundle-component-${product.id}`)
+    await row.getByTestId(`bundle-cycle-${product.id}`).click()
+    await row.getByTestId('ui-select-option-annual').click()
+  }
 
   // Search the domain and pick the available result.
   await page.getByTestId('bundle-domain-input').fill(FREE_TERM)

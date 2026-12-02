@@ -199,5 +199,26 @@
     "networkCsf": "CSF",
     "networkFirewalld": "firewalld",
     "networkUfw": "ufw"
+  },
+  "remote": {
+    "open": "Հարթակի սերվերներ",
+    "title": "{name}-ի սերվերները",
+    "note": "Այն, ինչ պահում է հարթակը՝ համեմատած ձեր ծառայությունների հետ։ Այստեղ ոչինչ ավտոմատ չի փոխվում։",
+    "unsupported": "Այս հարթակը չի կարող թվարկել իր սերվերները, ուստի համեմատելու բան չկա։",
+    "empty": "Հարթակը սերվեր չունի, և ոչ մի ծառայություն սերվերի վրա չի մատնանշում։",
+    "colState": "Վիճակ",
+    "colName": "Սերվեր",
+    "colStatus": "Կարգավիճակ",
+    "colPlan": "Պլան",
+    "colService": "Ծառայություն",
+    "stateLinked": "Կապված է",
+    "stateUnlinked": "Ծառայության հետ կապված չէ",
+    "stateServiceMissing": "Բացակայում է հարթակում",
+    "statusActive": "Ակտիվ",
+    "statusSuspended": "Կասեցված",
+    "serviceNumber": "Ծառայություն #{id}",
+    "planCpu": "{count} vCPU",
+    "planMemory": "{size} RAM",
+    "planDisk": "{size} սկավառակ"
   }
 }

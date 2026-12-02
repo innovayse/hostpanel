@@ -12,6 +12,9 @@ namespace Innovayse.Hostpanel.Application.Provisioning.Common;
 /// </summary>
 public static class PanelCall
 {
+    /// <summary>The service id given for a call made for a server and no service, such as an admin listing a platform's plans.</summary>
+    public const int NoServiceId = 0;
+
     /// <summary>Runs the call and maps what it throws.</summary>
     /// <typeparam name="T">What the call returns.</typeparam>
     /// <param name="call">The provider call.</param>

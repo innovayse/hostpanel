@@ -551,6 +551,41 @@ exists, so create must be idempotent by user name and answer `AlreadyApplied` fo
 token and `Password`, with `Port` null because the host keeps no panel port. The secrets print as `***` in a log line or an exception, and
 the plugin logs none of them. The stored password is read for a plugin call only; no provider built into the host receives it.
 
+### Virtual server plugins {#virtual-server-plugins}
+
+A `Provisioning` plugin that declares `virtualServer` and implements `IVirtualServerPlugin` is called for every server whose module it
+serves, through the same provisioning code as a hosting panel: a virtual server is a service on a server the host knows. Which kind of
+plugin drives a service is decided in one place, from the capability of the plugin that serves the server's module, never from the
+module's name. A module that a hosting panel plugin also serves stays with the panel plugin.
+
+| Operation | When the host calls it |
+| --- | --- |
+| `CreateServerAsync` | an order is provisioned. The service's domain is the server's name and host name (it is stored before the first call, so a retry sends the same name and the plugin answers `AlreadyApplied` with the same reference), the product's package name is the plan and the service's password is the root password. The product names no image yet, so the image id is empty. |
+| `SuspendServerAsync`, `UnsuspendServerAsync` | staff or the billing cycle suspend or unsuspend the service. |
+| `TerminateServerAsync` | the service is terminated. A server the platform no longer has counts as done. |
+| `ChangePlanAsync` | **Change package** on the service. |
+| `TestServerConnectionAsync` | **Test connection** on the server in the admin panel. |
+| `StartServerAsync`, `StopServerAsync`, `RebootServerAsync` | the client runs **Start**, **Stop** or **Restart** on the **Server controls** card of an Active service. |
+| `RebuildServerAsync` | the client rebuilds the server. The host first reads `ListImagesAsync` and refuses an image id the list does not hold (`PANEL_IMAGE_UNKNOWN`) before it calls the plugin. It sends a root password the host generated. |
+| `ResetRootPasswordAsync` | the client asks for a new root password; the host sends one it generated. |
+| `CreateConsoleSessionAsync` | the client opens the console. Called only when the plugin declares `virtualServerConsole`. |
+| `GetServerUsageAsync` | the card reads the server's state and use. |
+| `ListImagesAsync` | the card lists the images a rebuild may use, and the product form lists the images a server can be created and rebuilt from. |
+| `ListPlansAsync` | the product form lists the plans a product can be sized by; the plan chosen is stored as the product's package and sent as the plan of the create. |
+| `ListServersAsync` (`IVirtualServerListPlugin`, declared as `virtualServerList`) | **Platform servers** on the server list pages through the platform's servers by the cursor, to compare them with the host's services. A plugin that does not declare it answers `PANEL_OPERATION_NOT_SUPPORTED`. |
+
+The answers are the ones of a hosting panel: `Succeeded`, `AlreadyApplied` and `Pending` are done, `NotFound` is `PANEL_ACCOUNT_NOT_FOUND`,
+`NotSupported` is `PANEL_OPERATION_NOT_SUPPORTED` and a refusal answers the code of its `PanelRefusalReason`. A plugin that cannot set
+the root password it was sent and generates one answers it in `VirtualServerInstance.GeneratedPassword`, and the host stores it on the
+service. A plugin that throws is logged by plugin id, operation and exception type only, and a create that throws leaves the service
+pending with `PROVISIONING_OUTCOME_UNKNOWN`, so the retry adopts the server by its name. A root password the platform generated (`VirtualServerRootPassword.GeneratedPassword`) is the one the client is shown, and otherwise the
+one the host sent. The host answers it once with `Cache-Control: no-store` and never stores, logs or audits it. A console address is a
+credential too: the host hands it on only when it is an absolute `https` address without user info and `ExpiresAt` is set, is in the
+future and is at most one hour away (a platform that does not say when the address expires is refused, with `SERVICE_VIRTUAL_SERVER_UPSTREAM_FAILED`),
+and it is never logged. The address may be on any host, because platforms serve consoles from hosts of their own, so keep the lifetime
+short. A usage figure that is negative or not a number is dropped, and a processor use above 100 is shown as 100. The plan list and the
+server listing are admin reads: the listing is followed to its last page (at most 1000 pages) and nothing is changed from it.
+
 ### SSH agent profile of a hosting panel plugin {#ssh-agent-profile}
 
 A server of a panel plugin can have its SSH keys managed through the SSH key agent the host keeps (see [SSH key agent](../servers/ssh-key-agent.md)). The agent needs a profile that tells it how to recognise the panel's accounts, and a plugin ships its own, so the host names no panel. A plugin that declares `provisioningPanel` sets `sshAgentProfile` in the manifest and carries the files in its package:
@@ -722,6 +757,7 @@ when the block's own `id` is refreshed. Hide a create form once a site exists:
     "route": { "method": "post", "path": "/services/{serviceId}/site" },
     "label": "site.create",
     "refresh": ["create-site", "site"],
+    "confirm": "site.create.confirm",
     "resetOnSuccess": true
   }
 }
@@ -734,6 +770,10 @@ conversation turn begins or ends. A block that appears later takes the answer th
 one state route in ten places costs one request per refresh, not ten. The panel keeps no read past that moment, none
 older than ten seconds and none from another page. A route read by
 several blocks is still read once for each refresh, so keep it cheap to answer.
+
+**`confirm`** is a text key, only inside a form's `submit`, and optional. Its text is the question the panel asks before
+the form is sent, in the client portal and in the admin; nothing is sent unless the reader agrees. It works like the
+`confirm` of an action block, and a host older than this member ignores it and sends the form at once.
 
 **`resetOnSuccess`** is `true` or `false`, only inside a form's `submit`. After a successful submit every field goes
 back to empty.

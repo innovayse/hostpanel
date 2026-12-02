@@ -2644,6 +2644,9 @@ once with `scripts/image-version.sh` (full clone, `GIT_DEPTH: "0"`) and passes i
 image; the job fails when no release tag is reachable. The GitHub image publisher passes the tag it is run for.
 An image built in place from a checkout without tags gets the version through `HOST_VERSION`, which
 `docker/docker-compose.prod.yml` passes as the `VERSION` build argument.
+The demo is such a build (`deploy:demo` fetches one commit without tags): the `version:host` job derives the version once,
+with the same `scripts/image-version.sh` from a full clone, and hands it over as `HOST_VERSION` in a dotenv report that
+`deploy:demo` needs (both run on `main` and `ci-test`); the deploy refuses to start without it.
 The mirror workflow pushes the `v*` tags with the branch, because GitLab can only see a tag that was mirrored; a
 tag push alone starts nothing on GitLab, it travels with the next push to `main` or `develop`, and a release tag is
 never moved. Without a new tag the version stays at the last release plus the commit id.

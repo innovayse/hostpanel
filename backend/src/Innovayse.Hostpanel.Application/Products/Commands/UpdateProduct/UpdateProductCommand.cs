@@ -69,6 +69,14 @@ namespace Innovayse.Hostpanel.Application.Products.Commands.UpdateProduct;
 /// The free-trial settings of the product. Null keeps the stored settings, so a caller that does not know
 /// the field never changes them.
 /// </param>
+/// <param name="ImageId">
+/// Id of the image a virtual server of the product is created from, as the platform lists it. Null keeps the stored image and an
+/// empty string clears it.
+/// </param>
+/// <param name="RebuildImageIds">
+/// Ids of the images a client may rebuild a virtual server of the product from. Null keeps the stored list and an empty list clears
+/// it, which allows every image the platform lists.
+/// </param>
 public sealed record UpdateProductCommand(
     int Id,
     string Name,
@@ -89,4 +97,6 @@ public sealed record UpdateProductCommand(
     bool? IsDigitalService = null,
     int? MaxActiveServices = null,
     bool? OnePerClient = null,
-    ProductTrialDto? Trial = null);
+    ProductTrialDto? Trial = null,
+    string? ImageId = null,
+    IReadOnlyList<string>? RebuildImageIds = null);

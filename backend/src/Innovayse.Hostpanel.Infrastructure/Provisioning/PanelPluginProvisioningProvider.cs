@@ -196,7 +196,7 @@ public sealed class PanelPluginProvisioningProvider : IProvisioningProvider
         }
 
         // The sign in page is shown to a person who opens it by hand, so only an http or https address without user info passes.
-        if (PanelSsoLinkRules.AcceptLoginPage(details.LoginUrl) is null)
+        if (PanelLinkRules.AcceptLoginPage(details.LoginUrl) is null)
         {
             _logger.LogWarning("Panel plugin {PluginId} answered a sign in page that is not an http or https address.", _pluginId);
             throw new DomainRuleException(
@@ -227,7 +227,7 @@ public sealed class PanelPluginProvisioningProvider : IProvisioningProvider
 
         // The link is handed to a browser, so the host alone decides whether it may be: https, no user info, on the server's own
         // host. Nothing of a rejected link is logged or returned, because it can carry a one time token.
-        var link = PanelSsoLinkRules.Accept(result.Url, _server.Hostname, _server.ApiEndpointHost);
+        var link = PanelLinkRules.Accept(result.Url, _server.Hostname, _server.ApiEndpointHost);
         if (link is null)
         {
             _logger.LogWarning("Panel plugin {PluginId} answered a sign in link that is not an https address on the server's own host.", _pluginId);

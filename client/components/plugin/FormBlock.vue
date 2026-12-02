@@ -1,6 +1,6 @@
 <template>
   <UiCard :title="block.title" data-testid="plugin-form">
-    <UiForm :error="failed ? message : undefined" :success="failed ? undefined : message || undefined" @submit="submit">
+    <UiForm :error="failed ? message : undefined" :success="failed ? undefined : message || undefined" @submit="start">
       <UiStack gap="md">
         <template v-for="field in block.fields" :key="field.key">
           <UiToggle
@@ -46,6 +46,15 @@
         <UiButton type="submit" :variant="UiButtonVariant.Primary" :loading="sending" :disabled="sending" data-testid="plugin-form-submit">{{ block.submit.label }}</UiButton>
       </template>
     </UiForm>
+    <UiConfirmDialog
+      v-if="block.submit.confirm"
+      :open="confirming"
+      :title="block.submit.confirm"
+      :variant="UiConfirmVariant.Warning"
+      :loading="sending"
+      @confirm="submit"
+      @cancel="confirming = false"
+    />
   </UiCard>
 </template>
 
@@ -57,12 +66,15 @@
  * shows the plugin's `message`, if any, reads the named blocks again, empties every field when the submit asks for
  * `resetOnSuccess`, and runs its `followUp` (`usePluginFollowUp`). Validation is the server's: the form sends what was
  * typed and renders the answer.
+ *
+ * A submit with a `confirm` question asks it first and sends nothing until the reader agrees. The body is fixed when the
+ * form is submitted, so what the reader confirmed is what is sent.
  */
 import { usePluginFollowUp, usePluginView } from '~/composables/usePluginView'
 import { usePluginsStore } from '~/stores/plugins'
 import type { PluginFormBlock, PluginFormField } from '~/types/pluginblock'
 import { PluginFieldType } from '~/types/pluginfieldtype'
-import { UiButtonVariant, UiInputType } from '~/utils/ui/enums'
+import { UiButtonVariant, UiConfirmVariant, UiInputType } from '~/utils/ui/enums'
 import { readPluginField } from '~/utils/plugins'
 
 /** Props of PluginFormBlock. */
@@ -119,6 +131,11 @@ const message = ref('')
 const failed = ref(false)
 /** The refusal's sentence per field. */
 const fieldErrors = ref<Record<string, string>>({})
+/** Whether the confirmation is open. */
+const confirming = ref(false)
+
+/** The body fixed when the form was submitted; the call sends this one. */
+let pending: Record<string, unknown> = {}
 
 /**
  * The input type of a one-line field.
@@ -159,7 +176,24 @@ const body = (): Record<string, unknown> => Object.fromEntries(props.block.field
 }))
 
 /**
- * Sends the form.
+ * Fixes the body and sends it, after the confirmation when the submit asks for one.
+ *
+ * @returns Nothing.
+ */
+const start = (): void => {
+  if (sending.value) {
+    return
+  }
+  pending = body()
+  if (props.block.submit.confirm) {
+    confirming.value = true
+    return
+  }
+  void submit()
+}
+
+/**
+ * Sends the fixed body.
  *
  * @returns Resolves when the call has ended.
  */
@@ -168,8 +202,9 @@ const submit = async (): Promise<void> => {
     return
   }
   sending.value = true
-  const result = await store.callRoute(context.pluginId, props.block.submit.route, context.values, body())
+  const result = await store.callRoute(context.pluginId, props.block.submit.route, context.values, pending)
   sending.value = false
+  confirming.value = false
   failed.value = !result.ok
   fieldErrors.value = result.fieldErrors
   const answered = readPluginField(result.data, 'message')

@@ -9,6 +9,7 @@ using Innovayse.Hostpanel.Application.Clients.Commands.AcceptInvitation;
 using Innovayse.Hostpanel.Application.Common;
 using Innovayse.Hostpanel.Application.Fraud.Common;
 using Innovayse.Hostpanel.Application.Plugins.Common;
+using Innovayse.Hostpanel.Application.Provisioning.Common;
 using Innovayse.Hostpanel.Application.Services.Common;
 using Innovayse.Hostpanel.Application.Support.Common;
 using Microsoft.Extensions.DependencyInjection;
@@ -65,6 +66,12 @@ public static class DependencyInjection
         services.AddScoped<GatewayCustomerEnsurer>();
         services.AddScoped<StoredMethodBinder>();
         services.AddScoped<UnboundConsentRevoker>();
+
+        // Decides whether a service's server is a hosting panel or a virtual server platform and sends the provisioning lifecycle to it.
+        services.AddScoped<ServiceProvisioningRouter>();
+        services.AddScoped<VirtualServerTargetResolver>();
+        services.AddScoped<VirtualServerRebuildImages>();
+        services.AddScoped<VirtualServerServerResolver>();
 
         // The connection state of plugin integrations (IPluginStatus), cached and worded for the Integrations page.
         services.AddScoped<PluginConnectionReader>();

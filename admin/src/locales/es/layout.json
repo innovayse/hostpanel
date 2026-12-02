@@ -10,6 +10,7 @@
   "collapseSidebar": "Contraer barra lateral",
   "expandSidebar": "Expandir barra lateral",
   "userMenu": "Menú de la cuenta",
+  "userMenuFor": "Menú de la cuenta: {name}, {role}",
   "menu": "Menú",
   "openMenu": "Abrir menú",
   "breadcrumb": {

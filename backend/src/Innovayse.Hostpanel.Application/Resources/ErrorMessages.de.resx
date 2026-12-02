@@ -187,6 +187,15 @@
   <data name="SERVICE_UNSUSPEND_UPSTREAM_FAILED" xml:space="preserve"><value>Der Hosting-Server hat die Reaktivierung nicht akzeptiert, der Dienst wurde daher nicht reaktiviert. Versuchen Sie es in einigen Minuten erneut und wenden Sie sich an den Support, wenn der Fehler bestehen bleibt.</value></data>
   <data name="SERVICE_PANEL_SSO_UPSTREAM_FAILED" xml:space="preserve"><value>Der Hosting-Server hat keine Sitzung im Kontrollpanel geöffnet. Versuchen Sie es in einigen Minuten erneut und wenden Sie sich an den Support, wenn der Fehler bestehen bleibt.</value></data>
   <data name="SERVICE_CREDENTIALS_UPSTREAM_FAILED" xml:space="preserve"><value>Der Hosting-Server hat die Zugangsdaten des Kontos nicht zurückgegeben. Versuchen Sie es in einigen Minuten erneut und wenden Sie sich an den Support, wenn der Fehler bestehen bleibt.</value></data>
+  <data name="SERVICE_NOT_VIRTUAL_SERVER" xml:space="preserve">
+    <value>Dieser Dienst ist kein virtueller Server, daher gilt die Aktion für ihn nicht.</value>
+  </data>
+  <data name="SERVER_NOT_VIRTUAL_SERVER" xml:space="preserve">
+    <value>Dieser Server ist keine Plattform für virtuelle Server, daher gelten Pläne, Images und Serverlisten für ihn nicht.</value>
+  </data>
+  <data name="SERVICE_VIRTUAL_SERVER_UPSTREAM_FAILED" xml:space="preserve">
+    <value>Die Plattform für virtuelle Server hat die Aktion nicht ausgeführt. Versuchen Sie es in einigen Minuten erneut und wenden Sie sich an den Support, wenn der Fehler bestehen bleibt.</value>
+  </data>
   <data name="PRODUCT_GROUP_NOT_FOUND" xml:space="preserve"><value>Produktgruppe nicht gefunden.</value></data>
   <data name="PRODUCT_FEATURE_NOT_FOUND" xml:space="preserve"><value>Diese Leistungsmerkmal-Zeile existiert nicht.</value></data>
   <data name="PRODUCT_FEATURE_LABEL_DUPLICATE" xml:space="preserve"><value>Dieses Produkt hat bereits eine Leistungsmerkmal-Zeile mit dieser Bezeichnung. Bearbeiten Sie stattdessen diese.</value></data>
@@ -643,6 +652,9 @@
   </data>
   <data name="PANEL_PASSWORD_REJECTED" xml:space="preserve">
     <value>Das Bedienfeld hat das Passwort abgelehnt. Wählen Sie ein stärkeres.</value>
+  </data>
+  <data name="PANEL_IMAGE_UNKNOWN" xml:space="preserve">
+    <value>Die Plattform kennt das gewählte Image nicht. Wählen Sie ein Image aus der Liste.</value>
   </data>
   <data name="PANEL_LIMIT_REACHED" xml:space="preserve">
     <value>Das Bedienfeld hat ein Limit erreicht, etwa eine Konten- oder Ressourcenquote, und kann diese Änderung nicht annehmen. Schaffen Sie Kapazität oder erhöhen Sie das Limit im Bedienfeld.</value>

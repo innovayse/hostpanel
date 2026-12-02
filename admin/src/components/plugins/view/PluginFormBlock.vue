@@ -5,10 +5,14 @@
  * form and its field sentences under their fields (the API's `detail` and `errors`); a success shows the
  * plugin's `message`, if any, reads the named blocks again, empties every field when the submit asks for
  * `resetOnSuccess`, and runs its `followUp`. Validation is the server's: the form sends what was typed.
+ *
+ * A submit with a `confirm` question asks it first and sends nothing until the reader agrees. The body is
+ * fixed when the form is submitted, so what the reader confirmed is what is sent.
  */
 import { computed, ref } from 'vue'
 import UiButton from '@/components/ui/UiButton.vue'
 import UiCard from '@/components/ui/UiCard.vue'
+import UiDialog from '@/components/ui/UiDialog.vue'
 import UiField from '@/components/ui/UiField.vue'
 import UiForm from '@/components/ui/UiForm.vue'
 import UiHeading from '@/components/ui/UiHeading.vue'
@@ -31,6 +35,7 @@ import { PluginFieldType } from '@/types/pluginview'
 import type { PluginFormBlock, PluginFormField } from '@/types/pluginview'
 import { UiButtonType, UiButtonVariant } from '@/utils/ui/button'
 import { UiCardPadding } from '@/utils/ui/card'
+import { UiDialogVariant } from '@/utils/ui/dialog'
 import { UiAlignItems, UiGap, UiJustify, UiDirection } from '@/utils/ui/layout'
 import { UiHeadingVariant, UiLabelVariant, UiTextSize } from '@/utils/ui/text'
 import { UiTone } from '@/utils/ui/tone'
@@ -85,6 +90,11 @@ const message = ref('')
 const failed = ref(false)
 /** The refusal's sentence per field. */
 const fieldErrors = ref<Record<string, string>>({})
+/** Whether the confirmation is open. */
+const confirming = ref(false)
+
+/** The body fixed when the form was submitted; the call sends this one. */
+let pending: Record<string, unknown> = {}
 
 /** The tone of the sentence under the form. */
 const messageTone = computed<UiTone>(() => (failed.value ? UiTone.Danger : UiTone.Success))
@@ -158,7 +168,24 @@ const body = (): Record<string, unknown> => Object.fromEntries(props.block.field
 }))
 
 /**
- * Sends the form.
+ * Fixes the body and sends it, after the confirmation when the submit asks for one.
+ *
+ * @returns Nothing.
+ */
+const start = (): void => {
+  if (sending.value) {
+    return
+  }
+  pending = body()
+  if (props.block.submit.confirm) {
+    confirming.value = true
+    return
+  }
+  void submit()
+}
+
+/**
+ * Sends the fixed body.
  *
  * @returns Resolves when the call has ended.
  */
@@ -167,8 +194,9 @@ const submit = async (): Promise<void> => {
     return
   }
   sending.value = true
-  const result = await store.callRoute(context.pluginId, props.block.submit.route, context.values, body(), context.query)
+  const result = await store.callRoute(context.pluginId, props.block.submit.route, context.values, pending, context.query)
   sending.value = false
+  confirming.value = false
   failed.value = !result.ok
   fieldErrors.value = result.fieldErrors
   const answered = readPluginField(result.data, 'message')
@@ -186,7 +214,7 @@ const submit = async (): Promise<void> => {
 
 <template>
   <UiCard :padding="UiCardPadding.Md" data-testid="plugin-form">
-    <UiForm stacked @submit="submit">
+    <UiForm stacked @submit="start">
       <UiHeading v-if="block.title" :level="3" :variant="UiHeadingVariant.Card">{{ block.title }}</UiHeading>
       <template v-for="field in block.fields" :key="field.key">
         <UiLabel v-if="PLUGIN_FIELD_RENDERINGS[field.type].control === FieldControl.Toggle" :variant="UiLabelVariant.Inline">
@@ -265,5 +293,16 @@ const submit = async (): Promise<void> => {
         <UiButton :action="UiActionKind.Save" :variant="UiButtonVariant.Primary" :type="UiButtonType.Submit" :loading="sending" :disabled="sending" data-testid="plugin-form-submit">{{ block.submit.label }}</UiButton>
       </UiStack>
     </UiForm>
+    <UiDialog
+      v-if="block.submit.confirm"
+      :open="confirming"
+      :variant="UiDialogVariant.Confirm"
+      :title="block.submit.confirm"
+      :confirm-label="block.submit.label"
+      :loading="sending"
+      :tone="UiTone.Warning"
+      @confirm="submit"
+      @close="confirming = false"
+    />
   </UiCard>
 </template>

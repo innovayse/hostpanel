@@ -804,6 +804,12 @@
   <data name="ServicePasswordRequired" xml:space="preserve">
     <value>Требуется пароль.</value>
   </data>
+  <data name="ServerActionInvalid" xml:space="preserve">
+    <value>Выберите допустимое действие с сервером.</value>
+  </data>
+  <data name="ServerImageIdInvalid" xml:space="preserve">
+    <value>Выберите образ для установки.</value>
+  </data>
   <data name="ServicePasswordInvalid" xml:space="preserve">
     <value>Пароль должен содержать не менее 8 символов.</value>
   </data>

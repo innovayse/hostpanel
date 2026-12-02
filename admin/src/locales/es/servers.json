@@ -199,5 +199,26 @@
     "networkCsf": "CSF",
     "networkFirewalld": "firewalld",
     "networkUfw": "ufw"
+  },
+  "remote": {
+    "open": "Servidores de la plataforma",
+    "title": "Servidores de {name}",
+    "note": "Lo que tiene la plataforma, frente a sus servicios. Aquí no se cambia nada automáticamente.",
+    "unsupported": "Esta plataforma no puede listar sus servidores, así que no hay nada que comparar.",
+    "empty": "La plataforma no tiene servidores y ningún servicio apunta a uno.",
+    "colState": "Estado",
+    "colName": "Servidor",
+    "colStatus": "Estado",
+    "colPlan": "Plan",
+    "colService": "Servicio",
+    "stateLinked": "Vinculado",
+    "stateUnlinked": "Sin servicio vinculado",
+    "stateServiceMissing": "Falta en la plataforma",
+    "statusActive": "Activo",
+    "statusSuspended": "Suspendido",
+    "serviceNumber": "Servicio n.º {id}",
+    "planCpu": "{count} vCPU",
+    "planMemory": "{size} de RAM",
+    "planDisk": "{size} de disco"
   }
 }

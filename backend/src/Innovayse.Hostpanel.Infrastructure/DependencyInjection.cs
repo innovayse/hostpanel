@@ -457,6 +457,8 @@ public static class DependencyInjection
 
         // Provisioning provider factory: creates per-server providers (cPanel, or the panel plugin that serves the module)
         services.AddScoped<IProvisioningProviderFactory, ProvisioningProviderFactory>();
+        // The same for a virtual server platform: the virtual server plugin that serves the server's module, activated per call.
+        services.AddScoped<IVirtualServerGatewayFactory, VirtualServerGatewayFactory>();
         // The username rules staff-facing handlers ask, so a name a panel would refuse fails when it is saved.
         services.AddSingleton<IPanelAccountRules, PanelAccountRules>();
 

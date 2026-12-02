@@ -2,8 +2,9 @@
  * Pure helpers of the servers screens: a server's last known state, how full it is, how its account usage reads and the facts of its card.
  */
 import { ServerState, ServersGroupState } from '@/types/server'
-import type { ServerDto, TestConnectionResultDto } from '@/types/server'
-import { EMPTY_VALUE, joinParts } from '@/lib/format'
+import type { ServerDto, ServerModuleOptionDto, TestConnectionResultDto, VirtualServerPlanDto } from '@/types/server'
+import { ServerModuleSource, VirtualServerLinkState, VirtualServerRemoteStatus } from '@/types/serverenums'
+import { EMPTY_VALUE, formatSizeBytes, joinParts } from '@/lib/format'
 import { Icon } from '@/lib/icons'
 import { formatPlainAmount } from '@/lib/money'
 import { translate } from '@/lib/translate'
@@ -233,3 +234,59 @@ export const serverFacts = (server: ServerDto): ServerFact[] => {
   ]
   return facts.flatMap(([key, icon, values]) => (values.length > 0 ? [{ key, icon, label: translate(SERVER_FACT_LABEL_KEYS[key]), values }] : []))
 }
+
+/** Locale key of the caption of each state a platform's server stands in against the host's services. */
+export const VIRTUAL_SERVER_LINK_KEYS: Record<VirtualServerLinkState, string> = {
+  [VirtualServerLinkState.Linked]: 'servers.remote.stateLinked',
+  [VirtualServerLinkState.Unlinked]: 'servers.remote.stateUnlinked',
+  [VirtualServerLinkState.ServiceMissing]: 'servers.remote.stateServiceMissing',
+}
+
+/** Badge tone of each state a platform's server stands in against the host's services. */
+export const VIRTUAL_SERVER_LINK_TONES: Record<VirtualServerLinkState, UiTone> = {
+  [VirtualServerLinkState.Linked]: UiTone.Success,
+  [VirtualServerLinkState.Unlinked]: UiTone.Warning,
+  [VirtualServerLinkState.ServiceMissing]: UiTone.Danger,
+}
+
+/** Locale key of the caption of each status a platform's server has. */
+export const VIRTUAL_SERVER_STATUS_KEYS: Record<VirtualServerRemoteStatus, string> = {
+  [VirtualServerRemoteStatus.Active]: 'servers.remote.statusActive',
+  [VirtualServerRemoteStatus.Suspended]: 'servers.remote.statusSuspended',
+}
+
+/**
+ * Whether a server may stand for a virtual server platform: its module comes from an installed plugin. Whether the plugin
+ * really is a virtual server one is the API's answer; a hosting panel plugin is told apart when it is asked.
+ *
+ * @param server - The server (a list row or a group member).
+ * @param modules - The module options the API declares.
+ * @returns True when the server's module is declared by a plugin.
+ */
+export const isPluginServer = (server: Pick<ServerDto, 'module'>, modules: readonly ServerModuleOptionDto[]): boolean =>
+  modules.some(option => option.source === ServerModuleSource.Plugin && option.id.toLowerCase() === server.module.toLowerCase())
+
+/**
+ * The server to ask for the plans and images of a group's platform: the first one whose module a plugin declares.
+ *
+ * @param servers - The servers of a group.
+ * @param modules - The module options the API declares.
+ * @returns The server's id, or null when no server of the group is a plugin one.
+ */
+export const platformServerOf = (servers: readonly Pick<ServerDto, 'id' | 'module'>[], modules: readonly ServerModuleOptionDto[]): number | null =>
+  servers.find(server => isPluginServer(server, modules))?.id ?? null
+
+/**
+ * The words of a plan: its name, then the processors, the memory and the disk the platform reported.
+ *
+ * @param plan - The plan.
+ * @param locale - Locale code the sizes are written in.
+ * @returns For example "Small · 2 vCPU · 4 GB RAM · 80 GB disk"; a figure the platform did not report is left out.
+ */
+export const virtualServerPlanLabel = (plan: VirtualServerPlanDto, locale: string): string =>
+  joinParts([
+    plan.name,
+    plan.cpuCores === null ? null : translate('servers.remote.planCpu', { count: plan.cpuCores }),
+    plan.memoryBytes === null ? null : translate('servers.remote.planMemory', { size: formatSizeBytes(plan.memoryBytes, locale) }),
+    plan.diskBytes === null ? null : translate('servers.remote.planDisk', { size: formatSizeBytes(plan.diskBytes, locale) }),
+  ])

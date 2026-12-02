@@ -10,6 +10,7 @@
   "collapseSidebar": "Seitenleiste einklappen",
   "expandSidebar": "Seitenleiste ausklappen",
   "userMenu": "Kontomenü",
+  "userMenuFor": "Kontomenü: {name}, {role}",
   "menu": "Menü",
   "openMenu": "Menü öffnen",
   "navigation": "Hauptnavigation",

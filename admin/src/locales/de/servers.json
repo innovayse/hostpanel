@@ -199,5 +199,26 @@
     "networkCsf": "CSF",
     "networkFirewalld": "firewalld",
     "networkUfw": "ufw"
+  },
+  "remote": {
+    "open": "Plattform-Server",
+    "title": "Server von {name}",
+    "note": "Was die Plattform führt, im Vergleich zu Ihren Diensten. Hier wird nichts automatisch geändert.",
+    "unsupported": "Diese Plattform kann ihre Server nicht auflisten, daher gibt es nichts zu vergleichen.",
+    "empty": "Die Plattform führt keine Server und kein Dienst verweist auf einen.",
+    "colState": "Status des Abgleichs",
+    "colName": "Server",
+    "colStatus": "Status",
+    "colPlan": "Plan",
+    "colService": "Dienst",
+    "stateLinked": "Verknüpft",
+    "stateUnlinked": "Mit keinem Dienst verknüpft",
+    "stateServiceMissing": "Auf der Plattform nicht vorhanden",
+    "statusActive": "Aktiv",
+    "statusSuspended": "Gesperrt",
+    "serviceNumber": "Dienst #{id}",
+    "planCpu": "{count} vCPU",
+    "planMemory": "{size} RAM",
+    "planDisk": "{size} Festplatte"
   }
 }

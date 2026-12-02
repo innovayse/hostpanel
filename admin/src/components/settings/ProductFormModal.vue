@@ -40,6 +40,7 @@ import { UiCardRole, UiColumnSize } from '@/utils/ui/table'
 import UiText from '@/components/ui/UiText.vue'
 import UiTextarea from '@/components/ui/UiTextarea.vue'
 import UiToggle from '@/components/ui/UiToggle.vue'
+import ProductVirtualServerFields from '@/components/settings/ProductVirtualServerFields.vue'
 import { Icon } from '@/lib/icons'
 import { useCurrenciesStore } from '@/stores/currencies'
 import { useProductTrialStore } from '@/stores/productTrial'
@@ -152,6 +153,12 @@ const slug = ref('')
 /** Hosting package name input value. */
 const packageName = ref('')
 
+/** Id of the image a virtual server is created from; empty for none. */
+const imageId = ref('')
+
+/** Ids of the images a client may rebuild from; empty allows every image the platform lists. */
+const rebuildImageIds = ref<string[]>([])
+
 /** Whether the user has manually edited the slug field. */
 const slugManuallyEdited = ref(false)
 
@@ -226,6 +233,9 @@ const applyTrialDefaults = (): void => {
 /** Available server groups (owned by the servers store). */
 const serverGroups = computed(() => serversStore.groups)
 
+/** The servers of the chosen server group, whose platform offers the plans and images; empty when no group is chosen. */
+const groupServers = computed(() => serverGroups.value.find((g) => g.id === serverGroupId.value)?.servers ?? [])
+
 /**
  * Rebuilds the pricing rows from the configured currencies and, when editing, the product's
  * existing prices. The base currency's row is always enabled.
@@ -250,9 +260,10 @@ const loading = ref(true)
 
 provide(UI_FIELD_LOADING, loading)
 
-/** Fetches the available server groups and the configured currencies on mount. */
+/** Fetches the available server groups, the module options and the configured currencies on mount. */
 onMounted(async () => {
-  await serversStore.fetchGroups()
+  // The module options tell a plugin server, which may stand for a virtual server platform, from a panel one.
+  await Promise.all([serversStore.fetchGroups(), serversStore.moduleOptions.length === 0 ? serversStore.fetchModuleOptions() : Promise.resolve()])
   if (currenciesStore.currencies.length === 0) {
     await currenciesStore.fetchAll()
   }
@@ -276,6 +287,8 @@ watch(() => props.product, (p) => {
     slug.value = p.slug ?? ''
     slugManuallyEdited.value = true
     packageName.value = p.packageName ?? ''
+    imageId.value = p.imageId ?? ''
+    rebuildImageIds.value = [...p.rebuildImageIds]
     description.value = p.description ?? ''
     serverGroupId.value = p.serverGroupId ?? null
     isHidden.value = p.status === ProductStatus.Inactive
@@ -300,6 +313,8 @@ watch(() => props.product, (p) => {
     slug.value = ''
     slugManuallyEdited.value = false
     packageName.value = ''
+    imageId.value = ''
+    rebuildImageIds.value = []
     description.value = ''
     serverGroupId.value = null
     isHidden.value = false
@@ -573,6 +588,9 @@ const handleSubmit = (): void => {
   emit('save', {
     ...shared,
     packageName: packageName.value || null,
+    // Always sent: an empty image or list clears what the product stored, so choosing none on update takes effect.
+    imageId: imageId.value,
+    rebuildImageIds: rebuildImageIds.value,
     prices: buildPricesPayload(),
     serverGroupId: serverGroupId.value || null,
     isFeatured: isFeatured.value,
@@ -646,19 +664,6 @@ const handleSubmit = (): void => {
         </template>
       </UiField>
 
-      <UiField v-if="!isDomain" :label="t('settings.productForm.packageName')" :hint="t('settings.productForm.hostingPackageNameUsedFor')">
-        <template #default="{ id, describedby }">
-          <UiInput
-            :id="id"
-            v-model="packageName"
-            :type="UiInputType.Text"
-            :aria-describedby="describedby"
-            :placeholder="t('settings.productForm.eGStarterProBusiness')"
-            data-testid="product-form-package"
-          />
-        </template>
-      </UiField>
-
       <UiField v-if="!isDomain" :label="t('settings.productForm.serverGroup')" :hint="t('settings.productForm.assignToAServerGroup')">
         <UiSelect
           v-model="serverGroupModel"
@@ -667,6 +672,14 @@ const handleSubmit = (): void => {
           data-testid="product-form-server-group"
         />
       </UiField>
+
+      <ProductVirtualServerFields
+        v-if="!isDomain"
+        v-model:package-name="packageName"
+        v-model:image-id="imageId"
+        v-model:rebuild-image-ids="rebuildImageIds"
+        :servers="groupServers"
+      />
 
       <UiField :label="t('shared.description')">
         <template #default="{ id }">

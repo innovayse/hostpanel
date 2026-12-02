@@ -126,7 +126,7 @@ describe('the real Nitro route table', () => {
   let origin: string
 
   beforeAll(async () => {
-    upstream = await startStubServer((request) => {
+    upstream = await startStubServer(() => {
       return { body: 'file-bytes', headers: { 'content-type': 'application/pdf', 'content-length': '10' } }
     })
     runtimeConfig['apiUrl'] = upstream.baseUrl

@@ -42,9 +42,8 @@ import {
 } from '~/constants/clientRoutes'
 import { AuthMode } from '~/types/authmode'
 import { SessionCookie } from '~/constants/sessionCookie'
-import { SSO_SILENT_COOKIE_MAX_AGE, cookieOptions } from '~/server/utils/auth-cookie'
+import { SSO_SILENT_COOKIE_MAX_AGE, cookieOptions, readTokenPayload } from '~/server/utils/auth-cookie'
 import { isDocumentNavigation } from '~/server/utils/documentNavigation'
-import { readTokenPayload } from '~/server/utils/auth-cookie'
 import { readSession } from '~/server/utils/portal-session'
 import { hasPendingInteractiveTransaction } from '~/server/utils/signon-transaction'
 

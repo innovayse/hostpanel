@@ -477,6 +477,25 @@ public sealed class SdkContractTests
     }
 
     /// <summary>
+    /// The optional catalogue API (SDK 3.18.0) extends the host API without changing it: its one member names only
+    /// products, never a client or a plugin, and answers id and name only.
+    /// </summary>
+    [Fact]
+    public void IPluginHostCatalogApi_ExtendsTheHostApiAndNamesOnlyProducts()
+    {
+        typeof(IPluginHostCatalogApi).GetInterfaces().Should().Equal(typeof(IPluginHostApi));
+        var methods = typeof(IPluginHostCatalogApi).GetMethods();
+
+        methods.Select(m => m.Name).Should().Equal("GetProductsAsync");
+        var read = methods.Single();
+        read.ReturnType.Should().Be(typeof(Task<IReadOnlyList<PluginProduct>>));
+        read.GetParameters().Select(p => p.ParameterType)
+            .Should().Equal(typeof(IReadOnlyCollection<int>), typeof(CancellationToken));
+        read.GetParameters()[0].Name.Should().Be("productIds");
+        typeof(PluginProduct).GetProperties().Select(p => p.Name).Should().BeEquivalentTo("Id", "Name");
+    }
+
+    /// <summary>
     /// The optional source restricted SSH API (SDK 3.16.0) extends the host API without changing it: its one member names
     /// only a service of the calling client and the sources the key may be used from, never a client or a plugin.
     /// </summary>

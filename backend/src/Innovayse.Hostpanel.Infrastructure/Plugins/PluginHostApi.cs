@@ -4,6 +4,7 @@ using Innovayse.Hostpanel.Application.Billing.Common;
 using Innovayse.Hostpanel.Application.Common.Interfaces;
 using Innovayse.Hostpanel.Application.Plugins.Common;
 using Innovayse.Hostpanel.Application.Services.Common;
+using Hostpanel.Sdk.Plugins.Enums;
 using Innovayse.Hostpanel.Domain.Clients.Enums;
 using Innovayse.Hostpanel.Infrastructure.Plugins.Extensions;
 
@@ -18,6 +19,11 @@ using Innovayse.Hostpanel.Infrastructure.Plugins.Extensions;
  * binding, and turn its refusal into the SDK's PluginHostAccessException at the plugin boundary. The order read (#1356)
  * delegates to PluginOrderReadService the same way and has no refusal to turn: the SDK says the host may ignore the
  * request and never reports what it did. No use case is dispatched from here: an adapter never calls a handler.
+ *
+ * Product names (IPluginHostCatalogApi) are catalogue data, not a client's, but a hidden or retired product is still not
+ * public: an admin-area call reads any product, and a client-area call reads only what that caller could see in the
+ * portal (an offered product, or the product of one of the client's services when the caller may view services). The
+ * area comes from the binding, never from the plugin, and the visibility is decided in the query.
  */
 
 namespace Innovayse.Hostpanel.Infrastructure.Plugins;
@@ -28,8 +34,8 @@ namespace Innovayse.Hostpanel.Infrastructure.Plugins;
 /// only what the caller could see in the portal. It also implements the optional <see cref="IPluginHostHostingApi"/>
 /// (websites and databases on the client's hosting, #1294), <see cref="IPluginHostServiceConnectionApi"/> (the
 /// server connection of one of the client's services, #1357) and <see cref="IPluginHostPaymentApi"/> (a payment plugin's
-/// callback asks the host to read one gateway order, #1356) and <see cref="IPluginHostSshSourceApi"/> (an SSH key limited to
-/// the addresses a plugin names).
+/// callback asks the host to read one gateway order, #1356), <see cref="IPluginHostSshSourceApi"/> (an SSH key limited to
+/// the addresses a plugin names) and <see cref="IPluginHostCatalogApi"/> (product names).
 /// </summary>
 /// <remarks>
 /// <list type="bullet">
@@ -40,11 +46,17 @@ namespace Innovayse.Hostpanel.Infrastructure.Plugins;
 /// the caller holds <see cref="ClientPermission.ModifyMasterProfile"/>: the account's sign-in address is part of the master
 /// profile, which a sub-user without that right never sees in the portal either.
 /// </item>
+/// <item>
+/// <see cref="GetProductsAsync"/> answers any product on an admin-area call; on a client-area call only a product the
+/// catalogue offers (active, in an active group) or, when the caller holds <see cref="ClientPermission.ViewProductsServices"/>,
+/// the product of one of the client's services. Any other product is left out as if it did not exist.
+/// </item>
 /// </list>
 /// Each list is the newest <see cref="PluginHostLimits.MaxListed"/> rows, and a call without a client, or whose client row
 /// is gone, gets no profile and empty lists.
 /// </remarks>
-internal sealed class PluginHostApi : IPluginHostHostingApi, IPluginHostServiceConnectionApi, IPluginHostPaymentApi, IPluginHostSshSourceApi
+internal sealed class PluginHostApi :
+    IPluginHostHostingApi, IPluginHostServiceConnectionApi, IPluginHostPaymentApi, IPluginHostSshSourceApi, IPluginHostCatalogApi
 {
     /// <summary>The call's client and the permissions its caller holds there.</summary>
     private readonly PluginCallBinding _binding;
@@ -154,6 +166,41 @@ internal sealed class PluginHostApi : IPluginHostHostingApi, IPluginHostServiceC
         var rows = await _facts.ListNewestInvoicesAsync(id, ct);
         return rows
             .Select(i => i.ToPlugin())
+            .ToList();
+    }
+
+    /// <inheritdoc/>
+    public async Task<IReadOnlyList<PluginProduct>> GetProductsAsync(IReadOnlyCollection<int> productIds, CancellationToken ct)
+    {
+        ArgumentNullException.ThrowIfNull(productIds);
+
+        var distinct = productIds.Distinct().ToList();
+        if (distinct.Count > IPluginHostCatalogApi.MaxProductIds)
+        {
+            throw new ArgumentException(
+                $"At most {IPluginHostCatalogApi.MaxProductIds} distinct product ids may be read in one call.", nameof(productIds));
+        }
+
+        var ids = distinct.Where(id => id > 0).ToList();
+        if (ids.Count == 0)
+        {
+            return [];
+        }
+
+        IReadOnlyList<PluginHostProductDto> rows;
+        if (_binding.Area == PluginArea.Admin)
+        {
+            rows = await _facts.ListProductsAsync(ids, ct);
+        }
+        else
+        {
+            // The client's own products count only for a caller who may see the client's services in the portal.
+            var owner = _binding.Permissions.HasFlag(ClientPermission.ViewProductsServices) ? _binding.ClientId : null;
+            rows = await _facts.ListClientVisibleProductsAsync(ids, owner, ct);
+        }
+
+        return rows
+            .Select(p => p.ToPlugin())
             .ToList();
     }
 

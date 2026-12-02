@@ -129,6 +129,8 @@ When the registry is on, the Plugins page has three tabs, Installed, Browse and 
 4. Press **Install** to install the newest version, or open the card for the details page (below) to choose another version.
 5. Nothing more to press: the host applies the change itself, in place or by restarting itself. See [Applying a plugin change without a shell](../payments/plugins.md#applying-a-plugin-change).
 
+The install window lists the steps: download (or upload), check the package, stage, apply. **Check the package** covers the checksum, the manifest and its views, the version rules (such as `minHostVersion`) and the signature, so a refusal of any of them is shown on that step with the reason.
+
 A plugin you already have shows as installed with its version. If the registry has a newer version, the button reads **Update to** that version. An update works like an uploaded upgrade: it is reloaded in place when that is possible and otherwise staged for a restart. In the Installed tab, a plugin with a newer registry version shows an update badge.
 
 An entry in the catalogue that has no usable version is left out of the list, and the rest of the page is shown. An entry that is not a plugin at all (a bad id, no name, an unknown price) still makes the whole page fail with `PLUGIN_REGISTRY_RESPONSE_INVALID`.

@@ -127,7 +127,7 @@
     "steps": {
       "upload": "Hochladen",
       "download": "Herunterladen",
-      "verify": "Signatur prüfen",
+      "verify": "Paket prüfen",
       "stage": "Bereitstellen",
       "remove": "Dateien entfernen",
       "apply": "Anwenden",

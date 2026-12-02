@@ -21,6 +21,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- The client area's phone menu takes focus when it opens and keeps it: the closed drawer was hidden with `visibility`, and its links, which transition `all`, animated the inherited visibility too, so for the first frame after opening they were still hidden and could not take focus; focus stayed on the menu button and the first Tab left the drawer. The closed drawer is now `inert` instead (on a phone or tablet only), and Tab from outside an open drawer or dialog moves into it.
 - Admin plugin window: a failed install, update, removal or upload now says it failed in the heading and hides the empty progress bar; the window is wider.
 - A bundle's order page shows its configurator again. Its page composable set the page metadata after awaiting the catalogue, where Nuxt no longer knows the component, so the page failed and showed an empty body; the metadata is now set before the first await.
 - The client area keeps the reader's language: the sidebar links and the links a plugin page opens (a table row, an action's next page) carried no language prefix, so a reader in Russian or Armenian who followed one was switched to English, and the current section was not highlighted under a prefix.

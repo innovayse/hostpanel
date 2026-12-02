@@ -80,7 +80,13 @@ export const useOverlay = (isOpen: () => boolean, close: () => void, panel?: () 
       root.focus()
       return
     }
-    if (event.shiftKey && (document.activeElement === first || document.activeElement === root)) {
+    // Focus may still sit outside the panel: focusing on open fails while the panel is still hidden (a drawer is
+    // `invisible` until its transition starts). Tab then enters the panel instead of moving on through the page.
+    if (!root.contains(document.activeElement)) {
+      event.preventDefault()
+      const target = event.shiftKey ? last : first
+      target.focus()
+    } else if (event.shiftKey && (document.activeElement === first || document.activeElement === root)) {
       event.preventDefault()
       last.focus()
     } else if (!event.shiftKey && document.activeElement === last) {

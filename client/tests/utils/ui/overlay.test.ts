@@ -129,4 +129,35 @@ describe('useOverlay focus and nesting', () => {
     expect(document.activeElement).toBe(trigger)
     trigger.remove()
   })
+  it('brings focus into the panel when Tab is pressed while focus is still outside it', async () => {
+    const outside = document.createElement('button')
+    document.body.appendChild(outside)
+    outside.focus()
+    const panel = document.createElement('div')
+    const first = document.createElement('button')
+    const last = document.createElement('button')
+    panel.append(first, last)
+    document.body.appendChild(panel)
+    const wrapper = mount(defineComponent({
+      setup() {
+        useOverlay(() => true, vi.fn(), () => panel)
+        return () => h('div')
+      },
+    }))
+    // Focusing on open failed (the panel was still hidden), so focus is still on the page.
+    outside.focus()
+
+    const tab = new KeyboardEvent('keydown', { key: 'Tab', cancelable: true })
+    document.dispatchEvent(tab)
+    expect(tab.defaultPrevented).toBe(true)
+    expect(document.activeElement).toBe(first)
+
+    outside.focus()
+    document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Tab', shiftKey: true, cancelable: true }))
+    expect(document.activeElement).toBe(last)
+
+    wrapper.unmount()
+    panel.remove()
+    outside.remove()
+  })
 })

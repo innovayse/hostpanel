@@ -86,6 +86,7 @@ public static class PluginSettingMappingExtensions
             description,
             placeholder,
             optionLabels,
-            label);
+            label,
+            setting.Default);
     }
 }

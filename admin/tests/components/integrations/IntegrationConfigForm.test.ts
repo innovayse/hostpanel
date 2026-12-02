@@ -289,4 +289,22 @@ describe('IntegrationConfigForm', () => {
     expect(wrapper.find('[data-testid="ui-field-skeleton"]').exists()).toBe(false)
     expect(wrapper.get('[data-testid="integration-save"]').attributes('disabled')).toBeUndefined()
   })
+
+  it('starts an unset field from the plugin default and keeps a stored value over it', () => {
+    const wrapper = mountForm({
+      integration: formDetail({
+        config: {
+          greeting: { value: null, isSecret: false, hasValue: false },
+          footer: { value: 'saved', isSecret: false, hasValue: true },
+        },
+        fieldDefinitions: [
+          { key: 'greeting', label: 'Greeting', type: IntegrationFieldType.Text, required: false, default: 'hello' },
+          { key: 'footer', label: 'Footer', type: IntegrationFieldType.Text, required: false, default: 'unused' },
+        ],
+      }),
+    })
+
+    expect((wrapper.get('input[data-testid="integration-field-greeting"]').element as HTMLInputElement).value).toBe('hello')
+    expect((wrapper.get('input[data-testid="integration-field-footer"]').element as HTMLInputElement).value).toBe('saved')
+  })
 })

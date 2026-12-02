@@ -103,6 +103,8 @@ Call `GetConfig(key)` (from `PaymentGatewayBase`) to read a setting. Settings ar
 public string? GetBaseUrl() => GetConfig("gateway_url");
 ```
 
+A setting with a `default` in `plugin.json` reads as that default until the admin saves a value, and a blank saved value falls back to it too. The default also satisfies `required`, and the admin form shows it in the field. A secret's default is never sent to the panel.
+
 ### Redirects on the plugin's HTTP client {#http-redirects}
 
 The host does not follow redirects on any HTTP client it hands to a plugin: the client named after the plugin id and the factory's unnamed client. A 3xx reply reaches the plugin as it is, with its `Location` header, because a client that followed it would resend the plugin's authorization header, and for some handlers its body, to whatever address the reply names. Decide for yourself: send a key or a token only to the host you built the address for, and when a reply names a new address check its scheme, host and port (and that it is `https`) before you send a request to it, with the credential again only if they are the same. This is the rule of SDK 3.7.0; `PluginHttpContract.AssertRedirectIsNotFollowedAsync` checks it in the plugin's own tests.

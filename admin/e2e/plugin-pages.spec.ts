@@ -52,7 +52,7 @@ test('the menu item opens the plugin page, whose blocks read, act and open anoth
   })
 
   await page.goto('/dashboard')
-  await expect(page.getByTestId('nav-section-addons-label')).toHaveText('Add-ons')
+  await expect(page.getByTestId('nav-section-addons-label')).toHaveText('Apps')
   await page.getByTestId(`nav-apps-${SAMPLE_PLUGIN}`).click()
 
   await expect(page).toHaveURL(`/apps/${SAMPLE_PLUGIN}`)

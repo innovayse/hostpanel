@@ -504,7 +504,7 @@ describe('MainSidebar Add-ons', () => {
 
     const sections = wrapper.findAll('[data-testid^="nav-section-"]:not([data-testid$="-label"])').map((section) => section.attributes('data-testid'))
     expect(sections).toEqual(['nav-section-home', 'nav-section-sales', 'nav-section-support', 'nav-section-catalog', 'nav-section-infrastructure', 'nav-section-insights', 'nav-section-addons', 'nav-section-system'])
-    expect(wrapper.get('[data-testid="nav-section-addons-label"]').text()).toBe('Add-ons')
+    expect(wrapper.get('[data-testid="nav-section-addons-label"]').text()).toBe('Apps')
     const sites = wrapper.get('[data-testid="nav-apps-sites"]')
     expect(sites.text()).toBe('Sites')
     expect(sites.attributes('href')).toBe('/apps/sites')

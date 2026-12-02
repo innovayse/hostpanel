@@ -44,4 +44,25 @@ public interface IPluginHostFactsReader
     /// <returns>The domains as stored; empty when the client has none or does not exist.</returns>
     public Task<IReadOnlyList<string>> ListActiveServiceDomainsAsync(
         int clientId, IReadOnlyCollection<int> productIds, CancellationToken ct);
+
+    /// <summary>Reads the id and name of every given product that exists, hidden or retired ones included, ordered by id.</summary>
+    /// <param name="productIds">The products, already cut to the SDK's cap by the caller.</param>
+    /// <param name="ct">Cancellation token.</param>
+    /// <returns>The products found; empty when none exists.</returns>
+    public Task<IReadOnlyList<PluginHostProductDto>> ListProductsAsync(
+        IReadOnlyCollection<int> productIds, CancellationToken ct);
+
+    /// <summary>
+    /// Reads the id and name of the given products a client-area caller could see in the portal, ordered by id: a product
+    /// the catalogue offers (active, in an active group), or the product of one of <paramref name="ownerClientId"/>'s
+    /// services. Any other product is left out.
+    /// </summary>
+    /// <param name="productIds">The products, already cut to the SDK's cap by the caller.</param>
+    /// <param name="ownerClientId">
+    /// The client whose services make their products visible, or <see langword="null"/> when only the offered catalogue counts.
+    /// </param>
+    /// <param name="ct">Cancellation token.</param>
+    /// <returns>The visible products found; empty when none is.</returns>
+    public Task<IReadOnlyList<PluginHostProductDto>> ListClientVisibleProductsAsync(
+        IReadOnlyCollection<int> productIds, int? ownerClientId, CancellationToken ct);
 }

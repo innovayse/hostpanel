@@ -1,6 +1,7 @@
 using Innovayse.Hostpanel.Application.Common.Interfaces;
 using Innovayse.Hostpanel.Application.Plugins.Common;
 using Innovayse.Hostpanel.Domain.Billing;
+using Innovayse.Hostpanel.Domain.Products.Enums;
 using Innovayse.Hostpanel.Domain.Services.Enums;
 using Microsoft.EntityFrameworkCore;
 
@@ -78,5 +79,37 @@ public sealed class PluginHostFactsReader : IPluginHostFactsReader
             .ToListAsync(ct);
 
         return domains.OfType<string>().ToList();
+    }
+
+    /// <inheritdoc/>
+    public async Task<IReadOnlyList<PluginHostProductDto>> ListProductsAsync(
+        IReadOnlyCollection<int> productIds, CancellationToken ct)
+    {
+        return await _context.Products
+            .AsNoTracking()
+            .Where(p => productIds.Contains(p.Id))
+            .OrderBy(p => p.Id)
+            .Select(p => new PluginHostProductDto(p.Id, p.Name))
+            .ToListAsync(ct);
+    }
+
+    /// <inheritdoc/>
+    public async Task<IReadOnlyList<PluginHostProductDto>> ListClientVisibleProductsAsync(
+        IReadOnlyCollection<int> productIds, int? ownerClientId, CancellationToken ct)
+    {
+        // Visibility is decided in the query: a product the catalogue offers, or one the owner has a service on. A hidden
+        // product never leaves the database for a client-area call, so no filter after the read can be forgotten.
+        var activeGroups = _context.ProductGroups.Where(g => g.IsActive).Select(g => g.Id);
+        var owned = _context.ClientServices
+            .Where(s => ownerClientId != null && s.ClientId == ownerClientId)
+            .Select(s => s.ProductId);
+
+        return await _context.Products
+            .AsNoTracking()
+            .Where(p => productIds.Contains(p.Id))
+            .Where(p => (p.Status == ProductStatus.Active && activeGroups.Contains(p.GroupId)) || owned.Contains(p.Id))
+            .OrderBy(p => p.Id)
+            .Select(p => new PluginHostProductDto(p.Id, p.Name))
+            .ToListAsync(ct);
     }
 }

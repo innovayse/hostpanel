@@ -74,6 +74,8 @@ describe('PluginProcessingDialog', () => {
 
     expect(wrapper.get('[data-testid="plugin-processing-message"]').text()).toContain('Plugin is in use.')
     expect(wrapper.get('[data-testid="ui-step-download"]').attributes('data-state')).toBe(UiStepState.Failed)
+    // The check step covers the whole package (manifest, versions, views, signature), not just the signature.
+    expect(wrapper.get('[data-testid="ui-step-verify"]').text()).toContain('Check the package')
     expect(wrapper.find('[data-testid="plugin-processing-restart"]').exists()).toBe(false)
   })
 

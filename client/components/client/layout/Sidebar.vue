@@ -1,8 +1,10 @@
 <template>
   <!--
     Mobile: an overlay anchored to the body row (the layout's positioned ancestor), so it opens
-    below the demo banner and the top bar instead of under them. It is `invisible` while closed so
-    its links leave the tab order. Desktop: a normal flex child that fills the height and scrolls
+    below the demo banner and the top bar instead of under them. While closed it is `inert`, so its
+    links leave the tab order and the accessibility tree. Visibility is not used for that: its links
+    and buttons transition `all`, which animates an inherited visibility too, so they would stay
+    hidden (and unfocusable) for the first frame after opening. Desktop: a normal flex child that fills the height and scrolls
     internally.
   -->
   <!-- Drawer width on a phone: intrinsically small UI. -->
@@ -10,8 +12,9 @@
     ref="asideRef"
     :as="UiStackTag.Aside"
     gap="none"
-    class="absolute inset-y-0 left-0 z-20 w-64 max-w-[85vw] border-r border-border bg-ui-surface transition-[transform,visibility] duration-300 lg:relative lg:inset-y-auto lg:z-auto lg:max-w-none lg:flex-shrink-0 lg:translate-x-0 lg:visible"
-    :class="open ? 'translate-x-0' : '-translate-x-full invisible'"
+    class="absolute inset-y-0 left-0 z-20 w-64 max-w-[85vw] border-r border-border bg-ui-surface transition-transform duration-300 lg:relative lg:inset-y-auto lg:z-auto lg:max-w-none lg:flex-shrink-0 lg:translate-x-0"
+    :class="open ? 'translate-x-0' : '-translate-x-full'"
+    :inert="closedDrawer"
     data-testid="client-sidebar"
   >
     <!-- Navigation: scrolls when the items overflow -->
@@ -65,6 +68,8 @@
  */
 import type { ComponentPublicInstance } from 'vue'
 import { BookOpen, LogOut } from 'lucide-vue-next'
+import { useMediaQuery, useMounted } from '@vueuse/core'
+import { DESKTOP_MEDIA_QUERY } from '~/constants/uiDefaults'
 import { useOverlay } from '~/utils/ui/overlay'
 import type { ClientNavItem } from '~/types/clientnavitem'
 import { UiStackTag } from '~/utils/ui/enums'
@@ -95,6 +100,15 @@ const { public: { docsUrl } } = useRuntimeConfig()
 const asideRef = ref<ComponentPublicInstance | null>(null)
 
 useOverlay(() => props.open, () => emit('close'), () => (asideRef.value?.$el as HTMLElement | undefined) ?? null)
+
+/** Whether the screen is wide enough for the sidebar to be a column; the drawer and its closed state exist below it only. */
+const isDesktop = useMediaQuery(DESKTOP_MEDIA_QUERY)
+
+/** Whether the page has mounted; the server knows no screen width, so it renders the sidebar without `inert` and the client decides. */
+const mounted = useMounted()
+
+/** Whether the sidebar is a closed drawer, taken out of the tab order and the accessibility tree. */
+const closedDrawer = computed(() => mounted.value && !props.open && !isDesktop.value)
 
 /** The current route, read for its query and path. */
 const route = useRoute()

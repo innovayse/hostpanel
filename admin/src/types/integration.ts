@@ -133,6 +133,8 @@ export interface FieldDefinitionDto {
   placeholder?: string | null
   /** The text shown for each option value, keyed by the value; absent when an option shows its value. */
   optionLabels?: Record<string, IntegrationLabel>
+  /** The value a plugin uses while none is stored, from its manifest; absent or null for none, and always for a secret. */
+  default?: string | null
 }
 
 /** A field definition as the API sends it: a built-in integration's label is null and its option labels may be null. */

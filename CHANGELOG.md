@@ -16,11 +16,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- The admin plugin install window names its check step **Check the package** instead of **Verify signature**: the step also refuses a bad manifest, view document or version rule, and those refusals were shown as a signature failure.
 - The whole account card at the foot of the admin sidebar opens the account menu, and the menu holds the settings page, the language choices, the theme switch and sign out (#1388). The language and theme entries share their logic with the top bar, and the card is announced with the account name and role.
 - The edge policy of the client portal and the demos allows the Yandex Metrika analytics tag (#1326): `https://mc.yandex.ru` in the script sources, and `https://mc.yandex.ru` and `https://mc.yandex.com` in the connect sources, in both the Caddy and the nginx edge.
 
 ### Fixed
 
+- A plugin setting's manifest `default` is used: the plugin reads it while the admin has not saved a value, it satisfies a required setting, and the admin form shows it in the field. Before, the host ignored it, so the plugin got nothing and the form showed only the placeholder. A secret's default is never sent to the panel.
+- The client area's phone menu takes focus when it opens and keeps it: the closed drawer was hidden with `visibility`, and its links, which transition `all`, animated the inherited visibility too, so for the first frame after opening they were still hidden and could not take focus; focus stayed on the menu button and the first Tab left the drawer. The closed drawer is now `inert` instead (on a phone or tablet only), and Tab from outside an open drawer or dialog moves into it.
 - Admin plugin window: a failed install, update, removal or upload now says it failed in the heading and hides the empty progress bar; the window is wider.
 - A bundle's order page shows its configurator again. Its page composable set the page metadata after awaiting the catalogue, where Nuxt no longer knows the component, so the page failed and showed an empty body; the metadata is now set before the first await.
 - The client area keeps the reader's language: the sidebar links and the links a plugin page opens (a table row, an action's next page) carried no language prefix, so a reader in Russian or Armenian who followed one was switched to English, and the current section was not highlighted under a prefix.

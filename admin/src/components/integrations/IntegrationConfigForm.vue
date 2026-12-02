@@ -72,16 +72,18 @@ const name = computed<string>(() => integrationLabelText(props.integration.name)
 
 /**
  * The editable values of the plain fields of an integration; secret fields are left out because
- * the API sends no value for them.
+ * the API sends no value for them. A field with nothing stored starts from the plugin's declared default,
+ * the value the plugin runs with until the admin saves another.
  *
  * @param detail - The integration detail.
- * @returns Field key to stored value, plain fields only.
+ * @returns Field key to stored value (or default), plain fields only.
  */
 const plainValuesOf = (detail: IntegrationDetailDto): Record<string, string> => {
+  const defaults = new Map(detail.fieldDefinitions.map(field => [field.key, field.default ?? null]))
   const values: Record<string, string> = {}
   for (const [key, state] of Object.entries(detail.config)) {
     if (!state.isSecret) {
-      values[key] = state.value ?? ''
+      values[key] = state.hasValue ? state.value ?? '' : defaults.get(key) ?? ''
     }
   }
   return values

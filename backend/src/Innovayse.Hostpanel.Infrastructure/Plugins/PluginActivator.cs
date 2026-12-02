@@ -1,3 +1,4 @@
+using Hostpanel.Sdk.Plugins.Manifest;
 using Hostpanel.Sdk.Plugins.Store;
 using Innovayse.Hostpanel.Application.Common.Interfaces;
 using Innovayse.Hostpanel.Domain.Settings;
@@ -170,7 +171,7 @@ public sealed class PluginActivator
             return new PreparedPluginActivation<TContract>(id, PluginActivationOutcome.MigrationPending, null);
         }
 
-        var values = await ReadConfigurationAsync(id, ct);
+        var values = await ReadConfigurationAsync(plugin.Manifest, ct);
 
         if (!values.TryGetValue(IntegrationSettingKeys.EnabledKey(id), out var isEnabled)
             || !string.Equals(isEnabled, IntegrationSettingKeys.EnabledValue, StringComparison.OrdinalIgnoreCase))
@@ -284,13 +285,15 @@ public sealed class PluginActivator
 
     /// <summary>
     /// Builds the configuration values one plugin may see: the host's own section for it, with the plugin's
-    /// settings rows, decrypted, layered over it.
+    /// settings rows, decrypted, layered over it, and the manifest's default for each setting still unset.
     /// </summary>
-    /// <param name="id">The plugin id whose section and rows are read.</param>
+    /// <param name="manifest">The plugin's manifest: its id names the section and rows read, its settings give the defaults.</param>
     /// <param name="ct">Cancellation token.</param>
     /// <returns>Full-path keys (<c>integration:{id}:{key}</c>) to their values, compared case-insensitively.</returns>
-    private async Task<Dictionary<string, string?>> ReadConfigurationAsync(string id, CancellationToken ct)
+    private async Task<Dictionary<string, string?>> ReadConfigurationAsync(PluginManifest manifest, CancellationToken ct)
     {
+        var id = manifest.Id;
+
         // The host's own section for this plugin, keys kept under their full path.
         var values = new Dictionary<string, string?>(StringComparer.OrdinalIgnoreCase);
         foreach (var (key, value) in _hostConfiguration.GetSection(IntegrationSettingKeys.Section(id)).AsEnumerable())
@@ -309,6 +312,17 @@ public sealed class PluginActivator
         foreach (var setting in settings)
         {
             values[setting.Key] = _cipher.Reveal(setting.Value);
+        }
+
+        // A setting the admin has not set takes the manifest's default, so the plugin, the required check and the
+        // admin form all see the same value.
+        foreach (var declared in manifest.GetSettings())
+        {
+            var key = IntegrationSettingKeys.FieldKey(id, declared.Key);
+            if (declared.Default is not null && (!values.TryGetValue(key, out var stored) || string.IsNullOrWhiteSpace(stored)))
+            {
+                values[key] = declared.Default;
+            }
         }
 
         return values;

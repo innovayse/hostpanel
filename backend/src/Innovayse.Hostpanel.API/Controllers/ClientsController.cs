@@ -260,7 +260,7 @@ public sealed class ClientsController : BaseApiController
     /// <param name="command">Admin client creation data.</param>
     /// <param name="ct">Cancellation token.</param>
     /// <returns>
-    /// 201 with the new client's id; 404 with <c>CURRENCY_NOT_FOUND</c>, <c>CLIENT_GROUP_NOT_FOUND</c> or <c>IDENTITY_USER_NOT_FOUND</c>; 409 with <c>EXISTING_USER_ALREADY_HAS_CLIENT</c>, <c>ACCOUNT_EMAIL_EXISTS</c> or <c>CONFLICT</c>; 400 when the body, query or route fails validation, or with <c>USER_PROVISIONING_NOT_ALLOWED_CREATE_ACCOUNT</c>; 401 without a session; 403 for a caller who is not staff;
+    /// 201 with the new client's id; 404 with <c>CURRENCY_NOT_FOUND</c>, <c>CLIENT_GROUP_NOT_FOUND</c> or <c>IDENTITY_USER_NOT_FOUND</c>; 409 with <c>EXISTING_USER_ALREADY_HAS_CLIENT</c>, <c>ACCOUNT_EMAIL_EXISTS</c>, <c>INSTANCE_CLIENT_LIMIT_REACHED</c> (the installation holds as many clients as <c>Limits:MaxClients</c> allows) or <c>CONFLICT</c>; 400 when the body, query or route fails validation, or with <c>USER_PROVISIONING_NOT_ALLOWED_CREATE_ACCOUNT</c>; 401 without a session; 403 for a caller who is not staff;
     /// 429 when the rate limit is hit.
     /// </returns>
     [HttpPost("admin")]

@@ -152,7 +152,8 @@ public sealed class ProductsController : BaseApiController
     /// 201 with the new product's id; 400 when a field is refused (a malformed SKU, metadata that is
     /// not a JSON object or is over the size cap, a grace period out of range); 404 with
     /// <c>PRODUCT_GROUP_NOT_FOUND</c>; 409 with <c>PRODUCT_SKU_ALREADY_IN_USE</c> when another product
-    /// holds the SKU; 401 without a session; 403 for a caller who is not an admin; 429 when the rate
+    /// holds the SKU, or <c>INSTANCE_PRODUCT_LIMIT_REACHED</c> when the installation holds as many products as <c>Limits:MaxProducts</c>
+    /// allows; 401 without a session; 403 for a caller who is not an admin; 429 when the rate
     /// limit is hit.
     /// </returns>
     [HttpPost]

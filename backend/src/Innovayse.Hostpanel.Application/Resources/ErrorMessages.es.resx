@@ -1062,6 +1062,12 @@
   <data name="SSH_KEY_LIMIT_REACHED" xml:space="preserve">
     <value>El servicio ya tiene el número máximo de claves SSH. Elimine una clave que ya no use y añada esta.</value>
   </data>
+  <data name="INSTANCE_CLIENT_LIMIT_REACHED" xml:space="preserve">
+    <value>Esta instalación ha alcanzado su límite de clientes, por lo que no se pueden añadir más. Pida al operador que aumente el límite.</value>
+  </data>
+  <data name="INSTANCE_PRODUCT_LIMIT_REACHED" xml:space="preserve">
+    <value>Esta instalación ha alcanzado su límite de productos, por lo que no se pueden añadir más. Elimine un producto que ya no necesite o pida al operador que aumente el límite.</value>
+  </data>
   <data name="SSH_KEY_NOT_FOUND" xml:space="preserve">
     <value>No existe esa clave SSH.</value>
   </data>

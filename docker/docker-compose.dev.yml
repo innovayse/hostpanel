@@ -114,6 +114,9 @@ services:
       # The plugin registry the admin panel installs plugins from; off until PLUGIN_REGISTRY_BASE_URL (https) is set.
       PluginRegistry__Enabled: ${PLUGIN_REGISTRY_ENABLED}
       PluginRegistry__BaseUrl: ${PLUGIN_REGISTRY_BASE_URL}
+      # Optional caps on how many clients and products this installation holds; empty means unlimited (LIMITS_MAX_CLIENTS and LIMITS_MAX_PRODUCTS in .env.example).
+      Limits__MaxClients: ${LIMITS_MAX_CLIENTS:-}
+      Limits__MaxProducts: ${LIMITS_MAX_PRODUCTS:-}
       # Seconds the host lets running requests finish before it exits for a plugin restart (PLUGIN_DRAIN_SECONDS in .env.example).
       Plugins__DrainSeconds: ${PLUGIN_DRAIN_SECONDS:-30}
       # Seconds the host waits after a staged plugin change, so changes made one after another share one restart (PLUGIN_RESTART_DELAY_SECONDS in .env.example).

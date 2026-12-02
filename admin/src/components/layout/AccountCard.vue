@@ -18,8 +18,6 @@ import { AppRoute } from '@/lib/routes'
 import { useAuthStore } from '@/stores/auth'
 import { initialsOf } from '@/lib/format'
 import type { UiMenuAction } from '@/utils/ui/menu'
-import { useLocaleActions } from '@/composables/useLocaleActions'
-import { useThemeSwitch } from '@/composables/useThemeSwitch'
 import { UiTextSize, UiTextTag, UiTextTone } from '@/utils/ui/text'
 import { Icon } from '@/lib/icons'
 import { FloatingAlign } from '@/utils/ui/floating'
@@ -65,21 +63,12 @@ const signOut = async (): Promise<void> => {
   await router.push(AppRoute.Login)
 }
 
-/** The language entries, shared with the top bar's language menu; their own test ids keep the two menus apart. */
-const localeActions = useLocaleActions('sidebar-')
-
-/** The theme in use: its icon and the switch, shared with the theme toggle. */
-const { icon: themeIcon, toggle: toggleTheme } = useThemeSwitch()
-
 /**
- * The account menu: settings, the languages, the theme switch, then sign-out (the menu puts the destructive one last).
- * The theme entry carries no checked state, so it is a plain menu item and not a sixth radio among the languages; its
- * icon shows the theme in use.
+ * The account menu: settings, then sign-out (the menu puts the destructive one last). The language and the theme are
+ * chosen in the top bar, or in the menu drawer on a phone, so they are not repeated here.
  */
 const accountActions = computed<UiMenuAction[]>(() => [
   { label: t('nav.settings'), icon: Icon.Settings, to: AppRoute.Settings, testid: 'sidebar-settings' },
-  ...localeActions.value,
-  { label: t('layout.theme.label'), icon: themeIcon.value, onSelect: toggleTheme, testid: 'sidebar-theme-toggle' },
   { label: t('shared.signOut'), icon: Icon.SignOut, danger: true, onSelect: signOut, testid: 'sidebar-sign-out' },
 ])
 </script>

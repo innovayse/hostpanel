@@ -1,7 +1,7 @@
 /**
  * The interface languages as menu actions: one radio-style entry per shipped language, named in its own
- * words, the active one checked. The language menu and the account menu both list them from here, so the
- * set, the labels and the switch are written once.
+ * words, the active one checked. Every language menu (the top bar's and the phone drawer's) lists them from here, so
+ * the set, the labels and the switch are written once.
  */
 import { computed } from 'vue'
 import type { ComputedRef } from 'vue'
@@ -14,10 +14,9 @@ import type { UiMenuAction } from '@/utils/ui/menu'
 /**
  * One menu action per supported language, the active one checked.
  *
- * @param testidPrefix - Put before each entry's test id, so two menus listing the languages on one page stay apart.
  * @returns The reactive list of actions; each `onSelect` switches the interface to its language.
  */
-export const useLocaleActions = (testidPrefix = ''): ComputedRef<UiMenuAction[]> => {
+export const useLocaleActions = (): ComputedRef<UiMenuAction[]> => {
   /** Translation function and the active locale. */
   const { t, locale } = useI18n()
 
@@ -35,7 +34,7 @@ export const useLocaleActions = (testidPrefix = ''): ComputedRef<UiMenuAction[]>
       label: localeLabels.value[code],
       icon: Icon.Globe,
       checked: locale.value === code,
-      testid: `${testidPrefix}locale-option-${code}`,
+      testid: `locale-option-${code}`,
       /**
        * Switches the interface to this language.
        *

@@ -2,6 +2,7 @@ using Innovayse.Hostpanel.Application.Auth.Commands.SendVerificationEmail;
 using Innovayse.Hostpanel.Application.Auth.Common;
 using Innovayse.Hostpanel.Application.Common.Errors;
 using Innovayse.Hostpanel.Application.Common.Interfaces;
+using Innovayse.Hostpanel.Application.Common.Limits;
 using Innovayse.Hostpanel.Application.Fraud.Commands.RecordFraudDecision;
 using Innovayse.Hostpanel.Application.Fraud.Extensions;
 using Innovayse.Hostpanel.Application.IntegrationEvents.Contracts;
@@ -37,13 +38,18 @@ public sealed class RegisterHandler
     /// <summary>The caller's IP address, which the fraud log keeps with the decision; the command does not state it, and must not.</summary>
     private readonly ICurrentUserService _caller;
 
+    /// <summary>Refuses the registration when the installation already holds as many clients as the operator allows.</summary>
+    private readonly InstanceLimitGuard _limits;
+
     /// <summary>Initializes the handler.</summary>
     /// <param name="users">The local user service, which creates the account.</param>
     /// <param name="bus">Wolverine message bus, for the integration event, the verification mail and the fraud check.</param>
     /// <param name="logger">Where refusals and a mail that could not be sent are logged.</param>
     /// <param name="caller">The caller's IP address, which the fraud log keeps with the decision.</param>
-    public RegisterHandler(IUserService users, IMessageBus bus, ILogger<RegisterHandler> logger, ICurrentUserService caller)
+    /// <param name="limits">Refuses the registration when the installation already holds as many clients as the operator allows.</param>
+    public RegisterHandler(IUserService users, IMessageBus bus, ILogger<RegisterHandler> logger, ICurrentUserService caller, InstanceLimitGuard limits)
     {
+        _limits = limits;
         _users = users;
         _bus = bus;
         _logger = logger;
@@ -55,7 +61,8 @@ public sealed class RegisterHandler
     /// <param name="ct">Cancellation token.</param>
     /// <returns>
     /// The new account's id, or <c>REGISTRATION_FRAUD_REJECTED</c> when fraud detection refuses the registration (no account is
-    /// created), or <c>REGISTRATION_FAILED</c> when the account cannot be created.
+    /// created), <c>INSTANCE_CLIENT_LIMIT_REACHED</c> when the installation already holds as many clients as <c>Limits:MaxClients</c>
+    /// allows (no account is created), or <c>REGISTRATION_FAILED</c> when the account cannot be created.
     /// </returns>
     public async Task<Result<RegisteredUserDto>> HandleAsync(RegisterCommand cmd, CancellationToken ct)
     {
@@ -76,6 +83,13 @@ public sealed class RegisterHandler
         if (verdict.Decision is FraudDecision.Rejected)
         {
             return Result<RegisteredUserDto>.FailureCode(HostpanelErrorCodes.REGISTRATION_FRAUD_REJECTED);
+        }
+
+        // Every registration becomes a client, so a registration that would pass the operator's cap is refused before an account
+        // exists. Not locked: the client row is created later, under the lock, by CreateClientOnRegisterHandler.
+        if (await _limits.IsClientLimitReachedAsync(ct))
+        {
+            return Result<RegisteredUserDto>.FailureCode(HostpanelErrorCodes.INSTANCE_CLIENT_LIMIT_REACHED);
         }
 
         string userId;

@@ -1093,6 +1093,12 @@
   <data name="SSH_KEY_LIMIT_REACHED" xml:space="preserve">
     <value>The service already holds the maximum number of SSH keys. Remove a key you no longer use, then add this one.</value>
   </data>
+  <data name="INSTANCE_CLIENT_LIMIT_REACHED" xml:space="preserve">
+    <value>This installation has reached its limit on the number of clients, so no more can be added. Ask the operator to raise the limit.</value>
+  </data>
+  <data name="INSTANCE_PRODUCT_LIMIT_REACHED" xml:space="preserve">
+    <value>This installation has reached its limit on the number of products, so no more can be added. Remove a product you no longer need, or ask the operator to raise the limit.</value>
+  </data>
   <data name="SSH_KEY_NOT_FOUND" xml:space="preserve">
     <value>No such SSH key.</value>
   </data>

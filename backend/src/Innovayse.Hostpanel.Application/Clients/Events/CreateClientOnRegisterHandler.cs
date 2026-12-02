@@ -1,5 +1,6 @@
 using Innovayse.Hostpanel.Application.Clients.Extensions;
 using Innovayse.Hostpanel.Application.Common.Interfaces;
+using Innovayse.Hostpanel.Application.Common.Limits;
 using Innovayse.Hostpanel.Application.IntegrationEvents.Contracts;
 using Innovayse.Hostpanel.Domain.Clients;
 using Microsoft.EntityFrameworkCore;
@@ -29,14 +30,19 @@ public sealed class CreateClientOnRegisterHandler
     /// <summary>Records a delivery that was skipped because its account is gone.</summary>
     private readonly ILogger<CreateClientOnRegisterHandler> _logger;
 
+    /// <summary>Refuses the client when the installation already holds as many as the operator allows.</summary>
+    private readonly InstanceLimitGuard _limits;
+
     /// <summary>Initializes the handler.</summary>
     /// <param name="context">The module's data context.</param>
     /// <param name="clock">Reads the current moment.</param>
     /// <param name="users">Confirms the registered account still exists before a client row is linked to it.</param>
-    /// <param name="logger">Records a delivery that was skipped because its account is gone.</param>
+    /// <param name="logger">Records a delivery that was skipped because its account is gone or the client limit is reached.</param>
+    /// <param name="limits">Refuses the client when the installation already holds as many as the operator allows.</param>
     public CreateClientOnRegisterHandler(
-        IHostpanelDbContext context, IClock clock, IUserService users, ILogger<CreateClientOnRegisterHandler> logger)
+        IHostpanelDbContext context, IClock clock, IUserService users, ILogger<CreateClientOnRegisterHandler> logger, InstanceLimitGuard limits)
     {
+        _limits = limits;
         _context = context;
         _clock = clock;
         _users = users;
@@ -64,6 +70,16 @@ public sealed class CreateClientOnRegisterHandler
             return;
         }
 
+        // The operator's cap on clients. RegisterHandler already refused a registration that met the cap, so this is the
+        // authoritative check under the lock for the one that raced it: the account then exists without a client row, the
+        // same state as a registration whose delivery was skipped above, and the next order is refused by the same cap.
+        await using var limit = await _limits.EnterClientsAsync(ct);
+        if (limit.IsReached)
+        {
+            _logger.LogWarning("The client limit is reached; no client row is created for a newly registered account.");
+            return;
+        }
+
         var client = Client.Create(
             evt.UserId, evt.FirstName, evt.LastName, evt.Email, _clock.UtcNow,
             registration: new RegistrationInfo(evt.IpAddress, evt.UserAgent, evt.DeviceType, evt.OperatingSystem, evt.Browser));
@@ -75,11 +91,15 @@ public sealed class CreateClientOnRegisterHandler
         try
         {
             await _context.SaveChangesAsync(ct);
+            await limit.CommitAsync(ct);
         }
         catch (DbUpdateException)
         {
             // The failed save was rolled back, so the read below runs on a clean connection, and the
-            // refused row is detached so nothing else in this scope tries to save it again.
+            // refused row is detached so nothing else in this scope tries to save it again. With a cap
+            // set the save ran inside the limit scope's transaction, which the refusal left aborted: it
+            // is ended first, so the read below is not refused as well.
+            await limit.DisposeAsync();
             _context.Clients.Remove(client);
             if (!await HasClientAsync(evt.UserId, ct))
             {

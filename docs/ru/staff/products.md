@@ -134,6 +134,10 @@ keywords: "продукты, цены на продукты, периоды оп
 </li>
 </Steps>
 
+<Callout type="note">
+Если оператор задал <code>Limits__MaxProducts</code> (см. <a href="../operators/configuration#instance-limits">Лимиты установки</a>) и в установке уже столько продуктов, создание ещё одного отклоняется с <code>INSTANCE_PRODUCT_LIMIT_REACHED</code> (409). Скрытые продукты тоже считаются. Если лимит не задан, ничего не меняется.
+</Callout>
+
 ## Периоды оплаты и цены по валютам {#billing-cycles-and-prices-per-currency}
 
 Таблица цен входит в форму продукта. В ней одна строка на каждую включённую валюту. В каждой строке показано:

@@ -156,11 +156,6 @@ The nova template states a hardware or commercial claim only when the operator s
 (`true`; empty or `false` hides it): `portal.features.{backups,storage,caching,cdn,firewall,malware}`
 and `portal.migration.free`. The uptime line in its trust bar prints `portal.stats.uptime`.
 
-The header app launcher is off unless `portal.apps.enabled` is `true`, because
-the apps it links to only exist in a deployment that runs them. Each entry then
-needs a URL of its own: `portal.apps.{account,tasks,erp,hostpanel,sheets,mail,docs,calendar}`,
-or the matching `NUXT_PUBLIC_*` variable, and entries without one are left out.
-
 Every seeded setting is editable in **Admin → Settings**; the table takes one row
 at a time.
 

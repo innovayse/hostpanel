@@ -1,6 +1,3 @@
-#if INNOVAYSE_SSO
-// Only compiled when the optional sign-on package is referenced (the InnovayseSso property in
-// backend/Directory.Build.props): a standalone build refuses to boot in single sign-on mode.
 using Innovayse.Hostpanel.Application.Common.Interfaces;
 using Innovayse.Hostpanel.Infrastructure.Auth;
 using Innovayse.Hostpanel.Integration.Tests.Shared;
@@ -71,4 +68,3 @@ public sealed class SsoModeHandlerChainTests : IAsyncLifetime
         services.GetService<UserManager<AppUser>>().Should().BeNull();
     }
 }
-#endif

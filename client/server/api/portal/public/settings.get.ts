@@ -36,7 +36,7 @@ const PUBLIC_KEYS: readonly string[] = PUBLIC_PORTAL_SETTING_KEYS
 
 /** One public setting row, as the backend lists it. */
 interface PublicSettingRow {
-  /** Setting key, e.g. `portal.apps.mail`. */
+  /** Setting key, e.g. `portal.contact.phone`. */
   key: string
   /** Setting value. */
   value: string

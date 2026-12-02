@@ -95,33 +95,6 @@ public static class PortalSettingKeys
     /// <summary>Company registration number printed on invoices and credit notes.</summary>
     public const string LegalRegistrationNumber = "portal.legal.registration_number";
 
-    /// <summary>Whether the header app launcher is shown: <c>true</c> or <c>false</c>.</summary>
-    public const string AppsEnabled = "portal.apps.enabled";
-
-    /// <summary>App launcher URL for the Account entry.</summary>
-    public const string AppsAccount = "portal.apps.account";
-
-    /// <summary>App launcher URL for the Tasks entry.</summary>
-    public const string AppsTasks = "portal.apps.tasks";
-
-    /// <summary>App launcher URL for the ERP entry.</summary>
-    public const string AppsErp = "portal.apps.erp";
-
-    /// <summary>App launcher URL for the Hostpanel entry.</summary>
-    public const string AppsHostpanel = "portal.apps.hostpanel";
-
-    /// <summary>App launcher URL for the Sheets entry.</summary>
-    public const string AppsSheets = "portal.apps.sheets";
-
-    /// <summary>App launcher URL for the Mail entry.</summary>
-    public const string AppsMail = "portal.apps.mail";
-
-    /// <summary>App launcher URL for the Docs entry.</summary>
-    public const string AppsDocs = "portal.apps.docs";
-
-    /// <summary>App launcher URL for the Calendar entry.</summary>
-    public const string AppsCalendar = "portal.apps.calendar";
-
     /// <summary>Brand colour as <c>#rrggbb</c>; the storefront derives its whole primary scale from it.</summary>
     public const string BrandPrimary = "portal.brand.primary";
 
@@ -384,7 +357,7 @@ public static class PortalSettingKeys
         new("^https://[^\\s/]+(/[^\\s]*)?$", RegexOptions.CultureInvariant);
 
     /// <summary>
-    /// A link the storefront renders as an anchor (a social profile, an app launcher entry). Only
+    /// A link the storefront renders as an anchor (a social profile). Only
     /// <c>https://</c>: a <c>javascript:</c> or plain <c>http:</c> value would otherwise reach every
     /// visitor's page.
     /// </summary>
@@ -445,14 +418,6 @@ public static class PortalSettingKeys
             [SocialLinkedin] = LinkAddress,
             [SocialYoutube] = LinkAddress,
             [SocialTwitter] = LinkAddress,
-            [AppsAccount] = LinkAddress,
-            [AppsTasks] = LinkAddress,
-            [AppsErp] = LinkAddress,
-            [AppsHostpanel] = LinkAddress,
-            [AppsSheets] = LinkAddress,
-            [AppsMail] = LinkAddress,
-            [AppsDocs] = LinkAddress,
-            [AppsCalendar] = LinkAddress,
             [GuaranteeMoneyBackDays] = new(
                 new Regex("^[0-9]{1,3}$", RegexOptions.CultureInvariant),
                 "a whole number of days like 30",
@@ -473,7 +438,6 @@ public static class PortalSettingKeys
             [Template] = TemplateNames,
             [ThemeDefault] = ThemeModes,
             [ThemeUserToggle] = Booleans,
-            [AppsEnabled] = Booleans,
             [FeaturesBackups] = Booleans,
             [FeaturesStorage] = Booleans,
             [FeaturesCaching] = Booleans,
@@ -543,15 +507,6 @@ public static class PortalSettingKeys
         new(LegalTaxId,          "",       "Company tax identifier shown in the footer and on invoices. Empty hides it."),
         new(LegalCompanyName,    "",       "Registered company name printed as the seller on invoices and credit notes. Empty prints the site name."),
         new(LegalRegistrationNumber, "",   "Company registration number printed on invoices and credit notes. Empty hides it."),
-        new(AppsEnabled,         "false",  "Show the header app launcher. Off unless this deployment runs the apps it links to."),
-        new(AppsAccount,         "",       "URL for the Account entry in the header app launcher. Empty hides it."),
-        new(AppsTasks,           "",       "URL for the Tasks entry in the header app launcher. Empty hides it."),
-        new(AppsErp,             "",       "URL for the ERP entry in the header app launcher. Empty hides it."),
-        new(AppsHostpanel,       "",       "URL for the Hostpanel entry in the header app launcher. Empty hides it."),
-        new(AppsSheets,          "",       "URL for the Sheets entry in the header app launcher. Empty hides it."),
-        new(AppsMail,            "",       "URL for the Mail entry in the header app launcher. Empty hides it."),
-        new(AppsDocs,            "",       "URL for the Docs entry in the header app launcher. Empty hides it."),
-        new(AppsCalendar,        "",       "URL for the Calendar entry in the header app launcher. Empty hides it."),
         new(StatsClients,        "",       "Headline client count shown in the hero, e.g. 120+. Empty hides it."),
         new(StatsUptime,         "",       "Published uptime figure shown in the hero, e.g. 99.9%. Empty hides it."),
         new(StatsRegions,        "",       "Server regions shown in the hero, e.g. Armenia, Europe. Empty hides it."),

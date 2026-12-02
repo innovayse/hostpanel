@@ -234,11 +234,8 @@ export default defineEventHandler(async (event) => {
   }
   await startSession(event, tokens)
 
-  // No readable identity cookie is written for the header widget: it asks the sign-on
-  // provider directly, through the /accounts-embed iframe, and the provider's own remembered
-  // list already includes this account by the time it redirects back here. Such a cookie
-  // would publish the user's identity to every script on this origin, and to anything
-  // logging request headers.
+  // No readable identity cookie is written: it would publish the user's identity to every script
+  // on this origin, and to anything logging request headers.
 
   // A silent probe on a public page ends here too: the guard is no longer needed once signed in.
   deleteCookie(event, SessionCookie.SsoSilentTried, cookieOptions(0))

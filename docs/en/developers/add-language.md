@@ -131,7 +131,6 @@ The backend list above covers the core error and validation messages. The follow
 **Client portal extras (required for a fully translated storefront):**
 
 - `client/composables/useSeo.ts`: add an entry to `ogLocaleMap` so Open Graph and hreflang tags use the correct locale code, e.g. `[AppLocale.Fr]: 'fr_FR'`.
-- `client/server/utils/clientMenuLabels.ts`: add a new `[AppLocale.Fr]: { ... }` block to `CLIENT_MENU_MESSAGES` with the translated labels for the SSO widget menu.
 
 **Admin panel extras for a content language (required):**
 

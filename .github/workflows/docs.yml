@@ -42,10 +42,10 @@ jobs:
           dotnet-version: '9.0.x'
 
       - name: Restore API
-        run: dotnet restore backend/src/Innovayse.Hostpanel.API/Innovayse.Hostpanel.API.csproj -p:InnovayseSso=false
+        run: dotnet restore backend/src/Innovayse.Hostpanel.API/Innovayse.Hostpanel.API.csproj
 
       - name: Build API
-        run: dotnet build backend/src/Innovayse.Hostpanel.API/Innovayse.Hostpanel.API.csproj -c Release --no-restore -p:InnovayseSso=false
+        run: dotnet build backend/src/Innovayse.Hostpanel.API/Innovayse.Hostpanel.API.csproj -c Release --no-restore
 
       - name: Export the OpenAPI document
         env:

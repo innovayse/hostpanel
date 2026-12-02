@@ -6,7 +6,6 @@
     <!-- Full viewport, pinned to the viewport so the browser itself never scrolls -->
     <ClientLayoutTopBar
       :full-name="store.fullName"
-      :widget-user="widgetUser"
       :first-name="store.user?.firstName"
       :last-name="store.user?.lastName"
       :email="store.user?.email"
@@ -70,8 +69,7 @@
  * page slot.
  *
  * The chrome itself lives in `components/client/layout/`; this file owns what spans it: which
- * links the visitor may see, whether the mobile drawer is open, how the platform widget is told
- * who is signed in, and signing out.
+ * links the visitor may see, whether the mobile drawer is open, and signing out.
  */
 import { CLIENT_ACCOUNT_PATH, CLIENT_CREDIT_NOTES_PATH, CLIENT_CREDIT_PATH, CLIENT_DASHBOARD_PATH, CLIENT_DOMAINS_PATH, CLIENT_INVOICES_PATH, CLIENT_SERVICES_PATH, CLIENT_TICKETS_PATH } from '~/constants/clientRoutes'
 import {
@@ -93,24 +91,8 @@ import { usePluginsStore } from '~/stores/plugins'
 import type { ClientNavItem } from '~/types/clientnavitem'
 import { PluginPageLayout } from '~/types/pluginpagelayout'
 import { pluginIcon } from '~/utils/plugins'
-import { useHeaderWidget } from '~/composables/useHeaderWidget'
 import { SITE_ANNOUNCEMENTS_PATH, SITE_KNOWLEDGEBASE_PATH } from '~/constants/siteRoutes'
 import { UiStackTag } from '~/utils/ui/enums'
-
-/** How often the widget script is polled for, in milliseconds, until it has loaded. */
-const WIDGET_POLL_MS = 200
-
-/** How many polls to make before giving up on the widget script. */
-const WIDGET_POLL_ATTEMPTS = 50
-
-/** Delay before the first poll, giving the mounts time to render, in milliseconds. */
-const WIDGET_FIRST_POLL_MS = 50
-
-/** The platform widget's global, when its script has loaded. */
-interface InnoWidgetWindow extends Window {
-  /** Re-scans the page for the widget mount points. */
-  InnoWidget?: { reinit: () => void }
-}
 
 /** A sidebar link and the permission needed to see it. */
 interface NavEntry extends ClientNavItem {
@@ -126,8 +108,6 @@ const authStore = useAuthStore()
 const store = useClientStore()
 /** Plugin store: the menu links plugins add, already filtered by the API to what the person may open. */
 const pluginsStore = usePluginsStore()
-/** Whether the platform widget is served here; without it nothing is polled for and the top bar draws its own account menu. */
-const { enabled: widgetEnabled } = useHeaderWidget()
 
 /** The address, which tells whether the plugin page the store still holds is the one on screen. */
 const route = useRoute()
@@ -142,77 +122,13 @@ const workspace = computed(() => {
 /** Whether the mobile sidebar drawer is open. */
 const sidebarOpen = ref(false)
 
-/** The signed-in person in the widget's own shape: `{ firstName, lastName, email }`. */
-const widgetUser = computed(() => {
-  const user = store.user
-  if (!user?.email) {
-    return undefined
-  }
-  return JSON.stringify({ email: user.email, firstName: user.firstName, lastName: user.lastName })
-})
-
-/**
- * Asks the platform widget to re-scan the page for its mount points, when it has loaded.
- *
- * @returns True when the widget was present and re-initialised.
- */
-const reinitWidget = (): boolean => {
-  const widget = (window as InnoWidgetWindow).InnoWidget
-  if (!widget?.reinit) {
-    return false
-  }
-  widget.reinit()
-  return true
-}
-
-/** The pending widget poll, so leaving the layout can cancel it before it fires on a torn-down page. */
-let widgetPoll: ReturnType<typeof setTimeout> | undefined
-
-/** Set when the layout unmounts; a mount still awaiting the identity then schedules no poll. */
-let unmounted = false
-
+/** Loads the signed-in person and the plugin menu links once the layout is on screen. */
 onMounted(async () => {
   // No `userLoaded` check: the store is the one authority on whether this needs a request,
   // and the flag read here answered "not loaded yet" for a request that was already on the
   // wire, which is how the same page load asked for the identity more than once.
   // Read together: the plugin index never waits for the identity, and a failed index only leaves its links out.
   await Promise.all([store.fetchUser(), pluginsStore.loadUi()])
-  // Reinit the widget after Vue renders the mount points. Poll until it is available: its
-  // script may still be loading, because it is included with `async`.
-  await nextTick()
-  let attempts = 0
-  /**
-   * One poll: re-initialises the widget, or schedules the next poll while attempts remain.
-   *
-   * @returns Nothing.
-   */
-  const tryReinit = (): void => {
-    if (unmounted) {
-      return
-    }
-    if (!reinitWidget() && attempts++ < WIDGET_POLL_ATTEMPTS) {
-      widgetPoll = setTimeout(tryReinit, WIDGET_POLL_MS)
-    }
-  }
-  // The layout may have been left while the identity was loading; onBeforeUnmount has already run then.
-  if (unmounted || !widgetEnabled.value) {
-    return
-  }
-  widgetPoll = setTimeout(tryReinit, WIDGET_FIRST_POLL_MS)
-})
-
-// A poll still waiting when the layout goes away would look for the widget on a page that no longer exists.
-onBeforeUnmount(() => {
-  unmounted = true
-  clearTimeout(widgetPoll)
-})
-
-// Vue may re-render the layout after reactive state changes, replacing the mount-point
-// elements. Reinit the widget if the account button was wiped.
-onUpdated(() => {
-  if (widgetEnabled.value && !document.getElementById('inno-account-btn')) {
-    reinitWidget()
-  }
 })
 
 /** Every sidebar link with the permission that unlocks it. */

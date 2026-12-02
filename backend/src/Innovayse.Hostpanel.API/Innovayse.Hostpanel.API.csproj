@@ -13,6 +13,7 @@
     -->
     <PackageReference Include="Mapster" />
     <PackageReference Include="Microsoft.AspNetCore.Authentication.JwtBearer" />
+    <PackageReference Include="Microsoft.AspNetCore.Authentication.OpenIdConnect" />
     <PackageReference Include="Serilog.AspNetCore" />
     <PackageReference Include="Swashbuckle.AspNetCore" />
     <PackageReference Include="Swashbuckle.AspNetCore.Annotations" />
@@ -56,15 +57,6 @@
     <ProjectReference Include="..\Hostpanel.Sdk\Hostpanel.Sdk.csproj" />
     <!-- BaseApiController, StatusMapping, the edge middleware and extensions the API host wires up. -->
     <ProjectReference Include="..\Shared\Innovayse.Hostpanel.Shared.csproj" />
-  </ItemGroup>
-  <ItemGroup Condition="'$(InnovayseSso)' == 'true'">
-    <!--
-      Cookie sessions for the admin SPA, in sso mode. Bearer auth stays alongside it:
-      the client portal calls this API server-to-server, and standalone deployments
-      keep their local JWTs, this package adds a scheme, it does not replace one.
-      Only referenced in an SSO build; see InnovayseSso in backend/Directory.Build.props.
-    -->
-    <PackageReference Include="Innovayse.Auth" />
   </ItemGroup>
 
   <ItemGroup>

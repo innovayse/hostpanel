@@ -20,8 +20,10 @@ public static class PolicyRegistration
     /// non-default default policy nor an explicit scheme list on every role policy.
     /// </param>
     /// <returns>The container, for chaining.</returns>
-    public static IServiceCollection AddHostpanelAuthorizationPolicies(this IServiceCollection services, bool isLocalMode)
+    public static IServiceCollection AddHostpanelAuthorizationPolicies(
+        this IServiceCollection services, bool isLocalMode)
     {
+        var cookieScheme = OidcAuthenticationRegistration.CookieScheme;
         services.AddAuthorization(opts =>
         {
             if (!isLocalMode)
@@ -29,7 +31,7 @@ public static class PolicyRegistration
                 // Accept tokens from either single sign-on or local JWT scheme
                 opts.DefaultPolicy = new AuthorizationPolicyBuilder(
                     JwtBearerDefaults.AuthenticationScheme, Innovayse.Hostpanel.Shared.Constants.LocalJwtScheme.Name,
-                    AuthenticationRegistration.SsoCookieScheme)
+                    cookieScheme)
                     .RequireAuthenticatedUser()
                     .Build();
             }
@@ -43,7 +45,7 @@ public static class PolicyRegistration
                     if (!isLocalMode)
                     {
                         p.AddAuthenticationSchemes(JwtBearerDefaults.AuthenticationScheme, Innovayse.Hostpanel.Shared.Constants.LocalJwtScheme.Name,
-                            AuthenticationRegistration.SsoCookieScheme);
+                            cookieScheme);
                     }
 
                     if (roles.Length == 0)
@@ -68,7 +70,7 @@ public static class PolicyRegistration
                 if (!isLocalMode)
                 {
                     p.AddAuthenticationSchemes(JwtBearerDefaults.AuthenticationScheme, Innovayse.Hostpanel.Shared.Constants.LocalJwtScheme.Name,
-                        AuthenticationRegistration.SsoCookieScheme);
+                        cookieScheme);
                 }
 
                 p.RequireAuthenticatedUser();

@@ -5,7 +5,7 @@ using System.Text.Json;
 
 namespace Innovayse.Hostpanel.Integration.Tests.Auth;
 
-/// <summary><c>GET /api/auth/email-verified</c>: whether the caller's credential says their email is confirmed. Local mode only: the sign-on provider branch needs the optional sign-on provider package (INNOVAYSE_SSO), which the standard test build excludes.</summary>
+/// <summary><c>GET /api/auth/email-verified</c>: whether the caller's credential says their email is confirmed. Local mode only.</summary>
 /// <param name="factory">The shared API + PostgreSQL host.</param>
 public sealed class GetEmailVerifiedTests(IntegrationTestFactory factory) : IClassFixture<IntegrationTestFactory>
 {

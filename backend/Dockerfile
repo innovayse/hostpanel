@@ -3,7 +3,7 @@ FROM mcr.microsoft.com/dotnet/sdk:9.0.320@sha256:d7cfd59385751fc87897a138ba173fb
 
 WORKDIR /app
 
-# Without nuget.config the restore sees nuget.org only and fails NU1101 for Innovayse.Auth.
+# nuget.config pins the restore and the vulnerability audit to nuget.org.
 COPY nuget.config ./nuget.config
 
 # dotnet-ef comes from the tool manifest, pinned to the EF Core version of Directory.Packages.props, so a build never
@@ -27,16 +27,9 @@ COPY src/Hostpanel.Sdk/Hostpanel.Sdk.Packaging/Hostpanel.Sdk.Packaging.csproj ./
 COPY tests/Innovayse.Hostpanel.Domain.Tests/Innovayse.Hostpanel.Domain.Tests.csproj ./tests/Innovayse.Hostpanel.Domain.Tests/
 COPY tests/Innovayse.Hostpanel.Architecture.Tests/Innovayse.Hostpanel.Architecture.Tests.csproj ./tests/Innovayse.Hostpanel.Architecture.Tests/
 COPY tests/Innovayse.Hostpanel.Integration.Tests/Innovayse.Hostpanel.Integration.Tests.csproj ./tests/Innovayse.Hostpanel.Integration.Tests/
-# AUTH_MODE=sso builds with -p:InnovayseSso=true so a missing registry credential fails here, not at boot.
 ARG AUTH_MODE
 
-# The private feed credentials arrive as the BuildKit secret nuget_credentials (docker build --secret
-# id=nuget_credentials,env=...): a build argument would stay readable in the image history. NuGet reads
-# the credentials from the environment variable of this exact name; it exists for this one command only.
-RUN --mount=type=secret,id=nuget_credentials,required=false \
-    SSO=$([ "$AUTH_MODE" = "sso" ] && echo "-p:InnovayseSso=true"); \
-    if [ -s /run/secrets/nuget_credentials ]; then export NuGetPackageSourceCredentials_innovayse="$(cat /run/secrets/nuget_credentials)"; fi; \
-    dotnet restore Innovayse.Hostpanel.sln $SSO
+RUN dotnet restore Innovayse.Hostpanel.sln
 
 # Documentation only; the listening port is ASPNETCORE_HTTP_PORTS (API_PORT) from compose.
 EXPOSE 5148
@@ -70,13 +63,7 @@ COPY tests/Innovayse.Hostpanel.Architecture.Tests/Innovayse.Hostpanel.Architectu
 COPY tests/Innovayse.Hostpanel.Integration.Tests/Innovayse.Hostpanel.Integration.Tests.csproj ./tests/Innovayse.Hostpanel.Integration.Tests/
 ARG AUTH_MODE
 
-# The private feed credentials arrive as the BuildKit secret nuget_credentials (docker build --secret
-# id=nuget_credentials,env=...): a build argument would stay readable in the image history. NuGet reads
-# the credentials from the environment variable of this exact name; it exists for this one command only.
-RUN --mount=type=secret,id=nuget_credentials,required=false \
-    SSO=$([ "$AUTH_MODE" = "sso" ] && echo "-p:InnovayseSso=true"); \
-    if [ -s /run/secrets/nuget_credentials ]; then export NuGetPackageSourceCredentials_innovayse="$(cat /run/secrets/nuget_credentials)"; fi; \
-    dotnet restore Innovayse.Hostpanel.sln $SSO
+RUN dotnet restore Innovayse.Hostpanel.sln
 
 COPY . .
 
@@ -88,20 +75,16 @@ COPY . .
 # also what keeps it from going stale. The host is built in the auth mode the image runs in: the two
 # modes register different account adapters, and code generated for one cannot resolve the other's
 # (a sign-on image whose handlers were generated for local mode asks for Identity, which sso never
-# registers). Sign-on mode refuses to build the host without its sign-on settings (this product's and
-# the shared sign-on package's); the placeholders below only let it be built here, nothing is contacted
+# registers). Sign-on mode refuses to build the host without its sign-on settings; the placeholders below only let it be built here, nothing is contacted
 # because the host is never started, and the running container takes its own from the environment.
 # The durable message store refuses to build the host without a connection string, so it gets a
 # placeholder too; codegen never opens it.
-RUN SSO=$([ "$AUTH_MODE" = "sso" ] && echo "-p:InnovayseSso=true"); \
-    cd src/Innovayse.Hostpanel.API && \
+RUN cd src/Innovayse.Hostpanel.API && \
     ASPNETCORE_ENVIRONMENT=Testing Auth__Mode="${AUTH_MODE:-local}" \
     ConnectionStrings__DefaultConnection="Host=codegen.invalid;Database=codegen;Username=codegen;Password=codegen" \
     Sso__Authority=https://sign-on.invalid Sso__ClientId=codegen \
-    Auth__AppName=codegen Auth__Authority=https://sign-on.invalid Auth__PublicAuthority=https://sign-on.invalid \
-    Auth__BearerIssuer=https://sign-on.invalid \
-    Auth__ClientId=codegen Auth__ClientSecret=codegen Auth__RedisConnection=localhost:6379 \
-    dotnet run -c Release --no-restore --no-launch-profile $SSO -- codegen write
+    Auth__AppName=codegen Auth__BearerIssuer=https://sign-on.invalid Auth__ClientSecret=codegen \
+    dotnet run -c Release --no-restore --no-launch-profile -- codegen write
 
 ARG VERSION=0.0.0-dev
 
@@ -127,11 +110,8 @@ RUN case "$TARGETARCH" in \
         arm64) echo linux-musl-arm64 ;; \
         *) echo "No runtime identifier for TARGETARCH '$TARGETARCH'; build with BuildKit for linux/amd64 or linux/arm64." >&2; exit 1 ;; \
     esac > /tmp/runtime-id
-RUN --mount=type=secret,id=nuget_credentials,required=false \
-    SSO=$([ "$AUTH_MODE" = "sso" ] && echo "-p:InnovayseSso=true"); \
-    if [ -s /run/secrets/nuget_credentials ]; then export NuGetPackageSourceCredentials_innovayse="$(cat /run/secrets/nuget_credentials)"; fi; \
-    dotnet restore src/Innovayse.Hostpanel.API/Innovayse.Hostpanel.API.csproj -r "$(cat /tmp/runtime-id)" \
-        -p:SelfContained=false -p:UseAppHost=false -p:OmitRuntimeCompilation=true $SSO
+RUN dotnet restore src/Innovayse.Hostpanel.API/Innovayse.Hostpanel.API.csproj -r "$(cat /tmp/runtime-id)" \
+        -p:SelfContained=false -p:UseAppHost=false -p:OmitRuntimeCompilation=true
 
 # The image version goes in as HostVersion, never as Version: a global Version reaches every referenced project and
 # would overwrite the version the plugin SDK sets for itself (backend/src/Directory.Build.props maps HostVersion onto
@@ -139,16 +119,14 @@ RUN --mount=type=secret,id=nuget_credentials,required=false \
 # so an SDK stamped 0.0.0.0 made every plugin's entry point type unloadable.
 #
 # DebugType=none keeps every .pdb out of the output, the host's own and the ones packages ship beside their libraries.
-RUN SSO=$([ "$AUTH_MODE" = "sso" ] && echo "-p:InnovayseSso=true"); \
-    dotnet publish src/Innovayse.Hostpanel.API/Innovayse.Hostpanel.API.csproj -c Release -o /out --no-restore \
+RUN dotnet publish src/Innovayse.Hostpanel.API/Innovayse.Hostpanel.API.csproj -c Release -o /out --no-restore \
         -r "$(cat /tmp/runtime-id)" --no-self-contained \
         /p:UseAppHost=false \
         /p:DebugType=none \
         /p:DebugSymbols=false \
         /p:OmitRuntimeCompilation=true \
         /p:ErrorOnDuplicatePublishOutputFiles=false \
-        /p:HostVersion=$VERSION \
-        $SSO
+        /p:HostVersion=$VERSION
 
 # The image build fails when the output grows back what the publish above keeps out: a debug symbol file, a native
 # runtime folder of another platform, or no SkiaSharp native library at all (branding images are rendered with it,

@@ -1,15 +1,12 @@
 /**
  * Unit tests for `layouts/client.vue` against the real auth and client stores: the
- * permission-filtered navigation, the mobile drawer, the identity fetch, the platform widget
- * hand-over, signing out and the links plugins add. Nothing of our own is replaced: the identity, the
+ * permission-filtered navigation, the mobile drawer, the identity fetch, signing out and the links plugins add. Nothing of our own is replaced: the identity, the
  * sign-out and the plugin index go through the real stores, API composables and transport to a stub
  * server playing the BFF, and the tests read what it received.
  *
  * @module tests/layouts/client.test
  */
 
-import { createServer } from 'node:http'
-import type { AddressInfo } from 'node:net'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { ofetch } from 'ofetch'
 import { enableAutoUnmount } from '@vue/test-utils'
@@ -21,7 +18,6 @@ import { makeClientUser } from '~/tests/helpers/clientUser'
 import { startStubServer } from '~/tests/helpers/stubServer'
 import type { StubReply, StubServer } from '~/tests/helpers/stubServer'
 import { settle } from '~/tests/helpers/settle'
-import { waitUntil } from '~/tests/helpers/waitUntil'
 
 /** The BFF path of the signed-in person's identity. */
 const ME_URL = '/api/portal/client/me'
@@ -50,8 +46,8 @@ afterEach(async () => {
   await bff.close()
 })
 
-/** Runtime configuration of a deployment that is served the platform shell's widget. */
-const SHELL_CONFIG = { authMode: 'sso', mainUrl: 'https://main.example.test' }
+/** Runtime configuration of a single-sign-on deployment. */
+const SSO_CONFIG = { authMode: 'sso' }
 
 /** The stub playing the BFF's plugin index; empty unless a test gives it plugins. */
 let bff: StubServer
@@ -75,7 +71,7 @@ beforeEach(async () => {
   })
   vi.stubGlobal('$fetch', ofetch.create({ baseURL: bff.baseUrl }))
 
-  stubAuthRuntime({ publicConfig: SHELL_CONFIG })
+  stubAuthRuntime({ publicConfig: SSO_CONFIG })
   vi.stubGlobal('useAuthStore', useAuthStore)
   vi.stubGlobal('useClientStore', useClientStore)
   vi.stubGlobal('useCookieConsent', useCookieConsent)
@@ -181,13 +177,6 @@ describe('client layout', () => {
 
     expect(callsTo('GET', ME_URL)).toBe(1)
     expect(wrapper.find('[data-testid="client-topbar-name"]').text()).toBe('Ada Lovelace')
-  })
-
-  it('hands the person to the platform widget mounts', async () => {
-    const wrapper = await mountLayout()
-
-    const user = JSON.parse(wrapper.find('#inno-account-mount').attributes('data-user') ?? '{}')
-    expect(user).toEqual({ email: 'ada@example.com', firstName: 'Ada', lastName: 'Lovelace' })
   })
 
   it('shows every link to a person with all permissions, without the auth store ever loading its user', async () => {
@@ -383,89 +372,16 @@ describe('client layout', () => {
     expect(callsTo('POST', LOGOUT_URL)).toBe(1)
     expect(navigateTo).toHaveBeenCalledWith('/client/login')
   })
-
-  it('re-initialises the platform widget once its script has loaded', async () => {
-    const reinit = vi.fn()
-    Object.assign(window, { InnoWidget: { reinit } })
-    await mountLayout()
-
-    await new Promise((resolve) => setTimeout(resolve, 120))
-
-    expect(reinit).toHaveBeenCalled()
-    Reflect.deleteProperty(window, 'InnoWidget')
-  })
-
-  it('stops looking for the platform widget once the layout is gone', async () => {
-    // Only the timers are faked: the mount waits on real sockets with `setImmediate`, which must keep turning.
-    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout', 'setInterval', 'clearInterval'] })
-    try {
-      const wrapper = await mountLayout()
-      wrapper.unmount()
-      const reinit = vi.fn()
-      Object.assign(window, { InnoWidget: { reinit } })
-
-      vi.runAllTimers()
-
-      expect(reinit).not.toHaveBeenCalled()
-    } finally {
-      vi.useRealTimers()
-      Reflect.deleteProperty(window, 'InnoWidget')
-    }
-  })
-
-  it('schedules no widget poll when the layout is left while the identity is still loading', async () => {
-    // A server of its own that holds the identity answer until the layout is gone; the stub server answers at once.
-    let asked = false
-    let release: () => void = () => {}
-    const held = createServer((req, res) => {
-      // The layout runs in a DOM environment that enforces the same-origin policy: the preflight is answered at once
-      // and every answer carries a permissive origin, standing in for the same origin it has in production.
-      res.setHeader('access-control-allow-origin', '*')
-      if (req.method === 'OPTIONS') {
-        res.writeHead(204, { 'access-control-allow-headers': String(req.headers['access-control-request-headers'] ?? '*') })
-        res.end()
-        return
-      }
-      if (req.url === ME_URL) {
-        asked = true
-        release = () => {
-          res.writeHead(200, { 'Content-Type': 'application/json' })
-          res.end(JSON.stringify(ME))
-        }
-        return
-      }
-      res.writeHead(200, { 'Content-Type': 'application/json' })
-      res.end(JSON.stringify({ menus: [], pages: [] }))
-    })
-    await new Promise<void>(resolve => held.listen(0, '127.0.0.1', resolve))
-    vi.stubGlobal('$fetch', ofetch.create({ baseURL: `http://127.0.0.1:${(held.address() as AddressInfo).port}` }))
-    try {
-      const wrapper = mountClient(ClientLayout, { slots: { default: 'page content' } })
-      await waitUntil(() => expect(asked).toBe(true))
-      wrapper.unmount()
-      vi.useFakeTimers()
-      release()
-      // `vi.waitFor` polls on the real timers, so it still runs while the fake ones are installed.
-      await waitUntil(() => expect(useClientStore().user).not.toBeNull())
-
-      expect(vi.getTimerCount()).toBe(0)
-    } finally {
-      vi.useRealTimers()
-      held.closeAllConnections()
-      await new Promise<void>(resolve => held.close(() => resolve()))
-    }
-  })
 })
 
-describe('client layout without the platform widget', () => {
+describe('client layout account menu', () => {
   beforeEach(() => {
-    stubAuthRuntime({ publicConfig: { authMode: 'local', mainUrl: '' } })
+    stubAuthRuntime({ publicConfig: { authMode: 'local' } })
   })
 
-  it('draws its own account menu with the initials of the signed-in person instead of an empty mount', async () => {
+  it('draws its own account menu with the initials of the signed-in person', async () => {
     const wrapper = await mountLayout()
 
-    expect(wrapper.find('#inno-account-mount').exists()).toBe(false)
     expect(wrapper.find('[data-testid="client-account-trigger"]').text()).toBe('AL')
   })
 
@@ -490,23 +406,5 @@ describe('client layout without the platform widget', () => {
 
     expect(callsTo('POST', LOGOUT_URL)).toBe(1)
     expect(navigateTo).toHaveBeenCalledWith('/client/login')
-  })
-
-  it('does not poll for a widget that is never loaded', async () => {
-    // Only the timers are faked: the mount waits on real sockets with `setImmediate`, which must keep turning.
-    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout', 'setInterval', 'clearInterval'] })
-    const reinit = vi.fn()
-    Object.assign(window, { InnoWidget: { reinit } })
-    try {
-      await mountLayout()
-
-      // Long enough for the first poll (50 ms) and several more (200 ms apart) had there been one.
-      vi.advanceTimersByTime(1000)
-
-      expect(reinit).not.toHaveBeenCalled()
-    } finally {
-      vi.useRealTimers()
-      Reflect.deleteProperty(window, 'InnoWidget')
-    }
   })
 })

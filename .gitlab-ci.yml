@@ -54,25 +54,6 @@ variables:
 # ── Reusable templates (inlined, this project runs on a GitLab pull-mirror
 #    of the GitHub repo, so the shared job definitions are copied here) ───────────
 
-# The private package feed credential (see the note on .test-dotnet), composed here and nowhere else.
-# Extended only by the jobs that restore NuGet (.test-dotnet, .build-image, .deploy-staging and
-# deploy:prod), so no other job sees the token as a variable.
-#
-# One secret under one name: the CI/CD variable PRIVATE_FEED_TOKEN (masked, protected) holds only the
-# password of the feed's deploy token, and PRIVATE_FEED_USER (protected) its user name. A pipeline on a
-# protected ref gets both from the project. Any other ref (a merge request, a feature branch) is not given
-# protected variables, so the defaults below apply: the job's own token, valid only while the job runs.
-# That is why the two defaults are defined here under the same names; a project variable wins over them.
-#
-# The result is the exact spelling NuGet reads (the source name is part of the variable name). The jobs
-# that build the API image hand it to docker as the BuildKit secret "nuget_credentials", and the deploy
-# jobs pass it on to docker compose as NUGET_INNOVAYSE_CREDENTIALS.
-.nuget-credentials:
-  variables:
-    PRIVATE_FEED_USER: "gitlab-ci-token"
-    PRIVATE_FEED_TOKEN: $CI_JOB_TOKEN
-    NuGetPackageSourceCredentials_innovayse: "Username=${PRIVATE_FEED_USER};Password=${PRIVATE_FEED_TOKEN}"
-
 # Every test job a deploy waits for. A job's rules may leave a test out of a
 # pipeline (the `changes:` filters), so each is optional: a test that did not run does not block, a test
 # that failed does.
@@ -92,17 +73,11 @@ variables:
     - { job: "admin:e2e", optional: true }
 
 .test-dotnet:
-  extends: .nuget-credentials
   stage: test
   tags: [builder]
   image: $DOTNET_SDK_IMAGE
   variables:
     DOTNET_CLI_TELEMETRY_OPTOUT: "1"
-    # The credential for the private authentication package, which lives in a private package
-    # registry, comes from .nuget-credentials (NuGetPackageSourceCredentials_innovayse).
-    # backend/nuget.config deliberately carries no credentials and expects them from the environment.
-    #
-    # The NUGET_PACKAGE_SOURCE_CREDENTIALS_ form is read by nothing.
     #
     # On an unprotected ref it is the job's own token, valid only while the job runs. For it to be
     # accepted the registry's project must list this project in its CI_JOB_TOKEN allowlist, since a
@@ -179,7 +154,6 @@ variables:
     paths: [client/.output/]
 
 .build-image:
-  extends: .nuget-credentials
   stage: build
   tags: [builder]
   image: $DOCKER_IMAGE
@@ -207,10 +181,7 @@ variables:
       else
         set --
       fi
-    # The API image restores the private authentication package during its build. The credential
-    # reaches it as the BuildKit secret "nuget_credentials" (read from the job environment, never a
-    # build arg), so it is not stored in the image layers or its history. The client and admin
-    # Dockerfiles never mount the secret. NUXT_PUBLIC_PORTAL_CHAT_BASE_URL is the client's build-time
+    # NUXT_PUBLIC_PORTAL_CHAT_BASE_URL is the client's build-time
     # proxy target; an unset CI/CD variable expands to empty (no proxy).
     # The references the image is tagged and pushed under come from scripts/image-tags.sh, the one naming rule: the
     # prod image is :latest and :<commit>, any other target carries its name in both tags (:dev, :dev-<commit>). A
@@ -220,7 +191,7 @@ variables:
       for ref in $refs; do
         set -- "$@" -t "$ref"
       done
-    - docker build "$@" --secret id=nuget_credentials,env=NuGetPackageSourceCredentials_innovayse --build-arg AUTH_MODE=sso --build-arg "NUXT_PUBLIC_PORTAL_CHAT_BASE_URL=$NUXT_PUBLIC_PORTAL_CHAT_BASE_URL" --target "$IMAGE_TARGET" -f "$DOCKERFILE" "$BUILD_CONTEXT"
+    - docker build "$@" --build-arg AUTH_MODE=sso --build-arg "NUXT_PUBLIC_PORTAL_CHAT_BASE_URL=$NUXT_PUBLIC_PORTAL_CHAT_BASE_URL" --target "$IMAGE_TARGET" -f "$DOCKERFILE" "$BUILD_CONTEXT"
     # A prod image that starts the development server, or a dev image that does not, never leaves the job.
     - sh scripts/check-image.sh "${refs%%[[:space:]]*}" "$IMAGE_TARGET"
     # Both tags come from the one build above. A push that stalls would hold the job until the job
@@ -310,14 +281,10 @@ version:host:
       done
 
 .deploy-staging:
-  extends: .nuget-credentials
   stage: deploy
   tags: [staging]
   variables:
     GIT_STRATEGY: none
-    # The build below restores the private authentication package from the package registry, so the
-    # credential has to reach it here the same way it does on production.
-    NUGET_INNOVAYSE_CREDENTIALS: $NuGetPackageSourceCredentials_innovayse
     COMPOSE_FILE: $COMPOSE_FILES_DEPLOYED
     # The local image names docker/docker-compose.prod.yml builds and runs: the project's own registry path.
     IMAGE_REGISTRY: $CI_REGISTRY_IMAGE

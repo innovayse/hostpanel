@@ -70,9 +70,6 @@ export const PortalErrorCode = {
    * `Allow` header for anything but `GET` and `HEAD`). Written by the panel's own server, with no sentence.
    */
   MethodNotAllowed: 'METHOD_NOT_ALLOWED',
-
-  /** The widget relay route was asked for a file name it does not serve (`server/routes/widget/[file].ts`). */
-  WidgetFileNotFound: 'WIDGET_FILE_NOT_FOUND',
 } as const
 
 /** Any of the codes in {@link PortalErrorCode}. */

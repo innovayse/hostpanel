@@ -106,7 +106,7 @@ public sealed class LocalAuthController : BaseApiController
     /// page cannot delete, so signing out has to ask the server.
     /// </para>
     /// <para>
-    /// <b>Why <c>DELETE</c> and not <c>POST</c>.</b> Under external sign-on mode <c>MapInnovayseAuth</c> maps
+    /// <b>Why <c>DELETE</c> and not <c>POST</c>.</b> Under external sign-on mode <c>OidcEndpoints</c> maps
     /// <c>POST /api/auth/logout</c>. A controller action on the same method and path would give
     /// the router two candidate endpoints for one request, an ambiguous match, which fails at
     /// request time rather than at startup, and only on the mode this route is not for. Proven,

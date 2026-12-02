@@ -131,7 +131,6 @@ public static readonly IReadOnlyList<string> All = [Default, "ru", "hy", "fr"];
 **Հաճախորդի պորտալի լրացումներ (պարտադիր է լրիվ թարգմանված հանրային կայքի համար)․**
 
 - `client/composables/useSeo.ts`՝ ավելացրեք գրառում `ogLocaleMap`-ում, որպեսզի Open Graph և hreflang թեգերը օգտագործեն ճիշտ լեզվի կոդը, օրինակ՝ `[AppLocale.Fr]: 'fr_FR'`։
-- `client/server/utils/clientMenuLabels.ts`՝ ավելացրեք նոր `[AppLocale.Fr]: { ... }` բլոկ `CLIENT_MENU_MESSAGES`-ում՝ SSO վիջեթի մենյուի թարգմանված պիտակներով։
 
 **Ադմինի վահանակի լրացումներ բովանդակության լեզվի համար (պարտադիր է)․**
 

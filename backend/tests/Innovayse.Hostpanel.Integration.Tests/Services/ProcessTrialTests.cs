@@ -1,4 +1,4 @@
-using Innovayse.Hostpanel.Application.Common.Interfaces;
+﻿using Innovayse.Hostpanel.Application.Common.Interfaces;
 using Innovayse.Hostpanel.Application.Services.Commands.CancelService;
 using Innovayse.Hostpanel.Application.Services.Commands.ProcessTrial;
 using Innovayse.Hostpanel.Application.Services.Commands.TerminateTrial;
@@ -406,6 +406,67 @@ public sealed class ProcessTrialTests(IntegrationTestFactory factory) : IClassFi
         results.Should().HaveCount(2).And.OnlyContain(r => r.IsSuccess);
         (await RemindersAsync(host, serviceId)).Should().Equal(3);
         sender.Sent.Where(m => m.Subject.Contains(EndingSubject)).Should().ContainSingle();
+    }
+
+    /// <summary>
+    /// A reminder day longer than what is left (a reminder day of 7 on a trial with 2 days left) is sent at once and states
+    /// the days really left, not the reminder day.
+    /// </summary>
+    /// <returns>A task that completes when the test has run.</returns>
+    [Fact]
+    public async Task ProcessTrial_ReminderDayLongerThanTheDaysLeft_StatesTheDaysReallyLeft()
+    {
+        var sender = new FakeEmailSender();
+        using var host = TrialTestSeeds.LiveHost(factory, sender);
+        var (_, serviceId, _) = await SeedAsync(host, new TrialSeed(ReminderDays: "7", EndsAt: TestMoments.Seeded.AddDays(2)));
+
+        var result = await ProcessAsync(host, serviceId);
+
+        result.IsSuccess.Should().BeTrue();
+        (await RemindersAsync(host, serviceId)).Should().Equal(7);
+        var mail = sender.Sent.Should().ContainSingle(m => m.Subject.Contains(EndingSubject)).Subject;
+        mail.Subject.Should().Contain("ends in 2 days").And.NotContain("7");
+    }
+
+    /// <summary>The last reminder, less than a day before the end, reads "1 day".</summary>
+    /// <returns>A task that completes when the test has run.</returns>
+    [Fact]
+    public async Task ProcessTrial_LessThanADayLeft_SaysOneDayInTheSingular()
+    {
+        var sender = new FakeEmailSender();
+        using var host = TrialTestSeeds.LiveHost(factory, sender);
+        var (_, serviceId, _) = await SeedAsync(host, new TrialSeed(EndsAt: TestMoments.Seeded.AddHours(20)));
+
+        await ProcessAsync(host, serviceId);
+
+        var mail = sender.Sent.Should().ContainSingle(m => m.Subject.Contains(EndingSubject)).Subject;
+        mail.Subject.Should().Contain("ends in 1 day |");
+    }
+
+    /// <summary>
+    /// A service terminated before the trial state was tracked (terminated, its trial still Active) is skipped: nothing is
+    /// dispatched, mailed or changed, so the daily job no longer logs a refused termination for it every day.
+    /// </summary>
+    /// <returns>A task that completes when the test has run.</returns>
+    [Fact]
+    public async Task ProcessTrial_AlreadyTerminatedService_IsSkipped()
+    {
+        var sender = new FakeEmailSender();
+        using var host = TrialTestSeeds.LiveHost(factory, sender);
+        var (_, serviceId, _) = await SeedAsync(host, new TrialSeed(EndsAt: TestMoments.Seeded.AddDays(-1)));
+        using (var scope = host.Services.CreateScope())
+        {
+            var context = scope.ServiceProvider.GetRequiredService<IHostpanelDbContext>();
+            await context.ClientServices.Where(s => s.Id == serviceId)
+                .ExecuteUpdateAsync(u => u.SetProperty(s => s.Status, ServiceStatus.Terminated), CancellationToken.None);
+        }
+
+        var (result, reasons) = await ProcessTrackedAsync(host, serviceId);
+
+        result.IsSuccess.Should().BeTrue();
+        reasons.Should().BeEmpty();
+        sender.Sent.Should().NotContain(m => m.Subject.Contains(EndedSubject));
+        (await ServiceAsync(host, serviceId)).TrialStatus.Should().Be(TrialStatus.Active);
     }
 
     /// <summary>A service that never was a trial is a success with nothing done.</summary>

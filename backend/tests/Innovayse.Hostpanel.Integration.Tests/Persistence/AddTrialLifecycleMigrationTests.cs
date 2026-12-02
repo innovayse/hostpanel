@@ -1,4 +1,4 @@
-using Innovayse.Hostpanel.Domain.Services.Enums;
+﻿using Innovayse.Hostpanel.Domain.Services.Enums;
 using Innovayse.Hostpanel.Infrastructure.Persistence;
 using Innovayse.Hostpanel.Infrastructure.Security;
 using Microsoft.EntityFrameworkCore;
@@ -10,15 +10,16 @@ namespace Innovayse.Hostpanel.Integration.Tests.Persistence;
 
 /// <summary>
 /// <c>AddTrialLifecycle</c>: the <c>TrialReminders</c> table, its index and the <c>TrialPaymentDueAt</c> column appear on up
-/// and go on down, and a trial stored before the migration keeps its values.
+/// and go on down, a trial stored before the migration keeps its values, and a trial of a service already terminated is
+/// marked terminated.
 /// </summary>
 public sealed class AddTrialLifecycleMigrationTests
 {
     /// <summary>The migration before the one under test.</summary>
-    private const string PreviousMigration = "20261129181340_TaxRulesMultiCurrencyTrial";
+    private const string PreviousMigration = "20261202090000_AddOidcSessions";
 
     /// <summary>The migration under test.</summary>
-    private const string TargetMigration = "20261201122718_AddTrialLifecycle";
+    private const string TargetMigration = "20261202150743_AddTrialLifecycle";
 
     /// <summary>Up creates the table, the index and the column.</summary>
     /// <returns>A task that completes when the assertions have run.</returns>
@@ -90,6 +91,40 @@ public sealed class AddTrialLifecycleMigrationTests
         }
     }
 
+    /// <summary>
+    /// A trial whose service was terminated before the trial state was tracked (service Terminated, trial still Active) is
+    /// marked Terminated, so the daily job no longer picks it up; a running trial of a live service is left Active. Down
+    /// puts the terminated one back to Active, the only state the earlier schema knows.
+    /// </summary>
+    /// <returns>A task that completes when the assertions have run.</returns>
+    [Fact]
+    public async Task Up_OnATerminatedServiceWithAnActiveTrial_MarksTheTrialTerminatedAsync()
+    {
+        var databaseName = $"it_{Guid.NewGuid():N}";
+        var connectionString = await SharedPostgresServer.CreateDatabaseAsync(databaseName);
+        try
+        {
+            await MigrateAsync(connectionString, PreviousMigration);
+            var terminatedId = await SeedTrialAsync(connectionString, serviceStatus: "Terminated");
+            var liveId = await SeedTrialAsync(connectionString);
+            await MigrateAsync(connectionString, TargetMigration);
+
+            await using var read = NewContext(connectionString);
+            (await read.ClientServices.AsNoTracking().SingleAsync(s => s.Id == terminatedId)).TrialStatus
+                .Should().Be(TrialStatus.Terminated);
+            (await read.ClientServices.AsNoTracking().SingleAsync(s => s.Id == liveId)).TrialStatus
+                .Should().Be(TrialStatus.Active);
+
+            await MigrateAsync(connectionString, PreviousMigration);
+            (await ScalarAsync(connectionString, $"""SELECT count(*) FROM "ClientServices" WHERE "Id" = {terminatedId} AND "TrialStatus" = 'Active'"""))
+                .Should().Be(1, "the earlier schema stores only the Active trial state");
+        }
+        finally
+        {
+            await SharedPostgresServer.DropDatabaseAsync(databaseName);
+        }
+    }
+
     /// <summary>The awaiting-payment status is stored as its name.</summary>
     /// <returns>A task that completes when the assertions have run.</returns>
     [Fact]
@@ -152,8 +187,9 @@ public sealed class AddTrialLifecycleMigrationTests
 
     /// <summary>Inserts an active trial row with foreign keys not enforced.</summary>
     /// <param name="connectionString">The connection string.</param>
+    /// <param name="serviceStatus">The status of the service, as stored.</param>
     /// <returns>The new service's id.</returns>
-    private static async Task<int> SeedTrialAsync(string connectionString)
+    private static async Task<int> SeedTrialAsync(string connectionString, string serviceStatus = "Active")
     {
         await using var connection = new NpgsqlConnection(connectionString);
         await connection.OpenAsync();
@@ -163,8 +199,9 @@ public sealed class AddTrialLifecycleMigrationTests
             INSERT INTO "ClientServices" ("ClientId", "ProductId", "BillingCycle", "Status", "FirstPaymentAmount", "RecurringAmount",
                 "CreatedAt", "AutoRenew", "AutoTerminateEndOfCycle", "HostingResourceRevision", "OverrideAutoSuspend", "Quantity", "SshKeyRevision",
                 "TrialStatus", "TrialEndsAt", "TrialAutoConvert", "TrialGracePeriodDays")
-            VALUES (1, 1, 'Monthly', 'Active', 0, 1, @now, true, false, 0, false, 1, 0, 'Active', @ends, true, 5) RETURNING "Id"
+            VALUES (1, 1, 'Monthly', @status, 0, 1, @now, true, false, 0, false, 1, 0, 'Active', @ends, true, 5) RETURNING "Id"
             """;
+        command.Parameters.AddWithValue("status", serviceStatus);
         command.Parameters.AddWithValue("now", TestMoments.Seeded);
         command.Parameters.AddWithValue("ends", TestMoments.Seeded.AddDays(14));
         return (int)(await command.ExecuteScalarAsync())!;

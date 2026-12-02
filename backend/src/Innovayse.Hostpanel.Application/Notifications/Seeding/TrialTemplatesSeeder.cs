@@ -34,7 +34,7 @@ public static class TrialTemplatesSeeder
         EndingSlug,
         "Sent to the client when a free trial is about to end, on each reminder day the product asked for. Carries the product, the end date and the days left.",
         [
-            new SeededEmailVersion("Your free trial of {{ trial.product_name }} ends in {{ days_left }} days | {{ site.name }}", new SeededEmailCopy(
+            new SeededEmailVersion("Your free trial of {{ trial.product_name }} ends in {{ days_left }} {% if days_left == 1 %}day{% else %}days{% endif %} | {{ site.name }}", new SeededEmailCopy(
                 "en",
                 "Your free trial is ending",
                 [
@@ -67,7 +67,7 @@ public static class TrialTemplatesSeeder
                 "Դիտել ծառայությունը",
                 Note: null,
                 EchoButtonUrl: false)),
-            new SeededEmailVersion("Ihre kostenlose Testphase für {{ trial.product_name }} endet in {{ days_left }} Tagen | {{ site.name }}", new SeededEmailCopy(
+            new SeededEmailVersion("Ihre kostenlose Testphase für {{ trial.product_name }} endet in {{ days_left }} {% if days_left == 1 %}Tag{% else %}Tagen{% endif %} | {{ site.name }}", new SeededEmailCopy(
                 "de",
                 "Ihre kostenlose Testphase läuft aus",
                 [
@@ -78,7 +78,7 @@ public static class TrialTemplatesSeeder
                 "Dienst ansehen",
                 Note: null,
                 EchoButtonUrl: false)),
-            new SeededEmailVersion("Su prueba gratuita de {{ trial.product_name }} termina en {{ days_left }} días | {{ site.name }}", new SeededEmailCopy(
+            new SeededEmailVersion("Su prueba gratuita de {{ trial.product_name }} termina en {{ days_left }} {% if days_left == 1 %}día{% else %}días{% endif %} | {{ site.name }}", new SeededEmailCopy(
                 "es",
                 "Su prueba gratuita está por terminar",
                 [

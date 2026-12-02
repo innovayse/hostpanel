@@ -1,7 +1,6 @@
 using Innovayse.Hostpanel.Application.Common.Errors;
 using Innovayse.Hostpanel.Application.Common.Interfaces;
 using Innovayse.Hostpanel.Application.Products.Extensions;
-using Innovayse.Hostpanel.Domain;
 using Innovayse.Hostpanel.Domain.Services;
 using Innovayse.Hostpanel.Shared.Models;
 using Microsoft.EntityFrameworkCore;
@@ -36,7 +35,7 @@ public sealed class UpdateServiceBillingTermsHandler
     /// <returns>
     /// Success, or <c>SERVICE_NOT_FOUND</c> when the id names no service, or <c>PRODUCT_NOT_FOUND</c>
     /// when the service is moved to a product that does not exist, or <c>SERVICE_TRIAL_DUE_DATE_FIXED</c> when its free
-    /// trial is running and another next renewal date is given (nothing is saved).
+    /// trial is running and a next renewal date on another day is given (nothing is saved).
     /// </returns>
     public async Task<Result> HandleAsync(UpdateServiceBillingTermsCommand cmd, CancellationToken ct)
     {
@@ -58,23 +57,22 @@ public sealed class UpdateServiceBillingTermsHandler
             service.ChangeProduct(cmd.ProductId);
         }
 
-        try
+        // A running trial keeps its due date: its conversion invoice is found by it. The same day is accepted, since the
+        // form sends the date without the time of day.
+        if (!service.MayTakeNextRenewalAt(cmd.NextRenewalAt))
         {
-            service.ChangeBillingTerms(new ServiceBillingTerms(
-                cmd.BillingCycle,
-                cmd.Quantity,
-                cmd.FirstPaymentAmount,
-                cmd.RecurringAmount,
-                cmd.NextRenewalAt,
-                cmd.PaymentMethod,
-                cmd.PromotionCode,
-                cmd.SubscriptionId));
+            return Result.FailureCode(HostpanelErrorCodes.SERVICE_TRIAL_DUE_DATE_FIXED);
         }
-        catch (DomainRuleException ex)
-        {
-            // A running trial keeps its due date: its conversion invoice is found by it.
-            return Result.FailureCode(ex.Code);
-        }
+
+        service.ChangeBillingTerms(new ServiceBillingTerms(
+            cmd.BillingCycle,
+            cmd.Quantity,
+            cmd.FirstPaymentAmount,
+            cmd.RecurringAmount,
+            cmd.NextRenewalAt,
+            cmd.PaymentMethod,
+            cmd.PromotionCode,
+            cmd.SubscriptionId));
 
         await _context.SaveChangesAsync(ct);
         return Result.Success();

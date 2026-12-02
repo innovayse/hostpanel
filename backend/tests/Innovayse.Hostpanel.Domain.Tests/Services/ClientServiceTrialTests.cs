@@ -175,21 +175,99 @@ public sealed class ClientServiceTrialTests
         service.NextRenewalAt.Should().Be(end);
         service.TrialEndsAt.Should().Be(end);
         service.TrialPaymentDueAt.Should().Be(end.AddDays(3));
-        service.DomainEvents.OfType<TrialConvertedEvent>().Should().ContainSingle();
+        service.DomainEvents.OfType<TrialConvertedEvent>().Should().BeEmpty("the mail waits for the invoice");
     }
 
-    /// <summary>Converting early starts the paid period now.</summary>
+    /// <summary>
+    /// Converting early starts the paid period now, and the payment is never due before the original trial end, so a
+    /// short grace cannot cut the days the client was promised.
+    /// </summary>
     [Fact]
-    public void BeginTrialConversion_Early_StartsThePeriodNow()
+    public void BeginTrialConversion_Early_StartsThePeriodNowAndIsDueNoEarlierThanTheOriginalEnd()
     {
         var service = ActiveTrial();
+        var originalEnd = service.TrialEndsAt!.Value;
         var now = Now.AddDays(5);
 
         service.BeginTrialConversion(now);
 
         service.TrialEndsAt.Should().Be(now);
         service.NextRenewalAt.Should().Be(now);
+        service.TrialPaymentDueAt.Should().Be(originalEnd);
+    }
+
+    /// <summary>An early conversion a day before the end is due the grace days after now, which is past the original end.</summary>
+    [Fact]
+    public void BeginTrialConversion_JustBeforeTheEnd_DueIsNowPlusGrace()
+    {
+        var service = ActiveTrial();
+        var now = service.TrialEndsAt!.Value.AddDays(-1);
+
+        service.BeginTrialConversion(now);
+
         service.TrialPaymentDueAt.Should().Be(now.AddDays(3));
+    }
+
+    /// <summary>The trial-converted event is raised by the announcement, with the paid period's start and the due date.</summary>
+    [Fact]
+    public void AnnounceTrialConversion_OfAConvertedTrial_RaisesTheEvent()
+    {
+        var service = ActiveTrial();
+        var end = service.TrialEndsAt!.Value;
+        service.BeginTrialConversion(end);
+
+        service.AnnounceTrialConversion(end.AddMinutes(1)).Should().BeTrue();
+
+        var evt = service.DomainEvents.OfType<TrialConvertedEvent>().Should().ContainSingle().Subject;
+        evt.TrialEndsAt.Should().Be(end);
+        evt.PaymentDueAt.Should().Be(end.AddDays(3));
+    }
+
+    /// <summary>A trial that was not converted announces nothing.</summary>
+    [Fact]
+    public void AnnounceTrialConversion_OfARunningTrial_RaisesNothing()
+    {
+        var service = ActiveTrial();
+
+        service.AnnounceTrialConversion(Now).Should().BeFalse();
+
+        service.DomainEvents.Should().BeEmpty();
+    }
+
+    /// <summary>
+    /// Staff saving the billing terms of a running trial send the due date back without its time of day: the same day is
+    /// accepted and the stored moment kept; another day is refused.
+    /// </summary>
+    [Fact]
+    public void ChangeBillingTerms_OfARunningTrial_AcceptsTheSameDayAndKeepsTheExactDueDate()
+    {
+        var service = ActiveTrial();
+        var due = service.NextRenewalAt!.Value;
+        var sameDay = new DateTimeOffset(due.UtcDateTime.Date, TimeSpan.Zero);
+
+        service.MayTakeNextRenewalAt(sameDay).Should().BeTrue();
+        service.ChangeBillingTerms(new ServiceBillingTerms(BillingCycle.Monthly, 1, 0m, 12m, sameDay, null, null, null));
+
+        service.NextRenewalAt.Should().Be(due);
+        service.RecurringAmount.Should().Be(12m);
+        service.MayTakeNextRenewalAt(sameDay.AddDays(1)).Should().BeFalse();
+        var act = () => service.ChangeBillingTerms(new ServiceBillingTerms(BillingCycle.Monthly, 1, 0m, 12m, sameDay.AddDays(1), null, null, null));
+        act.Should().Throw<DomainRuleException>().Which.Code.Should().Be(ServicesErrors.ServiceTrialDueDateFixed);
+    }
+
+    /// <summary>The reminder mail states the days really left, not the reminder day, when the trial is shorter than it.</summary>
+    [Fact]
+    public void TrialReminder_StatesTheDaysReallyLeft()
+    {
+        var service = ClientService.Create(1, 2, BillingCycle.Monthly, Now);
+        service.StartTrial(new ProductTrial(true, 3, true, new[] { 7 }, 3));
+        service.ActivateDigital(Now);
+
+        service.DueTrialReminder(Now).Should().Be(7);
+        var reminder = TrialReminder.Create(service, 7, Now);
+
+        reminder.DaysBefore.Should().Be(7);
+        reminder.DomainEvents.OfType<TrialEndingSoonEvent>().Should().ContainSingle().Which.DaysLeft.Should().Be(3);
     }
 
     /// <summary>A conversion that runs long after the end is due the grace days from now.</summary>

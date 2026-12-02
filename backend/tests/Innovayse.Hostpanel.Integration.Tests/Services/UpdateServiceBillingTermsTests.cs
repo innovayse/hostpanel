@@ -95,6 +95,38 @@ public sealed class UpdateServiceBillingTermsTests(IntegrationTestFactory factor
         stored.NextRenewalAt.Should().Be(dueAt);
     }
 
+    /// <summary>
+    /// The admin form sends the due date of a running trial back as a date only (<c>yyyy-MM-dd</c>), without the time of day
+    /// the trial end carries: the save answers 204, stores the price and keeps the exact due date.
+    /// </summary>
+    /// <returns>A task that completes when the test has run.</returns>
+    [Fact]
+    public async Task UpdateBillingTerms_OfARunningTrial_WithTheDueDateAsADateOnly_StoresTheTermsAsync()
+    {
+        var clientId = (await ClientsTestSeeds.RegisterClientAsync(factory, "billing-terms-trial-date")).ClientId;
+        var serviceId = await UpgradeMyTrialTests.SeedTrialServiceAsync(factory, clientId, trial: true);
+        var productId = await ProductOfAsync(serviceId);
+        var dueAt = (await NextRenewalOfAsync(serviceId))!.Value;
+        var client = await ServicesTestSeeds.AdminClientAsync(factory);
+
+        var saved = await client.PutAsJsonAsync($"/api/services/{serviceId}/billing", new
+        {
+            productId,
+            quantity = 1,
+            billingCycle = nameof(BillingCycle.Monthly),
+            firstPaymentAmount = 0m,
+            recurringAmount = 31m,
+            nextRenewalAt = dueAt.UtcDateTime.ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture),
+        });
+
+        saved.StatusCode.Should().Be(HttpStatusCode.NoContent);
+        using var scope = factory.Services.CreateScope();
+        var context = scope.ServiceProvider.GetRequiredService<IHostpanelDbContext>();
+        var stored = await context.ClientServices.AsNoTracking().SingleAsync(s => s.Id == serviceId);
+        stored.RecurringAmount.Should().Be(31m);
+        stored.NextRenewalAt.Should().Be(dueAt);
+    }
+
     /// <summary>Moving the service to a product that does not exist answers 404 <c>PRODUCT_NOT_FOUND</c>.</summary>
     /// <returns>A task that completes when the test has run.</returns>
     [Fact]

@@ -44,11 +44,21 @@ namespace Innovayse.Hostpanel.Infrastructure.Migrations
                 table: "TrialReminders",
                 columns: new[] { "ServiceId", "DaysBefore" },
                 unique: true);
+
+            // A trial whose service was terminated before the trial state was tracked still reads Active; it is ended, so the
+            // daily trial job does not pick it up and try to terminate it again every day.
+            migrationBuilder.Sql(
+                """UPDATE "ClientServices" SET "TrialStatus" = 'Terminated' WHERE "Status" = 'Terminated' AND "TrialStatus" = 'Active';""");
         }
 
         /// <inheritdoc />
         protected override void Down(MigrationBuilder migrationBuilder)
         {
+            // The earlier schema knows only the Active trial state: a terminated service's trial goes back to it, as it was
+            // stored before this migration.
+            migrationBuilder.Sql(
+                """UPDATE "ClientServices" SET "TrialStatus" = 'Active' WHERE "Status" = 'Terminated' AND "TrialStatus" = 'Terminated';""");
+
             migrationBuilder.DropTable(
                 name: "TrialReminders");
 

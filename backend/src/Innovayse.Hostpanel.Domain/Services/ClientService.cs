@@ -1,4 +1,4 @@
-using Innovayse.Hostpanel.Domain.Billing;
+﻿using Innovayse.Hostpanel.Domain.Billing;
 using Innovayse.Hostpanel.Domain.Products;
 using Innovayse.Hostpanel.Domain.Products.Enums;
 using Innovayse.Hostpanel.Domain.Provisioning.Events;
@@ -348,9 +348,10 @@ public sealed class ClientService : BaseEntity, IAggregateRoot
 
     /// <summary>
     /// Converts the running trial into a paid service awaiting its first payment: the paid period starts at
-    /// the earlier of the trial end and <paramref name="now"/> (an early upgrade starts it now), the first
-    /// invoice is due the grace days later (from <paramref name="now"/> when that is already past), and
-    /// <see cref="TrialConvertedEvent"/> is raised.
+    /// the earlier of the trial end and <paramref name="now"/> (an early upgrade starts it now), and the first
+    /// invoice is due the grace days later (from <paramref name="now"/> when that is already past), never before the
+    /// original trial end. No event is raised: <see cref="AnnounceTrialConversion"/> mails the client once the
+    /// invoice exists.
     /// </summary>
     /// <param name="now">The current moment (UTC), read by the caller.</param>
     /// <exception cref="DomainRuleException">
@@ -378,11 +379,38 @@ public sealed class ClientService : BaseEntity, IAggregateRoot
             due = now.AddDays(TrialGracePeriodDays);
         }
 
+        // An early upgrade keeps every day of the trial the client was promised: the payment is never due before the
+        // original end, so a short grace cannot terminate a trial that still had days left.
+        if (due < endsAt)
+        {
+            due = endsAt;
+        }
+
         TrialEndsAt = start;
         NextRenewalAt = start;
         TrialPaymentDueAt = due;
         TrialStatus = Enums.TrialStatus.AwaitingPayment;
+    }
+
+    /// <summary>
+    /// Announces a converted trial with <see cref="TrialConvertedEvent"/>, which mails the client. Called once the
+    /// invoice of the first paid period exists, so the mail never asks for an invoice Billing refused to raise.
+    /// </summary>
+    /// <param name="now">The current moment (UTC), read by the caller.</param>
+    /// <returns>
+    /// <see langword="true"/> when the event was raised; <see langword="false"/> (and nothing happens) unless the trial
+    /// is awaiting payment or already converted to paid (an invoice covered by credit completes it at once).
+    /// </returns>
+    public bool AnnounceTrialConversion(DateTimeOffset now)
+    {
+        if (TrialStatus is not (Enums.TrialStatus.AwaitingPayment or Enums.TrialStatus.ConvertedToPaid)
+            || TrialEndsAt is not { } start || TrialPaymentDueAt is not { } due)
+        {
+            return false;
+        }
+
         AddDomainEvent(new TrialConvertedEvent(Id, ClientId, start, due, now));
+        return true;
     }
 
     /// <summary>Marks a converted trial as paid: <see cref="Enums.TrialStatus.AwaitingPayment"/> becomes <see cref="Enums.TrialStatus.ConvertedToPaid"/>.</summary>
@@ -716,12 +744,12 @@ public sealed class ClientService : BaseEntity, IAggregateRoot
     /// <param name="terms">The new billing terms.</param>
     /// <exception cref="DomainRuleException">
     /// Thrown with <see cref="ServicesErrors.ServiceTrialDueDateFixed"/> when the trial is running and the terms name another
-    /// next renewal date.
+    /// next renewal date (another UTC day; see <see cref="MayTakeNextRenewalAt"/>).
     /// </exception>
     public void ChangeBillingTerms(ServiceBillingTerms terms)
     {
         ArgumentNullException.ThrowIfNull(terms);
-        if (IsTrialRunning && terms.NextRenewalAt != NextRenewalAt)
+        if (!MayTakeNextRenewalAt(terms.NextRenewalAt))
         {
             throw new DomainRuleException(
                 ServicesErrors.ServiceTrialDueDateFixed, "The next due date of a service in a running free trial cannot be changed.");
@@ -731,11 +759,27 @@ public sealed class ClientService : BaseEntity, IAggregateRoot
         Quantity = terms.Quantity;
         FirstPaymentAmount = terms.FirstPaymentAmount;
         RecurringAmount = terms.RecurringAmount;
-        NextRenewalAt = terms.NextRenewalAt;
+
+        // A running trial keeps its exact due date (a time of day as well): the form sends the same date back without it.
+        if (!IsTrialRunning)
+        {
+            NextRenewalAt = terms.NextRenewalAt;
+        }
+
         PaymentMethod = terms.PaymentMethod;
         PromotionCode = terms.PromotionCode;
         SubscriptionId = terms.SubscriptionId;
     }
+
+    /// <summary>
+    /// Whether the billing terms may carry <paramref name="nextRenewalAt"/>: always, unless a free trial is running, whose
+    /// due date is fixed (its conversion invoice is found by it). A running trial accepts the same UTC date, since the
+    /// staff form sends the date without the time of day.
+    /// </summary>
+    /// <param name="nextRenewalAt">The next renewal date the terms carry.</param>
+    /// <returns><see langword="true"/> when <see cref="ChangeBillingTerms"/> accepts the date.</returns>
+    public bool MayTakeNextRenewalAt(DateTimeOffset? nextRenewalAt) =>
+        !IsTrialRunning || nextRenewalAt?.UtcDateTime.Date == NextRenewalAt?.UtcDateTime.Date;
 
     /// <summary>Moves the service to another product of the catalogue.</summary>
     /// <param name="productId">FK to the product the service is now of.</param>

@@ -76,7 +76,8 @@ public sealed class ProcessTrialHandler
     /// <param name="cmd">The trial service.</param>
     /// <param name="ct">Cancellation token.</param>
     /// <returns>
-    /// Success, also when there was nothing to do (the id names no service, or its trial is not running); otherwise
+    /// Success, also when there was nothing to do (the id names no service, the service is terminated, or its trial is
+    /// not running); otherwise
     /// the result of the conversion or the termination.
     /// </returns>
     public async Task<Result> HandleAsync(ProcessTrialCommand cmd, CancellationToken ct)
@@ -84,7 +85,10 @@ public sealed class ProcessTrialHandler
         ArgumentNullException.ThrowIfNull(cmd);
 
         var service = await _context.ClientServices.AsNoTracking().FirstOrDefaultAsync(s => s.Id == cmd.ServiceId, ct);
-        if (service is null)
+
+        // A terminated service has nothing left to remind, convert or terminate (a trial terminated before its state was
+        // tracked still reads Active); terminating it again would only be refused, every day.
+        if (service is null || service.Status is ServiceStatus.Terminated)
         {
             return Result.Success();
         }

@@ -21,7 +21,7 @@ public sealed class TrialReminder : BaseEntity
     /// <summary>EF Core parameterless constructor: do not call directly.</summary>
     private TrialReminder() { }
 
-    /// <summary>Records a reminder and raises <see cref="TrialEndingSoonEvent"/>.</summary>
+    /// <summary>Records a reminder and raises <see cref="TrialEndingSoonEvent"/> with the whole days left at <paramref name="now"/>.</summary>
     /// <param name="service">The trial service the reminder is for.</param>
     /// <param name="daysBefore">The reminder day.</param>
     /// <param name="now">The current moment (UTC), read by the caller.</param>
@@ -31,8 +31,9 @@ public sealed class TrialReminder : BaseEntity
         ArgumentNullException.ThrowIfNull(service);
 
         var reminder = new TrialReminder { ServiceId = service.Id, DaysBefore = daysBefore, SentAt = now };
+        // The mail states the days really left, not the reminder day: a reminder day longer than the trial is sent at once.
         reminder.AddDomainEvent(new TrialEndingSoonEvent(
-            service.Id, service.ClientId, daysBefore, service.TrialEndsAt ?? now, now));
+            service.Id, service.ClientId, service.TrialDaysLeft(now) ?? 0, service.TrialEndsAt ?? now, now));
 
         return reminder;
     }

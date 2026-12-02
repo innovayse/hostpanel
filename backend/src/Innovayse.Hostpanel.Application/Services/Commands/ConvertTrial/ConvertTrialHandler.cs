@@ -14,7 +14,8 @@ namespace Innovayse.Hostpanel.Application.Services.Commands.ConvertTrial;
 
 /// <summary>
 /// Converts a running free trial into a paid service: the service is saved as awaiting payment first, then the
-/// Billing module raises the invoice of its first paid period, due at the end of the trial's grace.
+/// Billing module raises the invoice of its first paid period, due at the end of the trial's grace, and only once that
+/// invoice exists is the client mailed that the trial became a paid service.
 /// </summary>
 /// <remarks>
 /// <para>
@@ -22,6 +23,11 @@ namespace Innovayse.Hostpanel.Application.Services.Commands.ConvertTrial;
 /// still finds the trial awaiting payment and completes the conversion. Two conversions at once (a staff convert
 /// racing the daily job or the client's upgrade) are settled by the service's concurrency token: the loser reads
 /// the service again and, finding it awaiting payment, only asks for the invoice, which Billing raises once.
+/// </para>
+/// <para>
+/// The trial-converted mail (<see cref="Domain.Services.Events.TrialConvertedEvent"/>) is raised by the call that raised
+/// the invoice, so it goes out once, and never while Billing refuses (a suspended or closed client): the daily job asks
+/// again before the payment is due, and the mail follows the invoice then.
 /// </para>
 /// <para>
 /// A trial that is to end at the end of its period (an open cancellation request or the automation's
@@ -134,12 +140,13 @@ public sealed class ConvertTrialHandler
     }
 
     /// <summary>
-    /// Asks the Billing module for the invoice of the first paid period, due at the end of the grace. A refusal is
-    /// logged and not answered: the service already awaits payment, and the daily job raises the invoice again.
+    /// Asks the Billing module for the invoice of the first paid period, due at the end of the grace, and mails the client
+    /// once this call raised it. A refusal is logged and not answered: the service already awaits payment, and the daily
+    /// job raises the invoice (and sends the mail) again.
     /// </summary>
     /// <param name="service">The service awaiting payment.</param>
     /// <param name="ct">Cancellation token.</param>
-    /// <returns>A task that completes once Billing has answered.</returns>
+    /// <returns>A task that completes once Billing has answered and the mail is queued.</returns>
     private async Task RaiseInvoiceAsync(ClientService service, CancellationToken ct)
     {
         var raised = await _bus.InvokeAsync<Result<int>>(
@@ -148,6 +155,32 @@ public sealed class ConvertTrialHandler
         {
             _logger.LogWarning(
                 "Billing refused the conversion invoice of trial service {ServiceId}: {ErrorCode}.", service.Id, raised.ErrorCode);
+            return;
+        }
+
+        // Zero means the invoice already existed: the call that raised it sent the mail.
+        if (raised.Value == 0)
+        {
+            return;
+        }
+
+        await AnnounceConversionAsync(service.Id, ct);
+    }
+
+    /// <summary>
+    /// Raises the trial-converted mail on the service as it is now stored (an invoice covered by credit may already have
+    /// completed the conversion) and saves it, which queues the mail.
+    /// </summary>
+    /// <param name="serviceId">The converted trial service.</param>
+    /// <param name="ct">Cancellation token.</param>
+    /// <returns>A task that completes once the mail is queued.</returns>
+    private async Task AnnounceConversionAsync(int serviceId, CancellationToken ct)
+    {
+        _context.DetachAll();
+        var current = await _context.ClientServices.FirstOrDefaultAsync(s => s.Id == serviceId, ct);
+        if (current is not null && current.AnnounceTrialConversion(_clock.UtcNow))
+        {
+            await _context.SaveChangesAsync(ct);
         }
     }
 }

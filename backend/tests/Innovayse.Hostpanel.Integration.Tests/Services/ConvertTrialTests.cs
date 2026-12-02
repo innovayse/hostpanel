@@ -1,10 +1,13 @@
-using System.Net;
+﻿using System.Net;
 using Innovayse.Hostpanel.Application.Common.Errors;
 using Innovayse.Hostpanel.Application.Common.Interfaces;
 using Innovayse.Hostpanel.Application.Services.Commands.CancelService;
 using Innovayse.Hostpanel.Application.Services.Commands.ConvertTrial;
+using Innovayse.Hostpanel.Application.Services.Common;
+using Innovayse.Hostpanel.Application.Services.Queries.GetRenewableServices;
 using Innovayse.Hostpanel.Domain.Billing;
 using Innovayse.Hostpanel.Domain.Billing.Enums;
+using Innovayse.Hostpanel.Domain.Clients.Enums;
 using Innovayse.Hostpanel.Domain.Services;
 using Innovayse.Hostpanel.Domain.Services.Enums;
 using Innovayse.Hostpanel.Shared.Models;
@@ -27,8 +30,9 @@ public sealed class ConvertTrialTests(IntegrationTestFactory factory) : IClassFi
     private const string ConvertedSubject = "is now a paid service";
 
     /// <summary>
-    /// An early upgrade of a running trial starts the paid period now, is due the grace days later, raises one invoice
-    /// for that period and mails the client that the trial became a paid service.
+    /// An early upgrade of a running trial starts the paid period now, is due no earlier than the original trial end (the
+    /// grace days later would cut the trial short), raises one invoice for that period and mails the client that the
+    /// trial became a paid service.
     /// </summary>
     /// <returns>A task that completes when the test has run.</returns>
     [Fact]
@@ -46,16 +50,48 @@ public sealed class ConvertTrialTests(IntegrationTestFactory factory) : IClassFi
         service.TrialStatus.Should().Be(TrialStatus.AwaitingPayment);
         service.NextRenewalAt.Should().Be(now);
         service.TrialEndsAt.Should().Be(now);
-        service.TrialPaymentDueAt.Should().Be(now.AddDays(3));
+        var originalEnd = now.AddDays(14);
+        service.TrialPaymentDueAt.Should().Be(originalEnd);
         var invoice = (await InvoicesAsync(host, clientId)).Should().ContainSingle().Subject;
         invoice.Status.Should().Be(InvoiceStatus.Unpaid);
-        invoice.DueDate.Should().Be(now.AddDays(3));
+        invoice.DueDate.Should().Be(originalEnd);
         var line = invoice.Items.Should().ContainSingle().Subject;
         line.ClientServiceId.Should().Be(serviceId);
         line.RenewalPeriodStart.Should().Be(now);
         var mail = sender.Sent.Should().ContainSingle(m => m.Subject.Contains(ConvertedSubject)).Subject;
         mail.To.Should().Be(email);
-        mail.Body.Should().Contain(now.AddDays(3).ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture));
+        mail.Body.Should().Contain(originalEnd.ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture));
+    }
+
+    /// <summary>
+    /// When Billing refuses the conversion invoice (the client's account is suspended) the trial still awaits payment but
+    /// the client is not told to pay an invoice that does not exist; once the account may be billed again, the next
+    /// convert raises the invoice and the mail follows it, once.
+    /// </summary>
+    /// <returns>A task that completes when the test has run.</returns>
+    [Fact]
+    public async Task ConvertTrial_WhenBillingRefusesTheInvoice_SendsNoMailUntilItIsRaised()
+    {
+        var sender = new FakeEmailSender();
+        using var host = TrialTestSeeds.LiveHost(factory, sender);
+        var (clientId, serviceId, _) = await SeedAsync(host, new TrialSeed(EndsAt: TestMoments.Seeded.AddDays(-1)));
+        await ClientStatusSeeds.SetAsync(factory, clientId, ClientStatus.Suspended);
+
+        var refused = await TrialTestSeeds.SettleAsync(host.Services, () => ConvertAsync(host, serviceId));
+
+        refused.IsSuccess.Should().BeTrue();
+        (await ServiceAsync(host, serviceId)).TrialStatus.Should().Be(TrialStatus.AwaitingPayment);
+        (await InvoicesAsync(host, clientId)).Should().BeEmpty();
+        sender.Sent.Should().NotContain(m => m.Subject.Contains(ConvertedSubject));
+
+        await ClientStatusSeeds.SetAsync(factory, clientId, ClientStatus.Active);
+        var raised = await TrialTestSeeds.SettleAsync(host.Services, () => ConvertAsync(host, serviceId));
+        var again = await TrialTestSeeds.SettleAsync(host.Services, () => ConvertAsync(host, serviceId));
+
+        raised.IsSuccess.Should().BeTrue();
+        again.IsSuccess.Should().BeTrue();
+        (await InvoicesAsync(host, clientId)).Should().ContainSingle();
+        sender.Sent.Where(m => m.Subject.Contains(ConvertedSubject)).Should().ContainSingle();
     }
 
     /// <summary>A trial converted after its end starts the paid period at the trial end, and is due the grace days after it.</summary>
@@ -225,6 +261,34 @@ public sealed class ConvertTrialTests(IntegrationTestFactory factory) : IClassFi
         var context = scope.ServiceProvider.GetRequiredService<IHostpanelDbContext>();
         var stored = await context.ClientServices.AsNoTracking().FirstAsync(s => s.Id == trialId);
         stored.TrialStatus.Should().Be(TrialStatus.AwaitingPayment);
+    }
+
+    /// <summary>
+    /// A converted trial renews on the day its paid period started (the trial end), not on the day it was ordered, so a
+    /// monthly period started on the 29th to 31st does not drift to an earlier day.
+    /// </summary>
+    /// <returns>A task that completes when the test has run.</returns>
+    [Fact]
+    public async Task ConvertedTrial_IsRenewedOnTheDayItsPaidPeriodStarted()
+    {
+        using var host = TrialTestSeeds.LiveHost(factory, new FakeEmailSender());
+        var endsAt = TestMoments.Seeded.AddDays(-1);
+        var (clientId, serviceId, _) = await SeedAsync(host, new TrialSeed(EndsAt: endsAt));
+        await TrialTestSeeds.SettleAsync(
+            host.Services, () => TrialTestSeeds.BeginConversionAsync(host.Services, serviceId, TestMoments.Seeded));
+        using var scope = host.Services.CreateScope();
+        var context = scope.ServiceProvider.GetRequiredService<IHostpanelDbContext>();
+        var service = await context.ClientServices.FirstAsync(s => s.Id == serviceId, CancellationToken.None);
+        service.CompleteTrialConversion().Should().BeTrue();
+        await context.SaveChangesAsync(CancellationToken.None);
+
+        var bus = scope.ServiceProvider.GetRequiredService<IMessageBus>();
+        var due = await bus.InvokeAsync<Result<IReadOnlyList<RenewableServiceDto>>>(
+            new GetRenewableServicesQuery(clientId, endsAt.AddYears(1)), CancellationToken.None);
+
+        var renewable = due.Value!.Should().ContainSingle(r => r.Id == serviceId).Subject;
+        renewable.AnchorDay.Should().Be(endsAt.UtcDateTime.Day);
+        renewable.AnchorDay.Should().NotBe(service.CreatedAt.UtcDateTime.Day);
     }
 
     /// <summary>Seeds a trial on the host and waits until the seeding's own events are handled.</summary>

@@ -20,12 +20,13 @@ public sealed class TrialTemplatesSeederTests(IntegrationTestFactory factory) : 
     /// <summary>Renders the stored template of a slug and language: its subject followed by its body.</summary>
     /// <param name="slug">The template slug.</param>
     /// <param name="language">The language version.</param>
+    /// <param name="daysLeft">The days left the trial-ending mail states.</param>
     /// <returns>The rendered mail.</returns>
-    private async Task<string> RenderAsync(string slug, string language)
+    private async Task<string> RenderAsync(string slug, string language, int daysLeft = 9)
     {
         EmailTemplateModel model = slug switch
         {
-            TrialTemplatesSeeder.EndingSlug => new TrialEndingTemplateModel(Trial, 9),
+            TrialTemplatesSeeder.EndingSlug => new TrialEndingTemplateModel(Trial, daysLeft),
             TrialTemplatesSeeder.ConvertedSlug => new TrialConvertedTemplateModel(Trial, "2026-12-08"),
             _ => new TrialEndedTemplateModel(Trial),
         };
@@ -85,6 +86,24 @@ public sealed class TrialTemplatesSeederTests(IntegrationTestFactory factory) : 
         }
 
         text.Should().NotContain("{{").And.NotContain("{%");
+    }
+
+    /// <summary>A trial that ends tomorrow is "1 day", not "1 days", in every language that inflects the word.</summary>
+    /// <param name="language">The language under test.</param>
+    /// <param name="phrase">The subject's wording for one day.</param>
+    /// <param name="wrong">The plural wording that must not appear.</param>
+    /// <returns>A task that completes when the test has run.</returns>
+    [Theory]
+    [InlineData("en", "ends in 1 day |", "1 days")]
+    [InlineData("de", "endet in 1 Tag |", "1 Tagen")]
+    [InlineData("es", "termina en 1 día |", "1 días")]
+    [InlineData("ru", "через 1 дн.", "{%")]
+    [InlineData("hy", "1 օրից", "{%")]
+    public async Task OneDayLeft_IsWordedInTheSingular(string language, string phrase, string wrong)
+    {
+        var text = await RenderAsync(TrialTemplatesSeeder.EndingSlug, language, daysLeft: 1);
+
+        text.Should().Contain(phrase).And.NotContain(wrong);
     }
 
     /// <summary>The Russian and Armenian versions are written in their own scripts and the German and Spanish ones differ from English.</summary>

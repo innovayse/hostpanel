@@ -1,10 +1,15 @@
-using System.Net;
+﻿using System.Net;
 using System.Net.Http.Json;
 using Innovayse.Hostpanel.Application.Common.Errors;
 using Innovayse.Hostpanel.Application.Common.Interfaces;
+using Innovayse.Hostpanel.Application.Services.Commands.TerminateService;
 using Innovayse.Hostpanel.Domain.Services.Enums;
+using Innovayse.Hostpanel.Shared.Models;
+using Microsoft.AspNetCore.TestHost;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.DependencyInjection.Extensions;
+using Wolverine;
 
 namespace Innovayse.Hostpanel.Integration.Tests.Services;
 
@@ -40,6 +45,36 @@ public sealed class TerminateServiceTests(IntegrationTestFactory factory) : ICla
         var response = await admin.PostAsync($"/api/services/{serviceId}/terminate", content: null);
 
         response.StatusCode.Should().Be(HttpStatusCode.NoContent);
+    }
+
+    /// <summary>
+    /// Another change of the service is saved while the panel removes the account, so the termination's save loses the
+    /// concurrency conflict: it is applied again to the service as the other change left it, and the service ends
+    /// Terminated rather than Active over a deleted account.
+    /// </summary>
+    /// <returns>A task that completes when the test has run.</returns>
+    [Fact]
+    public async Task Terminate_LosingAConcurrencyConflictAfterThePanelDeletedTheAccount_IsAppliedAgainAsync()
+    {
+        var (_, ownerClientId) = await ServicesTestSeeds.RegisterOwnerAsync(factory, "terminate-race");
+        var serviceId = await ServicesTestSeeds.SeedPendingServiceAsync(factory, ownerClientId);
+        var racing = new RacingHostedAccounts();
+        using var host = factory.WithWebHostBuilder(builder => builder.ConfigureTestServices(services =>
+        {
+            services.RemoveAll<IHostedAccountOperations>();
+            services.AddSingleton<IHostedAccountOperations>(racing);
+        }));
+        racing.Scopes = host.Services.GetRequiredService<IServiceScopeFactory>();
+        using var scope = host.Services.CreateScope();
+        var bus = scope.ServiceProvider.GetRequiredService<IMessageBus>();
+
+        var result = await bus.InvokeAsync<Result>(new TerminateServiceCommand(serviceId, "race"), CancellationToken.None);
+
+        result.IsSuccess.Should().BeTrue();
+        var context = scope.ServiceProvider.GetRequiredService<IHostpanelDbContext>();
+        var stored = await context.ClientServices.AsNoTracking().SingleAsync(s => s.Id == serviceId);
+        stored.Status.Should().Be(ServiceStatus.Terminated);
+        stored.AutoRenew.Should().BeFalse("the other change is kept");
     }
 
     /// <summary>Terminating without authentication is refused.</summary>

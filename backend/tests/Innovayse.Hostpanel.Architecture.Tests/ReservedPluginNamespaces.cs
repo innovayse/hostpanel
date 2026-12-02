@@ -14,15 +14,14 @@ internal static class ReservedPluginNamespaces
 
     /// <summary>
     /// The reserved second segments. <c>Plugins</c>, <c>Deployment</c> and <c>Custom</c> are where a deployment
-    /// puts its own code; <c>Auth</c> is the external identity provider's client package, which the core may
-    /// use only where <see cref="Allowed"/> says so. The in-tree <c>Hostpanel</c>, <c>SDK</c> and <c>Providers</c>
+    /// puts its own code; <c>Auth</c> would be an identity provider's client package: sign-in is generic OpenID Connect
+    /// built into the core, so nothing under it may be named. The in-tree <c>Hostpanel</c>, <c>SDK</c> and <c>Providers</c>
     /// roots are not reserved: the SDK is the contract and the providers have their own rules.
     /// </summary>
     public static readonly IReadOnlyList<string> Segments = ["Plugins", "Deployment", "Custom", "Auth"];
 
     /// <summary>
-    /// Namespace prefixes exempt from the reservation: the optional identity provider package, referenced only
-    /// by an <c>InnovayseSso=true</c> build (see <c>backend/Directory.Build.props</c>), behind <c>#if INNOVAYSE_SSO</c>.
+    /// Namespace prefixes exempt from the reservation. None today: add a prefix only for an existing, optional package.
     /// </summary>
-    public static readonly IReadOnlyList<string> Allowed = ["Innovayse.Auth"];
+    public static readonly IReadOnlyList<string> Allowed = [];
 }

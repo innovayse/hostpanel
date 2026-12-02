@@ -28,8 +28,6 @@ updates:
     open-pull-requests-limit: 0
     labels: [dependencies, "area: backend"]
     ignore:
-      # Published to a private package feed, which Dependabot cannot reach.
-      - dependency-name: Innovayse.Auth
       # The ImageSharp line was dropped for licensing reasons; see Directory.Packages.props.
       - dependency-name: SixLabors.ImageSharp
       # 8.0 moved FluentAssertions to a paid commercial licence (Xceed); 7.x is the last

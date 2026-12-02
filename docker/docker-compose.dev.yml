@@ -55,9 +55,6 @@ services:
       context: ../backend
       dockerfile: Dockerfile
       target: dev
-      # The private feed credentials reach the restore as a BuildKit secret, never as a build argument.
-      secrets:
-        - nuget_credentials
     ports:
       - "${API_HOST_PORT}:${API_PORT}"
     volumes:
@@ -133,6 +130,9 @@ services:
       Session__MaxSessionMinutes: ${SESSION_MAX_MINUTES}
       EncryptionKey: ${ENCRYPTION_KEY:?ENCRYPTION_KEY is required}
       Auth__Mode: ${AUTH_MODE}
+      # Generic OpenID Connect: the scopes requested and, optionally, the provider's role claim copied onto the session.
+      Auth__Scopes: ${SSO_SCOPES:-openid profile email}
+      Auth__RolesClaim: ${SSO_ROLES_CLAIM:-}
       Auth__AppName: ${AUTH_APP_NAME:?AUTH_APP_NAME must be set}
       Auth__Authority: ${SSO_URL}
       Auth__PublicAuthority: ${SSO_PUBLIC_URL}
@@ -161,7 +161,6 @@ services:
 
       TESTCONTAINERS_HOST_OVERRIDE: ${TESTCONTAINERS_HOST_OVERRIDE:?TESTCONTAINERS_HOST_OVERRIDE must be set}
       NUGET_AUDIT: ${DEV_NUGET_AUDIT:?DEV_NUGET_AUDIT must be set}
-      NuGetPackageSourceCredentials_innovayse: ${NUGET_INNOVAYSE_CREDENTIALS}
       BackchannelLogout__Key: ${HOSTPANEL_BACKCHANNEL_LOGOUT_KEY}
     healthcheck:
       # `localhost`, not 127.0.0.1: AllowedHosts (ALLOWED_HOSTS) lists names, so the host filter answers
@@ -221,14 +220,7 @@ services:
       NITRO_PORT: ${CLIENT_PORT:?CLIENT_PORT must be set}
       API_URL: http://hostpanel-api:${API_PORT}
       NUXT_PUBLIC_BASE_URL: ${NUXT_PUBLIC_BASE_URL}
-      NUXT_PUBLIC_MAIN_URL: ${MAIN_APP_URL}
-      NUXT_PUBLIC_TASKS_URL: ${NUXT_PUBLIC_TASKS_URL}
-      NUXT_PUBLIC_ERP_URL: ${NUXT_PUBLIC_ERP_URL}
-      NUXT_PUBLIC_SHEETS_URL: ${NUXT_PUBLIC_SHEETS_URL}
-      NUXT_PUBLIC_EMAIL_URL: ${NUXT_PUBLIC_EMAIL_URL}
-      NUXT_PUBLIC_DRIVE_URL: ${NUXT_PUBLIC_DRIVE_URL}
       NUXT_PUBLIC_PORTAL_TEMPLATE: ${NUXT_PUBLIC_PORTAL_TEMPLATE}
-      NUXT_PUBLIC_PORTAL_APPS_ENABLED: ${NUXT_PUBLIC_PORTAL_APPS_ENABLED}
       NUXT_PUBLIC_PORTAL_CONTACT_EMAIL: ${NUXT_PUBLIC_PORTAL_CONTACT_EMAIL}
       NUXT_PUBLIC_PORTAL_SOCIAL_TWITTER: ${NUXT_PUBLIC_PORTAL_SOCIAL_TWITTER}
       NUXT_PUBLIC_PORTAL_SOCIAL_LINKEDIN: ${NUXT_PUBLIC_PORTAL_SOCIAL_LINKEDIN}
@@ -319,11 +311,6 @@ services:
         limits:
           cpus: '${ADMIN_CPUS:?ADMIN_CPUS must be set}'
           memory: ${ADMIN_MEMORY:?ADMIN_MEMORY must be set}
-
-secrets:
-  # Read from the environment at build time only (docker compose build).
-  nuget_credentials:
-    environment: NUGET_INNOVAYSE_CREDENTIALS
 
 volumes:
   client_node_modules:

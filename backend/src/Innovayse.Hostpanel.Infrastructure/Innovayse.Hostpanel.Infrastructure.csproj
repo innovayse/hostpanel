@@ -8,13 +8,6 @@
     <ProjectReference Include="..\Hostpanel.Sdk\Hostpanel.Sdk.csproj" />
     <ProjectReference Include="..\Hostpanel.Sdk\Hostpanel.Sdk.Packaging\Hostpanel.Sdk.Packaging.csproj" />
   </ItemGroup>
-  <ItemGroup Condition="'$(InnovayseSso)' == 'true'">
-    <!--
-      Auth/SsoSessionClaimsTransformation reads the cookie scheme name from the shared session handler.
-      Only referenced in an SSO build; see InnovayseSso in backend/Directory.Build.props.
-    -->
-    <PackageReference Include="Innovayse.Auth" />
-  </ItemGroup>
   <ItemGroup>
     <PackageReference Include="DnsClient" />
     <PackageReference Include="SSH.NET" />

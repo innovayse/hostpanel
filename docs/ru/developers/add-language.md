@@ -131,7 +131,6 @@ public static readonly IReadOnlyList<string> All = [Default, "ru", "hy", "fr"];
 **Дополнения клиентского портала (обязательны для полностью переведённой витрины):**
 
 - `client/composables/useSeo.ts`: добавьте запись в `ogLocaleMap`, чтобы теги Open Graph и hreflang использовали правильный код локали, например `[AppLocale.Fr]: 'fr_FR'`.
-- `client/server/utils/clientMenuLabels.ts`: добавьте новый блок `[AppLocale.Fr]: { ... }` в `CLIENT_MENU_MESSAGES` с переведёнными подписями для меню виджета SSO.
 
 **Дополнения панели администратора для языка содержимого (обязательны):**
 

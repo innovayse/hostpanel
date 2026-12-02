@@ -1,10 +1,6 @@
-#if INNOVAYSE_SSO
-// Only compiled when the optional sign-on package is referenced (the InnovayseSso property in
-// backend/Directory.Build.props): these tests exercise that package's scheme wiring.
 using System.Buffers.Text;
 using System.Net;
 using System.Net.Http.Json;
-using System.Security.Claims;
 using System.Text;
 using System.Text.Json;
 using Innovayse.Hostpanel.Infrastructure.Auth.Settings;
@@ -18,6 +14,7 @@ using Microsoft.Extensions.Options;
 using Testcontainers.PostgreSql;
 
 namespace Innovayse.Hostpanel.Integration.Tests.Auth;
+
 /// <summary>
 /// Boots the API the way a deployment whose people live in the sign-on provider boots it, and checks
 /// which authentication scheme a request is measured against.
@@ -41,7 +38,7 @@ namespace Innovayse.Hostpanel.Integration.Tests.Auth;
 public sealed class SsoModeAuthenticationSchemeTests : IAsyncLifetime
 {
     /// <summary>Name of the policy scheme that selects between the bearer and cookie handlers.</summary>
-    private const string SmartAuthScheme = "InnovayseSmart";
+    private const string SmartAuthScheme = "HostpanelSelector";
 
     /// <summary>Throw-away database the host under test connects to.</summary>
     private readonly PostgreSqlContainer _postgres = new PostgreSqlBuilder("postgres:16-alpine")
@@ -51,6 +48,7 @@ public sealed class SsoModeAuthenticationSchemeTests : IAsyncLifetime
     private WebApplicationFactory<Program>? _factory;
 
     /// <summary>Starts the database container and builds the host in single sign-on mode.</summary>
+    /// <returns>A task that completes when the test has run.</returns>
     public async Task InitializeAsync()
     {
         await _postgres.StartAsync();
@@ -62,6 +60,7 @@ public sealed class SsoModeAuthenticationSchemeTests : IAsyncLifetime
     }
 
     /// <summary>Dispose.</summary>
+    /// <returns>A task that completes when the test has run.</returns>
     public async Task DisposeAsync()
     {
         _factory?.Dispose();
@@ -95,11 +94,12 @@ public sealed class SsoModeAuthenticationSchemeTests : IAsyncLifetime
     /// <summary>The selector sends abearer to the bearer handler and everything else to the cookie.</summary>
     /// <param name="authorization">The Authorization header value, or null for none.</param>
     /// <param name="expected">The scheme the selector should forward to.</param>
+    /// <returns>A task that completes when the test has run.</returns>
     [Theory]
     [InlineData("Bearer eyJhbGciOiJSUzI1NiJ9.e30.x", JwtBearerDefaults.AuthenticationScheme)]
-    [InlineData(null, Innovayse.Auth.Authentication.CookieSessionHandler.SchemeName)]
-    [InlineData("", Innovayse.Auth.Authentication.CookieSessionHandler.SchemeName)]
-    [InlineData("Basic dXNlcjpwYXNz", Innovayse.Auth.Authentication.CookieSessionHandler.SchemeName)]
+    [InlineData(null, "HostpanelOidcSession")]
+    [InlineData("", "HostpanelOidcSession")]
+    [InlineData("Basic dXNlcjpwYXNz", "HostpanelOidcSession")]
     public async Task TheSelectorSendsABearerToTheBearerHandlerAndEverythingElseToTheCookie(
         string? authorization, string expected)
     {
@@ -180,4 +180,3 @@ public sealed class SsoModeAuthenticationSchemeTests : IAsyncLifetime
             .ForwardDefaultSelector!;
 }
 
-#endif

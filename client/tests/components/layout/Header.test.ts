@@ -226,33 +226,6 @@ describe('LayoutHeader', () => {
     expect(requestsTo(stub().requests, CatalogPath.ProductGroups)).toHaveLength(1)
   })
 
-  it('renders the widget mounts instead of the local account part when the widget is served', async () => {
-    // The header imports the composable directly, so the deployment is described through the runtime config it reads.
-    vi.stubGlobal('useRuntimeConfig', () => ({ public: { authMode: AuthMode.Sso, mainUrl: 'https://portal.example.com' } }))
-    const wrapper = await mountHeader()
-
-    expect(wrapper.find('#inno-launcher-mount').exists()).toBe(true)
-    expect(wrapper.find('#inno-account-mount').exists()).toBe(true)
-    expect(wrapper.find('[data-testid="layout-sign-in"]').exists()).toBe(false)
-    expect(wrapper.find('[data-testid="header-account"]').exists()).toBe(false)
-  })
-
-  it('does not render the widget mounts on a deployment without it', async () => {
-    const wrapper = await mountHeader()
-
-    expect(wrapper.find('#inno-launcher-mount').exists()).toBe(false)
-    expect(wrapper.find('#inno-account-mount').exists()).toBe(false)
-  })
-
-  it('reinitialises the widget after mount when it is present', async () => {
-    const reinit = vi.fn()
-    vi.stubGlobal('InnoWidget', { reinit })
-    await mountHeader()
-
-    expect(reinit).toHaveBeenCalledTimes(1)
-    vi.stubGlobal('InnoWidget', undefined)
-  })
-
   it('gets a shadow once the page has scrolled', async () => {
     const wrapper = await mountHeader()
     const header = wrapper.find('[data-testid="layout-header"]')

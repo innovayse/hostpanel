@@ -1,11 +1,7 @@
 name: CI
 
-# Checks pull requests from contributors, who build the standalone flavour.
-#
-# The full pipeline (images, deploys) runs on GitLab, and GitLab always has the private
-# package feed credential, so it only ever compiles the external sign-on build. This workflow covers the
-# other one: the build every outside contributor gets from a plain clone, with
-# the private authentication package left out (-p:InnovayseSso=false, see backend/Directory.Build.props).
+# Checks pull requests from contributors, building from a plain clone with nuget.org as the only package source.
+# The full pipeline (images, deploys) runs on GitLab.
 # It needs no secrets, which is also what makes it safe to run on pull requests from forks.
 #
 # The plugin SDK (backend/src/Hostpanel.Sdk) is a git submodule from its own public repository, so
@@ -54,9 +50,9 @@ jobs:
         with:
           dotnet-version: ${{ env.DOTNET_VERSION }}
       - name: Restore
-        run: dotnet restore Innovayse.Hostpanel.sln -p:InnovayseSso=false
+        run: dotnet restore Innovayse.Hostpanel.sln
       - name: Build
-        run: dotnet build Innovayse.Hostpanel.sln -c Release --no-restore -p:InnovayseSso=false
+        run: dotnet build Innovayse.Hostpanel.sln -c Release --no-restore
       # The suites must be green with no plugin loaded: prove their outputs hold none before they run.
       - name: No plugin in the test outputs
         run: >-
@@ -214,9 +210,9 @@ jobs:
         with:
           dotnet-version: ${{ env.DOTNET_VERSION }}
       - name: Restore
-        run: dotnet restore tests/Innovayse.Hostpanel.Integration.Tests -p:InnovayseSso=false
+        run: dotnet restore tests/Innovayse.Hostpanel.Integration.Tests
       - name: Build
-        run: dotnet build tests/Innovayse.Hostpanel.Integration.Tests -c Release --no-restore -p:InnovayseSso=false
+        run: dotnet build tests/Innovayse.Hostpanel.Integration.Tests -c Release --no-restore
       # Every shard starts its hosts with no plugin present (see scripts/check-empty-plugins.sh).
       - name: No plugin in the test output
         run: sh ../scripts/check-empty-plugins.sh tests/Innovayse.Hostpanel.Integration.Tests

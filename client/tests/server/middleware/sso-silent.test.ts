@@ -99,14 +99,15 @@ describe('sso-silent middleware', () => {
     expect(event.written).toEqual({})
   })
 
-  it('hands an authuser address on the page to the probe, even though the address has dots', () => {
+  it('hands an authuser address on the page to the probe, even though the address has dots', async () => {
     const event = makeEvent({
       path: '/hosting?authuser=person%40example.test',
       headers: navigation,
       query: { authuser: 'person@example.test' },
     })
 
-    middleware.default(event)
+    // Asynchronous: with `authuser` the middleware first reads the session before falling back to the probe.
+    await middleware.default(event)
 
     expect(event.redirectedTo).toBe(
       '/api/portal/auth/sso/authorize?prompt=none&returnTo=%2Fhosting%3Fauthuser%3Dperson%2540example.test&authuser=person%40example.test'

@@ -391,7 +391,7 @@ public class PortalSettingKeysTests
         Assert.Equal(valid, pattern.Regex.IsMatch(value));
     }
 
-    /// <summary>Every social and app launcher link has the https pattern, and it refuses anything else.</summary>
+    /// <summary>Every social link has the https pattern, and it refuses anything else.</summary>
     /// <param name="value">The candidate value.</param>
     /// <param name="valid">Whether every link key must accept it.</param>
     [Theory]
@@ -404,10 +404,7 @@ public class PortalSettingKeysTests
         string[] keys =
         [
             PortalSettingKeys.SocialFacebook, PortalSettingKeys.SocialInstagram, PortalSettingKeys.SocialLinkedin,
-            PortalSettingKeys.SocialYoutube, PortalSettingKeys.SocialTwitter, PortalSettingKeys.AppsAccount,
-            PortalSettingKeys.AppsTasks, PortalSettingKeys.AppsErp, PortalSettingKeys.AppsHostpanel,
-            PortalSettingKeys.AppsSheets, PortalSettingKeys.AppsMail, PortalSettingKeys.AppsDocs,
-            PortalSettingKeys.AppsCalendar,
+            PortalSettingKeys.SocialYoutube, PortalSettingKeys.SocialTwitter,
         ];
 
         foreach (var key in keys)

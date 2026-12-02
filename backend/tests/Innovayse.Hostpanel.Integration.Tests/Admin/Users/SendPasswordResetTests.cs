@@ -1,4 +1,5 @@
 using System.Net;
+using Innovayse.Hostpanel.Application.Common;
 using Innovayse.Hostpanel.Application.Common.Errors;
 
 namespace Innovayse.Hostpanel.Integration.Tests.Admin.Users;
@@ -39,11 +40,11 @@ public sealed class SendPasswordResetTests(IntegrationTestFactory factory) : ICl
         await UsersTestSeeds.AssertCodeAsync(response, HostpanelErrorCodes.IDENTITY_USER_NOT_FOUND);
     }
 
-#if INNOVAYSE_SSO
     /// <summary>
     /// Where an external sign-on provider owns the accounts, issuing a password-reset link refuses with its own code,
     /// reached only once the identity read finds an account, so the fake is seeded with one.
     /// </summary>
+    /// <returns>A task that completes when the test has run.</returns>
     [Fact]
     public async Task UnderSso_RefusesWithItsOwnCodeAsync()
     {
@@ -57,7 +58,6 @@ public sealed class SendPasswordResetTests(IntegrationTestFactory factory) : ICl
         response.StatusCode.Should().Be(HttpStatusCode.BadRequest);
         await UsersTestSeeds.AssertCodeAsync(response, HostpanelErrorCodes.USER_PROVISIONING_NOT_ALLOWED_ISSUE_PASSWORD_RESET);
     }
-#endif
 
     /// <summary>A caller with only the Client role is refused with 403.</summary>
     /// <returns>A task that completes when the test has run.</returns>

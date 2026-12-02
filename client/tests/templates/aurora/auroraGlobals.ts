@@ -2,7 +2,7 @@
  * Test support for the aurora template: the real composables and stores its components call, fed by the stub server.
  *
  * Under Nuxt, `useLocalePath`, `usePortalSettings`, `useAuthMode`, `useBrandLogo`, `useSiteIdentity`,
- * `usePortalApps`, `useAuthStore`, `useI18n` (with `tm`/`rt`), `toRefs` and `storeToRefs` are auto-imported.
+ * `useAuthStore`, `useI18n` (with `tm`/`rt`), `toRefs` and `storeToRefs` are auto-imported.
  * Vitest has no such step, so the real composables and the real auth store of ours are registered under their
  * auto-import names, the settings and the signed-in account are answered by the stub server, and only the Nuxt
  * and Vue globals that do not exist in a unit test are stood in for.
@@ -13,7 +13,6 @@
 import { ref, toRefs } from 'vue'
 import { storeToRefs } from 'pinia'
 import { vi } from 'vitest'
-import { usePortalApps } from '~/composables/usePortalApps'
 import { SessionCookie } from '~/constants/sessionCookie'
 import { useAuthStore } from '~/stores/auth'
 import { AccountEndpoint } from '~/tests/helpers/accountPaths'
@@ -81,7 +80,6 @@ export const useAuroraGlobals = (): AuroraGlobals => {
     vi.stubGlobal('useCookie', (name: string) => ref(user && name === SessionCookie.Authed ? '1' : null))
     vi.stubGlobal('toRefs', toRefs)
     vi.stubGlobal('storeToRefs', storeToRefs)
-    vi.stubGlobal('usePortalApps', usePortalApps)
     vi.stubGlobal('useAuthStore', useAuthStore)
   }
 

@@ -188,6 +188,12 @@ services:
       hostpanel-demo-api:
         condition: service_healthy
 
+  # Runs the API image the demo builds on its own host (api:demo), which is never pushed to a registry. It has no
+  # build: block of its own, so `docker compose pull --ignore-buildable` in deploy:demo would try to pull api:demo and
+  # fail. Never pull it: deploy:demo builds hostpanel-demo-api (the same image name) before `up` starts this service.
+  hostpanel-volume-init:
+    pull_policy: never
+
   # The bundled edge proxy is never part of the demo: the host's proxy (or the published ports) fronts it.
   hostpanel-nginx:
     profiles: ["disabled"]

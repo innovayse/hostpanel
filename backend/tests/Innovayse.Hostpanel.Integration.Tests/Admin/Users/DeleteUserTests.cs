@@ -37,6 +37,7 @@ public sealed class DeleteUserTests(IntegrationTestFactory factory) : IClassFixt
     }
 
     /// <summary>Where an external sign-on provider owns the accounts, deleting one refuses with the delete-account code.</summary>
+    /// <returns>A task that completes when the test has run.</returns>
     [Fact]
     public async Task UnderSso_RefusesWithItsOwnCodeAsync()
     {

@@ -60,6 +60,7 @@ public sealed class SetUserPasswordTests(IntegrationTestFactory factory) : IClas
     }
 
     /// <summary>Where an external sign-on provider owns the accounts, setting a password refuses with its own code.</summary>
+    /// <returns>A task that completes when the test has run.</returns>
     [Fact]
     public async Task UnderSso_RefusesWithItsOwnCodeAsync()
     {

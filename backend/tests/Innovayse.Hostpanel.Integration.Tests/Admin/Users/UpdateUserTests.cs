@@ -145,6 +145,7 @@ public sealed class UpdateUserTests(IntegrationTestFactory factory) : IClassFixt
     }
 
     /// <summary>Where an external sign-on provider owns the accounts, renaming one refuses with the change-name code.</summary>
+    /// <returns>A task that completes when the test has run.</returns>
     [Fact]
     public async Task UnderSso_RefusesWithItsOwnCodeAsync()
     {

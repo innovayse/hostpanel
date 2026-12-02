@@ -86,19 +86,21 @@ const sessionIsAccount = (accessToken: string, subject: string | undefined, requ
  * @param event - The page request.
  * @param url - The request path with its query.
  * @param requested - The `authuser` value.
- * @returns The redirect, or undefined when there is no session (the silent probe then applies).
+ * @returns True when a redirect was sent; false when there is no session (the silent probe then applies).
  */
-const redirectForRequestedAccount = async (event: H3Event, url: string, requested: string) => {
+const redirectForRequestedAccount = async (event: H3Event, url: string, requested: string): Promise<boolean> => {
   const active = await readSession(event)
   if (!active) {
-    return undefined
+    return false
   }
   const returnTo = withoutLoginHint(url) || '/'
   if (sessionIsAccount(active.session.accessToken, active.session.subject, requested)) {
-    return sendRedirect(event, returnTo, 302)
+    await sendRedirect(event, returnTo, 302)
+    return true
   }
   const params = new URLSearchParams({ [RETURN_TO_QUERY]: returnTo, [LOGIN_HINT_QUERY]: requested })
-  return sendRedirect(event, `${SSO_AUTHORIZE_PATH}?${params}`, 302)
+  await sendRedirect(event, `${SSO_AUTHORIZE_PATH}?${params}`, 302)
+  return true
 }
 
 /** Sends a signed-out page navigation through one silent SSO probe. */
@@ -129,9 +131,8 @@ export default defineEventHandler(async (event) => {
   // A signed-in visitor asking for a given account: switch to it, or just drop the query.
   const requested = getQuery(event)[LOGIN_HINT_QUERY]
   if (typeof requested === 'string' && requested.trim()) {
-    const redirect = await redirectForRequestedAccount(event, url, requested.trim())
-    if (redirect) {
-      return redirect
+    if (await redirectForRequestedAccount(event, url, requested.trim())) {
+      return
     }
   }
 

@@ -25,3 +25,5 @@ This section covers the day-to-day admin tasks in the Hostpanel control panel.
 ## Your account, language and theme {#your-account-language-and-theme}
 
 The card at the foot of the sidebar shows who is signed in. It opens the account menu: **Settings** and **Sign out**. The interface language and the light or dark theme are switched in the top bar; on a phone, where the top bar has no room for them, they are in the menu drawer.
+
+Pages that installed plugins add to the panel are listed in the **Apps** section of the sidebar, just above **System**. The section is hidden while no plugin adds a page.

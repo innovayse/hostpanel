@@ -1,13 +1,12 @@
 /**
  * Mount tests for AccountCard: the initials, address and role of the signed-in account, the menu the whole card opens
- * (settings, the languages, the theme switch, sign-out), and the folded rail drawing the avatar alone.
+ * (settings and sign-out), and the folded rail drawing the avatar alone.
  */
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { flushPromises } from '@vue/test-utils'
 import AccountCard from '@/components/layout/AccountCard.vue'
 import { translate } from '@/lib/translate'
 import { useAuthStore } from '@/stores/auth'
-import { useThemeStore } from '@/stores/theme'
 import { stubRoutes } from '../../helpers/routes'
 import { mountScreen } from '../../helpers/mount'
 
@@ -85,30 +84,17 @@ describe('AccountCard', () => {
     expect(wrapper.find('[data-testid="account-role"]').exists()).toBe(false)
   })
 
-  it('lists the languages under their own test ids and a theme switch that is not a radio', async () => {
+  it('holds only settings and sign-out: the language and theme live in the top bar and the phone drawer', async () => {
     const wrapper = await mountCard()
 
     await wrapper.get('[data-testid="sidebar-user-menu"]').trigger('click')
     await flushPromises()
 
-    expect(wrapper.find('[data-testid="sidebar-locale-option-en"]').exists()).toBe(true)
+    expect(wrapper.find('[data-testid="sidebar-settings"]').exists()).toBe(true)
+    expect(wrapper.find('[data-testid="sidebar-sign-out"]').exists()).toBe(true)
     expect(wrapper.find('[data-testid="locale-option-en"]').exists()).toBe(false)
-    const theme = wrapper.get('[data-testid="sidebar-theme-toggle"]')
-    expect(theme.attributes('role')).not.toBe('menuitemradio')
-    expect(theme.attributes('aria-checked')).toBeUndefined()
-  })
-
-  it('switches the theme from the menu', async () => {
-    const wrapper = await mountCard()
-    const theme = useThemeStore()
-    const before = theme.isLight
-
-    await wrapper.get('[data-testid="sidebar-user-menu"]').trigger('click')
-    await flushPromises()
-    await wrapper.get('[data-testid="sidebar-theme-toggle"]').trigger('click')
-    await flushPromises()
-
-    expect(theme.isLight).toBe(!before)
+    expect(wrapper.find('[data-testid="sidebar-locale-option-en"]').exists()).toBe(false)
+    expect(wrapper.find('[data-testid="sidebar-theme-toggle"]').exists()).toBe(false)
   })
 
   it('makes the avatar card the menu trigger in the folded rail', async () => {

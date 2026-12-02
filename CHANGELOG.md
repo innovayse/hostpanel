@@ -16,6 +16,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- The admin account menu at the foot of the sidebar holds only Settings and Sign out. The language and theme entries repeated the top bar's controls (and the phone drawer's), so they are removed from it.
 - The admin plugin install window names its check step **Check the package** instead of **Verify signature**: the step also refuses a bad manifest, view document or version rule, and those refusals were shown as a signature failure.
 - The whole account card at the foot of the admin sidebar opens the account menu, and the menu holds the settings page, the language choices, the theme switch and sign out (#1388). The language and theme entries share their logic with the top bar, and the card is announced with the account name and role.
 - The edge policy of the client portal and the demos allows the Yandex Metrika analytics tag (#1326): `https://mc.yandex.ru` in the script sources, and `https://mc.yandex.ru` and `https://mc.yandex.com` in the connect sources, in both the Caddy and the nginx edge.

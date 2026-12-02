@@ -24,6 +24,7 @@ import { usePluginsStore } from '@/stores/plugins'
 import { PluginProcessingPhase } from '@/types/plugin'
 import { UiActionKind } from '@/utils/ui/actions'
 import { UiButtonType, UiButtonVariant } from '@/utils/ui/button'
+import { UiDialogSize } from '@/utils/ui/dialog'
 import { UiAlignItems, UiDirection, UiGap } from '@/utils/ui/layout'
 import { UiSize } from '@/utils/ui/size'
 import { UiTextSize, UiTextTone } from '@/utils/ui/text'
@@ -41,8 +42,11 @@ const props = defineProps<{
 /** Plugins store: whether a restart is still needed, the plugins a restart applied and the retry of its wait. */
 const store = usePluginsStore()
 
-/** The heading line: what is done to the plugin. */
-const stepText = computed<string>(() => t(`plugins.processing.${props.processing.step.value}`, { name: props.processing.name.value }))
+/** The heading line: what is done to the plugin, or that it failed once the job ended in failure. */
+const stepText = computed<string>(() => {
+  const key = props.processing.failed.value ? 'failed' : props.processing.step.value
+  return t(`plugins.processing.${key}`, { name: props.processing.name.value })
+})
 
 /** The version line, empty when the job brings no version. */
 const versionText = computed<string>(() =>
@@ -77,6 +81,7 @@ const barTone = computed<UiTone>(() => {
     :open="processing.open.value"
     :title="processing.name.value"
     :dismissible="!processing.busy.value"
+    :size="UiDialogSize.Md"
     data-testid="plugin-processing-dialog"
     @close="processing.close()"
   >
@@ -96,7 +101,8 @@ const barTone = computed<UiTone>(() => {
           </UiText>
         </UiStack>
       </UiStack>
-      <UiProgress :value="processing.view.value.percent" :label="t('plugins.processing.progress')" :tone="barTone" data-testid="plugin-processing-progress" />
+      <!-- A failed job has no progress to show: the failed step and the reason below say what happened. -->
+      <UiProgress v-if="!processing.failed.value" :value="processing.view.value.percent" :label="t('plugins.processing.progress')" :tone="barTone" data-testid="plugin-processing-progress" />
       <UiText :tone="UiTextTone.Muted" :size="UiTextSize.Sm" data-testid="plugin-processing-elapsed">
         {{ t('plugins.processing.elapsed', { time: processing.elapsed.value }) }}
       </UiText>

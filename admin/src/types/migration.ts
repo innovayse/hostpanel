@@ -325,6 +325,8 @@ export const MigrationSkipReason = {
   CurrencyInvalid: 'CurrencyInvalid',
   /** The record carries a source id longer than the column that keeps it. */
   ExternalIdInvalid: 'ExternalIdInvalid',
+  /** The installation already holds as many clients or products as the operator's limit allows. */
+  InstanceLimitReached: 'InstanceLimitReached',
 } as const
 
 /** One of the {@link MigrationSkipReason} values. */

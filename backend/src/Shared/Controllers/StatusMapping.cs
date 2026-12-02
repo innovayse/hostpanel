@@ -213,6 +213,10 @@ public static class StatusMapping
             "CREDIT_NOTE_INVALID_STATE" or "CREDIT_NOTE_NOT_ISSUED" or "CREDIT_NOTE_REFUND_REFERENCE_REQUIRED" or "CREDIT_NOTE_DRAFT_NOT_VOIDABLE"
                 or "INVOICE_CREDIT_NOTED_EXCEEDED" or "CREDIT_NOTE_REFUND_NOT_VOIDABLE" => new(409, "Conflict"),
 
+            // Exact rows: the operator capped how many clients or products this installation holds (Limits section) and the cap is
+            // full, a state of the installation and not of the request; the names carry no token for a generic arm.
+            "INSTANCE_CLIENT_LIMIT_REACHED" or "INSTANCE_PRODUCT_LIMIT_REACHED" => new(409, "Conflict"),
+
             // SSH key management: the service is the caller's, but its state or the key's binding
             // does not allow the change, or the hosting server did not confirm it.
             "SSH_KEY_LIMIT_REACHED" or "SSH_KEY_STALE" or "SSH_ACCESS_UNAVAILABLE"

@@ -134,6 +134,10 @@ Click **Create Product**.
 </li>
 </Steps>
 
+<Callout type="note">
+When the operator has set <code>Limits__MaxProducts</code> (see <a href="../operators/configuration#instance-limits">Instance limits</a>) and the installation already holds that many products, creating one more is refused with <code>INSTANCE_PRODUCT_LIMIT_REACHED</code> (409). Hidden products count. With no limit set, nothing changes.
+</Callout>
+
 ## Billing cycles and prices per currency
 
 The pricing grid is part of the product form. It has one row per enabled currency. Each row shows:

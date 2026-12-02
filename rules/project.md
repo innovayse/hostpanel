@@ -19,8 +19,7 @@ served by `GET /api/public/demo`: they are not written in `README.md`.
 
 **This is a public, separately licensed repository.** AGPL-3.0-or-later, except the plugin SDK (`backend/src/Hostpanel.Sdk`), which is MIT (its own `LICENSE`, packed into the package) so a plugin may be free or paid, open or closed; `SdkPackageTests` pins the package metadata. The SDK lives in its own public repository, **github.com/innovayse/hostpanel-sdk**, and is a git submodule at that same path (`.gitmodules`): clone with `--recurse-submodules` (or run `git submodule update --init` after a plain clone), and an SDK change lands as a pull request there first, then as a submodule bump here. `origin` is **github.com/innovayse/hostpanel**. Anything written here
 is read by people who only have a clone of this repository, and the repo must build from
-a clone of itself alone (with its submodule), that is why `Innovayse.Auth` is consumed as an optional package (only in an
-`InnovayseSso=true` build, see `backend/Directory.Build.props`) rather than a project reference, and why `backend/nuget.config` restricts `auditSources` to nuget.org.
+a clone of itself alone (with its submodule), that is why no private package is referenced: sign-in is generic OpenID Connect built into the backend, and `backend/nuget.config` names nuget.org as the only package and audit source.
 
 **Read first:** the six rules files beside this one: [clean-architecture.md](clean-architecture.md),
 [csharp-style.md](csharp-style.md), [dotnet-format.md](dotnet-format.md),
@@ -44,8 +43,7 @@ repositories. What is specific to this project is short:
   `UserService`, `TwoFactorChallengeService` and `TwoFactorCodeGuard` in local mode, and in `sso` mode
   the stand-ins `SsoUserService`, `SsoTwoFactorChallengeService` and `SsoTwoFactorCodeGuard`
   (`Infrastructure/Auth/`), which hold no accounts, answer every read as for an unknown account, throw
-  on every write and never touch Identity. `SsoModeHandlerChainTests` builds every chain in `sso` mode
-  (an `InnovayseSso=true` build). A sign-in sets
+  on every write and never touch Identity. `SsoModeHandlerChainTests` builds every chain in `sso` mode. A sign-in sets
   the httpOnly session cookie through `BaseApiController.HandleSession` (the handler returns an
   `ISessionGrant`, `Shared/Models/Interfaces`; `LocalSessionCookie` lives in `Shared/Infrastructure`)
   and still returns the token in the body for scripted callers, and `logout` clears the cookie
@@ -577,8 +575,7 @@ docker/                              compose set (shared·dev·prod·platform), 
   Infrastructure or API assembly (base type, interface, attribute, member signature or called method), or one of
   their referenced assemblies, sits under a reserved namespace `Innovayse.<Segment>`. The reserved segments and the
   allow-list are in one place, `ReservedPluginNamespaces` in `Architecture.Tests` (today `Plugins`, `Deployment`,
-  `Custom` and `Auth`; allow-listed: `Innovayse.Auth`, the optional external identity provider package, which is
-  referenced only inside `#if INNOVAYSE_SSO`). A deployment-specific plugin is reached through an SDK contract
+  `Custom` and `Auth`; the allow-list is empty). A deployment-specific plugin is reached through an SDK contract
   loaded by `PluginLoader`, never named by the core. The test proves it bites: the same rule runs on a planted type
   in the test assembly and must report it.
   The host interfaces are held to it by vitest,
@@ -2452,7 +2449,7 @@ adds the weights and holds the sum to 0 to 100. A block list hit weighs 100, so 
 ## Stack
 
 .NET 9 · Wolverine 6.61.0 (WolverineFx.Postgresql, WolverineFx.EntityFrameworkCore) · EF Core 9 + Npgsql 9 · PostgreSQL 17 · ASP.NET Identity (local
-mode) + JWT bearer · `Innovayse.Auth` (cookie session for the admin SPA, sso builds only) · SkiaSharp (branding images) ·
+mode) + JWT bearer · generic OpenID Connect (cookie session for the admin SPA, sso mode) · SkiaSharp (branding images) ·
 Serilog · Scalar + Swashbuckle · Mapster · MailKit · Otp.NET · Fluid.Core ·
 DnsClient · Redis (sessions + data-protection key ring) · RabbitMQ · xUnit + FluentAssertions +
 Testcontainers.PostgreSql 4.0.0 · Nuxt 4.3 / Vue 3.5 / Pinia / Tailwind / vitest (client,
@@ -2463,22 +2460,26 @@ Central package management: versions live once in `backend/Directory.Packages.pr
 
 ## Build, test, run
 
-**`Innovayse.Auth` is optional at build time.** A plain clone has no credential for the private
-registry, so `backend/Directory.Build.props` defines `InnovayseSso`: true when
-`NuGetPackageSourceCredentials_innovayse` is set (CI and deployments that use the external identity provider), false
-otherwise, and forceable with `-p:InnovayseSso=true|false`. When true the package is referenced
-(`Innovayse.Hostpanel.API` and `Innovayse.Hostpanel.Infrastructure`) and `INNOVAYSE_SSO` is
-defined; when false nothing private is restored and the build is `AUTH_MODE=local` only, a
-standalone build started with `AUTH_MODE=sso` throws at startup from `AddHostpanelAuthentication`
-naming the property. Every file that touches the package is inside `#if INNOVAYSE_SSO`:
-`API/Program.cs` (`UseInnovayseAuth`/`MapInnovayseAuth`), `API/Extensions/AuthenticationRegistration.cs`
-(`AddInnovayseAuth`, the claims transformation), `API/Auth/SsoSessionClaimsTransformation.cs`
-and `SsoModeAuthenticationSchemeTests`. The cookie scheme name is the one constant
-`AuthenticationRegistration.SsoCookieScheme` (a placeholder in a standalone build), which
-`PolicyRegistration` reads; do not name `Innovayse.Auth.CookieSessionHandler` anywhere else.
-`backend/Dockerfile` passes `-p:InnovayseSso=true` to restore and publish when `AUTH_MODE=sso`
-is the build arg, so a missing credential fails the build rather than yielding an image that
-refuses to boot. The GitHub workflow `.github/workflows/ci.yml` builds the standalone flavour and
+**Generic OpenID Connect is the only sign-on path, and nothing private is needed to build it.** Outside local mode
+(`Auth:Mode` not `local`) the browser session is an OpenID Connect authorization-code flow with PKCE against whatever provider
+`Sso:Authority` points at (discovery document at `/.well-known/openid-configuration`: Keycloak, Auth0, Entra ID, any other
+compliant provider), configured only by keys, so a deployment changes provider by changing configuration. Keys:
+`Sso:Authority`, `Sso:ClientId`, `Auth:ClientSecret`, `Auth:BearerIssuer` (required: the exact issuer stamped into ID and logout tokens),
+and optional `Auth:PublicAuthority` (browser-facing address when it differs from the one the API calls), `Auth:Scopes`
+(default `openid profile email`), `Auth:RolesClaim` (name of a provider role claim copied onto the session for display only;
+authorization roles always come from `SubjectRoles`, never from the provider), `Auth:SessionDays` (30),
+`Auth:AdditionalLogoutAudiences`, `Auth:AppName` (cookie name), `Auth:BearerRequireHttpsMetadata` (`OidcClientOptions`).
+Pieces: `API/Extensions/OidcAuthenticationRegistration` (cookie scheme `HostpanelOidcSession`, OpenID Connect scheme `HostpanelOidc`,
+policy scheme `HostpanelSelector` choosing bearer or cookie per request; `PolicyRegistration` reads the cookie scheme from it),
+`API/Extensions/OidcEndpoints` (`GET /api/auth/login`, `POST /api/auth/logout` answering `{endSessionUrl}`,
+`POST /api/auth/backchannel-logout`; the callback `/api/auth/callback` is the handler's own, so the addresses registered at the
+provider never change), `API/Auth/OidcSessionTicketStore` (server-side `ITicketStore` over the `OidcSessions` table, migration
+`AddOidcSessions`), `OidcLogoutTokenValidator` (Back-Channel Logout 1.0, keys from the discovery document, replay memory per instance),
+`OidcSessionCsrfMiddleware` (`X-Requested-With` on state-changing requests that carry the cookie), `OidcSessionClaimsTransformation`
+and `Infrastructure/Auth/OidcSessionRevoker` (deletes a subject's rows). The admin SPA is the only caller of those routes; the client
+portal runs its own server-side flow. `nuget.config` names nuget.org only, so a plain clone restores everything. The Dockerfile's
+codegen step passes placeholder `Auth__ClientSecret` and `Auth__BearerIssuer` for `AUTH_MODE=sso`.
+The GitHub workflow `.github/workflows/ci.yml` builds from a plain clone and
 runs the Domain, Architecture and Integration suites, plus the migration addon's PHP tests.
 
 ```bash
@@ -2501,13 +2502,6 @@ warnings. It prints nothing for minutes at a stretch and **appears to stop after
 test projects and the rest land minutes later. Only treat it as hung well past ten minutes.
 Three attempts in a row abandoned this build as stalled and fell back to a narrower one, losing
 the cross-project signal it exists for.
-
-The host package cache covers the private feed for a local build: `nuget.config`'s
-`packageSourceMapping` sends only `Innovayse.Auth` to the private registry, and that package is
-already cached. Where a credential *is* needed it is
-`NuGetPackageSourceCredentials_innovayse=Username=<account>;Password=<token>`: the exact
-spelling NuGet reads; a CI job token user name answers 401 with a personal token. The feed is addressed by **numeric project id**, not by the encoded
-namespace path, which answers 400 to everything and reports as NU1301.
 
 **`Innovayse.Hostpanel.Integration.Tests` needs Testcontainers**, and that means the docker socket plus
 both `-e TESTCONTAINERS_HOST_OVERRIDE=host.docker.internal` and
@@ -2786,25 +2780,9 @@ default, so `docker/docker-compose.prod.yml` spells every one of them that way. 
 in `docker/docker-compose.dev.yml` are silently ignored on a deployed host**, so the value stays
 at its build-time default and no `.env` edit can change it.
 
-**The client image has no build args.** The app-launcher `<script src="/widget/header.js">` tag is
-added by `plugins/header-widget.ts` when `runtimeConfig.public.mainUrl` is set, so `NUXT_PUBLIC_MAIN_URL`
-is plain runtime env. `site.url` is read at runtime by nuxt-site-config from `NUXT_PUBLIC_SITE_URL`
-(set in `docker-compose.prod.yml`); the esbuild `drop` depends only on `NODE_ENV`, not on a
+**The client image has no build args.** `site.url` is read at runtime by nuxt-site-config from
+`NUXT_PUBLIC_SITE_URL` (set in `docker-compose.prod.yml`); the esbuild `drop` depends only on `NODE_ENV`, not on a
 deployment. Do not add a `process.env` read outside `runtimeConfig` that differs per deployment.
-
-That widget is a host-provided header widget, written elsewhere, but it is **served from this portal's own origin**:
-`server/routes/widget/[file].ts` relays `header.js`, `header.v2.js` and `account-elements.js` (the account menu elements the widget loads) from `MAIN_APP_URL` (five minutes' cache, the last copy kept when the host is unreachable, only those three names). The script builds every
-address for switching account, adding an account, its configuration and its launcher from the origin it was
-served from; loaded from the host's origin it sent the switch through the host's sign-in client and callback, so
-the visitor landed on a page that does not exist here and kept the old account. Served from here, those
-addresses are this portal's own: `GET /api/portal/auth/sso/switch` and `GET /api/portal/auth/sso/authorize`
-(which reads the page to return to as `returnTo` or, as the widget spells it, `redirect`). The three other
-addresses the widget asks of its origin are answered by `server/routes/api/portal/public/config.get.ts` (the
-sign-on address), `.../apps.get.ts` (the launcher list, read from the host, empty when it is unreachable) and
-`server/routes/account.get.ts` (a redirect to the host's account centre). All of them answer 404 unless the
-widget is enabled (`isHeaderWidgetEnabled`). The host's address must be HTTPS on an HTTPS
-deployment or the browser blocks the script as mixed content and the client dashboard's hydration
-hangs.
 
 **The `dark` / `light` class on `<html>` has exactly one writer: `client/plugins/color-mode.ts`.**
 A second writer lets the operator's chosen mode lose to a stale value and gives a light-mode
@@ -2939,16 +2917,8 @@ rules is deleted and the ESLint conformance block applies to every `.vue` and `.
   (`server/middleware/sso-silent.ts`) runs only for a document navigation: a GET (not HEAD) with
   `Sec-Fetch-Dest: document` or an HTML `Accept`, from a user agent that is not a known bot, preview
   fetcher, monitor or scripted client (`server/utils/bot-agent.ts`), and never for a page that already
-  carries `?signin=required`. Switching account is `GET /api/portal/auth/sso/switch?sub=&redirect=`, which the external
-  header widget navigates the browser to, so it must stay a GET. It is safe as one because it never
-  changes the local session: it only starts the external sign-on authorize redirect, with a fresh
-  state and PKCE verifier bound to this browser in httpOnly cookies, through the provider's own
-  `switch-init` page (it runs same-origin there, so its remembered-accounts cookie is sent) with
-  the account (`sub`) and a relative authorize address, built with `authorize.get.ts` by
-  `server/utils/signon-flow.ts`. The account changes only in `callback.get.ts`, after the state and PKCE proof are
-  verified, so a cross-site GET can at most send the visitor through the sign-on page for an account
-  they already have. A repeated `sub` or `redirect` key is a 400; only an internal path is kept as
-  the place to return to.
+  carries `?signin=required`. A signed-in document request carrying `?authuser=` either drops the
+  parameter (same account) or restarts sign-on with it as `login_hint`, returning without it.
 - **Errors are chosen in one place.** `lib/errorHandler.ts` (`apiErrorMessage`, `apiFieldErrors`,
   `apiErrorCode`) orders `errors[field]`, then `detail`, then `title`, then the client's own
   `errors.noAnswer`. The BFF writes no sentence (`scripts/` and `tests/server/contract.test.ts`
@@ -2969,7 +2939,7 @@ rules is deleted and the ESLint conformance block applies to every `.vue` and `.
   shared-cache key has a fixed shape; the backend does the filtering.
 - **A route that serves a file answers `GET` and `HEAD`, and only those.** A Nitro route file named `*.get.ts`
   is registered for `GET` alone and h3 does not fall back to it for `HEAD`, so a `HEAD` of `/robots.txt`,
-  `/site.webmanifest`, `/widget/*` or `/uploads/**` never reached the handler and answered a missing file where
+  `/site.webmanifest` or `/uploads/**` never reached the handler and answered a missing file where
   there was one (link checkers, uptime monitors and proxy revalidation probe with `HEAD`). A file route outside
   `server/routes/api/` is therefore written without a method suffix and exported through
   `defineReadOnlyEventHandler` (`server/utils/readOnlyEventHandler.ts`): `GET` and `HEAD` run the one handler (the

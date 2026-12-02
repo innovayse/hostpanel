@@ -117,8 +117,7 @@ const FILE_ROUTES = [
   ['/robots.txt', 'text/plain'],
   ['/site.webmanifest', 'application/manifest+json'],
   ['/uploads/docs/a.pdf', 'application/pdf'],
-  ['/uploads/branding/abc/v1/icon-192.png', 'image/png'],
-  ['/widget/header.js', 'text/javascript']
+  ['/uploads/branding/abc/v1/icon-192.png', 'image/png']
 ] as const
 
 describe('the real Nitro route table', () => {
@@ -128,12 +127,10 @@ describe('the real Nitro route table', () => {
 
   beforeAll(async () => {
     upstream = await startStubServer((request) => {
-      return request.url.startsWith('/widget/')
-        ? { body: '(function(){})()' }
-        : { body: 'file-bytes', headers: { 'content-type': 'application/pdf', 'content-length': '10' } }
+      return { body: 'file-bytes', headers: { 'content-type': 'application/pdf', 'content-length': '10' } }
     })
     runtimeConfig['apiUrl'] = upstream.baseUrl
-    runtimeConfig['public'] = { authMode: 'sso', mainUrl: upstream.baseUrl, baseUrl: 'https://shop.example' }
+    runtimeConfig['public'] = { authMode: 'sso', baseUrl: 'https://shop.example' }
 
     const scanned = await scanServerRoutes(nitroFor(SERVER), 'routes')
     // Lazy, as Nitro loads them: a route file is read when its path is first asked for.

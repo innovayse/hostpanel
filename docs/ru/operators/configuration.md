@@ -112,6 +112,8 @@ Hostpanel поддерживает два режима аутентификац�
   { name: 'SSO_PUBLIC_URL', type: 'string', default: 'https://sso.example.com', description: 'Куда браузер направляется для входа (публичное имя хоста провайдера, издатель). Обязательна для SSO. Уровни: все.' },
   { name: 'SSO_CLIENT_ID', type: 'string', default: 'hostpanel', description: 'Идентификатор клиента, зарегистрированный у провайдера. Обязательна для SSO. Уровни: все.' },
   { name: 'SSO_ISSUER', type: 'string', default: 'https://sso.example.com/', description: 'Издатель, которого провайдер указывает в своих токенах, ровно так, как он перечислен в его openid-configuration (включая завершающий слеш). Каждый токен выхода по обратному каналу проверяется по нему. API отказывается запускаться без неё при AUTH_MODE=sso. Обязательна для SSO. Уровни: все.' },
+  { name: 'SSO_SCOPES', type: 'string', default: 'openid profile email', description: 'Запрашиваемые при входе области (scopes), через пробел. Уровни: all.' },
+  { name: 'SSO_ROLES_CLAIM', type: 'string', default: '', description: 'Необязательное имя claim в ID-токене провайдера со списком его ролей (например roles или groups). Копируется в сессию только для отображения: роли Hostpanel всегда берутся из его собственной базы. Уровни: all.' },
   { name: 'SSO_REQUIRE_HTTPS_METADATA', type: 'flag', default: 'true', description: 'Требует ли получение ключей, которыми проверяются токены выхода по обратному каналу, https в SSO_URL. Задавайте false, только если SSO_URL указывает на обычный http-адрес в частной сети. Уровни: все.' },
   { name: 'SSO_CALLBACK_URL', type: 'string', default: 'https://panel.example.com/api/portal/auth/sso/callback', description: 'URL, на который провайдер перенаправляет после входа. Обратный вызов администратора: <admin origin>/api/auth/callback. Обязательна для SSO. Уровни: все.' },
   { name: 'SSO_SERVICE_KEY', type: 'secret', default: 'CHANGE_ME', description: 'Машинные учётные данные для чтения каталога пользователей. Создайте командой openssl rand -base64 24. Обязательна для SSO. Уровни: все.' },
@@ -119,7 +121,7 @@ Hostpanel поддерживает два режима аутентификац�
   { name: 'HOSTPANEL_BACKCHANNEL_LOGOUT_KEY', type: 'secret', default: 'CHANGE_ME', description: 'Общий с провайдером ключ для выхода по обратному каналу. Создайте командой openssl rand -hex 24. На развёрнутом хосте должен быть не короче 16 символов. Оставляйте пустым, только если провайдер не подключён. Обязательна для SSO. Уровни: все.' },
 ]" />
 
-При обновлении до релиза, переводящего пакет единого входа на версию 5.1, сессии панели администратора один раз сбрасываются: пакет теперь хранит ключи кеша сессий отдельно для каждого продукта, поэтому сессии, сохранённые под старыми ключами, больше не читаются. После обновления каждый администратор входит заново, больше ничего делать не нужно, а старые записи устаревают сами. Пакет также сам подключает приёмник выхода по обратному каналу по адресу /api/auth/backchannel-logout, а обратный вызов входа, для которого нет соответствующей попытки (вторая вкладка, кнопка «Назад» после входа), теперь перенаправляет на страницу входа вместо ответа с телом ошибки. Ничего из этого настраивать не нужно.
+Вход работает с любым провайдером OpenID Connect (Keycloak, Auth0, Microsoft Entra ID или другим, публикующим discovery-документ) только за счёт конфигурации: SSO_URL задаёт адрес провайдера, откуда читается /.well-known/openid-configuration, вместе с SSO_CLIENT_ID, CLIENT_HOSTPANEL_SECRET и SSO_ISSUER. Зарегистрируйте у провайдера для этого клиента два адреса на origin панели администратора: /api/auth/callback как адрес перенаправления и /api/auth/backchannel-logout как адрес выхода по обратному каналу. Сессии браузера хранятся в базе данных, поэтому при обновлении до этого релиза все администраторы один раз выходят из системы; затем сессии завершаются на сервере, когда человек выходит у провайдера или в Hostpanel.
 
 ### Настройки локальной сессии {#local-session-settings}
 
@@ -330,7 +332,6 @@ MaxFailedAttempts принимает значения от 1 до 100, LockoutMi
 
 <SettingTable :settings="[
   { name: 'NUXT_PUBLIC_PORTAL_TEMPLATE', type: 'string', default: 'classic', description: 'Шаблон витрины: classic, aurora или nova. Настройки администратора переопределяют это значение. Уровни: все.' },
-  { name: 'NUXT_PUBLIC_PORTAL_APPS_ENABLED', type: 'flag', default: 'false', description: 'Показывать панель запуска приложений в шапке. true/1/yes/on. Уровни: все.' },
   { name: 'NUXT_PUBLIC_PORTAL_CONTACT_EMAIL', type: 'string', default: '', description: 'Контактный адрес электронной почты в подвале. Если пусто, скрыт. Уровни: все.' },
   { name: 'NUXT_PUBLIC_PORTAL_SOCIAL_TWITTER', type: 'string', default: '', description: 'URL профиля Twitter/X. Уровни: все.' },
   { name: 'NUXT_PUBLIC_PORTAL_SOCIAL_LINKEDIN', type: 'string', default: '', description: 'URL профиля LinkedIn. Уровни: все.' },

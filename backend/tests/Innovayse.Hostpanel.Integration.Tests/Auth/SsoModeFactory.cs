@@ -6,17 +6,12 @@ namespace Innovayse.Hostpanel.Integration.Tests.Auth;
 
 /// <summary>Boots Program.cs with the settings a provider-owned deployment supplies.</summary>
 /// <param name="connectionString">The test database the host connects to.</param>
-/// <param name="redisConnection">
-/// The Redis the sign-on client package keeps sessions and its key ring in. The default is an address nothing
-/// listens on, which is enough for tests that never reach a session or protect a cookie.
-/// </param>
 /// <param name="bearerIssuer">
 /// The issuer the provider stamps into its tokens (<c>Auth:BearerIssuer</c>). Null leaves it unset, which a host
 /// in single sign-on mode refuses to start with.
 /// </param>
 internal sealed class SsoModeFactory(
     string connectionString,
-    string redisConnection = "localhost:6379",
     string? bearerIssuer = "https://sso.invalid/") : WebApplicationFactory<Program>
 {
     /// <summary>
@@ -46,14 +41,10 @@ internal sealed class SsoModeFactory(
         // the suite uses.
         builder.UseSetting("EncryptionKey", "MDEyMzQ1Njc4OWFiY2RlZjAxMjM0NTY3ODlhYmNkZWY=");
 
-        // The sign-on package's registration validates that each of these is present and refuses to start
-        // naming the one that is missing. None is contacted while the host is built:
-        // the bearer handler fetches discovery lazily, on the first token it is asked
-        // to validate, and no test here presents one.
+        // The OpenID Connect registration validates the settings it needs and refuses to start naming the one
+        // that is missing. Nothing is contacted while the host is built: discovery is fetched lazily, on the
+        // first sign-in or token, and no test here presents one.
         builder.UseSetting("Auth:AppName", "hostpanel");
-        builder.UseSetting("Auth:Authority", "https://sso.invalid");
-        builder.UseSetting("Auth:PublicAuthority", "https://sso.invalid");
-        builder.UseSetting("Auth:ClientId", "hostpanel");
         if (bearerIssuer is not null)
         {
             // Back-channel logout checks every logout token's issuer against it; startup refuses to proceed without it.
@@ -61,7 +52,6 @@ internal sealed class SsoModeFactory(
         }
 
         builder.UseSetting("Auth:ClientSecret", "test-secret");
-        builder.UseSetting("Auth:RedisConnection", redisConnection);
         builder.UseSetting("Sso:Authority", "https://sso.invalid");
         builder.UseSetting("Sso:ClientId", "hostpanel");
         builder.UseSetting("Sso:ServiceKey", "test-service-key");

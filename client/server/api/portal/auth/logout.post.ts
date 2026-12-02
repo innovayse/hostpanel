@@ -1,12 +1,12 @@
 /**
  * POST /api/portal/auth/logout
  *
- * Called by the shared header widget when the user clicks Sign out.
+ * Called by the account menu when the user clicks Sign out.
  * 1. Revokes the refresh token on the hostpanel backend.
  * 2. Ends the server-side session: deletes the stored tokens and clears the cookies.
  *
- * The access token never leaves this server. Ending the sign-on provider's own session is the
- * widget's step, at the provider's end-session endpoint, and the provider then notifies this
+ * The access token never leaves this server. In SSO mode the provider's own session is ended by
+ * `sso/logout.post.ts`, at the provider's end-session endpoint, and the provider then notifies this
  * application through its backchannel logout.
  *
  * @module server/api/portal/auth/logout.post

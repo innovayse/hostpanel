@@ -81,8 +81,7 @@
  * aurora template account menu: the signed-in half of the site header.
  *
  * It reads the session, so a signed-in visitor sees their account rather than
- * "Sign in" / "Get started": avatar, account destinations, sign out, beside the
- * apps launcher.
+ * "Sign in" / "Get started": avatar, account destinations, sign out.
  *
  * The avatar comes from `UiAvatar` and the floating panel from `UiPopover`, so nothing is
  * drawn by hand twice and the outside-click / Escape handling lives in one place.

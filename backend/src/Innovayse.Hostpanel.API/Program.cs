@@ -1,7 +1,3 @@
-#if INNOVAYSE_SSO
-using Innovayse.Auth;
-using Innovayse.Auth.Endpoints;
-#endif
 using Innovayse.Hostpanel.API;
 using Innovayse.Hostpanel.API.Auth;
 using Innovayse.Hostpanel.API.Authorization;
@@ -262,41 +258,29 @@ try
     // resolve wrongly it would put every visitor in one bucket, so one person's burst refuses
     // everybody: the failure that looks most like the feature working.
     //
-    // UseInnovayseAuth runs its own forwarded-header handling in the external sign-on branch below, with the
-    // framework's default ForwardLimit of 1. Running ours first, with only the configured
-    // RateLimit KnownProxies/KnownNetworks believed, resolves the address and consumes the header,
-    // so its call finds nothing left to process and cannot undo the result.
+    // Only the configured RateLimit KnownProxies/KnownNetworks are believed, so the header is resolved
+    // once, here, and nothing further down can re-process it.
     app.UseForwardedHeaders();
 
     app.UseStaticFiles();
     app.UseCors();
     if (!isLocalMode)
     {
-        // Forwarded headers, the CSRF check, authentication and authorisation, in the
-        // order they have to be in. Bearer callers pass the CSRF check untouched: a
-        // bearer header is already something a cross-site page cannot attach.
-#if INNOVAYSE_SSO
-        app.UseInnovayseAuth();
-        // GET /api/auth/login|callback and POST /api/auth/logout, for the admin SPA.
-        // Not /api/auth/me: this product's own AuthController answers it with the
-        // roles the database assigns, which the token cannot carry.
-        app.MapInnovayseAuth(mapMe: false);
-#endif
+        // Generic OpenID Connect: the CSRF check, then authentication. Bearer callers pass the CSRF check
+        // untouched: a bearer header is already something a cross-site page cannot attach. Forwarded headers ran above and authorisation
+        // follows the rate limiter below, where it belongs. The routes keep their paths: GET /api/auth/login,
+        // POST /api/auth/logout, POST /api/auth/backchannel-logout, and the callback the handler answers.
+        app.UseMiddleware<OidcSessionCsrfMiddleware>(OidcAuthenticationRegistration.CookieNameFor(app.Configuration));
+        app.UseAuthentication();
+        app.MapHostpanelOidcEndpoints();
 
         // The limiter has to sit after authentication: it partitions on the signed-in subject
         // and falls back to an address only for callers with no credential, so above
         // UseAuthentication it would see an empty User on every request and quietly degrade to
         // one bucket per address, which for the client portal is one bucket for every customer.
         //
-        // Ideally it would sit BETWEEN authentication and authorisation, so that a request refused
-        // by authorisation still spends budget. It cannot here: UseInnovayseAuth is one call that
-        // does forwarded headers, the CSRF check, authentication and authorisation together, and
-        // splitting it would mean re-running authentication or forking a published package. The
-        // consequence is bounded and worth stating: a caller spraying an [Authorize] route with
-        // no credential is refused by authorisation before the limiter counts them. That is cheap
-        // to serve (no handler, no database), and every route where an unauthenticated flood is
-        // actually expensive, the credential endpoints, the contact form, the registrar lookups,
-        // is [AllowAnonymous], so authorisation does not short-circuit it and the budget applies.
+        // It sits BETWEEN authentication and authorisation, so a request refused by authorisation
+        // has already spent budget.
         //
         // Not in Testing: every partition there is NoLimiter (RateLimitingExtensions), so the
         // middleware would limit nothing, but it still builds two PartitionedRateLimiters whose
@@ -308,12 +292,14 @@ try
         {
             app.UseRateLimiter();
         }
+
+        app.UseAuthorization();
     }
     else
     {
         // Above authentication, so a cross-site forgery is refused before anything reads the
-        // cookie it was hoping to ride on. The external sign-on branch gets the equivalent check from
-        // UseInnovayseAuth; local mode had none because a bearer header in an Authorization
+        // cookie it was hoping to ride on. The external sign-on branch has its own
+        // check (OidcSessionCsrfMiddleware); local mode had none because a bearer header in an Authorization
         // header is CSRF-safe on its own, and that stopped being the whole story the moment the
         // local session moved into a cookie. It examines only requests that actually present
         // that cookie, so bearer callers and anonymous webhooks are untouched.

@@ -65,9 +65,6 @@ services:
         # builds in place (the demo deploy) passes the release version in HOST_VERSION; the default is the
         # Dockerfile's own placeholder, which only a build made by hand ever ships.
         VERSION: ${HOST_VERSION:-0.0.0-dev}
-      # The private feed credentials reach the restore as a BuildKit secret, never as a build argument.
-      secrets:
-        - nuget_credentials
     environment:
       # Workstation GC with a 75% heap cap so one API cannot take a shared host down.
       DOTNET_gcServer: ${API_GC_SERVER:?API_GC_SERVER must be set}
@@ -115,6 +112,9 @@ services:
       Session__MaxSessionMinutes: ${SESSION_MAX_MINUTES}
       EncryptionKey: ${ENCRYPTION_KEY:?ENCRYPTION_KEY is required}
       Auth__Mode: ${AUTH_MODE}
+      # Generic OpenID Connect: the scopes requested and, optionally, the provider's role claim copied onto the session.
+      Auth__Scopes: ${SSO_SCOPES:-openid profile email}
+      Auth__RolesClaim: ${SSO_ROLES_CLAIM:-}
       Auth__AppName: ${AUTH_APP_NAME:?AUTH_APP_NAME must be set}
       Auth__Authority: ${SSO_URL:-}
       Auth__PublicAuthority: ${SSO_PUBLIC_URL:-}
@@ -216,7 +216,6 @@ services:
       NUXT_PUBLIC_BASE_URL: ${CLIENT_BASE_URL:?CLIENT_BASE_URL must be set}
       # nuxt-site-config's canonical origin (sitemap, og:url), read at runtime.
       NUXT_PUBLIC_SITE_URL: ${CLIENT_BASE_URL:?CLIENT_BASE_URL must be set}
-      NUXT_PUBLIC_MAIN_URL: ${MAIN_APP_URL:-}
       NUXT_SSO_URL: ${SSO_URL:-}
       NUXT_PUBLIC_SSO_PUBLIC_URL: ${SSO_PUBLIC_URL:-}
       NUXT_SSO_CALLBACK_URL: ${CLIENT_BASE_URL:?CLIENT_BASE_URL must be set}/api/portal/auth/sso/callback
@@ -228,7 +227,6 @@ services:
       NUXT_TRUSTED_PROXY_COUNT: ${CLIENT_TRUSTED_PROXY_COUNT:-1}
       NUXT_PUBLIC_AUTH_MODE: ${AUTH_MODE}
       NUXT_PUBLIC_PORTAL_TEMPLATE: ${NUXT_PUBLIC_PORTAL_TEMPLATE:-}
-      NUXT_PUBLIC_PORTAL_APPS_ENABLED: ${NUXT_PUBLIC_PORTAL_APPS_ENABLED:-}
       NUXT_PUBLIC_PORTAL_CONTACT_EMAIL: ${NUXT_PUBLIC_PORTAL_CONTACT_EMAIL:-}
       NUXT_PUBLIC_PORTAL_SOCIAL_TWITTER: ${NUXT_PUBLIC_PORTAL_SOCIAL_TWITTER:-}
       NUXT_PUBLIC_PORTAL_SOCIAL_LINKEDIN: ${NUXT_PUBLIC_PORTAL_SOCIAL_LINKEDIN:-}
@@ -262,11 +260,6 @@ services:
       NUXT_PUBLIC_PORTAL_CHAT_WEBSITE_TOKEN_DE: ${NUXT_PUBLIC_PORTAL_CHAT_WEBSITE_TOKEN_DE:-}
       NUXT_PUBLIC_PORTAL_CHAT_WEBSITE_TOKEN_ES: ${NUXT_PUBLIC_PORTAL_CHAT_WEBSITE_TOKEN_ES:-}
       NUXT_PUBLIC_PORTAL_CHAT_WEBSITE_TOKEN_FR: ${NUXT_PUBLIC_PORTAL_CHAT_WEBSITE_TOKEN_FR:-}
-      NUXT_PUBLIC_TASKS_URL: ${NUXT_PUBLIC_TASKS_URL:-}
-      NUXT_PUBLIC_ERP_URL: ${NUXT_PUBLIC_ERP_URL:-}
-      NUXT_PUBLIC_SHEETS_URL: ${NUXT_PUBLIC_SHEETS_URL:-}
-      NUXT_PUBLIC_EMAIL_URL: ${NUXT_PUBLIC_EMAIL_URL:-}
-      NUXT_PUBLIC_DRIVE_URL: ${NUXT_PUBLIC_DRIVE_URL:-}
       NUXT_PUBLIC_BILLING_PORTAL_URL: ${BILLING_PORTAL_URL:-}
 
       NUXT_SSO_CLIENT_ID: ${SSO_CLIENT_ID:-}
@@ -425,8 +418,3 @@ volumes:
     name: hostpanel_hostpanel_branding
   hostpanel_plugins:
     name: hostpanel_hostpanel_plugins
-
-secrets:
-  # Read from the environment at build time only (docker compose build); nothing runs with it.
-  nuget_credentials:
-    environment: NUGET_INNOVAYSE_CREDENTIALS

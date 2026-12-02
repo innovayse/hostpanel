@@ -1,6 +1,5 @@
 /**
- * Unit tests for ClientLayoutTopBar: welcome text, the widget mount points, the local account
- * menu that replaces them where the platform widget is not served, and the mobile menu button.
+ * Unit tests for ClientLayoutTopBar: welcome text, the account menu and the mobile menu button.
  *
  * @module tests/components/client/layout/TopBar.test
  */
@@ -25,33 +24,13 @@ const MENU_PROPS = {
 
 describe('ClientLayoutTopBar', () => {
   beforeEach(() => {
-    stubAuthRuntime({ publicConfig: { authMode: AuthMode.Sso, mainUrl: 'https://main.example.test' } })
+    stubAuthRuntime({ publicConfig: { authMode: AuthMode.Sso } })
   })
 
   it('greets the signed-in person by name', () => {
     const wrapper = mountClient(TopBar, { props: { fullName: 'Ada Lovelace', sidebarOpen: false } })
 
     expect(wrapper.find('[data-testid="client-topbar-name"]').text()).toBe('Ada Lovelace')
-  })
-
-  it('hands the person to both widget mount points', () => {
-    const user = JSON.stringify({ email: 'ada@example.com' })
-    const wrapper = mountClient(TopBar, { props: { fullName: 'Ada', widgetUser: user, sidebarOpen: false } })
-
-    expect(wrapper.find('#inno-launcher-mount').attributes('data-user')).toBe(user)
-    expect(wrapper.find('#inno-account-mount').attributes('data-user')).toBe(user)
-  })
-
-  it('leaves data-user off while the profile is loading', () => {
-    const wrapper = mountClient(TopBar, { props: { fullName: '', sidebarOpen: false } })
-
-    expect(wrapper.find('#inno-account-mount').attributes('data-user')).toBeUndefined()
-  })
-
-  it('draws no local menu where the platform widget fills the mount', () => {
-    const wrapper = mountClient(TopBar, { props: MENU_PROPS })
-
-    expect(wrapper.find('[data-testid="client-account-trigger"]').exists()).toBe(false)
   })
 
   it('emits toggleSidebar from the menu button', async () => {
@@ -95,16 +74,9 @@ describe('ClientLayoutTopBar', () => {
   })
 })
 
-describe('ClientLayoutTopBar without the platform widget', () => {
+describe('ClientLayoutTopBar account menu', () => {
   beforeEach(() => {
-    stubAuthRuntime({ publicConfig: { authMode: AuthMode.Local, mainUrl: '' } })
-  })
-
-  it('leaves out both widget mounts', () => {
-    const wrapper = mountClient(TopBar, { props: MENU_PROPS })
-
-    expect(wrapper.find('#inno-account-mount').exists()).toBe(false)
-    expect(wrapper.find('#inno-launcher-mount').exists()).toBe(false)
+    stubAuthRuntime({ publicConfig: { authMode: AuthMode.Local } })
   })
 
   it('shows the initials in the trigger and the name, e-mail, links and Sign out once opened', async () => {

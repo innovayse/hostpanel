@@ -59,7 +59,6 @@ public sealed class SetUserPasswordTests(IntegrationTestFactory factory) : IClas
         await UsersTestSeeds.AssertCodeAsync(response, HostpanelErrorCodes.IDENTITY_USER_NOT_FOUND);
     }
 
-#if INNOVAYSE_SSO
     /// <summary>Where an external sign-on provider owns the accounts, setting a password refuses with its own code.</summary>
     [Fact]
     public async Task UnderSso_RefusesWithItsOwnCodeAsync()
@@ -73,7 +72,6 @@ public sealed class SetUserPasswordTests(IntegrationTestFactory factory) : IClas
         response.StatusCode.Should().Be(HttpStatusCode.BadRequest);
         await UsersTestSeeds.AssertCodeAsync(response, HostpanelErrorCodes.USER_PROVISIONING_NOT_ALLOWED_SET_PASSWORD);
     }
-#endif
 
     /// <summary>A caller with only the Client role is refused with 403.</summary>
     /// <returns>A task that completes when the test has run.</returns>

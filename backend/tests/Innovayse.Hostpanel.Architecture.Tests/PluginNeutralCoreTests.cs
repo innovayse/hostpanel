@@ -56,12 +56,12 @@ public sealed class PluginNeutralCoreTests
         offenders.Should().NotContain(line => line.StartsWith(typeof(PlantedCoreType).FullName!, StringComparison.Ordinal));
     }
 
-    /// <summary>The optional identity provider package is allow-listed while the other reserved segments are not.</summary>
+    /// <summary>Nothing is allow-listed: every reserved segment is refused.</summary>
     [Fact]
-    public void IdentityProviderPackage_IsAllowListed()
+    public void ReservedSegments_AreNotAllowListed()
     {
-        PluginNamespaceScan.IsReserved("Innovayse.Auth.Authentication", ReservedPluginNamespaces.Segments, ReservedPluginNamespaces.Allowed)
-            .Should().BeFalse();
+        PluginNamespaceScan.IsReserved("Innovayse.Custom.Anything", ReservedPluginNamespaces.Segments, ReservedPluginNamespaces.Allowed)
+            .Should().BeTrue();
         PluginNamespaceScan.IsReserved("Innovayse.Plugins.Anything", ReservedPluginNamespaces.Segments, ReservedPluginNamespaces.Allowed)
             .Should().BeTrue();
         PluginNamespaceScan.IsReserved("Innovayse.Hostpanel.Application.Plugins", ReservedPluginNamespaces.Segments, ReservedPluginNamespaces.Allowed)

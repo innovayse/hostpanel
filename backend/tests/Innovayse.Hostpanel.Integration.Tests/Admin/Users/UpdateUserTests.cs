@@ -144,7 +144,6 @@ public sealed class UpdateUserTests(IntegrationTestFactory factory) : IClassFixt
         response.StatusCode.Should().Be(HttpStatusCode.BadRequest);
     }
 
-#if INNOVAYSE_SSO
     /// <summary>Where an external sign-on provider owns the accounts, renaming one refuses with the change-name code.</summary>
     [Fact]
     public async Task UnderSso_RefusesWithItsOwnCodeAsync()
@@ -163,7 +162,6 @@ public sealed class UpdateUserTests(IntegrationTestFactory factory) : IClassFixt
         response.StatusCode.Should().Be(HttpStatusCode.BadRequest);
         await UsersTestSeeds.AssertCodeAsync(response, HostpanelErrorCodes.USER_PROVISIONING_NOT_ALLOWED_CHANGE_NAME);
     }
-#endif
 
     /// <summary>A caller with only the Client role is refused with 403.</summary>
     /// <returns>A task that completes when the test has run.</returns>

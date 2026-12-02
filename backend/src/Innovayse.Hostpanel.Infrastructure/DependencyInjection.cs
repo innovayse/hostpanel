@@ -377,14 +377,8 @@ public static class DependencyInjection
             // An account store with no accounts in it, for the local sign-in and registration
             // handlers whose routes answer 404 here (LocalModeOnlyFilter); see SsoUserService.
             services.AddScoped<IUserService, SsoUserService>();
-#if INNOVAYSE_SSO
-            // Sessions live in the shared Innovayse.Auth store, so revoking is that store's call.
-            services.AddScoped<ISessionRevoker, SsoSessionRevoker>();
-#else
-            // A standalone build cannot run in sso mode (the API refuses to boot), so this is
-            // never resolved; it exists so the container is complete in every build.
-            services.AddScoped<ISessionRevoker, LocalSessionRevoker>();
-#endif
+            // Browser sessions are rows in this product's own database (generic OpenID Connect), so revoking deletes them.
+            services.AddScoped<ISessionRevoker, OidcSessionRevoker>();
 
             // The sign-on provider's service API, addressed by the same authority the token validation
             // uses. The service key is this product's own credential, not a user's.

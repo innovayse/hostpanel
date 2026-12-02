@@ -112,6 +112,8 @@ Hostpanel-ը աջակցում է նույնականացման երկու ռեժ�
   { name: 'SSO_PUBLIC_URL', type: 'string', default: 'https://sso.example.com', description: 'Հասցեն, ուր բրաուզերն ուղարկվում է մուտք գործելու համար (մատակարարի հանրային հոսթ-անունը, issuer)։ SSO-ի համար պարտադիր է։ Մակարդակներ՝ բոլորը։' },
   { name: 'SSO_CLIENT_ID', type: 'string', default: 'hostpanel', description: 'Մատակարարի մոտ գրանցված հաճախորդի նույնացուցիչը։ SSO-ի համար պարտադիր է։ Մակարդակներ՝ բոլորը։' },
   { name: 'SSO_ISSUER', type: 'string', default: 'https://sso.example.com/', description: 'Issuer-ը, որը մատակարարը դրոշմում է իր թոքենների մեջ՝ ճիշտ այնպես, ինչպես թվարկված է իր openid-configuration-ում (վերջի շեղ գծով հանդերձ)։ Back-channel logout-ը յուրաքանչյուր logout թոքեն ստուգում է դրա դեմ։ AUTH_MODE=sso դեպքում առանց դրա API-ն չի գործարկվում։ SSO-ի համար պարտադիր է։ Մակարդակներ՝ բոլորը։' },
+  { name: 'SSO_SCOPES', type: 'string', default: 'openid profile email', description: 'Մուտքի ժամանակ պահանջվող scope-երը՝ բացատներով բաժանված։ Մակարդակներ՝ all։' },
+  { name: 'SSO_ROLES_CLAIM', type: 'string', default: '', description: 'Մատակարարի ID թոքենում այն claim-ի ոչ պարտադիր անունը, որը կրում է նրա դերերի ցանկը (օրինակ՝ roles կամ groups)։ Պատճենվում է սեսիայի մեջ միայն ցուցադրման համար. Hostpanel-ի դերերը միշտ վերցվում են նրա սեփական տվյալների բազայից։ Մակարդակներ՝ all։' },
   { name: 'SSO_REQUIRE_HTTPS_METADATA', type: 'flag', default: 'true', description: 'Պահանջո՞ւմ է արդյոք բանալիների ստացումը, որով ստուգվում են back-channel logout թոքենները, որ SSO_URL-ը լինի https։ Սահմանեք false միայն այն դեպքում, երբ SSO_URL-ը մասնավոր ցանցի պարզ http հասցե է։ Մակարդակներ՝ բոլորը։' },
   { name: 'SSO_CALLBACK_URL', type: 'string', default: 'https://panel.example.com/api/portal/auth/sso/callback', description: 'URL, ուր մատակարարը վերաուղղորդում է մուտքից հետո։ Ադմինի callback-ը <admin origin>/api/auth/callback է։ SSO-ի համար պարտադիր է։ Մակարդակներ՝ բոլորը։' },
   { name: 'SSO_SERVICE_KEY', type: 'secret', default: 'CHANGE_ME', description: 'Մեքենայական հավատարմագիր օգտատերերի ցուցակը կարդալու համար։ Ստեղծեք openssl rand -base64 24-ով։ SSO-ի համար պարտադիր է։ Մակարդակներ՝ բոլորը։' },
@@ -119,7 +121,7 @@ Hostpanel-ը աջակցում է նույնականացման երկու ռեժ�
   { name: 'HOSTPANEL_BACKCHANNEL_LOGOUT_KEY', type: 'secret', default: 'CHANGE_ME', description: 'Back-channel logout-ի համար կիսվում է մատակարարի հետ։ Ստեղծեք openssl rand -hex 24-ով։ Տեղակայված հոսթում պետք է լինի առնվազն 16 նիշ։ Դատարկ թողեք միայն այնտեղ, որտեղ մատակարար միացված չէ։ SSO-ի համար պարտադիր է։ Մակարդակներ՝ բոլորը։' },
 ]" />
 
-Թողարկումը, որը sign-on հաճախորդի փաթեթը տեղափոխում է 5.1 տարբերակի, մեկ անգամ զրոյացնում է ադմինի վահանակի սեսիաները. փաթեթն այժմ իր սեսիայի քեշի բանալիները պահում է ըստ ապրանքի, ուստի հին բանալիներով պահված սեսիաներն այլևս չեն կարդացվում։ Թարմացումից հետո յուրաքանչյուր ադմինիստրատոր նորից մուտք է գործում, ուրիշ ոչինչ անել պետք չէ, իսկ հին գրառումները սպառվում են ինքնուրույն։ Փաթեթը նաև ինքն է կապում back-channel logout ստացողը /api/auth/backchannel-logout հասցեով, և մուտքի callback-ը, որն համապատասխան փորձ չունի (երկրորդ ներդիր, «Հետ» սեղմելը մուտքից հետո), այժմ վերաուղղորդում է մուտքի էջ՝ սխալի մարմին վերադարձնելու փոխարեն։ Երկուսի համար էլ ոչինչ կարգավորել պետք չէ։
+Մուտքն աշխատում է ցանկացած OpenID Connect մատակարարի հետ (Keycloak, Auth0, Microsoft Entra ID կամ discovery փաստաթուղթ հրապարակող ցանկացած այլ) միայն կարգավորումներով. SSO_URL-ը մատակարարի հասցեն է, որտեղից կարդացվում է /.well-known/openid-configuration-ը, SSO_CLIENT_ID-ի, CLIENT_HOSTPANEL_SECRET-ի և SSO_ISSUER-ի հետ միասին։ Գրանցեք մատակարարի մոտ այս հաճախորդի համար երկու հասցե ադմինի origin-ի վրա. /api/auth/callback՝ որպես վերաուղղորդման հասցե, և /api/auth/backchannel-logout՝ որպես back-channel logout հասցե։ Բրաուզերի սեսիաները պահվում են տվյալների բազայում, ուստի այս թողարկմանը թարմացնելիս բոլոր ադմինիստրատորները մեկ անգամ դուրս են գալիս համակարգից։
 
 ### Տեղական սեսիայի կարգավորումներ {#local-session-settings}
 
@@ -330,7 +332,6 @@ MaxFailedAttempts-ը ընդունում է 1-100, LockoutMinutes-ը՝ 1-1440։ �
 
 <SettingTable :settings="[
   { name: 'NUXT_PUBLIC_PORTAL_TEMPLATE', type: 'string', default: 'classic', description: 'Հանրային կայքի ձևանմուշը՝ classic, aurora կամ nova։ Ադմինի Settings-ը գերակայում է։ Մակարդակներ՝ բոլորը։' },
-  { name: 'NUXT_PUBLIC_PORTAL_APPS_ENABLED', type: 'flag', default: 'false', description: 'Ցույց տալ հավելվածների գործարկիչը վերնագրում։ true/1/yes/on։ Մակարդակներ՝ բոլորը։' },
   { name: 'NUXT_PUBLIC_PORTAL_CONTACT_EMAIL', type: 'string', default: '', description: 'Էջատակի կապի էլ. փոստը։ Դատարկ լինելու դեպքում թաքցվում է։ Մակարդակներ՝ բոլորը։' },
   { name: 'NUXT_PUBLIC_PORTAL_SOCIAL_TWITTER', type: 'string', default: '', description: 'Twitter/X պրոֆիլի URL։ Մակարդակներ՝ բոլորը։' },
   { name: 'NUXT_PUBLIC_PORTAL_SOCIAL_LINKEDIN', type: 'string', default: '', description: 'LinkedIn պրոֆիլի URL։ Մակարդակներ՝ բոլորը։' },

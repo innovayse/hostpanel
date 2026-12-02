@@ -81,8 +81,7 @@
  * The client area's own account menu: avatar with the person's initials that opens a panel with
  * their name, e-mail, the permitted navigation links and Sign out.
  *
- * It stands in for the platform shell's account widget on a deployment that does not load that
- * widget (standalone or demo), so the header is never left without an account control. Purely
+ * It is the header's account control. Purely
  * presentational: the layout hands it the profile and the already-permission-filtered links.
  */
 import { BookOpen, LogOut } from 'lucide-vue-next'

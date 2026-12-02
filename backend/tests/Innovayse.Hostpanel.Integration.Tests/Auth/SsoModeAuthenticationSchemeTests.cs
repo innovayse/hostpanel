@@ -1,6 +1,3 @@
-#if INNOVAYSE_SSO
-// Only compiled when the optional sign-on package is referenced (the InnovayseSso property in
-// backend/Directory.Build.props): these tests exercise that package's scheme wiring.
 using System.Buffers.Text;
 using System.Net;
 using System.Net.Http.Json;
@@ -41,7 +38,7 @@ namespace Innovayse.Hostpanel.Integration.Tests.Auth;
 public sealed class SsoModeAuthenticationSchemeTests : IAsyncLifetime
 {
     /// <summary>Name of the policy scheme that selects between the bearer and cookie handlers.</summary>
-    private const string SmartAuthScheme = "InnovayseSmart";
+    private const string SmartAuthScheme = "HostpanelSelector";
 
     /// <summary>Throw-away database the host under test connects to.</summary>
     private readonly PostgreSqlContainer _postgres = new PostgreSqlBuilder("postgres:16-alpine")
@@ -97,9 +94,9 @@ public sealed class SsoModeAuthenticationSchemeTests : IAsyncLifetime
     /// <param name="expected">The scheme the selector should forward to.</param>
     [Theory]
     [InlineData("Bearer eyJhbGciOiJSUzI1NiJ9.e30.x", JwtBearerDefaults.AuthenticationScheme)]
-    [InlineData(null, Innovayse.Auth.Authentication.CookieSessionHandler.SchemeName)]
-    [InlineData("", Innovayse.Auth.Authentication.CookieSessionHandler.SchemeName)]
-    [InlineData("Basic dXNlcjpwYXNz", Innovayse.Auth.Authentication.CookieSessionHandler.SchemeName)]
+    [InlineData(null, "HostpanelOidcSession")]
+    [InlineData("", "HostpanelOidcSession")]
+    [InlineData("Basic dXNlcjpwYXNz", "HostpanelOidcSession")]
     public async Task TheSelectorSendsABearerToTheBearerHandlerAndEverythingElseToTheCookie(
         string? authorization, string expected)
     {
@@ -180,4 +177,3 @@ public sealed class SsoModeAuthenticationSchemeTests : IAsyncLifetime
             .ForwardDefaultSelector!;
 }
 
-#endif

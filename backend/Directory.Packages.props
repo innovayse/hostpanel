@@ -29,14 +29,14 @@
 
   <!-- ASP.NET Core & Identity -->
   <ItemGroup>
-    <PackageVersion Include="Innovayse.Auth" Version="5.2.0" />
     <PackageVersion Include="DnsClient" Version="1.8.0" />
     <!--
-      9.0.21 rather than the 9.0.1 the other ASP.NET packages here carry: Innovayse.Auth 5.2.0
-      declares JwtBearer 9.0.21, and central package management turns the resulting
-      downgrade into NU1605, which TreatWarningsAsErrors makes a restore failure.
+      JwtBearer and OpenIdConnect stay on one release (9.0.21) so they resolve the same Microsoft.IdentityModel
+      packages; a mismatch becomes NU1605 under central package management, which TreatWarningsAsErrors makes a restore failure.
     -->
     <PackageVersion Include="Microsoft.AspNetCore.Authentication.JwtBearer" Version="9.0.21" />
+    <!-- Generic OpenID Connect browser sign-in (Auth:Provider=oidc), kept on the same release as JwtBearer. -->
+    <PackageVersion Include="Microsoft.AspNetCore.Authentication.OpenIdConnect" Version="9.0.21" />
     <!-- Keeps the Data Protection key ring in the database (AppDbContext.DataProtectionKeys), so every instance and every redeploy reads the same keys. -->
     <PackageVersion Include="Microsoft.AspNetCore.DataProtection.EntityFrameworkCore" Version="9.0.21" />
     <PackageVersion Include="Microsoft.AspNetCore.Identity.EntityFrameworkCore" Version="9.0.21" />
@@ -148,8 +148,7 @@
     <PackageVersion Include="Swashbuckle.AspNetCore.Annotations" Version="6.9.0" />
     <!--
       The client portal keeps its sign-in sessions in Redis, and a back-channel logout deletes them from
-      here (Auth/PortalSessionRevoker). 3.4.20 is the version Innovayse.Auth depends on in an SSO build,
-      so both builds resolve the same client.
+      here (Auth/PortalSessionRevoker). 3.4.20 is the pinned client version.
     -->
     <PackageVersion Include="StackExchange.Redis" Version="3.4.20" />
   </ItemGroup>

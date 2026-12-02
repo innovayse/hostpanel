@@ -36,7 +36,6 @@ public sealed class DeleteUserTests(IntegrationTestFactory factory) : IClassFixt
         response.StatusCode.Should().Be(HttpStatusCode.NoContent);
     }
 
-#if INNOVAYSE_SSO
     /// <summary>Where an external sign-on provider owns the accounts, deleting one refuses with the delete-account code.</summary>
     [Fact]
     public async Task UnderSso_RefusesWithItsOwnCodeAsync()
@@ -49,7 +48,6 @@ public sealed class DeleteUserTests(IntegrationTestFactory factory) : IClassFixt
         response.StatusCode.Should().Be(HttpStatusCode.BadRequest);
         await UsersTestSeeds.AssertCodeAsync(response, HostpanelErrorCodes.USER_PROVISIONING_NOT_ALLOWED_DELETE_ACCOUNT);
     }
-#endif
 
     /// <summary>An admin cannot delete their own account; it stays live.</summary>
     /// <returns>A task that completes when the test has run.</returns>

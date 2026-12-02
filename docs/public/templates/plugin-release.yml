@@ -164,7 +164,7 @@ jobs:
         # Only the pinned signing tool is built in this job. The plugin's own code is built and tested in the
         # package job, which has no secrets, and is never built here.
         # No secret is in this step's environment: the tool is built before the key is ever written.
-        run: dotnet build hostpanel/backend/tools/Innovayse.Hostpanel.PluginSigner -c Release -p:InnovayseSso=false -o signer
+        run: dotnet build hostpanel/backend/tools/Innovayse.Hostpanel.PluginSigner -c Release -o signer
 
       - name: Sign the staged folder
         env:

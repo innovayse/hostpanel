@@ -139,12 +139,3 @@
 
   --ui-raised: #12121a;
 }
-
-/* The signed-in account widget popover: nearly the full width on small screens.
-   Moved here from the client layout style block, which the layout may no longer carry. */
-@media (max-width: 639px) {
-  #inno-account-panel {
-    @apply right-[-4px];
-    width: calc(100vw - 16px);
-  }
-}

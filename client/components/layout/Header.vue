@@ -59,13 +59,8 @@
           <UiThemeToggle variant="bare" size="lg" :class="HEADER_CONTROL" />
           <LayoutCartButton />
 
-          <!-- The optional shell header widget fills its two mounts where the deployment serves it;
-               everywhere else the local account menu or the sign-in pair is drawn. -->
-          <template v-if="widgetEnabled">
-            <UiStack id="inno-launcher-mount" gap="none" />
-            <UiStack id="inno-account-mount" gap="none" />
-          </template>
-          <LayoutHeaderAccount v-else-if="isLoggedIn" />
+          <!-- The local account menu when signed in, the sign-in pair otherwise. -->
+          <LayoutHeaderAccount v-if="isLoggedIn" />
           <template v-else>
             <!-- A plain anchor: under SSO the sign-in address is a server route the router cannot match. -->
             <UiButton
@@ -117,8 +112,7 @@
  * A white bar with one brand colour: the shared logo lockup, the catalogue-driven navigation
  * (Hosting as a dropdown of the plan groups including VPS and dedicated servers, Domains,
  * Products, Support), then language and currency pickers, theme toggle, cart and either the
- * account menu (signed in) or Sign in plus Get started (signed out); where the optional shell
- * header widget is served, its two mount points replace that last part. Every control shares one
+ * account menu (signed in) or Sign in plus Get started (signed out). Every control shares one
  * height, radius and border (`utils/headerControl.ts`). Below 1280px the navigation and the
  * account move into a side drawer.
  */
@@ -130,7 +124,6 @@ import LayoutHeaderAccount from '~/components/layout/HeaderAccount.vue'
 import LayoutHeaderDrawer from '~/components/layout/HeaderDrawer.vue'
 import LayoutHeaderDropdown from '~/components/layout/HeaderDropdown.vue'
 import { useAuthStore } from '~/stores/auth'
-import { useHeaderWidget } from '~/composables/useHeaderWidget'
 import { useCartStore } from '~/stores/cart'
 import { useCatalogStore } from '~/stores/catalog'
 import { HEADER_CONTROL, HEADER_NAV_ACTIVE, HEADER_NAV_IDLE, HEADER_NAV_ITEM } from '~/utils/headerControl'
@@ -155,9 +148,6 @@ const route = useRoute()
 
 /** Where "Sign in" goes under the configured auth mode. */
 const { signInHref } = useAuthMode()
-
-/** Whether the optional shell header widget is served to this deployment (same rule as the client area top bar). */
-const { enabled: widgetEnabled } = useHeaderWidget()
 
 /** Whether a client is signed in. */
 const { isLoggedIn } = storeToRefs(useAuthStore())
@@ -207,9 +197,6 @@ onMounted(() => {
   window.addEventListener('scroll', handleScroll, { passive: true })
   handleScroll()
   cartStore.init()
-  // The optional shell header widget reads the accounts the sign-in callback saved.
-  const widgetHost = window as unknown as { InnoWidget?: { reinit: () => void } }
-  widgetHost.InnoWidget?.reinit?.()
 })
 
 onBeforeUnmount(() => {

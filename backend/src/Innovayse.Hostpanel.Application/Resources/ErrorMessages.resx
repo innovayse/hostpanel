@@ -444,6 +444,9 @@
 <data name="SERVICE_NOT_VIRTUAL_SERVER" xml:space="preserve">
   <value>This service is not a virtual server, so the action does not apply to it.</value>
 </data>
+<data name="SERVER_NOT_VIRTUAL_SERVER" xml:space="preserve">
+  <value>This server is not a virtual server platform, so plans, images and server listings do not apply to it.</value>
+</data>
 <data name="SERVICE_VIRTUAL_SERVER_UPSTREAM_FAILED" xml:space="preserve">
   <value>The virtual server platform did not complete the action. Try again in a few minutes, and contact support if it keeps failing.</value>
 </data>
@@ -1095,6 +1098,12 @@
   </data>
   <data name="SSH_KEY_LIMIT_REACHED" xml:space="preserve">
     <value>The service already holds the maximum number of SSH keys. Remove a key you no longer use, then add this one.</value>
+  </data>
+  <data name="INSTANCE_CLIENT_LIMIT_REACHED" xml:space="preserve">
+    <value>This installation has reached its limit on the number of clients, so no more can be added. Ask the operator to raise the limit.</value>
+  </data>
+  <data name="INSTANCE_PRODUCT_LIMIT_REACHED" xml:space="preserve">
+    <value>This installation has reached its limit on the number of products, so no more can be added. Remove a product you no longer need, or ask the operator to raise the limit.</value>
   </data>
   <data name="SSH_KEY_NOT_FOUND" xml:space="preserve">
     <value>No such SSH key.</value>

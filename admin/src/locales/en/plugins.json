@@ -114,6 +114,7 @@
     "updating": "Updating {name}",
     "removing": "Removing {name}",
     "uploading": "Uploading {name}",
+    "failed": "{name} failed",
     "done": "Done.",
     "restartNeeded": "Restart the server to apply the change.",
     "close": "Close",
@@ -126,7 +127,7 @@
     "steps": {
       "upload": "Upload",
       "download": "Download",
-      "verify": "Verify signature",
+      "verify": "Check the package",
       "stage": "Stage",
       "remove": "Remove files",
       "apply": "Apply",

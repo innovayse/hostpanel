@@ -44,7 +44,6 @@ const COLOUR_FUNCTION = /(?<![\w-])(?:rgba?|hsla?|oklch|oklab|lab|lch|hwb)\(/
 
 /** Files that may hold a literal for good, relative to the client root, each with the reason: data or arithmetic, never a surface. */
 const ALLOWED: Record<string, string> = {
-  'composables/usePortalApps.ts': 'the brand gradient of each app tile in the app switcher (data the operator does not edit)',
   'plugins/color-mode.ts': 'the browser chrome colour per template and mode, set before the stylesheet applies',
   'server/routes/site.webmanifest.ts': 'the theme and background colour of the web app manifest, which cannot read a stylesheet',
   'utils/brandPalette.ts': 'colour arithmetic (WCAG contrast and the OKLCH ramp), a generated copy shared with the admin',

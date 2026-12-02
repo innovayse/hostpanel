@@ -112,6 +112,8 @@ Hostpanel supports two authentication modes: local (users managed by Hostpanel i
   { name: 'SSO_PUBLIC_URL', type: 'string', default: 'https://sso.example.com', description: 'Where the browser is sent to sign in (provider\'s public hostname, issuer). Required for SSO. Tiers: all.' },
   { name: 'SSO_CLIENT_ID', type: 'string', default: 'hostpanel', description: 'Client identifier registered at the provider. Required for SSO. Tiers: all.' },
   { name: 'SSO_ISSUER', type: 'string', default: 'https://sso.example.com/', description: 'The issuer the provider stamps into its tokens, exactly as its openid-configuration lists it (trailing slash included). Back-channel logout checks every logout token against it. API refuses to start without it when AUTH_MODE=sso. Required for SSO. Tiers: all.' },
+  { name: 'SSO_SCOPES', type: 'string', default: 'openid profile email', description: 'Scopes requested at sign-in, space separated. Tiers: all.' },
+  { name: 'SSO_ROLES_CLAIM', type: 'string', default: '', description: 'Optional name of a claim in the provider\'s ID token that carries its own role list (for example roles or groups). Copied onto the session for display only: Hostpanel\'s roles always come from its own database. Tiers: all.' },
   { name: 'SSO_REQUIRE_HTTPS_METADATA', type: 'flag', default: 'true', description: 'Whether the key fetch that verifies back-channel logout tokens insists on an https SSO_URL. Set false only when SSO_URL is a plain http address on a private network. Tiers: all.' },
   { name: 'SSO_CALLBACK_URL', type: 'string', default: 'https://panel.example.com/api/portal/auth/sso/callback', description: 'URL the provider redirects to after sign-in. The admin callback is <admin origin>/api/auth/callback. Required for SSO. Tiers: all.' },
   { name: 'SSO_SERVICE_KEY', type: 'secret', default: 'CHANGE_ME', description: 'Machine credential for reading the user directory. Generate with openssl rand -base64 24. Required for SSO. Tiers: all.' },
@@ -119,7 +121,8 @@ Hostpanel supports two authentication modes: local (users managed by Hostpanel i
   { name: 'HOSTPANEL_BACKCHANNEL_LOGOUT_KEY', type: 'secret', default: 'CHANGE_ME', description: 'Shared with the provider for back-channel logout. Generate with openssl rand -hex 24. Must be at least 16 characters on a deployed host. Leave empty only where no provider is connected. Required for SSO. Tiers: all.' },
 ]" />
 
-Updating to a release that moves the sign-on client package to 5.1 resets the admin panel sessions once: the package now keeps its session cache keys per product, so the sessions stored under the old keys are no longer read. Every administrator signs in again after the update, with no action needed beyond that, and the old entries expire on their own. The package also maps the back-channel logout receiver itself at /api/auth/backchannel-logout, and a sign-in callback that has no matching attempt (a second tab, Back after signing in) now redirects to the sign-in page instead of answering an error body. Nothing needs configuring for either.
+
+Sign-in works with any OpenID Connect provider (Keycloak, Auth0, Microsoft Entra ID, or any other that publishes a discovery document) purely by configuration: SSO_URL is the provider's address, from which /.well-known/openid-configuration is read, together with SSO_CLIENT_ID, CLIENT_HOSTPANEL_SECRET and SSO_ISSUER. Register two addresses for this client at the provider: /api/auth/callback as the redirect address and /api/auth/backchannel-logout as the back-channel logout address, both on the admin origin. Browser sessions are stored in the database, so updating to this release signs every administrator out once; the sessions are then ended on the server when the person signs out at the provider or in Hostpanel.
 
 ### Local session settings
 
@@ -334,13 +337,23 @@ The hour of the daily free trial run is not in <code>.env</code>. To change it, 
 |---|---|---|
 | `ScheduledJobs__ProcessTrialsHour` | `6` | UTC hour (0-23) of the daily Process Trials job, which sends trial reminders and converts or terminates ended trials. A value outside this range stops the API at startup. |
 
+### Instance limits (compose override or `.env`) {#instance-limits}
+
+Optional caps for an operator who runs Hostpanel for others. Both are empty by default, which means no limit: an installation that sets nothing behaves as it always did. In the compose files they come from `LIMITS_MAX_CLIENTS` and `LIMITS_MAX_PRODUCTS` in `.env`.
+
+| Setting | Default | Description |
+|---|---|---|
+| `Limits__MaxClients` | *(empty, no limit)* | The most clients this installation may hold, a positive whole number. Every client counts, whatever its status. Creating one more is refused with `INSTANCE_CLIENT_LIMIT_REACHED` (409): an admin creating a client, a registration, a first order that needs a new client, and a client import. |
+| `Limits__MaxProducts` | *(empty, no limit)* | The most products this installation may hold, a positive whole number. Every product counts, hidden ones included. Creating one more is refused with `INSTANCE_PRODUCT_LIMIT_REACHED` (409): an admin creating a product and a product import. |
+
+The limit is checked when a row is created, never afterwards: lowering it below today's count blocks new rows and leaves the existing ones alone. A value of zero or below refuses startup. Parallel creates are serialised by a database lock while a limit is set, so two requests cannot both take the last place. A client or product import skips the record it cannot place and reports it as *The installation limit on clients or products is reached* (see [Import report](../migration/import-report.md)). The demo data and the development seeders are not limited.
+
 ## Client portal look and content
 
 All these settings control the public-facing storefront and have NUXT_PUBLIC_PORTAL_* environment variable fallbacks. The admin panel's Settings section wins over environment variables once set.
 
 <SettingTable :settings="[
   { name: 'NUXT_PUBLIC_PORTAL_TEMPLATE', type: 'string', default: 'classic', description: 'Storefront template: classic, aurora or nova. Admin Settings overrides this. Tiers: all.' },
-  { name: 'NUXT_PUBLIC_PORTAL_APPS_ENABLED', type: 'flag', default: 'false', description: 'Show the apps launcher in the header. true/1/yes/on. Tiers: all.' },
   { name: 'NUXT_PUBLIC_PORTAL_CONTACT_EMAIL', type: 'string', default: '', description: 'Footer contact email. Empty hides it. Tiers: all.' },
   { name: 'NUXT_PUBLIC_PORTAL_SOCIAL_TWITTER', type: 'string', default: '', description: 'Twitter/X profile URL. Tiers: all.' },
   { name: 'NUXT_PUBLIC_PORTAL_SOCIAL_LINKEDIN', type: 'string', default: '', description: 'LinkedIn profile URL. Tiers: all.' },
@@ -495,6 +508,7 @@ The API validates secrets and key settings before it accepts any request. If a c
 | CLIENT_HOSTPANEL_SECRET missing | AUTH_MODE=sso but CLIENT_HOSTPANEL_SECRET is empty. | Set the secret or switch to AUTH_MODE=local. |
 | HOSTPANEL_BACKCHANNEL_LOGOUT_KEY too short | Value is shorter than 16 characters on a deployed host. | Generate with openssl rand -hex 24. |
 | Order setting invalid | Orders__NumberPrefix and Orders__NumberDigits cannot produce a valid order number, Orders__InvoicePaymentTermDays is out of range (0-365), or Orders__RetryLeaseMinutes is out of range (1 to 1440). | Correct the values in the compose override. |
+| Instance limit invalid | Limits__MaxClients or Limits__MaxProducts is zero, negative or not a whole number. | Set a positive whole number, or leave it empty for no limit. |
 | CORS_* origin invalid | An allowed origin is not a valid absolute URL (e.g. missing scheme). | Fix the origin in .env. |
 
 ## Error codes

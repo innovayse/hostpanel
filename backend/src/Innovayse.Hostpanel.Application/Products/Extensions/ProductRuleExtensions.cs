@@ -61,6 +61,39 @@ public static class ProductRuleExtensions
             .WithMessage(invalidMessage);
     }
 
+    /// <summary>
+    /// Requires an image id, when sent, that is at most <see cref="Product.ImageIdMaxLength"/> characters. A blank value passes: on create
+    /// it means "no image", on update it clears the stored one.
+    /// </summary>
+    /// <typeparam name="T">The command being validated.</typeparam>
+    /// <param name="rule">The rule builder for the image id property.</param>
+    /// <param name="message">The localized sentence reported when the id is too long.</param>
+    /// <returns>The rule builder, for chaining.</returns>
+    public static IRuleBuilderOptions<T, string?> MustBeProductImageId<T>(this IRuleBuilder<T, string?> rule, string message)
+    {
+        ArgumentNullException.ThrowIfNull(rule);
+
+        return rule.Must(id => id is null || id.Length <= Product.ImageIdMaxLength).WithMessage(message);
+    }
+
+    /// <summary>
+    /// Requires a list of image ids, when sent, of at most <see cref="Product.MaxRebuildImages"/> entries that are each at most
+    /// <see cref="Product.ImageIdMaxLength"/> characters.
+    /// </summary>
+    /// <typeparam name="T">The command being validated.</typeparam>
+    /// <param name="rule">The rule builder for the image id list property.</param>
+    /// <param name="message">The localized sentence reported when the list is too long or an id is.</param>
+    /// <returns>The rule builder, for chaining.</returns>
+    public static IRuleBuilderOptions<T, IReadOnlyList<string>?> MustBeProductImageIds<T>(
+        this IRuleBuilder<T, IReadOnlyList<string>?> rule, string message)
+    {
+        ArgumentNullException.ThrowIfNull(rule);
+
+        return rule
+            .Must(ids => ids is null || (ids.Count <= Product.MaxRebuildImages && ids.All(id => id is not null && id.Length <= Product.ImageIdMaxLength)))
+            .WithMessage(message);
+    }
+
     /// <summary>Requires free-trial settings, when sent, to be inside what <see cref="ProductTrial.IsValid"/> accepts.</summary>
     /// <typeparam name="T">The command type.</typeparam>
     /// <param name="rule">The rule builder of the trial settings.</param>

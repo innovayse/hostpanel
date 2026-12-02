@@ -18,6 +18,7 @@ namespace Innovayse.Hostpanel.Application.Admin.Integrations.Common;
 /// The text shown for each value of <paramref name="Options"/>, keyed by the value, in the request's language, for a plugin; null for a built-in integration, whose option wording the admin owns, and when every option is shown as its value. The stored value is always the option's value.
 /// </param>
 /// <param name="Label">Human-readable label shown above the field (e.g. "Secret Key"), in the request's language; set for a plugin setting and left out for a built-in integration, whose wording the admin owns and resolves from the integration slug and <paramref name="Key"/>.</param>
+/// <param name="Default">The value used while the admin has not set one, from a plugin's manifest; null for none and always null for a secret, whose value is never sent to the panel.</param>
 public sealed record FieldDefinitionDto(
     string Key,
     IntegrationFieldType Type,
@@ -28,4 +29,5 @@ public sealed record FieldDefinitionDto(
     string? Description = null,
     string? Placeholder = null,
     IReadOnlyDictionary<string, string>? OptionLabels = null,
-    string? Label = null);
+    string? Label = null,
+    string? Default = null);

@@ -74,6 +74,15 @@ describe('PluginProcessingDialog', () => {
 
     expect(wrapper.get('[data-testid="plugin-processing-message"]').text()).toContain('Plugin is in use.')
     expect(wrapper.get('[data-testid="ui-step-download"]').attributes('data-state')).toBe(UiStepState.Failed)
+    // The check step covers the whole package (manifest, versions, views, signature), not just the signature.
+    expect(wrapper.get('[data-testid="ui-step-verify"]').text()).toContain('Check the package')
     expect(wrapper.find('[data-testid="plugin-processing-restart"]').exists()).toBe(false)
+  })
+
+  it('says the job failed in the heading and drops the bar once it failed', async () => {
+    const wrapper = await mountDialog({ ok: false, stagedVersion: null, reloaded: false, restarting: false, error: 'Plugin is in use.' }, true)
+
+    expect(wrapper.get('[data-testid="plugin-processing-step"]').text()).toBe('Example Pay failed')
+    expect(wrapper.find('[data-testid="plugin-processing-progress"]').exists()).toBe(false)
   })
 })

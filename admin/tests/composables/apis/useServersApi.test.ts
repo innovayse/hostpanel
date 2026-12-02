@@ -97,3 +97,23 @@ describe('useServersApi groups', () => {
     expect(callOf(mock, 2)).toMatchObject({ url: '/api/admin/server-groups/4', method: 'DELETE' })
   })
 })
+
+describe('useServersApi virtual server reads', () => {
+  it('reads the plans, the images and the remote servers of a server from its virtual-server address', async () => {
+    const mock = stubFetch(json([{ name: 'Small' }]), json([{ id: 'img-1', name: 'Ubuntu' }]), json([]))
+    const api = useServersApi()
+
+    expect(await api.listVirtualServerPlans(7)).toEqual([{ name: 'Small' }])
+    expect(await api.listVirtualServerImages(7)).toEqual([{ id: 'img-1', name: 'Ubuntu' }])
+    expect(await api.listVirtualServerRemoteServers(7)).toEqual([])
+    expect(callOf(mock, 0)).toMatchObject({ url: '/api/admin/servers/7/virtual-server/plans', method: 'GET' })
+    expect(callOf(mock, 1)).toMatchObject({ url: '/api/admin/servers/7/virtual-server/images', method: 'GET' })
+    expect(callOf(mock, 2)).toMatchObject({ url: '/api/admin/servers/7/virtual-server/remote-servers', method: 'GET' })
+  })
+
+  it('rejects when the server is no virtual server platform', async () => {
+    stubFetch(problem('Not a platform.', 409))
+
+    await expect(useServersApi().listVirtualServerPlans(7)).rejects.toBeTruthy()
+  })
+})

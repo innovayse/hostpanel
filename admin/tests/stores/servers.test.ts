@@ -174,3 +174,58 @@ describe('serversStore loads', () => {
     ])
   })
 })
+
+describe('serversStore virtual server reads', () => {
+  beforeEach(() => {
+    setActivePinia(createPinia())
+  })
+
+  afterEach(() => {
+    vi.unstubAllGlobals()
+  })
+
+  /**
+   * Builds a refusal with the machine-readable code the screens branch on.
+   *
+   * @param code - The error code the API answers in `type`.
+   * @returns The 409 response.
+   */
+  const refused = (code: string): Response => json({ type: code, title: 'Refused', status: 409, detail: 'Cannot.' }, 409)
+
+  it('fetchVirtualServerCatalog answers the plans and the images of the platform', async () => {
+    const mock = stubFetch(json([{ name: 'Small', cpuCores: 1, memoryBytes: null, diskBytes: null }]), json([{ id: 'img-1', name: 'Ubuntu' }]))
+    const store = useServersStore()
+
+    const pending = store.fetchVirtualServerCatalog(3)
+    expect(store.virtualServerLoading).toBe(true)
+    const catalog = await pending
+
+    expect(catalog).toEqual({ plans: [{ name: 'Small', cpuCores: 1, memoryBytes: null, diskBytes: null }], images: [{ id: 'img-1', name: 'Ubuntu' }] })
+    expect(mock.mock.calls.map(([url]) => String(url))).toEqual(['/api/admin/servers/3/virtual-server/plans', '/api/admin/servers/3/virtual-server/images'])
+    expect(store.virtualServerLoading).toBe(false)
+    expect(store.virtualServerError).toBeNull()
+  })
+
+  it('keeps the refusal code, so a screen tells "not a virtual server" from a failure', async () => {
+    stubFetch(refused('SERVER_NOT_VIRTUAL_SERVER'))
+    const store = useServersStore()
+
+    expect(await store.fetchVirtualServerCatalog(3)).toBeNull()
+    expect(store.virtualServerCode).toBe('SERVER_NOT_VIRTUAL_SERVER')
+    expect(store.virtualServerError).toBe('Cannot.')
+  })
+
+  it('fetchVirtualServerRemoteServers answers the comparison rows or null with the code of the refusal', async () => {
+    const rows = [{ state: 'Linked', provisioningRef: 'vm-1', name: 'a', status: 'Active', plan: null, serviceId: 5 }]
+    const store = useServersStore()
+
+    stubFetch(json(rows))
+    expect(await store.fetchVirtualServerRemoteServers(3)).toEqual(rows)
+    expect(store.virtualServerCode).toBeNull()
+
+    stubFetch(refused('PANEL_OPERATION_NOT_SUPPORTED'))
+    expect(await store.fetchVirtualServerRemoteServers(3)).toBeNull()
+    expect(store.virtualServerCode).toBe('PANEL_OPERATION_NOT_SUPPORTED')
+    expect(store.virtualServerLoading).toBe(false)
+  })
+})

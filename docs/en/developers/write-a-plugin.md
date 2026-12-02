@@ -103,6 +103,8 @@ Call `GetConfig(key)` (from `PaymentGatewayBase`) to read a setting. Settings ar
 public string? GetBaseUrl() => GetConfig("gateway_url");
 ```
 
+A setting with a `default` in `plugin.json` reads as that default until the admin saves a value, and a blank saved value falls back to it too. The default also satisfies `required`, and the admin form shows it in the field. A secret's default is never sent to the panel.
+
 ### Redirects on the plugin's HTTP client {#http-redirects}
 
 The host does not follow redirects on any HTTP client it hands to a plugin: the client named after the plugin id and the factory's unnamed client. A 3xx reply reaches the plugin as it is, with its `Location` header, because a client that followed it would resend the plugin's authorization header, and for some handlers its body, to whatever address the reply names. Decide for yourself: send a key or a token only to the host you built the address for, and when a reply names a new address check its scheme, host and port (and that it is `https`) before you send a request to it, with the credential again only if they are the same. This is the rule of SDK 3.7.0; `PluginHttpContract.AssertRedirectIsNotFollowedAsync` checks it in the plugin's own tests.
@@ -570,7 +572,9 @@ module's name. A module that a hosting panel plugin also serves stays with the p
 | `ResetRootPasswordAsync` | the client asks for a new root password; the host sends one it generated. |
 | `CreateConsoleSessionAsync` | the client opens the console. Called only when the plugin declares `virtualServerConsole`. |
 | `GetServerUsageAsync` | the card reads the server's state and use. |
-| `ListImagesAsync` | the card lists the images a rebuild may use. |
+| `ListImagesAsync` | the card lists the images a rebuild may use, and the product form lists the images a server can be created and rebuilt from. |
+| `ListPlansAsync` | the product form lists the plans a product can be sized by; the plan chosen is stored as the product's package and sent as the plan of the create. |
+| `ListServersAsync` (`IVirtualServerListPlugin`, declared as `virtualServerList`) | **Platform servers** on the server list pages through the platform's servers by the cursor, to compare them with the host's services. A plugin that does not declare it answers `PANEL_OPERATION_NOT_SUPPORTED`. |
 
 The answers are the ones of a hosting panel: `Succeeded`, `AlreadyApplied` and `Pending` are done, `NotFound` is `PANEL_ACCOUNT_NOT_FOUND`,
 `NotSupported` is `PANEL_OPERATION_NOT_SUPPORTED` and a refusal answers the code of its `PanelRefusalReason`. A plugin that cannot set
@@ -582,7 +586,7 @@ credential too: the host hands it on only when it is an absolute `https` address
 future and is at most one hour away (a platform that does not say when the address expires is refused, with `SERVICE_VIRTUAL_SERVER_UPSTREAM_FAILED`),
 and it is never logged. The address may be on any host, because platforms serve consoles from hosts of their own, so keep the lifetime
 short. A usage figure that is negative or not a number is dropped, and a processor use above 100 is shown as 100. The plan list and the
-server listing are not called by the host yet.
+server listing are admin reads: the listing is followed to its last page (at most 1000 pages) and nothing is changed from it.
 
 ### SSH agent profile of a hosting panel plugin {#ssh-agent-profile}
 

@@ -42,6 +42,7 @@ export const migrationSkipReasonLabelKey: Record<MigrationSkipReason, string> = 
   [MigrationSkipReason.NoProductLines]: 'migration.skipReason.noProductLines',
   [MigrationSkipReason.CurrencyInvalid]: 'migration.skipReason.currencyInvalid',
   [MigrationSkipReason.ExternalIdInvalid]: 'migration.skipReason.externalIdInvalid',
+  [MigrationSkipReason.InstanceLimitReached]: 'migration.skipReason.instanceLimitReached',
 }
 
 /** Locale key of the caption per reason a job failed. */

@@ -41,14 +41,23 @@ public sealed class AddProductTrialsMigrationTests
                 await context.GetService<IMigrator>().MigrateAsync(TargetMigration);
             }
 
-            await using var read = NewContext(options);
-            var product = await read.Products.AsNoTracking().SingleAsync(p => p.Id == productId);
+            // Read the migration's own columns, not through the current model: a later migration may add product columns this schema lacks.
+            await using var connection = new NpgsqlConnection(connectionString);
+            await connection.OpenAsync();
+            await using var command = connection.CreateCommand();
+            command.CommandText = """
+                SELECT "TrialEnabled", "TrialDays", "TrialAutoConvert", "TrialReminderDays", "TrialGracePeriodDays"
+                FROM "Products" WHERE "Id" = @id
+                """;
+            command.Parameters.AddWithValue("id", productId);
+            await using var reader = await command.ExecuteReaderAsync();
+            (await reader.ReadAsync()).Should().BeTrue();
 
-            product.Trial.Enabled.Should().BeFalse("no product offered a trial before the setting existed");
-            product.Trial.Days.Should().Be(14);
-            product.Trial.AutoConvert.Should().BeTrue("a trial converts to a paid service by default, as on a new product");
-            product.Trial.ReminderDays.Should().Equal(3, 1);
-            product.Trial.GracePeriodDays.Should().Be(3);
+            reader.GetBoolean(0).Should().BeFalse("no product offered a trial before the setting existed");
+            reader.GetInt32(1).Should().Be(14);
+            reader.GetBoolean(2).Should().BeTrue("a trial converts to a paid service by default, as on a new product");
+            reader.GetString(3).Should().Be("3,1");
+            reader.GetInt32(4).Should().Be(3);
         }
         finally
         {

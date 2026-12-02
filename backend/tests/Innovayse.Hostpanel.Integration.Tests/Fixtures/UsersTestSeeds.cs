@@ -111,11 +111,9 @@ internal static class UsersTestSeeds
         {
             builder.UseSetting("Auth:Mode", "sso");
             builder.UseSetting("Auth:AppName", "hostpanel");
-            builder.UseSetting("Auth:Authority", "https://sso.invalid");
             builder.UseSetting("Auth:PublicAuthority", "https://sso.invalid");
-            builder.UseSetting("Auth:ClientId", "hostpanel");
+            builder.UseSetting("Auth:BearerIssuer", "https://sso.invalid/");
             builder.UseSetting("Auth:ClientSecret", "test-secret");
-            builder.UseSetting("Auth:RedisConnection", "localhost:6379");
             builder.UseSetting("Sso:Authority", "https://sso.invalid");
             builder.UseSetting("Sso:ClientId", "hostpanel");
             builder.UseSetting("Sso:ServiceKey", "test-service-key");

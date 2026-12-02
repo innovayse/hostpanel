@@ -94,6 +94,11 @@ public sealed class AppDbContext : IdentityDbContext<AppUser>, IHostpanelDbConte
     /// </summary>
     public DbSet<SubjectRole> SubjectRoles => Set<SubjectRole>();
 
+    /// <summary>
+    /// Gets the browser sessions of the generic OpenID Connect sign-in (<c>Auth:Provider=oidc</c>); empty under any other provider.
+    /// </summary>
+    public DbSet<OidcSession> OidcSessions => Set<OidcSession>();
+
     /// <summary>Gets the client groups table.</summary>
     public DbSet<ClientGroup> ClientGroups => Set<ClientGroup>();
 

@@ -56,4 +56,7 @@ public enum MigrationSkipReason
 
     /// <summary>The record carries a source id longer than the column that keeps it, so it cannot be kept or matched on a retry.</summary>
     ExternalIdInvalid = 17,
+
+    /// <summary>The installation already holds as many clients or products as the operator's limit allows, so the record was not created.</summary>
+    InstanceLimitReached = 18,
 }

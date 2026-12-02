@@ -18,7 +18,9 @@ Servers are listed by name as cards, 20 to a page. Each card shows **Server Name
 
 Type part of a name, host name or IP address in the search box to find a server. The **Filters** button narrows the list by module and by status (Online, Offline or Not tested); applied filters show as chips you can remove. The search, the filters and the page stay in the address, so a link or a reload opens the same list. Search treats `%` and `_` as ordinary characters. Screens that need to choose a server (the group form, adding an existing service and a service's server) and the dashboard's capacity card read every server regardless of the page.
 
-**Row actions:** Test Connection, SSH (opens the SSH key management dialog), Edit, Delete.
+**Row actions:** Test Connection, SSH (opens the SSH key management dialog), Platform servers (servers of a plugin module only), Edit, Delete.
+
+**Platform servers** opens a read-only comparison of the servers a virtual server platform holds with your services (see [Reconciling a virtual server platform](./provisioning#reconcile-virtual-servers)). A platform that cannot list its servers says so in the dialog.
 
 **DEFAULT** badge marks the default server for its module. When other things are equal, the default server is preferred within its group or module when a server is picked for a new account (see [Fill types](#fill-types)).
 

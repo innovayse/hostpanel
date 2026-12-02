@@ -59,10 +59,12 @@ public sealed class ServiceProvisioningRouter
     /// <summary>Creates the account or virtual server a pending service stands for.</summary>
     /// <param name="server">The server the service is placed on.</param>
     /// <param name="order">The service's hosting details; on a virtual server platform the domain is the server's name and the password its root password.</param>
+    /// <param name="imageId">The image the product names for a virtual server, or <see langword="null"/> when it names none; a hosting panel ignores it.</param>
     /// <param name="ct">Cancellation token.</param>
     /// <returns>What the provider or the platform answered.</returns>
     /// <exception cref="Innovayse.Hostpanel.Domain.DomainRuleException">Thrown as <see cref="IProvisioningProvider.ProvisionAsync"/> and <see cref="IVirtualServerGateway.ProvisionAsync"/> document.</exception>
-    public Task<ProvisioningResult> ProvisionAsync(ServerConnectionDto server, ProvisionAccountOrder order, CancellationToken ct)
+    public Task<ProvisioningResult> ProvisionAsync(
+        ServerConnectionDto server, ProvisionAccountOrder order, string? imageId, CancellationToken ct)
     {
         ArgumentNullException.ThrowIfNull(server);
         ArgumentNullException.ThrowIfNull(order);
@@ -70,7 +72,7 @@ public sealed class ServiceProvisioningRouter
         return IsVirtualServer(server)
             ? _virtualServers.CreateFor(server).ProvisionAsync(
                 new VirtualServerProvisionOrder(
-                    order.ServiceId, order.DomainName, order.Package, VirtualServerProvisionOrder.NoImage, order.Password,
+                    order.ServiceId, order.DomainName, order.Package, imageId ?? VirtualServerProvisionOrder.NoImage, order.Password,
                     order.ClientId, order.ClientEmail, order.ClientName),
                 ct)
             : _panels.CreateFor(server).ProvisionAsync(order, ct);

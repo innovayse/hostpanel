@@ -155,6 +155,29 @@ public sealed class PluginIntegrationSecretTests(IntegrationTestFactory factory)
         detail.FieldDefinitions.Single(f => f.Key == "host").Type.Should().Be(IntegrationFieldType.Url);
     }
 
+    /// <summary>The detail carries a plain setting's manifest default for the form, and never a secret's.</summary>
+    /// <returns>A task that completes when the test has run.</returns>
+    [Fact]
+    public async Task GetIntegration_SettingDefault_IsSentForPlainSettingsOnly()
+    {
+        var id = PluginActivationTestSeeds.NewId("secret-def");
+        var registry = Registry(
+            id,
+            new PluginSetting { Key = "apiKey", Label = "API key", Type = PluginSettingType.Secret, Default = "never-sent" },
+            new PluginSetting { Key = "greeting", Label = "Greeting", Type = PluginSettingType.Text, Default = "hello" });
+        using var scope = factory.Services.CreateScope();
+
+        var handler = new GetIntegrationHandler(
+            scope.ServiceProvider.GetRequiredService<IHostpanelDbContext>(),
+            registry,
+            scope.ServiceProvider.GetRequiredService<PluginConnectionReader>());
+        var result = await handler.HandleAsync(new GetIntegrationQuery(id), CancellationToken.None);
+
+        result.IsSuccess.Should().BeTrue();
+        result.Value!.FieldDefinitions.Single(f => f.Key == "greeting").Default.Should().Be("hello");
+        result.Value.FieldDefinitions.Single(f => f.Key == "apiKey").Default.Should().BeNull();
+    }
+
     /// <summary>A key the manifest does not declare, in any spelling, is refused and nothing is stored.</summary>
     /// <param name="key">The submitted key.</param>
     /// <returns>A task that completes when the assertions are done.</returns>

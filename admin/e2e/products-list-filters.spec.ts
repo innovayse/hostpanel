@@ -51,6 +51,8 @@ const productRow = (id: number, name: string, type: ProductType, status: Product
   maxActiveServices: null,
   onePerClient: false,
   trial: { enabled: false, days: 14, autoConvert: true, reminderDays: [3, 1], gracePeriodDays: 3 },
+  imageId: null,
+  rebuildImageIds: [],
 })
 
 /** An active shared hosting plan. */

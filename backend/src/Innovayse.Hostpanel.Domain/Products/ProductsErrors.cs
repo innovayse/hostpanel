@@ -42,9 +42,9 @@ public static class ProductsErrors
     public const string ProductTrialInvalid = "PRODUCT_TRIAL_INVALID";
 
     /// <summary>
-    /// A <see cref="Enums.ProductType.Domain"/> product is given a hosting package, a server group or a
-    /// trial (400): <see cref="Product.Create"/>, <see cref="Product.Update"/> and
-    /// <see cref="Product.ConfigureTrial"/>. Nothing is provisioned on a domain product.
+    /// A <see cref="Enums.ProductType.Domain"/> product is given a hosting package, a server group, a
+    /// trial or a virtual server image (400): <see cref="Product.Create"/>, <see cref="Product.Update"/>,
+    /// <see cref="Product.ConfigureTrial"/> and <see cref="Product.SetImages"/>. Nothing is provisioned on a domain product.
     /// </summary>
     public const string ProductDomainShapeInvalid = "PRODUCT_DOMAIN_SHAPE_INVALID";
 

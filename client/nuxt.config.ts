@@ -221,15 +221,9 @@ export default defineNuxtConfig({
     public: {
       authMode: process.env.AUTH_MODE || 'sso',
       baseUrl: process.env.NUXT_PUBLIC_BASE_URL || '',
-      // The sibling-product addresses below default to empty: a development host baked in here would
-      // silently survive into production. Empty hides the launcher entry / skips the widget, and the
-      // SSO public address must be set for an SSO install.
+      // The SSO public address must be set for an SSO install; empty here so a development host
+      // baked in cannot silently survive into production.
       ssoPublicUrl: process.env.SSO_PUBLIC_URL || '',
-      tasksUrl: process.env.NUXT_PUBLIC_TASKS_URL || '',
-      erpUrl: process.env.NUXT_PUBLIC_ERP_URL || '',
-      sheetsUrl: process.env.NUXT_PUBLIC_SHEETS_URL || '',
-      emailUrl: process.env.NUXT_PUBLIC_EMAIL_URL || '',
-      driveUrl: process.env.NUXT_PUBLIC_DRIVE_URL || '',
       // Address of the billing-portal install this panel hands visitors off to (announcements,
       // product orders, domain transfer). Cards and invoices are handled in this panel. An address only: the billing portal's
       // API credentials are the C# backend's and deliberately absent here. Empty
@@ -240,7 +234,6 @@ export default defineNuxtConfig({
       // deployed container overrides this through NUXT_PUBLIC_BILLING_PORTAL_URL, which Nitro
       // substitutes verbatim, so that value must carry no trailing slash of its own.
       billingPortalUrl: (process.env.BILLING_PORTAL_URL || '').replace(/\/+$/, ''),
-      mainUrl: process.env.NUXT_PUBLIC_MAIN_URL || '',
       docsUrl: (process.env.NUXT_PUBLIC_DOCS_URL || '').replace(/\/+$/, ''),
       // Active portal template when the operator's portal.template setting is empty. Empty here
       // (and anything unknown) resolves to DEFAULT_TEMPLATE in templates/types.ts, the one default.
@@ -274,10 +267,6 @@ export default defineNuxtConfig({
       portalChatBaseUrl: process.env.NUXT_PUBLIC_PORTAL_CHAT_BASE_URL || '',
       portalChatWebsiteToken: process.env.NUXT_PUBLIC_PORTAL_CHAT_WEBSITE_TOKEN || '',
       ...localizedRuntimeConfig('portalChatWebsiteToken', 'NUXT_PUBLIC_PORTAL_CHAT_WEBSITE_TOKEN', process.env),
-      // Header app launcher. Off unless a deployment actually runs the sibling
-      // apps it links to; every app URL below has a development default, so
-      // presence of a URL cannot decide this on its own.
-      portalAppsEnabled: process.env.NUXT_PUBLIC_PORTAL_APPS_ENABLED || '',
       // Contact and widget configuration. Each is hidden when empty: a fresh
       // install with none of these set still renders a complete site.
       portalWhatsapp: process.env.NUXT_PUBLIC_PORTAL_WHATSAPP || '',
@@ -479,9 +468,6 @@ export default defineNuxtConfig({
         { name: 'msapplication-TileColor', content: '#0B0B14' },
         { name: 'msapplication-config', content: '/browserconfig.xml' }
       ],
-      // The portal header widget's <script> is NOT here: process.env is read at build time,
-      // so it would bake the builder's URL into the image. plugins/header-widget.ts adds it
-      // from runtimeConfig instead.
       link: [
         // No preconnect to a tag or analytics host here: whether either is contacted at
         // all is the operator's setting plus the visitor's consent (plugins/tracking.client.ts).

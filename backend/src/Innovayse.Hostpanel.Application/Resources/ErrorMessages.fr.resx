@@ -438,6 +438,9 @@
 <data name="SERVICE_NOT_VIRTUAL_SERVER" xml:space="preserve">
   <value>Ce service n'est pas un serveur virtuel, l'action ne s'y applique donc pas.</value>
 </data>
+<data name="SERVER_NOT_VIRTUAL_SERVER" xml:space="preserve">
+  <value>Ce serveur n'est pas une plateforme de serveurs virtuels, les offres, les images et les listes de serveurs ne s'y appliquent donc pas.</value>
+</data>
 <data name="SERVICE_VIRTUAL_SERVER_UPSTREAM_FAILED" xml:space="preserve">
   <value>La plateforme de serveurs virtuels n'a pas terminé l'action. Réessayez dans quelques minutes et contactez l'assistance si l'erreur persiste.</value>
 </data>
@@ -1059,6 +1062,12 @@
   </data>
   <data name="SSH_KEY_LIMIT_REACHED" xml:space="preserve">
     <value>Le service détient déjà le nombre maximal de clés SSH. Supprimez une clé que vous n'utilisez plus, puis ajoutez celle-ci.</value>
+  </data>
+  <data name="INSTANCE_CLIENT_LIMIT_REACHED" xml:space="preserve">
+    <value>Cette installation a atteint sa limite de clients, il n'est donc plus possible d'en ajouter. Demandez à l'opérateur d'augmenter la limite.</value>
+  </data>
+  <data name="INSTANCE_PRODUCT_LIMIT_REACHED" xml:space="preserve">
+    <value>Cette installation a atteint sa limite de produits, il n'est donc plus possible d'en ajouter. Supprimez un produit dont vous n'avez plus besoin ou demandez à l'opérateur d'augmenter la limite.</value>
   </data>
   <data name="SSH_KEY_NOT_FOUND" xml:space="preserve">
     <value>Cette clé SSH n'existe pas.</value>

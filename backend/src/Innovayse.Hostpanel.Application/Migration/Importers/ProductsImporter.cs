@@ -1,4 +1,5 @@
 using Innovayse.Hostpanel.Application.Common.Interfaces;
+using Innovayse.Hostpanel.Application.Common.Limits;
 using Innovayse.Hostpanel.Application.Migration.Importers.Records;
 using Innovayse.Hostpanel.Application.Migration.Importers.SourceValues;
 using Innovayse.Hostpanel.Domain.Migration;
@@ -33,6 +34,9 @@ public sealed class ProductsImporter : IMigrationEntityImporter
     /// <summary>Reads the moment each product is imported.</summary>
     private readonly IClock _clock;
 
+    /// <summary>Skips a product when the installation already holds as many as the operator allows; an import is held to the cap like any other create.</summary>
+    private readonly InstanceLimitGuard _limits;
+
     /// <summary>Initializes a new instance of the <see cref="ProductsImporter"/> class.</summary>
     /// <param name="context">The module's data context.</param>
     /// <param name="pager">Pages through the source plugin's <c>product_groups</c> and <c>products</c> datasets.</param>
@@ -40,14 +44,17 @@ public sealed class ProductsImporter : IMigrationEntityImporter
     /// <param name="productLookup">Loads the products a record's name is deduplicated against.</param>
     /// <param name="payerCurrency">Decides the base currency an imported product prices into.</param>
     /// <param name="clock">Reads the moment each product is imported.</param>
+    /// <param name="limits">Skips a product when the installation already holds as many as the operator allows.</param>
     public ProductsImporter(
         IHostpanelDbContext context,
         MigrationRecordPager pager,
         MigrationRecordRunner runner,
         MigrationProductLookup productLookup,
         IPayerCurrencyResolver payerCurrency,
-        IClock clock)
+        IClock clock,
+        InstanceLimitGuard limits)
     {
+        _limits = limits;
         _context = context;
         _pager = pager;
         _runner = runner;
@@ -110,6 +117,14 @@ public sealed class ProductsImporter : IMigrationEntityImporter
                 return RecordImportResult.Skipped(MigrationSkipReason.ProductGroupNotFound);
             }
 
+            // The operator's cap on products holds for an import too, and is asked after the duplicate and group checks so a
+            // finished pull run again still reports its products as existing. The lock on the count is held until the commit.
+            await using var limit = await _limits.EnterProductsAsync(ct);
+            if (limit.IsReached)
+            {
+                return RecordImportResult.Skipped(MigrationSkipReason.InstanceLimitReached);
+            }
+
             // The source sends its prices in its default currency, so its two figures become
             // the product's prices in this install's base currency. A cycle the source does not
             // sell gets no price row, so it is not offered here either. The legacy columns get
@@ -137,6 +152,7 @@ public sealed class ProductsImporter : IMigrationEntityImporter
 
             _context.Products.Add(product);
             await _context.SaveChangesAsync(ct);
+            await limit.CommitAsync(ct);
             return RecordImportResult.Imported;
         }
     }

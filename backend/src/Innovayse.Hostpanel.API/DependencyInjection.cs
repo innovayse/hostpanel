@@ -114,6 +114,15 @@ public static class DependencyInjection
                     + $"{OrderOptions.MaxRetryLeaseMinutes} minutes.")
             .ValidateOnStart();
 
+        // Optional caps on how many clients and products this installation holds; unset means unlimited.
+        services.AddOptions<LimitsOptions>()
+            .Bind(configuration.GetSection(LimitsOptions.SectionName))
+            .Validate(
+                o => o.IsValid,
+                $"{LimitsOptions.SectionName}:{nameof(LimitsOptions.MaxClients)} and {LimitsOptions.SectionName}:"
+                    + $"{nameof(LimitsOptions.MaxProducts)} must be positive whole numbers, or left empty for no limit.")
+            .ValidateOnStart();
+
         // How long the renewal run waits after a declined stored card charge and how many attempts an invoice gets.
         services.AddOptions<StoredChargeOptions>()
             .Bind(configuration.GetSection(StoredChargeOptions.SectionName))

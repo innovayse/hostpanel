@@ -1,6 +1,3 @@
-#if INNOVAYSE_SSO
-using Innovayse.Auth;
-#endif
 using Innovayse.Hostpanel.API.Auth;
 using Innovayse.Hostpanel.Infrastructure.Auth;
 using Innovayse.Hostpanel.Infrastructure.Auth.Settings;
@@ -13,33 +10,10 @@ namespace Innovayse.Hostpanel.API.Extensions;
 
 /// <summary>
 /// Registers every authentication scheme this deployment can run under: local JWT-only mode, or
-/// the sign-on provider with a local-JWT fallback for the admin panel plus the browser session cookie.
+/// a generic OpenID Connect provider with a local-JWT fallback for the admin panel plus the browser session cookie.
 /// </summary>
 public static class AuthenticationRegistration
 {
-    /// <summary>
-    /// The scheme that stands in front of the real ones under single sign-on mode. See where it is
-    /// registered, below <c>AddInnovayseAuth</c>, for what it is for.
-    /// </summary>
-    private const string SmartAuthScheme = "InnovayseSmart";
-
-    /// <summary>
-    /// The cookie scheme <c>Innovayse.Auth</c> registers under single sign-on mode; the one place its name is
-    /// read, so every policy and the policy scheme agree on it.
-    /// </summary>
-    /// <remarks>
-    /// A standalone build carries no <c>Innovayse.Auth</c> (see <c>InnovayseSso</c> in
-    /// <c>backend/Directory.Build.props</c>), so it can only run in local mode and this value is
-    /// never read there: every use sits behind a not-local-mode check that
-    /// <see cref="AddHostpanelAuthentication"/> rules out at startup.
-    /// </remarks>
-    internal static readonly string SsoCookieScheme =
-#if INNOVAYSE_SSO
-        global::Innovayse.Auth.Authentication.CookieSessionHandler.SchemeName;
-#else
-        "InnovayseSsoUnavailable";
-#endif
-
     /// <summary>Adds hostpanel's authentication schemes for the deployment's configured mode.</summary>
     /// <param name="services">The container.</param>
     /// <param name="configuration">Host configuration, read here for <c>Auth:Mode</c>, the JWT settings and the sign-on provider settings.</param>
@@ -48,18 +22,6 @@ public static class AuthenticationRegistration
     {
         var isLocalMode = AuthMode.IsLocal(
             configuration.GetSection(AuthModeOptions.SectionName).Get<AuthModeOptions>()?.Mode);
-
-#if !INNOVAYSE_SSO
-        // A standalone build has no Innovayse.Auth, so it can only run in local mode. Saying so here
-        // beats booting into an external sign-on provider configuration whose cookie scheme was never registered.
-        if (!isLocalMode)
-        {
-            throw new InvalidOperationException(
-                "This build has no external sign-on support, so Auth:Mode (AUTH_MODE) must be 'local'. "
-                + "Set AUTH_MODE=local, or rebuild with -p:InnovayseSso=true and access to the "
-                + "private package feed.");
-        }
-#endif
 
         // The token signer itself is registered by AddInnovayseInfrastructure, in both modes: the
         // admin panel uses local tokens whatever the mode is. What stays here is the composition
@@ -132,8 +94,8 @@ public static class AuthenticationRegistration
                     + "must both be set: tokens are accepted only from that issuer and only when issued to that client.");
             }
 
-            // Back-channel logout is answered by the sign-on package, which checks every logout token's issuer
-            // against Auth:BearerIssuer and refuses all of them when it is empty. Nothing else fails
+            // Back-channel logout checks every logout token's issuer against Auth:BearerIssuer and refuses all
+            // of them when it is empty. Nothing else fails
             // visibly: the provider's sign-out of every application gets a 400 here and this deployment's
             // sessions simply stay alive. So an empty issuer stops the host at startup instead.
             if (string.IsNullOrWhiteSpace(configuration["Auth:BearerIssuer"]))
@@ -199,58 +161,28 @@ public static class AuthenticationRegistration
 
         if (!isLocalMode)
         {
-            // Cookie sessions, the third way in, and the only one a browser uses. The API runs
-            // the OIDC exchange itself and the browser holds an opaque httpOnly cookie, so no
-            // access or refresh token sits in browser storage where any script on the page
-            // could read a 30-day credential.
+            // Generic OpenID Connect: the browser's cookie session, with a server-side ticket in the database. The API
+            // runs the code exchange itself and the browser holds an opaque httpOnly cookie, so no access or refresh
+            // token sits in browser storage. Bearer stays for machines (the client portal's server, local JWTs).
             //
-            // Bearer stays for the machines: the client portal's Nuxt server calls this
-            // API with an external sign-on provider token, and standalone deployments keep LocalJwt. That is
-            // why this is an additional scheme rather than a replacement.
-#if INNOVAYSE_SSO
-            services.AddInnovayseAuth(configuration);
-#endif
-
-            // Registering the cookie scheme makes it the default scheme, which is not what
-            // "additional" means. Everything below turns on the difference between the
-            // default POLICY and the default SCHEME:
-            //
-            //   [Authorize]                     uses DefaultPolicy, which names all three
-            //                                   schemes below.
-            //   [Authorize(Roles = "Client")]   does not. Naming a role makes MVC build a
-            //                                   policy on the spot, and that policy carries
-            //                                   no schemes, so it falls back to the default
-            //                                   authenticate scheme: the cookie.
-            //
-            // With the cookie as the default, every role-annotated endpoint would ignore the
-            // Authorization header and answer a valid bearer token with a bare 401, which is
-            // the whole client portal, since its Nuxt server calls /api/me/* with a bearer token.
-            //
-            // A policy scheme keeps the intent. It authenticates nothing itself; it
-            // picks the real scheme per request, so a bearer token is read as a bearer
-            // token whether or not the attribute happened to name a role.
+            // Registering the cookie scheme would make it the default scheme, and a policy built on the spot by
+            // [Authorize(Roles = ...)] carries no schemes, so it would ignore a bearer token. The selector keeps the
+            // intent: it authenticates nothing itself and picks the real scheme per request.
+            services.AddHostpanelOidcSessions(configuration);
             services.AddAuthentication(opts =>
                 {
-                    opts.DefaultAuthenticateScheme = SmartAuthScheme;
-                    opts.DefaultChallengeScheme = SmartAuthScheme;
+                    opts.DefaultAuthenticateScheme = OidcAuthenticationRegistration.SelectorScheme;
+                    opts.DefaultChallengeScheme = OidcAuthenticationRegistration.SelectorScheme;
                 })
-                .AddPolicyScheme(SmartAuthScheme, "Bearer when one is offered, cookie otherwise", opts =>
+                .AddPolicyScheme(OidcAuthenticationRegistration.SelectorScheme, "Bearer when one is offered, session cookie otherwise", opts =>
                 {
+                    // The bearer handler has its own selector that sends locally issued tokens on to LocalJwt, so this
+                    // only has to choose between "a token" and "a cookie".
                     opts.ForwardDefaultSelector = context =>
                         BearerHeader.TryRead(context.Request, out _)
-                                // The bearer handler has its own selector that sends locally
-                                // issued tokens on to LocalJwt, so this only has to choose
-                                // between "a token" and "a cookie".
-                                ? JwtBearerDefaults.AuthenticationScheme
-                                : SsoCookieScheme;
+                            ? JwtBearerDefaults.AuthenticationScheme
+                            : OidcAuthenticationRegistration.CookieScheme;
                 });
-
-            // The cookie principal carries the sign-on provider's claims; the roles live in this
-            // database. The transformation maps one onto the other.
-#if INNOVAYSE_SSO
-            services.AddScoped<Microsoft.AspNetCore.Authentication.IClaimsTransformation,
-                SsoSessionClaimsTransformation>();
-#endif
         }
 
         return isLocalMode;

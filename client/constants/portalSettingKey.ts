@@ -82,24 +82,6 @@ export enum PortalSettingKey {
   LegalCompanyName = 'portal.legal.company_name',
   /** Company registration number printed on invoices. */
   LegalRegistrationNumber = 'portal.legal.registration_number',
-  /** Apps switch: all. */
-  AppsEnabled = 'portal.apps.enabled',
-  /** Apps switch: account. */
-  AppsAccount = 'portal.apps.account',
-  /** Apps switch: tasks. */
-  AppsTasks = 'portal.apps.tasks',
-  /** Apps switch: ERP. */
-  AppsErp = 'portal.apps.erp',
-  /** Apps switch: hostpanel. */
-  AppsHostpanel = 'portal.apps.hostpanel',
-  /** Apps switch: sheets. */
-  AppsSheets = 'portal.apps.sheets',
-  /** Apps switch: mail. */
-  AppsMail = 'portal.apps.mail',
-  /** Apps switch: docs. */
-  AppsDocs = 'portal.apps.docs',
-  /** Apps switch: calendar. */
-  AppsCalendar = 'portal.apps.calendar',
   /** Backups feature switch. */
   FeaturesBackups = 'portal.features.backups',
   /** Storage feature switch. */

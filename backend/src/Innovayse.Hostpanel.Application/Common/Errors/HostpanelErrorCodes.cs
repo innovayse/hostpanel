@@ -667,6 +667,12 @@ public static class HostpanelErrorCodes
     /// <summary>The service already holds the maximum number of SSH keys (409).</summary>
     public const string SSH_KEY_LIMIT_REACHED = "SSH_KEY_LIMIT_REACHED";
 
+    /// <summary>This installation already holds as many clients as the operator allows (<c>Limits:MaxClients</c>), so one more is not created (409).</summary>
+    public const string INSTANCE_CLIENT_LIMIT_REACHED = "INSTANCE_CLIENT_LIMIT_REACHED";
+
+    /// <summary>This installation already holds as many products as the operator allows (<c>Limits:MaxProducts</c>), so one more is not created (409).</summary>
+    public const string INSTANCE_PRODUCT_LIMIT_REACHED = "INSTANCE_PRODUCT_LIMIT_REACHED";
+
     /// <summary>The key id names no live key of this service; a key of another service answers the same (404).</summary>
     public const string SSH_KEY_NOT_FOUND = "SSH_KEY_NOT_FOUND";
 
@@ -890,6 +896,9 @@ public static class HostpanelErrorCodes
 
     /// <summary>The id names no configured provisioning server (404).</summary>
     public const string SERVER_NOT_FOUND = "SERVER_NOT_FOUND";
+
+    /// <summary>The server is not served by a virtual server plugin, so a plan, image or server listing does not apply to it (409).</summary>
+    public const string SERVER_NOT_VIRTUAL_SERVER = "SERVER_NOT_VIRTUAL_SERVER";
 
     /// <summary>The id names no configured server group (404).</summary>
     public const string SERVER_GROUP_NOT_FOUND = "SERVER_GROUP_NOT_FOUND";

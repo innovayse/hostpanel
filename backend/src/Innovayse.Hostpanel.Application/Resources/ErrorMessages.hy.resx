@@ -444,6 +444,9 @@
 <data name="SERVICE_NOT_VIRTUAL_SERVER" xml:space="preserve">
   <value>Այս ծառայությունը վիրտուալ սերվեր չէ, ուստի գործողությունը չի կիրառվում։</value>
 </data>
+<data name="SERVER_NOT_VIRTUAL_SERVER" xml:space="preserve">
+  <value>Այս սերվերը վիրտուալ սերվերների հարթակ չէ, ուստի պլանները, պատկերները և սերվերների ցանկերը նրա վրա չեն կիրառվում։</value>
+</data>
 <data name="SERVICE_VIRTUAL_SERVER_UPSTREAM_FAILED" xml:space="preserve">
   <value>Վիրտուալ սերվերների հարթակը չկատարեց գործողությունը։ Փորձեք կրկին մի քանի րոպեից, իսկ եթե սխալը կրկնվում է, դիմեք աջակցությանը։</value>
 </data>
@@ -1095,6 +1098,12 @@
   </data>
   <data name="SSH_KEY_LIMIT_REACHED" xml:space="preserve">
     <value>Ծառայությունն արդեն ունի SSH բանալիների առավելագույն քանակը։ Հեռացրեք այլևս չօգտագործվող բանալին և ավելացրեք այս մեկը։</value>
+  </data>
+  <data name="INSTANCE_CLIENT_LIMIT_REACHED" xml:space="preserve">
+    <value>Այս տեղադրումը հասել է հաճախորդների քանակի սահմանաչափին, ուստի նորերը չեն կարող ավելացվել։ Խնդրեք օպերատորին բարձրացնել սահմանաչափը։</value>
+  </data>
+  <data name="INSTANCE_PRODUCT_LIMIT_REACHED" xml:space="preserve">
+    <value>Այս տեղադրումը հասել է ապրանքների քանակի սահմանաչափին, ուստի նորերը չեն կարող ավելացվել։ Հեռացրեք այլևս չօգտագործվող ապրանքը կամ խնդրեք օպերատորին բարձրացնել սահմանաչափը։</value>
   </data>
   <data name="SSH_KEY_NOT_FOUND" xml:space="preserve">
     <value>Այդպիսի SSH բանալի չկա։</value>

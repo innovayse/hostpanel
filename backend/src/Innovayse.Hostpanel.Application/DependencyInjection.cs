@@ -7,6 +7,7 @@ using Innovayse.Hostpanel.Application.Billing.Currencies.Common;
 using Innovayse.Hostpanel.Application.Campaigns.Common;
 using Innovayse.Hostpanel.Application.Clients.Commands.AcceptInvitation;
 using Innovayse.Hostpanel.Application.Common;
+using Innovayse.Hostpanel.Application.Common.Limits;
 using Innovayse.Hostpanel.Application.Fraud.Common;
 using Innovayse.Hostpanel.Application.Plugins.Common;
 using Innovayse.Hostpanel.Application.Provisioning.Common;
@@ -70,6 +71,8 @@ public static class DependencyInjection
         // Decides whether a service's server is a hosting panel or a virtual server platform and sends the provisioning lifecycle to it.
         services.AddScoped<ServiceProvisioningRouter>();
         services.AddScoped<VirtualServerTargetResolver>();
+        services.AddScoped<VirtualServerRebuildImages>();
+        services.AddScoped<VirtualServerServerResolver>();
 
         // The connection state of plugin integrations (IPluginStatus), cached and worded for the Integrations page.
         services.AddScoped<PluginConnectionReader>();
@@ -127,6 +130,8 @@ public static class DependencyInjection
 
         // The rate a new invoice is raised at: the one answer every invoice-creating use case asks.
         services.AddScoped<ClientTaxRateResolver>();
+        // The optional caps on how many clients and products this installation holds, asked by every path that creates one.
+        services.AddScoped<InstanceLimitGuard>();
         // The operator's fraud thresholds and limits, read by the fraud check and by the settings screen.
         services.AddScoped<FraudSettingsReader>();
 

@@ -11,9 +11,6 @@ import type { OrderSuccessQuery } from '~/types/ordersuccessquery'
 /** The root of the customer area; every client page lives below it. */
 export const CLIENT_AREA_PATH = '/client'
 
-/** Where the account centre lives on a host it shares with other products. */
-export const ACCOUNT_APP_PATH = '/account'
-
 /** The sign-in page. */
 export const CLIENT_LOGIN_PATH = '/client/login'
 

@@ -14,6 +14,7 @@ using Innovayse.Hostpanel.Application.Clients.Extensions;
 using Innovayse.Hostpanel.Application.Common.Enums;
 using Innovayse.Hostpanel.Application.Common.Errors;
 using Innovayse.Hostpanel.Application.Common.Interfaces;
+using Innovayse.Hostpanel.Application.Common.Limits;
 using Innovayse.Hostpanel.Application.Common.Settings;
 using Innovayse.Hostpanel.Application.Domains.Common;
 using Innovayse.Hostpanel.Application.Domains.Queries.GetOwnedDomainNames;
@@ -101,6 +102,9 @@ public sealed class PlaceOrderHandler
     /// <summary>Checks the registry's extra values of a domain line against the fields the registrar plugin declares.</summary>
     private readonly DomainFieldsValidation _fieldsValidation;
 
+    /// <summary>Refuses the client record of a first order when the installation already holds as many clients as the operator allows.</summary>
+    private readonly InstanceLimitGuard _limits;
+
     /// <summary>Initializes the handler.</summary>
     /// <param name="context">The module's data context.</param>
     /// <param name="provisioning">Creates the account for guest checkout registration.</param>
@@ -115,6 +119,7 @@ public sealed class PlaceOrderHandler
     /// <param name="logger">Logs the precise reason a line item's price could not be resolved.</param>
     /// <param name="clock">Reads the current moment.</param>
     /// <param name="fieldsValidation">Checks the registry's extra values of a domain line against the fields the registrar plugin declares.</param>
+    /// <param name="limits">Refuses the client record of a first order when the installation already holds as many clients as the operator allows.</param>
     public PlaceOrderHandler(
         IHostpanelDbContext context,
         IUserProvisioning provisioning,
@@ -128,8 +133,10 @@ public sealed class PlaceOrderHandler
         IOptions<OrderOptions> orderOptions,
         ILogger<PlaceOrderHandler> logger,
         IClock clock,
-        DomainFieldsValidation fieldsValidation)
+        DomainFieldsValidation fieldsValidation,
+        InstanceLimitGuard limits)
     {
+        _limits = limits;
         _context = context;
         _provisioning = provisioning;
         _roles = roles;
@@ -182,7 +189,9 @@ public sealed class PlaceOrderHandler
     /// <c>ORDER_NUMBER_RANGE_EXHAUSTED</c> when the order number would outgrow its column,
     /// <c>CLIENT_PERMISSION_DENIED</c> when the caller may not order (a sub-user or plugin member without the
     /// ordering permission, or a principal the identity plugin refused), or
-    /// <c>IDENTITY_PLUGIN_UNAVAILABLE</c> when the identity plugin threw, timed out or two are enabled (nothing is created).
+    /// <c>IDENTITY_PLUGIN_UNAVAILABLE</c> when the identity plugin threw, timed out or two are enabled (nothing is created), or
+    /// <c>INSTANCE_CLIENT_LIMIT_REACHED</c> when the order needs a new client record and the installation already holds as many
+    /// clients as <c>Limits:MaxClients</c> allows (nothing is created, no account included).
     /// </returns>
     public async Task<Result<PlaceOrderResultDto>> HandleAsync(PlaceOrderCommand cmd, CancellationToken ct)
     {
@@ -833,6 +842,35 @@ public sealed class PlaceOrderHandler
     }
 
     /// <summary>
+    /// Creates the client record the order belongs to, under the operator's cap on clients: the cap is checked before a guest's
+    /// account exists, and its lock on the count is held until the record is saved and committed, so a parallel first order
+    /// counts this one. With no cap set it adds nothing to <see cref="CreateClientRecordAsync"/>.
+    /// </summary>
+    /// <param name="cmd">The place order command.</param>
+    /// <param name="currencyCode">The currency the new record is billed in, already checked to be on offer.</param>
+    /// <param name="now">The moment the order is being placed (UTC), read once by the handler.</param>
+    /// <param name="account">The external account the identity plugin vouched for, linked to the new record; none without a plugin.</param>
+    /// <param name="ct">Cancellation token.</param>
+    /// <returns>What <see cref="CreateClientRecordAsync"/> answers, or <see cref="HostpanelErrorCodes.INSTANCE_CLIENT_LIMIT_REACHED"/> when the cap is reached.</returns>
+    private async Task<Result<int?>> CreateClientAsync(
+        PlaceOrderCommand cmd, string currencyCode, DateTimeOffset now, ExternalAccount? account, CancellationToken ct)
+    {
+        await using var limit = await _limits.EnterClientsAsync(ct);
+        if (limit.IsReached)
+        {
+            return Result<int?>.FailureCode(limit.ErrorCode);
+        }
+
+        var created = await CreateClientRecordAsync(cmd, currencyCode, now, account, ct);
+        if (created.IsSuccess)
+        {
+            await limit.CommitAsync(ct);
+        }
+
+        return created;
+    }
+
+    /// <summary>
     /// Creates the client record the order belongs to, for a caller who has none. A caller the
     /// credential names gets a record against their existing account; anyone else creates a new
     /// account and <see cref="Client"/> record as part of guest checkout.
@@ -857,7 +895,7 @@ public sealed class PlaceOrderHandler
     /// handler some other way), or <c>USER_PROVISIONING_NOT_ALLOWED_CREATE_ACCOUNT</c> where
     /// the sign-on provider owns the accounts.
     /// </returns>
-    private async Task<Result<int?>> CreateClientAsync(
+    private async Task<Result<int?>> CreateClientRecordAsync(
         PlaceOrderCommand cmd, string currencyCode, DateTimeOffset now, ExternalAccount? account, CancellationToken ct)
     {
         // A caller the credential names but who has no client record yet is registered against

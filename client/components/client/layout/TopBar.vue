@@ -1,5 +1,5 @@
 <template>
-  <!-- One header for mobile and desktop, so the widget mount ids exist once -->
+  <!-- One header for mobile and desktop, so the account menu exists once -->
   <UiStack
     :as="UiStackTag.Header"
     direction="row"
@@ -22,22 +22,13 @@
         {{ $t('client.nav.welcomeBack') }}
         <UiText :as="UiTextTag.Span" size="sm" weight="medium" data-testid="client-topbar-name">{{ fullName }}</UiText>
       </UiText>
-      <!-- Desktop only: theme toggle, language switcher, app launcher -->
+      <!-- Desktop only: theme toggle, language switcher -->
       <UiStack direction="row" align="center" gap="sm" class="hidden lg:flex">
         <UiThemeToggle />
         <UiLanguageSwitcher />
-        <!-- data-user hands the signed-in person to the widget so its launcher appends
-             ?authuser= to every tile from the first paint, instead of only after its own
-             profile round-trip. The widget reads it from either mount; this is the one
-             present at every width. -->
-        <UiStack v-if="widgetEnabled" id="inno-launcher-mount" gap="none" :data-user="widgetUser" />
       </UiStack>
-      <!-- Account control: always visible, mobile needs account switching too. The platform widget
-           fills the mount where the shell serves it; everywhere else the local menu is drawn, so
-           the header is never left without an avatar. -->
-      <UiStack v-if="widgetEnabled" id="inno-account-mount" gap="none" :data-user="widgetUser" />
+      <!-- Account control: always visible, mobile needs account switching too. -->
       <ClientLayoutAccountMenu
-        v-else
         :first-name="firstName"
         :last-name="lastName"
         :email="email"
@@ -60,13 +51,12 @@
 <script setup lang="ts">
 /**
  * The client area's top bar: the brand lockup on the left, then the welcome text, theme and language
- * controls, the platform widget mounts and the mobile menu button on the right.
+ * controls, the account menu and the mobile menu button on the right.
  */
 import { Menu, X } from 'lucide-vue-next'
 import { SITE_HOME_PATH } from '~/constants/siteRoutes'
 import type { ClientNavItem } from '~/types/clientnavitem'
 import LogoLockup from '~/components/LogoLockup.vue'
-import { useHeaderWidget } from '~/composables/useHeaderWidget'
 import { UiStackTag, UiTextTag } from '~/utils/ui/enums'
 
 /** Props of ClientLayoutTopBar. */
@@ -81,21 +71,15 @@ interface Props {
   email?: string
   /** Links of the local account menu, already filtered by the person's permissions. */
   navItems?: ClientNavItem[]
-  /** The person in the widget's own JSON shape, or undefined while the profile loads. */
-  widgetUser?: string
   /** Whether the mobile sidebar is open, so the button shows a cross. */
   sidebarOpen: boolean
 }
-
-/** Whether the platform widget fills the mounts here, or the local account menu is drawn instead. */
-const { enabled: widgetEnabled } = useHeaderWidget()
 
 withDefaults(defineProps<Props>(), {
   firstName: '',
   lastName: '',
   email: '',
-  navItems: () => [],
-  widgetUser: undefined
+  navItems: () => []
 })
 
 /** Events of ClientLayoutTopBar. */

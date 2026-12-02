@@ -15,6 +15,9 @@ import type {
   ServerOptionDto,
   ServerPayload,
   TestConnectionResultDto,
+  VirtualServerImageDto,
+  VirtualServerPlanDto,
+  VirtualServerReconciliationRowDto,
 } from '@/types/server'
 import type { ServerSshSettingsDto, ServerSshSettingsPayload, ServerSshSetupDto, SshAgentTestResultDto, SshHostKeyScanDto } from '@/types/serverssh'
 import { ApiPath } from '@/lib/apiPaths'
@@ -190,6 +193,33 @@ export const useServersApi = () => {
   const scanServerSshHostKey = (id: number): Promise<SshHostKeyScanDto> =>
     request<SshHostKeyScanDto>(`${ApiPath.AdminServers}/${id}/ssh-settings/scan-host-key`, { method: HttpMethod.Post })
 
+  /**
+   * Lists the plans the virtual server platform behind a server offers.
+   *
+   * @param id - Server id.
+   * @returns The plans, each once.
+   */
+  const listVirtualServerPlans = (id: number): Promise<VirtualServerPlanDto[]> =>
+    request<VirtualServerPlanDto[]>(`${ApiPath.AdminServers}/${id}/virtual-server/plans`)
+
+  /**
+   * Lists the images the virtual server platform behind a server offers.
+   *
+   * @param id - Server id.
+   * @returns The images, each once.
+   */
+  const listVirtualServerImages = (id: number): Promise<VirtualServerImageDto[]> =>
+    request<VirtualServerImageDto[]>(`${ApiPath.AdminServers}/${id}/virtual-server/images`)
+
+  /**
+   * Compares the servers the virtual server platform behind a server holds with the host's services. Read only.
+   *
+   * @param id - Server id.
+   * @returns One row per platform server and per service whose server the platform does not hold.
+   */
+  const listVirtualServerRemoteServers = (id: number): Promise<VirtualServerReconciliationRowDto[]> =>
+    request<VirtualServerReconciliationRowDto[]>(`${ApiPath.AdminServers}/${id}/virtual-server/remote-servers`)
+
   return {
     listServers,
     listServerOptions,
@@ -208,5 +238,8 @@ export const useServersApi = () => {
     getServerSshSetup,
     generateServerSshIdentity,
     scanServerSshHostKey,
+    listVirtualServerPlans,
+    listVirtualServerImages,
+    listVirtualServerRemoteServers,
   }
 }

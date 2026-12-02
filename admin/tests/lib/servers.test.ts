@@ -3,9 +3,10 @@
  */
 import { describe, expect, it } from 'vitest'
 import { EMPTY_VALUE } from '@/lib/format'
-import { SERVERS_GROUP_STATE_KEYS, SERVERS_GROUP_STATE_TONES, SERVER_STATE_KEYS, SERVER_STATE_TONES, ServerFactKey, serverAccountsLabel, serverFacts, serverLoadPercent, serverNameServerHosts, serverOnlineMessage, serverState, summarizeServers } from '@/lib/servers'
+import { VIRTUAL_SERVER_LINK_KEYS, VIRTUAL_SERVER_LINK_TONES, VIRTUAL_SERVER_STATUS_KEYS, isPluginServer, platformServerOf, virtualServerPlanLabel, SERVERS_GROUP_STATE_KEYS, SERVERS_GROUP_STATE_TONES, SERVER_STATE_KEYS, SERVER_STATE_TONES, ServerFactKey, serverAccountsLabel, serverFacts, serverLoadPercent, serverNameServerHosts, serverOnlineMessage, serverState, summarizeServers } from '@/lib/servers'
 import { ServerState, ServersGroupState } from '@/types/server'
-import { serverDto, serverOptionDto } from '../helpers/serverFixtures'
+import { VirtualServerLinkState, VirtualServerRemoteStatus } from '@/types/serverenums'
+import { serverDto, serverModuleOptionDtos, serverOptionDto } from '../helpers/serverFixtures'
 
 describe('serverState', () => {
   it('maps the last connection result to a state', () => {
@@ -148,5 +149,42 @@ describe('serverFacts', () => {
 
     expect(facts.find((fact) => fact.key === ServerFactKey.Services)?.values).toEqual(['0'])
     expect(facts.find((fact) => fact.key === ServerFactKey.Revenue)?.values).toEqual(['0.00 USD / month'])
+  })
+})
+
+describe('virtual server platform helpers', () => {
+  const modules = serverModuleOptionDtos()
+
+  it('tells a server a plugin declares from a built in one, ignoring the case of the module id', () => {
+    expect(isPluginServer(serverDto({ module: 'hestiacp' }), modules)).toBe(true)
+    expect(isPluginServer(serverDto({ module: 'HestiaCP' }), modules)).toBe(true)
+    expect(isPluginServer(serverDto({ module: 'CPanel' }), modules)).toBe(false)
+    expect(isPluginServer(serverDto({ module: 'gone' }), modules)).toBe(false)
+  })
+
+  it('picks the first plugin server of a group as the platform to ask, or none', () => {
+    const group = [serverDto({ id: 1, module: 'CPanel' }), serverDto({ id: 2, module: 'hestiacp' }), serverDto({ id: 3, module: 'hestiacp' })]
+
+    expect(platformServerOf(group, modules)).toBe(2)
+    expect(platformServerOf([group[0]!], modules)).toBeNull()
+    expect(platformServerOf([], modules)).toBeNull()
+  })
+
+  it('words a plan with the figures the platform reported and leaves out the others', () => {
+    const gib = 1024 ** 3
+
+    expect(virtualServerPlanLabel({ name: 'Small', cpuCores: 2, memoryBytes: 4 * gib, diskBytes: 80 * gib }, 'en')).toBe('Small · 2 vCPU · 4 GB RAM · 80 GB disk')
+    expect(virtualServerPlanLabel({ name: 'Large', cpuCores: null, memoryBytes: null, diskBytes: null }, 'en')).toBe('Large')
+    expect(virtualServerPlanLabel({ name: 'Mid', cpuCores: 1, memoryBytes: null, diskBytes: 20 * gib }, 'en')).toBe('Mid · 1 vCPU · 20 GB disk')
+  })
+
+  it('has a caption key and a tone for every link state and a caption key for every status', () => {
+    for (const state of Object.values(VirtualServerLinkState)) {
+      expect(VIRTUAL_SERVER_LINK_KEYS[state]).toMatch(/^servers\.remote\./)
+      expect(VIRTUAL_SERVER_LINK_TONES[state]).toBeTruthy()
+    }
+    for (const status of Object.values(VirtualServerRemoteStatus)) {
+      expect(VIRTUAL_SERVER_STATUS_KEYS[status]).toMatch(/^servers\.remote\./)
+    }
   })
 })

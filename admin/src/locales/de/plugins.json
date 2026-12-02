@@ -114,6 +114,7 @@
     "updating": "{name} wird aktualisiert",
     "removing": "{name} wird entfernt",
     "uploading": "{name} wird hochgeladen",
+    "failed": "{name} fehlgeschlagen",
     "done": "Fertig.",
     "restartNeeded": "Starten Sie den Server neu, um die Änderung anzuwenden.",
     "close": "Schließen",
@@ -126,7 +127,7 @@
     "steps": {
       "upload": "Hochladen",
       "download": "Herunterladen",
-      "verify": "Signatur prüfen",
+      "verify": "Paket prüfen",
       "stage": "Bereitstellen",
       "remove": "Dateien entfernen",
       "apply": "Anwenden",

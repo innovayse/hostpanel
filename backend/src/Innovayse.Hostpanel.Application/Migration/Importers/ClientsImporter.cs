@@ -1,6 +1,7 @@
 using System.Security.Cryptography;
 using Innovayse.Hostpanel.Application.Auth.Common;
 using Innovayse.Hostpanel.Application.Common.Interfaces;
+using Innovayse.Hostpanel.Application.Common.Limits;
 using Innovayse.Hostpanel.Application.Migration.Importers.Records;
 using Innovayse.Hostpanel.Application.Migration.Importers.SourceValues;
 using Innovayse.Hostpanel.Domain.Auth.Enums;
@@ -58,6 +59,9 @@ public sealed class ClientsImporter : IMigrationEntityImporter
     /// <summary>Logs a source value that was left out of an imported client.</summary>
     private readonly ILogger<ClientsImporter> _logger;
 
+    /// <summary>Skips a client when the installation already holds as many as the operator allows; an import is held to the cap like any other create.</summary>
+    private readonly InstanceLimitGuard _limits;
+
     /// <summary>Initializes a new instance of the <see cref="ClientsImporter"/> class.</summary>
     /// <param name="identity">Resolves whether a plugin email already has a local account.</param>
     /// <param name="provisioning">Creates the new account for a client this platform has not seen.</param>
@@ -66,6 +70,7 @@ public sealed class ClientsImporter : IMigrationEntityImporter
     /// <param name="runner">Pages through the source plugin's <c>clients</c> dataset and records each record's outcome.</param>
     /// <param name="clock">Reads the moment each client is imported.</param>
     /// <param name="logger">Logs a source value that was left out of an imported client.</param>
+    /// <param name="limits">Skips a client when the installation already holds as many as the operator allows.</param>
     public ClientsImporter(
         IIdentityProvider identity,
         IUserProvisioning provisioning,
@@ -73,8 +78,10 @@ public sealed class ClientsImporter : IMigrationEntityImporter
         IHostpanelDbContext context,
         MigrationRecordRunner runner,
         IClock clock,
-        ILogger<ClientsImporter> logger)
+        ILogger<ClientsImporter> logger,
+        InstanceLimitGuard limits)
     {
+        _limits = limits;
         _identity = identity;
         _provisioning = provisioning;
         _roles = roles;
@@ -118,14 +125,22 @@ public sealed class ClientsImporter : IMigrationEntityImporter
 
         string userId;
         var existing = await _identity.FindByEmailAsync(rec.Email, ct);
+        if (existing is not null && await _context.Clients.AsNoTracking().AnyAsync(c => c.UserId == existing.Subject, ct))
+        {
+            return RecordImportResult.Skipped(MigrationSkipReason.AlreadyExists);
+        }
+
+        // The operator's cap on clients holds for an import too: a pull that could pass it would defeat it. Asked after the
+        // duplicate check, so running a finished pull again still reports its clients as existing, and before an account is
+        // created, so a skipped client leaves nothing behind. The lock on the count is held until the client is committed.
+        await using var limit = await _limits.EnterClientsAsync(ct);
+        if (limit.IsReached)
+        {
+            return RecordImportResult.Skipped(MigrationSkipReason.InstanceLimitReached);
+        }
+
         if (existing is not null)
         {
-            var hasClient = await _context.Clients.AsNoTracking().AnyAsync(c => c.UserId == existing.Subject, ct);
-            if (hasClient)
-            {
-                return RecordImportResult.Skipped(MigrationSkipReason.AlreadyExists);
-            }
-
             // The account was created but its client row was not: an earlier pull stopped between
             // the two writes. The client row is created now so the record is not skipped forever.
             userId = existing.Subject;
@@ -204,6 +219,7 @@ public sealed class ClientsImporter : IMigrationEntityImporter
 
         _context.Clients.Add(clientEntity);
         await _context.SaveChangesAsync(ct);
+        await limit.CommitAsync(ct);
 
         if (currencyDropped)
         {

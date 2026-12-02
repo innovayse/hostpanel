@@ -1,4 +1,5 @@
 using Innovayse.Hostpanel.Application.Common.Interfaces;
+using Innovayse.Hostpanel.Application.Common.Settings;
 using Innovayse.Hostpanel.Application.Migration.Common;
 using Innovayse.Hostpanel.Application.Migration.Importers;
 using Innovayse.Hostpanel.Application.Migration.Pull;
@@ -6,6 +7,7 @@ using Innovayse.Hostpanel.Domain.Migration.Enums;
 using Innovayse.Hostpanel.Domain.Products.Enums;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Options;
 
 namespace Innovayse.Hostpanel.Integration.Tests.Migration.Importers;
 
@@ -48,6 +50,51 @@ public sealed class ProductsImporterTests(IntegrationTestFactory factory) : ICla
 
         var products = await context.Products.AsNoTracking().Where(p => p.Name == productName).ToListAsync();
         Assert.Single(products);
+    }
+
+    /// <summary>
+    /// A product that would pass the instance limit is skipped as <c>InstanceLimitReached</c> and is not created; with room under the
+    /// limit it is imported, and a product the install already has is still reported as existing at the limit.
+    /// </summary>
+    /// <returns>A task that completes when the test has run.</returns>
+    [Fact]
+    public async Task RunAsync_ProductBeyondTheInstanceLimit_IsSkippedAsInstanceLimitReachedAsync()
+    {
+        var source = new FakeMigrationPullSource { Totals = MigrationSourceTotals.Empty with { Hosting = new MigrationHostingTotals(Products: 1) } };
+        using var host = MigrationTestSeeds.HostWithFakeSource(factory, source);
+        using var scope = host.Services.CreateScope();
+        var context = scope.ServiceProvider.GetRequiredService<IHostpanelDbContext>();
+        var limits = host.Services.GetRequiredService<IOptions<LimitsOptions>>().Value;
+        var worker = scope.ServiceProvider.GetRequiredService<MigrationPullWorker>();
+        var marker = Guid.NewGuid().ToString("N");
+        var productName = $"limited-product-{marker}";
+        source.SetDatasetJson("product_groups", $$"""
+            [{"Id":1,"Name":"group-{{marker}}","Description":null}]
+            """);
+        source.SetDatasetJson("products", $$"""
+            [{"Id":1,"GroupId":1,"Name":"{{productName}}","Description":null,"Type":"hostingaccount","MonthlyPrice":9.99,"AnnualPrice":99.99}]
+            """);
+
+        limits.MaxProducts = await context.Products.AsNoTracking().CountAsync();
+        var refused = await MigrationTestSeeds.SeedJobSelectingOnlyAsync(context, MigrationEntityType.Products);
+        await worker.RunAsync(refused.Id, CancellationToken.None);
+
+        var log = await context.MigrationLogs.AsNoTracking().SingleAsync(l => l.JobId == refused.Id);
+        Assert.Equal(MigrationLogAction.Skipped, log.Action);
+        Assert.Equal(MigrationSkipReason.InstanceLimitReached, log.SkipReason);
+        Assert.False(await context.Products.AsNoTracking().AnyAsync(p => p.Name == productName));
+
+        limits.MaxProducts += 1;
+        var accepted = await MigrationTestSeeds.SeedJobSelectingOnlyAsync(context, MigrationEntityType.Products);
+        await worker.RunAsync(accepted.Id, CancellationToken.None);
+
+        Assert.True(await context.Products.AsNoTracking().AnyAsync(p => p.Name == productName));
+
+        var again = await MigrationTestSeeds.SeedJobSelectingOnlyAsync(context, MigrationEntityType.Products);
+        await worker.RunAsync(again.Id, CancellationToken.None);
+
+        var existing = await context.MigrationLogs.AsNoTracking().SingleAsync(l => l.JobId == again.Id);
+        Assert.Equal(MigrationSkipReason.AlreadyExists, existing.SkipReason);
     }
 
     /// <summary>

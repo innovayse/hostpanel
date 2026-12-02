@@ -3,6 +3,7 @@ using Innovayse.Hostpanel.Application.Auth.Common;
 using Innovayse.Hostpanel.Application.Clients.Extensions;
 using Innovayse.Hostpanel.Application.Common.Errors;
 using Innovayse.Hostpanel.Application.Common.Interfaces;
+using Innovayse.Hostpanel.Application.Common.Limits;
 using Innovayse.Hostpanel.Domain.Auth.Enums;
 using Innovayse.Hostpanel.Domain.Clients;
 using Innovayse.Hostpanel.Domain.Clients.Enums;
@@ -39,6 +40,9 @@ public sealed class AdminCreateClientHandler
     /// <summary>Records the activity log line for this action, saved with the change it describes.</summary>
     private readonly IActivityLogger _activity;
 
+    /// <summary>Refuses the client when the installation already holds as many as the operator allows.</summary>
+    private readonly InstanceLimitGuard _limits;
+
     /// <summary>Initializes the handler.</summary>
     /// <param name="context">The module's data context.</param>
     /// <param name="identity">Reads the account when linking to an existing one.</param>
@@ -47,6 +51,7 @@ public sealed class AdminCreateClientHandler
     /// <param name="bus">Wolverine bus, used to ask the Billing module whether a currency is offered.</param>
     /// <param name="clock">Reads the current moment.</param>
     /// <param name="activity">Records the activity log line for this action, saved with the change it describes.</param>
+    /// <param name="limits">Refuses the client when the installation already holds as many as the operator allows.</param>
     public AdminCreateClientHandler(
         IHostpanelDbContext context,
         IIdentityProvider identity,
@@ -54,9 +59,11 @@ public sealed class AdminCreateClientHandler
         ISubjectRoleStore roles,
         IMessageBus bus,
         IClock clock,
-        IActivityLogger activity)
+        IActivityLogger activity,
+        InstanceLimitGuard limits)
     {
         _activity = activity;
+        _limits = limits;
         _context = context;
         _identity = identity;
         _provisioning = provisioning;
@@ -83,6 +90,7 @@ public sealed class AdminCreateClientHandler
     /// The new client's id, or <c>IDENTITY_USER_NOT_FOUND</c> when the existing user id names
     /// nobody, <c>EXISTING_USER_ALREADY_HAS_CLIENT</c> when that user already owns a client,
     /// <c>CURRENCY_NOT_FOUND</c> when the requested currency is not configured and enabled here,
+    /// <c>INSTANCE_CLIENT_LIMIT_REACHED</c> when the installation already holds as many clients as <c>Limits:MaxClients</c> allows,
     /// <c>CLIENT_GROUP_NOT_FOUND</c> when the client group id names no group,
     /// <c>ACCOUNT_EMAIL_EXISTS</c> when the new account's address is taken, or
     /// <c>USER_PROVISIONING_NOT_ALLOWED_CREATE_ACCOUNT</c> when asked to create a new account where
@@ -109,6 +117,15 @@ public sealed class AdminCreateClientHandler
         }
 
         var clientGroupId = cmd.ClientGroupId ?? await _context.FindDefaultClientGroupIdAsync(ct);
+
+        // The operator's cap on clients, checked before an account is created so a refusal leaves nothing behind. The scope holds
+        // the lock on the count until the client is saved and committed below, so a parallel create counts this one; with no
+        // cap set it holds nothing.
+        await using var limit = await _limits.EnterClientsAsync(ct);
+        if (limit.IsReached)
+        {
+            return Result<int>.FailureCode(limit.ErrorCode);
+        }
 
         string userId;
         string email;
@@ -171,6 +188,8 @@ public sealed class AdminCreateClientHandler
             {
                 await _roles.AddAsync(userId, Role.Client, ct);
             }
+
+            await limit.CommitAsync(ct);
         }
         catch (Exception) when (createdAccount)
         {

@@ -47,6 +47,10 @@ export interface Product {
   onePerClient: boolean
   /** The free-trial settings; the trial is off for a product that has none. */
   trial: ProductTrial
+  /** Id of the image a virtual server of the product is created from, as the platform lists it; null when it names none. */
+  imageId: string | null
+  /** Ids of the images a client may rebuild a virtual server from; empty means every image the platform lists. */
+  rebuildImageIds: string[]
 }
 
 /** The free-trial settings of a product. */
@@ -197,6 +201,10 @@ export interface CreateProductPayload {
   onePerClient?: boolean
   /** The free-trial settings; omitted creates the product with the trial off and the default settings. */
   trial?: ProductTrial
+  /** Image a virtual server is created from; an empty string clears it on update, null or omitted keeps it. */
+  imageId?: string | null
+  /** Images a client may rebuild from; an empty list allows every platform image, omitted keeps the stored list. */
+  rebuildImageIds?: string[]
 }
 
 /** Payload for updating an existing product. */
@@ -235,4 +243,8 @@ export interface UpdateProductPayload {
   onePerClient?: boolean
   /** The free-trial settings; omitted keeps the stored ones. */
   trial?: ProductTrial
+  /** Image a virtual server is created from; an empty string clears it on update, null or omitted keeps it. */
+  imageId?: string | null
+  /** Images a client may rebuild from; an empty list allows every platform image, omitted keeps the stored list. */
+  rebuildImageIds?: string[]
 }

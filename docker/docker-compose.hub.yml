@@ -142,6 +142,9 @@ services:
       Session__MaxSessionMinutes: ${SESSION_MAX_MINUTES}
       EncryptionKey: ${ENCRYPTION_KEY:?ENCRYPTION_KEY is required}
       Auth__Mode: ${AUTH_MODE}
+      # Generic OpenID Connect: the scopes requested and, optionally, the provider's role claim copied onto the session.
+      Auth__Scopes: ${SSO_SCOPES:-openid profile email}
+      Auth__RolesClaim: ${SSO_ROLES_CLAIM:-}
       Auth__AppName: ${AUTH_APP_NAME:?AUTH_APP_NAME must be set}
       Auth__Authority: ${SSO_URL:-}
       Auth__PublicAuthority: ${SSO_PUBLIC_URL:-}
@@ -178,6 +181,9 @@ services:
       # An extra plugin signing key the operator trusts (see PLUGIN_OPERATOR_KEY_ID in .env.example). Both empty: no key is added.
       PluginSigning__OperatorKeys__0__KeyId: ${PLUGIN_OPERATOR_KEY_ID:-}
       PluginSigning__OperatorKeys__0__PublicKey: ${PLUGIN_OPERATOR_PUBLIC_KEY:-}
+      # Optional caps on how many clients and products this installation holds; empty means unlimited (LIMITS_MAX_CLIENTS and LIMITS_MAX_PRODUCTS in .env.example).
+      Limits__MaxClients: ${LIMITS_MAX_CLIENTS:-}
+      Limits__MaxProducts: ${LIMITS_MAX_PRODUCTS:-}
       # Seconds the host lets running requests finish before it exits for a plugin restart (PLUGIN_DRAIN_SECONDS in .env.example).
       Plugins__DrainSeconds: ${PLUGIN_DRAIN_SECONDS:-30}
       # Seconds the host waits after a staged plugin change, so changes made one after another share one restart (PLUGIN_RESTART_DELAY_SECONDS in .env.example).
@@ -223,7 +229,6 @@ services:
       NUXT_PUBLIC_BASE_URL: ${CLIENT_BASE_URL:?CLIENT_BASE_URL must be set}
       # nuxt-site-config's canonical origin (sitemap, og:url), read at runtime.
       NUXT_PUBLIC_SITE_URL: ${CLIENT_BASE_URL:?CLIENT_BASE_URL must be set}
-      NUXT_PUBLIC_MAIN_URL: ${MAIN_APP_URL:-}
       NUXT_SSO_URL: ${SSO_URL:-}
       NUXT_PUBLIC_SSO_PUBLIC_URL: ${SSO_PUBLIC_URL:-}
       NUXT_SSO_CALLBACK_URL: ${CLIENT_BASE_URL:?CLIENT_BASE_URL must be set}/api/portal/auth/sso/callback
@@ -235,7 +240,6 @@ services:
       NUXT_TRUSTED_PROXY_COUNT: ${CLIENT_TRUSTED_PROXY_COUNT:-1}
       NUXT_PUBLIC_AUTH_MODE: ${AUTH_MODE}
       NUXT_PUBLIC_PORTAL_TEMPLATE: ${NUXT_PUBLIC_PORTAL_TEMPLATE:-}
-      NUXT_PUBLIC_PORTAL_APPS_ENABLED: ${NUXT_PUBLIC_PORTAL_APPS_ENABLED:-}
       NUXT_PUBLIC_PORTAL_CONTACT_EMAIL: ${NUXT_PUBLIC_PORTAL_CONTACT_EMAIL:-}
       NUXT_PUBLIC_PORTAL_SOCIAL_TWITTER: ${NUXT_PUBLIC_PORTAL_SOCIAL_TWITTER:-}
       NUXT_PUBLIC_PORTAL_SOCIAL_LINKEDIN: ${NUXT_PUBLIC_PORTAL_SOCIAL_LINKEDIN:-}
@@ -269,11 +273,6 @@ services:
       NUXT_PUBLIC_PORTAL_CHAT_WEBSITE_TOKEN_DE: ${NUXT_PUBLIC_PORTAL_CHAT_WEBSITE_TOKEN_DE:-}
       NUXT_PUBLIC_PORTAL_CHAT_WEBSITE_TOKEN_ES: ${NUXT_PUBLIC_PORTAL_CHAT_WEBSITE_TOKEN_ES:-}
       NUXT_PUBLIC_PORTAL_CHAT_WEBSITE_TOKEN_FR: ${NUXT_PUBLIC_PORTAL_CHAT_WEBSITE_TOKEN_FR:-}
-      NUXT_PUBLIC_TASKS_URL: ${NUXT_PUBLIC_TASKS_URL:-}
-      NUXT_PUBLIC_ERP_URL: ${NUXT_PUBLIC_ERP_URL:-}
-      NUXT_PUBLIC_SHEETS_URL: ${NUXT_PUBLIC_SHEETS_URL:-}
-      NUXT_PUBLIC_EMAIL_URL: ${NUXT_PUBLIC_EMAIL_URL:-}
-      NUXT_PUBLIC_DRIVE_URL: ${NUXT_PUBLIC_DRIVE_URL:-}
       NUXT_PUBLIC_BILLING_PORTAL_URL: ${BILLING_PORTAL_URL:-}
 
       NUXT_SSO_CLIENT_ID: ${SSO_CLIENT_ID:-}

@@ -1,4 +1,5 @@
 using Hostpanel.Sdk.Plugins.Enums;
+using Hostpanel.Sdk.Plugins.Manifest;
 using Hostpanel.Sdk.Plugins.Provisioning;
 using Hostpanel.Sdk.Plugins.Results;
 using Hostpanel.Sdk.Plugins.VirtualServers;
@@ -336,10 +337,55 @@ public sealed class PanelPluginVirtualServerGateway : IVirtualServerGateway
         return (result.Value ?? []).Select(image => new VirtualServerImageDto(image.Id, image.Name)).ToList();
     }
 
-    /// <summary>
-    /// Runs one call on the plugin. The server's stored password is read only once the plugin is resolved, available and inside its
-    /// time limit, so a plugin that is off, missing or broken never costs a read of it and never sees it.
-    /// </summary>
+    /// <inheritdoc/>
+    public async Task<IReadOnlyList<VirtualServerPlanDto>> ListPlansAsync(CancellationToken ct)
+    {
+        var result = await RunOnPlatformAsync<ValueResult<IReadOnlyList<VirtualServerPlan>, PanelRefusalReason>>(
+            nameof(IVirtualServerPlugin.ListPlansAsync),
+            (plugin, server, token) => plugin.ListPlansAsync(new VirtualServerCatalogContext(server), token),
+            ct);
+
+        result.Outcome.EnsureDone(result.Reason);
+        return (result.Value ?? []).Select(plan => new VirtualServerPlanDto(plan.Name, plan.CpuCores, plan.MemoryBytes, plan.DiskBytes)).ToList();
+    }
+
+    /// <inheritdoc/>
+    /// <exception cref="DomainRuleException">
+    /// Thrown with <c>PANEL_OPERATION_NOT_SUPPORTED</c> when the plugin does not declare the listing, with the platform's refusal code
+    /// when it refuses, and with <c>PANEL_REFUSED</c> when the listing does not end within <see cref="PanelPluginAccountReader.MaxPages"/> pages.
+    /// </exception>
+    public async Task<IReadOnlyList<VirtualServerRemoteDto>> ListServersAsync(CancellationToken ct)
+    {
+        if (!_caller.Declares(_pluginId, PluginCapabilities.VirtualServerList))
+        {
+            throw new DomainRuleException(
+                HostpanelErrorCodes.PANEL_OPERATION_NOT_SUPPORTED, "The virtual server plugin does not declare the server listing.");
+        }
+
+        List<VirtualServerRemoteDto> servers = [];
+        string? cursor = null;
+        for (var page = 0; page < PanelPluginAccountReader.MaxPages; page++)
+        {
+            var listing = await RunOnPlatformAsync<IVirtualServerListPlugin, PanelAccountListResult>(
+                nameof(IVirtualServerListPlugin.ListServersAsync),
+                (plugin, server, token) => plugin.ListServersAsync(new PanelListAccountsContext(server, cursor), token),
+                ct);
+
+            listing.Outcome.EnsureDone(listing.Reason);
+            servers.AddRange(listing.Accounts.Select(account => new VirtualServerRemoteDto(
+                account.ProvisioningRef, account.Domain, account.Status.ToHostedAccountStatus(), account.PackageName)));
+            if (listing.NextCursor is null)
+            {
+                return servers;
+            }
+
+            cursor = listing.NextCursor;
+        }
+
+        throw new DomainRuleException(HostpanelErrorCodes.PANEL_REFUSED, "The virtual server plugin kept listing servers past the page limit.");
+    }
+
+    /// <summary>Runs one call on the plugin as <see cref="IVirtualServerPlugin"/>.</summary>
     /// <typeparam name="TResult">What the call answers.</typeparam>
     /// <param name="operation">The contract method name, for the log.</param>
     /// <param name="call">The call on the activated plugin, given the connection to put in its context and the token it must honour.</param>
@@ -348,7 +394,24 @@ public sealed class PanelPluginVirtualServerGateway : IVirtualServerGateway
     private Task<TResult> RunOnPlatformAsync<TResult>(
         string operation, Func<IVirtualServerPlugin, PanelServerConnection, CancellationToken, Task<TResult>> call, CancellationToken ct)
     {
-        return _caller.RunAsync<IVirtualServerPlugin, TResult>(
+        return RunOnPlatformAsync<IVirtualServerPlugin, TResult>(operation, call, ct);
+    }
+
+    /// <summary>
+    /// Runs one call on the plugin as the contract the call belongs to. The server's stored password is read only once the plugin is
+    /// resolved, available and inside its time limit, so a plugin that is off, missing or broken never costs a read of it and never sees it.
+    /// </summary>
+    /// <typeparam name="TContract">The plugin contract the call is on.</typeparam>
+    /// <typeparam name="TResult">What the call answers.</typeparam>
+    /// <param name="operation">The contract method name, for the log.</param>
+    /// <param name="call">The call on the activated plugin, given the connection to put in its context and the token it must honour.</param>
+    /// <param name="ct">Cancellation token.</param>
+    /// <returns>What the plugin answered.</returns>
+    private Task<TResult> RunOnPlatformAsync<TContract, TResult>(
+        string operation, Func<TContract, PanelServerConnection, CancellationToken, Task<TResult>> call, CancellationToken ct)
+        where TContract : class
+    {
+        return _caller.RunAsync<TContract, TResult>(
             _pluginId, operation, async (plugin, token) => await call(plugin, await _connections.ReadAsync(_server, token), token), ct);
     }
 

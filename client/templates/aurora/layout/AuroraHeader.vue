@@ -44,7 +44,6 @@
         to shrink pushed the whole page sideways.
       -->
       <UiStack direction="row" align="center" wrap justify="end" gap="xs" class="min-w-0 max-w-full" data-testid="header-controls">
-        <AuroraAppLauncher />
         <UiLanguageSwitcher :trigger-class="PICKER_CONTROL" />
         <UiCurrencySwitcher :trigger-class="PICKER_CONTROL" />
         <UiThemeToggle :variant="UiIconButtonVariant.Bare" :size="UiSize.Lg" :class="ICON_CONTROL" />
@@ -186,7 +185,7 @@
 /**
  * aurora template site header.
  *
- * Presentation only. The locale menu, colour-mode toggle, apps launcher and
+ * Presentation only. The locale menu, colour-mode toggle and
  * account menu are the portal's existing components; this restyles their
  * surroundings rather than reimplementing them. The narrow-screen panel repeats the
  * sign-in pair (signed out) or links the client area (signed in), because the bar itself
@@ -196,7 +195,6 @@
  * account menu and the sign-in pair, and the configured sign-in destination.
  */
 import LogoLockup from '~/components/LogoLockup.vue'
-import AuroraAppLauncher from '~/templates/aurora/layout/AppLauncher.vue'
 import AuroraAccountMenu from '~/templates/aurora/layout/AccountMenu.vue'
 import { CLIENT_DASHBOARD_PATH } from '~/constants/clientRoutes'
 import { homeSectionFromHash, homeSectionPath } from '~/constants/homeSections'

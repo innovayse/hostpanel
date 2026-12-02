@@ -1,6 +1,6 @@
 /**
  * The light or dark theme as something a control can show and flip: whether the light scheme is applied, the icon of
- * the theme in use, and the switch. The theme toggle button and the account menu both read it from here.
+ * the theme in use, and the switch. The theme toggle buttons (top bar and phone drawer) read it from here.
  */
 import { computed } from 'vue'
 import type { ComputedRef } from 'vue'

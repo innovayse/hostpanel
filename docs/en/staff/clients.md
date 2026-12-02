@@ -79,6 +79,10 @@ Click **Create Client**.
 Once a client has been invoiced, their currency cannot be changed (<code>CLIENT_CURRENCY_ALREADY_INVOICED</code>). Choose it carefully when creating the account.
 </Callout>
 
+<Callout type="note">
+When the operator has set <code>Limits__MaxClients</code> (see <a href="../operators/configuration#instance-limits">Instance limits</a>) and the installation already holds that many clients, creating one more is refused with <code>INSTANCE_CLIENT_LIMIT_REACHED</code> (409). The same limit refuses a new registration and a first order that would create a client. With no limit set, nothing changes.
+</Callout>
+
 ## The client summary
 
 Open a client and click **Summary**. The page shows:

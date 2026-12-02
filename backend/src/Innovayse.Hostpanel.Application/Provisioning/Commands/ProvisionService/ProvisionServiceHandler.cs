@@ -163,7 +163,7 @@ public sealed class ProvisionServiceHandler
         // value); PROVISIONING_OUTCOME_UNKNOWN is a create that may or may not have happened, which is not a refusal: the service
         // stays Pending with its saved password and the retry adopts the account if the first attempt made it.
         var call = await PanelCall.RunAsync(
-            () => _router.ProvisionAsync(server, order, ct),
+            () => _router.ProvisionAsync(server, order, product.ImageId, ct),
             _logger, "Provisioning", service.Id, server.Id, ct, HostpanelErrorCodes.PROVISIONING_UPSTREAM_FAILED,
             HostpanelErrorCodes.CPANEL_USERNAME_INVALID, HostpanelErrorCodes.CPANEL_DOMAIN_INVALID, HostpanelErrorCodes.PROVISIONING_OUTCOME_UNKNOWN);
         if (call.IsFailure)

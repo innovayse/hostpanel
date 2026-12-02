@@ -48,6 +48,7 @@ already exist are skipped on the next run; only the ones you fixed are created.
 | The billing cycle cannot be billed here | `billingCycleUnsupported` | Services, Orders | The service or order uses a billing cycle this version cannot bill. Billed cycles: Monthly, Quarterly, Semi-Annual, Annual, Biennial. | Use a supported billing cycle on the source side, or add the service manually. |
 | The order has only domain or addon lines, with no product here | `noProductLines` | Orders | Every line in the order is a domain or a service addon; none matches a product here. | Nothing. Orders of this shape have no catalogue equivalent to import. |
 | The currency is not a three-letter code | `currencyInvalid` | Transactions | The currency field is not a valid ISO 4217 code. | Correct the currency on the source side and retry. |
+| The installation limit on clients or products is reached | `instanceLimitReached` | Clients, Products | The installation already holds as many clients or products as `Limits__MaxClients` or `Limits__MaxProducts` allows, so the record was not created. | Raise or clear the limit (see [Instance limits](../operators/configuration.md#instance-limits)) and run the job again. |
 | Import failed | `importFailed` | All (counted as Failed) | An error occurred while saving this record. The detail is in the server log only. | Check the server log, fix the problem and retry the job. |
 
 ## Fixing skipped records

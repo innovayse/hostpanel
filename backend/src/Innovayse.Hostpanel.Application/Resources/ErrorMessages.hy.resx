@@ -1093,6 +1093,12 @@
   <data name="SSH_KEY_LIMIT_REACHED" xml:space="preserve">
     <value>Ծառայությունն արդեն ունի SSH բանալիների առավելագույն քանակը։ Հեռացրեք այլևս չօգտագործվող բանալին և ավելացրեք այս մեկը։</value>
   </data>
+  <data name="INSTANCE_CLIENT_LIMIT_REACHED" xml:space="preserve">
+    <value>Այս տեղադրումը հասել է հաճախորդների քանակի սահմանաչափին, ուստի նորերը չեն կարող ավելացվել։ Խնդրեք օպերատորին բարձրացնել սահմանաչափը։</value>
+  </data>
+  <data name="INSTANCE_PRODUCT_LIMIT_REACHED" xml:space="preserve">
+    <value>Այս տեղադրումը հասել է ապրանքների քանակի սահմանաչափին, ուստի նորերը չեն կարող ավելացվել։ Հեռացրեք այլևս չօգտագործվող ապրանքը կամ խնդրեք օպերատորին բարձրացնել սահմանաչափը։</value>
+  </data>
   <data name="SSH_KEY_NOT_FOUND" xml:space="preserve">
     <value>Այդպիսի SSH բանալի չկա։</value>
   </data>

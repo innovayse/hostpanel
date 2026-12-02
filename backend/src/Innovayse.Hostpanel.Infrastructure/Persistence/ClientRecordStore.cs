@@ -15,6 +15,9 @@ public sealed class ClientRecordStore : IClientRecordStore
     /// <summary>PostgreSQL SQLSTATE for a unique constraint violation.</summary>
     private const string UniqueViolation = "23505";
 
+    /// <summary>The savepoint taken before the insert when a transaction is open.</summary>
+    private const string InsertSavepoint = "client_record_insert";
+
     /// <summary>The application DbContext.</summary>
     private readonly AppDbContext _db;
 
@@ -30,6 +33,15 @@ public sealed class ClientRecordStore : IClientRecordStore
     {
         ArgumentNullException.ThrowIfNull(candidate);
 
+        // Inside a transaction (the one that holds the client limit's lock) a refused insert leaves the whole transaction
+        // aborted, so the lookup below would be refused too. A savepoint taken before the insert is rolled back to instead,
+        // which ends only the failed statement.
+        var transaction = _db.Database.CurrentTransaction;
+        if (transaction is not null)
+        {
+            await transaction.CreateSavepointAsync(InsertSavepoint, ct);
+        }
+
         _db.Clients.Add(candidate);
         try
         {
@@ -38,6 +50,11 @@ public sealed class ClientRecordStore : IClientRecordStore
         }
         catch (DbUpdateException ex) when (ex.InnerException is PostgresException { SqlState: UniqueViolation })
         {
+            if (transaction is not null)
+            {
+                await transaction.RollbackToSavepointAsync(InsertSavepoint, ct);
+            }
+
             // Another writer inserted this user's row, or took the external account the candidate is
             // linked to (a second member of the same account ordering at the same moment), between our
             // lookup and our insert. Drop the rejected candidate from the tracker so the next save does

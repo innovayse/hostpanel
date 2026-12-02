@@ -1,4 +1,5 @@
 using Innovayse.Hostpanel.Application.Common.Interfaces;
+using Innovayse.Hostpanel.Application.Common.Settings;
 using Innovayse.Hostpanel.Application.Migration.Common;
 using Innovayse.Hostpanel.Application.Migration.Importers;
 using Innovayse.Hostpanel.Application.Migration.Pull;
@@ -11,6 +12,7 @@ using Microsoft.AspNetCore.TestHost;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.Options;
 
 namespace Innovayse.Hostpanel.Integration.Tests.Migration.Importers;
 
@@ -218,6 +220,46 @@ public sealed class ClientsImporterTests(IntegrationTestFactory factory) : IClas
         Assert.Equal(MigrationLogAction.Skipped, log.Action);
         Assert.Equal(MigrationSkipReason.NameMissing, log.SkipReason);
         Assert.Equal(string.Empty, await MigrationTestSeeds.UserIdForEmailAsync(scope.ServiceProvider, email));
+    }
+
+    /// <summary>
+    /// A client that would pass the instance limit is skipped as <c>InstanceLimitReached</c> and no account is created for it; with room
+    /// under the limit it is imported, and a client the install already has is still reported as existing at the limit.
+    /// </summary>
+    /// <returns>A task that completes when the test has run.</returns>
+    [Fact]
+    public async Task RunAsync_ClientBeyondTheInstanceLimit_IsSkippedAsInstanceLimitReachedAsync()
+    {
+        var source = NewSource();
+        using var host = MigrationTestSeeds.HostWithFakeSource(factory, source);
+        using var scope = host.Services.CreateScope();
+        var context = scope.ServiceProvider.GetRequiredService<IHostpanelDbContext>();
+        var limits = host.Services.GetRequiredService<IOptions<LimitsOptions>>().Value;
+        var worker = scope.ServiceProvider.GetRequiredService<MigrationPullWorker>();
+        var email = $"limit-{Guid.NewGuid():N}@example.test";
+        source.SetDatasetJson("clients", ClientJson(email, "Active", taxExempt: false, signupDate: null));
+
+        limits.MaxClients = await context.Clients.AsNoTracking().CountAsync();
+        var refused = await MigrationTestSeeds.SeedJobSelectingOnlyAsync(context, MigrationEntityType.Clients);
+        await worker.RunAsync(refused.Id, CancellationToken.None);
+
+        var log = await context.MigrationLogs.AsNoTracking().SingleAsync(l => l.JobId == refused.Id);
+        Assert.Equal(MigrationLogAction.Skipped, log.Action);
+        Assert.Equal(MigrationSkipReason.InstanceLimitReached, log.SkipReason);
+        Assert.Equal(string.Empty, await MigrationTestSeeds.UserIdForEmailAsync(scope.ServiceProvider, email));
+
+        limits.MaxClients += 1;
+        var accepted = await MigrationTestSeeds.SeedJobSelectingOnlyAsync(context, MigrationEntityType.Clients);
+        await worker.RunAsync(accepted.Id, CancellationToken.None);
+
+        var imported = await context.MigrationLogs.AsNoTracking().SingleAsync(l => l.JobId == accepted.Id);
+        Assert.Equal(MigrationLogAction.Imported, imported.Action);
+
+        var again = await MigrationTestSeeds.SeedJobSelectingOnlyAsync(context, MigrationEntityType.Clients);
+        await worker.RunAsync(again.Id, CancellationToken.None);
+
+        var existing = await context.MigrationLogs.AsNoTracking().SingleAsync(l => l.JobId == again.Id);
+        Assert.Equal(MigrationSkipReason.AlreadyExists, existing.SkipReason);
     }
 
     /// <summary>A host whose source is the fake one and whose clients importer logs into the given logger.</summary>

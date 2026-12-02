@@ -324,6 +324,17 @@ Order numbering, invoice and retry settings are not in <code>.env</code>. Set th
 | `InvoicePdf__MaxConcurrentRenders` | `4` | Concurrent PDF renders |
 | `InvoicePdf__MaxRenderWaitSeconds` | `10` | Seconds a download waits for a free render slot before answering 503 with Retry-After. |
 
+### Instance limits (compose override or `.env`) {#instance-limits}
+
+Optional caps for an operator who runs Hostpanel for others. Both are empty by default, which means no limit: an installation that sets nothing behaves as it always did. In the compose files they come from `LIMITS_MAX_CLIENTS` and `LIMITS_MAX_PRODUCTS` in `.env`.
+
+| Setting | Default | Description |
+|---|---|---|
+| `Limits__MaxClients` | *(empty, no limit)* | The most clients this installation may hold, a positive whole number. Every client counts, whatever its status. Creating one more is refused with `INSTANCE_CLIENT_LIMIT_REACHED` (409): an admin creating a client, a registration, a first order that needs a new client, and a client import. |
+| `Limits__MaxProducts` | *(empty, no limit)* | The most products this installation may hold, a positive whole number. Every product counts, hidden ones included. Creating one more is refused with `INSTANCE_PRODUCT_LIMIT_REACHED` (409): an admin creating a product and a product import. |
+
+The limit is checked when a row is created, never afterwards: lowering it below today's count blocks new rows and leaves the existing ones alone. A value of zero or below refuses startup. Parallel creates are serialised by a database lock while a limit is set, so two requests cannot both take the last place. A client or product import skips the record it cannot place and reports it as *The installation limit on clients or products is reached* (see [Import report](../migration/import-report.md)). The demo data and the development seeders are not limited.
+
 ## Client portal look and content
 
 All these settings control the public-facing storefront and have NUXT_PUBLIC_PORTAL_* environment variable fallbacks. The admin panel's Settings section wins over environment variables once set.
@@ -485,6 +496,7 @@ The API validates secrets and key settings before it accepts any request. If a c
 | CLIENT_HOSTPANEL_SECRET missing | AUTH_MODE=sso but CLIENT_HOSTPANEL_SECRET is empty. | Set the secret or switch to AUTH_MODE=local. |
 | HOSTPANEL_BACKCHANNEL_LOGOUT_KEY too short | Value is shorter than 16 characters on a deployed host. | Generate with openssl rand -hex 24. |
 | Order setting invalid | Orders__NumberPrefix and Orders__NumberDigits cannot produce a valid order number, Orders__InvoicePaymentTermDays is out of range (0-365), or Orders__RetryLeaseMinutes is out of range (1 to 1440). | Correct the values in the compose override. |
+| Instance limit invalid | Limits__MaxClients or Limits__MaxProducts is zero, negative or not a whole number. | Set a positive whole number, or leave it empty for no limit. |
 | CORS_* origin invalid | An allowed origin is not a valid absolute URL (e.g. missing scheme). | Fix the origin in .env. |
 
 ## Error codes

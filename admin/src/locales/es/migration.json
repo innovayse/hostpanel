@@ -90,6 +90,7 @@
     "billingCycleUnsupported": "El ciclo de facturación no se puede facturar aquí",
     "noProductLines": "El pedido tiene solo líneas de dominio o complemento, sin ningún producto aquí",
     "currencyInvalid": "La moneda no es un código de tres letras",
-    "externalIdInvalid": "El ID del servicio es demasiado largo para conservarlo"
+    "externalIdInvalid": "El ID del servicio es demasiado largo para conservarlo",
+    "instanceLimitReached": "Se alcanzó el límite de clientes o productos de la instalación"
   }
 }

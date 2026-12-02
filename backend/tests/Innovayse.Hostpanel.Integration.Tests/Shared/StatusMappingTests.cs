@@ -59,6 +59,8 @@ public sealed class StatusMappingTests
     [InlineData(HostpanelErrorCodes.SERVER_NOT_VIRTUAL_SERVER, 409)]
     [InlineData(HostpanelErrorCodes.SERVICE_VIRTUAL_SERVER_UPSTREAM_FAILED, 502)]
     [InlineData(HostpanelErrorCodes.PANEL_LIMIT_REACHED, 409)]
+    [InlineData(HostpanelErrorCodes.INSTANCE_CLIENT_LIMIT_REACHED, 409)]
+    [InlineData(HostpanelErrorCodes.INSTANCE_PRODUCT_LIMIT_REACHED, 409)]
     [InlineData(HostpanelErrorCodes.PANEL_ACCESS_DENIED, 502)]
     [InlineData(HostpanelErrorCodes.PANEL_REFUSED, 502)]
     [InlineData(HostpanelErrorCodes.PROVISIONING_PENDING, 503)]

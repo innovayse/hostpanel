@@ -90,6 +90,7 @@
     "billingCycleUnsupported": "Der Abrechnungszyklus kann hier nicht abgerechnet werden",
     "noProductLines": "Die Bestellung enthält nur Domain- oder Addon-Positionen, kein Produkt für dieses System",
     "currencyInvalid": "Die Währung ist kein dreistelliger Code",
-    "externalIdInvalid": "Die Service-ID ist zu lang zum Speichern"
+    "externalIdInvalid": "Die Service-ID ist zu lang zum Speichern",
+    "instanceLimitReached": "Die Obergrenze der Installation für Kunden oder Produkte ist erreicht"
   }
 }

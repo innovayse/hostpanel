@@ -1093,6 +1093,12 @@
   <data name="SSH_KEY_LIMIT_REACHED" xml:space="preserve">
     <value>Для услуги уже добавлено максимальное число SSH-ключей. Удалите ненужный ключ и добавьте этот.</value>
   </data>
+  <data name="INSTANCE_CLIENT_LIMIT_REACHED" xml:space="preserve">
+    <value>Эта установка достигла предела по числу клиентов, поэтому добавить новых нельзя. Попросите оператора увеличить предел.</value>
+  </data>
+  <data name="INSTANCE_PRODUCT_LIMIT_REACHED" xml:space="preserve">
+    <value>Эта установка достигла предела по числу продуктов, поэтому добавить новые нельзя. Удалите ненужный продукт или попросите оператора увеличить предел.</value>
+  </data>
   <data name="SSH_KEY_NOT_FOUND" xml:space="preserve">
     <value>Такого SSH-ключа нет.</value>
   </data>

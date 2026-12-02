@@ -404,6 +404,12 @@
   <data name="SSH_PRIVATE_KEY_REJECTED" xml:space="preserve"><value>Das ist ein privater Schlüssel. Fügen Sie stattdessen den öffentlichen Schlüssel (die .pub-Datei) ein.</value></data>
   <data name="SSH_KEY_ALREADY_INSTALLED" xml:space="preserve"><value>Dieser Schlüssel ist auf dem Dienst bereits installiert.</value></data>
   <data name="SSH_KEY_LIMIT_REACHED" xml:space="preserve"><value>Der Dienst enthält bereits die maximale Anzahl an SSH-Schlüsseln. Entfernen Sie einen nicht mehr benötigten Schlüssel und fügen Sie dann diesen hinzu.</value></data>
+  <data name="INSTANCE_CLIENT_LIMIT_REACHED" xml:space="preserve">
+    <value>Diese Installation hat ihre Obergrenze für die Anzahl der Kunden erreicht, daher können keine weiteren hinzugefügt werden. Bitten Sie den Betreiber, die Obergrenze zu erhöhen.</value>
+  </data>
+  <data name="INSTANCE_PRODUCT_LIMIT_REACHED" xml:space="preserve">
+    <value>Diese Installation hat ihre Obergrenze für die Anzahl der Produkte erreicht, daher können keine weiteren hinzugefügt werden. Entfernen Sie ein nicht mehr benötigtes Produkt oder bitten Sie den Betreiber, die Obergrenze zu erhöhen.</value>
+  </data>
   <data name="SSH_KEY_NOT_FOUND" xml:space="preserve"><value>SSH-Schlüssel nicht gefunden.</value></data>
   <data name="SSH_KEY_STALE" xml:space="preserve"><value>Dieser Schlüssel wurde auf dem vorherigen Server des Dienstes ausgestellt. Wenden Sie sich an den Support, um ihn entfernen zu lassen.</value></data>
   <data name="SSH_ACCESS_UNAVAILABLE" xml:space="preserve"><value>Die SSH-Schlüssel dieses Dienstes können derzeit nicht verwaltet werden. Der Dienst muss aktiv sein, auf seinem Server muss die SSH-Schlüsselverwaltung aktiviert sein und der Shell-Zugriff muss für das Konto erlaubt sein.</value></data>

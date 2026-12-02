@@ -1,5 +1,6 @@
 using Innovayse.Hostpanel.Application.Common.Errors;
 using Innovayse.Hostpanel.Application.Common.Interfaces;
+using Innovayse.Hostpanel.Application.Common.Limits;
 using Innovayse.Hostpanel.Application.Products.Extensions;
 using Innovayse.Hostpanel.Domain.Products;
 using Innovayse.Hostpanel.Shared.Models;
@@ -19,14 +20,19 @@ public sealed class CreateProductHandler
     /// <summary>Reads the current moment.</summary>
     private readonly IClock _clock;
 
+    /// <summary>Refuses the product when the installation already holds as many as the operator allows.</summary>
+    private readonly InstanceLimitGuard _limits;
+
     /// <summary>
     ///     Initializes the handler.
     /// </summary>
     /// <param name="context">The module's data context.</param>
     /// <param name="payerCurrency">Resolves the base currency the legacy price fields and columns are in.</param>
     /// <param name="clock">Reads the current moment.</param>
-    public CreateProductHandler(IHostpanelDbContext context, IPayerCurrencyResolver payerCurrency, IClock clock)
+    /// <param name="limits">Refuses the product when the installation already holds as many as the operator allows.</param>
+    public CreateProductHandler(IHostpanelDbContext context, IPayerCurrencyResolver payerCurrency, IClock clock, InstanceLimitGuard limits)
     {
+        _limits = limits;
         _context = context;
         _payerCurrency = payerCurrency;
         _clock = clock;
@@ -39,7 +45,8 @@ public sealed class CreateProductHandler
     /// <param name="ct">Cancellation token.</param>
     /// <returns>
     /// The newly created product id, <c>PRODUCT_GROUP_NOT_FOUND</c> when the group does not exist, or
-    /// <c>PRODUCT_SKU_ALREADY_IN_USE</c> when another product already holds the SKU.
+    /// <c>PRODUCT_SKU_ALREADY_IN_USE</c> when another product already holds the SKU, or <c>INSTANCE_PRODUCT_LIMIT_REACHED</c> when the
+    /// installation already holds as many products as <c>Limits:MaxProducts</c> allows.
     /// </returns>
     public async Task<Result<int>> HandleAsync(CreateProductCommand cmd, CancellationToken ct)
     {
@@ -54,6 +61,14 @@ public sealed class CreateProductHandler
         if (cmd.Sku is not null && await _context.ProductSkuInUseAsync(cmd.Sku, excludingId: null, ct))
         {
             return Result<int>.FailureCode(HostpanelErrorCodes.PRODUCT_SKU_ALREADY_IN_USE);
+        }
+
+        // The operator's cap on products. Its lock on the count is held until the product is saved and committed below, so a
+        // parallel create counts this one; with no cap set the scope holds nothing.
+        await using var limit = await _limits.EnterProductsAsync(ct);
+        if (limit.IsReached)
+        {
+            return Result<int>.FailureCode(limit.ErrorCode);
         }
 
         var prices = await _payerCurrency.ResolveProductPricesAsync(
@@ -113,6 +128,7 @@ public sealed class CreateProductHandler
             throw;
         }
 
+        await limit.CommitAsync(ct);
         return Result<int>.Success(product.Id);
     }
 }

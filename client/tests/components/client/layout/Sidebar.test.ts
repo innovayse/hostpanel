@@ -7,6 +7,7 @@
 
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { enableAutoUnmount } from '@vue/test-utils'
+import { nextTick } from 'vue'
 import { Globe, Server } from 'lucide-vue-next'
 import { stubAuthRuntime } from '~/tests/helpers/authScreens'
 import { mountClient } from '~/tests/helpers/mountClient'
@@ -69,6 +70,23 @@ describe('ClientLayoutSidebar', () => {
 
     expect(open.find('[data-testid="client-sidebar"]').classes()).toContain('translate-x-0')
     expect(closed.find('[data-testid="client-sidebar"]').classes()).toContain('-translate-x-full')
+  })
+
+  it('takes a closed drawer out of the tab order with inert, and leaves an open drawer and the desktop column reachable', async () => {
+    routeAt('/')
+    vi.stubGlobal('matchMedia', (query: string) => ({ matches: false, media: query, addEventListener: vi.fn(), removeEventListener: vi.fn() }))
+    const closed = mountClient(Sidebar, { props: { items: ITEMS, open: false } })
+    const open = mountClient(Sidebar, { props: { items: ITEMS, open: true } })
+    await nextTick()
+
+    expect(closed.find('[data-testid="client-sidebar"]').attributes('inert')).toBeDefined()
+    expect(open.find('[data-testid="client-sidebar"]').attributes('inert')).toBeUndefined()
+
+    vi.stubGlobal('matchMedia', (query: string) => ({ matches: true, media: query, addEventListener: vi.fn(), removeEventListener: vi.fn() }))
+    const desktop = mountClient(Sidebar, { props: { items: ITEMS, open: false } })
+    await nextTick()
+
+    expect(desktop.find('[data-testid="client-sidebar"]').attributes('inert')).toBeUndefined()
   })
 
   it('emits close when a link is followed and when Escape is pressed while open', async () => {

@@ -10,7 +10,7 @@ A plugin is a .NET class library that references the Hostpanel SDK and adds a pa
 
 ## Before you start
 
-The SDK project lives at `backend/src/Hostpanel.Sdk` in the repository. Reference it from your class library, or reference the built `Hostpanel.Sdk.dll` directly. This guide is written for Hostpanel.Sdk 3.16.0, the version this release ships. Build against a 3.x version that is not newer than the host's: a package built against an older SDK major is refused with `PLUGIN_SDK_ASSEMBLY_OUTDATED`, and one whose `sdkPackageVersion` is newer than the SDK the host ships is refused with `PLUGIN_SDK_NEWER_THAN_HOST`. The SDK repository also publishes a second package, `Hostpanel.Sdk.Packaging`, versioned in step with the SDK (3.16.0). It holds the checks the host runs on a package, so you can run them on your own build before you upload it: the signature format and verification, the plugin id and version rules, reserved assembly names, the archive limits and path checks, the icon check and the structural manifest rules. Reference it from your build or release tooling only, never from the plugin assembly itself. The plugins published in the [plugin marketplace](https://plugins-hostpanel.innovayse.com), each in its own `hostpanel-<name>` repository, are reference implementations; read their code before writing your own.
+The SDK project lives at `backend/src/Hostpanel.Sdk` in the repository. Reference it from your class library, or reference the built `Hostpanel.Sdk.dll` directly. This guide is written for Hostpanel.Sdk 3.18.0, the version this release ships. Build against a 3.x version that is not newer than the host's: a package built against an older SDK major is refused with `PLUGIN_SDK_ASSEMBLY_OUTDATED`, and one whose `sdkPackageVersion` is newer than the SDK the host ships is refused with `PLUGIN_SDK_NEWER_THAN_HOST`. The SDK repository also publishes a second package, `Hostpanel.Sdk.Packaging`, versioned in step with the SDK (3.18.0). It holds the checks the host runs on a package, so you can run them on your own build before you upload it: the signature format and verification, the plugin id and version rules, reserved assembly names, the archive limits and path checks, the icon check and the structural manifest rules. Reference it from your build or release tooling only, never from the plugin assembly itself. The plugins published in the [plugin marketplace](https://plugins-hostpanel.innovayse.com), each in its own `hostpanel-<name>` repository, are reference implementations; read their code before writing your own.
 
 ### Name the project
 
@@ -721,6 +721,31 @@ A service tab is declared like any other slot widget. The tab asks the route, an
 "ui": { "slots": [ { "slot": "client.service.tabs", "id": "backups", "title": "Backups", "contextKeys": ["serviceId"], "view": "views/backups.json" } ] },
 "api": { "client": [ { "method": "get", "path": "/backups/{serviceId}", "permission": "ViewProductsServices" } ] }
 ```
+
+## Product names {#product-names}
+
+A plugin that shows products, for example the product of each service `ListServicesAsync` answers or the products an
+admin page is set up with, can read their names through `IPluginHostCatalogApi`, which extends `IPluginHostApi` without
+changing it. This needs SDK 3.18.0 or later and no `hostAccess` kind. Show the id when the host is older and lacks it:
+
+```csharp
+if (call.Host is IPluginHostCatalogApi catalog)
+{
+    IReadOnlyList<PluginProduct> products = await catalog.GetProductsAsync(productIds, ct);
+    // products holds an id and a name for each product the caller may see, ordered by id.
+}
+```
+
+One call takes at most 50 distinct ids (`IPluginHostCatalogApi.MaxProductIds`); more is an `ArgumentException`. A repeated
+id counts once, and an id that is not positive, does not exist or may not be seen is left out of the answer. Products have
+one name, answered as stored.
+
+What a call may read depends on the panel it came through, which the host decides:
+
+- An admin-area call, with or without a client, reads every product, hidden ones and ones in a hidden group included.
+- A client-area call reads only what that caller could see in the portal: an offered product (active, in an active group),
+  or the product of one of the client's services when the caller holds View Products & Services. A hidden product is
+  left out as if it did not exist, so a client page never learns of it.
 
 ## Layout of blocks
 

@@ -318,6 +318,138 @@ public sealed class PluginHostApiTests(IntegrationTestFactory factory) : IClassF
         revoked.Which.Failure.Should().Be(PluginHostAccessFailure.NotAllowed);
     }
 
+    /// <summary>An admin-area call reads any product by name, hidden ones and ones in a hidden group included.</summary>
+    /// <returns>A task that completes when the test has run.</returns>
+    [Fact]
+    public async Task Products_AdminCall_ReadsEveryProductAsync()
+    {
+        var catalogue = await SeedCatalogueAsync();
+        using var scope = factory.Services.CreateScope();
+
+        var products = await Catalog(scope, PluginCallBinding.WithoutClient(PluginId))
+            .GetProductsAsync([catalogue.Hidden.Id, catalogue.Offered.Id, catalogue.InHiddenGroup.Id], CancellationToken.None);
+
+        products.Should().Equal(new[] { catalogue.Offered, catalogue.Hidden, catalogue.InHiddenGroup }.OrderBy(p => p.Id));
+    }
+
+    /// <summary>An admin call about a client's service reads every product too: the area, not the client, decides.</summary>
+    /// <returns>A task that completes when the test has run.</returns>
+    [Fact]
+    public async Task Products_AdminCallAboutAClient_ReadsEveryProductAsync()
+    {
+        var catalogue = await SeedCatalogueAsync();
+        var seeded = await SeedAsync("CatalogAdmin", services: 0, invoices: 0);
+        using var scope = factory.Services.CreateScope();
+
+        var products = await Catalog(scope, PluginCallBinding.ForAdminAboutClient(PluginId, seeded.ClientId, ClientRef))
+            .GetProductsAsync([catalogue.Hidden.Id], CancellationToken.None);
+
+        products.Should().Equal(catalogue.Hidden);
+    }
+
+    /// <summary>
+    /// A client-area call reads an offered product, never a hidden one or one in a hidden group, and a product it does not
+    /// know, a repeat or a non-positive id is left out.
+    /// </summary>
+    /// <returns>A task that completes when the test has run.</returns>
+    [Fact]
+    public async Task Products_ClientCall_ReadsOnlyOfferedProductsAsync()
+    {
+        var catalogue = await SeedCatalogueAsync();
+        var seeded = await SeedAsync("CatalogClient", services: 0, invoices: 0);
+        using var scope = factory.Services.CreateScope();
+
+        var products = await Catalog(scope, Binding(seeded.ClientId, ClientPermission.All)).GetProductsAsync(
+            [catalogue.Offered.Id, catalogue.Hidden.Id, catalogue.InHiddenGroup.Id, catalogue.Offered.Id, 0, -1, int.MaxValue],
+            CancellationToken.None);
+
+        products.Should().Equal(catalogue.Offered);
+    }
+
+    /// <summary>
+    /// A hidden product a client has a service on is visible to a caller who may view the client's services, and not to
+    /// one who may not, nor to another client.
+    /// </summary>
+    /// <returns>A task that completes when the test has run.</returns>
+    [Fact]
+    public async Task Products_ClientCall_ReadsTheProductOfItsOwnServiceOnlyWithTheServicesRightAsync()
+    {
+        var catalogue = await SeedCatalogueAsync();
+        var owner = await SeedAsync("CatalogOwner", services: 0, invoices: 0);
+        var other = await SeedAsync("CatalogOther", services: 0, invoices: 0);
+        using (var seedScope = factory.Services.CreateScope())
+        {
+            var context = seedScope.ServiceProvider.GetRequiredService<AppDbContext>();
+            context.ClientServices.Add(NewService(owner.ClientId, catalogue.Hidden.Id, Origin));
+            await context.SaveChangesAsync(CancellationToken.None);
+        }
+
+        using var scope = factory.Services.CreateScope();
+        int[] ids = [catalogue.Hidden.Id];
+        var held = await Catalog(scope, Binding(owner.ClientId, ClientPermission.ViewProductsServices)).GetProductsAsync(ids, CancellationToken.None);
+        var notHeld = await Catalog(scope, Binding(owner.ClientId, ClientPermission.All & ~ClientPermission.ViewProductsServices))
+            .GetProductsAsync(ids, CancellationToken.None);
+        var otherClient = await Catalog(scope, Binding(other.ClientId, ClientPermission.All)).GetProductsAsync(ids, CancellationToken.None);
+
+        held.Should().Equal(catalogue.Hidden);
+        notHeld.Should().BeEmpty();
+        otherClient.Should().BeEmpty();
+    }
+
+    /// <summary>More than the SDK's cap of distinct ids is refused before anything is read; repeats count once.</summary>
+    /// <returns>A task that completes when the test has run.</returns>
+    [Fact]
+    public async Task Products_MoreThanTheCap_IsRefusedAsync()
+    {
+        using var scope = factory.Services.CreateScope();
+        var api = Catalog(scope, PluginCallBinding.WithoutClient(PluginId));
+        var atCap = Enumerable.Range(1, IPluginHostCatalogApi.MaxProductIds).Concat([1, 2]).ToList();
+        var overCap = Enumerable.Range(1, IPluginHostCatalogApi.MaxProductIds + 1).ToList();
+
+        var allowed = () => api.GetProductsAsync(atCap, CancellationToken.None);
+        var refused = () => api.GetProductsAsync(overCap, CancellationToken.None);
+
+        await allowed.Should().NotThrowAsync();
+        await refused.Should().ThrowAsync<ArgumentException>();
+    }
+
+    /// <summary>The host API seen as the optional catalogue capability, the way a plugin reaches it.</summary>
+    /// <param name="scope">The scope that supplies the services.</param>
+    /// <param name="binding">The call the API is bound to.</param>
+    /// <returns>The API as <see cref="IPluginHostCatalogApi"/>.</returns>
+    private static IPluginHostCatalogApi Catalog(IServiceScope scope, PluginCallBinding binding)
+    {
+        IPluginHostApi host = Api(scope, binding);
+        return host.Should().BeAssignableTo<IPluginHostCatalogApi>().Subject;
+    }
+
+    /// <summary>Seeds an offered product, a hidden product and an active product in a hidden group.</summary>
+    /// <returns>The three products as a plugin should read them.</returns>
+    private async Task<Catalogue> SeedCatalogueAsync()
+    {
+        using var scope = factory.Services.CreateScope();
+        var context = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+        var group = ProductGroup.Create($"plugin-catalog-{Guid.NewGuid():N}", null);
+        var hiddenGroup = ProductGroup.Create($"plugin-catalog-hidden-{Guid.NewGuid():N}", null);
+        hiddenGroup.Deactivate();
+        context.ProductGroups.AddRange(group, hiddenGroup);
+        await context.SaveChangesAsync(CancellationToken.None);
+
+        Product NewProduct(int groupId, string label) =>
+            Product.Create(groupId, $"{label} {Guid.NewGuid():N}", null, null, null, "plan", ProductType.SharedHosting, 0m, 0m, Origin);
+        var offered = NewProduct(group.Id, "Offered");
+        var hidden = NewProduct(group.Id, "Hidden");
+        hidden.Deactivate();
+        var inHiddenGroup = NewProduct(hiddenGroup.Id, "InHiddenGroup");
+        context.Products.AddRange(offered, hidden, inHiddenGroup);
+        await context.SaveChangesAsync(CancellationToken.None);
+
+        return new Catalogue(
+            new PluginProduct(offered.Id, offered.Name),
+            new PluginProduct(hidden.Id, hidden.Name),
+            new PluginProduct(inHiddenGroup.Id, inHiddenGroup.Name));
+    }
+
     /// <summary>Builds a <see cref="PluginHostApi"/> from the scope's services.</summary>
     /// <param name="scope">The scope that supplies the facts reader, identity provider, currency resolver and SSH access.</param>
     /// <param name="binding">The call the API is bound to.</param>
@@ -410,6 +542,12 @@ public sealed class PluginHostApiTests(IntegrationTestFactory factory) : IClassF
             lastName,
             string.IsNullOrWhiteSpace(companyName) ? $"Ada {lastName}" : companyName);
     }
+
+    /// <summary>The products a catalogue test seeds, as a plugin should read them.</summary>
+    /// <param name="Offered">An active product in an active group.</param>
+    /// <param name="Hidden">An inactive product in an active group.</param>
+    /// <param name="InHiddenGroup">An active product in an inactive group.</param>
+    private sealed record Catalogue(PluginProduct Offered, PluginProduct Hidden, PluginProduct InHiddenGroup);
 
     /// <summary>What a seeded client holds.</summary>
     /// <param name="ClientId">The client id.</param>

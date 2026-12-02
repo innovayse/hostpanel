@@ -15,3 +15,6 @@ export const TESTIMONIAL_AUTOPLAY_MS = 5000
 
 /** Rows per page in a paged list until the customer picks another size. */
 export const DEFAULT_PAGE_SIZE = 10
+
+/** The media query of the `lg` breakpoint (tailwind.config `screens.lg`), from which the client area's sidebar is a column, not a drawer. */
+export const DESKTOP_MEDIA_QUERY = '(min-width: 1024px)'

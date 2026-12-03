@@ -15,7 +15,7 @@ import type { PluginFollowUp } from '~/types/pluginfollowup'
 import type { PluginPreviewSize } from '~/types/pluginpreviewsize'
 import type { PluginTableDisplay } from '~/types/plugintabledisplay'
 import type { PluginValueFormat } from '~/types/pluginvalueformat'
-import type { PluginViewCondition } from '~/types/pluginviewcondition'
+import type { PluginConditionValue, PluginViewCondition } from '~/types/pluginviewcondition'
 import type { PluginPreviewSelection } from '~/types/pluginpreviewselection'
 import type { PluginViewRoute } from '~/types/pluginviewroute'
 
@@ -25,6 +25,16 @@ export interface PluginSource {
   route: PluginViewRoute
   /** A dotted path into the reply, e.g. `site.previewUrl`; the whole reply when absent. */
   field?: string
+}
+
+/** A rule picking a tone from a route's reply (the SDK's `toneWhen`): while its field equals one of its values the block takes its tone. */
+export interface PluginToneRule {
+  /** The dotted path of the field compared, in the reply the block already reads. */
+  field: string
+  /** The value, or the list of values, the field must strictly equal. */
+  equals: PluginConditionValue | readonly PluginConditionValue[]
+  /** The tone the block takes while the rule holds. */
+  tone: PluginBlockTone
 }
 
 /** The body of an action's call, built from a route's reply; `fields` maps each body member to a dotted path into it. */
@@ -90,6 +100,8 @@ export interface PluginStatBlock extends PluginBlockBase {
   source?: PluginSource
   /** How the value is formatted. */
   format?: PluginValueFormat
+  /** Rules picking the badge tone from the source reply, the first that holds winning; neutral when none does. */
+  toneWhen?: readonly PluginToneRule[]
 }
 
 /** One column of a table block. */

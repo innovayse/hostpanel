@@ -1771,6 +1771,12 @@
   <data name="PLUGIN_MANIFEST_DOMAIN_FIELD_LENGTH_INVALID" xml:space="preserve">
     <value>Un champ de domaine a une borne de longueur négative ou une longueur minimale supérieure au maximum.</value>
   </data>
+  <data name="PLUGIN_MANIFEST_SERVER_SETTINGS_NOT_ALLOWED" xml:space="preserve">
+    <value>Seul un plugin de panneau de contrôle ou de serveur virtuel peut déclarer des paramètres de serveur.</value>
+  </data>
+  <data name="PLUGIN_MANIFEST_SERVER_SETTING_KEY_INVALID" xml:space="preserve">
+    <value>Une clé de paramètre de serveur est mal formée ou répétée, ou un paramètre de serveur nomme un rôle de connexion.</value>
+  </data>
   <data name="INTEGRATION_TEST_CONFIGURED" xml:space="preserve">
     <value>Tous les champs obligatoires sont remplis. Cette vérification ne contacte pas le fournisseur, confirmez donc les identifiants par une action réelle avant de vous y fier.</value>
   </data>

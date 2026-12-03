@@ -1771,6 +1771,12 @@
   <data name="PLUGIN_MANIFEST_DOMAIN_FIELD_LENGTH_INVALID" xml:space="preserve">
     <value>Դոմենի դաշտի երկարության սահմանը բացասական է, կամ նվազագույն երկարությունը գերազանցում է առավելագույնը։</value>
   </data>
+  <data name="PLUGIN_MANIFEST_SERVER_SETTINGS_NOT_ALLOWED" xml:space="preserve">
+    <value>Սերվերի կարգավորումներ կարող է հայտարարել միայն կառավարման վահանակի կամ վիրտուալ սերվերի պլագինը։</value>
+  </data>
+  <data name="PLUGIN_MANIFEST_SERVER_SETTING_KEY_INVALID" xml:space="preserve">
+    <value>Սերվերի կարգավորման բանալին սխալ է կամ կրկնվում է, կամ սերվերի կարգավորումը նշում է միացման դեր։</value>
+  </data>
   <data name="INTEGRATION_TEST_CONFIGURED" xml:space="preserve">
     <value>Բոլոր պարտադիր դաշտերը լրացված են։ Այս ստուգումը չի դիմում մատակարարին, ուստի նախքան վստահելը՝ իրական գործողությամբ համոզվեք, որ մուտքի տվյալները ճիշտ են։</value>
   </data>

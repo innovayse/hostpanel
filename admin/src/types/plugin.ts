@@ -146,6 +146,34 @@ export const PluginCapability = {
   RegistrarSuggestions: 'registrarSuggestions',
   /** A registrar plugin that reads the account balance. */
   RegistrarBalance: 'registrarBalance',
+  /** A panel plugin that checks a user name and a domain against the panel's rules. */
+  ProvisioningPanelAccountRules: 'provisioningPanelAccountRules',
+  /** A panel plugin that creates and lists reseller accounts. */
+  ProvisioningPanelReseller: 'provisioningPanelReseller',
+  /** A panel plugin that reinstalls an account from its package. */
+  ProvisioningPanelReinstall: 'provisioningPanelReinstall',
+  /** A provisioning plugin that runs the operations of a certificate authority. */
+  Certificate: 'certificate',
+  /** A certificate plugin whose authority can revoke an issued certificate. */
+  CertificateRevoke: 'certificateRevoke',
+  /** A provisioning plugin that runs the operations of a software licence vendor. */
+  Licence: 'licence',
+  /** A virtual server plugin that lists the locations a server can be created in. */
+  VirtualServerLocations: 'virtualServerLocations',
+  /** A virtual server plugin that needs an SSH public key on every create. */
+  VirtualServerSshKeyRequired: 'virtualServerSshKeyRequired',
+  /** A virtual server plugin that powers a server off hard, next to the graceful stop. */
+  VirtualServerPowerOff: 'virtualServerPowerOff',
+  /** A virtual server plugin whose platform removes a terminated server at a later date. */
+  VirtualServerScheduledTerminate: 'virtualServerScheduledTerminate',
+  /** A plugin of any type that also rates a registration or an order for fraud. */
+  FraudScoring: 'fraudScoring',
+  /** A plugin of any type that also delivers chosen business events to another service. */
+  NotificationChannel: 'notificationChannel',
+  /** A plugin of any type that also receives billing documents for an accounting system. */
+  AccountingSync: 'accountingSync',
+  /** A plugin of any type that also offers sign-in with its provider. */
+  SignIn: 'signIn',
 } as const
 
 /** One of the {@link PluginCapability} values. */

@@ -18,7 +18,7 @@ import { formatDateTime } from '~/utils/formatDate'
 import { clientPluginPagePath } from '~/constants/clientRoutes'
 import type { PluginMenuItem } from '~/types/pluginmenuitem'
 import type { PluginMenuLink } from '~/types/pluginmenulink'
-import type { PluginActionBlock, PluginActionBodySource, PluginActionBodyValue, PluginBlock, PluginBlockGroup, PluginPageLink } from '~/types/pluginblock'
+import type { PluginActionBlock, PluginActionBodySource, PluginActionBodyValue, PluginBlock, PluginBlockGroup, PluginPageLink, PluginToneRule } from '~/types/pluginblock'
 import { PluginBlockGroupKind, PluginBlockKind } from '~/types/pluginblockkind'
 import { PluginBlockTone } from '~/types/pluginblocktone'
 import type { PluginChatResult, PluginChatResultAction } from '~/types/pluginchatresult'
@@ -254,6 +254,25 @@ export const readPluginField = (data: unknown, field: string | undefined): unkno
 }
 
 /**
+ * Whether a dotted field of a reply, read like {@link readPluginField}, strictly equals one of the given values. A
+ * field the reply lacks never equals anything, not even `null`.
+ *
+ * @param data - The reply.
+ * @param field - The dotted path of the field compared.
+ * @param equals - The value, or the list of values, the field must equal.
+ * @returns True when the field equals one of the values.
+ */
+const pluginFieldEquals = (data: unknown, field: string, equals: PluginConditionValue | readonly PluginConditionValue[]): boolean => {
+  const value = readPluginField(data, field)
+  if (value === undefined) {
+    return false
+  }
+  const expected: readonly PluginConditionValue[] = Array.isArray(equals) ? equals : [equals]
+  // Strict on purpose: the view names `"1"` or `1`, and a status of 1 is not the word "1".
+  return expected.some(candidate => candidate === value)
+}
+
+/**
  * Whether a view condition holds for a route's reply: the condition's field, read like {@link readPluginField},
  * strictly equals one of its values. A field the reply lacks never holds, not even against `null`.
  *
@@ -261,15 +280,18 @@ export const readPluginField = (data: unknown, field: string | undefined): unkno
  * @param data - The reply of the condition's route.
  * @returns True when the field equals one of the values.
  */
-export const pluginConditionHolds = (condition: PluginViewCondition, data: unknown): boolean => {
-  const value = readPluginField(data, condition.field)
-  if (value === undefined) {
-    return false
-  }
-  const expected: readonly PluginConditionValue[] = Array.isArray(condition.equals) ? condition.equals : [condition.equals]
-  // Strict on purpose: the view names `"1"` or `1`, and a status of 1 is not the word "1".
-  return expected.some(candidate => candidate === value)
-}
+export const pluginConditionHolds = (condition: PluginViewCondition, data: unknown): boolean =>
+  pluginFieldEquals(data, condition.field, condition.equals)
+
+/**
+ * The tone of the first rule that holds for a reply (a stat block's `toneWhen`).
+ *
+ * @param rules - The block's tone rules; none means no tone.
+ * @param data - The reply the rules read.
+ * @returns The tone of the first rule whose field equals one of its values, or undefined when none does.
+ */
+export const pluginRuleTone = (rules: readonly PluginToneRule[] | undefined, data: unknown): PluginBlockTone | undefined =>
+  rules?.find(rule => pluginFieldEquals(data, rule.field, rule.equals))?.tone
 
 /**
  * The values of a page link's parameters, read from a row or a reply.

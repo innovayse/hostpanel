@@ -20,8 +20,9 @@ namespace Innovayse.Hostpanel.Application.Billing.Commands.ReadGatewayOrder;
 /// was already settled through the plugin is only watched for a reversal.
 /// </summary>
 /// <remarks>
-/// A status read never moves money. A payment the gateway later reports as no longer paid (the contract folds a refund, a
-/// reversal and a charge-back into <see cref="GatewayPaymentState.Declined"/>) changes nothing on the invoice or the ledger:
+/// A status read never moves money. A payment the gateway later reports as no longer paid (<see cref="GatewayPaymentState.Declined"/>,
+/// into which older plugins fold a refund, a reversal and a charge-back, or <see cref="GatewayPaymentState.Reversed"/>, which
+/// SDK 3.19.0 added for a confirmed payment the gateway took back) changes nothing on the invoice or the ledger:
 /// the host cannot tell a partial return from a full one, nor one it made itself from one made at the gateway. Staff are
 /// told once per session through <see cref="GatewayPaymentReversedEvent"/>, and only when the invoice shows no refund
 /// through that gateway (<see cref="Invoice.ShowsRefundThrough"/>).
@@ -126,7 +127,7 @@ public sealed class ReadGatewayOrderHandler
         }
 
         var status = await plugin.GetStatusAsync(invoice.GatewayOrderId, ct);
-        if (status.State != GatewayPaymentState.Declined)
+        if (status.State is not (GatewayPaymentState.Declined or GatewayPaymentState.Reversed))
         {
             return;
         }

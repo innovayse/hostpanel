@@ -41,6 +41,7 @@ import {
   PLUGIN_STREAM_EVENT_TOO_LARGE,
   readPluginEventStream,
   pluginConditionHolds,
+  pluginRuleTone,
   parsePluginSelectionMessage,
   readPluginField,
   warnUnfilledConditionRoute,
@@ -227,6 +228,27 @@ describe('pluginConditionHolds', () => {
     expect(pluginConditionHolds({ route, field: 'version', equals: '1' }, { version: 1 })).toBe(false)
     expect(pluginConditionHolds({ route, field: 'version', equals: 1 }, { version: '1' })).toBe(false)
     expect(pluginConditionHolds({ route, field: 'exists', equals: true }, { exists: 'true' })).toBe(false)
+  })
+})
+
+describe('pluginRuleTone', () => {
+  /** Rules over two fields of one reply; the first that holds wins. */
+  const rules = [
+    { field: 'connected', equals: true, tone: PluginBlockTone.Success },
+    { field: 'site.status', equals: ['failed', 'stopped'], tone: PluginBlockTone.Danger },
+    { field: 'connected', equals: false, tone: PluginBlockTone.Warning },
+  ]
+
+  it('takes the tone of the first rule that holds', () => {
+    expect(pluginRuleTone(rules, { connected: true, site: { status: 'failed' } })).toBe(PluginBlockTone.Success)
+    expect(pluginRuleTone(rules, { connected: false, site: { status: 'failed' } })).toBe(PluginBlockTone.Danger)
+    expect(pluginRuleTone(rules, { connected: false })).toBe(PluginBlockTone.Warning)
+  })
+
+  it('answers no tone when no rule holds or there are none', () => {
+    expect(pluginRuleTone(rules, { connected: 'true' })).toBeUndefined()
+    expect(pluginRuleTone(rules, null)).toBeUndefined()
+    expect(pluginRuleTone(undefined, { connected: true })).toBeUndefined()
   })
 })
 

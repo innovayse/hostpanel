@@ -104,6 +104,21 @@ internal static partial class PluginViewDocumentReader
     /// <summary>The block kind of a table.</summary>
     private const string TableKind = "table";
 
+    /// <summary>The block kind of a labelled value, the one kind that may carry tone rules.</summary>
+    private const string StatKind = "stat";
+
+    /// <summary>The member of a stat block naming the GET route its value is read from.</summary>
+    private const string SourceMember = "source";
+
+    /// <summary>The member of a stat block saying how its value is drawn.</summary>
+    private const string FormatMember = "format";
+
+    /// <summary>The format that draws a stat block's value as a badge, the only one tone rules colour.</summary>
+    private const string BadgeFormat = "badge";
+
+    /// <summary>The members of a tone rule: field, equals and tone, nothing else.</summary>
+    private const int ToneRuleMemberCount = 3;
+
     /// <summary>The member of a header that makes it one slim line, a boolean.</summary>
     private const string CompactMember = "compact";
 
@@ -789,6 +804,57 @@ internal static partial class PluginViewDocumentReader
                 CheckOpenUrl(block, openUrlFrom, scan);
             }
         }
+        else if (string.Equals(kind, StatKind, StringComparison.Ordinal)
+            && block.TryGetProperty(PluginViews.ToneWhenProperty, out var toneWhen))
+        {
+            CheckToneWhen(block, toneWhen, scan);
+        }
+    }
+
+    /// <summary>
+    /// Checks a stat block's <c>toneWhen</c>: the block reads its value from a <c>source</c> and draws it as a badge, and
+    /// the member is a list of 1 to <see cref="PluginViews.MaxToneRules"/> rules, each holding exactly a dotted
+    /// <c>field</c> of the source reply, an <c>equals</c> that is one JSON scalar or a list of 1 to
+    /// <see cref="PluginViews.MaxConditionValues"/> scalars, and a <c>tone</c> of <see cref="PluginViews.BlockTones"/>.
+    /// The rules read the reply the block already reads, so they add no route.
+    /// </summary>
+    /// <param name="stat">The stat block.</param>
+    /// <param name="value">The member's value.</param>
+    /// <param name="scan">Receives the first broken rule.</param>
+    private static void CheckToneWhen(JsonElement stat, JsonElement value, DocumentScan scan)
+    {
+        var valid = stat.TryGetProperty(SourceMember, out var source)
+            && source.ValueKind == JsonValueKind.Object
+            && stat.TryGetProperty(FormatMember, out var format)
+            && format.ValueKind == JsonValueKind.String
+            && string.Equals(format.GetString(), BadgeFormat, StringComparison.Ordinal)
+            && value.ValueKind == JsonValueKind.Array
+            && value.GetArrayLength() is >= 1 and <= PluginViews.MaxToneRules
+            && value.EnumerateArray().All(IsToneRule);
+        if (!valid)
+        {
+            scan.StateViolation ??= new PluginManifestViolation(
+                PluginManifestRule.ViewConditionInvalid,
+                $"has a '{PluginViews.ToneWhenProperty}' that is not 1 to {PluginViews.MaxToneRules} rules {{ {PluginViews.ToneRuleFieldProperty}: a dotted path, {PluginViews.ToneRuleEqualsProperty}: a value or 1 to {PluginViews.MaxConditionValues} values, {PluginViews.ToneRuleToneProperty}: one of {string.Join(", ", PluginViews.BlockTones)} }} on a stat block with a '{SourceMember}' and the '{BadgeFormat}' format");
+        }
+    }
+
+    /// <summary>Tells whether a value is one tone rule: exactly a dotted <c>field</c>, a condition <c>equals</c> and a known <c>tone</c>.</summary>
+    /// <param name="rule">The value.</param>
+    /// <returns><see langword="true"/> when it is a tone rule.</returns>
+    private static bool IsToneRule(JsonElement rule)
+    {
+        return rule.ValueKind == JsonValueKind.Object
+            && rule.EnumerateObject().Count() == ToneRuleMemberCount
+            && rule.TryGetProperty(PluginViews.ToneRuleFieldProperty, out var field)
+            && field.ValueKind == JsonValueKind.String
+            && field.GetString() is { Length: <= MaxConditionFieldLength } path
+            && ConditionFieldPattern().IsMatch(path)
+            && rule.TryGetProperty(PluginViews.ToneRuleEqualsProperty, out var equals)
+            && IsConditionValue(equals)
+            && rule.TryGetProperty(PluginViews.ToneRuleToneProperty, out var tone)
+            && tone.ValueKind == JsonValueKind.String
+            && PluginViews.BlockTones.Contains(tone.GetString(), StringComparer.Ordinal);
     }
 
     /// <summary>
@@ -1160,7 +1226,7 @@ internal static partial class PluginViewDocumentReader
 
     /// <summary>
     /// Handles a view state member (<see cref="PluginViews.VisibleWhenProperty"/>, <see cref="PluginViews.ResetOnSuccessProperty"/>,
-    /// <see cref="PluginViews.FollowUpProperty"/>) where it is allowed, and records a broken rule where it is not. A
+    /// <see cref="PluginViews.FollowUpProperty"/>, <see cref="PluginViews.ToneWhenProperty"/>) where it is allowed, and records a broken rule where it is not. A
     /// state member is never walked as ordinary content, so a value in a condition's <c>equals</c> is never read as a label.
     /// </summary>
     /// <param name="member">The member.</param>
@@ -1204,6 +1270,18 @@ internal static partial class PluginViewDocumentReader
             {
                 scan.StateViolation ??= new PluginManifestViolation(
                     PluginManifestRule.ViewOpenUrlInvalid, $"has an '{PluginViews.OpenUrlFromProperty}' outside an action block");
+            }
+
+            return true;
+        }
+
+        if (member.NameEquals(PluginViews.ToneWhenProperty))
+        {
+            // On a stat block it was checked with its block; its rules are never content, so they are not walked.
+            if (!string.Equals(kind, StatKind, StringComparison.Ordinal))
+            {
+                scan.StateViolation ??= new PluginManifestViolation(
+                    PluginManifestRule.ViewConditionInvalid, $"has a '{PluginViews.ToneWhenProperty}' outside a stat block");
             }
 
             return true;

@@ -751,6 +751,21 @@ What a call may read depends on the panel it came through, which the host decide
 
 The panel lays blocks out by kind, with nothing to set in the view. Consecutive `stat` blocks form one grid of tiles, and a `stat` with `format: "badge"` shows its value as a badge. Consecutive `link` blocks form one wrapping row of outline buttons; a link that leaves the panel carries an external-link mark. A `header` block is the page title on a plugin page and a compact section title when the view is shown inside a widget on a host page. The tab bar of a `tabs` block scrolls sideways when the tabs do not fit.
 
+A badge `stat` that reads a `source` can colour its badge by the reply with `toneWhen` (SDK 3.20.0, host 0.12.0): a list of 1 to 20 rules, each exactly `{ "field", "equals", "tone" }`. `field` is a dotted path into the reply of the block's own `source` route (the field shown or any other one), `equals` is one value or a list of values compared exactly as in `visibleWhen`, and `tone` is `neutral`, `info`, `success`, `warning`, `danger` or `primary`. The first rule that holds gives the tone; when none holds the badge stays neutral. The rules read the same reply as the value, so they add no request. A `toneWhen` anywhere else, or on a stat without a `source` or the `badge` format, is refused at install with `PLUGIN_VIEW_CONDITION_INVALID`.
+
+```json
+{
+  "kind": "stat",
+  "label": "admin.status",
+  "format": "badge",
+  "source": { "route": { "method": "get", "path": "/overview" }, "field": "status" },
+  "toneWhen": [
+    { "field": "connected", "equals": true, "tone": "success" },
+    { "field": "connected", "equals": false, "tone": "danger" }
+  ]
+}
+```
+
 ## View state
 
 A page or slot view (`{ "schema": 1, "blocks": [...] }`) can react to its own data without a reload. Three optional

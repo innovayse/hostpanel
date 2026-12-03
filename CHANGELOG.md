@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- A plugin view's badge `stat` block colours its badge by its source reply (SDK 3.20.0). `toneWhen` lists 1 to 20 rules `{ field, equals, tone }`: `field` is a dotted path into the reply of the block's own `source` route, `equals` is compared exactly as a `visibleWhen` condition's, and the first rule that holds gives the badge its tone (`neutral`, `info`, `success`, `warning`, `danger`, `primary`); none holding keeps it neutral. The admin and the client portal read the reply once for the value and the rules. The install check refuses a malformed `toneWhen`, or one on anything but a `stat` with a `source` and `format: "badge"`, with `PLUGIN_VIEW_CONDITION_INVALID`. The SDK submodule moves to 3.20.0, which also brings the 3.19.0 contracts.
+
 ## [0.11.1] - 2026-12-03
 
 ### Fixed

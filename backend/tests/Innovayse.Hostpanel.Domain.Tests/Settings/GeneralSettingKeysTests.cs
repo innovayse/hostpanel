@@ -8,9 +8,9 @@ namespace Innovayse.Hostpanel.Domain.Tests.Settings;
 /// </summary>
 public class GeneralSettingKeysTests
 {
-    /// <summary>The catalogue is the union of the six default lists, nothing more and nothing less.</summary>
+    /// <summary>The catalogue is the union of the seven default lists, nothing more and nothing less.</summary>
     [Fact]
-    public void All_IsTheUnionOfThePortalBillingPluginCampaignFraudAndCertificateDefaults()
+    public void All_IsTheUnionOfThePortalBillingPluginCampaignFraudCertificateAndSignInDefaults()
     {
         var union = PortalSettingKeys.Defaults
             .Concat(BillingSettingKeys.Defaults)
@@ -18,6 +18,7 @@ public class GeneralSettingKeysTests
             .Concat(CampaignSettingKeys.Defaults)
             .Concat(FraudSettingKeys.Defaults)
             .Concat(CertificateSettingKeys.Defaults)
+            .Concat(SignInSettingKeys.Defaults)
             .Select(d => d.Key)
             .ToHashSet(StringComparer.Ordinal);
 

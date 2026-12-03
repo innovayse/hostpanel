@@ -379,6 +379,11 @@ const rowActions = (delivery: NotificationDelivery): UiMenuAction[] =>
         icon: Icon.Refresh,
         disabled: store.retryingId !== null,
         testid: `notification-delivery-${delivery.id}-retry`,
+        /**
+         * Queues the failed delivery for another attempt.
+         *
+         * @returns Nothing the menu reads.
+         */
         onSelect: () => { void retry(delivery) },
       }]
     : []

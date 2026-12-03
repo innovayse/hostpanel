@@ -94,6 +94,11 @@ const rowActions = (refund: PendingGatewayRefund): UiMenuAction[] =>
         icon: Icon.Refresh,
         disabled: checkingId.value !== null,
         testid: `billing-invoice-pending-refund-check-${refund.id}`,
+        /**
+         * Asks the gateway for the refund's current status now.
+         *
+         * @returns Nothing the menu reads.
+         */
         onSelect: () => { void check(refund) },
       }]
     : []

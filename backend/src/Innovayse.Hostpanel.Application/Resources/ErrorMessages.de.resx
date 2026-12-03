@@ -742,6 +742,12 @@
   <data name="PLUGIN_MANIFEST_DOMAIN_FIELD_LENGTH_INVALID" xml:space="preserve">
     <value>Ein Domainfeld hat eine negative Längengrenze oder eine Mindestlänge über dem Maximum.</value>
   </data>
+  <data name="PLUGIN_MANIFEST_SERVER_SETTINGS_NOT_ALLOWED" xml:space="preserve">
+    <value>Nur ein Control-Panel- oder Virtual-Server-Plugin darf Servereinstellungen deklarieren.</value>
+  </data>
+  <data name="PLUGIN_MANIFEST_SERVER_SETTING_KEY_INVALID" xml:space="preserve">
+    <value>Ein Schlüssel einer Servereinstellung ist ungültig oder doppelt, oder eine Servereinstellung nennt eine Verbindungsrolle.</value>
+  </data>
   <data name="INTEGRATION_TEST_CONFIGURED" xml:space="preserve"><value>Alle Pflichtfelder sind ausgefüllt. Diese Prüfung kontaktiert den Anbieter nicht, bestätigen Sie die Zugangsdaten daher mit einer echten Aktion, bevor Sie sich darauf verlassen.</value></data>
   <data name="INTEGRATION_TEST_FIELDS_MISSING" xml:space="preserve"><value>Die Integration ist nicht vollständig eingerichtet, weil einige Pflichtfelder leer sind. Füllen Sie diese Felder aus, speichern Sie sie und starten Sie den Test erneut: {0}.</value></data>
   <data name="INTEGRATION_TEST_GATEWAY_OK" xml:space="preserve"><value>Das Zahlungsgateway hat geantwortet und die gespeicherten Zugangsdaten akzeptiert. Die Integration ist bereit, Zahlungen anzunehmen.</value></data>

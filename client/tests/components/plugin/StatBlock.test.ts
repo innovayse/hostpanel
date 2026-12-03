@@ -1,6 +1,6 @@
 /**
  * Tests for PluginStatBlock: a value from the view, a value read from a GET route through the real store, a failed
- * read showing the API's sentence, a status word drawn as a badge, and escaping.
+ * read showing the API's sentence, a status word drawn as a badge in the tone its rules pick, and escaping.
  *
  * @module tests/components/plugin/StatBlock.test
  */
@@ -9,6 +9,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import type { StubServer } from '~/tests/helpers/stubServer'
 import { mountBlocks, problem, ROUTES_URL, startPluginApi, TEST_ROUTES } from '~/tests/helpers/mountPlugin'
 import { PluginBlockKind } from '~/types/pluginblockkind'
+import { PluginBlockTone } from '~/types/pluginblocktone'
 import { PluginValueFormat } from '~/types/pluginvalueformat'
 import { settle } from '~/tests/helpers/settle'
 
@@ -58,6 +59,40 @@ describe('PluginStatBlock', () => {
     expect(badge.text()).toBe('<i>Live</i>')
     expect(badge.find('i').exists()).toBe(false)
     expect(wrapper.get('[data-testid="plugin-stat"]').text()).toContain('Status')
+  })
+
+  it('colours a badge read from the route by the first tone rule that holds for the reply, reading it once', async () => {
+    api = await startPluginApi({ [`GET ${ROUTES_URL}/sites/7`]: { body: { status: 'Not connected', connected: false } } })
+    const wrapper = mountBlocks([{
+      kind: PluginBlockKind.Stat,
+      label: 'Status',
+      format: PluginValueFormat.Badge,
+      source: { route: TEST_ROUTES.site, field: 'status' },
+      toneWhen: [
+        { field: 'connected', equals: true, tone: PluginBlockTone.Success },
+        { field: 'connected', equals: false, tone: PluginBlockTone.Danger },
+      ],
+    }])
+    await settle()
+
+    const badge = wrapper.get('[data-testid="plugin-stat-badge"]')
+    expect(badge.text()).toBe('Not connected')
+    expect(badge.classes()).toContain('ui-badge-danger')
+    expect(api.requests.filter(request => request.url.includes('/sites/7'))).toHaveLength(1)
+  })
+
+  it('keeps the badge neutral when no tone rule holds', async () => {
+    api = await startPluginApi({ [`GET ${ROUTES_URL}/sites/7`]: { body: { status: 'Unknown' } } })
+    const wrapper = mountBlocks([{
+      kind: PluginBlockKind.Stat,
+      label: 'Status',
+      format: PluginValueFormat.Badge,
+      source: { route: TEST_ROUTES.site, field: 'status' },
+      toneWhen: [{ field: 'connected', equals: true, tone: PluginBlockTone.Success }],
+    }])
+    await settle()
+
+    expect(wrapper.get('[data-testid="plugin-stat-badge"]').classes()).toContain('ui-badge-default')
   })
 
   it('shows a refused badge read as the API\'s sentence, not as a badge', async () => {

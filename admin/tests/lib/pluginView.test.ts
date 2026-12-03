@@ -19,6 +19,7 @@ import {
   pluginPageValues,
   pluginRouteMethod,
   pluginRouteRequest,
+  pluginRuleTone,
   pluginUiTone,
   readPluginField,
 } from '@/lib/pluginView'
@@ -68,6 +69,19 @@ describe('fields and conditions', () => {
     expect(pluginConditionHolds({ route, field: 'n', equals: '1' }, { n: 1 })).toBe(false)
     expect(pluginConditionHolds({ route, field: 'n', equals: [2, 3] }, { n: 3 })).toBe(true)
     expect(pluginConditionHolds({ route, field: 'n', equals: null }, {})).toBe(false)
+  })
+
+  it('takes the tone of the first tone rule that holds, and none when no rule does', () => {
+    const rules = [
+      { field: 'connected', equals: true, tone: PluginBlockTone.Success },
+      { field: 'site.status', equals: ['failed', 'stopped'], tone: PluginBlockTone.Danger },
+      { field: 'connected', equals: false, tone: PluginBlockTone.Warning },
+    ]
+    expect(pluginRuleTone(rules, { connected: true, site: { status: 'failed' } })).toBe(PluginBlockTone.Success)
+    expect(pluginRuleTone(rules, { connected: false, site: { status: 'failed' } })).toBe(PluginBlockTone.Danger)
+    expect(pluginRuleTone(rules, { connected: false })).toBe(PluginBlockTone.Warning)
+    expect(pluginRuleTone(rules, { connected: 'true' })).toBeUndefined()
+    expect(pluginRuleTone(undefined, { connected: true })).toBeUndefined()
   })
 
   it('reads link parameters from a row and fails on a missing one', () => {

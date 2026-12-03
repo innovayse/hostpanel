@@ -94,7 +94,10 @@ public enum PluginManifestRule
     /// <summary>
     /// A view document holds a <c>visibleWhen</c>, or a follow-up <c>until</c>, that is not a condition: an object with a
     /// GET <c>route</c>, a dotted <c>field</c> and an <c>equals</c> value or list of 1 to
-    /// <c>PluginViews.MaxConditionValues</c> values; or a <c>visibleWhen</c> on something that is not a block.
+    /// <c>PluginViews.MaxConditionValues</c> values; or a <c>visibleWhen</c> on something that is not a block; or a stat
+    /// block's <c>toneWhen</c> that is not 1 to <c>PluginViews.MaxToneRules</c> rules of a dotted <c>field</c>, an
+    /// <c>equals</c> and a known <c>tone</c>, or that sits anywhere but on a stat block with a <c>source</c> and the
+    /// <c>badge</c> format.
     /// </summary>
     ViewConditionInvalid = 25,
 
@@ -261,4 +264,10 @@ public enum PluginManifestRule
 
     /// <summary>A domain field has a negative length bound or a minimum length above its maximum.</summary>
     DomainFieldLengthInvalid = 65,
+
+    /// <summary>A plugin that declares neither the <c>provisioningPanel</c> nor the <c>virtualServer</c> capability declares <c>serverSettings</c>.</summary>
+    ServerSettingsNotAllowed = 66,
+
+    /// <summary>A server setting key is not well formed, two server settings share a key, or a server setting names a <c>connectionRole</c>.</summary>
+    ServerSettingKeyInvalid = 67,
 }

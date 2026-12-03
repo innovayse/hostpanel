@@ -757,6 +757,51 @@ public sealed class PluginViewDocumentReaderTests : IDisposable
         AssertBreaks(ClientActionManifest(), PluginManifestRule.ViewOpenUrlInvalid);
     }
 
+    /// <summary>A badge stat block whose tone rules read fields of its source reply is a valid view.</summary>
+    [Fact]
+    public void Read_StatToneWhen_IsValid()
+    {
+        Write("views/a.json", """{"schema":1,"blocks":[{"kind":"stat","label":"S","format":"badge","source":{"route":{"method":"get","path":"/site"},"field":"status"},"toneWhen":[{"field":"connected","equals":true,"tone":"success"},{"field":"site.status","equals":["failed",null,3],"tone":"danger"}]}]}""");
+
+        var read = PluginViewDocumentReader.Read(_folder, ClientActionManifest(), MaxViewBytes);
+
+        read.Violation.Should().BeNull();
+    }
+
+    /// <summary>
+    /// Tone rules that are not a list of 1 to 20 rules of a dotted field, a condition value and a known tone, or that sit
+    /// anywhere but on a badge stat block with a source, break ViewConditionInvalid.
+    /// </summary>
+    /// <param name="block">The block JSON.</param>
+    [Theory]
+    [InlineData("""{"kind":"stat","label":"S","format":"badge","source":{"route":{"method":"get","path":"/site"}},"toneWhen":[]}""")]
+    [InlineData("""{"kind":"stat","label":"S","format":"badge","source":{"route":{"method":"get","path":"/site"}},"toneWhen":{"field":"a","equals":1,"tone":"info"}}""")]
+    [InlineData("""{"kind":"stat","label":"S","format":"badge","source":{"route":{"method":"get","path":"/site"}},"toneWhen":[{"field":"a","equals":1,"tone":"red"}]}""")]
+    [InlineData("""{"kind":"stat","label":"S","format":"badge","source":{"route":{"method":"get","path":"/site"}},"toneWhen":[{"field":"a","equals":1}]}""")]
+    [InlineData("""{"kind":"stat","label":"S","format":"badge","source":{"route":{"method":"get","path":"/site"}},"toneWhen":[{"field":"a b","equals":1,"tone":"info"}]}""")]
+    [InlineData("""{"kind":"stat","label":"S","format":"badge","source":{"route":{"method":"get","path":"/site"}},"toneWhen":[{"field":"a","equals":{"x":1},"tone":"info"}]}""")]
+    [InlineData("""{"kind":"stat","label":"S","format":"badge","source":{"route":{"method":"get","path":"/site"}},"toneWhen":[{"field":"a","equals":[],"tone":"info"}]}""")]
+    [InlineData("""{"kind":"stat","label":"S","format":"badge","source":{"route":{"method":"get","path":"/site"}},"toneWhen":[{"field":"a","equals":1,"tone":"info","route":{"method":"get","path":"/site"}}]}""")]
+    [InlineData("""{"kind":"stat","label":"S","source":{"route":{"method":"get","path":"/site"}},"toneWhen":[{"field":"a","equals":1,"tone":"info"}]}""")]
+    [InlineData("""{"kind":"stat","label":"S","format":"badge","value":"On","toneWhen":[{"field":"a","equals":1,"tone":"info"}]}""")]
+    [InlineData("""{"kind":"badge","text":"On","toneWhen":[{"field":"a","equals":1,"tone":"info"}]}""")]
+    public void Read_StatToneWhenMalformed_BreaksViewConditionInvalid(string block)
+    {
+        Write("views/a.json", $$"""{"schema":1,"blocks":[{{block}}]}""");
+
+        AssertBreaks(ClientActionManifest(), PluginManifestRule.ViewConditionInvalid);
+    }
+
+    /// <summary>More tone rules than the SDK allows break ViewConditionInvalid.</summary>
+    [Fact]
+    public void Read_StatToneWhenTooManyRules_BreaksViewConditionInvalid()
+    {
+        var rules = string.Join(",", Enumerable.Range(0, PluginViews.MaxToneRules + 1).Select(index => $$"""{"field":"a","equals":{{index}},"tone":"info"}"""));
+        Write("views/a.json", """{"schema":1,"blocks":[{"kind":"stat","label":"S","format":"badge","source":{"route":{"method":"get","path":"/site"}},"toneWhen":[""" + rules + """]}]}""");
+
+        AssertBreaks(ClientActionManifest(), PluginManifestRule.ViewConditionInvalid);
+    }
+
     /// <summary>A manifest whose client page shows <c>views/a.json</c> and whose client api declares GET /site and POST /publish.</summary>
     /// <returns>The manifest.</returns>
     private static PluginManifest ClientActionManifest()

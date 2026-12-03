@@ -1777,6 +1777,12 @@
   <data name="PLUGIN_MANIFEST_DOMAIN_FIELD_LENGTH_INVALID" xml:space="preserve">
     <value>У поля домена отрицательная граница длины или минимальная длина больше максимальной.</value>
   </data>
+  <data name="PLUGIN_MANIFEST_SERVER_SETTINGS_NOT_ALLOWED" xml:space="preserve">
+    <value>Объявлять настройки сервера может только плагин панели управления или виртуального сервера.</value>
+  </data>
+  <data name="PLUGIN_MANIFEST_SERVER_SETTING_KEY_INVALID" xml:space="preserve">
+    <value>Ключ настройки сервера имеет неверный формат или повторяется, либо настройка сервера указывает роль подключения.</value>
+  </data>
   <data name="INTEGRATION_TEST_CONFIGURED" xml:space="preserve">
     <value>Все обязательные поля заполнены. Эта проверка не обращается к провайдеру, поэтому убедитесь, что данные доступа верны, выполнив реальное действие, прежде чем на них полагаться.</value>
   </data>

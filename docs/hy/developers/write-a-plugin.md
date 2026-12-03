@@ -413,6 +413,8 @@ if (call.Host is IPluginHostPaymentApi payment)
 
 Կարգավիճակի ընթերցումը երբեք գումար չի շարժում։ Եթե հոսթը կարդում է պլագինի միջոցով արդեն փակված հաշիվ-ապրանքագրի պատվերը, և դարպասն այժմ պատասխանում է `Declined` (պայմանագիրը այն օգտագործում է նաև վերադարձի, չեղարկման և վիճարկված վճարման համար), նա հաշիվ-ապրանքագրում և վճարումների հաշվառման մեջ ոչինչ չի փոխում և վճարման սեսիայի համար մեկ անգամ էլ. փոստով տեղեկացնում է անձնակազմին, եթե հաշիվ-ապրանքագիրն ինքը չի ցույց տալիս այդ դարպասով վերադարձ։
 
+SDK 3.19.0 կամ ավելի նոր տարբերակով պլագինը կարող է պատասխանել `GatewayPaymentState.Reversed` հաստատված վճարման համար, որը շլյուզը հետ է վերցրել։ Փակված հաշիվ-ապրանքագրի համար հոսթը այն մշակում է ինչպես `Declined`. աշխատակիցներին տեղեկացվում է մեկ անգամ, իսկ հաշիվ-ապրանքագիրը և մատյանը մնում են անփոփոխ։
+
 Հոսթի պահանջած վերադարձը կրում է `RefundInstruction.TransactionId` (SDK 3.11.0 կամ ավելի նոր). այն գործարքի id-ն, որը պլագինն ինքն է հայտնել, երբ վճարումը դարձել է վճարված, կամ `null`, եթե հոսթը ունի միայն պատվերի id-ն։
 
 ### Capabilities {#capabilities}
@@ -450,6 +452,8 @@ if (call.Host is IPluginHostPaymentApi payment)
 նաև հաճախորդին տալիս էկրան։ Անհայտ անունը, երկու անգամ հայտարարված անունը, capability-ն այն տեսակի վրա, որը չի կարող այն կրել
 (`storedCredentials`՝ `Payment`-ից տարբեր տեսակի վրա, `virtualServer`՝ `Registrar`-ի վրա) կամ capability-ն առանց այն capability-ի, որ նա
 պահանջում է (`virtualServerSnapshots` առանց `virtualServer`-ի), մերժվում է նույն կերպ (`PLUGIN_CAPABILITY_NOT_ALLOWED`)։
+
+SDK 3.19.0-ում ավելացված capability-ները հոսթին հայտնի են, բայց դեռ չեն աջակցվում՝ `provisioningPanelAccountRules`, `provisioningPanelReseller`, `provisioningPanelReinstall`, `certificate`, `certificateRevoke`, `licence`, `virtualServerLocations`, `virtualServerSshKeyRequired`, `virtualServerPowerOff`, `virtualServerScheduledTerminate`, `fraudScoring`, `notificationChannel`, `accountingSync`, `signIn`։ Դրանցից մեկը հայտարարող մանիֆեստը մերժվում է `PLUGIN_CAPABILITY_NOT_ALLOWED`-ով և «does not support yet» բացատրությամբ, այնպես որ հոսթը երբեք չի տեղադրում խոստում, որը չէր կատարի։ `serverSettings` հայտարարող մանիֆեստը առանց `provisioningPanel`-ի կամ `virtualServer`-ի մերժվում է `PLUGIN_MANIFEST_SERVER_SETTINGS_NOT_ALLOWED`-ով, իսկ սերվերի կարգավորման սխալ կամ կրկնվող բանալին կամ `connectionRole` նշող կարգավորումը՝ `PLUGIN_MANIFEST_SERVER_SETTING_KEY_INVALID`-ով։
 
 Հայտարարված capability-ն ստուգվում է դասի դեմ պլագինը ակտիվացնելիս։ Եթե դասը չի իրականացնում
 capability-ի խոստացած ինտերֆեյսը, պլագինը ոչ մի բանի համար չի ակտիվանում, ներառյալ իր սեփական տեսակի կանչերը. վճարային
@@ -757,6 +761,21 @@ id-ն պատասխանում չի լինում։ Արտադրանքն ունի �
 ## Բլոկների դասավորությունը {#layout-of-blocks}
 
 Պանելը բլոկները դասավորում է ըստ տեսակի, view-ում ոչինչ սահմանել պետք չէ։ Իրար հաջորդող `stat` բլոկները կազմում են սալիկների մեկ ցանց, իսկ `format: "badge"` ունեցող `stat`-ը արժեքը ցույց է տալիս որպես բեյջ։ Իրար հաջորդող `link` բլոկները կազմում են եզրագծով կոճակների մեկ փաթաթվող շարք, իսկ պանելից դուրս տանող հղումը նշվում է արտաքին հղման պատկերակով։ `header` բլոկը պլագինի էջում էջի վերնագիրն է, իսկ հոսթ էջի վիջեթի ներսում դառնում է բաժնի կոմպակտ վերնագիր։ `tabs` բլոկի ներդիրների շարքը ոլորվում է կողքերով, եթե ներդիրները չեն տեղավորվում։
+
+`source` կարդացող բեյջ `stat`-ը կարող է բեյջը գունավորել ըստ պատասխանի՝ `toneWhen`-ով (SDK 3.20.0, հոսթ 0.12.0)․ 1-ից 20 կանոնների ցուցակ, յուրաքանչյուրը ճիշտ `{ "field", "equals", "tone" }`։ `field`-ը կետերով ուղի է բլոկի սեփական `source` երթուղու պատասխանում (ցուցադրվող դաշտը կամ ցանկացած այլ դաշտ), `equals`-ը մեկ արժեք է կամ արժեքների ցուցակ, որոնք համեմատվում են ճիշտ այնպես, ինչպես `visibleWhen`-ում, իսկ `tone`-ը `neutral`, `info`, `success`, `warning`, `danger` կամ `primary` է։ Տոնը տալիս է առաջին կատարված կանոնը, իսկ եթե ոչ մեկը չի կատարվում, բեյջը մնում է չեզոք։ Կանոնները կարդում են նույն պատասխանը, ինչ արժեքը, ուստի լրացուցիչ հարցում չկա։ `toneWhen`-ը ցանկացած այլ տեղում կամ առանց `source`-ի կամ առանց `badge` ձևաչափի `stat`-ի վրա մերժվում է տեղադրման ժամանակ՝ `PLUGIN_VIEW_CONDITION_INVALID`-ով։
+
+```json
+{
+  "kind": "stat",
+  "label": "admin.status",
+  "format": "badge",
+  "source": { "route": { "method": "get", "path": "/overview" }, "field": "status" },
+  "toneWhen": [
+    { "field": "connected", "equals": true, "tone": "success" },
+    { "field": "connected", "equals": false, "tone": "danger" }
+  ]
+}
+```
 
 ## Տեսքի վիճակ {#view-state}
 

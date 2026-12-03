@@ -1776,6 +1776,12 @@
   <data name="PLUGIN_MANIFEST_DOMAIN_FIELD_LENGTH_INVALID" xml:space="preserve">
     <value>Un campo de dominio tiene un límite de longitud negativo o una longitud mínima mayor que la máxima.</value>
   </data>
+  <data name="PLUGIN_MANIFEST_SERVER_SETTINGS_NOT_ALLOWED" xml:space="preserve">
+    <value>Solo un plugin de panel de control o de servidor virtual puede declarar ajustes de servidor.</value>
+  </data>
+  <data name="PLUGIN_MANIFEST_SERVER_SETTING_KEY_INVALID" xml:space="preserve">
+    <value>Una clave de ajuste de servidor no es válida o está repetida, o un ajuste de servidor indica un rol de conexión.</value>
+  </data>
   <data name="INTEGRATION_TEST_CONFIGURED" xml:space="preserve">
     <value>Todos los campos obligatorios están completos. Esta comprobación no contacta con el proveedor, así que confirme las credenciales con una acción real antes de confiar en ellas.</value>
   </data>

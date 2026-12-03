@@ -34,12 +34,21 @@
       "serviceConnection": "Read the server connection details of a client's own service, including the stored panel credentials"
     },
     "capabilities": {
+      "accountingSync": "Sync billing documents to an accounting system",
+      "certificate": "Issue and manage certificates from a certificate authority",
+      "certificateRevoke": "Revoke issued certificates",
       "endpoints": "Add its own pages, menus and widgets to the panels",
+      "fraudScoring": "Rate registrations and orders for fraud",
+      "licence": "Issue and manage software licences",
+      "notificationChannel": "Deliver chosen business events to another service",
       "paymentReturn": "Complete a payment from the payer's return from the gateway",
       "provisioningPanel": "Create and manage hosting accounts on a control panel",
       "provisioningPanelAccount": "Read a single hosting account from a control panel",
+      "provisioningPanelAccountRules": "Check user names and domains against the control panel's rules",
       "provisioningPanelLogin": "Sign clients in to their hosting control panel",
       "provisioningPanelPackages": "List the packages a control panel offers",
+      "provisioningPanelReinstall": "Reinstall a hosting account from its package",
+      "provisioningPanelReseller": "Create and list reseller accounts on a control panel",
       "registrarBalance": "Read the balance of the registrar account",
       "registrarChildNameservers": "Manage the child nameservers of a domain",
       "registrarDnsManagement": "Switch DNS management of domains on and off",
@@ -50,6 +59,7 @@
       "registrarRestore": "Restore a domain from redemption",
       "registrarSuggestions": "Suggest domain names",
       "registrarWhois": "Look up the WHOIS record of a domain",
+      "signIn": "Offer sign-in with another provider",
       "storedCredentials": "Charge saved cards and payment accounts",
       "tax": "Calculate the tax of an invoice",
       "virtualServer": "Create and manage virtual servers",
@@ -57,7 +67,11 @@
       "virtualServerConsole": "Open a console to a virtual server",
       "virtualServerFirewall": "Manage the firewall rules of virtual servers",
       "virtualServerList": "List the virtual servers of a platform",
-      "virtualServerSnapshots": "Manage snapshots of virtual servers"
+      "virtualServerLocations": "List the locations virtual servers can be created in",
+      "virtualServerPowerOff": "Power off virtual servers",
+      "virtualServerScheduledTerminate": "Remove terminated virtual servers at a later date",
+      "virtualServerSnapshots": "Manage snapshots of virtual servers",
+      "virtualServerSshKeyRequired": "Require an SSH key to create a virtual server"
     }
   },
   "restartBanner": {

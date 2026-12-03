@@ -122,7 +122,7 @@ describe('NotificationChannelsView', () => {
     await flushPromises()
 
     const put = mock.mock.calls.find(([, init]) => (init as RequestInit | undefined)?.method === 'PUT')
-    expect(JSON.parse((put?.[1] as RequestInit).body as string)).toEqual({
+    expect(JSON.parse(String((put?.[1] as RequestInit | undefined)?.body))).toEqual({
       locale: 'en',
       eventKinds: ['order.created', 'invoice.paid'],
       clientAddressKind: 'Phone',
@@ -176,7 +176,7 @@ describe('NotificationChannelsView', () => {
     await flushPromises()
 
     const put = mock.mock.calls.find(([, init]) => (init as RequestInit | undefined)?.method === 'PUT')
-    expect(JSON.parse((put?.[1] as RequestInit).body as string)).toEqual({
+    expect(JSON.parse(String((put?.[1] as RequestInit | undefined)?.body))).toEqual({
       locale: 'hy',
       eventKinds: [],
       clientAddressKind: 'Email',

@@ -252,7 +252,7 @@ public sealed class DevDataSeeder
                 var client = Client.Create(user.Id, first, last, email, _now, company);
                 if (phone is not null)
                 {
-                    client.Update(first, last, company, phone);
+                    client.Update(first, last, company, phone, _now);
                 }
 
                 if (street is not null)

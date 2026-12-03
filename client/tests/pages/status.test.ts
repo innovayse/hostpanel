@@ -17,9 +17,13 @@ import { waitUntil } from '~/tests/helpers/waitUntil'
 import StatusIncidentCard from '~/components/status/StatusIncidentCard.vue'
 import Page from '~/pages/status.vue'
 
-/** The BFF paths the page reads. */
+/** The BFF path of the overview. */
 const OVERVIEW = '/api/portal/public/status'
+
+/** The BFF path of the uptime history. */
 const UPTIME = '/api/portal/public/status/uptime'
+
+/** The BFF path of the incident history. */
 const INCIDENTS = '/api/portal/public/status/incidents'
 
 /** The root element of the page. */

@@ -283,6 +283,7 @@
           "sansHintNoLimit": "Un nom par ligne.",
           "dcv": "Preuve de contrôle",
           "dcvHint": "Choisissez comment prouver que vous contrôlez chaque nom.",
+          "dcvPlaceholder": "Choisissez une méthode",
           "dcvMethod": {
             "Email": "E-mail",
             "Http": "Fichier sur le site web (HTTP)",
@@ -308,7 +309,19 @@
             "givenName": "Prénom du contact",
             "familyName": "Nom de famille du contact",
             "contactEmail": "E-mail du contact",
-            "contactPhone": "Téléphone du contact"
+            "contactPhone": "Téléphone du contact",
+            "namePlaceholder": "Example Ltd",
+            "addressPlaceholder": "1 Example Street",
+            "cityPlaceholder": "Berlin",
+            "regionPlaceholder": "Berlin",
+            "postalCodePlaceholder": "10115",
+            "countryPlaceholder": "DE",
+            "phonePlaceholder": "+49 30 1234567",
+            "divisionPlaceholder": "Service informatique",
+            "givenNamePlaceholder": "Anna",
+            "familyNamePlaceholder": "Schmidt",
+            "contactEmailPlaceholder": "contact@example.com",
+            "contactPhonePlaceholder": "+49 30 1234567"
           },
           "submitOrder": "Commander le certificat",
           "submitReissue": "Réémettre le certificat",

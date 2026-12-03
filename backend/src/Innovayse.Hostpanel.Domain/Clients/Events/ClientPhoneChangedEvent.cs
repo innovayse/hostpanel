@@ -7,4 +7,5 @@ namespace Innovayse.Hostpanel.Domain.Clients.Events;
 /// number itself is not carried: whoever needs it reads the current one.
 /// </summary>
 /// <param name="ClientId">The client whose number changed.</param>
-public record ClientPhoneChangedEvent(int ClientId) : IDomainEvent;
+/// <param name="OccurredAt">When the change was made, UTC, as the caller of the domain method read it.</param>
+public record ClientPhoneChangedEvent(int ClientId, DateTimeOffset OccurredAt) : IDomainEvent;

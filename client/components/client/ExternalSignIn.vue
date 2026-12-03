@@ -48,6 +48,7 @@ interface Props {
   returnPath?: string | null
 }
 
+/** The props. */
 const props = withDefaults(defineProps<Props>(), { returnPath: null })
 
 /** The external sign-in store. */

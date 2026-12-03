@@ -19,6 +19,7 @@ import type { CancellationType } from '~/types/cancellationtype'
 import type { HostingInfo } from '~/types/hostinginfo'
 import type { ClientService } from '~/types/clientservice'
 import type { PanelLoginDetails } from '~/types/panellogindetails'
+import type { ProductLocation } from '~/types/productlocation'
 import type { ServiceInvoice } from '~/types/serviceinvoice'
 import type { ServiceInvoices } from '~/types/serviceinvoices'
 import { apiErrorCode, apiErrorMessage, PortalErrorCode } from '~/lib/errorHandler'
@@ -316,6 +317,20 @@ export const useServiceManagementStore = defineStore('serviceManagement', () => 
   }
 
   /**
+   * Names the locations the service's product allows, for the service screen's location line.
+   *
+   * @param serviceId - Service id.
+   * @returns The locations, in the product's order; empty when the product allows none or the read fails.
+   */
+  const fetchLocations = async (serviceId: string): Promise<ProductLocation[]> => {
+    try {
+      return await api.fetchServiceLocations(serviceId)
+    } catch {
+      return []
+    }
+  }
+
+  /**
    * Reads how the client signs in by hand to a service's panel, for a panel whose serving plugin cannot issue a single sign-on
    * address. A refusal leaves the sign-on sentence in {@link ssoError} as it was, so a panel that offers neither still says why.
    *
@@ -408,6 +423,7 @@ export const useServiceManagementStore = defineStore('serviceManagement', () => 
     hostingInfo,
     cancelStatus,
     loadService,
+    fetchLocations,
     loadHostingInfo,
     loadCancellationStatus,
     passwordChanging,

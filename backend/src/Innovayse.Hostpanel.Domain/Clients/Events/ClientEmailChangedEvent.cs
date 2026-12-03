@@ -8,4 +8,5 @@ namespace Innovayse.Hostpanel.Domain.Clients.Events;
 /// <see cref="Client.RecordEmailChanged"/>. The address itself is not carried.
 /// </summary>
 /// <param name="ClientId">The client whose address changed.</param>
-public record ClientEmailChangedEvent(int ClientId) : IDomainEvent;
+/// <param name="OccurredAt">When the change was made, UTC, as the caller of the domain method read it.</param>
+public record ClientEmailChangedEvent(int ClientId, DateTimeOffset OccurredAt) : IDomainEvent;

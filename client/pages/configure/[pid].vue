@@ -43,7 +43,6 @@
  * product's order requirements say so); the order checks it again.
  */
 import { PRICING_CYCLES, PRICING_CYCLE_I18N_KEY } from '~/constants/pricingCycle'
-import { useCatalogApi } from '~/composables/apis/useCatalogApi'
 import { useCartStore } from '~/stores/cart'
 import { useCatalogStore } from '~/stores/catalog'
 import { useCurrencyStore } from '~/stores/currency'
@@ -92,21 +91,18 @@ const { pending } = await useAsyncData(`configure:${pid}`, async () => {
   watch: [() => currencyStore.payerCode, locale],
 })
 
-/** Reads the locations the product lets the client choose from. */
-const { fetchProductLocations } = useCatalogApi()
-
-/** The locations the client may choose from (empty when the product does not let them choose), and whether the read failed. */
-const { data: locationData, error: locationError } = await useAsyncData(
+/** The locations the client may choose from (empty when the product does not let them choose); null when the read failed. */
+const { data: locationData } = await useAsyncData(
   `configure:${pid}:locations`,
-  () => fetchProductLocations(pid),
-  { default: (): ProductLocation[] => [] },
+  () => catalogStore.loadProductLocations(pid),
+  { default: (): ProductLocation[] | null => [] },
 )
 
 /** The locations the client may choose from. */
 const locations = computed<ProductLocation[]>(() => locationData.value ?? [])
 
 /** Whether the locations could not be read; the order then cannot go on, as the backend would refuse it. */
-const locationsUnavailable = computed(() => locationError.value != null)
+const locationsUnavailable = computed(() => locationData.value === null)
 
 /** The location the client has chosen, or null while none is. */
 const selectedLocation = ref<string | null>(null)
@@ -124,10 +120,9 @@ const licenceBinding = ref('')
  * What an order for the product must carry. A read that fails leaves the key field off rather than blocking the order: the backend
  * refuses an order without a key it needs, with its own sentence at checkout.
  */
-const { fetchProductOrderRequirements } = useCatalogApi()
 const { data: requirements } = await useAsyncData(
   `configure:${pid}:requirements`,
-  () => fetchProductOrderRequirements(pid).catch(() => ({ sshKeyRequired: false })),
+  () => catalogStore.loadOrderRequirements(pid),
   { default: () => ({ sshKeyRequired: false }) },
 )
 

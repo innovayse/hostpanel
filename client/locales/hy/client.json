@@ -285,6 +285,7 @@
           "sansHintNoLimit": "Մեկ անուն մեկ տողում։",
           "dcv": "Վերահսկողության հաստատում",
           "dcvHint": "Ընտրեք, թե ինչպես եք հաստատելու, որ վերահսկում եք յուրաքանչյուր անուն։",
+          "dcvPlaceholder": "Ընտրեք եղանակը",
           "dcvMethod": {
             "Email": "Էլ. փոստ",
             "Http": "Ֆայլ կայքում (HTTP)",
@@ -310,7 +311,19 @@
             "givenName": "Կոնտակտային անձի անունը",
             "familyName": "Կոնտակտային անձի ազգանունը",
             "contactEmail": "Կոնտակտային անձի էլ. փոստ",
-            "contactPhone": "Կոնտակտային անձի հեռախոս"
+            "contactPhone": "Կոնտակտային անձի հեռախոս",
+            "namePlaceholder": "Example Ltd",
+            "addressPlaceholder": "1 Example Street",
+            "cityPlaceholder": "Berlin",
+            "regionPlaceholder": "Berlin",
+            "postalCodePlaceholder": "10115",
+            "countryPlaceholder": "DE",
+            "phonePlaceholder": "+49 30 1234567",
+            "divisionPlaceholder": "ՏՏ բաժին",
+            "givenNamePlaceholder": "Anna",
+            "familyNamePlaceholder": "Schmidt",
+            "contactEmailPlaceholder": "contact@example.com",
+            "contactPhonePlaceholder": "+49 30 1234567"
           },
           "submitOrder": "Պատվիրել վկայական",
           "submitReissue": "Վերաթողարկել վկայականը",

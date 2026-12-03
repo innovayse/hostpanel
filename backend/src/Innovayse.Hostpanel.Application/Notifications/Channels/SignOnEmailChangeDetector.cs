@@ -28,16 +28,21 @@ public sealed class SignOnEmailChangeDetector
     /// <summary>The logger.</summary>
     private readonly ILogger<SignOnEmailChangeDetector> _logger;
 
+    /// <summary>The clock that stamps the change on the client.</summary>
+    private readonly IClock _clock;
+
     /// <summary>Initializes a new instance of the <see cref="SignOnEmailChangeDetector"/> class.</summary>
     /// <param name="context">The data context.</param>
     /// <param name="fingerprints">Fingerprints the asserted address.</param>
     /// <param name="logger">The logger.</param>
+    /// <param name="clock">The clock that stamps the change on the client.</param>
     public SignOnEmailChangeDetector(
-        IHostpanelDbContext context, INotificationAddressFingerprints fingerprints, ILogger<SignOnEmailChangeDetector> logger)
+        IHostpanelDbContext context, INotificationAddressFingerprints fingerprints, ILogger<SignOnEmailChangeDetector> logger, IClock clock)
     {
         _context = context;
         _fingerprints = fingerprints;
         _logger = logger;
+        _clock = clock;
     }
 
     /// <summary>
@@ -98,7 +103,7 @@ public sealed class SignOnEmailChangeDetector
             return false;
         }
 
-        client.RecordEmailChanged();
+        client.RecordEmailChanged(_clock.UtcNow);
         await _context.SaveChangesAsync(ct);
         return true;
     }

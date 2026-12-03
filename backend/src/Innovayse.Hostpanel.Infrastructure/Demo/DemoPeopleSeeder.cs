@@ -358,7 +358,7 @@ internal sealed class DemoPeopleSeeder
         }
 
         var client = Client.Create(user.Id, profile.FirstName, profile.LastName, profile.Email, _today, profile.Company);
-        client.Update(profile.FirstName, profile.LastName, profile.Company, profile.Phone);
+        client.Update(profile.FirstName, profile.LastName, profile.Company, profile.Phone, _today);
         client.UpdateAddress(profile.Street, null, profile.City, profile.State, profile.PostCode, profile.Country);
         client.SetCurrency(profile.Currency);
         client.Backdate(signedUpAt);

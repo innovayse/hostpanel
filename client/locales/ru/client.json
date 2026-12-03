@@ -283,6 +283,7 @@
           "sansHintNoLimit": "Одно имя на строку.",
           "dcv": "Подтверждение управления",
           "dcvHint": "Выберите, как вы подтвердите управление каждым именем.",
+          "dcvPlaceholder": "Выберите способ",
           "dcvMethod": {
             "Email": "Электронная почта",
             "Http": "Файл на сайте (HTTP)",
@@ -308,7 +309,19 @@
             "givenName": "Имя контактного лица",
             "familyName": "Фамилия контактного лица",
             "contactEmail": "E-mail контактного лица",
-            "contactPhone": "Телефон контактного лица"
+            "contactPhone": "Телефон контактного лица",
+            "namePlaceholder": "Example Ltd",
+            "addressPlaceholder": "1 Example Street",
+            "cityPlaceholder": "Berlin",
+            "regionPlaceholder": "Berlin",
+            "postalCodePlaceholder": "10115",
+            "countryPlaceholder": "DE",
+            "phonePlaceholder": "+49 30 1234567",
+            "divisionPlaceholder": "ИТ-отдел",
+            "givenNamePlaceholder": "Anna",
+            "familyNamePlaceholder": "Schmidt",
+            "contactEmailPlaceholder": "contact@example.com",
+            "contactPhonePlaceholder": "+49 30 1234567"
           },
           "submitOrder": "Заказать сертификат",
           "submitReissue": "Перевыпустить сертификат",

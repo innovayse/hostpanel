@@ -41,9 +41,9 @@
             data-testid="service-certificate-common-name"
           />
           <UiDescriptionItem v-if="certificate.sans.length > 0" :label="$t('client.services.certificate.names')" data-testid="service-certificate-sans-list">
-            <ul class="space-y-0.5 font-mono text-xs break-all">
-              <li v-for="name in certificate.sans" :key="name">{{ name }}</li>
-            </ul>
+            <UiList list-style="bare" class="space-y-0.5 font-mono text-xs break-all">
+              <UiListItem v-for="name in certificate.sans" :key="name" class="font-mono text-xs">{{ name }}</UiListItem>
+            </UiList>
           </UiDescriptionItem>
           <UiDescriptionItem
             v-if="certificate.organizationName"

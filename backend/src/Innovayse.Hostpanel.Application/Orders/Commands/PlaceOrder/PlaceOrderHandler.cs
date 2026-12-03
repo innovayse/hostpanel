@@ -1053,7 +1053,7 @@ public sealed class PlaceOrderHandler
         await _roles.AddAsync(userId, Role.Client, ct);
 
         var newClient = Client.Create(userId, cmd.FirstName!, cmd.LastName!, cmd.Email!, now);
-        newClient.Update(cmd.FirstName!, cmd.LastName!, companyName: null, phone: _phones.ToStoredPhone(cmd.PhoneNumber, country: null));
+        newClient.Update(cmd.FirstName!, cmd.LastName!, companyName: null, phone: _phones.ToStoredPhone(cmd.PhoneNumber, country: null), now: _clock.UtcNow);
         newClient.SetCurrency(currencyCode);
 
         // Like a client who registers, a guest has no say in groups: the default one, when there is one.
@@ -1156,7 +1156,7 @@ public sealed class PlaceOrderHandler
 
         // The checkout's phone number is kept the same way a guest's is, so a signed-in buyer's
         // first order does not lose it.
-        client.Update(client.FirstName, client.LastName, companyName: null, phone: _phones.ToStoredPhone(cmd.PhoneNumber, country: null));
+        client.Update(client.FirstName, client.LastName, companyName: null, phone: _phones.ToStoredPhone(cmd.PhoneNumber, country: null), now: _clock.UtcNow);
 
         // A new row, so this order is the one that chooses its currency: the same rule as a
         // guest's, because the caller is choosing at the same checkout.

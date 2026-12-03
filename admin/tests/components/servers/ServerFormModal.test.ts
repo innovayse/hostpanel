@@ -68,7 +68,7 @@ describe('ServerFormModal', () => {
     expect(wrapper.emitted('saved')?.[0]?.[0]).toMatchObject({ module: 'Linux' })
   })
 
-  it('keeps the edited server's module when the module options arrive late', async () => {
+  it("keeps the edited server's module when the module options arrive late", async () => {
     const wrapper = mountModal({ server: serverDto({ module: 'hestiacp' }), moduleOptions: [] })
     await wrapper.setProps({ moduleOptions: serverModuleOptionDtos() })
     await wrapper.get('[data-testid="server-form-tab-details"]').trigger('click')

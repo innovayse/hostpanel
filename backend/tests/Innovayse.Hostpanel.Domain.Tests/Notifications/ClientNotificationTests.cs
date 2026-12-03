@@ -182,14 +182,14 @@ public sealed class ClientNotificationTests
     {
         var client = SavedClient();
 
-        client.Update("Jane", "Doe", null, "+37455000001");
+        client.Update("Jane", "Doe", null, "+37455000001", Now);
         client.DomainEvents.Should().BeEmpty();
 
-        client.Update("Jane", "Doe", null, "+37455000002");
-        client.DomainEvents.Should().ContainSingle().Which.Should().BeEquivalentTo(new ClientPhoneChangedEvent(5));
+        client.Update("Jane", "Doe", null, "+37455000002", Now);
+        client.DomainEvents.Should().ContainSingle().Which.Should().BeEquivalentTo(new ClientPhoneChangedEvent(5, Now));
 
         client.ClearDomainEvents();
-        client.Update("Jane", "Doe", null, null);
+        client.Update("Jane", "Doe", null, null, Now);
         client.DomainEvents.Should().ContainSingle().Which.Should().BeOfType<ClientPhoneChangedEvent>();
     }
 
@@ -200,7 +200,7 @@ public sealed class ClientNotificationTests
         var client = Client.Create("user-1", "Jane", "Doe", "jane@example.com", Now);
         client.ClearDomainEvents();
 
-        client.Update("Jane", "Doe", null, "+37455000001");
+        client.Update("Jane", "Doe", null, "+37455000001", Now);
 
         client.DomainEvents.Should().BeEmpty();
     }
@@ -211,9 +211,9 @@ public sealed class ClientNotificationTests
     {
         var client = SavedClient();
 
-        client.RecordEmailChanged();
+        client.RecordEmailChanged(Now);
 
-        client.DomainEvents.Should().ContainSingle().Which.Should().BeEquivalentTo(new ClientEmailChangedEvent(5));
+        client.DomainEvents.Should().ContainSingle().Which.Should().BeEquivalentTo(new ClientEmailChangedEvent(5, Now));
     }
 
     /// <summary>A client as if loaded from the database: id 5, a first phone number set, no pending events.</summary>
@@ -221,7 +221,7 @@ public sealed class ClientNotificationTests
     private static Client SavedClient()
     {
         var client = Client.Create("user-1", "Jane", "Doe", "jane@example.com", Now);
-        client.Update("Jane", "Doe", null, "+37455000001");
+        client.Update("Jane", "Doe", null, "+37455000001", Now);
         typeof(BaseEntity).GetProperty(nameof(BaseEntity.Id))!.SetValue(client, 5);
         client.ClearDomainEvents();
         return client;

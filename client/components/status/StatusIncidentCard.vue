@@ -12,8 +12,8 @@
       <UiText size="xs" tone="muted">
         {{ period }}
       </UiText>
-      <ol class="flex flex-col gap-2 border-l border-border pl-4">
-        <li
+      <UiList ordered list-style="bare" class="flex flex-col gap-2 border-l border-border pl-4">
+        <UiListItem
           v-for="update in incident.updates"
           :key="update.id"
           class="flex flex-col"
@@ -26,8 +26,8 @@
           <UiText size="xs" tone="muted">
             {{ formatDateTime(update.createdAt, locale) }}
           </UiText>
-        </li>
-      </ol>
+        </UiListItem>
+      </UiList>
     </UiStack>
   </UiCard>
 </template>

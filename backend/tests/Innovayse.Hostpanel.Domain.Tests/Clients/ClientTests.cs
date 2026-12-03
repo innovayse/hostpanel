@@ -29,7 +29,7 @@ public class ClientTests
     public void Update_ShouldChangeProfileFields()
     {
         var client = Client.Create("user-1", "John", "Doe", "john@example.com", Now);
-        client.Update("Jane", "Smith", "Acme Corp", "+1-555-0100");
+        client.Update("Jane", "Smith", "Acme Corp", "+1-555-0100", Now);
 
         Assert.Equal("Jane", client.FirstName);
         Assert.Equal("Smith", client.LastName);
@@ -425,7 +425,7 @@ public class ClientTests
         Assert.Throws<ArgumentException>(() => Client.Create("user-1", firstName, "Doe", "john@example.com", Now));
 
         var client = Client.Create("user-1", "John", "Doe", "john@example.com", Now);
-        Assert.Throws<ArgumentException>(() => client.Update(firstName, "Doe", null, null));
+        Assert.Throws<ArgumentException>(() => client.Update(firstName, "Doe", null, null, Now));
         Assert.Equal("John", client.FirstName);
     }
 
@@ -435,9 +435,9 @@ public class ClientTests
     {
         var client = Client.Create("user-1", "John", "Doe", "john@example.com", Now);
 
-        Assert.Throws<ArgumentException>(() => client.Update(new string('a', 101), "Doe", null, null));
-        Assert.Throws<ArgumentException>(() => client.Update("John", new string('a', 101), null, null));
-        Assert.Throws<ArgumentException>(() => client.Update("John", "Doe", new string('a', 201), null));
+        Assert.Throws<ArgumentException>(() => client.Update(new string('a', 101), "Doe", null, null, Now));
+        Assert.Throws<ArgumentException>(() => client.Update("John", new string('a', 101), null, null, Now));
+        Assert.Throws<ArgumentException>(() => client.Update("John", "Doe", new string('a', 201), null, Now));
     }
 
     /// <summary>The country is stored upper case whatever the caller typed.</summary>

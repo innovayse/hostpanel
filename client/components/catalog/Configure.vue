@@ -262,6 +262,7 @@ interface Props {
   sshPublicKey?: string
 }
 
+/** The props. */
 const props = withDefaults(defineProps<Props>(), {
   locations: () => [],
   selectedLocation: null,

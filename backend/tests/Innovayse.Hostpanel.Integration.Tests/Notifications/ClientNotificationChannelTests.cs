@@ -218,7 +218,7 @@ public sealed class ClientNotificationChannelTests(IntegrationTestFactory factor
         using (var scope = factory.Services.CreateScope())
         {
             var handler = ActivatorUtilities.CreateInstance<RevokeConsentOnAddressChangeHandler>(scope.ServiceProvider);
-            await handler.HandleAsync(new ClientPhoneChangedEvent(clientId), CancellationToken.None);
+            await handler.HandleAsync(new ClientPhoneChangedEvent(clientId, TestMoments.Seeded), CancellationToken.None);
         }
 
         var phone = (await ConsentsAsync(clientId)).Single(c => c.AddressKind == NotificationAddressKind.Phone);
@@ -274,7 +274,8 @@ public sealed class ClientNotificationChannelTests(IntegrationTestFactory factor
         var detector = new SignOnEmailChangeDetector(
             detectScope.ServiceProvider.GetRequiredService<IHostpanelDbContext>(),
             new ThrowingFingerprints(),
-            NullLogger<SignOnEmailChangeDetector>.Instance);
+            NullLogger<SignOnEmailChangeDetector>.Instance,
+            detectScope.ServiceProvider.GetRequiredService<IClock>());
 
         var plain = () => detector.DetectAsync(subject, "ada.new@example.test", CancellationToken.None);
         await plain.Should().ThrowAsync<InvalidOperationException>("the dependency fails");
@@ -338,8 +339,8 @@ public sealed class ClientNotificationChannelTests(IntegrationTestFactory factor
         using (var scope = factory.Services.CreateScope())
         {
             var handler = ActivatorUtilities.CreateInstance<RevokeConsentOnAddressChangeHandler>(scope.ServiceProvider);
-            await handler.HandleAsync(new ClientPhoneChangedEvent(clientId), CancellationToken.None);
-            await handler.HandleAsync(new ClientPhoneChangedEvent(clientId), CancellationToken.None);
+            await handler.HandleAsync(new ClientPhoneChangedEvent(clientId, TestMoments.Seeded), CancellationToken.None);
+            await handler.HandleAsync(new ClientPhoneChangedEvent(clientId, TestMoments.Seeded), CancellationToken.None);
         }
 
         var consents = await ConsentsAsync(clientId);
@@ -428,7 +429,7 @@ public sealed class ClientNotificationChannelTests(IntegrationTestFactory factor
         using var scope = factory.Services.CreateScope();
         var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
         var client = Client.Create(subject ?? $"consent-{Guid.NewGuid():N}", "Ada", "Lovelace", $"{Guid.NewGuid():N}@example.test", TestMoments.Seeded);
-        client.Update("Ada", "Lovelace", null, phone);
+        client.Update("Ada", "Lovelace", null, phone, TestMoments.Seeded);
         db.Clients.Add(client);
         await db.SaveChangesAsync();
         return client.Id;

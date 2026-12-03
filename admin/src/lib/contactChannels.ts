@@ -87,7 +87,7 @@ export const isAllowedContactChannelUrl = (url: string): boolean => {
   if (/^https:\/\//i.test(url)) {
     // The host sits between "https://" and the first / ? or #; credentials or a backslash there hide the real host.
     const authority = /^[^/?#]*/.exec(url.slice('https://'.length))?.[0] ?? ''
-    return authority.length > 0 && !authority.includes('@') && !authority.includes('\')
+    return authority.length > 0 && !authority.includes('@') && !authority.includes('\\')
   }
   return MAILTO_PATTERN.test(url) || TEL_PATTERN.test(url)
 }

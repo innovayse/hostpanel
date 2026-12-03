@@ -227,7 +227,7 @@ public sealed class AdminCreateClientHandler
     {
         var client = Client.Create(userId, cmd.FirstName, cmd.LastName, email, _clock.UtcNow, cmd.CompanyName);
 
-        client.Update(cmd.FirstName, cmd.LastName, cmd.CompanyName, _phones.ToStoredPhone(cmd.Phone, cmd.Address.Country));
+        client.Update(cmd.FirstName, cmd.LastName, cmd.CompanyName, _phones.ToStoredPhone(cmd.Phone, cmd.Address.Country), _clock.UtcNow);
         client.UpdateAddress(
             cmd.Address.Street, cmd.Address.Address2, cmd.Address.City, cmd.Address.State, cmd.Address.PostCode, cmd.Address.Country);
         client.UpdatePreferences(cmd.Preferences.PaymentMethod, cmd.Preferences.BillingContact, cmd.Preferences.AdminNotes);

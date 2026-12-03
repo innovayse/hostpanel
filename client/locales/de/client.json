@@ -283,6 +283,7 @@
           "sansHintNoLimit": "Ein Name pro Zeile.",
           "dcv": "Kontrollnachweis",
           "dcvHint": "Wählen Sie, wie Sie nachweisen, dass Sie jeden Namen kontrollieren.",
+          "dcvPlaceholder": "Methode wählen",
           "dcvMethod": {
             "Email": "E-Mail",
             "Http": "Datei auf der Website (HTTP)",
@@ -308,7 +309,19 @@
             "givenName": "Vorname des Ansprechpartners",
             "familyName": "Nachname des Ansprechpartners",
             "contactEmail": "E-Mail des Ansprechpartners",
-            "contactPhone": "Telefon des Ansprechpartners"
+            "contactPhone": "Telefon des Ansprechpartners",
+            "namePlaceholder": "Example Ltd",
+            "addressPlaceholder": "1 Example Street",
+            "cityPlaceholder": "Berlin",
+            "regionPlaceholder": "Berlin",
+            "postalCodePlaceholder": "10115",
+            "countryPlaceholder": "DE",
+            "phonePlaceholder": "+49 30 1234567",
+            "divisionPlaceholder": "IT-Abteilung",
+            "givenNamePlaceholder": "Anna",
+            "familyNamePlaceholder": "Schmidt",
+            "contactEmailPlaceholder": "contact@example.com",
+            "contactPhonePlaceholder": "+49 30 1234567"
           },
           "submitOrder": "Zertifikat bestellen",
           "submitReissue": "Zertifikat neu ausstellen",

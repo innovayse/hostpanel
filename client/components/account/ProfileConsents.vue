@@ -62,8 +62,8 @@
  */
 
 import { computed, onMounted, ref } from 'vue'
-import { useClientApi } from '~/composables/apis/useClientApi'
-import { apiErrorMessage } from '~/lib/errorHandler'
+import { useAccountStore } from '~/stores/account'
+import { ActionOutcome } from '~/types/actionoutcome'
 import { NotificationAddressKind } from '~/types/notificationaddresskind'
 import type { NotificationConsent } from '~/types/notificationconsent'
 import { formatDateTime } from '~/utils/formatDate'
@@ -97,26 +97,20 @@ const KIND_TEXT: Record<NotificationAddressKind, { label: string, description: s
 
 /** Translator for the timestamp sentences. */
 const { t } = useI18n()
-/** The consent endpoints. */
-const { fetchNotificationConsents, updateNotificationConsent } = useClientApi()
+/** The account store, which reads and saves the consents. */
+const account = useAccountStore()
 
-/** Every consent the backend reported, offered or not. */
-const consents = ref<NotificationConsent[]>([])
 /** The kind whose change is being saved; null when none is. */
 const savingKind = ref<NotificationAddressKind | null>(null)
 /** The outcome of the last change; null before any. */
 const feedback = ref<Feedback | null>(null)
 
 /** The kinds the deployment offers, in the order the backend lists them. */
-const offered = computed<NotificationConsent[]>(() => consents.value.filter(consent => consent.offered))
+const offered = computed<NotificationConsent[]>(() => account.consents.filter(consent => consent.offered))
 
 onMounted(async () => {
-  try {
-    consents.value = await fetchNotificationConsents()
-  } catch {
-    // Without the list there is nothing to offer; the profile stays usable and the block stays hidden.
-    consents.value = []
-  }
+  // Without the list there is nothing to offer; the profile stays usable and the block stays hidden.
+  await account.loadConsents()
 })
 
 /**
@@ -161,13 +155,10 @@ const canToggle = (consent: NotificationConsent): boolean =>
 const onToggle = async (kind: NotificationAddressKind, granted: boolean): Promise<void> => {
   savingKind.value = kind
   feedback.value = null
-  try {
-    consents.value = await updateNotificationConsent({ addressKind: kind, granted })
-    feedback.value = { kind, failed: false, message: '' }
-  } catch (e: unknown) {
-    feedback.value = { kind, failed: true, message: apiErrorMessage(e) }
-  } finally {
-    savingKind.value = null
-  }
+  const outcome = await account.setConsent(kind, granted)
+  feedback.value = outcome === ActionOutcome.Succeeded
+    ? { kind, failed: false, message: '' }
+    : { kind, failed: true, message: account.consentError }
+  savingKind.value = null
 }
 </script>

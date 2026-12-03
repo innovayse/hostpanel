@@ -26,6 +26,7 @@
       v-model="dcvMethod"
       :label="$t('client.services.certificate.form.dcv')"
       :options="dcvOptions"
+      :placeholder="$t('client.services.certificate.form.dcvPlaceholder')"
       :hint="$t('client.services.certificate.form.dcvHint')"
       testid="service-certificate-dcv"
       required
@@ -62,30 +63,32 @@
     <fieldset v-if="askOrganization" class="min-w-0 rounded-xl border border-border p-4" data-testid="service-certificate-organization">
       <legend class="px-2 text-sm font-semibold text-text-primary">{{ $t('client.services.certificate.form.org.legend') }}</legend>
       <UiGrid cols="2" gap="md">
-        <UiInput v-model="org.organizationName" :label="$t('client.services.certificate.form.org.name')" autocomplete="organization" testid="service-certificate-org-name" required />
-        <UiInput v-model="org.addressLine" :label="$t('client.services.certificate.form.org.address')" autocomplete="street-address" testid="service-certificate-org-address" required />
-        <UiInput v-model="org.city" :label="$t('client.services.certificate.form.org.city')" autocomplete="address-level2" testid="service-certificate-org-city" required />
-        <UiInput v-model="org.region" :label="$t('client.services.certificate.form.org.region')" autocomplete="address-level1" testid="service-certificate-org-region" />
-        <UiInput v-model="org.postalCode" :label="$t('client.services.certificate.form.org.postalCode')" autocomplete="postal-code" testid="service-certificate-org-postal" />
+        <UiInput v-model="org.organizationName" :label="$t('client.services.certificate.form.org.name')" :placeholder="$t('client.services.certificate.form.org.namePlaceholder')" autocomplete="organization" testid="service-certificate-org-name" required />
+        <UiInput v-model="org.addressLine" :label="$t('client.services.certificate.form.org.address')" :placeholder="$t('client.services.certificate.form.org.addressPlaceholder')" autocomplete="street-address" testid="service-certificate-org-address" required />
+        <UiInput v-model="org.city" :label="$t('client.services.certificate.form.org.city')" :placeholder="$t('client.services.certificate.form.org.cityPlaceholder')" autocomplete="address-level2" testid="service-certificate-org-city" required />
+        <UiInput v-model="org.region" :label="$t('client.services.certificate.form.org.region')" :placeholder="$t('client.services.certificate.form.org.regionPlaceholder')" autocomplete="address-level1" testid="service-certificate-org-region" />
+        <UiInput v-model="org.postalCode" :label="$t('client.services.certificate.form.org.postalCode')" :placeholder="$t('client.services.certificate.form.org.postalCodePlaceholder')" autocomplete="postal-code" testid="service-certificate-org-postal" />
         <UiInput
           v-model="org.countryCode"
           :label="$t('client.services.certificate.form.org.country')"
+          :placeholder="$t('client.services.certificate.form.org.countryPlaceholder')"
           :hint="$t('client.services.certificate.form.org.countryHint')"
           autocomplete="country"
           testid="service-certificate-org-country"
           required
         />
-        <UiInput v-model="org.phone" type="tel" :label="$t('client.services.certificate.form.org.phone')" autocomplete="tel" testid="service-certificate-org-phone" required />
+        <UiInput v-model="org.phone" type="tel" :label="$t('client.services.certificate.form.org.phone')" :placeholder="$t('client.services.certificate.form.org.phonePlaceholder')" autocomplete="tel" testid="service-certificate-org-phone" required />
         <UiInput
           v-model="org.organizationDivision"
           :label="$t('client.services.certificate.form.org.division')"
+          :placeholder="$t('client.services.certificate.form.org.divisionPlaceholder')"
           autocomplete="off"
           testid="service-certificate-org-division"
         />
-        <UiInput v-model="org.givenName" :label="$t('client.services.certificate.form.org.givenName')" autocomplete="given-name" testid="service-certificate-org-given-name" required />
-        <UiInput v-model="org.familyName" :label="$t('client.services.certificate.form.org.familyName')" autocomplete="family-name" testid="service-certificate-org-family-name" required />
-        <UiInput v-model="org.contactEmail" type="email" :label="$t('client.services.certificate.form.org.contactEmail')" autocomplete="email" testid="service-certificate-org-contact-email" required />
-        <UiInput v-model="org.contactPhone" type="tel" :label="$t('client.services.certificate.form.org.contactPhone')" autocomplete="tel" testid="service-certificate-org-contact-phone" required />
+        <UiInput v-model="org.givenName" :label="$t('client.services.certificate.form.org.givenName')" :placeholder="$t('client.services.certificate.form.org.givenNamePlaceholder')" autocomplete="given-name" testid="service-certificate-org-given-name" required />
+        <UiInput v-model="org.familyName" :label="$t('client.services.certificate.form.org.familyName')" :placeholder="$t('client.services.certificate.form.org.familyNamePlaceholder')" autocomplete="family-name" testid="service-certificate-org-family-name" required />
+        <UiInput v-model="org.contactEmail" type="email" :label="$t('client.services.certificate.form.org.contactEmail')" :placeholder="$t('client.services.certificate.form.org.contactEmailPlaceholder')" autocomplete="email" testid="service-certificate-org-contact-email" required />
+        <UiInput v-model="org.contactPhone" type="tel" :label="$t('client.services.certificate.form.org.contactPhone')" :placeholder="$t('client.services.certificate.form.org.contactPhonePlaceholder')" autocomplete="tel" testid="service-certificate-org-contact-phone" required />
       </UiGrid>
     </fieldset>
 

@@ -680,7 +680,7 @@ describe('ProductFormModal', () => {
       'GET /admin/servers/modules': () => json([{ id: 'examplepanel', name: 'Example panel', source: 'Plugin', supportsReseller }]),
     })
 
-    it('offers the choice only when the group's panel plugin supports resellers, and saves it', async () => {
+    it("offers the choice only when the group's panel plugin supports resellers, and saves it", async () => {
       stubRouteTable(listsWithPanel(true))
       const { wrapper } = await mountScreen(ProductFormModal, { product: { ...stored, serverGroupId: 1 }, groups, saving: false })
 

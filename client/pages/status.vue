@@ -132,7 +132,7 @@
           <UiHeading :level="2" size="section">
             {{ t('status.history') }}
           </UiHeading>
-          <UiAlert v-if="historyError" variant="error" data-testid="status-history-error">
+          <UiAlert v-if="incidentsError" variant="error" data-testid="status-history-error">
             {{ t('status.errorDesc') }}
           </UiAlert>
           <UiEmptyState
@@ -162,9 +162,10 @@
  */
 
 import { Activity, CheckCircle } from 'lucide-vue-next'
+import { storeToRefs } from 'pinia'
 import StatusIncidentCard from '~/components/status/StatusIncidentCard.vue'
-import { useStatusApi } from '~/composables/apis/useStatusApi'
 import { SITE_STATUS_PATH } from '~/constants/siteRoutes'
+import { useStatusStore } from '~/stores/status'
 import type { SegmentedOption } from '~/types/segmentedoption'
 import { SeoPageType } from '~/types/seopagetype'
 import { StatusComponentState, StatusIncidentState, StatusUptimeWindow } from '~/types/statuspage'
@@ -189,20 +190,21 @@ useSeo({
   path: SITE_STATUS_PATH
 })
 
-/** The status page endpoints. */
-const api = useStatusApi()
+/** The status page state. */
+const status = useStatusStore()
+
+/** The overview, the uptime and the incident history, with the sentences of their failed reads. */
+const { overview, overviewError, uptime, incidents, incidentsError } = storeToRefs(status)
 
 /** The uptime window the reader chose. */
 const uptimeWindow = ref<StatusUptimeWindow>(StatusUptimeWindow.Days90)
 
-const { data: overview, pending: overviewPending, error: overviewError } =
-  await useAsyncData('status:overview', () => api.fetchOverview())
+const { pending: overviewPending } =
+  await useAsyncData('status:overview', () => status.loadOverview())
 
-const { data: uptime } =
-  await useAsyncData('status:uptime', () => api.fetchUptime(uptimeWindow.value), { watch: [uptimeWindow] })
+await useAsyncData('status:uptime', () => status.loadUptime(uptimeWindow.value), { watch: [uptimeWindow] })
 
-const { data: incidents, error: historyError } =
-  await useAsyncData('status:incidents', () => api.fetchIncidents(HISTORY_DAYS))
+await useAsyncData('status:incidents', () => status.loadIncidents(HISTORY_DAYS))
 
 /** The window choices, labelled in the reader's language. */
 const windowOptions = computed<SegmentedOption<StatusUptimeWindow>[]>(() =>

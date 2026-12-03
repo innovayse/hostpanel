@@ -36,7 +36,7 @@ import { formatCurrency } from '~/utils/formatCurrency'
 import { formatDate } from '~/utils/formatDate'
 import { UiGridTag } from '~/utils/ui/enums'
 import { usePaymentMethodNamesStore } from '~/stores/paymentmethodnames'
-import { useClientApi } from '~/composables/apis/useClientApi'
+import { useServiceManagementStore } from '~/stores/servicemanagement'
 import type { ProductLocation } from '~/types/productlocation'
 
 /** Props of ServiceDetailsCard. */
@@ -47,10 +47,11 @@ interface Props {
   currency: CurrencyInfo
 }
 
+/** The props. */
 const props = defineProps<Props>()
 
 /** Reads the locations the service's product allows, named, for the location's display name. */
-const { fetchServiceLocations } = useClientApi()
+const serviceManagement = useServiceManagementStore()
 
 /** The locations the service's product allows; empty until read, and when the read fails. */
 const productLocations = ref<ProductLocation[]>([])
@@ -71,11 +72,7 @@ const loadLocations = async (): Promise<void> => {
   if (!props.service.locationId) {
     return
   }
-  try {
-    productLocations.value = await fetchServiceLocations(String(props.service.id))
-  } catch {
-    productLocations.value = []
-  }
+  productLocations.value = await serviceManagement.fetchLocations(String(props.service.id))
 }
 
 watch(() => [props.service.id, props.service.locationId], () => void loadLocations())

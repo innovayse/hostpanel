@@ -32,24 +32,30 @@ public sealed class ConfirmMyEmailChangeHandler
     /// <summary>Wolverine message bus, for sending the notice.</summary>
     private readonly IMessageBus _bus;
 
+    /// <summary>The clock that stamps the change on the client.</summary>
+    private readonly IClock _clock;
+
     /// <summary>Initializes the handler.</summary>
     /// <param name="caller">Whose account; the command does not say, and must not.</param>
     /// <param name="identity">Reads the address the account signs in with before the change, for the notice.</param>
     /// <param name="provisioning">Checks the token and writes the new address, where this deployment owns the accounts.</param>
     /// <param name="context">The module's data context, for seeding the notice template.</param>
     /// <param name="bus">Wolverine message bus, for sending the notice.</param>
+    /// <param name="clock">The clock that stamps the change on the client.</param>
     public ConfirmMyEmailChangeHandler(
         ICurrentUserService caller,
         IIdentityProvider identity,
         IUserProvisioning provisioning,
         IHostpanelDbContext context,
-        IMessageBus bus)
+        IMessageBus bus,
+        IClock clock)
     {
         _caller = caller;
         _identity = identity;
         _provisioning = provisioning;
         _context = context;
         _bus = bus;
+        _clock = clock;
     }
 
     /// <summary>Handles <see cref="ConfirmMyEmailChangeCommand"/>.</summary>
@@ -89,7 +95,7 @@ public sealed class ConfirmMyEmailChangeHandler
         var client = await _context.Clients.FirstOrDefaultAsync(c => c.UserId == subject, ct);
         if (client is not null)
         {
-            client.RecordEmailChanged();
+            client.RecordEmailChanged(_clock.UtcNow);
             await _context.SaveChangesAsync(ct);
         }
 

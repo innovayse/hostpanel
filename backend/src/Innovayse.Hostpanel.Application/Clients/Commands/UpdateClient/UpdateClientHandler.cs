@@ -136,7 +136,7 @@ public sealed class UpdateClientHandler
             return Result.FailureCode(HostpanelErrorCodes.PHONE_NUMBER_INVALID);
         }
 
-        client.Update(cmd.FirstName, cmd.LastName, cmd.CompanyName, phone);
+        client.Update(cmd.FirstName, cmd.LastName, cmd.CompanyName, phone, _clock.UtcNow);
         client.UpdateAddress(
             cmd.Address.Street, cmd.Address.Address2, cmd.Address.City, cmd.Address.State, cmd.Address.PostCode, cmd.Address.Country);
         client.UpdatePreferences(cmd.Preferences.PaymentMethod, cmd.Preferences.BillingContact, cmd.Preferences.AdminNotes);
@@ -238,7 +238,7 @@ public sealed class UpdateClientHandler
             }
 
             // Consent to be messaged at the old address does not carry over to the new one.
-            client.RecordEmailChanged();
+            client.RecordEmailChanged(_clock.UtcNow);
             await _context.SaveChangesAsync(ct);
         }
 

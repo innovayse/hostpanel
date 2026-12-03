@@ -48,7 +48,9 @@ const isObject = (value: unknown): value is Record<string, unknown> =>
  * @returns The string, or null when absent.
  */
 const optionalString = (value: unknown): string | null => {
-  if (value === undefined || value === null) return null
+  if (value === undefined || value === null) {
+    return null
+  }
   return typeof value === 'string' ? value : refuse()
 }
 
@@ -59,8 +61,12 @@ const optionalString = (value: unknown): string | null => {
  * @returns The map, or null when absent.
  */
 const readApproverEmails = (value: unknown): Record<string, string> | null => {
-  if (value === undefined || value === null) return null
-  if (!isObject(value)) return refuse()
+  if (value === undefined || value === null) {
+    return null
+  }
+  if (!isObject(value)) {
+    return refuse()
+  }
   const emails: Record<string, string> = {}
   for (const [name, email] of Object.entries(value)) {
     emails[name] = typeof email === 'string' ? email : refuse()
@@ -75,8 +81,12 @@ const readApproverEmails = (value: unknown): Record<string, string> | null => {
  * @returns The organisation, or null when absent.
  */
 const readOrganization = (value: unknown): CertificateOrganization | null => {
-  if (value === undefined || value === null) return null
-  if (!isObject(value)) return refuse()
+  if (value === undefined || value === null) {
+    return null
+  }
+  if (!isObject(value)) {
+    return refuse()
+  }
   const organization: Record<string, string | null> = {}
   for (const key of ORGANIZATION_REQUIRED) {
     const field = value[key]
@@ -96,9 +106,15 @@ const readOrganization = (value: unknown): CertificateOrganization | null => {
  */
 const pickRequest = (body: Record<string, unknown>): CertificateRequest => {
   const { csrPem, sans, dcvMethod } = body
-  if (typeof csrPem !== 'string') return refuse()
-  if (!Array.isArray(sans) || !sans.every(name => typeof name === 'string')) return refuse()
-  if (typeof dcvMethod !== 'string' || !DCV_METHODS.includes(dcvMethod)) return refuse()
+  if (typeof csrPem !== 'string') {
+    return refuse()
+  }
+  if (!Array.isArray(sans) || !sans.every(name => typeof name === 'string')) {
+    return refuse()
+  }
+  if (typeof dcvMethod !== 'string' || !DCV_METHODS.includes(dcvMethod)) {
+    return refuse()
+  }
 
   return {
     csrPem,

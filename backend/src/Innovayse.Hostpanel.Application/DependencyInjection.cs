@@ -8,7 +8,6 @@ using Innovayse.Hostpanel.Application.Campaigns.Common;
 using Innovayse.Hostpanel.Application.Certificates.Common;
 using Innovayse.Hostpanel.Application.Clients.Commands.AcceptInvitation;
 using Innovayse.Hostpanel.Application.Common;
-using Innovayse.Hostpanel.Application.Common.Interfaces;
 using Innovayse.Hostpanel.Application.Common.Limits;
 using Innovayse.Hostpanel.Application.Fraud.Common;
 using Innovayse.Hostpanel.Application.Notifications.Channels;

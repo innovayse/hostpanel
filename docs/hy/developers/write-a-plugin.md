@@ -413,6 +413,8 @@ if (call.Host is IPluginHostPaymentApi payment)
 
 Կարգավիճակի ընթերցումը երբեք գումար չի շարժում։ Եթե հոսթը կարդում է պլագինի միջոցով արդեն փակված հաշիվ-ապրանքագրի պատվերը, և դարպասն այժմ պատասխանում է `Declined` (պայմանագիրը այն օգտագործում է նաև վերադարձի, չեղարկման և վիճարկված վճարման համար), նա հաշիվ-ապրանքագրում և վճարումների հաշվառման մեջ ոչինչ չի փոխում և վճարման սեսիայի համար մեկ անգամ էլ. փոստով տեղեկացնում է անձնակազմին, եթե հաշիվ-ապրանքագիրն ինքը չի ցույց տալիս այդ դարպասով վերադարձ։
 
+SDK 3.19.0 կամ ավելի նոր տարբերակով պլագինը կարող է պատասխանել `GatewayPaymentState.Reversed` հաստատված վճարման համար, որը շլյուզը հետ է վերցրել։ Փակված հաշիվ-ապրանքագրի համար հոսթը այն մշակում է ինչպես `Declined`. աշխատակիցներին տեղեկացվում է մեկ անգամ, իսկ հաշիվ-ապրանքագիրը և մատյանը մնում են անփոփոխ։
+
 Հոսթի պահանջած վերադարձը կրում է `RefundInstruction.TransactionId` (SDK 3.11.0 կամ ավելի նոր). այն գործարքի id-ն, որը պլագինն ինքն է հայտնել, երբ վճարումը դարձել է վճարված, կամ `null`, եթե հոսթը ունի միայն պատվերի id-ն։
 
 ### Capabilities {#capabilities}
@@ -450,6 +452,8 @@ if (call.Host is IPluginHostPaymentApi payment)
 նաև հաճախորդին տալիս էկրան։ Անհայտ անունը, երկու անգամ հայտարարված անունը, capability-ն այն տեսակի վրա, որը չի կարող այն կրել
 (`storedCredentials`՝ `Payment`-ից տարբեր տեսակի վրա, `virtualServer`՝ `Registrar`-ի վրա) կամ capability-ն առանց այն capability-ի, որ նա
 պահանջում է (`virtualServerSnapshots` առանց `virtualServer`-ի), մերժվում է նույն կերպ (`PLUGIN_CAPABILITY_NOT_ALLOWED`)։
+
+SDK 3.19.0-ում ավելացված capability-ները հոսթին հայտնի են, բայց դեռ չեն աջակցվում՝ `provisioningPanelAccountRules`, `provisioningPanelReseller`, `provisioningPanelReinstall`, `certificate`, `certificateRevoke`, `licence`, `virtualServerLocations`, `virtualServerSshKeyRequired`, `virtualServerPowerOff`, `virtualServerScheduledTerminate`, `fraudScoring`, `notificationChannel`, `accountingSync`, `signIn`։ Դրանցից մեկը հայտարարող մանիֆեստը մերժվում է `PLUGIN_CAPABILITY_NOT_ALLOWED`-ով և «does not support yet» բացատրությամբ, այնպես որ հոսթը երբեք չի տեղադրում խոստում, որը չէր կատարի։ `serverSettings` հայտարարող մանիֆեստը առանց `provisioningPanel`-ի կամ `virtualServer`-ի մերժվում է `PLUGIN_MANIFEST_SERVER_SETTINGS_NOT_ALLOWED`-ով, իսկ սերվերի կարգավորման սխալ կամ կրկնվող բանալին կամ `connectionRole` նշող կարգավորումը՝ `PLUGIN_MANIFEST_SERVER_SETTING_KEY_INVALID`-ով։
 
 Հայտարարված capability-ն ստուգվում է դասի դեմ պլագինը ակտիվացնելիս։ Եթե դասը չի իրականացնում
 capability-ի խոստացած ինտերֆեյսը, պլագինը ոչ մի բանի համար չի ակտիվանում, ներառյալ իր սեփական տեսակի կանչերը. վճարային

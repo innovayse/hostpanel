@@ -205,6 +205,29 @@ public sealed class ReadGatewayOrderTests(IntegrationTestFactory factory) : ICla
         (await LedgerOfAsync(invoiceId)).Should().ContainSingle();
     }
 
+    /// <summary>
+    /// A payment the gateway reports as <see cref="GatewayPaymentState.Reversed"/> (SDK 3.19.0) is a reversal like a declined
+    /// one: staff are told once and nothing changes on the invoice or the ledger.
+    /// </summary>
+    /// <returns>A task that completes when the test has run.</returns>
+    [Fact]
+    public async Task ReversedStateAfterPaid_TellsStaffOnceAndChangesNoMoney()
+    {
+        var plugin = PaidPlugin($"ref-{Guid.NewGuid():N}");
+        var host = BuildHost(ResolverOf(plugin));
+        var (invoiceId, orderId) = await BillingTestSeeds.SeedInvoiceWithSessionAsync(host, Gateway);
+        await ReadAsync(host, Gateway, orderId);
+        plugin.StatusResult = new(GatewayPaymentState.Reversed, null, "orderStatus:chargeback");
+
+        var reversal = await ReadAsync(host, Gateway, orderId);
+
+        reversal.Reversed.Should().ContainSingle().Which.InvoiceId.Should().Be(invoiceId);
+        var invoice = await InvoiceAsync(invoiceId);
+        invoice.Status.Should().Be(InvoiceStatus.Paid);
+        invoice.GatewayReversalNotifiedAt.Should().NotBeNull();
+        (await LedgerOfAsync(invoiceId)).Should().ContainSingle();
+    }
+
     /// <summary>A second hint for a reversal already told sends nothing and does not ask the gateway again.</summary>
     /// <returns>A task that completes when the test has run.</returns>
     [Fact]

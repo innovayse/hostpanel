@@ -410,6 +410,8 @@ if (call.Host is IPluginHostPaymentApi payment)
 
 Чтение статуса никогда не двигает деньги. Если хост читает заказ счёта, уже проведённого через плагин, и шлюз теперь отвечает `Declined` (контракт использует это значение и для возврата, отмены и спорного платежа), он ничего не меняет в счёте и учёте платежей и один раз за платёжную сессию сообщает персоналу письмом, если только счёт сам не показывает возврат через этот шлюз.
 
+Плагин на SDK 3.19.0 или новее может ответить `GatewayPaymentState.Reversed` для подтверждённого платежа, который шлюз забрал обратно. Для проведённого счёта хост обрабатывает его как `Declined`: сотрудникам сообщается один раз, а счёт и журнал остаются без изменений.
+
 Возврат, который запрашивает хост, несёт `RefundInstruction.TransactionId` (SDK 3.11.0 или новее): идентификатор транзакции, который сам плагин сообщил, когда платёж стал оплаченным, или `null`, если у хоста есть только идентификатор заказа.
 
 ### Возможности (capabilities) {#capabilities}
@@ -448,6 +450,8 @@ if (call.Host is IPluginHostPaymentApi payment)
 может дать клиенту ещё и свой экран. Неизвестное имя, имя, объявленное дважды, возможность для типа, которому её нельзя
 (`storedCredentials` не для `Payment`, `virtualServer` для `Registrar`) или возможность без той, которую она
 требует (`virtualServerSnapshots` без `virtualServer`), отклоняются так же (`PLUGIN_CAPABILITY_NOT_ALLOWED`).
+
+Возможности, добавленные в SDK 3.19.0, хосту известны, но пока не поддерживаются: `provisioningPanelAccountRules`, `provisioningPanelReseller`, `provisioningPanelReinstall`, `certificate`, `certificateRevoke`, `licence`, `virtualServerLocations`, `virtualServerSshKeyRequired`, `virtualServerPowerOff`, `virtualServerScheduledTerminate`, `fraudScoring`, `notificationChannel`, `accountingSync`, `signIn`. Манифест, объявляющий одну из них, отклоняется с `PLUGIN_CAPABILITY_NOT_ALLOWED` и пояснением «does not support yet», поэтому хост никогда не устанавливает обещание, которое не стал бы выполнять. Манифест, объявляющий `serverSettings` без `provisioningPanel` или `virtualServer`, отклоняется с `PLUGIN_MANIFEST_SERVER_SETTINGS_NOT_ALLOWED`, а неверный или повторяющийся ключ настройки сервера либо настройка с `connectionRole` — с `PLUGIN_MANIFEST_SERVER_SETTING_KEY_INVALID`.
 
 Объявленная возможность сверяется с классом при активации плагина. Если класс не реализует
 интерфейс, обещанный возможностью, плагин не активируется ни для чего, включая вызовы собственного типа: платёжный

@@ -11,7 +11,7 @@ namespace Innovayse.Hostpanel.Integration.Tests.Fixtures;
 /// modules, so a server created through the admin routes may name the panels the provisioning test doubles stand in for, as it
 /// would name the modules of an installed panel plugin.
 /// </summary>
-internal sealed class TestServerModuleCatalog : IServerModuleCatalog
+public sealed class TestServerModuleCatalog : IServerModuleCatalog
 {
     /// <summary>The display name the test modules are listed under, as a plugin's name would be.</summary>
     private const string TestPluginName = "Test panel plugin";

@@ -1,7 +1,6 @@
 using Innovayse.Hostpanel.Application.Clients.Extensions;
 using Innovayse.Hostpanel.Application.Common.Interfaces;
 using Innovayse.Hostpanel.Domain.Notifications.Enums;
-using Microsoft.EntityFrameworkCore;
 using Wolverine;
 
 namespace Innovayse.Hostpanel.Application.Notifications.Channels;
@@ -13,22 +12,17 @@ namespace Innovayse.Hostpanel.Application.Notifications.Channels;
 /// </summary>
 public sealed class ClientNotificationAddresses
 {
-    /// <summary>The data context the phone is read from.</summary>
-    private readonly IHostpanelDbContext _context;
-
-    /// <summary>The bus the sign-in address is asked through.</summary>
+    /// <summary>The bus the Clients module is asked through, for the phone and the sign-in address.</summary>
     private readonly IMessageBus _bus;
 
     /// <summary>Fingerprints the address.</summary>
     private readonly INotificationAddressFingerprints _fingerprints;
 
     /// <summary>Initializes a new instance of the <see cref="ClientNotificationAddresses"/> class.</summary>
-    /// <param name="context">The data context.</param>
     /// <param name="bus">The bus the sign-in address is asked through.</param>
     /// <param name="fingerprints">Fingerprints the address.</param>
-    public ClientNotificationAddresses(IHostpanelDbContext context, IMessageBus bus, INotificationAddressFingerprints fingerprints)
+    public ClientNotificationAddresses(IMessageBus bus, INotificationAddressFingerprints fingerprints)
     {
-        _context = context;
         _bus = bus;
         _fingerprints = fingerprints;
     }
@@ -42,10 +36,7 @@ public sealed class ClientNotificationAddresses
     {
         var address = kind switch
         {
-            NotificationAddressKind.Phone => await _context.Clients.AsNoTracking()
-                .Where(c => c.Id == clientId)
-                .Select(c => c.Phone)
-                .FirstOrDefaultAsync(ct),
+            NotificationAddressKind.Phone => await _bus.ReadClientPhoneAsync(clientId, ct),
             NotificationAddressKind.Email => (await _bus.FindClientBriefAsync(clientId, withEmail: true, ct))?.Email,
             _ => null,
         };

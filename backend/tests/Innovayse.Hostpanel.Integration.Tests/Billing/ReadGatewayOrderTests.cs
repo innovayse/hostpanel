@@ -663,7 +663,7 @@ public sealed class ReadGatewayOrderTests(IntegrationTestFactory factory) : ICla
     {
         using var scope = factory.Services.CreateScope();
         return await scope.ServiceProvider.GetRequiredService<IHostpanelDbContext>().Invoices
-            .AsNoTracking().SingleAsync(i => i.Id == invoiceId);
+            .AsNoTracking().Include(i => i.Transactions).SingleAsync(i => i.Id == invoiceId);
     }
 
     /// <summary>Reads the client ledger rows written for an invoice.</summary>

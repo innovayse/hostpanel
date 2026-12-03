@@ -47,7 +47,7 @@ Upgrade notes, read before upgrading:
 
 ### Fixed
 
-- Certificates: the alternative names of a pasted CSR were dropped, because a CSR read from PEM keeps its extensions in raw form; they are now read by their OID, so every name the CSR carries is checked and ordered.
+- Certificates: the alternative names of a pasted CSR were dropped, because the requested extensions of a CSR were not loaded and, once loaded, are kept in raw form; they are now loaded (the signature is still verified) and read by their OID, so every name the CSR carries is checked and ordered.
 - The client data export lists notification consents in a fixed order (phone, then e-mail) instead of the alphabetical order of their stored kind.
 - Billing: reading a gateway order no longer takes another payment on the invoice (a manual payment or credit) for the gateway session's own; the invoice now records which payment its gateway session settled.
 

@@ -82,9 +82,11 @@ public static class CsrInspector
         CertificateRequest request;
         try
         {
-            // The default options verify the signature, so a CSR that was altered after it was signed is refused here.
+            // These options still verify the signature, so a CSR that was altered after it was signed is refused here.
             request = CertificateRequest.LoadSigningRequestPem(
-                pem.Replace(LegacyCsrLabel, CsrLabel, StringComparison.Ordinal), HashAlgorithmName.SHA256, CertificateRequestLoadOptions.Default);
+                pem.Replace(LegacyCsrLabel, CsrLabel, StringComparison.Ordinal),
+                HashAlgorithmName.SHA256,
+                CertificateRequestLoadOptions.UnsafeLoadCertificateExtensions);
         }
         catch (CryptographicException)
         {
@@ -108,7 +110,8 @@ public static class CsrInspector
             return Result<CsrInfo>.FailureCode(HostpanelErrorCodes.CERTIFICATE_CSR_KEY_WEAK);
         }
 
-        // A request loaded from PEM keeps its extensions as plain X509Extension objects, whatever they are, so the subject
+        // The request is loaded with its requested extensions (the "unsafe" option only warns against copying them into a
+        // certificate this side signs; here they are only read). They come back as plain X509Extension objects, so the subject
         // alternative name extension is found by its object identifier and its bytes are read as one.
         var names = request.CertificateExtensions
             .Where(extension => extension.Oid?.Value == SubjectAlternativeNameOid)

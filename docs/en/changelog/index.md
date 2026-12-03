@@ -25,7 +25,7 @@ What changed in each release, in short. The full list, with every fix, is in [CH
 
 **Fixed**
 
-- Every alternative name of a pasted certificate signing request is read and ordered, not only the common name.
+- Every alternative name of a pasted certificate signing request is read and ordered, not only the common name; its signature is still verified.
 - The client data export lists consents in a fixed order.
 - A gateway order read no longer mistakes another payment on the invoice for the payment of its own gateway session.
 

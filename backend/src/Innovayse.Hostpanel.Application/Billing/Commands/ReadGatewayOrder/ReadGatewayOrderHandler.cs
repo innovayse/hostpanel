@@ -309,14 +309,13 @@ public sealed class ReadGatewayOrderHandler
 
     /// <summary>
     /// The references the payments of one gateway session can be recorded under: the session's order id, the transaction id
-    /// the gateway reports for it now, and the reference of the payment this session's own completion settled the invoice
-    /// under (never one taken by another path or session), so that reference is this session's own payment; a gateway that reports no transaction id
-    /// with a reversal is still matched to the payment it took. Payments of other sessions are recorded under their own
-    /// references and never match.
+    /// the gateway reports for it now, and the reference this session's own completion settled the invoice under (never one
+    /// taken by another path or session). A gateway that reports no transaction id with a reversal is still matched to the
+    /// payment it took. Payments of other sessions are recorded under their own references and never match.
     /// </summary>
     /// <param name="orderId">The gateway's id of the session that was read.</param>
     /// <param name="status">The gateway's status of that session.</param>
-    /// <param name="settledReference">The reference of the payment that settled the invoice, or <see langword="null"/>.</param>
+    /// <param name="settledReference">The reference this session's own payment settled the invoice under, or <see langword="null"/>.</param>
     /// <returns>The session's distinct, non-blank references (trimmed, as they were recorded).</returns>
     private static string[] SessionReferences(string orderId, GatewayPaymentStatus status, string? settledReference) =>
         new[] { orderId, status.TransactionId, settledReference }

@@ -321,7 +321,7 @@ public sealed class CertificateServiceTerminatedHandlerTests(IntegrationTestFact
             throw new NotSupportedException();
 
         /// <inheritdoc />
-        public Task<CertificateOrderStateDto> ReissueAsync(CertificateReissueRequest req, CancellationToken ct) => throw new NotSupportedException();
+        public Task<CertificateOrderStateDto> ReissueAsync(CertificateReissueInstruction req, CancellationToken ct) => throw new NotSupportedException();
 
         /// <inheritdoc />
         public Task<CertificateOrderStateDto?> RenewAsync(CertificateOrderInstruction req, string previousProvisioningRef, CancellationToken ct) =>

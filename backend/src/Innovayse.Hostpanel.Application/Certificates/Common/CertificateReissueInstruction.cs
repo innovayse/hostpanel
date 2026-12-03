@@ -2,7 +2,7 @@ using Innovayse.Hostpanel.Domain.Certificates.Enums;
 
 namespace Innovayse.Hostpanel.Application.Certificates.Common;
 
-/// <summary>A reissue for the certificate gateway. The CSR and the approver address are never logged, so the printed form leaves them out.</summary>
+/// <summary>A reissue instruction for the certificate gateway. The CSR and the approver address are never logged, so the printed form leaves them out.</summary>
 /// <param name="ServiceId">The client service.</param>
 /// <param name="ProvisioningRef">The authority's reference of the order.</param>
 /// <param name="CsrPem">The new CSR in PEM form.</param>
@@ -11,7 +11,7 @@ namespace Innovayse.Hostpanel.Application.Certificates.Common;
 /// <param name="DcvMethod">The validation method.</param>
 /// <param name="ApproverEmail">The approver address for e-mail validation.</param>
 /// <param name="ApproverEmails">The approver address per name (the common name or a SAN) for e-mail validation; a name it does not list uses <paramref name="ApproverEmail"/>.</param>
-public sealed record CertificateReissueRequest(
+public sealed record CertificateReissueInstruction(
     int ServiceId,
     string ProvisioningRef,
     string CsrPem,
@@ -21,7 +21,7 @@ public sealed record CertificateReissueRequest(
     string? ApproverEmail,
     IReadOnlyDictionary<string, string>? ApproverEmails = null)
 {
-    /// <summary>Prints the request without the CSR and the approver.</summary>
+    /// <summary>Prints the instruction without the CSR and the approver.</summary>
     /// <returns>The printed form.</returns>
-    public override string ToString() => $"{nameof(CertificateReissueRequest)} {{ {nameof(ServiceId)} = {ServiceId} }}";
+    public override string ToString() => $"{nameof(CertificateReissueInstruction)} {{ {nameof(ServiceId)} = {ServiceId} }}";
 }

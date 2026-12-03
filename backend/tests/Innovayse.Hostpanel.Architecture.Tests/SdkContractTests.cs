@@ -744,13 +744,14 @@ public sealed class SdkContractTests
         // SDK 3.5.0 added PaymentInstruction.SavePaymentMethod and GatewayPaymentStatus.SavedMethod.
         // SDK 3.11.0 added the payer and invoice details, all optional init members.
         // SDK 3.19.0 added Currency, the numeric ISO 4217 code the amount is in.
+        // SDK 3.19.0 added GatewayPaymentStatus.FailureReason, the fixed reason the gateway did not take the payment.
         typeof(PaymentInstruction).GetProperties().Select(p => p.Name).Should().BeEquivalentTo(
             "OrderNumber", "AmountMinor", "ReturnUrl", "Description", "Language", "SavePaymentMethod", "CustomerRef", "PayerEmail",
             "BillingCountry", "PayerName", "PayerPhone", "ClientTaxId", "DueAt", "Lines", "CallbackBaseUrl", "Currency");
         // SDK 3.7.0 added PaymentSession.FormPost and PaymentSession.Kind.
         typeof(PaymentSession).GetProperties().Select(p => p.Name).Should().BeEquivalentTo("GatewayOrderId", "RedirectUrl", "FormPost", "Kind");
         typeof(GatewayPaymentStatus).GetProperties().Select(p => p.Name).Should().BeEquivalentTo(
-            "State", "TransactionId", "RawStatus", "AmountMinor", "Currency", "SavedMethod");
+            "State", "TransactionId", "RawStatus", "AmountMinor", "Currency", "SavedMethod", "FailureReason");
         typeof(PluginSlot).GetProperties().Select(p => p.Name).Should().BeEquivalentTo("Id", "Area", "ContextKeys");
         typeof(PluginStatusReport).GetProperties().Select(p => p.Name).Should().BeEquivalentTo("Health", "Detail");
         typeof(HostingPanelConnection).GetProperties().Select(p => p.Name).Should().BeEquivalentTo(

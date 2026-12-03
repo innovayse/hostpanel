@@ -23,7 +23,7 @@ namespace Innovayse.Hostpanel.Application.Auth.Commands.CompleteExternalSignIn;
 
 /// <summary>
 /// Handles <see cref="CompleteExternalSignInCommand"/>: matches the state by its hash, checks the binding secret in
-/// constant time, the expiry and the single use, consumes the attempt with a conditional update, and only then lets the
+/// constant time, the expiry and the single use, consumes the attempt with a concurrency-checked save, and only then lets the
 /// plugin exchange the code. The verified identity then maps to an account by the host's rules alone:
 /// <list type="number">
 /// <item>an identity already linked signs in as its account (a second factor still applies);</item>
@@ -153,7 +153,7 @@ public sealed class CompleteExternalSignInHandler
 
         var now = _time.GetUtcNow();
         var stateHash = ExternalSignInSecrets.Hash(state);
-        var attempt = await _db.ExternalSignInAttempts.AsNoTracking()
+        var attempt = await _db.ExternalSignInAttempts
             .FirstOrDefaultAsync(a => a.StateHash == stateHash, ct);
         if (attempt is null
             || !string.Equals(attempt.ProviderKey, cmd.ProviderKey, StringComparison.Ordinal)
@@ -164,13 +164,19 @@ public sealed class CompleteExternalSignInHandler
             return Refused(HostpanelErrorCodes.EXTERNAL_SIGN_IN_UNAUTHORIZED);
         }
 
-        // Single use: the conditional update is the one place that decides which callback owns the attempt, before any
-        // plugin call, so a replayed or raced state is refused even while the first is still running.
-        var id = attempt.Id;
-        var consumed = await _db.ExternalSignInAttempts
-            .Where(a => a.Id == id && a.ConsumedAt == null && a.ExpiresAt > now)
-            .ExecuteUpdateAsync(set => set.SetProperty(a => a.ConsumedAt, now), ct);
-        if (consumed != 1)
+        // Single use: the concurrency-checked save (ConsumedAt is a concurrency token) is the one place that decides which
+        // callback owns the attempt, before any plugin call, so a replayed or raced state is refused even while the first
+        // is still running.
+        if (!attempt.TryConsume(now))
+        {
+            return Refused(HostpanelErrorCodes.EXTERNAL_SIGN_IN_UNAUTHORIZED);
+        }
+
+        try
+        {
+            await _db.SaveChangesAsync(ct);
+        }
+        catch (ConcurrencyConflictException)
         {
             return Refused(HostpanelErrorCodes.EXTERNAL_SIGN_IN_UNAUTHORIZED);
         }
@@ -422,7 +428,7 @@ public sealed class CompleteExternalSignInHandler
         var lastName = Name(identity.FamilyName);
         try
         {
-            var userId = await _accounts.CreateWithVerifiedEmailAsync(email, firstName, lastName, ct);
+            var userId = await _accounts.CreateWithVerifiedEmailAsync(new VerifiedAccountInput(email, firstName, lastName), ct);
             await _users.AddToRoleAsync(userId, Roles.Client, ct);
             await _bus.PublishAsync(new ClientRegisteredIntegrationEvent(userId, email, firstName ?? string.Empty, lastName ?? string.Empty));
             return Result<string>.Success(userId);

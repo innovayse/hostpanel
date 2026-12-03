@@ -82,6 +82,7 @@ public sealed class AccountingEventRecordConfiguration : IEntityTypeConfiguratio
         builder.HasOne<InvoiceTransaction>()
             .WithMany()
             .HasForeignKey(x => x.InvoiceTransactionId)
-            .OnDelete(DeleteBehavior.SetNull);
+            .OnDelete(DeleteBehavior.SetNull)
+            .HasConstraintName("FK_AccountingEventRecords_InvoiceTransactionId");
     }
 }

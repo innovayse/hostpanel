@@ -23,10 +23,8 @@ public interface IExternalSignInAccounts
     /// <summary>
     /// Creates an account without a password whose email is already confirmed, because the provider verified it.
     /// </summary>
-    /// <param name="email">The provider-verified email.</param>
-    /// <param name="firstName">Given name, or <see langword="null"/>.</param>
-    /// <param name="lastName">Family name, or <see langword="null"/>.</param>
+    /// <param name="input">The provider-verified email and the names the provider gave.</param>
     /// <param name="ct">Cancellation token.</param>
     /// <returns>The new account's id.</returns>
-    public Task<string> CreateWithVerifiedEmailAsync(string email, string? firstName, string? lastName, CancellationToken ct);
+    public Task<string> CreateWithVerifiedEmailAsync(VerifiedAccountInput input, CancellationToken ct);
 }

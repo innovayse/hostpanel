@@ -74,6 +74,16 @@ public sealed class ClientCredit : IClientCredit
     }
 
     /// <inheritdoc/>
+    public async Task<decimal?> ReadBalanceAsync(int clientId, CancellationToken ct)
+    {
+        return await _db.Clients
+            .AsNoTracking()
+            .Where(c => c.Id == clientId)
+            .Select(c => (decimal?)c.CreditBalance)
+            .FirstOrDefaultAsync(ct);
+    }
+
+    /// <inheritdoc/>
     public async Task<Result<ClientCreditBalance>> AddAndSaveAsync(ClientCreditChange change, CancellationToken ct)
     {
         ArgumentNullException.ThrowIfNull(change);

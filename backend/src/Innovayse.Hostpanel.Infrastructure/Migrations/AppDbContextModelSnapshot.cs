@@ -174,6 +174,7 @@ namespace Innovayse.Hostpanel.Infrastructure.Migrations
                         .HasColumnType("character varying(64)");
 
                     b.Property<DateTimeOffset?>("ConsumedAt")
+                        .IsConcurrencyToken()
                         .HasColumnType("timestamp with time zone");
 
                     b.Property<DateTimeOffset>("CreatedAt")
@@ -6884,7 +6885,8 @@ namespace Innovayse.Hostpanel.Infrastructure.Migrations
                     b.HasOne("Innovayse.Hostpanel.Domain.Billing.InvoiceTransaction", null)
                         .WithMany()
                         .HasForeignKey("InvoiceTransactionId")
-                        .OnDelete(DeleteBehavior.SetNull);
+                        .OnDelete(DeleteBehavior.SetNull)
+                        .HasConstraintName("FK_AccountingEventRecords_InvoiceTransactionId");
                 });
 
             modelBuilder.Entity("Innovayse.Hostpanel.Domain.Billing.BillableItem", b =>

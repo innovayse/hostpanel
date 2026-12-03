@@ -153,7 +153,7 @@ public sealed class PanelPluginCertificateGateway : ICertificateGateway
     }
 
     /// <inheritdoc/>
-    public async Task<CertificateOrderStateDto> ReissueAsync(CertificateReissueRequest req, CancellationToken ct)
+    public async Task<CertificateOrderStateDto> ReissueAsync(CertificateReissueInstruction req, CancellationToken ct)
     {
         ArgumentNullException.ThrowIfNull(req);
 

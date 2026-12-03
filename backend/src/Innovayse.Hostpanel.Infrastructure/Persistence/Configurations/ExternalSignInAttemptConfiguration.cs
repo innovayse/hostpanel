@@ -23,6 +23,10 @@ public sealed class ExternalSignInAttemptConfiguration : IEntityTypeConfiguratio
         builder.Property(x => x.CreatedAt).IsRequired();
         builder.Property(x => x.ExpiresAt).IsRequired();
 
+        // Single use: ConsumedAt is a concurrency token, so the UPDATE that consumes an attempt carries "ConsumedAt IS NULL" in its
+        // WHERE and of two racing callbacks only one save wins; the other gets a concurrency conflict. Tokens are not schema.
+        builder.Property(x => x.ConsumedAt).IsConcurrencyToken();
+
         // A state is looked up by its hash, and two attempts never share one.
         builder.HasIndex(x => x.StateHash).IsUnique().HasDatabaseName("IX_ExternalSignInAttempts_StateHash");
 

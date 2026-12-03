@@ -68,7 +68,7 @@ namespace Innovayse.Hostpanel.Infrastructure.Migrations
                         principalColumn: "Id",
                         onDelete: ReferentialAction.SetNull);
                     table.ForeignKey(
-                        name: "FK_AccountingEventRecords_InvoiceTransactions_InvoiceTransactionId",
+                        name: "FK_AccountingEventRecords_InvoiceTransactionId",
                         column: x => x.InvoiceTransactionId,
                         principalTable: "InvoiceTransactions",
                         principalColumn: "Id",

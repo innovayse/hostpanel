@@ -285,10 +285,7 @@ public sealed class ReadGatewayOrderHandler
             return default;
         }
 
-        var balance = await _context.Clients
-            .Where(c => c.Id == invoice.ClientId)
-            .Select(c => (decimal?)c.CreditBalance)
-            .FirstOrDefaultAsync(ct);
+        var balance = await _clientCredit.ReadBalanceAsync(invoice.ClientId, ct);
         var recovery = GatewaySurplusRecovery.Plan(surplus, balance ?? 0m);
         if (recovery.FromCredit > 0m)
         {

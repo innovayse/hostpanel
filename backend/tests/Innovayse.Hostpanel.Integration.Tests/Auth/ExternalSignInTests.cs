@@ -128,7 +128,7 @@ public sealed class ExternalSignInTests(IntegrationTestFactory factory) : IClass
         using (var scope = factory.Services.CreateScope())
         {
             userId = await scope.ServiceProvider.GetRequiredService<IExternalSignInAccounts>()
-                .CreateWithVerifiedEmailAsync($"nopassword-{Guid.NewGuid():N}@example.com", null, null, CancellationToken.None);
+                .CreateWithVerifiedEmailAsync(new VerifiedAccountInput($"nopassword-{Guid.NewGuid():N}@example.com", null, null), CancellationToken.None);
         }
 
         await AddLinkAsync(userId, Subject());

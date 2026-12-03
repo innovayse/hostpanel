@@ -487,7 +487,7 @@ public sealed class ReissueMyCertificateHandlerTests(IntegrationTestFactory fact
                 CertificateAnswer, string.Empty, "02", DateTimeOffset.UtcNow, DateTimeOffset.UtcNow.AddYears(1)));
 
         /// <inheritdoc />
-        public async Task<CertificateOrderStateDto> ReissueAsync(CertificateReissueRequest req, CancellationToken ct)
+        public async Task<CertificateOrderStateDto> ReissueAsync(CertificateReissueInstruction req, CancellationToken ct)
         {
             Interlocked.Increment(ref _reissues);
             Entered.TrySetResult();

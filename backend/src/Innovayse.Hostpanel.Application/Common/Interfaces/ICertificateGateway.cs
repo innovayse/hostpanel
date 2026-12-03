@@ -44,7 +44,7 @@ public interface ICertificateGateway
     /// <param name="req">The reissue.</param>
     /// <param name="ct">Cancellation token.</param>
     /// <returns>The order after the reissue.</returns>
-    public Task<CertificateOrderStateDto> ReissueAsync(CertificateReissueRequest req, CancellationToken ct);
+    public Task<CertificateOrderStateDto> ReissueAsync(CertificateReissueInstruction req, CancellationToken ct);
 
     /// <summary>Renews an order as a new order linked to the old one, or finds the renewal placed under the same reference.</summary>
     /// <param name="req">The new order.</param>

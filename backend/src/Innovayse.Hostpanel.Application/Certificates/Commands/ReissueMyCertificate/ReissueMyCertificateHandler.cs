@@ -148,7 +148,7 @@ public sealed class ReissueMyCertificateHandler
 
         var reissued = await PanelCall.RunAsync(
             () => _gateways.CreateFor(server).ReissueAsync(
-                new CertificateReissueRequest(
+                new CertificateReissueInstruction(
                     order.ServiceId, reference, csrPem, request.CommonName, request.Sans, request.DcvMethod, request.ApproverEmail, request.ApproverEmails), ct),
             _logger, "Reissuing a certificate", order.ServiceId, server.Id, ct,
             HostpanelErrorCodes.SERVICE_CERTIFICATE_UPSTREAM_FAILED);

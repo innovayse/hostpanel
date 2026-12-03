@@ -40,19 +40,20 @@ public sealed class ExternalSignInAccounts : IExternalSignInAccounts
 
     /// <inheritdoc/>
     public async Task<string> CreateWithVerifiedEmailAsync(
-        string email, string? firstName, string? lastName, CancellationToken ct)
+        VerifiedAccountInput input, CancellationToken ct)
     {
-        ArgumentException.ThrowIfNullOrWhiteSpace(email);
+        ArgumentNullException.ThrowIfNull(input);
+        ArgumentException.ThrowIfNullOrWhiteSpace(input.Email);
 
         var user = new AppUser
         {
-            UserName = email,
-            Email = email,
+            UserName = input.Email,
+            Email = input.Email,
 
             // The provider asserted the email is verified; that assertion is the only reason this account may exist.
             EmailConfirmed = true,
-            FirstName = firstName ?? string.Empty,
-            LastName = lastName ?? string.Empty,
+            FirstName = input.FirstName ?? string.Empty,
+            LastName = input.LastName ?? string.Empty,
         };
 
         var result = await _userManager.CreateAsync(user);

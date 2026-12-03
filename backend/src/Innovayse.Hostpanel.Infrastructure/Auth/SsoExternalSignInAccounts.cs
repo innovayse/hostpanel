@@ -17,6 +17,6 @@ public sealed class SsoExternalSignInAccounts : IExternalSignInAccounts
     public Task<bool> HasPasswordAsync(string userId, CancellationToken ct) => Task.FromResult(false);
 
     /// <inheritdoc/>
-    public Task<string> CreateWithVerifiedEmailAsync(string email, string? firstName, string? lastName, CancellationToken ct) =>
+    public Task<string> CreateWithVerifiedEmailAsync(VerifiedAccountInput input, CancellationToken ct) =>
         throw SsoModeRefusal.LocalAccountsOnly(nameof(CreateWithVerifiedEmailAsync));
 }

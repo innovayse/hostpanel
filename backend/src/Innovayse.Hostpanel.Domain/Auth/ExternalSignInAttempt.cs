@@ -7,7 +7,7 @@ namespace Innovayse.Hostpanel.Domain.Auth;
 /// <summary>
 /// One pending external sign-in: what the host generated when the browser was sent to the provider, kept until the
 /// provider sends it back. The raw <c>state</c> and the browser-binding secret are never stored, only their SHA-256
-/// hashes; the PKCE verifier is stored encrypted. An attempt is used once: it is consumed by a conditional update before
+/// hashes; the PKCE verifier is stored encrypted. An attempt is used once: it is consumed by a concurrency-checked save before
 /// the plugin is called, and an expired one is never accepted.
 /// </summary>
 public sealed class ExternalSignInAttempt : BaseEntity, IAggregateRoot
@@ -110,6 +110,20 @@ public sealed class ExternalSignInAttempt : BaseEntity, IAggregateRoot
             CreatedAt = now,
             ExpiresAt = now + Lifetime,
         };
+    }
+
+    /// <summary>Marks the attempt used; the save that persists it fails with a concurrency conflict when another callback consumed it first.</summary>
+    /// <param name="now">The moment.</param>
+    /// <returns><see langword="true"/> when the attempt was pending and unexpired, so now consumed; otherwise <see langword="false"/>.</returns>
+    public bool TryConsume(DateTimeOffset now)
+    {
+        if (ConsumedAt is not null || ExpiresAt <= now)
+        {
+            return false;
+        }
+
+        ConsumedAt = now;
+        return true;
     }
 
     /// <summary>

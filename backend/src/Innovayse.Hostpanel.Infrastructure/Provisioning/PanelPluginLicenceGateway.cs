@@ -1,6 +1,5 @@
 using Hostpanel.Sdk.Plugins.Enums;
 using Hostpanel.Sdk.Plugins.Licences;
-using Hostpanel.Sdk.Plugins.Manifest;
 using Hostpanel.Sdk.Plugins.Provisioning;
 using Hostpanel.Sdk.Plugins.Results;
 using Innovayse.Hostpanel.Application.Admin.Servers.Common;

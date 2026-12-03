@@ -292,7 +292,7 @@
           },
           "httpUnavailable": "La prueba por archivo no está disponible cuando un nombre es un comodín.",
           "approver": "Correo del aprobador",
-          "approverPlaceholder": "admin@example.com",
+          "approverPlaceholder": "admin{'@'}example.com",
           "approverFor": "Correo del aprobador para {name}",
           "approverPerNameHint": "Opcional: un buzón de aprobación por cada nombre adicional. Un nombre vacío usa el aprobador de arriba.",
           "org": {
@@ -320,7 +320,7 @@
             "divisionPlaceholder": "Departamento de TI",
             "givenNamePlaceholder": "Anna",
             "familyNamePlaceholder": "Schmidt",
-            "contactEmailPlaceholder": "contact@example.com",
+            "contactEmailPlaceholder": "contact{'@'}example.com",
             "contactPhonePlaceholder": "+49 30 1234567"
           },
           "submitOrder": "Pedir certificado",

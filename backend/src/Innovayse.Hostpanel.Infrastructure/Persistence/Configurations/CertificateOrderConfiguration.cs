@@ -31,7 +31,7 @@ public sealed class CertificateOrderConfiguration : IEntityTypeConfiguration<Cer
 
     /// <summary>Compares two approver maps by content.</summary>
     private static readonly ValueComparer<IReadOnlyDictionary<string, string>?> ApproversComparer = new(
-        (a, b) => a == null ? b == null : b != null && a.Count == b.Count && a.All(entry => b.TryGetValue(entry.Key, out var other) && other == entry.Value),
+        (a, b) => ApproversEqual(a, b),
         v => v == null ? 0 : v.OrderBy(entry => entry.Key, StringComparer.Ordinal).Aggregate(0, (hash, entry) => HashCode.Combine(hash, entry.Key, entry.Value)),
         v => v == null ? null : new Dictionary<string, string>(v, StringComparer.Ordinal));
 
@@ -130,5 +130,20 @@ public sealed class CertificateOrderConfiguration : IEntityTypeConfiguration<Cer
         builder.Ignore(x => x.IsInProgress);
         builder.Ignore(x => x.HasCertificate);
         builder.Ignore(x => x.CanStartDueRenewal);
+    }
+
+    /// <summary>Whether two approver maps hold the same names with the same addresses; kept out of the comparer's expression tree.</summary>
+    /// <param name="a">One map, or <see langword="null"/>.</param>
+    /// <param name="b">The other map, or <see langword="null"/>.</param>
+    /// <returns><see langword="true"/> when both are null or both hold the same entries.</returns>
+    private static bool ApproversEqual(IReadOnlyDictionary<string, string>? a, IReadOnlyDictionary<string, string>? b)
+    {
+        if (a is null || b is null)
+        {
+            return a is null && b is null;
+        }
+
+        return a.Count == b.Count
+            && a.All(entry => b.TryGetValue(entry.Key, out var other) && string.Equals(other, entry.Value, StringComparison.Ordinal));
     }
 }

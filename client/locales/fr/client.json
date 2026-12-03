@@ -292,7 +292,7 @@
           },
           "httpUnavailable": "La preuve par fichier n'est pas disponible lorsqu'un nom est un wildcard.",
           "approver": "E-mail de l'approbateur",
-          "approverPlaceholder": "admin@example.com",
+          "approverPlaceholder": "admin{'@'}example.com",
           "approverFor": "E-mail d'approbation pour {name}",
           "approverPerNameHint": "Facultatif : une adresse d'approbation par nom supplémentaire. Un nom laissé vide utilise l'adresse ci-dessus.",
           "org": {
@@ -320,7 +320,7 @@
             "divisionPlaceholder": "Service informatique",
             "givenNamePlaceholder": "Anna",
             "familyNamePlaceholder": "Schmidt",
-            "contactEmailPlaceholder": "contact@example.com",
+            "contactEmailPlaceholder": "contact{'@'}example.com",
             "contactPhonePlaceholder": "+49 30 1234567"
           },
           "submitOrder": "Commander le certificat",

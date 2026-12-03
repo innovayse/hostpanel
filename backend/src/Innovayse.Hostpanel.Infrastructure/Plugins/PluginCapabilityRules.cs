@@ -85,7 +85,7 @@ internal static class PluginCapabilityRules
             // The hard cut of the power, a separate promise from the graceful stop of IVirtualServerPlugin.StopServerAsync.
             [PluginCapabilities.VirtualServerPowerOff] = new(
                 typeof(IVirtualServerPowerOffPlugin), PluginType.Provisioning, PluginCapabilities.VirtualServer),
-            [PluginCapabilities.RegistrarOperations] =new(typeof(IRegistrarOperationsPlugin), PluginType.Registrar, null),
+            [PluginCapabilities.RegistrarOperations] = new(typeof(IRegistrarOperationsPlugin), PluginType.Registrar, null),
             [PluginCapabilities.RegistrarEmailForwarding] = new(typeof(IRegistrarEmailForwardingPlugin), PluginType.Registrar, null),
             [PluginCapabilities.RegistrarDnsManagement] = new(typeof(IRegistrarDnsManagementPlugin), PluginType.Registrar, null),
             [PluginCapabilities.RegistrarWhois] = new(typeof(IRegistrarWhoisPlugin), PluginType.Registrar, null),

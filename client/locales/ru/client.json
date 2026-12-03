@@ -292,7 +292,7 @@
           },
           "httpUnavailable": "Подтверждение файлом недоступно, если одно из имён — wildcard.",
           "approver": "E-mail подтверждающего",
-          "approverPlaceholder": "admin@example.com",
+          "approverPlaceholder": "admin{'@'}example.com",
           "approverFor": "E-mail подтверждающего для {name}",
           "approverPerNameHint": "Необязательно: адрес подтверждающего для каждого дополнительного имени. Пустое имя использует адрес выше.",
           "org": {
@@ -320,7 +320,7 @@
             "divisionPlaceholder": "ИТ-отдел",
             "givenNamePlaceholder": "Anna",
             "familyNamePlaceholder": "Schmidt",
-            "contactEmailPlaceholder": "contact@example.com",
+            "contactEmailPlaceholder": "contact{'@'}example.com",
             "contactPhonePlaceholder": "+49 30 1234567"
           },
           "submitOrder": "Заказать сертификат",

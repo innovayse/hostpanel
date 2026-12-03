@@ -292,7 +292,7 @@
           },
           "httpUnavailable": "Der Dateinachweis ist nicht verfügbar, wenn ein Name eine Wildcard ist.",
           "approver": "E-Mail-Adresse des Genehmigers",
-          "approverPlaceholder": "admin@example.com",
+          "approverPlaceholder": "admin{'@'}example.com",
           "approverFor": "Genehmiger-E-Mail für {name}",
           "approverPerNameHint": "Optional: eine Genehmiger-Adresse je zusätzlichem Namen. Ein leer gelassener Name verwendet die Adresse oben.",
           "org": {
@@ -320,7 +320,7 @@
             "divisionPlaceholder": "IT-Abteilung",
             "givenNamePlaceholder": "Anna",
             "familyNamePlaceholder": "Schmidt",
-            "contactEmailPlaceholder": "contact@example.com",
+            "contactEmailPlaceholder": "contact{'@'}example.com",
             "contactPhonePlaceholder": "+49 30 1234567"
           },
           "submitOrder": "Zertifikat bestellen",

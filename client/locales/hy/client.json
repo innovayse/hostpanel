@@ -294,7 +294,7 @@
           },
           "httpUnavailable": "Ֆայլով հաստատումը հասանելի չէ, երբ որևէ անուն wildcard է։",
           "approver": "Հաստատողի էլ. փոստ",
-          "approverPlaceholder": "admin@example.com",
+          "approverPlaceholder": "admin{'@'}example.com",
           "approverFor": "Հաստատողի էլ. հասցեն {name}-ի համար",
           "approverPerNameHint": "Ըստ ցանկության՝ հաստատողի հասցե յուրաքանչյուր լրացուցիչ անվան համար։ Դատարկ թողնված անունը կօգտագործի վերևի հասցեն։",
           "org": {
@@ -322,7 +322,7 @@
             "divisionPlaceholder": "ՏՏ բաժին",
             "givenNamePlaceholder": "Anna",
             "familyNamePlaceholder": "Schmidt",
-            "contactEmailPlaceholder": "contact@example.com",
+            "contactEmailPlaceholder": "contact{'@'}example.com",
             "contactPhonePlaceholder": "+49 30 1234567"
           },
           "submitOrder": "Պատվիրել վկայական",

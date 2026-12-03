@@ -244,7 +244,7 @@ describe('ServiceCertificatePanel', () => {
     const wrapper = await mountPanel()
 
     expect(has(wrapper, 'service-certificate-progress')).toBe(true)
-    expect(wrapper.find('[data-testid="service-certificate-progress"]').text()).toContain('reissue')
+    expect(wrapper.find('[data-testid="service-certificate-progress"]').text()).toContain('progress.Reissuing')
     expect(has(wrapper, 'service-certificate-download-leaf')).toBe(true)
     expect(has(wrapper, 'service-certificate-not-after')).toBe(true)
     expect(has(wrapper, 'service-certificate-reissue')).toBe(false)

@@ -1,6 +1,7 @@
 using Hostpanel.Sdk.Plugins.Manifest;
 using Innovayse.Hostpanel.Application.Admin.Servers.Common.Enums;
 using Innovayse.Hostpanel.Application.Common.Interfaces;
+using Innovayse.Hostpanel.Infrastructure.Plugins.Extensions;
 using Microsoft.EntityFrameworkCore;
 
 namespace Innovayse.Hostpanel.Infrastructure.Plugins;

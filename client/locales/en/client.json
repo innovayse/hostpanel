@@ -292,7 +292,7 @@
           },
           "httpUnavailable": "The file proof is not available when a name is a wildcard.",
           "approver": "Approver e-mail",
-          "approverPlaceholder": "admin@example.com",
+          "approverPlaceholder": "admin{'@'}example.com",
           "approverFor": "Approver e-mail for {name}",
           "approverPerNameHint": "Optional: an approver mailbox for each additional name. A name left empty uses the approver above.",
           "org": {
@@ -320,7 +320,7 @@
             "divisionPlaceholder": "IT department",
             "givenNamePlaceholder": "Anna",
             "familyNamePlaceholder": "Schmidt",
-            "contactEmailPlaceholder": "contact@example.com",
+            "contactEmailPlaceholder": "contact{'@'}example.com",
             "contactPhonePlaceholder": "+49 30 1234567"
           },
           "submitOrder": "Order certificate",

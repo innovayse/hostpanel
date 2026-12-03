@@ -25,6 +25,7 @@ using Innovayse.Hostpanel.Infrastructure.Pdf;
 using Innovayse.Hostpanel.Infrastructure.Pdf.Settings;
 using Innovayse.Hostpanel.Infrastructure.Persistence;
 using Innovayse.Hostpanel.Infrastructure.Persistence.Settings;
+using Innovayse.Hostpanel.Infrastructure.Phones;
 using Innovayse.Hostpanel.Infrastructure.Plugins;
 using Innovayse.Hostpanel.Infrastructure.Plugins.Enums;
 using Innovayse.Hostpanel.Infrastructure.Plugins.Extensions;
@@ -42,7 +43,6 @@ using Innovayse.Hostpanel.Infrastructure.Security.Settings;
 using Innovayse.Hostpanel.Infrastructure.Storage;
 using Innovayse.Hostpanel.Infrastructure.Storage.Settings;
 using Innovayse.Hostpanel.Infrastructure.Time;
-using Innovayse.Hostpanel.Infrastructure.Phones;
 using Innovayse.Hostpanel.Infrastructure.Vat;
 using Innovayse.Hostpanel.Infrastructure.Vat.Settings;
 using Innovayse.Hostpanel.Shared.Settings;
@@ -56,7 +56,6 @@ using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 using Npgsql;
-using IProvisioningProvider = Innovayse.Hostpanel.Application.Common.Interfaces.IProvisioningProvider;
 
 namespace Innovayse.Hostpanel.Infrastructure;
 

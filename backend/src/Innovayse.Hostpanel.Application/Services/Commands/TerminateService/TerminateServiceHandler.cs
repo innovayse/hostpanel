@@ -97,7 +97,7 @@ public sealed class TerminateServiceHandler
         service.Terminate(
             _clock.UtcNow, cmd.Reason, hostingAlreadyUpdated: true, platformRemovalScheduledAt: termination.RemovalScheduledAt);
 
-        if (!await TrySaveAsync(ct) && !await ReapplyAsync(service.Id, cmd.Reason, ct))
+        if (!await TrySaveAsync(ct) && !await ReapplyAsync(service.Id, cmd.Reason, termination.RemovalScheduledAt, ct))
         {
             return Result.FailureCode(SharedErrorCodes.Conflict);
         }
@@ -135,9 +135,11 @@ public sealed class TerminateServiceHandler
     /// </summary>
     /// <param name="serviceId">The service whose account the panel removed.</param>
     /// <param name="reason">The reason passed to the panel.</param>
+    /// <param name="platformRemovalScheduledAt">When the platform removes the server it kept, or <see langword="null"/>.</param>
     /// <param name="ct">Cancellation token.</param>
     /// <returns><see langword="true"/> when this call recorded the termination.</returns>
-    private async Task<bool> ReapplyAsync(int serviceId, string? reason, CancellationToken ct)
+    private async Task<bool> ReapplyAsync(
+        int serviceId, string? reason, DateTimeOffset? platformRemovalScheduledAt, CancellationToken ct)
     {
         var current = await _context.ClientServices.FirstOrDefaultAsync(s => s.Id == serviceId, ct);
         if (current is { CanTerminate: false })
@@ -148,7 +150,8 @@ public sealed class TerminateServiceHandler
 
         if (current is not null)
         {
-            current.Terminate(_clock.UtcNow, reason, hostingAlreadyUpdated: true);
+            current.Terminate(
+                _clock.UtcNow, reason, hostingAlreadyUpdated: true, platformRemovalScheduledAt: platformRemovalScheduledAt);
             if (await TrySaveAsync(ct))
             {
                 return true;

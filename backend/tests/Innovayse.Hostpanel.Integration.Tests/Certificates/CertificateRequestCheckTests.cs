@@ -1,4 +1,4 @@
-using System.Security.Cryptography;
+﻿using System.Security.Cryptography;
 using System.Security.Cryptography.X509Certificates;
 using Innovayse.Hostpanel.Application.Certificates.Common;
 using Innovayse.Hostpanel.Application.Common.Errors;
@@ -31,6 +31,17 @@ public sealed class CertificateRequestCheckTests
         result.Value!.CommonName.Should().Be("example.com");
         result.Value.Sans.Should().Equal("www.example.com");
         result.Value.KeyAlgorithm.Should().Be("RSA");
+    }
+
+    /// <summary>A signed CSR whose alternative name extension is not well-formed is refused as invalid, not thrown.</summary>
+    [Fact]
+    public void Inspect_MalformedAlternativeNames_Refused()
+    {
+        using var key = RSA.Create(2048);
+        var request = new CertificateRequest("CN=example.com", key, HashAlgorithmName.SHA256, RSASignaturePadding.Pkcs1);
+        request.CertificateExtensions.Add(new X509Extension("2.5.29.17", [0x04, 0x01, 0x00], critical: false));
+
+        CsrInspector.Inspect(request.CreateSigningRequestPem()).ErrorCode.Should().Be(HostpanelErrorCodes.CERTIFICATE_CSR_INVALID);
     }
 
     /// <summary>A 1024 bit key is too weak.</summary>

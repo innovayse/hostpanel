@@ -35,6 +35,9 @@ public sealed class ServiceChangeRequestConfiguration : IEntityTypeConfiguration
             .HasField("_options")
             .UsePropertyAccessMode(PropertyAccessMode.Field);
 
+        // The carried terms are computed from the option rows, not stored.
+        builder.Ignore(x => x.CarriedOptionTerms);
+
         // A service's plan change history, and the staff list of requests in one status (the pending queue).
         builder.HasIndex(x => x.ServiceId);
         builder.HasIndex(x => x.Status);

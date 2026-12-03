@@ -18,6 +18,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging.Abstractions;
 using Microsoft.Extensions.Options;
+using Wolverine;
 
 namespace Innovayse.Hostpanel.Integration.Tests.Notifications;
 
@@ -273,9 +274,9 @@ public sealed class ClientNotificationChannelTests(IntegrationTestFactory factor
         using var detectScope = factory.Services.CreateScope();
         var detector = new SignOnEmailChangeDetector(
             detectScope.ServiceProvider.GetRequiredService<IHostpanelDbContext>(),
+            detectScope.ServiceProvider.GetRequiredService<IMessageBus>(),
             new ThrowingFingerprints(),
-            NullLogger<SignOnEmailChangeDetector>.Instance,
-            detectScope.ServiceProvider.GetRequiredService<IClock>());
+            NullLogger<SignOnEmailChangeDetector>.Instance);
 
         var plain = () => detector.DetectAsync(subject, "ada.new@example.test", CancellationToken.None);
         await plain.Should().ThrowAsync<InvalidOperationException>("the dependency fails");

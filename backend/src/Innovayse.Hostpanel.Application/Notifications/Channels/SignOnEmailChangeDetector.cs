@@ -1,7 +1,11 @@
+using Innovayse.Hostpanel.Application.Clients.Commands.RecordClientEmailChanged;
+using Innovayse.Hostpanel.Application.Clients.Extensions;
 using Innovayse.Hostpanel.Application.Common.Interfaces;
 using Innovayse.Hostpanel.Domain.Notifications.Enums;
+using Innovayse.Hostpanel.Shared.Models;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
+using Wolverine;
 
 namespace Innovayse.Hostpanel.Application.Notifications.Channels;
 
@@ -19,8 +23,11 @@ namespace Innovayse.Hostpanel.Application.Notifications.Channels;
 /// </remarks>
 public sealed class SignOnEmailChangeDetector
 {
-    /// <summary>The data context.</summary>
+    /// <summary>The data context the consents are read from.</summary>
     private readonly IHostpanelDbContext _context;
+
+    /// <summary>The bus the Clients module is asked through, for the person's client and to record the change.</summary>
+    private readonly IMessageBus _bus;
 
     /// <summary>Fingerprints the asserted address.</summary>
     private readonly INotificationAddressFingerprints _fingerprints;
@@ -28,21 +35,21 @@ public sealed class SignOnEmailChangeDetector
     /// <summary>The logger.</summary>
     private readonly ILogger<SignOnEmailChangeDetector> _logger;
 
-    /// <summary>The clock that stamps the change on the client.</summary>
-    private readonly IClock _clock;
-
     /// <summary>Initializes a new instance of the <see cref="SignOnEmailChangeDetector"/> class.</summary>
-    /// <param name="context">The data context.</param>
+    /// <param name="context">The data context the consents are read from.</param>
+    /// <param name="bus">The bus the Clients module is asked through.</param>
     /// <param name="fingerprints">Fingerprints the asserted address.</param>
     /// <param name="logger">The logger.</param>
-    /// <param name="clock">The clock that stamps the change on the client.</param>
     public SignOnEmailChangeDetector(
-        IHostpanelDbContext context, INotificationAddressFingerprints fingerprints, ILogger<SignOnEmailChangeDetector> logger, IClock clock)
+        IHostpanelDbContext context,
+        IMessageBus bus,
+        INotificationAddressFingerprints fingerprints,
+        ILogger<SignOnEmailChangeDetector> logger)
     {
         _context = context;
+        _bus = bus;
         _fingerprints = fingerprints;
         _logger = logger;
-        _clock = clock;
     }
 
     /// <summary>
@@ -84,27 +91,24 @@ public sealed class SignOnEmailChangeDetector
             return false;
         }
 
-        var consent = await _context.Clients.AsNoTracking()
-            .Where(c => c.UserId == subject)
-            .Join(
-                _context.ClientNotificationConsents.Where(n => n.AddressKind == NotificationAddressKind.Email && n.IsGranted && n.AddressFingerprint != null),
-                c => c.Id,
-                n => n.ClientId,
-                (_, n) => n)
+        var client = await _bus.FindClientBriefBySubjectAsync(subject, ct);
+        if (client is null)
+        {
+            return false;
+        }
+
+        var consent = await _context.ClientNotificationConsents.AsNoTracking()
+            .Where(n => n.ClientId == client.Id
+                && n.AddressKind == NotificationAddressKind.Email
+                && n.IsGranted
+                && n.AddressFingerprint != null)
             .FirstOrDefaultAsync(ct);
         if (consent is null || consent.Covers(_fingerprints.Compute(NotificationAddressKind.Email, email)))
         {
             return false;
         }
 
-        var client = await _context.Clients.FirstOrDefaultAsync(c => c.Id == consent.ClientId, ct);
-        if (client is null)
-        {
-            return false;
-        }
-
-        client.RecordEmailChanged(_clock.UtcNow);
-        await _context.SaveChangesAsync(ct);
-        return true;
+        var recorded = await _bus.InvokeAsync<Result>(new RecordClientEmailChangedCommand(client.Id), ct);
+        return recorded.IsSuccess;
     }
 }

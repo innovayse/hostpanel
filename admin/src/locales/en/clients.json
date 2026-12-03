@@ -378,7 +378,6 @@
     },
     "choosePackage": "Choose a package",
     "licence": {
-      "title": "Licence",
       "productId": "Vendor product",
       "binding": "Bound to",
       "bindingKindLabel": "Binding type",

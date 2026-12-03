@@ -378,7 +378,6 @@
     },
     "choosePackage": "Выберите тариф",
     "licence": {
-      "title": "Лицензия",
       "productId": "Продукт поставщика",
       "binding": "Привязана к",
       "bindingKindLabel": "Тип привязки",

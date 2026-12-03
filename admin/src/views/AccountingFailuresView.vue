@@ -36,7 +36,7 @@ import { UiDialogVariant } from '@/utils/ui/dialog'
 import type { UiMenuAction } from '@/utils/ui/menu'
 import { UiTextSize, UiTextTone } from '@/utils/ui/text'
 
-const { t, te } = useI18n()
+const { t } = useI18n()
 
 /** The failed deliveries store: owns the list, the load state and the retry. */
 const store = useAccountingEventsStore()
@@ -68,6 +68,28 @@ const load = (): Promise<void> => store.fetchPage(page.value, appliedSearch.valu
 // Every change of the search or the page loads the list the address names.
 loadOnChange(load)
 
+/** Locale key of the sentence for each last error code this panel knows. */
+const ERROR_LABEL_KEYS: Readonly<Record<string, string>> = {
+  'ACCOUNTING_PLUGIN_FAILED': 'billing.accountingFailures.error.ACCOUNTING_PLUGIN_FAILED',
+  'ACCOUNTING_PLUGIN_TIMED_OUT': 'billing.accountingFailures.error.ACCOUNTING_PLUGIN_TIMED_OUT',
+  'ACCOUNTING_ATTEMPT_ABANDONED': 'billing.accountingFailures.error.ACCOUNTING_ATTEMPT_ABANDONED',
+  'ACCOUNTING_DOCUMENT_UNAVAILABLE': 'billing.accountingFailures.error.ACCOUNTING_DOCUMENT_UNAVAILABLE',
+}
+
+/** Locale key of the name of each event kind this panel knows. */
+const KIND_LABEL_KEYS: Readonly<Record<string, string>> = {
+  'InvoiceIssued': 'billing.accountingFailures.kindLabel.InvoiceIssued',
+  'InvoiceUpdated': 'billing.accountingFailures.kindLabel.InvoiceUpdated',
+  'InvoicePaid': 'billing.accountingFailures.kindLabel.InvoicePaid',
+  'InvoiceVoided': 'billing.accountingFailures.kindLabel.InvoiceVoided',
+  'PaymentRecorded': 'billing.accountingFailures.kindLabel.PaymentRecorded',
+  'PaymentReversed': 'billing.accountingFailures.kindLabel.PaymentReversed',
+  'Refunded': 'billing.accountingFailures.kindLabel.Refunded',
+  'CreditNoteIssued': 'billing.accountingFailures.kindLabel.CreditNoteIssued',
+  'CreditNoteVoided': 'billing.accountingFailures.kindLabel.CreditNoteVoided',
+  'CreditNoteApplied': 'billing.accountingFailures.kindLabel.CreditNoteApplied',
+}
+
 /**
  * Gives the label of a last error code.
  *
@@ -78,8 +100,8 @@ const errorLabel = (code: string | null): string => {
   if (code === null) {
     return EMPTY_VALUE
   }
-  const key = `billing.accountingFailures.error.${code}`
-  return te(key) ? t(key) : code
+  const key = ERROR_LABEL_KEYS[code]
+  return key === undefined ? code : t(key)
 }
 
 /**
@@ -89,8 +111,8 @@ const errorLabel = (code: string | null): string => {
  * @returns The localized name, the bare kind for one this panel does not know.
  */
 const kindLabel = (kind: string): string => {
-  const key = `billing.accountingFailures.kindLabel.${kind}`
-  return te(key) ? t(key) : kind
+  const key = KIND_LABEL_KEYS[kind]
+  return key === undefined ? kind : t(key)
 }
 
 /**

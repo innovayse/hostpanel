@@ -55,7 +55,7 @@ import { UiCardRole } from '@/utils/ui/table'
 import { UiLabelVariant, UiTextSize, UiTextTone } from '@/utils/ui/text'
 import schema from '@/views/NotificationChannelsView.schema'
 
-const { t, te } = useI18n()
+const { t } = useI18n()
 
 /** Notification channels store: the channels, the kinds and languages to choose from, and the refusal sentences. */
 const store = useNotificationChannelsStore()
@@ -107,6 +107,49 @@ const statusFilterOptions = computed<UiSelectOption<string>[]>(() => [
   ...Object.values(NotificationDeliveryStatus).map((status) => ({ value: status, label: statusLabel(status) })),
 ])
 
+/** Locale key of the name of each language the panel knows. */
+const LANGUAGE_NAME_KEYS: Readonly<Record<string, string>> = {
+  'en': 'notificationChannels.languages.en',
+  'ru': 'notificationChannels.languages.ru',
+  'hy': 'notificationChannels.languages.hy',
+  'de': 'notificationChannels.languages.de',
+  'es': 'notificationChannels.languages.es',
+}
+
+/** Locale key of the name of each event kind the panel knows. */
+const KIND_LABEL_KEYS: Readonly<Record<string, string>> = {
+  'order.created': 'notificationChannels.kinds.order.created.label',
+  'invoice.paid': 'notificationChannels.kinds.invoice.paid.label',
+  'invoice.overdue': 'notificationChannels.kinds.invoice.overdue.label',
+  'ticket.opened': 'notificationChannels.kinds.ticket.opened.label',
+  'ticket.client_replied': 'notificationChannels.kinds.ticket.client_replied.label',
+  'service.suspended': 'notificationChannels.kinds.service.suspended.label',
+  'service.provisioning_failed': 'notificationChannels.kinds.service.provisioning_failed.label',
+  'domain.registration_failed': 'notificationChannels.kinds.domain.registration_failed.label',
+  'contact.message': 'notificationChannels.kinds.contact.message.label',
+}
+
+/** Locale key of the one-line help of each event kind the panel knows. */
+const KIND_HINT_KEYS: Readonly<Record<string, string>> = {
+  'order.created': 'notificationChannels.kinds.order.created.hint',
+  'invoice.paid': 'notificationChannels.kinds.invoice.paid.hint',
+  'invoice.overdue': 'notificationChannels.kinds.invoice.overdue.hint',
+  'ticket.opened': 'notificationChannels.kinds.ticket.opened.hint',
+  'ticket.client_replied': 'notificationChannels.kinds.ticket.client_replied.hint',
+  'service.suspended': 'notificationChannels.kinds.service.suspended.hint',
+  'service.provisioning_failed': 'notificationChannels.kinds.service.provisioning_failed.hint',
+  'domain.registration_failed': 'notificationChannels.kinds.domain.registration_failed.hint',
+  'contact.message': 'notificationChannels.kinds.contact.message.hint',
+}
+
+/** Locale key of the name of each event kind as a client reads it. */
+const CLIENT_KIND_LABEL_KEYS: Readonly<Record<string, string>> = {
+  'invoice.paid': 'notificationChannels.clientKinds.invoice.paid',
+  'invoice.overdue': 'notificationChannels.clientKinds.invoice.overdue',
+  'service.suspended': 'notificationChannels.clientKinds.service.suspended',
+  'ticket.staff_replied': 'notificationChannels.clientKinds.ticket.staff_replied',
+}
+
 /**
  * The name of a language in the interface language.
  *
@@ -114,8 +157,8 @@ const statusFilterOptions = computed<UiSelectOption<string>[]>(() => [
  * @returns The localized name, or the code itself when no name is shipped for it.
  */
 const languageName = (locale: string): string => {
-  const key = `notificationChannels.languages.${locale}`
-  return te(key) ? t(key) : locale
+  const key = LANGUAGE_NAME_KEYS[locale]
+  return key === undefined ? locale : t(key)
 }
 
 /**
@@ -125,8 +168,8 @@ const languageName = (locale: string): string => {
  * @returns The localized label, or the kind itself when none is shipped for it.
  */
 const kindLabel = (kind: string): string => {
-  const key = `notificationChannels.kinds.${kind}.label`
-  return te(key) ? t(key) : kind
+  const key = KIND_LABEL_KEYS[kind]
+  return key === undefined ? kind : t(key)
 }
 
 /**
@@ -136,8 +179,8 @@ const kindLabel = (kind: string): string => {
  * @returns The localized client-facing label, or the kind itself when none is shipped for it.
  */
 const clientKindLabel = (kind: string): string => {
-  const key = `notificationChannels.clientKinds.${kind}`
-  return te(key) ? t(key) : kind
+  const key = CLIENT_KIND_LABEL_KEYS[kind]
+  return key === undefined ? kind : t(key)
 }
 
 /**
@@ -147,8 +190,8 @@ const clientKindLabel = (kind: string): string => {
  * @returns The localized help, or an empty string when none is shipped for it.
  */
 const kindHint = (kind: string): string => {
-  const key = `notificationChannels.kinds.${kind}.hint`
-  return te(key) ? t(key) : ''
+  const key = KIND_HINT_KEYS[kind]
+  return key === undefined ? '' : t(key)
 }
 
 /**

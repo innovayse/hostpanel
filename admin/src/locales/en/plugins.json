@@ -35,11 +35,16 @@
     },
     "capabilities": {
       "accountingSync": "Keep an accounting system in step with invoices and payments",
+      "certificate": "Issue and manage certificates on a certificate authority",
+      "certificateRevoke": "Revoke an issued certificate",
       "endpoints": "Add its own pages, menus and widgets to the panels",
       "fraudScoring": "Rate the fraud risk of a registration or an order",
+      "licence": "Issue and manage software licences",
+      "notificationChannel": "Receive the business events staff chose, as a notification channel",
       "paymentReturn": "Complete a payment from the payer's return from the gateway",
       "provisioningPanel": "Create and manage hosting accounts on a control panel",
       "provisioningPanelAccount": "Read a single hosting account from a control panel",
+      "provisioningPanelAccountRules": "Check the user name and domain a control panel accepts",
       "provisioningPanelLogin": "Sign clients in to their hosting control panel",
       "provisioningPanelPackages": "List the packages a control panel offers",
       "registrarBalance": "Read the balance of the registrar account",
@@ -60,6 +65,11 @@
       "virtualServerConsole": "Open a console to a virtual server",
       "virtualServerFirewall": "Manage the firewall rules of virtual servers",
       "virtualServerList": "List the virtual servers of a platform",
+      "provisioningPanelReinstall": "Reinstall a hosting account from its package",
+      "provisioningPanelReseller": "Create and list reseller accounts on a control panel",
+      "virtualServerLocations": "List the locations a virtual server can be created in",
+      "virtualServerPowerOff": "Power off a virtual server at once",
+      "virtualServerScheduledTerminate": "Remove a terminated virtual server at a later date",
       "virtualServerSnapshots": "Manage snapshots of virtual servers",
       "virtualServerSshKeyRequired": "Require an SSH key to create a virtual server"
     }

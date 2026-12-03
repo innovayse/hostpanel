@@ -26,7 +26,9 @@ import UiHeading from '@/components/ui/UiHeading.vue'
 import UiLabel from '@/components/ui/UiLabel.vue'
 import UiLink from '@/components/ui/UiLink.vue'
 import UiPageHeader from '@/components/ui/UiPageHeader.vue'
+import UiRowActions from '@/components/ui/UiRowActions.vue'
 import UiSelect from '@/components/ui/UiSelect.vue'
+import UiSkeletonBar from '@/components/ui/UiSkeletonBar.vue'
 import UiStack from '@/components/ui/UiStack.vue'
 import UiTableBody from '@/components/ui/UiTableBody.vue'
 import UiTableCell from '@/components/ui/UiTableCell.vue'
@@ -37,6 +39,7 @@ import UiText from '@/components/ui/UiText.vue'
 import { useOutcomeToast } from '@/composables/useOutcomeToast'
 import { EMPTY_VALUE, formatDateTime } from '@/lib/format'
 import { deliveryTone, isChannelDirty, outcomeTone, withKind } from '@/lib/notificationChannels'
+import { Icon } from '@/lib/icons'
 import { ownValue } from '@/lib/ownLookup'
 import { AppRoute } from '@/lib/routes'
 import { schemaHeader } from '@/lib/schemaHeader'
@@ -48,12 +51,14 @@ import type {
   NotificationDelivery,
   NotificationTestResult,
 } from '@/types/notificationChannel'
+import { UiActionKind } from '@/utils/ui/actions'
 import { UiButtonVariant } from '@/utils/ui/button'
 import { UiTableDensity } from '@/utils/ui/injection'
-import { UiAlignItems, UiDirection, UiGap } from '@/utils/ui/layout'
+import { UiAlignItems, UiDirection, UiGap, UiWidth } from '@/utils/ui/layout'
+import type { UiMenuAction } from '@/utils/ui/menu'
 import type { UiSelectOption } from '@/utils/ui/select'
 import { UiCardRole } from '@/utils/ui/table'
-import { UiLabelVariant, UiTextSize, UiTextTone } from '@/utils/ui/text'
+import { UiLabelVariant, UiTextSize, UiTextTag, UiTextTone } from '@/utils/ui/text'
 import schema from '@/views/NotificationChannelsView.schema'
 
 const { t } = useI18n()
@@ -68,7 +73,7 @@ const toast = useOutcomeToast()
 const drafts = reactive<Record<string, NotificationChannelSettings>>({})
 
 /** How the last test of each channel ended, by plugin id. */
-const results = reactive<Record<string, NotificationTestResult>>({})
+const results = reactive(new Map<string, NotificationTestResult>())
 
 /** True until the first read has finished: the cards draw as placeholders. */
 const reading = computed<boolean>(() => !store.loaded && store.error === null)
@@ -302,7 +307,7 @@ const save = async (channel: NotificationChannel): Promise<void> => {
  * @returns The outcome, or an empty list when no test has been sent since the page opened.
  */
 const testResults = (pluginId: string): NotificationTestResult[] => {
-  const result = ownValue(results, pluginId)
+  const result = results.get(pluginId)
   return result === undefined ? [] : [result]
 }
 
@@ -312,13 +317,13 @@ const testResults = (pluginId: string): NotificationTestResult[] => {
  * @param channel - The channel.
  */
 const sendTest = async (channel: NotificationChannel): Promise<void> => {
-  delete results[channel.pluginId]
+  results.delete(channel.pluginId)
   const result = await store.sendTest(channel.pluginId)
   if (result === null) {
     toast.show(store.actionError ?? t('notificationChannels.testRefused'), true)
     return
   }
-  results[channel.pluginId] = result
+  results.set(channel.pluginId, result)
   toast.show(t(`notificationChannels.outcomes.${result.outcome}`), outcomeTone(result.outcome) === 'danger')
 }
 
@@ -362,6 +367,23 @@ const filterStatus = (value: string): void => {
 const channelName = (pluginId: string): string => store.channels.find((channel) => channel.pluginId === pluginId)?.name ?? pluginId
 
 /**
+ * The row actions of a delivery: a retry where the API allows one.
+ *
+ * @param delivery - The delivery.
+ * @returns The actions of the row; none when it may not be queued again.
+ */
+const rowActions = (delivery: NotificationDelivery): UiMenuAction[] =>
+  delivery.canRetry
+    ? [{
+        label: t('shared.retry'),
+        icon: Icon.Refresh,
+        disabled: store.retryingId !== null,
+        testid: `notification-delivery-${delivery.id}-retry`,
+        onSelect: () => { void retry(delivery) },
+      }]
+    : []
+
+/**
  * Queues a delivery again and tells how it went.
  *
  * @param delivery - The delivery.
@@ -393,12 +415,22 @@ onMounted(() => {
       @retry="store.fetchChannels()"
     />
 
-    <UiCard v-else-if="reading" loading :skeleton-lines="5" padding="md" data-testid="notification-channels-loading" />
+    <UiGrid v-else-if="reading" :columns="2" aria-busy="true" data-testid="notification-channels-loading">
+      <UiCard v-for="placeholder in 2" :key="placeholder" padding="md">
+        <UiStack :gap="UiGap.Md" aria-hidden="true">
+          <UiSkeletonBar :width="UiWidth.Md" class="h-5 rounded" />
+          <UiSkeletonBar :width="UiWidth.Full" class="h-9 rounded" />
+          <UiSkeletonBar :width="UiWidth.TwoThirds" class="h-4 rounded" />
+          <UiSkeletonBar :width="UiWidth.Full" class="h-4 rounded" />
+          <UiSkeletonBar :width="UiWidth.Sm" class="h-9 rounded" />
+        </UiStack>
+      </UiCard>
+    </UiGrid>
 
     <UiCard v-else-if="store.channels.length === 0" padding="md" data-testid="notification-channels-empty">
       <UiEmptyState :title="t('notificationChannels.empty.title')" :description="t('notificationChannels.empty.description')">
         <template #actions>
-          <UiLink :to="AppRoute.Plugins" :variant="UiButtonVariant.Secondary" data-testid="notification-channels-plugins-link">
+          <UiLink :to="AppRoute.Plugins" :variant="UiButtonVariant.Secondary" :action="UiActionKind.Open" data-testid="notification-channels-plugins-link">
             {{ t('notificationChannels.empty.action') }}
           </UiLink>
         </template>
@@ -454,10 +486,10 @@ onMounted(() => {
                 :aria-label="kindLabel(kind)"
                 @update:model-value="setKind(channel, kind, Boolean($event))"
               />
-              <span class="min-w-0">
-                <span class="block text-sm text-text-primary">{{ kindLabel(kind) }}</span>
-                <span v-if="kindHint(kind)" class="block text-xs text-text-muted">{{ kindHint(kind) }}</span>
-              </span>
+              <UiStack :gap="UiGap.None" class="min-w-0">
+                <UiText :as="UiTextTag.Span" :size="UiTextSize.Sm" :tone="UiTextTone.Primary">{{ kindLabel(kind) }}</UiText>
+                <UiText v-if="kindHint(kind)" :as="UiTextTag.Span" :size="UiTextSize.Xs" :tone="UiTextTone.Muted">{{ kindHint(kind) }}</UiText>
+              </UiStack>
             </UiLabel>
           </fieldset>
 
@@ -491,13 +523,14 @@ onMounted(() => {
                 :aria-label="clientKindLabel(kind)"
                 @update:model-value="setClientKind(channel, kind, Boolean($event))"
               />
-              <span class="block min-w-0 text-sm text-text-primary">{{ clientKindLabel(kind) }}</span>
+              <UiText :as="UiTextTag.Span" :size="UiTextSize.Sm" :tone="UiTextTone.Primary" class="min-w-0">{{ clientKindLabel(kind) }}</UiText>
             </UiLabel>
           </fieldset>
 
           <UiStack :direction="UiDirection.Row" :gap="UiGap.Sm" wrap>
             <UiButton
               :variant="UiButtonVariant.Primary"
+              :action="UiActionKind.Save"
               :loading="store.savingId === channel.pluginId"
               :disabled="!dirty(channel) || store.savingId !== null"
               :data-testid="`notification-channel-${channel.pluginId}-save`"
@@ -507,6 +540,7 @@ onMounted(() => {
             </UiButton>
             <UiButton
               :variant="UiButtonVariant.Ghost"
+              :action="UiActionKind.Cancel"
               :disabled="!dirty(channel)"
               :data-testid="`notification-channel-${channel.pluginId}-discard`"
               @click="discard(channel)"
@@ -515,6 +549,7 @@ onMounted(() => {
             </UiButton>
             <UiButton
               :variant="UiButtonVariant.Secondary"
+              :action="UiActionKind.Test"
               :loading="store.testingId === channel.pluginId"
               :disabled="store.testingId !== null || dirty(channel)"
               :data-testid="`notification-channel-${channel.pluginId}-test`"
@@ -534,7 +569,7 @@ onMounted(() => {
             :data-testid="`notification-channel-${channel.pluginId}-result`"
           >
             {{ t(`notificationChannels.outcomes.${result.outcome}`) }}
-            <code v-if="result.reason" class="ml-1 break-all font-mono text-xs">{{ result.reason }}</code>
+            <UiText v-if="result.reason" :as="UiTextTag.Code" :size="UiTextSize.Xs" class="ml-1 break-all font-mono">{{ result.reason }}</UiText>
           </UiAlert>
         </UiStack>
       </UiCard>
@@ -624,26 +659,17 @@ onMounted(() => {
             </UiTableCell>
             <UiTableCell numeric>{{ delivery.attempts }}</UiTableCell>
             <UiTableCell muted>
-              <code v-if="delivery.lastErrorCode" class="break-all font-mono text-xs">{{ delivery.lastErrorCode }}</code>
+              <UiText v-if="delivery.lastErrorCode" :as="UiTextTag.Code" :size="UiTextSize.Xs" class="break-all font-mono">{{ delivery.lastErrorCode }}</UiText>
               <template v-else>{{ EMPTY_VALUE }}</template>
             </UiTableCell>
             <UiTableCell muted>{{ formatDateTime(delivery.createdAt) }}</UiTableCell>
             <UiTableCell muted>{{ formatDateTime(delivery.completedAt) }}</UiTableCell>
             <UiTableCell :data-testid="`notification-delivery-${delivery.id}-text`">
-              <span v-if="delivery.text !== null" class="whitespace-pre-wrap break-words">{{ delivery.text }}</span>
-              <span v-else class="text-text-muted italic">{{ t('notificationChannels.history.notKept') }}</span>
+              <UiText v-if="delivery.text !== null" :as="UiTextTag.Span" class="whitespace-pre-wrap">{{ delivery.text }}</UiText>
+              <UiText v-else :as="UiTextTag.Span" :tone="UiTextTone.Muted" class="italic">{{ t('notificationChannels.history.notKept') }}</UiText>
             </UiTableCell>
             <UiTableCell actions>
-              <UiButton
-                v-if="delivery.canRetry"
-                :variant="UiButtonVariant.Secondary"
-                :loading="store.retryingId === delivery.id"
-                :disabled="store.retryingId !== null"
-                :data-testid="`notification-delivery-${delivery.id}-retry`"
-                @click="retry(delivery)"
-              >
-                {{ t('shared.retry') }}
-              </UiButton>
+              <UiRowActions :actions="rowActions(delivery)" />
             </UiTableCell>
           </UiTableRow>
         </UiTableBody>

@@ -402,8 +402,8 @@ public class PortalSettingKeysTests
         var prefix = "https://analytics.example.com/";
         var atLimit = prefix + new string('a', PortalSettingKeys.AnalyticsScriptUrlMaxLength - prefix.Length);
 
-        Assert.True(pattern.Regex.IsMatch(atLimit));
-        Assert.False(pattern.Regex.IsMatch(atLimit + "a"));
+        Assert.Matches(pattern.Regex, atLimit);
+        Assert.DoesNotMatch(pattern.Regex, atLimit + "a");
     }
 
     /// <summary>The analytics script address seeds empty, so an operator can switch the tag off.</summary>

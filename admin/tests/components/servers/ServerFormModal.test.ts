@@ -3,11 +3,14 @@
  * null), the edited server loaded with blank secrets and their stored state with a clear option, and the API's sentences shown with a switch
  * to the tab that holds the refused field.
  */
-import { describe, expect, it } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { mount } from '@vue/test-utils'
 import { nextTick } from 'vue'
+import { createPinia } from 'pinia'
 import ServerFormModal from '@/components/servers/ServerFormModal.vue'
 import { createTestI18n } from '../../helpers/i18n'
+import { json } from '../../helpers/fetch'
+import { stubRouteTable } from '../../helpers/routes'
 import { optionValues, pickOption, selectText } from '../../helpers/select'
 import { serverDto, serverModuleOptionDtos } from '../../helpers/serverFixtures'
 import { ServerModuleSource } from '@/types/serverenums'
@@ -21,10 +24,19 @@ import { ServerModuleSource } from '@/types/serverenums'
 const mountModal = (props: Record<string, unknown> = {}) =>
   mount(ServerFormModal, {
     props: { server: null, saving: false, moduleOptions: serverModuleOptionDtos(), ...props },
-    global: { plugins: [createTestI18n()], stubs: { teleport: true } },
+    global: { plugins: [createTestI18n(), createPinia()], stubs: { teleport: true } },
   })
 
 describe('ServerFormModal', () => {
+  beforeEach(() => {
+    // The plugin's own fields load through the servers store; these tests have none.
+    stubRouteTable({ 'GET /admin/servers/plugin-settings': () => json([]) })
+  })
+
+  afterEach(() => {
+    vi.unstubAllGlobals()
+  })
+
   it('opens on the general tab and switches tabs', async () => {
     const wrapper = mountModal()
 

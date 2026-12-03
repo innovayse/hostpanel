@@ -175,11 +175,11 @@ watch(() => [props.serviceId, props.serviceStatus], load)
         </UiStack>
         <UiStack :gap="UiGap.Xs">
           <UiLabel :variant="UiLabelVariant.Field">{{ t('clients.clientServiceDetail.licence.status') }}</UiLabel>
-          <div>
+          <UiStack :direction="UiDirection.Row">
             <UiBadge :tone="licenceStatusTone(store.licence.status)" data-testid="service-licence-status">
               {{ licenceStatusLabel(store.licence.status) }}
             </UiBadge>
-          </div>
+          </UiStack>
         </UiStack>
         <UiStack :gap="UiGap.Xs">
           <UiLabel :variant="UiLabelVariant.Field">{{ t('clients.clientServiceDetail.licence.expires') }}</UiLabel>

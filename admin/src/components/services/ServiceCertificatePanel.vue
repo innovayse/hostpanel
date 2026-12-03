@@ -240,11 +240,11 @@ watch(() => props.serviceId, load)
     <UiGrid v-if="store.certificate !== null" :columns="2" :gap="UiGap.Sm" container>
       <UiStack :gap="UiGap.Xs">
         <UiLabel :variant="UiLabelVariant.Field">{{ t('clients.clientServiceDetail.certificate.status') }}</UiLabel>
-        <div>
+        <UiStack :direction="UiDirection.Row">
           <UiBadge :tone="certificateStatusTone(store.certificate.status)" data-testid="service-certificate-status">
             {{ certificateStatusLabel(store.certificate.status) }}
           </UiBadge>
-        </div>
+        </UiStack>
       </UiStack>
       <UiStack :gap="UiGap.Xs">
         <UiLabel :variant="UiLabelVariant.Field">{{ t('clients.clientServiceDetail.certificate.product') }}</UiLabel>

@@ -118,10 +118,28 @@ export const PluginCapability = {
   ProvisioningPanelPackages: 'provisioningPanelPackages',
   /** A panel plugin that reads one account by its reference. */
   ProvisioningPanelAccount: 'provisioningPanelAccount',
+  /** A panel plugin that tells whether the panel would take a user name and a domain, so the host refuses one when it is saved. */
+  ProvisioningPanelAccountRules: 'provisioningPanelAccountRules',
+  /** A panel plugin that creates and lists reseller accounts. */
+  ProvisioningPanelReseller: 'provisioningPanelReseller',
+  /** A panel plugin that reinstalls an account from its package. */
+  ProvisioningPanelReinstall: 'provisioningPanelReinstall',
+  /** A provisioning plugin that runs the operations of a certificate authority. */
+  Certificate: 'certificate',
+  /** A certificate plugin whose authority can revoke an issued certificate. */
+  CertificateRevoke: 'certificateRevoke',
+  /** A provisioning plugin that runs the operations of a software licence vendor. */
+  Licence: 'licence',
   /** A provisioning plugin that runs the operations of a virtual server or cloud platform. */
   VirtualServer: 'virtualServer',
   /** A virtual server plugin that lists the servers a platform holds. */
   VirtualServerList: 'virtualServerList',
+  /** A virtual server plugin that lists the locations a server can be created in. */
+  VirtualServerLocations: 'virtualServerLocations',
+  /** A virtual server plugin that offers a hard power off next to the graceful stop. */
+  VirtualServerPowerOff: 'virtualServerPowerOff',
+  /** A virtual server plugin whose platform may remove a terminated server only at a later date. */
+  VirtualServerScheduledTerminate: 'virtualServerScheduledTerminate',
   /** A virtual server plugin that manages snapshots. */
   VirtualServerSnapshots: 'virtualServerSnapshots',
   /** A virtual server plugin that manages backups. */
@@ -154,6 +172,8 @@ export const PluginCapability = {
   RegistrarBalance: 'registrarBalance',
   /** A plugin of any type that also signs clients in with an external identity provider. */
   SignIn: 'signIn',
+  /** A plugin of any type that also receives the business events staff chose for it, as a notification channel. */
+  NotificationChannel: 'notificationChannel',
 } as const
 
 /** One of the {@link PluginCapability} values. */

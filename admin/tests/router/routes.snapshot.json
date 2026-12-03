@@ -237,6 +237,10 @@
             "component": "GatewayLogView.vue"
           },
           {
+            "path": "accounting-failures",
+            "component": "AccountingFailuresView.vue"
+          },
+          {
             "path": "payment-claims",
             "component": "PaymentClaimsView.vue"
           },
@@ -549,6 +553,10 @@
       {
         "path": "settings/email-templates",
         "component": "EmailTemplatesView.vue"
+      },
+      {
+        "path": "settings/notification-channels",
+        "component": "NotificationChannelsView.vue"
       },
       {
         "path": "settings/products",

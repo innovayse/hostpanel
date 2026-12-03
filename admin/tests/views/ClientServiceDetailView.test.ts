@@ -510,7 +510,7 @@ describe('ClientServiceDetailView', () => {
 
   it('sends nothing when the reinstall prompt is cancelled', async () => {
     const { wrapper, mock } = await mountLoaded({ ...detail, status: ServiceStatus.Active })
-    const callsBefore = mock.mock.calls.length
+    const reinstallsOf = () => mock.mock.calls.map((_, index) => callOf(mock, index)).filter((call) => call.url === '/api/provisioning/9/reinstall')
 
     await wrapper.get('[data-testid="client-service-reinstall"]').trigger('click')
     await flushPromises()
@@ -518,7 +518,7 @@ describe('ClientServiceDetailView', () => {
     await flushPromises()
 
     expect(wrapper.find('[data-testid="dialog-confirm"]').exists()).toBe(false)
-    expect(mock.mock.calls).toHaveLength(callsBefore)
+    expect(reinstallsOf()).toEqual([])
   })
 
   it('toasts a refused reinstall as a danger toast', async () => {

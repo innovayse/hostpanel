@@ -10,17 +10,16 @@
 import { computed, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import UiBadge from '@/components/ui/UiBadge.vue'
-import UiButton from '@/components/ui/UiButton.vue'
-import UiCard from '@/components/ui/UiCard.vue'
 import UiDataTable from '@/components/ui/UiDataTable.vue'
 import UiHeading from '@/components/ui/UiHeading.vue'
 import UiLink from '@/components/ui/UiLink.vue'
-import UiStack from '@/components/ui/UiStack.vue'
+import UiRowActions from '@/components/ui/UiRowActions.vue'
 import UiTableBody from '@/components/ui/UiTableBody.vue'
 import UiTableCell from '@/components/ui/UiTableCell.vue'
 import UiTableHead from '@/components/ui/UiTableHead.vue'
 import UiTableHeader from '@/components/ui/UiTableHeader.vue'
 import UiTableRow from '@/components/ui/UiTableRow.vue'
+import UiText from '@/components/ui/UiText.vue'
 import { useOutcomeToast } from '@/composables/useOutcomeToast'
 import { EMPTY_VALUE, formatDateTime } from '@/lib/format'
 import { Icon } from '@/lib/icons'
@@ -29,11 +28,10 @@ import { pendingRefundStatusTone } from '@/lib/tones'
 import { useBillingStore } from '@/stores/billing'
 import { PendingGatewayRefundStatus } from '@/types/invoice'
 import type { InvoiceDetail, PendingGatewayRefund } from '@/types/invoice'
-import { UiButtonVariant } from '@/utils/ui/button'
-import { UiCardPadding } from '@/utils/ui/card'
 import { UiTableDensity } from '@/utils/ui/injection'
 import { UiColumnSize, UiCardRole } from '@/utils/ui/table'
-import { UiHeadingVariant } from '@/utils/ui/text'
+import type { UiMenuAction } from '@/utils/ui/menu'
+import { UiHeadingVariant, UiTextSize, UiTextTone } from '@/utils/ui/text'
 
 const { t } = useI18n()
 
@@ -84,6 +82,23 @@ const claimHref = (refund: PendingGatewayRefund): string | null => {
 }
 
 /**
+ * The row actions of a refund: Check now on a pending refund of an editable invoice, none otherwise.
+ *
+ * @param refund - The refund of the row.
+ * @returns The actions of the row.
+ */
+const rowActions = (refund: PendingGatewayRefund): UiMenuAction[] =>
+  !props.readonly && refund.status === PendingGatewayRefundStatus.Pending
+    ? [{
+        label: t('billing.invoicePendingRefunds.checkNow'),
+        icon: Icon.Refresh,
+        disabled: checkingId.value !== null,
+        testid: `billing-invoice-pending-refund-check-${refund.id}`,
+        onSelect: () => { void check(refund) },
+      }]
+    : []
+
+/**
  * Asks the gateway about a refund now and shows the outcome; the invoice is reloaded, so the row is the
  * refund as it stands after the check.
  *
@@ -113,60 +128,54 @@ const check = async (refund: PendingGatewayRefund): Promise<void> => {
 </script>
 
 <template>
-  <UiCard v-if="refunds.length > 0" :padding="UiCardPadding.Md" data-testid="billing-invoice-pending-refunds">
-    <UiStack>
+  <UiDataTable
+    v-if="refunds.length > 0"
+    :density="UiTableDensity.Compact"
+    data-testid="billing-invoice-pending-refunds"
+  >
+    <template #header>
       <UiHeading :level="3" :variant="UiHeadingVariant.Card">{{ t('billing.invoicePendingRefunds.title') }}</UiHeading>
-      <UiDataTable :density="UiTableDensity.Compact">
-        <UiTableHead>
-          <UiTableRow>
-            <UiTableHeader :size="UiColumnSize.Compact" numeric>{{ t('shared.amount') }}</UiTableHeader>
-            <UiTableHeader :size="UiColumnSize.Compact" :card-role="UiCardRole.Badge">{{ t('shared.status') }}</UiTableHeader>
-            <UiTableHeader>{{ t('billing.invoicePendingRefunds.started') }}</UiTableHeader>
-            <UiTableHeader>{{ t('billing.invoicePendingRefunds.lastChecked') }}</UiTableHeader>
-            <UiTableHeader>{{ t('billing.invoicePendingRefunds.resolved') }}</UiTableHeader>
-            <UiTableHeader>{{ t('billing.invoicePendingRefunds.claimLink') }}</UiTableHeader>
-            <UiTableHeader actions />
-          </UiTableRow>
-        </UiTableHead>
-        <UiTableBody>
-          <UiTableRow v-for="refund in refunds" :key="refund.id" :data-testid="`billing-invoice-pending-refund-${refund.id}`">
-            <UiTableCell numeric>{{ formatPlainAmount(refund.amount, refund.currency) }}</UiTableCell>
-            <UiTableCell>
-              <UiBadge :tone="pendingRefundStatusTone(refund.status)">{{ statusLabels[refund.status] ?? refund.status }}</UiBadge>
-              <p
-                v-if="refund.status === PendingGatewayRefundStatus.NeedsAttention && refund.attentionReason"
-                class="mt-1 text-xs text-text-secondary"
-                :data-testid="`billing-invoice-pending-refund-reason-${refund.id}`"
-              >{{ refund.attentionReason }}</p>
-            </UiTableCell>
-            <UiTableCell muted>{{ formatDateTime(refund.createdAt) }}</UiTableCell>
-            <UiTableCell muted>{{ formatDateTime(refund.checkedAt) }}</UiTableCell>
-            <UiTableCell muted>{{ formatDateTime(refund.resolvedAt) }}</UiTableCell>
-            <UiTableCell>
-              <UiLink
-                v-if="claimHref(refund) !== null"
-                :href="claimHref(refund) ?? undefined"
-                external
-                :data-testid="`billing-invoice-pending-refund-claim-${refund.id}`"
-              >{{ t('billing.invoicePendingRefunds.openClaimLink') }}</UiLink>
-              <template v-else>{{ EMPTY_VALUE }}</template>
-            </UiTableCell>
-            <UiTableCell actions>
-              <UiButton
-                v-if="!readonly && refund.status === PendingGatewayRefundStatus.Pending"
-                :icon="Icon.Refresh"
-                :variant="UiButtonVariant.Secondary"
-                :loading="checkingId === refund.id"
-                :disabled="checkingId !== null"
-                :data-testid="`billing-invoice-pending-refund-check-${refund.id}`"
-                @click="check(refund)"
-              >
-                {{ t('billing.invoicePendingRefunds.checkNow') }}
-              </UiButton>
-            </UiTableCell>
-          </UiTableRow>
-        </UiTableBody>
-      </UiDataTable>
-    </UiStack>
-  </UiCard>
+    </template>
+    <UiTableHead>
+      <UiTableRow>
+        <UiTableHeader :size="UiColumnSize.Compact" numeric>{{ t('shared.amount') }}</UiTableHeader>
+        <UiTableHeader :size="UiColumnSize.Compact" :card-role="UiCardRole.Badge">{{ t('shared.status') }}</UiTableHeader>
+        <UiTableHeader>{{ t('billing.invoicePendingRefunds.started') }}</UiTableHeader>
+        <UiTableHeader>{{ t('billing.invoicePendingRefunds.lastChecked') }}</UiTableHeader>
+        <UiTableHeader>{{ t('billing.invoicePendingRefunds.resolved') }}</UiTableHeader>
+        <UiTableHeader>{{ t('billing.invoicePendingRefunds.claimLink') }}</UiTableHeader>
+        <UiTableHeader actions />
+      </UiTableRow>
+    </UiTableHead>
+    <UiTableBody>
+      <UiTableRow v-for="refund in refunds" :key="refund.id" :data-testid="`billing-invoice-pending-refund-${refund.id}`">
+        <UiTableCell numeric>{{ formatPlainAmount(refund.amount, refund.currency) }}</UiTableCell>
+        <UiTableCell>
+          <UiBadge :tone="pendingRefundStatusTone(refund.status)">{{ statusLabels[refund.status] ?? refund.status }}</UiBadge>
+          <UiText
+            v-if="refund.status === PendingGatewayRefundStatus.NeedsAttention && refund.attentionReason"
+            class="mt-1"
+            :size="UiTextSize.Xs"
+            :tone="UiTextTone.Secondary"
+            :data-testid="`billing-invoice-pending-refund-reason-${refund.id}`"
+          >{{ refund.attentionReason }}</UiText>
+        </UiTableCell>
+        <UiTableCell muted>{{ formatDateTime(refund.createdAt) }}</UiTableCell>
+        <UiTableCell muted>{{ formatDateTime(refund.checkedAt) }}</UiTableCell>
+        <UiTableCell muted>{{ formatDateTime(refund.resolvedAt) }}</UiTableCell>
+        <UiTableCell>
+          <UiLink
+            v-if="claimHref(refund) !== null"
+            :href="claimHref(refund) ?? undefined"
+            external
+            :data-testid="`billing-invoice-pending-refund-claim-${refund.id}`"
+          >{{ t('billing.invoicePendingRefunds.openClaimLink') }}</UiLink>
+          <template v-else>{{ EMPTY_VALUE }}</template>
+        </UiTableCell>
+        <UiTableCell actions>
+          <UiRowActions :actions="rowActions(refund)" />
+        </UiTableCell>
+      </UiTableRow>
+    </UiTableBody>
+  </UiDataTable>
 </template>

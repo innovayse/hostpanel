@@ -38,6 +38,13 @@ public sealed class PanelRefusalCodesTests(IntegrationTestFactory factory) : ICl
         HostpanelErrorCodes.PANEL_IMAGE_UNKNOWN,
         HostpanelErrorCodes.PANEL_LIMIT_REACHED,
         HostpanelErrorCodes.PANEL_ACCESS_DENIED,
+        HostpanelErrorCodes.PANEL_ADDRESS_INVALID,
+        HostpanelErrorCodes.PANEL_ADDRESS_TAKEN,
+        HostpanelErrorCodes.PANEL_CSR_INVALID,
+        HostpanelErrorCodes.PANEL_DCV_METHOD_NOT_ALLOWED,
+        HostpanelErrorCodes.PANEL_PRODUCT_UNKNOWN,
+        HostpanelErrorCodes.PANEL_VALIDATION_FAILED,
+        HostpanelErrorCodes.PANEL_NOT_ISSUED_YET,
         HostpanelErrorCodes.PANEL_REFUSED,
     };
 
@@ -86,6 +93,13 @@ public sealed class PanelRefusalCodesTests(IntegrationTestFactory factory) : ICl
     [InlineData("change-password", HostpanelErrorCodes.PANEL_ACCESS_DENIED, HttpStatusCode.BadGateway)]
     [InlineData("panel-sso", HostpanelErrorCodes.PANEL_PLUGIN_CONFLICT, HttpStatusCode.Conflict)]
     [InlineData("credentials", HostpanelErrorCodes.PANEL_REFUSED, HttpStatusCode.BadGateway)]
+    [InlineData("change-package", HostpanelErrorCodes.PANEL_ADDRESS_TAKEN, HttpStatusCode.Conflict)]
+    [InlineData("change-password", HostpanelErrorCodes.PANEL_ADDRESS_INVALID, HttpStatusCode.Conflict)]
+    [InlineData("panel-sso", HostpanelErrorCodes.PANEL_CSR_INVALID, HttpStatusCode.Conflict)]
+    [InlineData("credentials", HostpanelErrorCodes.PANEL_DCV_METHOD_NOT_ALLOWED, HttpStatusCode.Conflict)]
+    [InlineData("change-package", HostpanelErrorCodes.PANEL_PRODUCT_UNKNOWN, HttpStatusCode.Conflict)]
+    [InlineData("change-password", HostpanelErrorCodes.PANEL_VALIDATION_FAILED, HttpStatusCode.Conflict)]
+    [InlineData("panel-sso", HostpanelErrorCodes.PANEL_NOT_ISSUED_YET, HttpStatusCode.Conflict)]
     public async Task PanelRefusal_IsAnsweredWithItsOwnCodeAsync(string route, string code, HttpStatusCode status)
     {
         var serviceId = await SeedProvisionedServiceAsync();

@@ -69,7 +69,7 @@ public sealed class RaiseClientRenewalInvoicesTests(IntegrationTestFactory facto
     private static async Task<SeededRenewalService> SeedServiceAsync(
         IHostpanelDbContext context, DateTimeOffset nextRenewalAt, BillingCycle cycle = BillingCycle.Monthly,
         bool autoRenew = true, int? clientId = null, decimal recurringAmount = 5m, ProductType type = ProductType.SharedHosting,
-        string? sku = null)
+        string? sku = null, IReadOnlyList<ServiceOptionTerms>? options = null)
     {
         var ownerId = clientId ?? (await SeedClientAsync(context)).Id;
 
@@ -83,7 +83,10 @@ public sealed class RaiseClientRenewalInvoicesTests(IntegrationTestFactory facto
         context.Products.Add(product);
         await context.SaveChangesAsync(CancellationToken.None);
 
-        var service = ClientService.Create(ownerId, product.Id, cycle, TestMoments.Seeded);
+        var service = options is null
+            ? ClientService.Create(ownerId, product.Id, cycle, TestMoments.Seeded)
+            : ClientService.CreateOrdered(
+                ownerId, product.Id, cycle, null, 5m, recurringAmount, null, null, TestMoments.Seeded, options: options);
         await ServicesTestSeeds.AddActivatedAsync(context, service, "panel-ref", TestMoments.Seeded);
         service.ChangeBillingTerms(new ServiceBillingTerms(
             BillingCycle: cycle, Quantity: 1, FirstPaymentAmount: 5m,
@@ -210,6 +213,69 @@ public sealed class RaiseClientRenewalInvoicesTests(IntegrationTestFactory facto
         again.IsSuccess.Should().BeTrue();
         again.Value.Should().Be(0);
         (await InvoicesOfAsync(context, clientId)).Should().ContainSingle();
+    }
+
+    /// <summary>
+    /// A service with configurable options is invoiced on a base line (the recurring amount less the options) plus one
+    /// plain line per costing option, so the total is the service's recurring amount; only the base line is a renewal
+    /// line, so the period is applied once. An option that costs nothing gets no line.
+    /// </summary>
+    /// <returns>A task that completes when the test has run.</returns>
+    [Fact]
+    public async Task ServiceWithOptions_IsInvoicedOnABaseLineAndOneLinePerOption()
+    {
+        using var host = Host(new FakeEmailSender());
+        using var scope = host.Services.CreateScope();
+        var context = scope.ServiceProvider.GetRequiredService<IHostpanelDbContext>();
+        var bus = scope.ServiceProvider.GetRequiredService<IMessageBus>();
+        ServiceOptionTerms[] options =
+        [
+            new(1, 11, "Disk", "10 GB", 1, null, 3m),
+            new(2, null, "IPs", null, 2, null, 4m),
+            new(3, null, "Hostname", null, 1, "web.example.test", 0.5m),
+            new(4, 44, "Backups", "None", 1, null, 0m),
+        ];
+        var (clientId, service, start) = await SeedServiceAsync(
+            context, TestMoments.Seeded.AddDays(10), recurringAmount: 20m, options: options);
+
+        var result = await RaiseAsync(bus, clientId);
+
+        result.IsSuccess.Should().BeTrue();
+        var invoice = (await InvoicesOfAsync(context, clientId)).Should().ContainSingle().Subject;
+        invoice.Items.Select(l => (l.Description, l.Amount)).Should().Equal(
+            ("Renewal: Starter", 12.5m),
+            ("Renewal: Starter - Disk: 10 GB", 3m),
+            ("Renewal: Starter - IPs x 2", 4m),
+            ("Renewal: Starter - Hostname: web.example.test", 0.5m));
+        invoice.SubTotal.Should().Be(20m);
+        invoice.Items.Should().OnlyContain(l => l.ClientServiceId == service.Id);
+        invoice.Items.Where(l => l.RenewalPeriodStart != null).Should().ContainSingle()
+            .Which.RenewalPeriodStart.Should().Be(start);
+    }
+
+    /// <summary>Options that add up to more than the recurring amount (an amount edited below them) are not itemised: one line, the same total.</summary>
+    /// <returns>A task that completes when the test has run.</returns>
+    [Fact]
+    public async Task ServiceWhoseOptionsExceedItsAmount_IsInvoicedOnOneLine()
+    {
+        using var host = Host(new FakeEmailSender());
+        using var scope = host.Services.CreateScope();
+        var context = scope.ServiceProvider.GetRequiredService<IHostpanelDbContext>();
+        var bus = scope.ServiceProvider.GetRequiredService<IMessageBus>();
+        var (clientId, service, _) = await SeedServiceAsync(
+            context, TestMoments.Seeded.AddDays(10), recurringAmount: 10m, options: [new(1, 11, "Disk", "10 GB", 1, null, 6m)]);
+        service.ChangeBillingTerms(new ServiceBillingTerms(
+            BillingCycle: BillingCycle.Monthly, Quantity: 1, FirstPaymentAmount: 5m,
+            RecurringAmount: 4m, NextRenewalAt: service.NextRenewalAt, PaymentMethod: null,
+            PromotionCode: null, SubscriptionId: null));
+        await context.SaveChangesAsync(CancellationToken.None);
+
+        var result = await RaiseAsync(bus, clientId);
+
+        result.IsSuccess.Should().BeTrue();
+        var line = (await InvoicesOfAsync(context, clientId)).Should().ContainSingle().Subject.Items.Should().ContainSingle().Subject;
+        line.Description.Should().Be("Renewal: Starter");
+        line.Amount.Should().Be(4m);
     }
 
     /// <summary>

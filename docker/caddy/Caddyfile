@@ -47,12 +47,12 @@
 	header -Server
 	import security_headers
 	# The portal's own scripts, styles and fonts come from this origin. Nuxt inlines its payload and Vue writes
-	# style attributes, hence 'unsafe-inline'. The payment provider's script, frames and API are named, and so
-	# are the optional tag manager and analytics (Google Analytics, Yandex Metrika). Frames and images are
+	# style attributes, hence 'unsafe-inline'. The payment provider's script, frames and API are named; the
+	# operator's analytics script origin is not (see EDGE_CLIENT_CSP_SOURCES). Frames and images are
 	# operator content (maps, videos, logos), so any https origin may supply them; a blob: frame holds a PDF
 	# being printed; a form may post to a payment page on any https origin. EDGE_CLIENT_CSP_SOURCES adds origins
-	# a deployment needs (a chat server, other analytics) to the script, connect, frame and image sources.
-	header Content-Security-Policy "default-src 'self'; script-src 'self' 'unsafe-inline' https://www.googletagmanager.com https://mc.yandex.ru {$EDGE_CLIENT_CSP_SOURCES:}; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob: https: {$EDGE_CLIENT_CSP_SOURCES:}; connect-src 'self' https://*.google-analytics.com https://*.analytics.google.com https://www.googletagmanager.com https://mc.yandex.ru https://mc.yandex.com {$EDGE_CLIENT_CSP_SOURCES:}; frame-src 'self' https: blob:; object-src 'none'; base-uri 'self'; form-action 'self' https:; frame-ancestors 'none'"
+	# a deployment needs (a chat server, the origin of the analytics script set in Admin → Settings) to the script, connect, frame and image sources.
+	header Content-Security-Policy "default-src 'self'; script-src 'self' 'unsafe-inline' {$EDGE_CLIENT_CSP_SOURCES:}; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob: https: {$EDGE_CLIENT_CSP_SOURCES:}; connect-src 'self' {$EDGE_CLIENT_CSP_SOURCES:}; frame-src 'self' https: blob:; object-src 'none'; base-uri 'self'; form-action 'self' https:; frame-ancestors 'none'"
 	request_body {
 		max_size {$EDGE_MAX_BODY_SIZE}
 	}
@@ -63,6 +63,16 @@
 	handle @pluginCalls {
 		reverse_proxy hostpanel-api:{$API_PORT} {
 			flush_interval -1
+			header_up X-Real-IP {client_ip}
+			# Replaced, never appended: a value the visitor sent must not reach the client or the API.
+			header_up X-Forwarded-For {remote_host}
+		}
+	}
+
+	# The client portal's own server routes (session, sign-in callbacks such as the SSO and external sign-in ones) are
+	# served by Nuxt, not the API, so they are matched before the API prefix.
+	handle /api/portal/* {
+		reverse_proxy hostpanel-client:{$CLIENT_PORT} {
 			header_up X-Real-IP {client_ip}
 			# Replaced, never appended: a value the visitor sent must not reach the client or the API.
 			header_up X-Forwarded-For {remote_host}

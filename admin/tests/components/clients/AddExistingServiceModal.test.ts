@@ -21,7 +21,7 @@ const CREATE_LINE = 'POST /api/services/existing'
 
 /** The catalogue and the server list the selects offer. */
 const lookups = {
-  'GET /api/products': () => json([{ id: 4, name: 'Business Hosting' }]),
+  'GET /api/products': () => json([{ id: 4, name: 'Business Hosting', locationIds: [] }]),
   'GET /api/admin/servers/options': () => json([{ id: 2, name: 'srv4', hostname: 'srv4.example.test' }]),
 }
 
@@ -47,7 +47,7 @@ const refuseUntilConfirmed = (code: string, flag: 'confirmUnverified' | 'confirm
 
 /** The same lookups as {@link lookups}, for a route table, which keys the path without the `/api` prefix. */
 const tableLookups: Record<string, RouteHandler> = {
-  'GET /products': () => json([{ id: 4, name: 'Business Hosting' }]),
+  'GET /products': () => json([{ id: 4, name: 'Business Hosting', locationIds: [] }]),
   'GET /admin/servers/options': () => json([{ id: 2, name: 'srv4', hostname: 'srv4.example.test' }]),
 }
 
@@ -142,8 +142,40 @@ describe('AddExistingServiceModal', () => {
       startedAt: null,
       confirmUnverified: false,
       confirmSharedDomain: false,
+      locationId: null,
     })
     expect(wrapper.emitted('added')).toHaveLength(1)
+  })
+
+  it('asks for a location when the product offers a choice and sends the chosen one', async () => {
+    const mock = stubRoutes({
+      // Listed before the product list: the stub answers the first route a request starts with.
+      'GET /api/products/4/locations': () => json([
+        { id: 'fra', name: 'Frankfurt', countryCode: 'DE', city: 'Frankfurt', availablePlans: null },
+        { id: 'ams', name: 'Amsterdam', countryCode: 'NL', city: 'Amsterdam', availablePlans: null },
+      ]),
+      'GET /api/products': () => json([{ id: 4, name: 'Cloud Server', locationIds: ['fra', 'ams'] }]),
+      'GET /api/admin/servers/options': lookups['GET /api/admin/servers/options'],
+      [CREATE_LINE]: () => json(27, 201),
+    })
+    const wrapper = await mountModal()
+    await fill(wrapper)
+
+    expect(wrapper.get('[data-testid="add-existing-service-save"]').attributes('disabled')).toBeDefined()
+    await choose(wrapper, 'add-existing-service-location', 'ams')
+    await wrapper.get('form').trigger('submit')
+    await flushPromises()
+
+    expect(createBody(mock)).toMatchObject({ productId: 4, locationId: 'ams' })
+    expect(wrapper.emitted('added')).toHaveLength(1)
+  })
+
+  it('does not ask for a location when the product fixes or offers none', async () => {
+    stubRoutes(lookups)
+    const wrapper = await mountModal()
+    await fill(wrapper)
+
+    expect(wrapper.find('[data-testid="add-existing-service-location"]').exists()).toBe(false)
   })
 
   it('asks for the client when it is not bound to one and posts the chosen client', async () => {

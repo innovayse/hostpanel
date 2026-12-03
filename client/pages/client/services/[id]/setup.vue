@@ -1,6 +1,6 @@
 <template>
   <UiStack gap="lg" class="max-w-xl w-full mx-auto py-10 min-h-[60dvh] justify-center">
-    <UiCard v-if="pending || isDigital" padding="xl" aria-busy="true" data-testid="setup-loading">
+    <UiCard v-if="pending || hasNoWizard" padding="xl" aria-busy="true" data-testid="setup-loading">
       <UiSkeleton :lines="4" />
     </UiCard>
 
@@ -34,8 +34,10 @@
  * to set up (the service could not be read, or it is already configured). The service is read
  * through the service management store.
  *
- * A digital service is delivered by its plugin and has no wizard: once it is loaded the page
- * redirects to the service's own page (replacing this history entry), and until the redirect has
+ * A digital service is delivered by its plugin and a licence service is issued by its vendor once the
+ * order is paid (the backend refuses hosting details for it with `SERVICE_LICENCE_NO_SETUP`); neither
+ * has a wizard. Once such a service is loaded the page redirects to the service's own page (replacing
+ * this history entry), where a licence shows its address and status, and until the redirect has
  * happened the loading panel stays, so the wizard never shows for it.
  *
  * The form keeps a short column (a width cap, an allowed exception: form fields are intrinsically
@@ -78,12 +80,12 @@ const error = computed(() => mgmt.serviceError)
 /** Whether the service is active and already has a control-panel account and a domain. */
 const isAlreadySetUp = computed(() => service.value?.status === ServiceStatus.Active && Boolean(service.value.username) && Boolean(service.value.domain))
 
-/** Whether the loaded service is a digital one, which has nothing to set up. */
-const isDigital = computed(() => service.value?.isDigital === true)
+/** Whether the loaded service has no hosting wizard: a digital one, or a licence (the only kind that carries a binding). */
+const hasNoWizard = computed(() => service.value?.isDigital === true || Boolean(service.value?.licenceBinding))
 
-// A digital service is delivered by its plugin and has no wizard: send it to its own page. The
-// redirect is awaited so that it completes before the page renders (also on the server).
-if (isDigital.value) {
+// A digital or licence service has no wizard: send it to its own page. The redirect is awaited so
+// that it completes before the page renders (also on the server).
+if (hasNoWizard.value) {
   await navigateTo(localePath(clientServicePath(serviceId)), { replace: true })
 }
 

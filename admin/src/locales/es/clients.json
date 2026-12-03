@@ -292,6 +292,7 @@
     "noQuotesMatchYourFilters": "Ningún presupuesto coincide con tus filtros"
   },
   "clientServiceDetail": {
+    "location": "Ubicación",
     "serviceIdProductname": "Servicio #{id} — {productName}",
     "loginToControlPanel": "Iniciar sesión en el Panel de Control",
     "panelLoginTitle": "Iniciar sesión en el panel de control",
@@ -319,6 +320,7 @@
     "firstPaymentAmount": "Monto del primer pago",
     "recurringAmount": "Monto recurrente",
     "terminationDate": "Fecha de terminación",
+    "platformRemovalScheduledAt": "La plataforma elimina el servidor el",
     "promotionCode": "Código de promoción",
     "subscriptionId": "ID de suscripción",
     "autoManagement": "Auto-Gestión",
@@ -338,6 +340,14 @@
     "suspendService": "Suspender servicio",
     "areYouSureYouWant": "¿Estás seguro de que quieres suspender este servicio? El cliente perderá el acceso hasta que el servicio se reactive.",
     "terminateService": "Terminar servicio",
+    "reinstall": "Reinstalar",
+    "reinstallService": "Reinstalar servicio",
+    "reinstallWarning": "La cuenta se reinstala desde su paquete en el panel y se borran todos sus datos. Esto no se puede deshacer.",
+    "reinstalled": "Reinstalación iniciada.",
+    "forcePowerOff": "Forzar apagado",
+    "forcePowerOffTitle": "Forzar apagado",
+    "forcePowerOffWarning": "Se corta la alimentación del servidor de inmediato, como si se desenchufara. El sistema operativo no puede cerrarse correctamente y los datos sin guardar pueden perderse. Para un apagado limpio, use Detener en el área de cliente.",
+    "forcePoweredOff": "Alimentación cortada.",
     "thisActionCannotBeUndone": "Esta acción no se puede deshacer. El servicio se terminará permanentemente.",
     "changeStatusTo": "Cambiar estado a {status}",
     "provisioned": "Servicio creado en el servidor.",
@@ -366,7 +376,119 @@
       "failed": "Falló",
       "unsupported": "No se puede conciliar"
     },
-    "choosePackage": "Elija un paquete"
+    "choosePackage": "Elija un paquete",
+    "licence": {
+      "title": "Licencia",
+      "productId": "Producto del proveedor",
+      "binding": "Vinculada a",
+      "bindingKindLabel": "Tipo de vínculo",
+      "status": "Estado de la licencia",
+      "expires": "Caduca",
+      "noExpiry": "No caduca",
+      "storedBinding": "Dirección solicitada",
+      "pendingNote": "La licencia aún no se ha emitido. Se vinculará a la dirección solicitada cuando se aprovisione el servicio.",
+      "refresh": "Volver a leer el estado",
+      "change": "Cambiar dirección",
+      "changeTitle": "Cambiar la dirección de la licencia",
+      "changeIntro": "La licencia se vincula a la nueva dirección en el proveedor. La clave de licencia no se muestra ni se cambia aquí.",
+      "newBinding": "Nueva dirección",
+      "newBindingPlaceholder": "Dirección IP o nombre de host",
+      "bindingRequired": "Introduzca una dirección IP o un nombre de host sin espacios.",
+      "rebound": "Se cambió la dirección de la licencia.",
+      "refreshed": "Se volvió a leer el estado de la licencia.",
+      "unavailable": "No se pudo leer la licencia del proveedor.",
+      "bindingKind": {
+        "ipAddress": "Dirección IP",
+        "hostname": "Nombre de host"
+      },
+      "statusName": {
+        "active": "Activa",
+        "pending": "Pendiente",
+        "suspended": "Suspendida",
+        "expired": "Caducada",
+        "cancelled": "Cancelada"
+      },
+      "lifecycleHint": "Suspenda, reactive y termine la licencia con los comandos del servicio."
+    },
+    "certificate": {
+      "lifecycleHint": "Suspenda, reactive y termine el servicio del certificado con los comandos del servicio.",
+      "awaitingNote": "El servicio está activo y espera a que el cliente envíe la solicitud del certificado.",
+      "status": "Estado del certificado",
+      "product": "Producto",
+      "term": "Plazo",
+      "termMonths": "{count} meses",
+      "names": "Nombres",
+      "dcvMethod": "Comprobación del dominio",
+      "organization": "Organización",
+      "validity": "Válido",
+      "serial": "Número de serie",
+      "failureCode": "Código de fallo",
+      "submittedAt": "Enviado a la autoridad",
+      "checkedAt": "Última comprobación",
+      "provisioningRef": "Referencia de la autoridad",
+      "previousRef": "Referencia anterior de la autoridad",
+      "validationSteps": "Comprobaciones de dominio",
+      "approverEmail": "El mensaje de aprobación va a",
+      "httpUrl": "Publique el archivo en",
+      "httpContent": "El archivo debe contener",
+      "cnameHost": "Cree un registro DNS con el nombre",
+      "cnameTarget": "Que apunte a",
+      "txtRecordName": "Cree un registro TXT con el nombre",
+      "txtRecordValue": "Con el valor",
+      "refresh": "Volver a leer el estado",
+      "renew": "Renovar",
+      "cancel": "Cancelar pedido",
+      "revoke": "Revocar",
+      "renewTitle": "Renovar el certificado",
+      "renewMessage": "Se pedirá un certificado nuevo en lugar de este. El cliente debe enviar una nueva solicitud de certificado.",
+      "cancelTitle": "Cancelar el pedido",
+      "cancelMessage": "El pedido se cancela en la autoridad y no se emite ningún certificado.",
+      "revokeTitle": "Revocar el certificado",
+      "revokeWarning": "La revocación no se puede deshacer. El certificado deja de ser de confianza de inmediato y los sitios que lo usan muestran errores hasta que se instale uno nuevo.",
+      "revokeTypeName": "Para confirmar, escriba el nombre principal: {name}",
+      "refreshed": "Se volvió a leer el estado del certificado.",
+      "renewed": "Se inició la renovación.",
+      "cancelled": "Se canceló el pedido.",
+      "revoked": "Se revocó el certificado.",
+      "unavailable": "No se pudo leer el certificado de la autoridad.",
+      "statusName": {
+        "awaitingConfiguration": "Esperando al cliente",
+        "submitting": "Enviando",
+        "pending": "Pendiente",
+        "validating": "Validando",
+        "issued": "Emitido",
+        "rejected": "Rechazado",
+        "revoked": "Revocado",
+        "expired": "Caducado",
+        "cancelled": "Cancelado",
+        "reissuing": "Reemitiendo"
+      },
+      "level": {
+        "domain": "Validación de dominio",
+        "organization": "Validación de organización",
+        "extended": "Validación extendida"
+      },
+      "coverage": {
+        "single": "Un nombre",
+        "multiDomain": "Varios nombres",
+        "wildcard": "Comodín"
+      },
+      "dcv": {
+        "email": "Correo electrónico",
+        "http": "Archivo en el sitio",
+        "cname": "Registro DNS CNAME",
+        "dnsTxt": "Registro DNS TXT"
+      },
+      "step": {
+        "pending": "Aún no superada",
+        "passed": "Superada",
+        "failed": "Fallida"
+      }
+    },
+    "sshKeyOnly": {
+      "title": "Acceso solo con clave SSH",
+      "notice": "Este servidor no tiene contraseña de root. Solo se accede con la clave SSH con la que se pidió, por lo que no hay contraseña que mostrar ni cambiar."
+    }
   },
   "clientServicesList": {
     "nextDue": "Próximo vencimiento",
@@ -528,6 +650,8 @@
     "log": "Registro"
   },
   "addExistingService": {
+    "location": "Ubicación",
+    "locationsUnavailable": "No se pudieron leer las ubicaciones de este producto. Inténtelo de nuevo más tarde.",
     "open": "Agregar cuenta existente",
     "title": "Agregar una cuenta de alojamiento existente",
     "intro": "Para una cuenta que ya existe en el servidor: restaurada, movida de otro servidor, o configurada a mano. El servicio comienza Activo; nada se crea en el panel y no se envía ningún correo electrónico. Primero se consulta el panel del servidor, que debe tener la cuenta.",
@@ -590,6 +714,7 @@
       "TopUp": "Recarga pagada",
       "TopUpRefunded": "Recarga reembolsada",
       "PaymentSurplus": "Pago más allá de una factura",
+      "PaymentSurplusReversed": "Pago revertido más allá de una factura",
       "TransactionReversed": "Entrada de libro invertida",
       "CreditNoteIssued": "Nota de crédito emitida como crédito de cuenta",
       "CreditNoteVoided": "Nota de crédito anulada",

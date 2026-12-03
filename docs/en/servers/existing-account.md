@@ -20,7 +20,7 @@ When the panel reports the address the account is served on, it is recorded on t
 
 ## A panel that cannot read accounts
 
-Reading an account needs a panel plugin that declares `provisioningPanelAccount`. The built in cPanel provider and a plugin without it cannot read accounts, so Hostpanel cannot check that the account exists and answers `SERVICE_HOSTING_ACCOUNT_UNVERIFIED`. The form offers a checkbox that you tick when you know the account is there, and the service is saved without an assigned address. The confirmation never overrides a panel that says the account is missing.
+Reading an account needs a panel plugin that declares `provisioningPanelAccount`. A plugin without it cannot read accounts, so Hostpanel cannot check that the account exists and answers `SERVICE_HOSTING_ACCOUNT_UNVERIFIED`. The form offers a checkbox that you tick when you know the account is there, and the service is saved without an assigned address. The confirmation never overrides a panel that says the account is missing.
 
 Changing the server, the username or the domain takes a confirmation back, because it vouched for those values.
 

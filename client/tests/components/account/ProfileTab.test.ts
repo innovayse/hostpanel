@@ -1,11 +1,14 @@
 /**
  * Unit tests for ProfileTab: loading, failure, the view, the edit switch and the sign-in address card.
  * The real stores and the real `useAuthMode` run; the deployment is a local-accounts one, so the
- * language and the sign-in address are offered.
+ * language and the sign-in address are offered. The notification consents block the tab mounts for
+ * an editor reads its list from a stub BFF that offers nothing, so the block stays hidden.
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { mountAccount } from '~/tests/helpers/mountAccount'
 import { stubLocalePath } from '~/tests/helpers/runtimeStubs'
+import type { StubServer } from '~/tests/helpers/stubServer'
+import { startTransport } from '~/tests/helpers/stubTransport'
 import { Permission } from '~/types/permission'
 import { AuthMode } from '~/types/authmode'
 import ProfileTab from '~/components/account/ProfileTab.vue'
@@ -26,14 +29,22 @@ vi.mock('qrcode', () => ({
   }
 }))
 
-beforeEach(() => {
+/** The consents path on the BFF. */
+const CONSENTS_PATH = '/api/portal/client/notification-consents'
+
+/** The stub playing the BFF; it answers the consents read with an empty list and anything else with `{}`. */
+let stub: StubServer
+
+beforeEach(async () => {
+  stub = await startTransport(request => ({ body: request.url === CONSENTS_PATH ? [] : {} }))
   // Nuxt auto-imports the composable; the unit environment registers the real one under that name.
   vi.stubGlobal('useAuthMode', useAuthMode)
   vi.stubGlobal('useRuntimeConfig', () => ({ public: { authMode: AuthMode.Local } }))
   stubLocalePath()
 })
 
-afterEach(() => {
+afterEach(async () => {
+  await stub.close()
   vi.unstubAllGlobals()
 })
 
@@ -158,5 +169,14 @@ describe('ProfileTab permissions', () => {
 
     expect(wrapper.find('[data-testid="account-profile-edit"]').exists()).toBe(true)
     expect(wrapper.find('[data-testid="account-email-change-card"]').exists()).toBe(true)
+  })
+  it('reads the notification consents for an editor and keeps the block hidden when nothing is offered', async () => {
+    const wrapper = mountAccount(ProfileTab)
+    useClientStore().user = { ...user, permissions: Permission.ModifyMasterProfile }
+    useClientStore().userLoading = false
+    await wrapper.vm.$nextTick()
+
+    await vi.waitFor(() => expect(stub.requests.some(request => request.method === 'GET' && request.url === CONSENTS_PATH)).toBe(true))
+    expect(wrapper.find('[data-testid="account-consents"]').exists()).toBe(false)
   })
 })

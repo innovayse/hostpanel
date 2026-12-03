@@ -69,6 +69,9 @@
       </UiAlert>
       <ClientInvoicesBankTransferCard v-if="paymentStore.bankTransfer" :details="paymentStore.bankTransfer" />
 
+      <!-- Refunds the gateway accepted and has not paid out yet. -->
+      <ClientInvoicesPendingRefundCard v-if="pendingRefunds.length > 0" :refunds="pendingRefunds" />
+
       <!-- Pay with the credit balance: offered only while money is owed, the invoice is no top-up and there is credit. -->
       <ClientInvoicesApplyCreditCard :invoice="invoice" @applied="reload" />
 
@@ -195,6 +198,9 @@ const invoice = computed(() => paymentStore.invoice)
 const reload = async (): Promise<void> => {
   await paymentStore.loadInvoice(String(route.params.id))
 }
+
+/** The refunds of this invoice the gateway has not paid out yet. */
+const pendingRefunds = computed(() => invoice.value?.pendingRefunds ?? [])
 
 /** The sentence for a failed read. */
 const error = computed(() => paymentStore.invoiceError)

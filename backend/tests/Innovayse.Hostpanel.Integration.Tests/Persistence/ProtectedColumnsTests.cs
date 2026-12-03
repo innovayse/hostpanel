@@ -315,7 +315,7 @@ public sealed class ProtectedColumnsTests(IntegrationTestFactory factory)
         var context = scope.ServiceProvider.GetRequiredService<AppDbContext>();
         var server = Server.Create(
             new ServerDetails(
-                $"protected-{Guid.NewGuid():N}", "server.example.test", null, null, ServerModules.CPanel, "root",
+                $"protected-{Guid.NewGuid():N}", "server.example.test", null, null, TestPanelModules.Primary, "root",
                 new ServerCredentials(password, apiToken, accessHash), true, null, false, false, 0m, null, null,
                 ServerNameServers.None,
                 false),

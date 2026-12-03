@@ -2,6 +2,7 @@ using Innovayse.Hostpanel.Application.Audit.Common;
 using Innovayse.Hostpanel.Application.Auth.Common;
 using Innovayse.Hostpanel.Application.Clients.Extensions;
 using Innovayse.Hostpanel.Application.Common.Errors;
+using Innovayse.Hostpanel.Application.Common.Extensions;
 using Innovayse.Hostpanel.Application.Common.Interfaces;
 using Innovayse.Hostpanel.Application.Common.Limits;
 using Innovayse.Hostpanel.Domain.Auth.Enums;
@@ -43,6 +44,9 @@ public sealed class AdminCreateClientHandler
     /// <summary>Refuses the client when the installation already holds as many as the operator allows.</summary>
     private readonly InstanceLimitGuard _limits;
 
+    /// <summary>Parses the phone number into the form it is stored in.</summary>
+    private readonly IPhoneNumberNormalizer _phones;
+
     /// <summary>Initializes the handler.</summary>
     /// <param name="context">The module's data context.</param>
     /// <param name="identity">Reads the account when linking to an existing one.</param>
@@ -52,6 +56,7 @@ public sealed class AdminCreateClientHandler
     /// <param name="clock">Reads the current moment.</param>
     /// <param name="activity">Records the activity log line for this action, saved with the change it describes.</param>
     /// <param name="limits">Refuses the client when the installation already holds as many as the operator allows.</param>
+    /// <param name="phones">Parses the phone number into the form it is stored in.</param>
     public AdminCreateClientHandler(
         IHostpanelDbContext context,
         IIdentityProvider identity,
@@ -60,8 +65,10 @@ public sealed class AdminCreateClientHandler
         IMessageBus bus,
         IClock clock,
         IActivityLogger activity,
-        InstanceLimitGuard limits)
+        InstanceLimitGuard limits,
+        IPhoneNumberNormalizer phones)
     {
+        _phones = phones;
         _activity = activity;
         _limits = limits;
         _context = context;
@@ -220,7 +227,7 @@ public sealed class AdminCreateClientHandler
     {
         var client = Client.Create(userId, cmd.FirstName, cmd.LastName, email, _clock.UtcNow, cmd.CompanyName);
 
-        client.Update(cmd.FirstName, cmd.LastName, cmd.CompanyName, cmd.Phone);
+        client.Update(cmd.FirstName, cmd.LastName, cmd.CompanyName, _phones.ToStoredPhone(cmd.Phone, cmd.Address.Country));
         client.UpdateAddress(
             cmd.Address.Street, cmd.Address.Address2, cmd.Address.City, cmd.Address.State, cmd.Address.PostCode, cmd.Address.Country);
         client.UpdatePreferences(cmd.Preferences.PaymentMethod, cmd.Preferences.BillingContact, cmd.Preferences.AdminNotes);

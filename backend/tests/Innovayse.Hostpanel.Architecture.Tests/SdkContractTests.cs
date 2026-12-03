@@ -2,6 +2,7 @@ using System.Security.Claims;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 using Hostpanel.Sdk.Base;
+using Hostpanel.Sdk.Plugins.Accounting;
 using Hostpanel.Sdk.Plugins.Endpoints;
 using Hostpanel.Sdk.Plugins.Enums;
 using Hostpanel.Sdk.Plugins.Fulfilment;
@@ -496,6 +497,40 @@ public sealed class SdkContractTests
     }
 
     /// <summary>
+    /// The optional billing documents API (SDK 3.19.0) extends the host API without changing it: its one member takes a query
+    /// and answers a page, never naming a client or a plugin, and a page holds at most 100 documents.
+    /// </summary>
+    [Fact]
+    public void IPluginHostBillingDocumentsApi_ExtendsTheHostApiAndReadsPages()
+    {
+        typeof(IPluginHostBillingDocumentsApi).GetInterfaces().Should().Equal(typeof(IPluginHostApi));
+        var methods = typeof(IPluginHostBillingDocumentsApi).GetMethods();
+
+        methods.Select(m => m.Name).Should().Equal("GetBillingDocumentsAsync");
+        var read = methods.Single();
+        read.ReturnType.Should().Be(typeof(Task<BillingDocumentPage>));
+        read.GetParameters().Select(p => p.ParameterType)
+            .Should().Equal(typeof(BillingDocumentQuery), typeof(CancellationToken));
+        IPluginHostBillingDocumentsApi.MaxPageSize.Should().Be(100);
+    }
+
+    /// <summary>
+    /// The accounting sync contract (SDK 3.19.0) is one method that takes the event, the capability is spelled as plugins
+    /// declare it, and the event kinds keep their numbers.
+    /// </summary>
+    [Fact]
+    public void IAccountingSyncPlugin_HasOneHookAndTheCapabilityName()
+    {
+        typeof(IAccountingSyncPlugin).GetMethods().Select(m => m.Name).Should().Equal("OnBillingDocumentEventAsync");
+        typeof(IAccountingSyncPlugin).GetMethod("OnBillingDocumentEventAsync")!.GetParameters().Select(p => p.ParameterType)
+            .Should().Equal(typeof(BillingDocumentEvent), typeof(CancellationToken));
+        IAccountingSyncPlugin.MaxIdempotencyKeyLength.Should().Be(100);
+        PluginCapabilities.AccountingSync.Should().Be("accountingSync");
+        ((int)BillingDocumentEventKind.InvoiceIssued).Should().Be(0);
+        ((int)BillingDocumentEventKind.CreditNoteVoided).Should().Be(8);
+    }
+
+    /// <summary>
     /// The optional source restricted SSH API (SDK 3.16.0) extends the host API without changing it: its one member names
     /// only a service of the calling client and the sources the key may be used from, never a client or a plugin.
     /// </summary>
@@ -731,10 +766,11 @@ public sealed class SdkContractTests
     [Fact]
     public void GatewayPaymentState_KeepsItsReleasedValues()
     {
-        Enum.GetNames<GatewayPaymentState>().Should().Equal("Pending", "Paid", "Declined");
+        Enum.GetNames<GatewayPaymentState>().Should().Equal("Pending", "Paid", "Declined", "Reversed");
         ((int)GatewayPaymentState.Pending).Should().Be(0);
         ((int)GatewayPaymentState.Paid).Should().Be(1);
         ((int)GatewayPaymentState.Declined).Should().Be(2);
+        ((int)GatewayPaymentState.Reversed).Should().Be(3);
     }
 
     /// <summary>The billing cycle a fulfilment line names has explicit values from 1, and 0 is not a cycle.</summary>

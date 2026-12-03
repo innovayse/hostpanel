@@ -107,7 +107,7 @@ public sealed class GetMySshAccessTests(IntegrationTestFactory factory) : IClass
     public async Task UnsupportedModule_IsExplicitlyUnsupportedAsync()
     {
         var (http, clientId) = await DomainsTestSeeds.RegisterOwnerAsync(factory, "ssh-access-unsupported");
-        var serverId = await SshTestSeeds.SeedServerAsync(factory, "panel.example.test", 22, ServerModules.CPanel);
+        var serverId = await SshTestSeeds.SeedServerAsync(factory, "panel.example.test", 22, TestPanelModules.Primary);
         var serviceId = await SshTestSeeds.SeedServiceAsync(factory, clientId, serverId, "web");
 
         var access = await AccessAsync(http, serviceId);

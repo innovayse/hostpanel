@@ -97,6 +97,7 @@ Example using a condition and a loop:
   { name: 'gateway-payment-credited-admin', type: 'string', default: '', description: 'Sent to staff when a gateway payment took money the invoice could not record and the amount was added to the client credit balance or held for manual resolution. Placeholders: invoice.id, client.id, module, reference, amount, currency, credited' },
   { name: 'gateway-payment-without-reference-admin', type: 'string', default: '', description: 'Sent to staff when a gateway reports a payment as paid but sends no payment reference. Nothing is recorded; the operator must find and record it by hand. Placeholders: invoice.id, client.id, module, amount, currency' },
   { name: 'gateway-payment-reversed-admin', type: 'string', default: '', description: 'Sent to staff when a gateway reports the payment an invoice was settled through as no longer paid (refunded, reversed or charged back at the gateway). The invoice and the ledger are not changed; the operator checks the payment at the gateway. Placeholders: invoice.id, client.id, module' },
+  { name: 'gateway-reversal-surplus-shortfall-admin', type: 'string', default: '', description: 'Sent to staff once when a gateway reverses a payment that had taken more than its invoice owed and the client credit balance no longer holds all of the part beyond the invoice; what it held was taken back and the rest is for the operator to settle with the client. Placeholders: invoice.id, client.id, module, currency, taken_from_credit, shortfall' },
 ]" />
 
 ### Services
@@ -110,6 +111,8 @@ Example using a condition and a loop:
 
 <SettingTable :settings="[
   { name: 'plugin-change-ended-admin', type: 'string', default: '', description: 'Sent to staff when a plugin change the panel applied in the background has ended: the new version is loaded and running, or it could not be loaded and the previous version was restored or the plugin was left uninstalled. Placeholders: plugin_id, from_version, to_version, applied, error, restored_version' },
+  { name: 'pending-gateway-refund-attention-admin', type: 'string', default: '', description: 'Sent to staff when a gateway paid out a refund the invoice could not record; the amount stays reserved until staff resolve it. Placeholders: invoice.id, module, amount, reason' },
+  { name: 'pending-gateway-refund-overdue-admin', type: 'string', default: '', description: 'Sent to staff once per refund when a gateway refund is still waiting for its payout after ScheduledJobs.PendingRefundAlertAfterHours (default 72). Placeholders: invoice.id, module, amount, pending_hours' },
 ]" />
 
 ### Support tickets

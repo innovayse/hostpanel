@@ -18,6 +18,9 @@ public sealed class ServiceChangeRequest : BaseEntity
     /// <summary>The longest staff note the <see cref="Note"/> column holds, in characters.</summary>
     public const int MaxNoteLength = 2000;
 
+    /// <summary>Backing field for <see cref="Options"/>.</summary>
+    private readonly List<ServiceChangeRequestOption> _options = [];
+
     /// <summary>Gets the FK to the service whose plan changes.</summary>
     public int ServiceId { get; private set; }
 
@@ -61,6 +64,16 @@ public sealed class ServiceChangeRequest : BaseEntity
     public bool IsOpen => Status is ServiceChangeStatus.Pending or ServiceChangeStatus.Approved;
 
     /// <summary>EF Core parameterless constructor: do not call directly.</summary>
+    /// <summary>
+    /// Gets the service's configurable options as the request treats them: carried over to the new plan at its prices,
+    /// or dropped. <see cref="NewRecurringAmount"/> already includes the carried ones.
+    /// </summary>
+    public IReadOnlyList<ServiceChangeRequestOption> Options => _options.AsReadOnly();
+
+    /// <summary>Gets the terms of the options the service keeps on the new plan, for <see cref="ClientService.ChangePlan"/>.</summary>
+    public IReadOnlyList<ServiceOptionTerms> CarriedOptionTerms =>
+        _options.Where(o => o.IsCarried).Select(o => o.ToTerms()).ToList();
+
     private ServiceChangeRequest() { }
 
     /// <summary>Creates a pending request.</summary>
@@ -70,14 +83,19 @@ public sealed class ServiceChangeRequest : BaseEntity
     /// <param name="toProductId">FK to the product the service moves to.</param>
     /// <param name="change">The type and prorated amount worked out for the move.</param>
     /// <param name="currencyCode">ISO 4217 alpha code of the client's billing currency.</param>
-    /// <param name="newRecurringAmount">The new plan's recurring price per cycle, in the same currency.</param>
+    /// <param name="newRecurringAmount">
+    /// What the service is billed per cycle on the new plan: its price plus the carried options, in the same currency.
+    /// </param>
     /// <param name="now">The moment the request is made (UTC).</param>
+    /// <param name="options">The service's options carried over or dropped by the move, or <see langword="null"/> when it has none.</param>
     /// <returns>A new pending <see cref="ServiceChangeRequest"/>.</returns>
-    /// <exception cref="ArgumentOutOfRangeException">An amount is negative.</exception>
+    /// <exception cref="ArgumentOutOfRangeException">
+    /// An amount is negative, or the carried options add up to more than <paramref name="newRecurringAmount"/>.
+    /// </exception>
     /// <exception cref="ArgumentException">The two products are the same, or the currency code is empty.</exception>
     public static ServiceChangeRequest Create(
         int serviceId, int clientId, int fromProductId, int toProductId, ProratedPlanChange change, string currencyCode,
-        decimal newRecurringAmount, DateTimeOffset now)
+        decimal newRecurringAmount, DateTimeOffset now, ServiceOptionCarryOver? options = null)
     {
         ArgumentNullException.ThrowIfNull(change);
         ArgumentException.ThrowIfNullOrWhiteSpace(currencyCode);
@@ -88,7 +106,12 @@ public sealed class ServiceChangeRequest : BaseEntity
             throw new ArgumentException("A plan change moves a service to another product.", nameof(toProductId));
         }
 
-        return new ServiceChangeRequest
+        if (options is not null)
+        {
+            ArgumentOutOfRangeException.ThrowIfGreaterThan(options.CarriedAmount, newRecurringAmount, nameof(options));
+        }
+
+        var request = new ServiceChangeRequest
         {
             ServiceId = serviceId,
             ClientId = clientId,
@@ -101,6 +124,13 @@ public sealed class ServiceChangeRequest : BaseEntity
             NewRecurringAmount = newRecurringAmount,
             CreatedAt = now,
         };
+        if (options is not null)
+        {
+            request._options.AddRange(options.Carried.Select(ServiceChangeRequestOption.Carried));
+            request._options.AddRange(options.Dropped.Select(ServiceChangeRequestOption.Dropped));
+        }
+
+        return request;
     }
 
     /// <summary>Approves a pending request.</summary>

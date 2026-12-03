@@ -13,11 +13,13 @@ using Innovayse.Hostpanel.Application.Orders.Common.Enums;
 using Innovayse.Hostpanel.Application.Orders.Extensions;
 using Innovayse.Hostpanel.Application.Products.Common;
 using Innovayse.Hostpanel.Application.Products.Queries.GetProductsByIds;
+using Innovayse.Hostpanel.Application.Provisioning.Commands.ProvisionLicence;
 using Innovayse.Hostpanel.Application.Services.Commands.ActivateDigitalService;
 using Innovayse.Hostpanel.Application.Services.Commands.OrderService;
 using Innovayse.Hostpanel.Domain.Orders;
 using Innovayse.Hostpanel.Domain.Orders.Enums;
 using Innovayse.Hostpanel.Domain.Products.Enums;
+using Innovayse.Hostpanel.Domain.Services;
 using Innovayse.Hostpanel.Shared.Models;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
@@ -158,6 +160,7 @@ public sealed class FulfillOrderLinesHandler
         return _context.Orders
             .AsNoTracking()
             .Include(o => o.Items)
+                .ThenInclude(i => i.Options)
             .FirstOrDefaultAsync(o => o.Id == orderId, ct);
     }
 
@@ -453,7 +456,8 @@ public sealed class FulfillOrderLinesHandler
             new OrderServiceCommand(
                 order.ClientId, item.ProductId, item.BillingCycle,
                 item.FirstPaymentAmount, item.RecurringAmount,
-                order.PaymentMethod, domain, OrderItemId: item.Id), ct);
+                order.PaymentMethod, domain, OrderItemId: item.Id, Options: TermsOf(item), LocationId: item.LocationId, LicenceBinding: item.LicenceBinding,
+                SshPublicKey: item.SshPublicKey), ct);
 
         if (outcome.IsFailure)
         {
@@ -464,7 +468,26 @@ public sealed class FulfillOrderLinesHandler
             return outcome;
         }
 
-        return await IsDigitalAsync(item.ProductId, ct) ? await ActivateDigitalAsync(order, item, outcome.Value, ct) : outcome;
+        var type = await ProductTypeOfAsync(item.ProductId, ct);
+        if (type is ProductType.Licence)
+        {
+            await IssueLicenceAsync(order, item, outcome.Value, ct);
+            return outcome;
+        }
+
+        return type is ProductType.Digital ? await ActivateDigitalAsync(order, item, outcome.Value, ct) : outcome;
+    }
+
+    /// <summary>The terms of the options a product line sold, as the service it creates keeps them.</summary>
+    /// <param name="item">The product line, loaded with its options.</param>
+    /// <returns>One entry per chosen option, in the order they were chosen; empty for none.</returns>
+    private static IReadOnlyList<ServiceOptionTerms> TermsOf(OrderItem item)
+    {
+        return item.Options
+            .OrderBy(o => o.Id)
+            .Select(o => new ServiceOptionTerms(
+                o.ProductOptionGroupId, o.ProductOptionId, o.GroupName, o.OptionName, o.Quantity, o.TextValue, o.RecurringAmount))
+            .ToList();
     }
 
     /// <summary>
@@ -496,10 +519,39 @@ public sealed class FulfillOrderLinesHandler
     /// <param name="productId">The line's product.</param>
     /// <param name="ct">Cancellation token.</param>
     /// <returns><see langword="true"/> for a digital product; a product the Products module does not know is not digital.</returns>
-    private async Task<bool> IsDigitalAsync(int productId, CancellationToken ct)
+    private async Task<ProductType?> ProductTypeOfAsync(int productId, CancellationToken ct)
     {
         var products = await _bus.InvokeAsync<Result<IReadOnlyList<ProductDto>>>(new GetProductsByIdsQuery([productId]), ct);
-        return (products.Value ?? []).Any(p => p.Type == ProductType.Digital);
+        return (products.Value ?? []).FirstOrDefault()?.Type;
+    }
+
+    /// <summary>
+    /// Buys the licence of a service just created for a paid order line. The line counts as fulfilled whatever the vendor answers: the
+    /// service exists and is paid for, and a vendor that is down or still issuing leaves it Pending for the retry (staff route or the
+    /// retry cron), never Active and never refunded.
+    /// </summary>
+    /// <param name="order">The order.</param>
+    /// <param name="item">The line.</param>
+    /// <param name="serviceId">The service created for the line.</param>
+    /// <param name="ct">Cancellation token.</param>
+    /// <returns>A task that completes once the vendor was asked.</returns>
+    private async Task IssueLicenceAsync(Order order, OrderItem item, int serviceId, CancellationToken ct)
+    {
+        try
+        {
+            var issued = await _bus.InvokeAsync<Result>(new ProvisionLicenceCommand(serviceId), ct);
+            if (issued.IsFailure)
+            {
+                _logger.LogWarning(
+                    "Licence of service {ServiceId} (order {OrderId} item {ItemId}) stays Pending and is retried: {Reason}.",
+                    serviceId, order.Id, item.Id, DescribeFailure(issued));
+            }
+        }
+        catch (Exception ex) when (!IsCancellation(ex, ct))
+        {
+            // Nothing the vendor call does may fail a paid line; the service is Pending and the retry settles it.
+            _logger.LogWarning(ex, "Licence of service {ServiceId} (order {OrderId} item {ItemId}) could not be issued yet.", serviceId, order.Id, item.Id);
+        }
     }
 
     /// <summary>Runs the one domain action an order line carries.</summary>

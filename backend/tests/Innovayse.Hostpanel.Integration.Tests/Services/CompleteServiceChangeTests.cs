@@ -1,6 +1,7 @@
 using Innovayse.Hostpanel.Application.Common.Errors;
 using Innovayse.Hostpanel.Application.Common.Interfaces;
 using Innovayse.Hostpanel.Application.Services.Commands.CompleteServiceChange;
+using Innovayse.Hostpanel.Domain.Services;
 using Innovayse.Hostpanel.Domain.Services.Enums;
 using Innovayse.Hostpanel.Shared.Models;
 using Microsoft.AspNetCore.Mvc.Testing;
@@ -65,6 +66,37 @@ public sealed class CompleteServiceChangeTests(IntegrationTestFactory factory) :
 
     /// <summary>A service with no hosting account has no panel to ask; only its record changes.</summary>
     /// <returns>A task that completes when the test has run.</returns>
+    /// <summary>
+    /// The service runs on the new plan with exactly the options the request carried, at their quoted amounts; the dropped
+    /// ones are gone and the recurring amount is the plan plus the carried options.
+    /// </summary>
+    /// <returns>A task that completes when the test has run.</returns>
+    [Fact]
+    public async Task ApplyingTheRequest_KeepsTheCarriedOptions_AndDropsTheOthers()
+    {
+        var seeded = await ServiceChangeTestSeeds.SeedServiceAsync(
+            factory,
+            null,
+            20m,
+            10m,
+            options: [new ServiceOptionTerms(1, 1, "Disk", "50 GB", 1, null, 3m), new ServiceOptionTerms(2, 2, "Backups", "Daily", 1, null, 2m)]);
+        var (groupId, optionId) = await ServiceChangeTestSeeds.AddOptionGroupAsync(factory, seeded.ToProductId, "Disk", "50 GB", 4m);
+        var before = await ServiceChangeTestSeeds.ReadServiceAsync(factory, seeded.ServiceId);
+        var carryOver = new ServiceOptionCarryOver(
+            [new ServiceOptionTerms(groupId, optionId, "Disk", "50 GB", 1, null, 4m)],
+            before.Options.Where(o => o.GroupName == "Backups").ToList());
+        var requestId = await ServiceChangeTestSeeds.SeedRequestAsync(factory, seeded, ServiceChangeStatus.Approved, options: carryOver);
+
+        var outcome = await CompleteOnAsync(new FakeProvisioningProvider(), requestId);
+
+        outcome.IsSuccess.Should().BeTrue();
+        var service = await ServiceChangeTestSeeds.ReadServiceAsync(factory, seeded.ServiceId);
+        service.RecurringAmount.Should().Be(14m);
+        var option = service.Options.Should().ContainSingle().Subject;
+        option.ProductOptionGroupId.Should().Be(groupId);
+        option.RecurringAmount.Should().Be(4m);
+    }
+
     [Fact]
     public async Task AServiceWithoutAHostingAccount_DoesNotAskThePanel()
     {

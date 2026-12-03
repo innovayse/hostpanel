@@ -16,15 +16,10 @@ using Innovayse.Hostpanel.Infrastructure.Email.Settings;
 using Innovayse.Hostpanel.Infrastructure.Hosting;
 using Innovayse.Hostpanel.Infrastructure.Hosting.Extensions;
 using Innovayse.Hostpanel.Infrastructure.ImageProcessing;
-using Innovayse.Hostpanel.Infrastructure.Integrations.CPanel;
-using Innovayse.Hostpanel.Infrastructure.Integrations.CPanel.Whm.Extensions;
 using Innovayse.Hostpanel.Infrastructure.Integrations.GitHub;
-using Innovayse.Hostpanel.Infrastructure.Integrations.MaxMind;
 using Innovayse.Hostpanel.Infrastructure.Integrations.Migration;
 using Innovayse.Hostpanel.Infrastructure.Integrations.Migration.Settings;
 using Innovayse.Hostpanel.Infrastructure.Integrations.SshAgent;
-using Innovayse.Hostpanel.Infrastructure.Integrations.Telegram;
-using Innovayse.Hostpanel.Infrastructure.Integrations.Telegram.Settings;
 using Innovayse.Hostpanel.Infrastructure.Monitoring;
 using Innovayse.Hostpanel.Infrastructure.Pdf;
 using Innovayse.Hostpanel.Infrastructure.Pdf.Settings;
@@ -47,6 +42,7 @@ using Innovayse.Hostpanel.Infrastructure.Security.Settings;
 using Innovayse.Hostpanel.Infrastructure.Storage;
 using Innovayse.Hostpanel.Infrastructure.Storage.Settings;
 using Innovayse.Hostpanel.Infrastructure.Time;
+using Innovayse.Hostpanel.Infrastructure.Phones;
 using Innovayse.Hostpanel.Infrastructure.Vat;
 using Innovayse.Hostpanel.Infrastructure.Vat.Settings;
 using Innovayse.Hostpanel.Shared.Settings;
@@ -138,8 +134,8 @@ public static class DependencyInjection
         //
         // The section is optional: every profile carries the measured default in
         // HttpResilienceOptions, and an operator only names one to move it. It is validated on
-        // start rather than at first use, because the first use of the cPanel profile is a
-        // customer's provisioning run.
+        // start rather than at first use, because the first use of a profile can be a customer's
+        // provisioning run.
         services.AddHttpResilienceOptions(configuration);
 
         // EF Core
@@ -148,6 +144,8 @@ public static class DependencyInjection
         services.AddScoped<IDomainEventGate, DomainEventGate>();
         services.AddScoped<DomainEventDispatchInterceptor>();
         services.AddScoped<FulfilmentRecordInterceptor>();
+        services.AddScoped<BillingDocumentVersionInterceptor>();
+        services.AddScoped<AccountingEventRecordInterceptor>();
 
         // Creation and change timestamps are stamped on save from the one clock, never by a factory.
         services.AddSingleton<IClock, SystemClock>();
@@ -155,9 +153,12 @@ public static class DependencyInjection
 
         services.AddDbContext<AppDbContext>((serviceProvider, options) =>
         {
-            // The fulfilment records go first, so the auditable stamp that follows stamps them on insert.
+            // The fulfilment and accounting records go first, so the auditable stamp that follows stamps them on insert;
+            // the billing document version is stamped before them, as the accounting records read it.
             options.AddInterceptors(
+                serviceProvider.GetRequiredService<BillingDocumentVersionInterceptor>(),
                 serviceProvider.GetRequiredService<FulfilmentRecordInterceptor>(),
+                serviceProvider.GetRequiredService<AccountingEventRecordInterceptor>(),
                 serviceProvider.GetRequiredService<AuditableEntityInterceptor>(),
                 serviceProvider.GetRequiredService<DomainEventDispatchInterceptor>());
 
@@ -365,6 +366,7 @@ public static class DependencyInjection
             services.AddScoped<IIdentityProvider, LocalIdentityProvider>();
             services.AddScoped<IUserProvisioning, LocalUserProvisioning>();
             services.AddScoped<IUserService, UserService>();
+            services.AddScoped<IExternalSignInAccounts, ExternalSignInAccounts>();
             services.AddScoped<ITwoFactorService, LocalTwoFactorService>();
             services.AddScoped<ISessionRevoker, LocalSessionRevoker>();
         }
@@ -377,6 +379,7 @@ public static class DependencyInjection
             // An account store with no accounts in it, for the local sign-in and registration
             // handlers whose routes answer 404 here (LocalModeOnlyFilter); see SsoUserService.
             services.AddScoped<IUserService, SsoUserService>();
+            services.AddScoped<IExternalSignInAccounts, SsoExternalSignInAccounts>();
             // Browser sessions are rows in this product's own database (generic OpenID Connect), so revoking deletes them.
             services.AddScoped<ISessionRevoker, OidcSessionRevoker>();
 
@@ -440,21 +443,21 @@ public static class DependencyInjection
         services.AddScoped<IClientAccess, ClientAccess>();
         services.AddScoped<ICallerClientResolver, CallerClientResolver>();
 
-        // Use NullCPanelProvisioningProvider as fallback for unmigrated code
-        services.AddScoped<IProvisioningProvider, NullCPanelProvisioningProvider>();
-
         // Provisioning behaviour switches. Left unset everywhere but development, where
         // appsettings.Development.json turns UseFakeProvider on so the setup flow can complete
-        // without a live cPanel server to call.
-        // The cPanel ports are checked on start, with the rest of the section.
+        // without a live control panel to call.
         services.AddProvisioningOptions(configuration);
 
-        // Provisioning provider factory: creates per-server providers (cPanel, or the panel plugin that serves the module)
+        // Provisioning provider factory: creates per-server providers through the panel plugin that serves the module
         services.AddScoped<IProvisioningProviderFactory, ProvisioningProviderFactory>();
         // The same for a virtual server platform: the virtual server plugin that serves the server's module, activated per call.
         services.AddScoped<IVirtualServerGatewayFactory, VirtualServerGatewayFactory>();
+        // The same for a certificate authority account: the certificate plugin that serves the server's module, activated per call.
+        services.AddScoped<ICertificateGatewayFactory, CertificateGatewayFactory>();
+        // And for a licence vendor's reseller account: the licence provider plugin that serves the server's module.
+        services.AddScoped<ILicenceGatewayFactory, LicenceGatewayFactory>();
         // The username rules staff-facing handlers ask, so a name a panel would refuse fails when it is saved.
-        services.AddSingleton<IPanelAccountRules, PanelAccountRules>();
+        services.AddScoped<IPanelAccountRules, PanelAccountRules>();
 
         // SSH key management: per-server providers resolved from Server.Module plus the server's
         // own ServerSshSettings row. Nothing here names a server; every value is per row.
@@ -510,6 +513,7 @@ public static class DependencyInjection
         })
             .AddReadOnlyResilience(o => o.Vat);
         services.AddScoped<IVatNumberChecker, VatNumberChecker>();
+        services.AddSingleton<IPhoneNumberNormalizer, PhoneNumberNormalizer>();
 
         // Payment plugins (hosted-gateway providers)
         services.AddHttpClient();
@@ -525,49 +529,6 @@ public static class DependencyInjection
 
         services.AddScoped<IPaymentPluginResolver, PaymentPluginResolver>();
         services.AddScoped<IStoredCredentialPluginResolver, StoredCredentialPluginResolver>();
-
-        // The chat notifier, the operator's channel for public contact-form enquiries.
-        // Optional in the same way the card gateway and the default registrar are: an unset section is a deployment that
-        // runs no bot, and the notifier logs that it did nothing rather than failing an enquiry
-        // the mail already delivered. A half-filled section is refused here instead, because a
-        // token with no chat id posts nowhere while looking configured.
-        //
-        // The token is a path segment of every Bot API call rather than a header, so it cannot be
-        // baked into the base address at registration; the notifier reads it from options per
-        // call. The base address is the API root and ends in a slash: without it, the relative
-        // "bot<token>/sendMessage" would replace the last segment instead of extending the path.
-        services.AddOptions<TelegramOptions>()
-            .Bind(configuration.GetSection(TelegramOptions.SectionName))
-            .Validate(
-                o => Uri.TryCreate(o.ApiUrl, UriKind.Absolute, out _) && o.ApiUrl.EndsWith('/'),
-                $"{TelegramOptions.SectionName}:{nameof(TelegramOptions.ApiUrl)} must be an absolute URL ending in a slash.")
-            .Validate(
-                o => o.IsUsable,
-                $"{TelegramOptions.SectionName} is partly configured: BotToken and ChatId must "
-                    + "either both be set or the whole section left unset.")
-            .ValidateOnStart();
-        services.AddHttpClient<IContactNotifier, TelegramContactNotifier>((sp, client) =>
-        {
-            client.BaseAddress = new Uri(sp.GetRequiredService<IOptions<TelegramOptions>>().Value.ApiUrl);
-
-            // Short on purpose. This call sits between a delivered enquiry and the visitor's
-            // answer, so a Telegram that is merely slow must not hold the response open. Now the
-            // outer backstop for a pipeline that decides in 8s and 9s.
-            client.Timeout = HttpBackstopTimeouts.Telegram;
-        })
-            // No retry stage. sendMessage is a POST with no idempotency key, so a repeat after a
-            // lost response posts the enquiry to the operator's chat twice, and the mail has
-            // already delivered it, so the duplicate buys nothing.
-            .AddNoRetryResilience(o => o.Telegram);
-
-        // Fraud scoring: asked while a registration or order is being placed, so a slow service must not hold the checkout open.
-        // The call is a pure query, so a retry is safe; a failure ends as "no answer" and the local score decides.
-        services.AddHttpClient<IFraudScoringProvider, MaxMindFraudScoringProvider>(client =>
-        {
-            client.BaseAddress = new Uri(MaxMindFraudScoringProvider.BaseAddress);
-            client.Timeout = HttpBackstopTimeouts.MaxMind;
-        })
-            .AddReadOnlyResilience(o => o.Default);
 
         // GitHub Releases: daily release-update check. User-Agent is required by GitHub's API
         // policy; read-only resilience (retries + circuit breaker) is applied via the standard
@@ -656,10 +617,6 @@ public static class DependencyInjection
         // Servers: connection testing and placement of new accounts.
         services.AddScoped<IServerConnectionTester, ServerConnectionTester>();
         services.AddScoped<IServerSelector, ServerSelector>();
-
-        // WHM API client for cPanel servers, named only: the factory and the tester build a client over it per server. The chain (no request logging, no
-        // redirects, the WHM resilience profile) is one extension, which the tests resolve as well.
-        services.AddCPanelWhmHttpClient();
 
         // The transport every panel, virtual server and registrar plugin reaches its servers through: the guarded named
         // client with no redirect and no retry, and the per server choice to trust a self signed certificate.
@@ -846,13 +803,22 @@ public static class DependencyInjection
         // catalog lists the modules an administrator can pick. The adapters built on them are the provisioning factory, the
         // connection tester and the disk usage service.
         services.AddScoped<IServerModulePluginResolver, ServerModulePluginResolver>();
+        services.AddScoped<IServerPluginSettingsSchema, ServerPluginSettingsSchema>();
         services.AddScoped<IServerModuleCatalog, ServerModuleCatalog>();
         services.AddScoped<IServerPanelPluginReader, ServerPanelPluginReader>();
+        services.AddScoped<IProductResellerSupport, ProductResellerSupport>();
         services.AddScoped<PanelPluginCaller>();
         services.AddScoped<PanelConnectionReader>();
         services.AddScoped<PanelPluginAccountReader>();
         services.AddScoped<IFulfilmentPluginResolver, FulfilmentPluginResolver>();
+        services.AddScoped<IAccountingSyncPluginResolver, AccountingSyncPluginResolver>();
         services.AddScoped<IIdentityPluginResolver, IdentityPluginResolver>();
+        services.AddScoped<INotificationChannelResolver, NotificationChannelResolver>();
+        services.AddScoped<ISignInPluginResolver, SignInPluginResolver>();
+
+        // The fraud check's external score comes from the plugins that declare the fraud scoring capability; the host has no
+        // scoring service of its own, and the provider fails open, so without such a plugin the local signals decide alone.
+        services.AddScoped<IFraudScoringProvider, PluginFraudScoringProvider>();
 
         // The door to the plugin API routes and the panels' plugin pages: the serving plugin of a route or page, the opaque
         // references it sees (a keyed hash under a key derived from the encryption key, so nothing is stored) and the
@@ -876,6 +842,9 @@ public static class DependencyInjection
         services.AddSingleton<PluginAvailabilityCache>();
         services.AddSingleton<IPluginAvailabilityInvalidator, PluginAvailabilityInvalidator>();
         services.AddSingleton<IPluginReferences>(new PluginReferences(encryptionKey));
+
+        // The keyed fingerprint a notification channel consent keeps of the address it was given for.
+        services.AddSingleton<INotificationAddressFingerprints>(new NotificationAddressFingerprints(encryptionKey));
         services.AddScoped<IPluginCallServices, HostPluginCallServices>();
 
         // A streamed call owns a scope of its own, opened from the root container and disposed once its stream is over,
@@ -925,19 +894,15 @@ public static class DependencyInjection
     }
 
     /// <summary>
-    /// Binds the <c>Provisioning</c> section and checks it with <see cref="ProvisioningOptionsValidator"/>
-    /// on start, so a cPanel port outside 1 to 65535 stops the host instead of failing the first
-    /// customer who needs it. The tests build the container through this same call.
+    /// Binds the <c>Provisioning</c> section. The tests build the container through this same call.
     /// </summary>
     /// <param name="services">The service collection to add to.</param>
     /// <param name="configuration">Application configuration holding the section.</param>
     /// <returns>The same <paramref name="services"/> for chaining.</returns>
     internal static IServiceCollection AddProvisioningOptions(this IServiceCollection services, IConfiguration configuration)
     {
-        services.AddSingleton<IValidateOptions<ProvisioningOptions>, ProvisioningOptionsValidator>();
         services.AddOptions<ProvisioningOptions>()
-            .Bind(configuration.GetSection(ProvisioningOptions.SectionName))
-            .ValidateOnStart();
+            .Bind(configuration.GetSection(ProvisioningOptions.SectionName));
 
         return services;
     }

@@ -1,5 +1,6 @@
 using Innovayse.Hostpanel.Application.Common.Interfaces;
 using Innovayse.Hostpanel.Application.Provisioning.Common;
+using Innovayse.Hostpanel.Application.Provisioning.Common.Enums;
 using Innovayse.Hostpanel.Domain.Provisioning.Events;
 using Innovayse.Hostpanel.Domain.Services.Enums;
 using Microsoft.EntityFrameworkCore;
@@ -47,9 +48,15 @@ public sealed class ServiceSuspendedHandler
             return;
         }
 
-        // The outcome is not acted on: the platform's record already changed, and a failure has
+        // A failure is not acted on: the platform's record already changed, and a failure has
         // been logged by the operation for whoever has to bring the panel back in step.
-        await _hostedAccounts.SuspendAsync(
+        // Busy is the exception: nothing was sent because another lifecycle call of the service is in flight, so the delivery is
+        // retried by the bus rather than leaving the account running on the platform.
+        var outcome = await _hostedAccounts.SuspendAsync(
             new HostedAccountSuspension(HostedAccountTarget.Of(service), evt.Reason), ct);
+        if (outcome is HostedAccountOutcome.Busy)
+        {
+            throw new ServiceLifecycleBusyException(service.Id);
+        }
     }
 }

@@ -55,7 +55,7 @@ keywords: "написание плагина, hostpanel sdk, платёжный 
 
 У `AcceptsCurrency(string currencyNumeric)` есть реализация по умолчанию, которая сравнивает с `CurrencyCode`; переопределяйте её, только когда шлюз принимает валюты, отличные от валюты расчётов.
 
-Перечисление **`GatewayPaymentState`**: `Pending` (0), `Paid` (1), `Declined` (2).
+Перечисление **`GatewayPaymentState`**: `Pending` (0), `Paid` (1), `Declined` (2), `Reversed` (3). Возвращайте `Reversed` только когда сам шлюз сообщает, что платёж, ранее отмеченный как оплаченный, был отозван (не прошёл после подтверждения или плательщик его оспорил); возврат, отмена или неизвестная сессия остаются `Declined`. Для платежа, который хост не записывал, `Reversed` читается как `Declined`.
 
 ### Выбор вида сессии {#session-kinds}
 
@@ -410,6 +410,8 @@ if (call.Host is IPluginHostPaymentApi payment)
 
 Чтение статуса никогда не двигает деньги. Если хост читает заказ счёта, уже проведённого через плагин, и шлюз теперь отвечает `Declined` (контракт использует это значение и для возврата, отмены и спорного платежа), он ничего не меняет в счёте и учёте платежей и один раз за платёжную сессию сообщает персоналу письмом, если только счёт сам не показывает возврат через этот шлюз.
 
+Ответ `Reversed` — единственное исключение. Хост никогда не действует по одному лишь обратному вызову или вебхуку: он сам вызывает `GetStatusAsync` и отменяет платёж, только если ответ — `Reversed`, а счёт просто оплачен (нет возврата, кредит-ноты или возврата в процессе, это не пополнение баланса). Тогда он записывает отмену суммы, которую шлюз ещё держит как оплаченную по счёту, добавляет соответствующую запись в учёт, снова открывает счёт как неоплаченный, пишет персоналу и клиенту и закрывает платёжную сессию, поэтому повторный вызов, второе чтение или задача сверки не отменят тот же платёж дважды. Если счёт неоднозначен, `Reversed` обрабатывается как `Declined` выше: ничего не меняется, персонал уведомляется один раз.
+
 Возврат, который запрашивает хост, несёт `RefundInstruction.TransactionId` (SDK 3.11.0 или новее): идентификатор транзакции, который сам плагин сообщил, когда платёж стал оплаченным, или `null`, если у хоста есть только идентификатор заказа.
 
 ### Возможности (capabilities) {#capabilities}
@@ -432,6 +434,9 @@ if (call.Host is IPluginHostPaymentApi payment)
 | `virtualServerBackups` | только `Provisioning` | `virtualServer` | `IVirtualServerBackupPlugin` |
 | `virtualServerFirewall` | только `Provisioning` | `virtualServer` | `IVirtualServerFirewallPlugin` |
 | `virtualServerConsole` | только `Provisioning` | `virtualServer` | `IVirtualServerPlugin`, с поддержкой `CreateConsoleSessionAsync` |
+| `virtualServerSshKeyRequired` | только `Provisioning` | `virtualServer` | `IVirtualServerPlugin`; хост запрашивает публичный SSH-ключ при заказе и всегда передаёт его в `CreateServerAsync`. Сервер без пароля root отвечает `SshKeyOnly` |
+| `virtualServerPowerOff` | только `Provisioning` | `virtualServer` | `IVirtualServerPowerOffPlugin`; `StopServerAsync` становится мягким завершением работы, а `PowerOffServerAsync` — жёстким выключением питания |
+| `virtualServerScheduledTerminate` | только `Provisioning` | `virtualServer` | `IVirtualServerScheduledTerminatePlugin`; хост вызывает `TerminateOrScheduleServerAsync` вместо `TerminateServerAsync` |
 | `registrarOperations` | только `Registrar` |  | `IRegistrarOperationsPlugin` |
 | `registrarEmailForwarding`, `registrarDnsManagement`, `registrarWhois`, `registrarChildNameservers`, `registrarDnssec`, `registrarRestore`, `registrarDomainList`, `registrarSuggestions`, `registrarBalance` | только `Registrar` |  | соответствующий интерфейс, например `IRegistrarWhoisPlugin` для `registrarWhois` |
 
@@ -565,15 +570,17 @@ if (call.Host is IPluginHostPaymentApi payment)
 | `CreateServerAsync` | провижининг заказа. Домен услуги — имя и имя хоста сервера (оно сохраняется до первого вызова, поэтому повтор отправляет то же имя, а плагин отвечает `AlreadyApplied` с той же ссылкой), название пакета продукта — тариф, пароль услуги — пароль root. Образ у продукта пока не задаётся, поэтому идентификатор образа пуст. |
 | `SuspendServerAsync`, `UnsuspendServerAsync` | сотрудник или цикл биллинга приостанавливает или возобновляет услугу. |
 | `TerminateServerAsync` | услуга завершается. Сервер, которого на платформе уже нет, считается удалённым. |
+| `TerminateOrScheduleServerAsync` (`IVirtualServerScheduledTerminatePlugin`, объявляется как `virtualServerScheduledTerminate`) | услуга завершается — вместо `TerminateServerAsync` для платформы, которая удаляет сервер только позже (например, в конце оплаченного срока). Плагин отвечает `VirtualServerTermination.RemovalScheduledAt`, хост завершает услугу, сохраняет дату и больше не отправляет завершение; повторный вызов отвечает `AlreadyApplied` с той же датой. |
 | `ChangePlanAsync` | **Change package** на услуге. |
 | `TestServerConnectionAsync` | **Test connection** на сервере в панели администратора. |
 | `StartServerAsync`, `StopServerAsync`, `RebootServerAsync` | клиент нажимает **Запустить**, **Остановить** или **Перезагрузить** в карточке **Управление сервером** активной услуги. |
-| `RebuildServerAsync` | клиент пересобирает сервер. Хост сначала читает `ListImagesAsync` и отказывает в идентификаторе образа, которого нет в списке (`PANEL_IMAGE_UNKNOWN`), до вызова плагина. Он отправляет пароль root, который сгенерировал сам. |
+| `PowerOffServerAsync` (`IVirtualServerPowerOffPlugin`, объявляется как `virtualServerPowerOff`) | сотрудник нажимает **Принудительно выключить**, или клиент, если продукт это разрешает (`allowClientForcePowerOff`). Кнопка показывается только если плагин объявляет эту возможность. Идемпотентен, как остановка. |
+| `RebuildServerAsync` | клиент пересобирает сервер. Хост сначала читает `ListImagesAsync` и отказывает в идентификаторе образа, которого нет в списке (`PANEL_IMAGE_UNKNOWN`), до вызова плагина. Он отправляет пароль root, который сгенерировал сам. Он также передаёт публичный SSH-ключ услуги в `SshPublicKey`, потому что пересборка стирает ключи прежней установки; для плагина, объявляющего `virtualServerSshKeyRequired`, он никогда не `null`, а услуге без ключа отказывается с `PRODUCT_SSH_KEY_REQUIRED` до вызова плагина. |
 | `ResetRootPasswordAsync` | клиент просит новый пароль root; хост отправляет пароль, который сгенерировал сам. |
-| `CreateConsoleSessionAsync` | клиент открывает консоль. Вызывается только если плагин объявляет `virtualServerConsole`. |
+| `CreateConsoleSessionAsync` | клиент открывает консоль. Вызывается только если плагин объявляет `virtualServerConsole`. Консоль — это адрес (`Url`) или, в структурированной форме, конечная точка (`VirtualServerConsole.FromEndpoint`: `Protocol` `Vnc`, `Serial` или `Web`, `Host`, `Port` и секретный `Password`), которую клиент открывает своим клиентом; хост проверяет её, отдаёт один раз и никогда не пишет пароль в журнал. Плагин, отвечающий в этой форме, задаёт `minHostVersion` первым выпуском хоста, который её показывает. |
 | `GetServerUsageAsync` | карточка читает состояние и нагрузку сервера. |
 | `ListImagesAsync` | карточка перечисляет образы, доступные для пересборки, а форма продукта перечисляет образы, из которых сервер можно создать и пересобрать. |
-| `ListPlansAsync` | форма продукта перечисляет тарифы, по которым можно задать размер продукта; выбранный тариф сохраняется как пакет продукта и отправляется как план при создании. |
+| `ListPlansAsync` | форма продукта перечисляет тарифы, по которым можно задать размер продукта; выбранный тариф сохраняется как пакет продукта и отправляется как план при создании. У тарифа может быть `DisplayName`, когда имена тарифов платформы не уникальны и `Name` содержит идентификатор тарифа: форма показывает `DisplayName ?? Name`, а хост по-прежнему сохраняет и отправляет `Name`. |
 | `ListServersAsync` (`IVirtualServerListPlugin`, объявляется как `virtualServerList`) | **Серверы платформы** в списке серверов постранично читают серверы платформы по курсору, чтобы сравнить их с услугами хоста. Плагин, который его не объявил, отвечает `PANEL_OPERATION_NOT_SUPPORTED`. |
 
 Ответы те же, что у панели хостинга: `Succeeded`, `AlreadyApplied` и `Pending` — выполнено, `NotFound` — `PANEL_ACCOUNT_NOT_FOUND`,
@@ -587,6 +594,8 @@ if (call.Host is IPluginHostPaymentApi payment)
 `SERVICE_VIRTUAL_SERVER_UPSTREAM_FAILED`), и в журнал адрес не попадает. Адрес может быть на любом хосте, потому что платформы отдают консоли
 со своих хостов, поэтому держите срок жизни коротким. Показатель использования, который отрицателен или не число, отбрасывается, а загрузка
 процессора выше 100 показывается как 100. Список тарифов и список серверов читает администратор: список просматривается до последней страницы (не более 1000 страниц), и по нему ничего не меняется.
+
+**Только SSH-ключ.** Платформа, которая не даёт root пароль, отвечает при создании `VirtualServerInstance.SshKeyOnly` без `GeneratedPassword` и `PasswordUnknown`. Хост помечает услугу как доступную только по SSH-ключу, не хранит пароль, показывает «Доступ только по SSH-ключу» и не предлагает сброс пароля root (`SERVICE_SSH_KEY_ONLY`). Плагин, чья платформа не может создать сервер без ключа, объявляет `virtualServerSshKeyRequired`: заказ, пробный период и создание сотрудником запрашивают публичный ключ ED25519, отказывают в отсутствующем или неверном (`PRODUCT_SSH_KEY_REQUIRED`, `PRODUCT_SSH_KEY_INVALID`) и всегда передают его в `VirtualServerCreateContext.SshPublicKey`; плагин отказывает в создании без ключа с `PanelRefusalReason.Other`. Ответ проверяет `VirtualServerContract.AssertSshKeyOnlyIsReportedAsync`.
 
 ### Профиль SSH-агента плагина панели хостинга {#ssh-agent-profile}
 

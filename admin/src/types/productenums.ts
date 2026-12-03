@@ -27,6 +27,8 @@ export enum ProductType {
   Backup = 'Backup',
   /** A digital good (a licence, a credit pack, a plan) delivered by a fulfilment plugin, not provisioned. */
   Digital = 'Digital',
+  /** A software licence issued by a vendor through a reseller account, bound to an IP address or hostname. */
+  Licence = 'Licence',
 }
 
 /** Whether the storefront shows a product. */
@@ -49,12 +51,20 @@ export enum ProductField {
   MaxActiveServices = 'maxActiveServices',
   /** The free-trial settings. */
   Trial = 'trial',
+  /** The provisioning panel options (`key=value` lines). */
+  PanelOptions = 'panelOptions',
+  /** The reseller account setting. */
+  ProvisionAsReseller = 'provisionAsReseller',
 }
 
 /** Machine-readable API error codes (`type` of a problem response) the product screens branch on. */
 export enum ProductErrorCode {
   /** Another product already uses the SKU (409). */
   SkuAlreadyInUse = 'PRODUCT_SKU_ALREADY_IN_USE',
+  /** A provisioning panel option key or value is outside the rules, or there are too many (400). */
+  PanelOptionsInvalid = 'PRODUCT_PANEL_OPTIONS_INVALID',
+  /** The product asks for reseller accounts and the panel behind its server group has no plugin that supports them (400). */
+  ResellerNotSupported = 'PRODUCT_RESELLER_NOT_SUPPORTED',
 }
 
 /** How a product bundle discounts the sum of its components; the members are the strings the API sends and accepts. */

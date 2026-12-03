@@ -3,6 +3,7 @@ using Innovayse.Hostpanel.Domain.Audit;
 using Innovayse.Hostpanel.Domain.Auth;
 using Innovayse.Hostpanel.Domain.Billing;
 using Innovayse.Hostpanel.Domain.Campaigns;
+using Innovayse.Hostpanel.Domain.Certificates;
 using Innovayse.Hostpanel.Domain.Clients;
 using Innovayse.Hostpanel.Domain.Domains;
 using Innovayse.Hostpanel.Domain.Faqs;
@@ -132,14 +133,32 @@ public interface IHostpanelDbContext
     /// <summary>Gets the fulfilment records: one plugin told one thing about one invoice, and how far it got.</summary>
     public DbSet<FulfilmentRecord> FulfilmentRecords { get; }
 
+    /// <summary>Gets the notification channel outbox: one message owed to one channel plugin, and how far it got.</summary>
+    public DbSet<NotificationDelivery> NotificationDeliveries { get; }
+
+    /// <summary>Gets what staff chose for each notification channel: the event kinds and the language.</summary>
+    public DbSet<NotificationChannelSubscription> NotificationChannelSubscriptions { get; }
+
+    /// <summary>Gets the clients' consents to be reached by the notification channels, per kind of address.</summary>
+    public DbSet<ClientNotificationConsent> ClientNotificationConsents { get; }
+
+    /// <summary>Gets the accounting event records: one plugin told one change of one billing document, and how far it got.</summary>
+    public DbSet<AccountingEventRecord> AccountingEventRecords { get; }
+
     /// <summary>Gets the customers payment gateway modules keep for clients: one per client and module.</summary>
     public DbSet<GatewayCustomer> GatewayCustomers { get; }
 
     /// <summary>Gets the clients' consents to have a stored payment method charged without them present.</summary>
     public DbSet<CardChargeConsent> CardChargeConsents { get; }
 
+    /// <summary>Gets the exchange rate snapshots locked for gateway sessions charged in a currency other than the invoice's.</summary>
+    public DbSet<GatewayChargeQuote> GatewayChargeQuotes { get; }
+
     /// <summary>Gets the claims on invoices while a stored payment method charge is in flight.</summary>
     public DbSet<InvoicePaymentClaim> InvoicePaymentClaims { get; }
+
+    /// <summary>Gets the gateway refunds a plugin accepted but has not paid out yet.</summary>
+    public DbSet<PendingGatewayRefund> PendingGatewayRefunds { get; }
 
     /// <summary>Gets the transactions table.</summary>
     public DbSet<Transaction> Transactions { get; }
@@ -234,6 +253,9 @@ public interface IHostpanelDbContext
     /// <summary>SSL certificate check results.</summary>
     public DbSet<SslCheck> SslChecks { get; }
 
+    /// <summary>The certificates sold through certificate plugins, one per certificate service.</summary>
+    public DbSet<CertificateOrder> CertificateOrders { get; }
+
     /// <summary>Disk and bandwidth usage stats cached from hosting servers.</summary>
     public DbSet<DiskUsageStat> DiskUsageStats { get; }
 
@@ -314,6 +336,12 @@ public interface IHostpanelDbContext
 
     /// <summary>Gets the values plugins keep in the host-kept plugin store, per plugin and per client reference.</summary>
     public DbSet<PluginDataEntry> PluginDataEntries { get; }
+
+    /// <summary>Gets the external identities linked to local accounts by sign-in plugins.</summary>
+    public DbSet<ExternalLogin> ExternalLogins { get; }
+
+    /// <summary>Gets the pending external sign-in attempts, each used once and only within its lifetime.</summary>
+    public DbSet<ExternalSignInAttempt> ExternalSignInAttempts { get; }
 
     /// <summary>
     /// Gets the running totals of each plugin store scope (keys and characters held, per plugin and per client

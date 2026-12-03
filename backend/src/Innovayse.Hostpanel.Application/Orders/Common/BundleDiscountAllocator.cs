@@ -1,4 +1,5 @@
 using Innovayse.Hostpanel.Domain.Billing;
+using Innovayse.Hostpanel.Domain.Products;
 using Innovayse.Hostpanel.Domain.Products.Enums;
 
 namespace Innovayse.Hostpanel.Application.Orders.Common;
@@ -6,6 +7,8 @@ namespace Innovayse.Hostpanel.Application.Orders.Common;
 /// <summary>
 /// The one place a product bundle's discount is spread over the lines of an order. Pure: it knows no database,
 /// no rate table and no client group, so the order flow converts a fixed discount first and hands the figures in.
+/// A bundle's discount covers everything a line charges, the product's price and its chosen options alike
+/// (<see cref="AllocateLines"/>), as the client group's discount does.
 /// </summary>
 /// <remarks>
 /// The prices it receives are the prices the payer would otherwise be billed, which already carry the discount of
@@ -41,6 +44,52 @@ public static class BundleDiscountAllocator
             BundleDiscountType.Fixed => AllocateFixed(prices, amount, currency),
             _ => throw new ArgumentOutOfRangeException(nameof(type), type, "No allocation for this discount type."),
         };
+    }
+
+    /// <summary>
+    /// Takes a bundle's discount off everything the order's lines charge: each line's price and the recurring amount and
+    /// setup fee of each option chosen on it, the same base-plus-options scope the client group's discount has.
+    /// </summary>
+    /// <remarks>
+    /// Every charge is one price handed to <see cref="Allocate"/>, so a percentage comes off each charge and a fixed
+    /// amount is split in proportion to all of them with cumulative rounding: the shares add up to the amount exactly
+    /// (or to the whole total when it is larger) and no charge goes below zero. The invoice rows are built from these
+    /// already discounted figures, so a row's discount percent only records the client group's percent and is never
+    /// applied to an amount again.
+    /// </remarks>
+    /// <param name="lines">The priced lines, after the client group's discount.</param>
+    /// <param name="type">How the bundle is discounted.</param>
+    /// <param name="amount">The discount, as for <see cref="Allocate"/>.</param>
+    /// <param name="currency">ISO 4217 alpha code the lines are priced in.</param>
+    /// <returns>The lines with their prices and options' charges after the discount, in the same order.</returns>
+    public static IReadOnlyList<PricedOrderLine> AllocateLines(
+        IReadOnlyList<PricedOrderLine> lines, BundleDiscountType type, decimal amount, string currency)
+    {
+        ArgumentNullException.ThrowIfNull(lines);
+
+        // Per line: the price, then the recurring amount and the setup fee of each option in turn.
+        var charges = lines
+            .SelectMany(line => line.ChosenOptions
+                .SelectMany(option => new[] { option.Charge.Recurring, option.Charge.Setup })
+                .Prepend(line.Price))
+            .ToList();
+        var discounted = Allocate(charges, type, amount, currency);
+
+        var next = 0;
+        var result = new List<PricedOrderLine>(lines.Count);
+        foreach (var line in lines)
+        {
+            var price = discounted[next++];
+            var options = line.ChosenOptions
+                .Select(option => option with
+                {
+                    Charge = new ProductOptionCharge(discounted[next++], discounted[next++]),
+                })
+                .ToList();
+            result.Add(line with { Price = price, Options = options });
+        }
+
+        return result;
     }
 
     /// <summary>Splits a fixed amount over the prices in proportion to them.</summary>

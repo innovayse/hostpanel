@@ -118,6 +118,20 @@ public sealed class ScheduledJobsOptions : IValidatableObject
     public int ReconcileGatewayPaymentsIntervalMinutes { get; init; } = 5;
 
     /// <summary>
+    /// Minutes between the end of one pass over the gateway refunds that are waiting for their payout and the start of
+    /// the next. A plugin's read request settles a refund sooner; the pass is the safety net.
+    /// </summary>
+    [Range(1, 1440)]
+    public int SettlePendingGatewayRefundsIntervalMinutes { get; init; } = 15;
+
+    /// <summary>
+    /// Hours after which a gateway refund still waiting for its payout counts as overdue: staff are told once, and the pass
+    /// keeps asking the gateway about it.
+    /// </summary>
+    [Range(1, 2160)]
+    public int PendingRefundAlertAfterHours { get; init; } = 72;
+
+    /// <summary>
     /// Minutes a gateway payment session must have been running before the reconciler first asks the
     /// gateway about it. Hosted sessions last 20 minutes, so anything younger may still be on the
     /// payment page; the default leaves a margin past that.
@@ -146,6 +160,10 @@ public sealed class ScheduledJobsOptions : IValidatableObject
     [Range(1, 720)]
     public int GatewayStalledAfterHours { get; init; } = 24;
 
+    /// <summary>Minutes between the end of one retry of the pending licences and the start of the next.</summary>
+    [Range(1, 1440)]
+    public int RetryPendingLicencesIntervalMinutes { get; init; } = 10;
+
     /// <summary>Minutes between the end of one pending domain status sync and the start of the next.</summary>
     [Range(1, 1440)]
     public int SyncPendingDomainStatusesIntervalMinutes { get; init; } = 15;
@@ -153,6 +171,10 @@ public sealed class ScheduledJobsOptions : IValidatableObject
     /// <summary>Minutes between the end of one check of the monitored status page components and the start of the next.</summary>
     [Range(1, 60)]
     public int CheckStatusComponentsIntervalMinutes { get; init; } = 5;
+
+    /// <summary>Minutes between the end of one pass over the certificate orders the authorities still work on and the start of the next.</summary>
+    [Range(1, 1440)]
+    public int PollCertificateOrdersIntervalMinutes { get; init; } = 5;
 
     /// <summary>
     /// Days a status page check record is kept before the check job deletes it. At least 90, the widest window
@@ -164,6 +186,10 @@ public sealed class ScheduledJobsOptions : IValidatableObject
     /// <summary>Seconds between the end of one fulfilment dispatch pass and the start of the next.</summary>
     [Range(1, 3600)]
     public int DispatchFulfilmentIntervalSeconds { get; init; } = 30;
+
+    /// <summary>Seconds between the end of one notification channel dispatch pass and the start of the next.</summary>
+    [Range(1, 3600)]
+    public int DispatchNotificationsIntervalSeconds { get; init; } = 30;
 
     /// <summary>
     /// Seconds between the end of one email campaign dispatch pass and the start of the next. A pass starts the campaigns whose
@@ -186,6 +212,24 @@ public sealed class ScheduledJobsOptions : IValidatableObject
     /// </summary>
     [Range(1, 600)]
     public int FulfilmentCallTimeoutSeconds { get; init; } = 60;
+
+    /// <summary>Seconds between the end of one accounting sync dispatch pass and the start of the next.</summary>
+    [Range(1, 3600)]
+    public int DispatchAccountingEventsIntervalSeconds { get; init; } = 30;
+
+    /// <summary>
+    /// How many accounting event deliveries one dispatch pass makes at most. A pass stops there and the next one carries
+    /// on, so a backlog never keeps one pass (and the job it holds) running without end.
+    /// </summary>
+    [Range(1, 500)]
+    public int AccountingSyncBatchSize { get; init; } = 50;
+
+    /// <summary>
+    /// Seconds an accounting sync plugin has to answer one delivery before the attempt counts as failed. The claim on the
+    /// record lasts twice as long.
+    /// </summary>
+    [Range(1, 600)]
+    public int AccountingSyncCallTimeoutSeconds { get; init; } = 60;
 
     /// <summary>
     /// Minutes a pass may hold its job before another instance may take it over. Longer than the
@@ -288,6 +332,14 @@ public sealed class ScheduledJobsOptions : IValidatableObject
     public JobSchedule ReconcileGatewayPayments =>
         JobSchedule.Every(TimeSpan.FromMinutes(ReconcileGatewayPaymentsIntervalMinutes));
 
+    /// <summary>Gets the schedule of the pass over the gateway refunds that are waiting for their payout.</summary>
+    public JobSchedule SettlePendingGatewayRefunds =>
+        JobSchedule.Every(TimeSpan.FromMinutes(SettlePendingGatewayRefundsIntervalMinutes));
+
+    /// <summary>Gets the schedule of the retry of the licences that are still pending at the vendor.</summary>
+    public JobSchedule RetryPendingLicences =>
+        JobSchedule.Every(TimeSpan.FromMinutes(RetryPendingLicencesIntervalMinutes));
+
     /// <summary>Gets the schedule of the pending domain status sync.</summary>
     public JobSchedule SyncPendingDomainStatuses =>
         JobSchedule.Every(TimeSpan.FromMinutes(SyncPendingDomainStatusesIntervalMinutes));
@@ -296,12 +348,20 @@ public sealed class ScheduledJobsOptions : IValidatableObject
     public JobSchedule CheckStatusComponents =>
         JobSchedule.Every(TimeSpan.FromMinutes(CheckStatusComponentsIntervalMinutes));
 
+    /// <summary>Gets the schedule of the pass over the certificate orders the authorities still work on.</summary>
+    public JobSchedule PollCertificateOrders =>
+        JobSchedule.Every(TimeSpan.FromMinutes(PollCertificateOrdersIntervalMinutes));
+
     /// <summary>Gets how long a status page check record is kept, as a span.</summary>
     public TimeSpan StatusCheckRetention => TimeSpan.FromDays(StatusCheckRetentionDays);
 
     /// <summary>Gets the schedule of the fulfilment dispatch.</summary>
     public JobSchedule DispatchFulfilment =>
         JobSchedule.Every(TimeSpan.FromSeconds(DispatchFulfilmentIntervalSeconds));
+
+    /// <summary>Gets the schedule of the notification channel dispatch.</summary>
+    public JobSchedule DispatchNotifications =>
+        JobSchedule.Every(TimeSpan.FromSeconds(DispatchNotificationsIntervalSeconds));
 
     /// <summary>Gets the schedule of the email campaign dispatch.</summary>
     public JobSchedule DispatchEmailCampaigns =>
@@ -316,6 +376,19 @@ public sealed class ScheduledJobsOptions : IValidatableObject
     /// between is noticed once the claim has run out.
     /// </summary>
     public TimeSpan FulfilmentLease => FulfilmentCallTimeout * 2;
+
+    /// <summary>Gets the schedule of the accounting sync dispatch.</summary>
+    public JobSchedule DispatchAccountingEvents =>
+        JobSchedule.Every(TimeSpan.FromSeconds(DispatchAccountingEventsIntervalSeconds));
+
+    /// <summary>Gets how long an accounting sync plugin has to answer one delivery, as a span.</summary>
+    public TimeSpan AccountingSyncCallTimeout => TimeSpan.FromSeconds(AccountingSyncCallTimeoutSeconds);
+
+    /// <summary>
+    /// Gets how long a dispatcher's claim on an accounting event record lasts: twice the time the plugin has to answer, so
+    /// the claim outlives the call and the save of its outcome.
+    /// </summary>
+    public TimeSpan AccountingSyncLease => AccountingSyncCallTimeout * 2;
 
     /// <summary>Gets how long a pass holds its job, as a span.</summary>
     public TimeSpan Lease => TimeSpan.FromMinutes(LeaseMinutes);
@@ -346,6 +419,9 @@ public sealed class ScheduledJobsOptions : IValidatableObject
 
     /// <summary>Gets how old a gateway session must be before the reconciler first asks about it, as a span.</summary>
     public TimeSpan GatewaySessionSettle => TimeSpan.FromMinutes(GatewaySessionSettleMinutes);
+
+    /// <summary>Gets how old a pending gateway refund must be for staff to be told about it, as a span.</summary>
+    public TimeSpan PendingRefundAlertAfter => TimeSpan.FromHours(PendingRefundAlertAfterHours);
 
     /// <summary>Gets how old a pending gateway session must be to count as stalled, as a span.</summary>
     public TimeSpan GatewayStalledAfter => TimeSpan.FromHours(GatewayStalledAfterHours);
@@ -396,6 +472,14 @@ public sealed class ScheduledJobsOptions : IValidatableObject
             yield return new ValidationResult(
                 "FulfilmentBatchSize times FulfilmentCallTimeoutSeconds must be shorter than LeaseMinutes.",
                 [nameof(FulfilmentBatchSize), nameof(FulfilmentCallTimeoutSeconds), nameof(LeaseMinutes)]);
+        }
+
+        // The same bound for the accounting sync pass.
+        if (AccountingSyncCallTimeout * AccountingSyncBatchSize >= Lease)
+        {
+            yield return new ValidationResult(
+                "AccountingSyncBatchSize times AccountingSyncCallTimeoutSeconds must be shorter than LeaseMinutes.",
+                [nameof(AccountingSyncBatchSize), nameof(AccountingSyncCallTimeoutSeconds), nameof(LeaseMinutes)]);
         }
 
         // A job is abandoned only after it missed several beats; a threshold at or under two beats

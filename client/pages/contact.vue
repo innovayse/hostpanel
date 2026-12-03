@@ -128,40 +128,36 @@
               </UiStack>
             </UiCard>
 
-            <!-- Social/Messengers -->
-            <UiCard v-if="telegramUrl || whatsappUrl">
+            <!-- The operator's own contact channels -->
+            <UiCard v-if="channels.length">
               <UiHeading :level="3" class="mb-4">
                 {{ t('contact.info.quickConnect.title') }}
               </UiHeading>
 
               <UiGrid cols="2" gap="sm" class="grid-cols-2">
                 <UiLink
-                  v-if="telegramUrl"
-                  :href="telegramUrl"
-                  external
+                  v-for="(channel, index) in channels"
+                  :key="`${index}-${channel.url}`"
+                  :href="channel.url"
+                  :external="channel.external"
                   tone="inherit"
                   :underline="false"
-                  class="group flex items-center justify-center gap-2 rounded-xl border border-status-cyan/30 bg-status-cyan/10 p-4 hover:border-status-cyan/50 [.tpl-classic_&]:rounded-md [.tpl-classic_&]:border-classic-border [.tpl-classic_&]:bg-classic-surface-2 hover:[.tpl-classic_&]:border-classic-brand"
-                  testid="contact-telegram"
+                  :title="channel.hint || undefined"
+                  class="group flex items-center justify-center gap-2 rounded-xl border border-primary-500/30 bg-primary-500/10 p-4 hover:border-primary-500/50 [.tpl-classic_&]:rounded-md [.tpl-classic_&]:border-classic-border [.tpl-classic_&]:bg-classic-surface-2 hover:[.tpl-classic_&]:border-classic-brand"
+                  :testid="`contact-channel-${index}`"
                 >
-                  <Send :size="24" :stroke-width="2" class="text-status-cyan [.tpl-classic_&]:text-classic-brand" />
+                  <component
+                    :is="CONTACT_CHANNEL_ICON_COMPONENTS[channel.icon]"
+                    :size="24"
+                    :stroke-width="2"
+                    class="text-primary-500 [.tpl-classic_&]:text-classic-brand"
+                    aria-hidden="true"
+                  />
                   <UiText :as="UiTextTag.Span" size="sm" weight="semibold">
-                    {{ t('contact.info.quickConnect.telegram') }}
+                    {{ channel.label }}
                   </UiText>
-                </UiLink>
-
-                <UiLink
-                  v-if="whatsappUrl"
-                  :href="whatsappUrl"
-                  external
-                  tone="inherit"
-                  :underline="false"
-                  class="group flex items-center justify-center gap-2 rounded-xl border border-status-green/30 bg-status-green/10 p-4 hover:border-status-green/50 [.tpl-classic_&]:rounded-md [.tpl-classic_&]:border-classic-border [.tpl-classic_&]:bg-classic-surface-2 hover:[.tpl-classic_&]:border-classic-brand"
-                  testid="contact-whatsapp"
-                >
-                  <MessageCircle :size="24" :stroke-width="2" class="text-status-green [.tpl-classic_&]:text-classic-brand" />
-                  <UiText :as="UiTextTag.Span" size="sm" weight="semibold">
-                    {{ t('contact.info.quickConnect.whatsapp') }}
+                  <UiText v-if="channel.hint" :as="UiTextTag.Span" class="sr-only">
+                    {{ channel.hint }}
                   </UiText>
                 </UiLink>
               </UiGrid>
@@ -316,7 +312,8 @@
  * Contact page with form and contact information
  */
 
-import { Send, Building2, Mail, Phone, Clock, MessageCircle } from 'lucide-vue-next'
+import { Send, Building2, Mail, Phone, Clock } from 'lucide-vue-next'
+import { CONTACT_CHANNEL_ICON_COMPONENTS } from '~/utils/contactChannelIcon'
 import { ColorMode } from '~/types/colormode'
 import { APP_LOCALES } from '~/constants/appLocales'
 import { SCHEMA_ORG_CONTEXT } from '~/constants/schemaOrg'
@@ -372,8 +369,7 @@ const {
   email: contactEmail,
   phone: contactPhone,
   phoneLink: contactPhoneLink,
-  telegramUrl,
-  whatsappUrl,
+  channels,
   address,
   mapUrl,
 } = useContactDetails()

@@ -6,6 +6,9 @@ namespace Innovayse.Hostpanel.Domain.Tests.Servers;
 /// <summary>Unit tests for <see cref="Server"/>.</summary>
 public sealed class ServerTests
 {
+    /// <summary>The control panel module every test server is created on, as an installed panel plugin would declare it.</summary>
+    private const string PanelModule = "fake-panel";
+
     /// <summary>The fixed moment every test acts at.</summary>
     private static readonly DateTimeOffset Now = new(2026, 3, 10, 12, 0, 0, TimeSpan.Zero);
 
@@ -17,7 +20,7 @@ public sealed class ServerTests
 
         server.Name.Should().Be("web-1");
         server.Hostname.Should().Be("web-1.example.test");
-        server.Module.Should().Be(ServerModules.CPanel);
+        server.Module.Should().Be(PanelModule);
         server.Username.Should().Be("root");
         server.Password.Should().Be("secret");
         server.MaxAccounts.Should().Be(100);
@@ -204,7 +207,7 @@ public sealed class ServerTests
             $"{name}.example.test",
             "192.0.2.10",
             null,
-            ServerModules.CPanel,
+            PanelModule,
             "root",
             new ServerCredentials("secret", "token", "hash"),
             UseSSL: true,

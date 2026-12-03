@@ -135,6 +135,9 @@
 <data name="InvoiceIdInvalid" xml:space="preserve">
     <value>Հաշիվը վավեր չէ, դրա նույնացուցիչը պետք է լինի դրական ամբողջ թիվ։ Ընտրեք հաշիվը ցանկից և փորձեք կրկին։</value>
   </data>
+<data name="PendingRefundIdInvalid" xml:space="preserve">
+    <value>Սպասվող վերադարձը վավեր չէ, նրա id-ն պետք է լինի դրական ամբողջ թիվ։ Ընտրեք վերադարձը ցանկից և կրկին փորձեք։</value>
+  </data>
 <data name="FulfilmentRecordIdInvalid" xml:space="preserve">
     <value>Կատարման գրառման նույնացուցիչը պետք է լինի դրական թիվ։ Ընտրեք գոյություն ունեցող կատարման գրառում։</value>
   </data>
@@ -612,6 +615,9 @@
   <data name="ClientPhoneInvalid" xml:space="preserve">
     <value>Հեռախոսահամարը չպետք է գերազանցի 50 նիշը։</value>
   </data>
+  <data name="PhoneNumberInvalid" xml:space="preserve">
+    <value>Մուտքագրեք վավեր հեռախոսահամար՝ երկրի կոդով (օրինակ՝ +374 10 123456) կամ հասցեի երկրի ներքին ձևաչափով։</value>
+  </data>
   <data name="ClientCountryInvalid" xml:space="preserve">
     <value>Երկիրը պետք է լինի ISO 3166-1 alpha-2 2-նիշանոց կոդ։</value>
   </data>
@@ -743,6 +749,9 @@
   </data>
   <data name="ServerActionInvalid" xml:space="preserve">
     <value>Ընտրեք սերվերի թույլատրելի գործողություն։</value>
+  </data>
+  <data name="ProductLocationIdsInvalid" xml:space="preserve">
+    <value>Ընտրեք վայրեր հարթակի առաջարկած ցանկից։</value>
   </data>
   <data name="ServerImageIdInvalid" xml:space="preserve">
     <value>Ընտրեք տեղադրման պատկեր։</value>
@@ -1344,6 +1353,12 @@
   <data name="PlaceOrderItemsRequired" xml:space="preserve">
     <value>Ավելացրեք պատվերում առնվազն մեկ ապրանք։</value>
   </data>
+  <data name="PlaceOrderItemLocationInvalid" xml:space="preserve">
+    <value>Ընտրեք այս ապրանքի համար առաջարկվող վայրերից մեկը։</value>
+  </data>
+  <data name="PlaceOrderItemSshKeyInvalid" xml:space="preserve">
+    <value>Դոմենի տողն սերվեր չունի, ուստի չի կարող ունենալ SSH բանալի։</value>
+  </data>
   <data name="PlaceOrderItemProductIdInvalid" xml:space="preserve">
     <value>Պատվերի մի դիրքի համար ճիշտ ապրանք ընտրված չէ։ Ընտրեք ապրանք յուրաքանչյուր դիրքի համար կամ հեռացրեք դատարկ դիրքը և նորից ուղարկեք պատվերը։</value>
   </data>
@@ -1833,6 +1848,9 @@
   <data name="PlaceOrderItemExtendedAttributesNotAllowed" xml:space="preserve">
     <value>Գրանցամատյանի տվյալները ընդունվում են միայն դոմենի գրանցման կամ տեղափոխման տողում։</value>
   </data>
+  <data name="PlaceOrderItemOptionsInvalid" xml:space="preserve">
+    <value>Ապրանքի ընտրանքները թույլատրվում են միայն ապրանքի տողում՝ առավելագույնը 50, յուրաքանչյուր խումբը մեկ անգամ, դրական խմբի և ընտրանքի նույնացուցիչով, զրոյից ոչ պակաս քանակով և առավելագույնը 255 նիշանոց տեքստով։</value>
+  </data>
   <data name="StatusIncidentStateInvalid" xml:space="preserve">
     <value>Միջադեպի վիճակը վավեր չէ։ Ընտրեք ուսումնասիրվում է, պարզվել է, հսկվում է կամ լուծված է, և կրկին հրապարակեք թարմացումը։</value>
   </data>
@@ -1850,5 +1868,56 @@
   </data>
   <data name="MigrationJobIdInvalid" xml:space="preserve">
     <value>Միգրացիայի առաջադրանքի նույնացուցիչը պետք է լինի դրական թիվ։ Ընտրեք գոյություն ունեցող միգրացիայի առաջադրանք։</value>
+  </data>
+  <data name="LicenceProductIdInvalid" xml:space="preserve">
+    <value>Լիցենզիայի ապրանքի նույնացուցիչը ավելի երկար է, քան ապրանքը թույլ է տալիս։</value>
+  </data>
+  <data name="CertificateServerIdInvalid" xml:space="preserve">
+    <value>Ընտրեք վավեր հավաստագրերի սերվեր։</value>
+  </data>
+  <data name="NotificationDeliveryIdInvalid" xml:space="preserve">
+    <value>Ընտրեք ծանուցման առաքումը։</value>
+  </data>
+  <data name="NotificationDeliveryFilterInvalid" xml:space="preserve">
+    <value>Ալիքի կամ կարգավիճակի զտիչն անվավեր է։</value>
+  </data>
+  <data name="NotificationAddressKindUnknown" xml:space="preserve">
+    <value>Ընտրեք հեռախոս կամ էլ. փոստ։</value>
+  </data>
+  <data name="NotificationKindUnknown" xml:space="preserve">
+    <value>Ընտրեք միայն ցանկում առկա իրադարձությունները։</value>
+  </data>
+  <data name="NotificationLocaleUnknown" xml:space="preserve">
+    <value>Ընտրեք լեզու ցանկից։</value>
+  </data>
+  <data name="LicenceBindingInvalid" xml:space="preserve">
+    <value>Մուտքագրեք հանրային IP հասցե կամ լրիվ հոսթի անուն, օրինակ՝ server.example.com։</value>
+  </data>
+  <data name="CertificateCsrRequired" xml:space="preserve">
+    <value>Տեղադրեք հավաստագրի ստորագրման հարցումը (CSR)։</value>
+  </data>
+  <data name="CertificateNamesInvalid" xml:space="preserve">
+    <value>Նշեք յուրաքանչյուր լրացուցիչ անուն մեկ անգամ՝ արտադրանքի սահմանաչափի շրջանակում։</value>
+  </data>
+  <data name="CertificateDcvMethodInvalid" xml:space="preserve">
+    <value>Ընտրեք վավերացման եղանակը։</value>
+  </data>
+  <data name="CertificateApproverRequired" xml:space="preserve">
+    <value>Մուտքագրեք հաստատողի էլ. հասցեն էլ. փոստով վավերացման համար։</value>
+  </data>
+  <data name="CertificateOrganizationInvalid" xml:space="preserve">
+    <value>Լրացրեք կազմակերպության բոլոր դաշտերը․ երկիրը երկտառ կոդ է, իսկ կոնտակտին անհրաժեշտ է էլ. հասցե։</value>
+  </data>
+  <data name="CertificateRevokeConfirmationRequired" xml:space="preserve">
+    <value>Հաստատեք չեղարկումը․ այն հնարավոր չէ հետ շրջել։</value>
+  </data>
+  <data name="AccountingEventIdInvalid" xml:space="preserve">
+    <value>Հաշվապահական առաքման id-ն պետք է լինի դրական թիվ։ Ընտրեք առաքում ցանկից։</value>
+  </data>
+  <data name="ExternalSignInProviderRequired" xml:space="preserve">
+    <value>Մուտքի մատակարարը պարտադիր է։</value>
+  </data>
+  <data name="ExternalSignInReturnPathInvalid" xml:space="preserve">
+    <value>Վերադարձի հասցեն պետք է լինի այս կայքի ուղի։</value>
   </data>
 </root>

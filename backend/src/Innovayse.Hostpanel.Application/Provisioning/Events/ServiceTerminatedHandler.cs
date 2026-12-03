@@ -48,11 +48,24 @@ public sealed class ServiceTerminatedHandler
             return;
         }
 
-        // The outcome is not acted on: the platform's record already changed, and a failure has
+        // A platform that took the terminate and scheduled the server's removal has it: sending it again would only cancel again.
+        if (service.PlatformRemovalScheduledAt is not null)
+        {
+            return;
+        }
+
+        // A failure is not acted on: the platform's record already changed, and a failure has
         // been logged by the operation for whoever has to bring the panel back in step.
-        var outcome = await _hostedAccounts.TerminateAsync(
+        var termination = await _hostedAccounts.TerminateAsync(
             new HostedAccountTermination(HostedAccountTarget.Of(service), evt.Reason), ct);
-        if (outcome is HostedAccountOutcome.Updated)
+        if (termination.Outcome is HostedAccountOutcome.Busy)
+        {
+            // Nothing was sent: another lifecycle call of the service is in flight. The bus retries the delivery, so a terminated
+            // service is never left running (and billed by the vendor) because of a race.
+            throw new ServiceLifecycleBusyException(service.Id);
+        }
+
+        if (termination.Outcome is HostedAccountOutcome.Updated)
         {
             // The panel deleted the account: its SSH jail on the server (kept for re-enrolment) can go too.
             await _bus.PublishAsync(new RemoveTerminatedAccountJailCommand(service.Id));

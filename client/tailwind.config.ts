@@ -181,12 +181,6 @@ export default <Partial<Config>>{
           'summary-from': 'rgb(var(--classic-summary-from) / <alpha-value>)',
           'summary-to': 'rgb(var(--classic-summary-to) / <alpha-value>)',
         },
-        // Third-party channel brand colours used by the floating contact actions.
-        channel: {
-          whatsapp: '#25D366',
-          telegram: '#0088cc',
-          chat: '#06b6d4',
-        },
         // Text on an aurora tile gradient: always near-black, whatever the colour mode.
         'tile-ink': '#08090F',
         page: 'var(--page)',
@@ -269,9 +263,6 @@ export default <Partial<Config>>{
         'accent-lift': '0 8px 30px color-mix(in srgb, var(--accent) 25%, transparent)',
         // The resting depth of an aurora content card (assets/css/templates/aurora.css).
         card: 'var(--sh-card)',
-        'glow-whatsapp': '0 4px 20px rgba(37, 211, 102, 0.5)',
-        'glow-telegram': '0 4px 20px rgba(0, 136, 204, 0.5)',
-        'glow-chat': '0 4px 24px rgba(6, 182, 212, 0.5)',
         // Status dots follow the operator's brand colours (fallback: today's literals).
         'dot-primary': '0 0 10px rgb(var(--brand-primary-500, 2 119 182) / 0.5)',
         'dot-secondary': '0 0 10px rgb(var(--brand-accent-500, 139 92 246) / 0.5)',

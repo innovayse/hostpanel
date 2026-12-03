@@ -66,4 +66,26 @@ public sealed class MyServerRootPasswordTests(IntegrationTestFactory factory) : 
         var entry = entries.Should().ContainSingle(d => d.StartsWith("Reset the root password", StringComparison.Ordinal)).Which;
         entry.Should().Contain($"#{owner.ServiceId}").And.NotContain(sentPassword).And.NotContain("platform-made-secret");
     }
+
+    /// <summary>
+    /// A platform that answers the reset with no root password leaves nothing to show: the client gets no password, and the service drops
+    /// any it held and is marked as reached only with its SSH key.
+    /// </summary>
+    /// <returns>A task that completes when the assertions have run.</returns>
+    [Fact]
+    public async Task SshKeyOnlyAnswer_KeepsNoPasswordAndMarksTheServiceAsync()
+    {
+        var gateway = new FakeVirtualServerGateway { SshKeyOnlyAnswer = true };
+        var owner = await VirtualServerTestSeeds.OwnerWithServerAsync(factory, VirtualServerTestSeeds.Host(factory, gateway), "srv-root-keyonly");
+
+        var response = await owner.Http.PostAsync($"{owner.Route}/root-password", null);
+
+        response.StatusCode.Should().Be(HttpStatusCode.OK);
+        (await response.Content.ReadFromJsonAsync<JsonElement>()).GetProperty("password").ValueKind.Should().Be(JsonValueKind.Null);
+        using var scope = factory.Services.CreateScope();
+        var context = scope.ServiceProvider.GetRequiredService<IHostpanelDbContext>();
+        var service = await context.ClientServices.AsNoTracking().SingleAsync(s => s.Id == owner.ServiceId);
+        service.SshKeyOnly.Should().BeTrue();
+        service.Password.Should().BeNull();
+    }
 }

@@ -115,7 +115,6 @@
     "failuresTitle": "Estos servidores no dieron cifras:",
     "failure": {
       "unsupportedModule": "su panel de control todavía no puede informar del uso de disco y ancho de banda.",
-      "missingCredentials": "no hay ningún token de API ni hash de acceso definido.",
       "unreachable": "el servidor no respondió o rechazó la solicitud."
     },
     "clientNameDomain": "Nombre del cliente / dominio",

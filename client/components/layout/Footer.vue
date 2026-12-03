@@ -115,6 +115,7 @@ import {
   SITE_PRIVACY_PATH,
   SITE_PRODUCTS_PATH,
   SITE_REFUND_POLICY_PATH,
+  SITE_STATUS_PATH,
   SITE_TERMS_PATH,
   siteProductFamilyPath,
 } from '~/constants/siteRoutes'
@@ -202,6 +203,7 @@ const columns = computed<FooterColumn[]>(() => [
     links: [
       { key: 'help', label: t('footer.support.help'), to: localePath(SITE_KNOWLEDGEBASE_PATH) },
       { key: 'faq', label: t('footer.support.faq'), to: localePath(SITE_FAQ_PATH) },
+      { key: 'status', label: t('status.title'), to: localePath(SITE_STATUS_PATH) },
       { key: 'ticket', label: t('footer.support.ticket'), to: localePath(SITE_CONTACT_PATH) },
     ],
   },

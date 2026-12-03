@@ -1,5 +1,6 @@
 using Innovayse.Hostpanel.Domain.Domains;
 using Innovayse.Hostpanel.Domain.Orders.Enums;
+using Innovayse.Hostpanel.Domain.Products;
 using Innovayse.Hostpanel.Domain.Products.Enums;
 using Innovayse.Hostpanel.SharedKernel.Domain;
 
@@ -14,6 +15,9 @@ public sealed class OrderItem : BaseEntity
 {
     /// <summary>Longest error code the fulfilment error code column holds.</summary>
     public const int FulfilmentErrorCodeMaxLength = 100;
+
+    /// <summary>Backing list for the configurable options chosen on the line.</summary>
+    private readonly List<OrderItemOption> _options = [];
 
     /// <summary>Gets the FK to the parent order.</summary>
     public int OrderId { get; private set; }
@@ -32,6 +36,24 @@ public sealed class OrderItem : BaseEntity
 
     /// <summary>Gets the optional hostname for VPS/server products.</summary>
     public string? Hostname { get; private set; }
+
+    /// <summary>
+    /// Gets the id of the location the line's virtual server is created in, as the platform's location catalogue lists it, or
+    /// <see langword="null"/> for the platform's default. Resolved against the product's allowed set when the order is placed.
+    /// </summary>
+    public string? LocationId { get; private set; }
+
+    /// <summary>
+    /// Gets the IP address or host name a licence line is bound to, normalised by the shared validator when the order is placed, or
+    /// <see langword="null"/> for any other line.
+    /// </summary>
+    public string? LicenceBinding { get; private set; }
+
+    /// <summary>
+    /// Gets the canonical SSH public key (see <see cref="Ssh.SshPublicKey.Canonical"/>) the line's virtual server is created with, or
+    /// <see langword="null"/> for none. A public key is not a secret. Checked against the product's platform when the order is placed.
+    /// </summary>
+    public string? SshPublicKey { get; private set; }
 
     /// <summary>Gets the domain action this line performs. Null for hosting items.</summary>
     public DomainAction? DomainAction { get; private set; }
@@ -59,6 +81,12 @@ public sealed class OrderItem : BaseEntity
 
     /// <summary>Gets the recurring charge amount snapshot at order time.</summary>
     public decimal RecurringAmount { get; private set; }
+
+    /// <summary>
+    /// Gets the configurable options chosen on the line, in the order they were chosen. Their amounts are already part
+    /// of <see cref="FirstPaymentAmount"/> and <see cref="RecurringAmount"/>.
+    /// </summary>
+    public IReadOnlyList<OrderItemOption> Options => _options.AsReadOnly();
 
     /// <summary>Gets the current lifecycle status of this item.</summary>
     public OrderItemStatus Status { get; private set; }
@@ -168,7 +196,15 @@ public sealed class OrderItem : BaseEntity
     /// <param name="eppCode">EPP authorization code for transfers.</param>
     /// <param name="years">Registration period in years for domain items.</param>
     /// <param name="extendedAttributes">The registry's extra values for a domain registration or transfer; <see langword="null"/> for none.</param>
+    /// <param name="options">
+    /// The configurable options chosen on a product line, priced; <see langword="null"/> or empty for none. Their
+    /// recurring amounts are added to both amounts and their setup amounts to the first payment, so
+    /// <paramref name="firstPaymentAmount"/> and <paramref name="recurringAmount"/> are the product's alone.
+    /// </param>
+    /// <param name="locationId">The location the line's virtual server is created in; <see langword="null"/> for the platform's default.</param>
+    /// <param name="sshPublicKey">The SSH public key the line's virtual server is created with, kept in its canonical form; <see langword="null"/> for none.</param>
     /// <returns>A new pending <see cref="OrderItem"/>.</returns>
+    /// <exception cref="DomainRuleException">Options, a location or an SSH key were given on a domain line, or the key is not a valid public key.</exception>
     internal static OrderItem Create(
         int productId,
         string productName,
@@ -180,23 +216,72 @@ public sealed class OrderItem : BaseEntity
         DomainAction? domainAction = null,
         string? eppCode = null,
         int? years = null,
-        DomainExtendedAttributes? extendedAttributes = null)
+        DomainExtendedAttributes? extendedAttributes = null,
+        IReadOnlyList<OrderOptionLine>? options = null,
+        string? locationId = null,
+        string? licenceBinding = null,
+        string? sshPublicKey = null)
     {
-        return new OrderItem
+        var chosen = options ?? [];
+        if (domainAction is not null && chosen.Count > 0)
+        {
+            throw new DomainRuleException(
+                ProductsErrors.ProductOptionAnswerInvalid, "A domain line carries no product options.");
+        }
+
+        var location = string.IsNullOrWhiteSpace(locationId) ? null : locationId;
+        if (domainAction is not null && location is not null)
+        {
+            throw new DomainRuleException(ProductsErrors.ProductLocationInvalid, "A domain line has no server location.");
+        }
+
+        if (location?.Length > Product.LocationIdMaxLength)
+        {
+            throw new ArgumentOutOfRangeException(nameof(locationId), "The location id is longer than a line keeps.");
+        }
+
+        var key = CanonicalSshKey(sshPublicKey);
+        if (domainAction is not null && key is not null)
+        {
+            throw new DomainRuleException(ProductsErrors.ProductSshKeyInvalid, "A domain line has no server SSH key.");
+        }
+
+        var item = new OrderItem
         {
             ProductId = productId,
             ProductName = productName,
             BillingCycle = billingCycle,
-            FirstPaymentAmount = firstPaymentAmount,
-            RecurringAmount = recurringAmount,
+            FirstPaymentAmount = firstPaymentAmount + chosen.Sum(o => o.Charge.Recurring + o.Charge.Setup),
+            RecurringAmount = recurringAmount + chosen.Sum(o => o.Charge.Recurring),
             Domain = domain,
             Hostname = hostname,
+            LocationId = location,
+            LicenceBinding = string.IsNullOrWhiteSpace(licenceBinding) ? null : licenceBinding,
+            SshPublicKey = key,
             DomainAction = domainAction,
             EppCode = eppCode,
             Years = years,
             ExtendedAttributesJson = extendedAttributes?.Serialize(),
             Status = OrderItemStatus.Pending,
         };
+        item._options.AddRange(chosen.Select(o => OrderItemOption.Create(o.Choice, o.Charge)));
+        return item;
+    }
+
+    /// <summary>Reduces a pasted SSH public key to its canonical line, so only a valid key is ever kept.</summary>
+    /// <param name="input">The key as given, or <see langword="null"/> or blank for none.</param>
+    /// <returns>The canonical line, or <see langword="null"/> when none was given.</returns>
+    /// <exception cref="DomainRuleException">The input is not a valid public key, or is a private key.</exception>
+    private static string? CanonicalSshKey(string? input)
+    {
+        if (string.IsNullOrWhiteSpace(input))
+        {
+            return null;
+        }
+
+        return Ssh.SshPublicKey.TryParse(input, out var parsed, out _) && parsed is not null
+            ? parsed.Canonical
+            : throw new DomainRuleException(ProductsErrors.ProductSshKeyInvalid, "The SSH public key is not a valid public key.");
     }
 
     /// <summary>Marks this item as fulfilled.</summary>

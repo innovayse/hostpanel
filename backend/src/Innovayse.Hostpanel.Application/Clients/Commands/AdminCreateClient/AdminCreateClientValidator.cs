@@ -1,4 +1,5 @@
 using FluentValidation;
+using Innovayse.Hostpanel.Application.Common.Interfaces;
 using Innovayse.Hostpanel.Application.Common.Validators;
 using Innovayse.Hostpanel.Application.Resources;
 using Innovayse.Hostpanel.Domain.Clients;
@@ -18,7 +19,8 @@ public sealed class AdminCreateClientValidator : LocalizedValidator<AdminCreateC
 
     /// <summary>Initializes validator with localization service.</summary>
     /// <param name="localizer">String localizer for validation messages.</param>
-    public AdminCreateClientValidator(IStringLocalizer<ApplicationValidationMessages> localizer)
+    /// <param name="phones">Parses and validates phone numbers.</param>
+    public AdminCreateClientValidator(IStringLocalizer<ApplicationValidationMessages> localizer, IPhoneNumberNormalizer phones)
         : base(localizer)
     {
         When(x => x.CreateNewUser, () =>
@@ -54,6 +56,7 @@ public sealed class AdminCreateClientValidator : LocalizedValidator<AdminCreateC
         RuleFor(x => x.Phone)
             .MaximumLength(50).WithMessage(L["ClientPhoneInvalid"])
             .When(x => x.Phone is not null);
+        RuleFor(x => x.Phone).MustBePhoneNumber(phones, x => x.Address.Country, L["PhoneNumberInvalid"]);
         RuleFor(x => x.Address.Street)
             .MaximumLength(200).WithMessage(L["ClientStreetInvalid"])
             .When(x => x.Address.Street is not null);

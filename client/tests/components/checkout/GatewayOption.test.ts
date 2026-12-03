@@ -73,4 +73,46 @@ describe('GatewayOption', () => {
 
     expect(wrapper.find('[data-testid="gw-row-input"]').attributes('disabled')).toBeDefined()
   })
+
+  it('shows the converted amount with the original-currency equivalent for a gateway that charges another currency', () => {
+    const wrapper = mountWithKit(GatewayOption, {
+      props: {
+        method: {
+          module: 'hosted_gateway',
+          displayName: 'Card',
+          supportsStoredCredentials: false,
+          conversion: { currency: 'AMD', rate: 390, decimals: 0 },
+        },
+        name: 'gw',
+        amount: 2.99,
+        currency: 'USD',
+      },
+      attrs: { testid: 'gw-row' },
+    })
+
+    expect(wrapper.text()).toContain('checkout.conversion.charged')
+  })
+
+  it('names the charge currency when the amount is not known', () => {
+    const wrapper = mountWithKit(GatewayOption, {
+      props: {
+        method: {
+          module: 'hosted_gateway',
+          displayName: 'Card',
+          supportsStoredCredentials: false,
+          conversion: { currency: 'AMD', rate: 390, decimals: 0 },
+        },
+        name: 'gw',
+      },
+      attrs: { testid: 'gw-row' },
+    })
+
+    expect(wrapper.text()).toContain('checkout.conversion.chargedIn')
+  })
+
+  it('shows no conversion note for a gateway that charges the payer currency', () => {
+    const wrapper = mountOption('hosted_gateway', 'Card')
+
+    expect(wrapper.text()).not.toContain('checkout.conversion')
+  })
 })

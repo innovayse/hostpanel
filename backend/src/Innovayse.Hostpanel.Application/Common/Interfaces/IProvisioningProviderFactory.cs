@@ -9,8 +9,8 @@ namespace Innovayse.Hostpanel.Application.Common.Interfaces;
 public interface IProvisioningProviderFactory
 {
     /// <summary>
-    /// The server modules <see cref="CreateFor"/> can build a provider for: the host's own panels plus the modules of installed
-    /// panel plugins that are switched on and configured. A product with no server group is provisioned onto a server of any of
+    /// The server modules <see cref="CreateFor"/> can build a provider for: the modules of installed panel plugins that are switched
+    /// on and configured, the host provisioning no panel itself. A product with no server group is provisioned onto a server of any of
     /// these modules, never one the factory would refuse.
     /// </summary>
     /// <param name="ct">Cancellation token.</param>

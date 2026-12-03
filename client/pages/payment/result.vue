@@ -28,7 +28,8 @@
       <template v-else-if="state === GatewayPaymentState.Pending">
         <Clock :size="48" class="mx-auto text-status-yellow mb-4" />
         <UiHeading :level="1" size="subsection" class="text-xl mb-2" data-testid="payment-title">{{ $t('paymentResult.pendingTitle') }}</UiHeading>
-        <UiText tone="muted" class="mb-8">{{ $t('paymentResult.pendingBody') }}</UiText>
+        <UiText tone="muted" :class="failureMessage ? 'mb-2' : 'mb-8'">{{ $t('paymentResult.pendingBody') }}</UiText>
+        <UiText v-if="failureMessage" tone="muted" class="mb-8" data-testid="payment-failure-reason">{{ failureMessage }}</UiText>
         <UiButton variant="subtle" size="lg" class="font-bold" :disabled="checking" data-testid="payment-retry" @click="check">
           {{ $t('common.refresh') }}
         </UiButton>
@@ -38,7 +39,8 @@
       <template v-else-if="state === GatewayPaymentState.Declined">
         <XCircle :size="48" class="mx-auto text-status-red mb-4" />
         <UiHeading :level="1" size="subsection" class="text-xl mb-2" data-testid="payment-title">{{ $t('paymentResult.declinedTitle') }}</UiHeading>
-        <UiText tone="muted" class="mb-8">{{ $t('paymentResult.declinedBody') }}</UiText>
+        <UiText tone="muted" :class="failureMessage ? 'mb-2' : 'mb-8'">{{ $t('paymentResult.declinedBody') }}</UiText>
+        <UiText v-if="failureMessage" tone="muted" class="mb-8" data-testid="payment-failure-reason">{{ failureMessage }}</UiText>
         <UiButton variant="subtle" size="lg" :to="retryTarget" class="font-bold" data-testid="payment-try-again">
           {{ $t('common.retry') }}
         </UiButton>
@@ -133,6 +135,13 @@ const retryInvoiceId = ref<string | undefined>(undefined)
  * not imply one exists. Copy that asserts a financial outcome only shows for confirmed states.
  */
 const state = ref<GatewayPaymentState>(GatewayPaymentState.Verifying)
+
+/**
+ * The sentence that says why the gateway did not take the payment, from the backend's gateway-neutral
+ * reason; empty when it gave none. The gateway's own text never reaches this page.
+ */
+const failureMessage = computed(() =>
+  paymentStore.verifiedFailureReason ? t(`paymentResult.failureReasons.${paymentStore.verifiedFailureReason}`) : '')
 
 /** Whether a check request is in flight; the retry buttons are disabled meanwhile. */
 const checking = ref(false)

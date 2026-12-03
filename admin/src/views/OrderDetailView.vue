@@ -18,6 +18,7 @@ import { useRoute, useRouter } from 'vue-router'
 import OrderFact from '@/components/orders/OrderFact.vue'
 import OrderFraudPanel from '@/components/orders/OrderFraudPanel.vue'
 import OrderRejectReviewDialog from '@/components/orders/OrderRejectReviewDialog.vue'
+import ServiceLocationName from '@/components/services/ServiceLocationName.vue'
 import UiBadge from '@/components/ui/UiBadge.vue'
 import UiButton from '@/components/ui/UiButton.vue'
 import UiCard from '@/components/ui/UiCard.vue'
@@ -446,7 +447,20 @@ onMounted(async () => {
             hoverable
             :data-testid="`order-item-${item.id}`"
           >
-            <UiTableCell>{{ item.productName }}</UiTableCell>
+            <UiTableCell>
+              <UiStack :gap="UiGap.Xs">
+                <UiText>{{ item.productName }}</UiText>
+                <UiText
+                  v-if="item.locationId"
+                  :tone="UiTextTone.Muted"
+                  :size="UiTextSize.Sm"
+                  :data-testid="`order-item-location-${item.id}`"
+                >
+                  {{ t('orders.orderDetail.location') }}:
+                  <ServiceLocationName :product-id="item.productId" :location-id="item.locationId" />
+                </UiText>
+              </UiStack>
+            </UiTableCell>
             <UiTableCell>{{ statusLabel(BILLING_CYCLE_OPTIONS, item.billingCycle) }}</UiTableCell>
             <UiTableCell>{{ item.domain ?? item.hostname ?? EMPTY_VALUE }}</UiTableCell>
             <UiTableCell numeric>{{ formatPlainAmount(item.firstPaymentAmount, order.currency) }}</UiTableCell>

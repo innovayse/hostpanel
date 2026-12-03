@@ -1,6 +1,7 @@
 using Innovayse.Hostpanel.Application.Common.Errors;
 using Innovayse.Hostpanel.Application.Common.Interfaces;
 using Innovayse.Hostpanel.Application.Products.Extensions;
+using Innovayse.Hostpanel.Domain.Products;
 using Innovayse.Hostpanel.Domain.Products.Enums;
 using Innovayse.Hostpanel.Shared.Models;
 using Microsoft.EntityFrameworkCore;
@@ -19,13 +20,18 @@ public sealed class UpdateProductHandler
     /// <summary>Resolves the base currency the legacy price fields and columns are in.</summary>
     private readonly IPayerCurrencyResolver _payerCurrency;
 
+    /// <summary>Tells whether the panel behind a server group supports reseller accounts.</summary>
+    private readonly IProductResellerSupport _reseller;
+
     /// <summary>
     ///     Initializes the handler.
     /// </summary>
     /// <param name="context">The module's data context.</param>
     /// <param name="payerCurrency">Resolves the base currency the legacy price fields and columns are in.</param>
-    public UpdateProductHandler(IHostpanelDbContext context, IPayerCurrencyResolver payerCurrency)
+    /// <param name="reseller">Tells whether the panel behind a server group supports reseller accounts.</param>
+    public UpdateProductHandler(IHostpanelDbContext context, IPayerCurrencyResolver payerCurrency, IProductResellerSupport reseller)
     {
+        _reseller = reseller;
         _context = context;
         _payerCurrency = payerCurrency;
     }
@@ -37,7 +43,8 @@ public sealed class UpdateProductHandler
     /// <param name="ct">Cancellation token.</param>
     /// <returns>
     /// Success, <c>PRODUCT_NOT_FOUND</c> when the id names no product, or
-    /// <c>PRODUCT_SKU_ALREADY_IN_USE</c> when another product already holds the SKU.
+    /// <c>PRODUCT_SKU_ALREADY_IN_USE</c> when another product already holds the SKU, or <c>PRODUCT_RESELLER_NOT_SUPPORTED</c> when the
+    /// product would provision reseller accounts and the panel behind its server group does not support them.
     /// </returns>
     public async Task<Result> HandleAsync(UpdateProductCommand cmd, CancellationToken ct)
     {
@@ -53,6 +60,12 @@ public sealed class UpdateProductHandler
         if (cmd.Sku is not null && await _context.ProductSkuInUseAsync(cmd.Sku, product.Id, ct))
         {
             return Result.FailureCode(HostpanelErrorCodes.PRODUCT_SKU_ALREADY_IN_USE);
+        }
+
+        // Asked of the product as it will be stored, so moving a reseller product to a group whose panel cannot honour it is refused too.
+        if ((cmd.ProvisionAsReseller ?? product.ProvisionAsReseller) && !await _reseller.SupportsAsync(cmd.ServerGroupId, ct))
+        {
+            return Result.FailureCode(HostpanelErrorCodes.PRODUCT_RESELLER_NOT_SUPPORTED);
         }
 
         var prices = await _payerCurrency.ResolveProductPricesAsync(
@@ -105,6 +118,46 @@ public sealed class UpdateProductHandler
         if (cmd.ImageId is not null || cmd.RebuildImageIds is not null)
         {
             product.SetImages(cmd.ImageId ?? product.ImageId, cmd.RebuildImageIds ?? product.RebuildImageIds);
+        }
+
+        if (cmd.PanelOptions is not null)
+        {
+            product.SetPanelOptions(ProductPanelOptions.From(cmd.PanelOptions));
+        }
+
+        if (cmd.ClientMayReinstall is { } clientMayReinstall)
+        {
+            product.SetClientMayReinstall(clientMayReinstall);
+        }
+
+        if (cmd.AllowClientForcePowerOff is { } allowClientForcePowerOff)
+        {
+            product.SetAllowClientForcePowerOff(allowClientForcePowerOff);
+        }
+
+        if (cmd.ProvisionAsReseller is { } provisionAsReseller)
+        {
+            product.SetProvisionAsReseller(provisionAsReseller);
+        }
+
+        if (cmd.LicenceProductId is not null)
+        {
+            product.SetLicenceProduct(cmd.LicenceProductId);
+        }
+
+        // Kept only on a certificate product: a product whose type changed away from Ssl drops the account it no longer uses.
+        if (product.Type is not ProductType.Ssl)
+        {
+            product.SetCertificateServer(null);
+        }
+        else if (cmd.CertificateServerId is { } certificateServerId)
+        {
+            product.SetCertificateServer(certificateServerId);
+        }
+
+        if (cmd.LocationIds is not null)
+        {
+            product.SetLocations(cmd.LocationIds);
         }
 
         // Hidden is the Inactive status; null leaves the status as stored.

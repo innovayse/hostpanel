@@ -23,8 +23,7 @@ const rows: Setting[] = [
   { id: 4, key: 'portal.hero.badge', value: 'New' },
   { id: 5, key: 'portal.contact.email', value: 'hi@example.com' },
   { id: 6, key: 'portal.contact.phone', value: '+1 555' },
-  { id: 7, key: 'portal.contact.whatsapp', value: '+1 556' },
-  { id: 8, key: 'portal.contact.telegram', value: '@acme' },
+  { id: 7, key: 'portal.contact.channels', value: '[{"label":"Chat with us","icon":"chat","url":"https://chat.example.com/acme"}]' },
   { id: 9, key: 'portal.contact.address', value: '1 Main St' },
   { id: 10, key: 'portal.contact.map_url', value: 'https://maps.example.com/x' },
   { id: 11, key: 'portal.contact.hours', value: 'Mon-Fri 09:00-18:00' },
@@ -59,15 +58,15 @@ describe('StorefrontContentCard', () => {
     expect(valueOf(wrapper, 'storefront-hero-badge')).toBe('New')
     expect(valueOf(wrapper, 'storefront-contact-email')).toBe('hi@example.com')
     expect(valueOf(wrapper, 'storefront-contact-phone')).toBe('+1 555')
-    expect(valueOf(wrapper, 'storefront-contact-whatsapp')).toBe('+1 556')
-    expect(valueOf(wrapper, 'storefront-contact-telegram')).toBe('@acme')
+    expect(valueOf(wrapper, 'storefront-contact-channels-0-label')).toBe('Chat with us')
+    expect(valueOf(wrapper, 'storefront-contact-channels-0-url')).toBe('https://chat.example.com/acme')
     expect(valueOf(wrapper, 'storefront-contact-address')).toBe('1 Main St')
     expect(valueOf(wrapper, 'storefront-contact-map-url')).toBe('https://maps.example.com/x')
     expect(valueOf(wrapper, 'storefront-contact-hours')).toBe('Mon-Fri 09:00-18:00')
     expect(selectText(wrapper, 'storefront-contact-timezone')).toBe('UTC+04:00')
   })
 
-  it('groups the fields under Figures, Contacts, Messengers, Address and hours and Company', async () => {
+  it('groups the fields under Figures, Contacts, Contact channels, Address and hours and Company', async () => {
     const { wrapper } = await mountSettingsCard(StorefrontContentCard, rows)
     /**
      * Finds one headed group of the card.
@@ -77,13 +76,12 @@ describe('StorefrontContentCard', () => {
      */
     const group = (name: string) => wrapper.get(`[data-testid="storefront-group-${name}"]`)
 
-    expect(wrapper.findAll('h3').map((heading) => heading.text())).toEqual(['Figures', 'Contacts', 'Messengers', 'Address and hours', 'Company'])
+    expect(wrapper.findAll('h3').map((heading) => heading.text())).toEqual(['Figures', 'Contacts', 'Contact channels', 'Address and hours', 'Company'])
     expect(group('figures').find('[data-testid="storefront-stats-clients"]').exists()).toBe(true)
     expect(group('figures').find('[data-testid="storefront-hero-badge"]').exists()).toBe(true)
     expect(group('contacts').find('[data-testid="storefront-contact-email"]').exists()).toBe(true)
     expect(group('contacts').find('[data-testid="storefront-contact-phone"]').exists()).toBe(true)
-    expect(group('messengers').find('[data-testid="storefront-contact-whatsapp"]').exists()).toBe(true)
-    expect(group('messengers').find('[data-testid="storefront-contact-telegram"]').exists()).toBe(true)
+    expect(group('channels').find('[data-testid="storefront-contact-channels"]').exists()).toBe(true)
     expect(group('address').find('[data-testid="storefront-contact-address"]').exists()).toBe(true)
     expect(group('address').find('[data-testid="storefront-contact-hours"]').exists()).toBe(true)
     expect(group('address').find('[data-testid="storefront-contact-map-url"]').exists()).toBe(true)
@@ -163,7 +161,7 @@ describe('StorefrontContentCard', () => {
     const { wrapper } = await mountSettingsCard(StorefrontContentCard, [rows[0] as Setting])
 
     expect(wrapper.find('[data-testid="storefront-hero-badge"]').exists()).toBe(false)
-    expect(wrapper.findAll('[data-testid="setting-not-seeded"]')).toHaveLength(14)
+    expect(wrapper.findAll('[data-testid="setting-not-seeded"]')).toHaveLength(13)
     expect(wrapper.text()).toContain('portal.hero.badge')
   })
 
@@ -207,5 +205,50 @@ describe('StorefrontContentCard', () => {
     await registry.saveAll(save)
 
     expect(save.mock.calls).toEqual([[5, 'help@example.org'], [5, '']])
+  })
+
+  it('adds, edits, reorders and removes contact channels and saves them as one JSON row', async () => {
+    const { wrapper, registry } = await mountSettingsCard(StorefrontContentCard, rows)
+
+    await wrapper.get('[data-testid="storefront-contact-channels-add"]').trigger('click')
+    await wrapper.get('[data-testid="storefront-contact-channels-1-label"]').setValue('Call')
+    await wrapper.get('[data-testid="storefront-contact-channels-1-url"]').setValue('tel:+15550100200')
+    await wrapper.get('[data-testid="storefront-contact-channels-1-hint"]').setValue('Weekdays')
+    selectOf(wrapper, 'storefront-contact-channels-1-icon').vm.$emit('update:modelValue', 'phone')
+    await wrapper.get('[data-testid="storefront-contact-channels-1-up"]').trigger('click')
+    await registry.saveAll(save)
+
+    expect(save.mock.calls).toEqual([[7, JSON.stringify([
+      { label: 'Call', icon: 'phone', url: 'tel:+15550100200', hint: 'Weekdays' },
+      { label: 'Chat with us', icon: 'chat', url: 'https://chat.example.com/acme' },
+    ])]])
+  })
+
+  it('removes a channel and saves an empty list as the empty string', async () => {
+    const { wrapper, registry } = await mountSettingsCard(StorefrontContentCard, rows)
+
+    await wrapper.get('[data-testid="storefront-contact-channels-0-remove"]').trigger('click')
+    await registry.saveAll(save)
+
+    expect(wrapper.find('[data-testid="storefront-contact-channels-empty"]').exists()).toBe(true)
+    expect(save.mock.calls).toEqual([[7, '']])
+  })
+
+  it('flags a channel whose address is not https, mailto or tel, and one without a label', async () => {
+    const { wrapper } = await mountSettingsCard(StorefrontContentCard, rows)
+
+    await wrapper.get('[data-testid="storefront-contact-channels-0-url"]').setValue('javascript:alert(1)')
+    await wrapper.get('[data-testid="storefront-contact-channels-0-label"]').setValue('')
+
+    expect(wrapper.findAll('[data-testid="storefront-contact-channels-0-problem"]')).toHaveLength(2)
+  })
+
+  it('stops adding at ten channels', async () => {
+    const full = rows.map((row) => (row.key === 'portal.contact.channels'
+      ? { ...row, value: JSON.stringify(Array.from({ length: 10 }, (_, i) => ({ label: `C${i}`, icon: 'chat', url: 'https://example.com' }))) }
+      : row))
+    const { wrapper } = await mountSettingsCard(StorefrontContentCard, full)
+
+    expect(wrapper.get('[data-testid="storefront-contact-channels-add"]').attributes('disabled')).toBeDefined()
   })
 })

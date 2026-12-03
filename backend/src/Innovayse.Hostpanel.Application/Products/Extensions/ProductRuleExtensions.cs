@@ -76,6 +76,18 @@ public static class ProductRuleExtensions
         return rule.Must(id => id is null || id.Length <= Product.ImageIdMaxLength).WithMessage(message);
     }
 
+    /// <summary>Requires a licence product id to fit what a product keeps.</summary>
+    /// <typeparam name="T">The validated type.</typeparam>
+    /// <param name="rule">The rule builder.</param>
+    /// <param name="message">The localized message shown when the id is too long.</param>
+    /// <returns>The rule builder, for chaining.</returns>
+    public static IRuleBuilderOptions<T, string?> MustBeLicenceProductId<T>(this IRuleBuilder<T, string?> rule, string message)
+    {
+        ArgumentNullException.ThrowIfNull(rule);
+
+        return rule.Must(id => id is null || id.Length <= Product.LicenceProductIdMaxLength).WithMessage(message);
+    }
+
     /// <summary>
     /// Requires a list of image ids, when sent, of at most <see cref="Product.MaxRebuildImages"/> entries that are each at most
     /// <see cref="Product.ImageIdMaxLength"/> characters.
@@ -91,6 +103,24 @@ public static class ProductRuleExtensions
 
         return rule
             .Must(ids => ids is null || (ids.Count <= Product.MaxRebuildImages && ids.All(id => id is not null && id.Length <= Product.ImageIdMaxLength)))
+            .WithMessage(message);
+    }
+
+    /// <summary>
+    /// Requires a list of location ids, when sent, of at most <see cref="Product.MaxLocations"/> entries that are each at most
+    /// <see cref="Product.LocationIdMaxLength"/> characters.
+    /// </summary>
+    /// <typeparam name="T">The command being validated.</typeparam>
+    /// <param name="rule">The rule builder for the location id list property.</param>
+    /// <param name="message">The localized sentence reported when the list is too long or an id is.</param>
+    /// <returns>The rule builder, for chaining.</returns>
+    public static IRuleBuilderOptions<T, IReadOnlyList<string>?> MustBeProductLocationIds<T>(
+        this IRuleBuilder<T, IReadOnlyList<string>?> rule, string message)
+    {
+        ArgumentNullException.ThrowIfNull(rule);
+
+        return rule
+            .Must(ids => ids is null || (ids.Count <= Product.MaxLocations && ids.All(id => id is not null && id.Length <= Product.LocationIdMaxLength)))
             .WithMessage(message);
     }
 

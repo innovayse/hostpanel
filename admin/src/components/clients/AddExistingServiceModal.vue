@@ -10,6 +10,7 @@ import { useI18n } from 'vue-i18n'
 import { BILLING_CYCLE_OPTIONS } from '@/lib/constants'
 import { useServersStore } from '@/stores/servers'
 import { useClientOptions } from '@/composables/useClientOptions'
+import { useProductLocations } from '@/composables/useProductLocations'
 import { useServicesStore } from '@/stores/services'
 import { useSettingsStore } from '@/stores/settings'
 import { AddExistingRefusal, BillingCycle } from '@/types/service'
@@ -77,6 +78,24 @@ const ownerId = computed<number | null>(() => {
 /** Chosen product, or null. */
 const productId = ref<number | null>(null)
 
+/** The chosen product when it lets a location be chosen (it allows several), else null: nothing to pick or read. */
+const choosingProductId = computed<number | null>(() =>
+  (settingsStore.products.find(p => p.id === productId.value)?.locationIds.length ?? 0) > 1 ? productId.value : null)
+
+/** The locations the chosen product allows staff to pick from; the server already exists, so a retired product still lists them. */
+const { locations, failed: locationsFailed } = useProductLocations(choosingProductId)
+
+/** Chosen location, or null; only asked for when the product offers a choice. */
+const locationId = ref<string | null>(null)
+
+/** Location options for the select. */
+const locationOptions = computed(() => locations.value.map(l => ({ value: l.id, label: l.name })))
+
+// A location belongs to the product it was offered for.
+watch(productId, () => {
+  locationId.value = null
+})
+
 /** Chosen billing cycle. */
 const billingCycle = ref<BillingCycle>(BillingCycle.Annual)
 
@@ -120,7 +139,8 @@ const serverOptions = computed(() =>
 
 /** True when every required field has a value. */
 const complete = computed(() =>
-  ownerId.value !== null && productId.value !== null && serverId.value !== null && domain.value.trim() !== '' && username.value.trim() !== '',
+  ownerId.value !== null && productId.value !== null && serverId.value !== null && domain.value.trim() !== '' && username.value.trim() !== ''
+  && !locationsFailed.value && (locations.value.length === 0 || locationId.value !== null),
 )
 
 /**
@@ -144,6 +164,7 @@ const handleSave = async (): Promise<void> => {
     startedAt: startedAt.value,
     confirmUnverified: confirmUnverified.value,
     confirmSharedDomain: confirmSharedDomain.value,
+    locationId: locationId.value,
   })
   saving.value = false
   if (ok) {
@@ -198,6 +219,19 @@ onMounted(() => {
             data-testid="add-existing-service-product"
           />
         </UiField>
+        <UiField
+          v-if="locations.length > 0"
+          :label="t('clients.addExistingService.location')"
+          required
+          :error="store.fieldErrors.locationId"
+        >
+          <UiSelect
+            v-model="locationId"
+            :options="locationOptions"
+            :placeholder="t('clients.addExistingService.location')"
+            data-testid="add-existing-service-location"
+          />
+        </UiField>
         <UiField :label="t('clients.clientServiceDetail.server')" required :error="store.fieldErrors.serverId">
           <UiSelect
             v-model="serverId"
@@ -231,6 +265,9 @@ onMounted(() => {
           />
         </UiField>
       </UiGrid>
+      <UiAlert v-if="locationsFailed" :variant="UiTone.Warning" data-testid="add-existing-service-locations-failed">
+        {{ t('clients.addExistingService.locationsUnavailable') }}
+      </UiAlert>
       <UiLabel v-if="askUnverified" :variant="UiLabelVariant.Inline">
         <UiCheckbox
           v-model="confirmUnverified"

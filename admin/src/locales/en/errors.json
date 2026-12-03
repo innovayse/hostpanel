@@ -1,4 +1,17 @@
 {
   "noAnswer": "Could not reach the server. Check your connection and try again.",
-  "signInLoop": "Signed in, but the session was not accepted. Try again."
+  "signInLoop": "Signed in, but the session was not accepted. Try again.",
+  "certificate": {
+    "serviceNotCertificate": "This service is not a certificate.",
+    "serverNotCertificate": "The servers of this group are not certificate authority accounts."
+  },
+  "licence": {
+    "bindingInvalid": "This address cannot be used for the licence. Enter a valid IP address or hostname for the product.",
+    "serviceNotLicence": "This service is not a licence.",
+    "serverNotLicence": "The servers of this group are not licence reseller accounts.",
+    "productMissing": "The licence product names no vendor product. Choose one in the product settings.",
+    "addressInvalid": "The vendor does not accept this address.",
+    "addressTaken": "Another licence already uses this address.",
+    "upstreamFailed": "The licence vendor did not answer. Try again in a moment."
+  }
 }

@@ -189,6 +189,31 @@ public sealed class MyServerController : BaseApiController
         return RunPowerActionAsync(id, VirtualServerPowerAction.Stop, ct);
     }
 
+    /// <summary>
+    /// Cuts the power of the caller's virtual server at once, without a guest shutdown. Refused with <c>PANEL_OPERATION_NOT_SUPPORTED</c>
+    /// unless the plugin supports it and the product allows its clients to.
+    /// </summary>
+    /// <param name="id">Client service primary key.</param>
+    /// <param name="ct">Cancellation token.</param>
+    /// <returns>See <see cref="RunPowerActionAsync"/>.</returns>
+    [HttpPost("force-power-off")]
+    [Authorize(Policy = Policies.Client)]
+    [RequiresClientPermission(ClientPermission.ViewModifyPasswords)]
+    [EnableRateLimiting(RateLimitPolicies.VirtualServer)]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
+    [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status403Forbidden)]
+    [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status404NotFound)]
+    [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status409Conflict)]
+    [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status429TooManyRequests)]
+    [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status502BadGateway)]
+    [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status503ServiceUnavailable)]
+    public Task<IActionResult> ForcePowerOffAsync(int id, CancellationToken ct)
+    {
+        return RunPowerActionAsync(id, VirtualServerPowerAction.ForcePowerOff, ct);
+    }
+
     /// <summary>Restarts the caller's virtual server.</summary>
     /// <param name="id">Client service primary key.</param>
     /// <param name="ct">Cancellation token.</param>
@@ -220,16 +245,16 @@ public sealed class MyServerController : BaseApiController
     /// <c>SERVICE_NOT_ACTIVE</c>, <c>SERVICE_NOT_PROVISIONED</c>, <c>SERVICE_HOSTING_ACCOUNT_REMOVED</c> or
     /// <c>SERVICE_NO_SERVER_ASSIGNED</c>; 401 without a session; 403 with <c>CLIENT_PERMISSION_DENIED</c> when the user lacks
     /// <c>ViewModifyPasswords</c>; 404 with <c>SERVICE_NOT_FOUND</c> when the service is not the caller's; 409 with
-    /// <c>SERVICE_NOT_VIRTUAL_SERVER</c>, <c>PANEL_IMAGE_UNKNOWN</c> or a panel code (<c>PANEL_ACCOUNT_NOT_FOUND</c>,
-    /// <c>PANEL_PASSWORD_REJECTED</c>, <c>PANEL_LIMIT_REACHED</c>, <c>PANEL_OPERATION_NOT_SUPPORTED</c> or
-    /// <c>PANEL_PLUGIN_CONFLICT</c>); 429 when the rate limit is hit; 502 with <c>SERVICE_VIRTUAL_SERVER_UPSTREAM_FAILED</c>,
+    /// <c>SERVICE_NOT_VIRTUAL_SERVER</c>, <c>SERVICE_WIPE_ALREADY_RUNNING</c>, <c>PANEL_IMAGE_UNKNOWN</c> or a panel code
+    /// (<c>PANEL_ACCOUNT_NOT_FOUND</c>, <c>PANEL_PASSWORD_REJECTED</c>, <c>PANEL_LIMIT_REACHED</c>, <c>PANEL_OPERATION_NOT_SUPPORTED</c> or
+    /// <c>PANEL_PLUGIN_CONFLICT</c>); 429 when the <c>service-wipe</c> rate limit is hit; 502 with <c>SERVICE_VIRTUAL_SERVER_UPSTREAM_FAILED</c>,
     /// <c>PANEL_ACCESS_DENIED</c> or <c>PANEL_REFUSED</c>; 503 with <c>PANEL_PLUGIN_UNAVAILABLE</c> when the plugin is switched off or
     /// not configured.
     /// </returns>
     [HttpPost("rebuild")]
     [Authorize(Policy = Policies.Client)]
     [RequiresClientPermission(ClientPermission.ViewModifyPasswords)]
-    [EnableRateLimiting(RateLimitPolicies.VirtualServer)]
+    [EnableRateLimiting(RateLimitPolicies.ServiceWipe)]
     [ProducesResponseType(typeof(VirtualServerPasswordDto), StatusCodes.Status200OK)]
     [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status400BadRequest)]
     [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status401Unauthorized)]

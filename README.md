@@ -82,7 +82,7 @@ Taken from the local development stack with its seeded sample data.
 | Languages | The admin panel in English, Russian, Armenian, German and Spanish; the client portal in those and in French |
 | Plugin marketplace | [plugins-hostpanel.innovayse.com](https://plugins-hostpanel.innovayse.com) lists installable plugins, among them the payment gateways Stripe, PayPal, Inecobank, Idram and Ameriabank. See [Payment gateways](https://hostpanel.innovayse.com/docs/payments/gateways) |
 | Plugin SDK | `Hostpanel.Sdk` (MIT, a NuGet package, developed in [hostpanel-sdk](https://github.com/innovayse/hostpanel-sdk)) for your own payment, registrar, provisioning, identity, fulfilment and hosted plugins |
-| Integrations | Payments: bank transfer built in; card and bank gateways install as plugins. Registrars: install as plugins. Control panels: cPanel built in, others as plugins. Notifications: Telegram |
+| Integrations | Payments: bank transfer built in; card and bank gateways install as plugins. Registrars: install as plugins. Control panels: all as plugins, cPanel included (`hostpanel-cpanel`). Notifications: as plugins |
 | Data import from WHMCS | A PHP addon you install in WHMCS. HostPanel pulls clients, contacts, products, orders, services, domains, invoices, transactions, quotes, tickets, announcements, knowledge base, downloads and network issues from it, page by page. See [Moving from another billing system](docs/en/migration/from-another-system.md) |
 
 See the [open feature requests](https://github.com/innovayse/hostpanel/issues?q=is%3Aissue+is%3Aopen+label%3Aenhancement)
@@ -99,7 +99,7 @@ This table compares what HostPanel and WHMCS offer today. WHMCS facts come from 
 | License | AGPL-3.0, full source on GitHub | Commercial licence. Its PHP files are encoded and need the ionCube Loader |
 | Cost | No licence fee | Monthly plans, priced by the number of active clients |
 | Where it runs | Self-hosted, with Docker | Self-hosted, or WHMCS Cloud run by the vendor |
-| Control panels | cPanel built in, others as plugins | cPanel, Plesk, DirectAdmin and others |
+| Control panels | Plugins, none built in (cPanel is the `hostpanel-cpanel` plugin) | cPanel, Plesk, DirectAdmin and others |
 | Domain registrars | Plugins, none built in | Many, including Namecheap, OpenSRS and Nominet |
 | Payment gateways | Bank transfer built in, gateways as plugins | Many, including Authorize.net, BitPay and bank transfer |
 | Extensions | A plugin SDK (MIT) and a [plugin marketplace](https://plugins-hostpanel.innovayse.com) with a small but growing catalogue | A large marketplace of third-party modules |
@@ -107,7 +107,7 @@ This table compares what HostPanel and WHMCS offer today. WHMCS facts come from 
 
 ### What HostPanel does not have yet
 
-- Built-in control panels other than cPanel. Other panels come as plugins.
+- Built-in control panels. Every panel, cPanel included, comes as a plugin.
 - Built-in payment gateways. Card and bank gateways come as plugins.
 - Built-in registrars. Registrars come as plugins.
 - Automatic tax calculation. Staff set a tax rate on each invoice by hand.

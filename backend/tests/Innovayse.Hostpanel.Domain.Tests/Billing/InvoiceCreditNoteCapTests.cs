@@ -52,7 +52,7 @@ public sealed class InvoiceCreditNoteCapTests
         var topUp = Invoice.CreateCreditTopUp(clientId: 1, 50m, "USD", Now, Now.AddDays(7));
         topUp.RecordPaidHistory("ref", Now);
 
-        var act = () => topUp.EnsureCreditable(10m, Now);
+        var act = () => topUp.EnsureCreditable(10m, Now, 0m);
 
         act.Should().Throw<DomainRuleException>().Which.Code.Should().Be(BillingErrors.CreditNoteTopUpInvoice);
         topUp.CreditableAmount.Should().Be(0m);
@@ -65,7 +65,7 @@ public sealed class InvoiceCreditNoteCapTests
         var invoice = Invoice.Create(clientId: 1, dueDate: Now.AddDays(7), currency: "USD", issuedAt: Now);
         invoice.AddItem("Hosting Plan", unitPrice: 100m, quantity: 1);
 
-        var act = () => invoice.EnsureCreditable(10m, Now);
+        var act = () => invoice.EnsureCreditable(10m, Now, 0m);
 
         act.Should().Throw<DomainRuleException>().Which.Code.Should().Be(BillingErrors.InvoiceNotPaid);
     }
@@ -78,7 +78,7 @@ public sealed class InvoiceCreditNoteCapTests
         invoice.AddRefund(Now, PaymentMethodNames.Manual, "r1", 30m, 0m, null, false, TransactionSource.Manual);
 
         invoice.CreditableAmount.Should().Be(70m);
-        var act = () => invoice.EnsureCreditable(70.01m, Now);
+        var act = () => invoice.EnsureCreditable(70.01m, Now, 0m);
         act.Should().Throw<DomainRuleException>().Which.Code.Should().Be(BillingErrors.CreditNoteExceedsCreditable);
     }
 
@@ -87,11 +87,11 @@ public sealed class InvoiceCreditNoteCapTests
     public void AddCreditNoted_IsHeldToWhatEarlierNotesLeft()
     {
         var invoice = PaidFor(100m);
-        invoice.AddCreditNoted(60m, Now);
+        invoice.AddCreditNoted(60m, Now, 0m);
 
         invoice.CreditNotedAmount.Should().Be(60m);
         invoice.CreditableAmount.Should().Be(40m);
-        var act = () => invoice.AddCreditNoted(40.01m, Now);
+        var act = () => invoice.AddCreditNoted(40.01m, Now, 0m);
         act.Should().Throw<DomainRuleException>().Which.Code.Should().Be(BillingErrors.CreditNoteExceedsCreditable);
         invoice.CreditNotedAmount.Should().Be(60m);
     }
@@ -102,7 +102,7 @@ public sealed class InvoiceCreditNoteCapTests
     {
         var invoice = PaidFor(100m);
 
-        invoice.AddCreditNoted(60m, Now);
+        invoice.AddCreditNoted(60m, Now, 0m);
 
         invoice.RefundableAmount.Should().Be(40m);
         var act = () => invoice.AddRefund(Now, PaymentMethodNames.Manual, "r1", 40.01m, 0m, null, false, TransactionSource.Manual);
@@ -116,9 +116,9 @@ public sealed class InvoiceCreditNoteCapTests
         var invoice = PaidFor(100m);
         invoice.AddRefund(Now, PaymentMethodNames.Manual, "r1", 70m, 0m, null, false, TransactionSource.Manual);
 
-        var tooMuch = () => invoice.AddCreditNoted(30.01m, Now);
+        var tooMuch = () => invoice.AddCreditNoted(30.01m, Now, 0m);
         tooMuch.Should().Throw<DomainRuleException>();
-        invoice.AddCreditNoted(30m, Now);
+        invoice.AddCreditNoted(30m, Now, 0m);
 
         invoice.CreditableAmount.Should().Be(0m);
         invoice.RefundableAmount.Should().Be(0m);
@@ -129,7 +129,7 @@ public sealed class InvoiceCreditNoteCapTests
     public void RemoveCreditNoted_GivesTheAmountBack()
     {
         var invoice = PaidFor(100m);
-        invoice.AddCreditNoted(60m, Now);
+        invoice.AddCreditNoted(60m, Now, 0m);
 
         invoice.RemoveCreditNoted(60m);
 
@@ -143,7 +143,7 @@ public sealed class InvoiceCreditNoteCapTests
     public void RemoveCreditNoted_MoreThanWasNoted_IsRefused()
     {
         var invoice = PaidFor(100m);
-        invoice.AddCreditNoted(10m, Now);
+        invoice.AddCreditNoted(10m, Now, 0m);
 
         var act = () => invoice.RemoveCreditNoted(10.01m);
 
@@ -159,7 +159,7 @@ public sealed class InvoiceCreditNoteCapTests
     {
         var invoice = PaidFor(100m);
 
-        var act = () => invoice.AddCreditNoted(amount, Now);
+        var act = () => invoice.AddCreditNoted(amount, Now, 0m);
 
         act.Should().Throw<ArgumentOutOfRangeException>();
     }
@@ -171,10 +171,10 @@ public sealed class InvoiceCreditNoteCapTests
         var invoice = PaidFor(100m);
         invoice.BeginGatewayRefund(Now, 40m);
 
-        var act = () => invoice.EnsureCreditable(10m, Now.AddMinutes(1));
+        var act = () => invoice.EnsureCreditable(10m, Now.AddMinutes(1), 0m);
 
         act.Should().Throw<DomainRuleException>().Which.Code.Should().Be(BillingErrors.InvoiceRefundConflict);
-        var add = () => invoice.AddCreditNoted(10m, Now.AddMinutes(1));
+        var add = () => invoice.AddCreditNoted(10m, Now.AddMinutes(1), 0m);
         add.Should().Throw<DomainRuleException>().Which.Code.Should().Be(BillingErrors.InvoiceRefundConflict);
         invoice.CreditNotedAmount.Should().Be(0m);
     }
@@ -199,7 +199,7 @@ public sealed class InvoiceCreditNoteCapTests
         invoice.AddRefund(Now, PaymentMethodNames.Manual, "r1", 40m, 0m, null, false, TransactionSource.GatewayRefund);
 
         invoice.CreditableAmount.Should().Be(60m);
-        invoice.AddCreditNoted(60m, Now.AddMinutes(1));
+        invoice.AddCreditNoted(60m, Now.AddMinutes(1), 0m);
         invoice.CreditableAmount.Should().Be(0m);
     }
 
@@ -211,8 +211,32 @@ public sealed class InvoiceCreditNoteCapTests
         invoice.BeginGatewayRefund(Now, 40m);
         var later = Now + Invoice.RefundClaimLease + TimeSpan.FromMinutes(1);
 
-        var tooMuch = () => invoice.EnsureCreditable(60.01m, later);
+        var tooMuch = () => invoice.EnsureCreditable(60.01m, later, 0m);
         tooMuch.Should().Throw<DomainRuleException>().Which.Code.Should().Be(BillingErrors.CreditNoteExceedsCreditable);
-        invoice.EnsureCreditable(60m, later);
+        invoice.EnsureCreditable(60m, later, 0m);
+    }
+
+    /// <summary>A gateway refund still waiting for its payout lives outside the invoice; its reservation is held out of the cap.</summary>
+    [Fact]
+    public void EnsureCreditable_HoldsBackWhatPendingGatewayRefundsReserve()
+    {
+        var invoice = PaidFor(100m);
+
+        invoice.CreditableAmountLess(30m).Should().Be(70m);
+        var tooMuch = () => invoice.AddCreditNoted(70.01m, Now, 30m);
+        tooMuch.Should().Throw<DomainRuleException>().Which.Code.Should().Be(BillingErrors.CreditNoteExceedsCreditable);
+        invoice.AddCreditNoted(70m, Now, 30m);
+        invoice.CreditableAmountLess(30m).Should().Be(0m);
+    }
+
+    /// <summary>A reservation larger than what is left never turns the cap negative, and a negative one is refused.</summary>
+    [Fact]
+    public void CreditableAmountLess_IsNeverNegative_AndRefusesANegativeReservation()
+    {
+        var invoice = PaidFor(100m);
+
+        invoice.CreditableAmountLess(500m).Should().Be(0m);
+        var act = () => invoice.CreditableAmountLess(-1m);
+        act.Should().Throw<ArgumentOutOfRangeException>();
     }
 }

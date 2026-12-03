@@ -1,7 +1,7 @@
 /**
  * Why a client's credit balance moved, as `Innovayse.Hostpanel.Domain.Billing.Enums.CreditMovementType` serialises.
  *
- * `Program.cs` registers a `JsonStringEnumConverter`, so these arrive as the member names verbatim. All thirteen members are listed;
+ * `Program.cs` registers a `JsonStringEnumConverter`, so these arrive as the member names verbatim. All fourteen members are listed;
  * the history table names each by its `client.credit.movement.*` sentence.
  *
  * @module types/creditmovement
@@ -34,5 +34,7 @@ export enum CreditMovement {
   /** A credit note issued as account credit was voided and its value came off the balance. */
   CreditNoteVoided = 'CreditNoteVoided',
   /** The prorated difference of a downgrade was put on the balance. */
-  PlanChangeCredit = 'PlanChangeCredit'
+  PlanChangeCredit = 'PlanChangeCredit',
+  /** A gateway reversed a payment whose part beyond the invoice had gone to the balance, and that part came off it. */
+  PaymentSurplusReversed = 'PaymentSurplusReversed'
 }

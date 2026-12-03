@@ -371,6 +371,49 @@ public class PortalSettingKeysTests
         Assert.Equal(valid, pattern.Regex.IsMatch(value));
     }
 
+    /// <summary>The analytics script address accepts only a plain https address without credentials, fragment or whitespace.</summary>
+    /// <param name="value">The value to test.</param>
+    /// <param name="valid">Whether the shape should accept it.</param>
+    [Theory]
+    [InlineData("https://analytics.example.com/script.js", true)]
+    [InlineData("https://analytics.example.com/script.js?id=ABC-123", true)]
+    [InlineData("https://analytics.example.com:8443/s.js", true)]
+    [InlineData("http://analytics.example.com/script.js", false)]
+    [InlineData("javascript:alert(1)", false)]
+    [InlineData("//analytics.example.com/script.js", false)]
+    [InlineData("https://user:pw@analytics.example.com/s.js", false)]
+    [InlineData("https://analytics.example.com/s.js#frag", false)]
+    [InlineData("https://analytics.example.com/a b.js", false)]
+    [InlineData("https://analytics.example.com/s.js
+", false)]
+    [InlineData("https://", false)]
+    [InlineData("GTM-ABC1234", false)]
+    public void AnalyticsScriptUrl_PatternAcceptsOnlyPlainHttps(string value, bool valid)
+    {
+        var pattern = PortalSettingKeys.Patterns[PortalSettingKeys.AnalyticsScriptUrl];
+
+        Assert.Equal(valid, pattern.Regex.IsMatch(value));
+    }
+
+    /// <summary>The analytics script address is capped at its maximum length.</summary>
+    [Fact]
+    public void AnalyticsScriptUrl_PatternRefusesAnAddressOverTheLimit()
+    {
+        var pattern = PortalSettingKeys.Patterns[PortalSettingKeys.AnalyticsScriptUrl];
+        var prefix = "https://analytics.example.com/";
+        var atLimit = prefix + new string('a', PortalSettingKeys.AnalyticsScriptUrlMaxLength - prefix.Length);
+
+        Assert.True(pattern.Regex.IsMatch(atLimit));
+        Assert.False(pattern.Regex.IsMatch(atLimit + "a"));
+    }
+
+    /// <summary>The analytics script address seeds empty, so an operator can switch the tag off.</summary>
+    [Fact]
+    public void AnalyticsScriptUrl_SeedsEmptyAndAllowsEmpty()
+    {
+        Assert.True(PortalSettingKeys.AllowsEmpty(PortalSettingKeys.AnalyticsScriptUrl));
+    }
+
     /// <summary>The time zone accepts an IANA id (or UTC) and refuses the old free-text offset and anything else.</summary>
     /// <param name="value">The value to test.</param>
     /// <param name="valid">Whether the shape should accept it.</param>
@@ -440,5 +483,21 @@ public class PortalSettingKeysTests
     public void TemplateValue_IsTheLowerCaseName(StorefrontTemplate template, string expected)
     {
         Assert.Equal(expected, PortalSettingKeys.TemplateValue(template));
+    }
+
+    /// <summary>
+    /// The contact channel list is seeded empty, public and allowed the long value limit; the old per-service handles
+    /// are gone from the seed.
+    /// </summary>
+    [Fact]
+    public void ContactChannels_IsSeededEmptyPublicAndAllowedALongValue()
+    {
+        Assert.Equal("portal.contact.channels", PortalSettingKeys.ContactChannels);
+        Assert.Equal(string.Empty, PortalSettingKeys.Defaults.Single(d => d.Key == PortalSettingKeys.ContactChannels).Value);
+        Assert.Contains(PortalSettingKeys.ContactChannels, PortalSettingKeys.Public);
+        Assert.True(PortalSettingKeys.AcceptsLongValue(PortalSettingKeys.ContactChannels));
+        Assert.True(PortalSettingKeys.AcceptsLongValue(PortalSettingKeys.LegalTerms));
+        Assert.False(PortalSettingKeys.AcceptsLongValue(PortalSettingKeys.ContactEmail));
+        Assert.DoesNotContain(PortalSettingKeys.Defaults, d => d.Key is "portal.contact.whatsapp" or "portal.contact.telegram");
     }
 }

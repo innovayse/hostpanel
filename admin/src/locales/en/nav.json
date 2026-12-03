@@ -23,7 +23,8 @@
     "paymentClaims": "Payment claims",
     "bankTransfers": "Bank transfers",
     "creditNotes": "Credit notes",
-    "renewals": "Renewals"
+    "renewals": "Renewals",
+    "accountingFailures": "Accounting failures"
   },
   "reports": "Reports",
   "orders": "Orders",
@@ -58,6 +59,7 @@
     "tldPricing": "TLD pricing",
     "slides": "Slides",
     "emailTemplates": "Email templates",
+    "notificationChannels": "Notification channels",
     "gateways": "Payment gateways",
     "currencies": "Currencies",
     "taxRules": "Tax rules",

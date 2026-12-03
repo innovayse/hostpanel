@@ -7,13 +7,16 @@ using Innovayse.Hostpanel.Application.Admin.Servers.Commands.TestServerConnectio
 using Innovayse.Hostpanel.Application.Admin.Servers.Commands.TestServerSshAgent;
 using Innovayse.Hostpanel.Application.Admin.Servers.Commands.UpdateServer;
 using Innovayse.Hostpanel.Application.Admin.Servers.Common;
+using Innovayse.Hostpanel.Application.Admin.Servers.Queries.GetServerPluginSettings;
 using Innovayse.Hostpanel.Application.Admin.Servers.Queries.GetServerSshSettings;
 using Innovayse.Hostpanel.Application.Admin.Servers.Queries.GetServerSshSetup;
 using Innovayse.Hostpanel.Application.Admin.Servers.Queries.ListServerModules;
 using Innovayse.Hostpanel.Application.Admin.Servers.Queries.ListServerOptions;
 using Innovayse.Hostpanel.Application.Admin.Servers.Queries.ListServers;
 using Innovayse.Hostpanel.Application.Provisioning.Common;
+using Innovayse.Hostpanel.Application.Provisioning.Queries.ListLicenceProducts;
 using Innovayse.Hostpanel.Application.Provisioning.Queries.ListVirtualServerImages;
+using Innovayse.Hostpanel.Application.Provisioning.Queries.ListVirtualServerLocations;
 using Innovayse.Hostpanel.Application.Provisioning.Queries.ListVirtualServerPlans;
 using Innovayse.Hostpanel.Application.Provisioning.Queries.ListVirtualServerReconciliation;
 using Innovayse.Hostpanel.Application.Services.Commands.RevokeServerSshKeys;
@@ -79,6 +82,28 @@ public sealed class ServersController : BaseApiController
     public async Task<IActionResult> ListModulesAsync(CancellationToken ct)
     {
         var outcome = await _bus.InvokeAsync<Result<IReadOnlyList<ServerModuleOptionDto>>>(new ListServerModulesQuery(), ct);
+        return HandleResult(outcome);
+    }
+
+    /// <summary>
+    /// The per-server fields the plugin of a module declares, with what a server has saved for them. The server form renders
+    /// them when the module is chosen; a secret comes back only as "is set", never its value.
+    /// </summary>
+    /// <param name="query">The module and, when editing, the server.</param>
+    /// <param name="ct">Cancellation token.</param>
+    /// <returns>
+    /// 200 with the fields, empty when the module has none; 400 when the query is malformed; 401 when the caller is not
+    /// signed in; 403 when the caller's role is not allowed; 404 when the server does not exist; 429 when the rate limit is hit.
+    /// </returns>
+    [HttpGet("plugin-settings")]
+    [ProducesResponseType(typeof(IReadOnlyList<ServerPluginSettingDto>), StatusCodes.Status200OK)]
+    [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status403Forbidden)]
+    [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status404NotFound)]
+    public async Task<IActionResult> GetPluginSettingsAsync([FromQuery] GetServerPluginSettingsQuery query, CancellationToken ct)
+    {
+        var outcome = await _bus.InvokeAsync<Result<IReadOnlyList<ServerPluginSettingDto>>>(query, ct);
         return HandleResult(outcome);
     }
 
@@ -341,6 +366,29 @@ public sealed class ServersController : BaseApiController
         return HandleResult(outcome);
     }
 
+    /// <summary>Lists the products a licence vendor's reseller account may sell, so a licence product can be set up from them.</summary>
+    /// <param name="id">Server identifier.</param>
+    /// <param name="ct">Cancellation token.</param>
+    /// <returns>
+    /// 200 with the products, each listed once; 400 with <c>VALIDATION_ERROR</c> for a non-positive id; 401 when the caller is not signed in;
+    /// 403 for a caller who is not staff; 404 with <c>SERVER_NOT_FOUND</c> when the id names no server; 409 with <c>SERVER_NOT_LICENCE</c>
+    /// when no licence plugin serves its module or a panel code; 502 with <c>SERVICE_LICENCE_UPSTREAM_FAILED</c>, <c>PANEL_ACCESS_DENIED</c> or <c>PANEL_REFUSED</c>; 503 with <c>PANEL_PLUGIN_UNAVAILABLE</c> when the plugin is switched off or not configured.
+    /// </returns>
+    [HttpGet("{id:int}/licence/products")]
+    [ProducesResponseType(typeof(IReadOnlyList<LicenceProductDto>), StatusCodes.Status200OK)]
+    [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status403Forbidden)]
+    [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status404NotFound)]
+    [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status409Conflict)]
+    [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status502BadGateway)]
+    [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status503ServiceUnavailable)]
+    public async Task<IActionResult> ListLicenceProductsAsync(int id, CancellationToken ct)
+    {
+        var outcome = await _bus.InvokeAsync<Result<IReadOnlyList<LicenceProductDto>>>(new ListLicenceProductsQuery(id), ct);
+        return HandleResult(outcome);
+    }
+
     /// <summary>Lists the plans of the virtual server platform a server stands for, so a product can be sized from them.</summary>
     /// <param name="id">Server identifier.</param>
     /// <param name="ct">Cancellation token.</param>
@@ -364,6 +412,32 @@ public sealed class ServersController : BaseApiController
     public async Task<IActionResult> ListVirtualServerPlansAsync(int id, CancellationToken ct)
     {
         var outcome = await _bus.InvokeAsync<Result<IReadOnlyList<VirtualServerPlanDto>>>(new ListVirtualServerPlansQuery(id), ct);
+        return HandleResult(outcome);
+    }
+
+    /// <summary>Lists the locations of the virtual server platform a server stands for, so a product can place its servers in one.</summary>
+    /// <param name="id">Server identifier.</param>
+    /// <param name="ct">Cancellation token.</param>
+    /// <returns>
+    /// 200 with the locations, each listed once; 400 with <c>VALIDATION_ERROR</c> for a non-positive id; 401 when the caller is not signed in; 403 for a
+    /// caller who is not staff; 404 with <c>SERVER_NOT_FOUND</c> when the id names no server; 409 with <c>SERVER_NOT_VIRTUAL_SERVER</c>
+    /// when no virtual server plugin serves its module or a panel code (<c>PANEL_OPERATION_NOT_SUPPORTED</c> when the plugin does not declare
+    /// the location catalogue, or <c>PANEL_PLUGIN_CONFLICT</c>); 502 with <c>PANEL_ACCESS_DENIED</c>, <c>PANEL_REFUSED</c> or
+    /// <c>SERVICE_VIRTUAL_SERVER_UPSTREAM_FAILED</c>; 503 with <c>PANEL_PLUGIN_UNAVAILABLE</c> when the plugin is switched off or not
+    /// configured; 429 when the rate limit is hit.
+    /// </returns>
+    [HttpGet("{id:int}/virtual-server/locations")]
+    [ProducesResponseType(typeof(IReadOnlyList<VirtualServerLocationDto>), StatusCodes.Status200OK)]
+    [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status403Forbidden)]
+    [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status404NotFound)]
+    [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status409Conflict)]
+    [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status502BadGateway)]
+    [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status503ServiceUnavailable)]
+    public async Task<IActionResult> ListVirtualServerLocationsAsync(int id, CancellationToken ct)
+    {
+        var outcome = await _bus.InvokeAsync<Result<IReadOnlyList<VirtualServerLocationDto>>>(new ListVirtualServerLocationsQuery(id), ct);
         return HandleResult(outcome);
     }
 

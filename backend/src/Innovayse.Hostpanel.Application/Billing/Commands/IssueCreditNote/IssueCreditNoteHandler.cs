@@ -1,5 +1,6 @@
 using Innovayse.Hostpanel.Application.Audit.Common;
 using Innovayse.Hostpanel.Application.Billing.Commands.RefundInvoicePayment;
+using Innovayse.Hostpanel.Application.Billing.Common;
 using Innovayse.Hostpanel.Application.Billing.Common.Enums;
 using Innovayse.Hostpanel.Application.Billing.Extensions;
 using Innovayse.Hostpanel.Application.Clients.Common;
@@ -132,11 +133,15 @@ public sealed class IssueCreditNoteHandler
                 return Result<int>.FailureCode(HostpanelErrorCodes.INVOICE_NOT_FOUND);
             }
 
+            // A gateway refund still waiting for its payout holds its amount outside the invoice; the refund that started it
+            // changed the invoice row, so a note racing it fails the row's concurrency check and is judged again here.
+            var reserved = await _context.ReservedByPendingRefundsAsync(invoice.Id, module: null, ct);
+
             CreditNote note;
             try
             {
-                note = BuildNote(invoice, cmd, now);
-                invoice.AddCreditNoted(note.Total, now);
+                note = BuildNote(invoice, cmd, now, reserved);
+                invoice.AddCreditNoted(note.Total, now, reserved);
             }
             catch (DomainRuleException) when (number is not null)
             {
@@ -205,7 +210,7 @@ public sealed class IssueCreditNoteHandler
         }
 
         // Checked before any money moves; the refund repeats the cash checks and holds the invoice while it runs.
-        var note = BuildNote(invoice, cmd, now);
+        var note = BuildNote(invoice, cmd, now, await _context.ReservedByPendingRefundsAsync(invoice.Id, module: null, ct));
         var invoiceId = invoice.Id;
 
         var refunded = await _bus.InvokeAsync<Result>(
@@ -267,14 +272,15 @@ public sealed class IssueCreditNoteHandler
     /// <param name="invoice">The invoice to credit.</param>
     /// <param name="cmd">The command.</param>
     /// <param name="now">The current moment.</param>
+    /// <param name="reserved">What gateway refunds still waiting for their payout hold of the invoice.</param>
     /// <returns>The draft note.</returns>
-    private static CreditNote BuildNote(Invoice invoice, IssueCreditNoteCommand cmd, DateTimeOffset now)
+    private static CreditNote BuildNote(Invoice invoice, IssueCreditNoteCommand cmd, DateTimeOffset now, decimal reserved)
     {
         IReadOnlyList<CreditNoteItem> items =
         [
             .. cmd.Items.Select(i => CreditNoteItem.Create(i.Description, i.UnitPrice, i.Quantity, invoice.Currency)),
         ];
-        return CreditNote.Create(invoice, items, cmd.Method, cmd.Reason, now);
+        return CreditNote.Create(invoice, items, cmd.Method, cmd.Reason, now, reserved);
     }
 
     /// <summary>The activity log line for an issued note.</summary>

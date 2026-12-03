@@ -1,4 +1,5 @@
 using Hostpanel.Sdk.Plugins.Enums;
+using Hostpanel.Sdk.Plugins.Manifest;
 using Innovayse.Hostpanel.Application.Admin.Servers.Common;
 using Innovayse.Hostpanel.Application.Admin.Servers.Common.Enums;
 using Innovayse.Hostpanel.Application.Common.Interfaces;
@@ -7,7 +8,7 @@ using Innovayse.Hostpanel.Domain.Servers;
 namespace Innovayse.Hostpanel.Infrastructure.Plugins;
 
 /// <summary>
-/// The control panel modules a server can be given: <see cref="ServerModules.Listed"/> (the host panel and the unorderable Linux server) plus the <c>serverModules</c> of every loaded
+/// The control panel modules a server can be given: <see cref="ServerModules.Listed"/> (the unorderable Linux server) plus the <c>serverModules</c> of every loaded
 /// provisioning plugin that declares an operation on a provisioned server (a panel today, a virtual server platform next). A module
 /// the host knows and a plugin declares is listed once, in the host's spelling and under the plugin's name, so a server saved
 /// before the panel moved to a plugin keeps matching. The one reader of the lists on the admin side; calls go through
@@ -40,7 +41,11 @@ public sealed class ServerModuleCatalog : IServerModuleCatalog
             foreach (var id in plugin.Manifest.ServerModules)
             {
                 var spelling = options.TryGetValue(id, out var known) ? known.Id : id;
-                options[id] = new ServerModuleOptionDto(spelling, plugin.Manifest.Name, ServerModuleSource.Plugin);
+                options[id] = new ServerModuleOptionDto(
+                    spelling,
+                    plugin.Manifest.Name,
+                    ServerModuleSource.Plugin,
+                    plugin.Manifest.Declares(PluginCapabilities.ProvisioningPanelReseller));
             }
         }
 

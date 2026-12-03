@@ -24,6 +24,7 @@ import type { StubServer } from '~/tests/helpers/stubServer'
 import { startTransport } from '~/tests/helpers/stubTransport'
 import { PluginBlockKind } from '~/types/pluginblockkind'
 import { PluginSlotId } from '~/types/pluginslotid'
+import { ProductType } from '~/types/producttype'
 import { ServiceStatus } from '~/types/servicestatus'
 import { SuspensionSource } from '~/types/suspensionsource'
 import { settle } from '~/tests/helpers/settle'
@@ -37,6 +38,7 @@ const PATHS = {
   hosting: '/api/portal/client/services/4/hosting-info',
   cancellation: '/api/portal/client/services/4/cancellation-status',
   invoices: '/api/portal/client/services/4/invoices',
+  certificate: '/api/portal/client/services/4/certificate',
 } as const
 
 /** Stands in for Nuxt's `navigateTo`, a framework function, not ours. */
@@ -76,6 +78,7 @@ const baseTable = (permissions: Permission): StubRouteTable => ({
   [`GET ${PATHS.hosting}`]: { body: { nameservers: ['ns1.example.net'], ssl: null } },
   [`GET ${PATHS.cancellation}`]: { body: { pending: false } },
   [`GET ${PATHS.invoices}`]: { body: { invoices: [], unattributedInvoiceCount: 0 } },
+  [`GET ${PATHS.certificate}`]: { status: 409, body: { type: 'SERVICE_NOT_CERTIFICATE', detail: 'Not a certificate.' } },
   [`GET ${slotPath(PluginSlotId.ServiceTabs)}`]: { body: slotIndex(PluginSlotId.ServiceTabs, []) },
 })
 
@@ -183,6 +186,38 @@ describe('service page', () => {
     await mountService()
 
     expect(navigate).not.toHaveBeenCalled()
+  })
+
+  it('keeps a pending licence service on its page and shows the address it is being issued for', async () => {
+    table[`GET ${PATHS.service}`] = { body: service({ username: null, status: ServiceStatus.Pending, licenceBinding: '203.0.113.7' }) }
+
+    const wrapper = await mountService()
+
+    expect(navigate).not.toHaveBeenCalled()
+    expect(wrapper.find('[data-testid="service-licence"]').exists()).toBe(true)
+    expect(wrapper.find('[data-testid="service-licence-binding"]').text()).toContain('203.0.113.7')
+  })
+
+  it('shows no licence panel for a service that is not a licence', async () => {
+    const wrapper = await mountService()
+
+    expect(wrapper.find('[data-testid="service-licence"]').exists()).toBe(false)
+  })
+
+  it('neither asks for a certificate nor shows its panel for a service that is not SSL', async () => {
+    const wrapper = await mountService()
+
+    expect(reads(PATHS.certificate)).toBe(0)
+    expect(wrapper.find('[data-testid="service-certificate"]').exists()).toBe(false)
+  })
+
+  it('shows the certificate panel of an SSL service', async () => {
+    table[`GET ${PATHS.service}`] = { body: service({ productType: ProductType.Ssl }) }
+    table[`GET ${PATHS.certificate}`] = { body: { serviceId: 4, status: 'Issued', productCode: 'dv', product: null, termMonths: 12, commonName: 'example.com', sans: [], dcvMethod: 'Email', approverEmail: null, organizationName: null, validationSteps: [], hasCertificate: true, serialNumber: 'AB', notBefore: '2030-01-01T00:00:00Z', notAfter: '2031-01-01T00:00:00Z', failureCode: null, submittedAt: null, checkedAt: null } }
+
+    const wrapper = await mountService()
+
+    expect(wrapper.find('[data-testid="service-certificate"]').exists()).toBe(true)
   })
 
   it('does not send an active service without a control-panel account to setup, which the backend refuses', async () => {

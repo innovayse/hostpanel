@@ -71,7 +71,7 @@ public sealed class GenerateServerSshIdentityTests(IntegrationTestFactory factor
     public async Task UnsupportedModule_IsRefusedAsync()
     {
         var admin = await SshAdminTestSupport.AdminAsync(factory);
-        var serverId = await SshTestSeeds.SeedServerAsync(factory, "panel.example.test", 22, ServerModules.CPanel, enabled: false);
+        var serverId = await SshTestSeeds.SeedServerAsync(factory, "panel.example.test", 22, TestPanelModules.Primary, enabled: false);
 
         var response = await admin.PostAsync($"/api/admin/servers/{serverId}/ssh-identity", null);
 

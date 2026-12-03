@@ -25,6 +25,7 @@ public sealed class MyServerRoutesTests(IntegrationTestFactory factory) : IClass
             ["start"] = (http, route) => http.PostAsync($"{route}/start", null),
             ["stop"] = (http, route) => http.PostAsync($"{route}/stop", null),
             ["reboot"] = (http, route) => http.PostAsync($"{route}/reboot", null),
+            ["force-power-off"] = (http, route) => http.PostAsync($"{route}/force-power-off", null),
             ["rebuild"] = (http, route) => http.PostAsJsonAsync($"{route}/rebuild", new { imageId = "img-debian" }),
             ["root-password"] = (http, route) => http.PostAsync($"{route}/root-password", null),
             ["console"] = (http, route) => http.PostAsync($"{route}/console", null),
@@ -141,7 +142,7 @@ public sealed class MyServerRoutesTests(IntegrationTestFactory factory) : IClass
     {
         var gateway = new FakeVirtualServerGateway();
         var host = VirtualServerTestSeeds.Host(factory, gateway);
-        var owner = await VirtualServerTestSeeds.OwnerWithServerAsync(factory, host, $"srv-hosting-{route}", ServerModules.CPanel);
+        var owner = await VirtualServerTestSeeds.OwnerWithServerAsync(factory, host, $"srv-hosting-{route}", TestPanelModules.Primary);
 
         var response = await SendAsync(owner.Http, route, owner.Route);
 

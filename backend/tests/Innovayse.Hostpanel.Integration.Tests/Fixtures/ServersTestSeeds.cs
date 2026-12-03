@@ -86,7 +86,7 @@ internal static class ServersTestSeeds
     public static object ServerBody(
         string name,
         string? hostname = null,
-        string module = ServerModules.CPanel,
+        string module = TestPanelModules.Primary,
         string? accessHash = null,
         bool isDefault = false,
         decimal monthlyCost = 0m,
@@ -146,7 +146,7 @@ internal static class ServersTestSeeds
     public static async Task<int> CreateServerAsync(
         HttpClient client,
         string name,
-        string module = ServerModules.CPanel,
+        string module = TestPanelModules.Primary,
         string? hostname = null,
         string? ipAddress = null)
     {

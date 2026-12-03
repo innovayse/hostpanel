@@ -99,7 +99,10 @@ public sealed class PanelPluginVirtualServerGateway : IVirtualServerGateway
                         req.ImageId,
                         req.Name,
                         req.RootPassword,
-                        null),
+                        req.SshPublicKey)
+                    {
+                        LocationId = req.LocationId,
+                    },
                     token),
                 ct);
         }
@@ -127,9 +130,13 @@ public sealed class PanelPluginVirtualServerGateway : IVirtualServerGateway
             return ProvisioningResult.Refused($"The virtual server plugin answered {result.Outcome} without a server the host can use.");
         }
 
+        // A platform that gives root no password at all answers it by flag: the host keeps and shows no password for the server, and a
+        // password a misbehaving plugin sent next to the flag is dropped here, so it never reaches the service or a log.
+        var sshKeyOnly = instance.SshKeyOnly;
+
         // A platform that cannot set the root password generates one; a retry that finds the server again may not know it.
-        var assigned = string.IsNullOrEmpty(instance.GeneratedPassword) ? null : instance.GeneratedPassword;
-        if (instance.PasswordUnknown)
+        var assigned = sshKeyOnly || string.IsNullOrEmpty(instance.GeneratedPassword) ? null : instance.GeneratedPassword;
+        if (instance.PasswordUnknown && !sshKeyOnly)
         {
             _logger.LogWarning(
                 "Virtual server {ServiceId} already exists on the platform and its root password is not known to the host.", req.ServiceId);
@@ -138,9 +145,10 @@ public sealed class PanelPluginVirtualServerGateway : IVirtualServerGateway
         // The server's name is the create's key, so a server found under it is this service's own: the name stands for its domain.
         return result.Outcome switch
         {
-            PanelOperationOutcome.AlreadyApplied => ProvisioningResult.AlreadyExists(instance.ProvisioningRef, req.Name) with { AssignedPassword = assigned },
-            PanelOperationOutcome.Pending => ProvisioningResult.Pending(instance.ProvisioningRef),
-            _ => ProvisioningResult.Created(instance.ProvisioningRef) with { AssignedPassword = assigned },
+            PanelOperationOutcome.AlreadyApplied => ProvisioningResult.AlreadyExists(instance.ProvisioningRef, req.Name)
+                with { AssignedPassword = assigned, SshKeyOnly = sshKeyOnly },
+            PanelOperationOutcome.Pending => ProvisioningResult.Pending(instance.ProvisioningRef) with { SshKeyOnly = sshKeyOnly },
+            _ => ProvisioningResult.Created(instance.ProvisioningRef) with { AssignedPassword = assigned, SshKeyOnly = sshKeyOnly },
         };
     }
 
@@ -172,9 +180,15 @@ public sealed class PanelPluginVirtualServerGateway : IVirtualServerGateway
     }
 
     /// <inheritdoc/>
-    public async Task TerminateAsync(TerminateAccountOrder req, CancellationToken ct)
+    public async Task<AccountTermination> TerminateAsync(TerminateAccountOrder req, CancellationToken ct)
     {
         ArgumentNullException.ThrowIfNull(req);
+
+        // A plugin whose platform removes the server later says so with its capability, and then answers the date.
+        if (_caller.Declares(_pluginId, PluginCapabilities.VirtualServerScheduledTerminate))
+        {
+            return await TerminateOrScheduleAsync(req, ct);
+        }
 
         var result = await RunOnPlatformAsync<PanelActionResult>(
             nameof(IVirtualServerPlugin.TerminateServerAsync),
@@ -187,10 +201,44 @@ public sealed class PanelPluginVirtualServerGateway : IVirtualServerGateway
         if (result.Outcome is PanelOperationOutcome.NotFound)
         {
             _logger.LogInformation("Terminating service {ServiceId}: the platform has no such server, so it is already gone.", req.ServiceId);
-            return;
+            return AccountTermination.Removed;
         }
 
         Finish(result, nameof(IVirtualServerPlugin.TerminateServerAsync), req.ServiceId);
+        return AccountTermination.Removed;
+    }
+
+    /// <summary>Terminates through the plugin's scheduled variant and reads the date the platform removes the server.</summary>
+    /// <param name="req">The service, the platform's reference for the server and the reason.</param>
+    /// <param name="ct">Cancellation token.</param>
+    /// <returns>When the platform removes the server, or no date when it is gone already.</returns>
+    private async Task<AccountTermination> TerminateOrScheduleAsync(TerminateAccountOrder req, CancellationToken ct)
+    {
+        var result = await RunOnPlatformAsync<IVirtualServerScheduledTerminatePlugin, ValueResult<VirtualServerTermination, PanelRefusalReason>>(
+            nameof(IVirtualServerScheduledTerminatePlugin.TerminateOrScheduleServerAsync),
+            (plugin, server, token) => plugin.TerminateOrScheduleServerAsync(
+                new PanelTerminateContext(
+                    server, new PanelService(req.ServiceId, req.ProvisioningRef), req.Reason ?? string.Empty), token),
+            ct);
+
+        // The contract answers a server that is gone as AlreadyApplied, but a platform that lost it is still gone, which is what
+        // terminating asked for, so a retry is safe.
+        if (result.Outcome is PanelOperationOutcome.NotFound)
+        {
+            _logger.LogInformation("Terminating service {ServiceId}: the platform has no such server, so it is already gone.", req.ServiceId);
+            return AccountTermination.Removed;
+        }
+
+        result.Outcome.EnsureDone(result.Reason);
+        if (result.Outcome is PanelOperationOutcome.Pending)
+        {
+            _logger.LogInformation(
+                "{Operation} for service {ServiceId} was accepted by the platform and is still being applied.",
+                nameof(IVirtualServerScheduledTerminatePlugin.TerminateOrScheduleServerAsync),
+                req.ServiceId);
+        }
+
+        return new AccountTermination(result.Value?.RemovalScheduledAt);
     }
 
     /// <inheritdoc/>
@@ -202,7 +250,10 @@ public sealed class PanelPluginVirtualServerGateway : IVirtualServerGateway
             nameof(IVirtualServerPlugin.ChangePlanAsync),
             req.ServiceId,
             (plugin, server, token) => plugin.ChangePlanAsync(
-                new PanelChangePackageContext(server, new PanelService(req.ServiceId, req.ProvisioningRef), new PanelPackage(req.NewPackage)), token),
+                new PanelChangePackageContext(server, new PanelService(req.ServiceId, req.ProvisioningRef), new PanelPackage(req.NewPackage))
+                {
+                    ProductOptions = req.ProductOptions,
+                }, token),
             ct);
     }
 
@@ -234,6 +285,29 @@ public sealed class PanelPluginVirtualServerGateway : IVirtualServerGateway
     }
 
     /// <inheritdoc/>
+    /// <exception cref="DomainRuleException">
+    /// Thrown with <c>PANEL_OPERATION_NOT_SUPPORTED</c> when the plugin does not declare the force power off capability, and with the
+    /// platform's refusal code when it refuses.
+    /// </exception>
+    public async Task PowerOffAsync(VirtualServerOrder req, CancellationToken ct)
+    {
+        ArgumentNullException.ThrowIfNull(req);
+
+        if (!_caller.Declares(_pluginId, PluginCapabilities.VirtualServerPowerOff))
+        {
+            throw new DomainRuleException(
+                HostpanelErrorCodes.PANEL_OPERATION_NOT_SUPPORTED, "The virtual server plugin does not declare the force power off.");
+        }
+
+        var operation = nameof(IVirtualServerPowerOffPlugin.PowerOffServerAsync);
+        var result = await RunOnPlatformAsync<IVirtualServerPowerOffPlugin, PanelActionResult>(
+            operation,
+            (plugin, server, token) => plugin.PowerOffServerAsync(new PanelAccountContext(server, new PanelService(req.ServiceId, req.ProvisioningRef)), token),
+            ct);
+        Finish(result, operation, req.ServiceId);
+    }
+
+    /// <inheritdoc/>
     public async Task<VirtualServerPasswordDto> RebuildAsync(VirtualServerRebuildOrder req, CancellationToken ct)
     {
         ArgumentNullException.ThrowIfNull(req);
@@ -241,7 +315,10 @@ public sealed class PanelPluginVirtualServerGateway : IVirtualServerGateway
         var result = await RunOnPlatformAsync<ValueResult<VirtualServerRootPassword, PanelRefusalReason>>(
             nameof(IVirtualServerPlugin.RebuildServerAsync),
             (plugin, server, token) => plugin.RebuildServerAsync(
-                new VirtualServerRebuildContext(server, new PanelService(req.ServiceId, req.ProvisioningRef), req.ImageId, req.RootPassword), token),
+                new VirtualServerRebuildContext(server, new PanelService(req.ServiceId, req.ProvisioningRef), req.ImageId, req.RootPassword)
+                {
+                    SshPublicKey = req.SshPublicKey,
+                }, token),
             ct);
 
         return ToPassword(result, req.RootPassword, nameof(IVirtualServerPlugin.RebuildServerAsync), req.ServiceId);
@@ -279,19 +356,26 @@ public sealed class PanelPluginVirtualServerGateway : IVirtualServerGateway
                 HostpanelErrorCodes.SERVICE_VIRTUAL_SERVER_UPSTREAM_FAILED, "The virtual server plugin answered success without a console.");
         }
 
-        // The address is a credential for the server, so the host alone decides whether it may be handed to a browser. Nothing of a
-        // refused address is logged or returned, because it carries the session.
-        var link = PanelLinkRules.AcceptConsole(console.Url, console.ExpiresAt, _clock.UtcNow);
-        if (link is null || console.ExpiresAt is not { } expiresAt)
+        // The address and the endpoint's password are credentials for the server, so the host alone decides whether they may be handed to
+        // a browser. A console is the address form, the endpoint form or both, and every form the plugin answered must pass: a refused
+        // one refuses the console. Nothing of a refused address or endpoint is logged or returned, because it carries the session.
+        var now = _clock.UtcNow;
+        var hasUrl = !string.IsNullOrWhiteSpace(console.Url);
+        var link = hasUrl ? PanelLinkRules.AcceptConsole(console.Url, console.ExpiresAt, now) : null;
+        var endpoint = console.Endpoint is null ? null : PanelConsoleEndpointRules.Accept(console.Endpoint, console.ExpiresAt, now);
+        var usable = (hasUrl || console.Endpoint is not null)
+            && (!hasUrl || link is not null)
+            && (console.Endpoint is null || endpoint is not null);
+        if (!usable || console.ExpiresAt is not { } expiresAt)
         {
             _logger.LogWarning(
-                "Virtual server plugin {PluginId} answered a console that is not an https address without user info, or whose expiry is missing, past or too far away.",
+                "Virtual server plugin {PluginId} answered a console that has no address or endpoint, an address that is not https without user info, an endpoint with an unusable host, port or password, or an expiry that is missing, past or too far away.",
                 _pluginId);
             throw new DomainRuleException(
                 HostpanelErrorCodes.SERVICE_VIRTUAL_SERVER_UPSTREAM_FAILED, "The virtual server plugin answered a console the host will not hand on.");
         }
 
-        return new VirtualServerConsoleDto(link.AbsoluteUri, expiresAt);
+        return new VirtualServerConsoleDto(link?.AbsoluteUri ?? string.Empty, expiresAt) { Endpoint = endpoint };
     }
 
     /// <inheritdoc/>
@@ -346,7 +430,32 @@ public sealed class PanelPluginVirtualServerGateway : IVirtualServerGateway
             ct);
 
         result.Outcome.EnsureDone(result.Reason);
-        return (result.Value ?? []).Select(plan => new VirtualServerPlanDto(plan.Name, plan.CpuCores, plan.MemoryBytes, plan.DiskBytes)).ToList();
+        return (result.Value ?? []).Select(plan => new VirtualServerPlanDto(plan.Name, plan.CpuCores, plan.MemoryBytes, plan.DiskBytes, plan.DisplayName)).ToList();
+    }
+
+    /// <inheritdoc/>
+    /// <exception cref="DomainRuleException">
+    /// Thrown with <c>PANEL_OPERATION_NOT_SUPPORTED</c> when the plugin does not declare the location catalogue, and with the
+    /// platform's refusal code when it refuses or cannot list.
+    /// </exception>
+    public async Task<IReadOnlyList<VirtualServerLocationDto>> ListLocationsAsync(CancellationToken ct)
+    {
+        if (!_caller.Declares(_pluginId, PluginCapabilities.VirtualServerLocations))
+        {
+            throw new DomainRuleException(
+                HostpanelErrorCodes.PANEL_OPERATION_NOT_SUPPORTED, "The virtual server plugin does not declare the location catalogue.");
+        }
+
+        var result = await RunOnPlatformAsync<IVirtualServerLocationPlugin, ValueResult<IReadOnlyList<VirtualServerLocation>, PanelRefusalReason>>(
+            nameof(IVirtualServerLocationPlugin.ListLocationsAsync),
+            (plugin, server, token) => plugin.ListLocationsAsync(new VirtualServerCatalogContext(server), token),
+            ct);
+
+        result.Outcome.EnsureDone(result.Reason);
+        return (result.Value ?? [])
+            .Select(location => new VirtualServerLocationDto(
+                location.Id, location.Name, location.CountryCode, location.City, location.AvailablePlans?.ToList()))
+            .ToList();
     }
 
     /// <inheritdoc/>
@@ -450,7 +559,8 @@ public sealed class PanelPluginVirtualServerGateway : IVirtualServerGateway
 
     /// <summary>
     /// Maps the answer to a rebuild or a reset onto the password the client is shown: the one the platform generated when it could not
-    /// set the requested one, and otherwise the requested one it applied. Nothing of it is logged.
+    /// set the requested one, otherwise the requested one it applied, and none when the platform answers that root has no password and the
+    /// server is reached only with its SSH key. Nothing of it is logged.
     /// </summary>
     /// <param name="result">How the plugin answered.</param>
     /// <param name="requested">The password the host asked the platform to set.</param>
@@ -464,6 +574,12 @@ public sealed class PanelPluginVirtualServerGateway : IVirtualServerGateway
         if (result.Outcome is PanelOperationOutcome.Pending)
         {
             _logger.LogInformation("{Operation} for service {ServiceId} was accepted by the platform and is still being applied.", operation, serviceId);
+        }
+
+        // A platform that gives root no password applied none of the requested one: nothing is answered, kept or shown for it.
+        if (result.Value?.SshKeyOnly == true)
+        {
+            return VirtualServerPasswordDto.KeyOnly;
         }
 
         var generated = result.Value?.GeneratedPassword;

@@ -46,9 +46,32 @@ describe('ServerFormModal', () => {
     await wrapper.get('[data-testid="server-form-tab-details"]').trigger('click')
     await wrapper.get('[data-testid="server-form-username"]').setValue('root')
 
-    expect(selectText(wrapper, 'server-form-module')).toBe('cPanel / WHM')
-    expect(optionValues(wrapper, 'server-form-module')).toEqual(['CPanel', 'hestiacp'])
+    expect(selectText(wrapper, 'server-form-module')).toBe('Linux server (no control panel)')
+    expect(optionValues(wrapper, 'server-form-module')).toEqual(['Linux', 'hestiacp'])
     await pickOption(wrapper, 'server-form-module', 'Hestia Control Panel')
+    await wrapper.get('[data-testid="server-form-save"]').trigger('click')
+
+    expect(wrapper.emitted('saved')?.[0]?.[0]).toMatchObject({ module: 'hestiacp' })
+  })
+
+  it('starts a new server on the first module once the module options arrive after the form opened', async () => {
+    const wrapper = mountModal({ moduleOptions: [] })
+    await wrapper.setProps({ moduleOptions: serverModuleOptionDtos() })
+    await wrapper.get('[data-testid="server-form-name"]').setValue('host9')
+    await wrapper.get('[data-testid="server-form-hostname"]').setValue('host9.example.com')
+    await wrapper.get('[data-testid="server-form-tab-details"]').trigger('click')
+    await wrapper.get('[data-testid="server-form-username"]').setValue('root')
+
+    expect(selectText(wrapper, 'server-form-module')).toBe('Linux server (no control panel)')
+    await wrapper.get('[data-testid="server-form-save"]').trigger('click')
+
+    expect(wrapper.emitted('saved')?.[0]?.[0]).toMatchObject({ module: 'Linux' })
+  })
+
+  it('keeps the edited server's module when the module options arrive late', async () => {
+    const wrapper = mountModal({ server: serverDto({ module: 'hestiacp' }), moduleOptions: [] })
+    await wrapper.setProps({ moduleOptions: serverModuleOptionDtos() })
+    await wrapper.get('[data-testid="server-form-tab-details"]').trigger('click')
     await wrapper.get('[data-testid="server-form-save"]').trigger('click')
 
     expect(wrapper.emitted('saved')?.[0]?.[0]).toMatchObject({ module: 'hestiacp' })
@@ -67,7 +90,7 @@ describe('ServerFormModal', () => {
     const wrapper = mountModal({ server: serverDto({ module: 'RetiredPanel' }) })
     await wrapper.get('[data-testid="server-form-tab-details"]').trigger('click')
 
-    expect(optionValues(wrapper, 'server-form-module')).toEqual(['CPanel', 'hestiacp', 'RetiredPanel'])
+    expect(optionValues(wrapper, 'server-form-module')).toEqual(['Linux', 'hestiacp', 'RetiredPanel'])
     await wrapper.get('[data-testid="server-form-save"]').trigger('click')
 
     expect(wrapper.emitted('saved')?.[0]?.[0]).toMatchObject({ module: 'RetiredPanel' })
@@ -75,7 +98,7 @@ describe('ServerFormModal', () => {
 
   it('offers the plain Linux server under its own name and saves its id', async () => {
     const wrapper = mountModal({
-      moduleOptions: serverModuleOptionDtos([{ id: 'Linux', name: 'Linux', source: ServerModuleSource.BuiltIn }]),
+      moduleOptions: serverModuleOptionDtos([{ id: 'Linux', name: 'Linux', source: ServerModuleSource.BuiltIn, supportsReseller: false }]),
     })
     await wrapper.get('[data-testid="server-form-name"]').setValue('vps1')
     await wrapper.get('[data-testid="server-form-hostname"]').setValue('vps1.example.com')
@@ -103,7 +126,7 @@ describe('ServerFormModal', () => {
       name: 'host9',
       endpoint: { hostname: 'host9.example.com', ipAddress: null, useSSL: true },
       username: 'root',
-      module: 'CPanel',
+      module: 'Linux',
       credentials: { password: null },
       nameServers: { ns1Hostname: null },
     })

@@ -1,6 +1,7 @@
 using Innovayse.Hostpanel.Application.Audit.Common;
 using Innovayse.Hostpanel.Application.Clients.Extensions;
 using Innovayse.Hostpanel.Application.Common.Errors;
+using Innovayse.Hostpanel.Application.Common.Extensions;
 using Innovayse.Hostpanel.Application.Common.Interfaces;
 using Innovayse.Hostpanel.Shared.Models;
 using Microsoft.EntityFrameworkCore;
@@ -16,13 +17,18 @@ public sealed class UpdateContactHandler
     /// <summary>Records the activity log line for this action, saved with the change it describes.</summary>
     private readonly IActivityLogger _activity;
 
+    /// <summary>Parses the phone number into the form it is stored in.</summary>
+    private readonly IPhoneNumberNormalizer _phones;
+
     /// <summary>Initializes the handler.</summary>
     /// <param name="context">The module's data context.</param>
     /// <param name="activity">Records the activity log line for this action, saved with the change it describes.</param>
-    public UpdateContactHandler(IHostpanelDbContext context, IActivityLogger activity)
+    /// <param name="phones">Parses the phone number into the form it is stored in.</param>
+    public UpdateContactHandler(IHostpanelDbContext context, IActivityLogger activity, IPhoneNumberNormalizer phones)
     {
         _context = context;
         _activity = activity;
+        _phones = phones;
     }
 
     /// <summary>Updates a contact on the specified client and saves.</summary>
@@ -33,7 +39,8 @@ public sealed class UpdateContactHandler
     /// <c>CLIENT_CONTACT_NOT_FOUND</c> when the client has no contact with that id, whether it is
     /// another account's or does not exist at all, one answer for both, with
     /// <c>CONTACT_EMAIL_IN_USE</c> when another contact of the client has the address, and with
-    /// <c>CLIENT_RECORD_CLOSED</c> when the account is closed.
+    /// <c>CLIENT_RECORD_CLOSED</c> when the account is closed; <c>PHONE_NUMBER_INVALID</c> when the phone number is
+    /// changed to one that is not valid.
     /// </returns>
     public async Task<Result> HandleAsync(UpdateContactCommand cmd, CancellationToken ct)
     {
@@ -47,7 +54,15 @@ public sealed class UpdateContactHandler
             return Result.FailureCode(HostpanelErrorCodes.CLIENT_NOT_FOUND);
         }
 
-        client.UpdateContact(cmd.ContactId, cmd.ToDetails());
+        // The number is judged against the contact's stored one: an unchanged legacy value stays saveable, a changed one
+        // must be valid. A contact the client does not have is left to the aggregate, which refuses it.
+        var stored = client.Contacts.FirstOrDefault(c => c.Id == cmd.ContactId)?.Phone;
+        if (!_phones.TryToStoredPhone(cmd.Phone, cmd.Address.Country, stored, out var phone))
+        {
+            return Result.FailureCode(HostpanelErrorCodes.PHONE_NUMBER_INVALID);
+        }
+
+        client.UpdateContact(cmd.ContactId, cmd.ToDetails(phone));
 
         await _activity.RecordAsync(
             new ActivityLogEntry(client.Id, $"Modified Contact - Client ID: {client.Id} - Contact ID: {cmd.ContactId}"), ct);

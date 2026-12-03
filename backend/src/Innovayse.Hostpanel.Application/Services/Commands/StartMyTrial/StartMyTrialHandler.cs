@@ -7,6 +7,7 @@ using Innovayse.Hostpanel.Application.Products.Common;
 using Innovayse.Hostpanel.Application.Products.Extensions;
 using Innovayse.Hostpanel.Application.Products.Queries.GetProductCyclePrices;
 using Innovayse.Hostpanel.Application.Products.Queries.GetProductsByIds;
+using Innovayse.Hostpanel.Application.Provisioning.Queries.ResolveOrderLocation;
 using Innovayse.Hostpanel.Application.Services.Commands.ActivateDigitalService;
 using Innovayse.Hostpanel.Application.Services.Commands.OrderService;
 using Innovayse.Hostpanel.Domain.Products.Enums;
@@ -50,7 +51,8 @@ public sealed class StartMyTrialHandler
     /// <returns>
     /// The new service id, <c>TRIAL_EMAIL_NOT_VERIFIED</c> when the caller's email is not verified, <c>CLIENT_PROFILE_NOT_FOUND</c>, <c>CLIENT_SUSPENDED</c> or <c>CLIENT_CLOSED</c> when the account
     /// may not order, <c>PRODUCT_NOT_FOUND</c>, <c>PRODUCT_NOT_AVAILABLE</c> when the product is not active,
-    /// <c>PRODUCT_PRICE_UNAVAILABLE</c> when it has no priced billing cycle in the client's currency, <c>PRODUCT_TRIAL_NOT_AVAILABLE</c> when it offers no trial, or the order's
+    /// <c>PRODUCT_PRICE_UNAVAILABLE</c> when it has no priced billing cycle in the client's currency, <c>PRODUCT_TRIAL_NOT_AVAILABLE</c> when it offers no trial,
+    /// <c>PRODUCT_LOCATION_INVALID</c> or a platform failure when the chosen location cannot be resolved, or the order's
     /// own refusal such as <c>ORDER_TRIAL_ALREADY_USED</c>. A failed activation of a digital trial is not a failure: the
     /// service and the trial record already exist, so the service id is returned and the service stays Pending.
     /// </returns>
@@ -109,9 +111,19 @@ public sealed class StartMyTrialHandler
             return Result<int>.FailureCode(HostpanelErrorCodes.PRODUCT_PRICE_UNAVAILABLE);
         }
 
+        // The trial's server is placed exactly like an ordered one: the product's fixed location, or the client's choice
+        // checked against the product's allowed set and what the platform offers right now.
+        var location = await _bus.InvokeAsync<Result<string?>>(new ResolveOrderLocationQuery(product.Id, cmd.LocationId), ct);
+        if (location.IsFailure)
+        {
+            return Result<int>.FailureCode(location.ErrorCode!);
+        }
+
         // Never with an order line: a trial is started by the client, not fulfilled from an order.
         var ordered = await _bus.InvokeAsync<Result<int>>(
-            new OrderServiceCommand(clientId.Value, cmd.ProductId, cheapest.Cycle, 0m, cheapest.Amount, Trial: product.Trial.ToDomain()),
+            new OrderServiceCommand(
+                clientId.Value, cmd.ProductId, cheapest.Cycle, 0m, cheapest.Amount, Trial: product.Trial.ToDomain(),
+                LocationId: location.Value, SshPublicKey: cmd.SshPublicKey),
             ct);
         if (ordered.IsFailure || product.Type != ProductType.Digital)
         {

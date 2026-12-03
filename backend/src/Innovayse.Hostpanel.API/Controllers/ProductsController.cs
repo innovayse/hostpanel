@@ -7,6 +7,10 @@ using Innovayse.Hostpanel.Application.Products.Queries.GetProducts;
 using Innovayse.Hostpanel.Application.Products.Queries.GetProductTrialDefaults;
 using Innovayse.Hostpanel.Application.Products.Queries.ListCatalogProducts;
 using Innovayse.Hostpanel.Application.Products.Queries.ListProducts;
+using Innovayse.Hostpanel.Application.Provisioning.Common;
+using Innovayse.Hostpanel.Application.Provisioning.Queries.ListProductLocationNames;
+using Innovayse.Hostpanel.Application.Provisioning.Queries.GetProductOrderRequirements;
+using Innovayse.Hostpanel.Application.Provisioning.Queries.ListProductLocations;
 using Innovayse.Hostpanel.Shared.Authorization;
 using Innovayse.Hostpanel.Shared.Controllers;
 using Innovayse.Hostpanel.Shared.Models;
@@ -145,12 +149,89 @@ public sealed class ProductsController : BaseApiController
         return HandleResult(outcome);
     }
 
+    /// <summary>
+    /// The locations a client may choose when ordering an active virtual server product: the product's allowed set as its platform
+    /// still offers it for the product's plan. Empty when the product does not let the client choose (it allows no location or one
+    /// fixed one). Anonymous: the order screen reads it before anyone has signed in.
+    /// </summary>
+    /// <param name="id">Product primary key.</param>
+    /// <param name="ct">Cancellation token.</param>
+    /// <returns>
+    /// 200 with the locations in the product's order; 400 when the id is refused or with <c>PRODUCT_NOT_AVAILABLE</c> when the product
+    /// is not on sale; 404 with <c>PRODUCT_NOT_FOUND</c>; 409 with a panel code the platform refused with; 502 with
+    /// <c>SERVICE_VIRTUAL_SERVER_UPSTREAM_FAILED</c>; 503 with <c>NO_ELIGIBLE_SERVER</c> when the product's server group has no
+    /// platform server, or <c>PANEL_PLUGIN_UNAVAILABLE</c>; 429 when the rate limit is hit.
+    /// </returns>
+    [HttpGet("/api/public/products/{id:int}/locations")]
+    [AllowAnonymous]
+    [ProducesResponseType(typeof(IReadOnlyList<VirtualServerLocationDto>), StatusCodes.Status200OK)]
+    [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status404NotFound)]
+    [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status409Conflict)]
+    [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status502BadGateway)]
+    [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status503ServiceUnavailable)]
+    public async Task<IActionResult> ListOrderableLocationsAsync(int id, CancellationToken ct)
+    {
+        var outcome = await _bus.InvokeAsync<Result<IReadOnlyList<VirtualServerLocationDto>>>(
+            new ListProductLocationsQuery(id), ct);
+        return HandleResult(outcome);
+    }
+
+    /// <summary>
+    /// Names every location a virtual server product allows, whatever its status and however many it allows (staff view): the names
+    /// the service and order screens show a stored location as, and the choices of an existing server's import.
+    /// </summary>
+    /// <param name="id">Product primary key.</param>
+    /// <param name="ct">Cancellation token.</param>
+    /// <returns>
+    /// 200 with the locations in the product's order, a location the platform no longer lists named by its id, empty when the product
+    /// allows none; 400 when the id is refused; 401 without a session; 403 for a caller who is not an admin; 404 with
+    /// <c>PRODUCT_NOT_FOUND</c>; 409 with a panel code the platform refused with; 502 with <c>SERVICE_VIRTUAL_SERVER_UPSTREAM_FAILED</c>;
+    /// 503 with <c>NO_ELIGIBLE_SERVER</c> or <c>PANEL_PLUGIN_UNAVAILABLE</c>; 429 when the rate limit is hit.
+    /// </returns>
+    [HttpGet("{id:int}/locations")]
+    [Authorize(Policy = Policies.Admin)]
+    [ProducesResponseType(typeof(IReadOnlyList<VirtualServerLocationDto>), StatusCodes.Status200OK)]
+    [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status403Forbidden)]
+    [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status404NotFound)]
+    [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status409Conflict)]
+    [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status502BadGateway)]
+    [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status503ServiceUnavailable)]
+    public async Task<IActionResult> ListLocationNamesAsync(int id, CancellationToken ct)
+    {
+        var outcome = await _bus.InvokeAsync<Result<IReadOnlyList<VirtualServerLocationDto>>>(
+            new ListProductLocationNamesQuery(id), ct);
+        return HandleResult(outcome);
+    }
+
+    /// <summary>
+    /// What an order for an active product must carry beyond the product and its billing cycle, as its platform asks for it: today
+    /// whether the platform creates a server only with an SSH public key. Anonymous: the order screen reads it before anyone has
+    /// signed in. The products stay plugin-agnostic, so this is read from the platform's plugin, not from the product row.
+    /// </summary>
+    /// <param name="id">Product primary key.</param>
+    /// <param name="ct">Cancellation token.</param>
+    /// <returns>200 with the requirements; 400 when the id is refused; 404 with <c>PRODUCT_NOT_FOUND</c>; 429 when the rate limit is hit.</returns>
+    [HttpGet("/api/public/products/{id:int}/order-requirements")]
+    [AllowAnonymous]
+    [ProducesResponseType(typeof(ProductOrderRequirementsDto), StatusCodes.Status200OK)]
+    [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status404NotFound)]
+    public async Task<IActionResult> GetOrderRequirementsAsync(int id, CancellationToken ct)
+    {
+        var outcome = await _bus.InvokeAsync<Result<ProductOrderRequirementsDto>>(new GetProductOrderRequirementsQuery(id), ct);
+        return HandleResult(outcome);
+    }
+
     /// <summary>Creates a new product in a product group.</summary>
     /// <param name="command">The product's details and prices.</param>
     /// <param name="ct">Cancellation token.</param>
     /// <returns>
     /// 201 with the new product's id; 400 when a field is refused (a malformed SKU, metadata that is
-    /// not a JSON object or is over the size cap, a grace period out of range); 404 with
+    /// not a JSON object or is over the size cap, a grace period out of range) or with <c>PRODUCT_RESELLER_NOT_SUPPORTED</c> when reseller
+    /// accounts are asked of a panel whose plugin does not support them; 404 with
     /// <c>PRODUCT_GROUP_NOT_FOUND</c>; 409 with <c>PRODUCT_SKU_ALREADY_IN_USE</c> when another product
     /// holds the SKU, or <c>INSTANCE_PRODUCT_LIMIT_REACHED</c> when the installation holds as many products as <c>Limits:MaxProducts</c>
     /// allows; 401 without a session; 403 for a caller who is not an admin; 429 when the rate
@@ -176,7 +257,8 @@ public sealed class ProductsController : BaseApiController
     /// <param name="ct">Cancellation token.</param>
     /// <returns>
     /// 204 on success; 400 when a field is refused (a malformed SKU, metadata that is not a JSON object
-    /// or is over the size cap, a grace period out of range); 404 with <c>PRODUCT_NOT_FOUND</c>; 409
+    /// or is over the size cap, a grace period out of range) or with <c>PRODUCT_RESELLER_NOT_SUPPORTED</c> when reseller accounts are asked of
+    /// a panel whose plugin does not support them; 404 with <c>PRODUCT_NOT_FOUND</c>; 409
     /// with <c>PRODUCT_SKU_ALREADY_IN_USE</c> when another product holds the SKU; 401 without a session;
     /// 403 for a caller who is not an admin; 429 when the rate limit is hit.
     /// </returns>

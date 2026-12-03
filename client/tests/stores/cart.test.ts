@@ -11,7 +11,7 @@
 
 import { beforeEach, describe, expect, it } from 'vitest'
 import { createPinia, setActivePinia } from 'pinia'
-import { useCartStore } from '~/stores/cart'
+import { cartLineKey, cartLineLocation, useCartStore } from '~/stores/cart'
 import { BundleDiscountType } from '~/types/bundlediscounttype'
 import type { CartBundle } from '~/types/cartbundle'
 import type { CartItem } from '~/types/cartitem'
@@ -165,6 +165,40 @@ describe('useCartStore', () => {
     })
   })
 
+  describe('locations', () => {
+    it('adds the same plan and cycle in two locations as two lines', () => {
+      const cart = useCartStore()
+
+      cart.addItem(hostingItem({ pid: 1, amount: 10, currency: 'USD', locationId: 'loc-fra' }))
+      cart.addItem(hostingItem({ pid: 1, amount: 10, currency: 'USD', locationId: 'loc-ams' }))
+      cart.addItem(hostingItem({ pid: 1, amount: 10, currency: 'USD', locationId: 'loc-fra' }))
+
+      expect(cart.items.map(i => i.locationId)).toEqual(['loc-fra', 'loc-ams'])
+      expect(cart.hasLine(1, PricingCycle.Monthly, 'loc-ams')).toBe(true)
+      expect(cart.hasLine(1, PricingCycle.Monthly, undefined)).toBe(false)
+      expect(cart.hasItem(1, PricingCycle.Monthly)).toBe(true)
+    })
+
+    it('removes only the line in the given location', () => {
+      const cart = useCartStore()
+      cart.items = [
+        hostingItem({ pid: 1, amount: 10, currency: 'USD', locationId: 'loc-fra' }),
+        hostingItem({ pid: 1, amount: 10, currency: 'USD', locationId: 'loc-ams' }),
+      ]
+
+      cart.removeItem(1, PricingCycle.Monthly, undefined, undefined, 'loc-fra')
+
+      expect(cart.items.map(i => i.locationId)).toEqual(['loc-ams'])
+    })
+
+    it('keys each line apart by its location', () => {
+      const fra = hostingItem({ pid: 1, amount: 10, currency: 'USD', locationId: 'loc-fra' })
+      const ams = hostingItem({ pid: 1, amount: 10, currency: 'USD', locationId: 'loc-ams' })
+
+      expect(cartLineKey(fra)).not.toBe(cartLineKey(ams))
+    })
+  })
+
   describe('refreshPrices', () => {
     /**
      * A catalogue product priced monthly and annually in the payer's currency.
@@ -274,6 +308,89 @@ describe('useCartStore', () => {
     it('drops a saved line whose product type is not one the catalogue knows', () => {
       const valid = hostingItem({ pid: 1, amount: 12, currency: 'USD' })
       localStorage.setItem('innovayse_cart', JSON.stringify([valid, { ...hostingItem({ pid: 2, amount: 5, currency: 'USD' }), productType: 'Mystery' }]))
+      const cart = useCartStore()
+
+      cart.init()
+
+      expect(cart.items).toEqual([valid])
+    })
+
+    it('loads a saved line with the location the client chose', () => {
+      const saved = [hostingItem({ pid: 1, amount: 10, currency: 'USD', locationId: 'loc-fra' })]
+      localStorage.setItem('innovayse_cart', JSON.stringify(saved))
+      const cart = useCartStore()
+
+      cart.init()
+
+      expect(cart.items).toEqual(saved)
+    })
+
+    it('loads a saved line with the chosen location and its name', () => {
+      const saved = [hostingItem({ pid: 1, amount: 10, currency: 'USD', locationId: 'loc-fra', locationName: 'Frankfurt' })]
+      localStorage.setItem('innovayse_cart', JSON.stringify(saved))
+      const cart = useCartStore()
+
+      cart.init()
+
+      expect(cart.items).toEqual(saved)
+    })
+
+    it('drops a saved line whose location name is not a string', () => {
+      const valid = hostingItem({ pid: 1, amount: 12, currency: 'USD' })
+      localStorage.setItem('innovayse_cart', JSON.stringify([
+        valid,
+        { ...hostingItem({ pid: 2, amount: 5, currency: 'USD', locationId: 'loc-fra' }), locationName: 42 },
+      ]))
+      const cart = useCartStore()
+
+      cart.init()
+
+      expect(cart.items).toEqual([valid])
+    })
+
+    it('drops a saved line whose location is not a string', () => {
+      const valid = hostingItem({ pid: 1, amount: 12, currency: 'USD' })
+      localStorage.setItem('innovayse_cart', JSON.stringify([valid, { ...hostingItem({ pid: 2, amount: 5, currency: 'USD' }), locationId: 42 }]))
+      const cart = useCartStore()
+
+      cart.init()
+
+      expect(cart.items).toEqual([valid])
+    })
+
+    it('loads a saved licence line with the address it is bound to', () => {
+      const saved = [hostingItem({ pid: 1, amount: 10, currency: 'USD', licenceBinding: '203.0.113.7' })]
+      localStorage.setItem('innovayse_cart', JSON.stringify(saved))
+      const cart = useCartStore()
+
+      cart.init()
+
+      expect(cart.items).toEqual(saved)
+    })
+
+    it('loads a saved virtual server line with the SSH public key it was configured with', () => {
+      const saved = [hostingItem({ pid: 1, amount: 10, currency: 'USD', sshPublicKey: 'ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIG6EJIHRxsxge2aZnl+clPBfoX0nmvD7FfHXM2QQ3+3b' })]
+      localStorage.setItem('innovayse_cart', JSON.stringify(saved))
+      const cart = useCartStore()
+
+      cart.init()
+
+      expect(cart.items).toEqual(saved)
+    })
+
+    it('drops a saved line whose SSH public key is not a string', () => {
+      const valid = hostingItem({ pid: 1, amount: 12, currency: 'USD' })
+      localStorage.setItem('innovayse_cart', JSON.stringify([valid, { ...hostingItem({ pid: 2, amount: 5, currency: 'USD' }), sshPublicKey: 7 }]))
+      const cart = useCartStore()
+
+      cart.init()
+
+      expect(cart.items).toEqual([valid])
+    })
+
+    it('drops a saved line whose licence address is not a string', () => {
+      const valid = hostingItem({ pid: 1, amount: 12, currency: 'USD' })
+      localStorage.setItem('innovayse_cart', JSON.stringify([valid, { ...hostingItem({ pid: 2, amount: 5, currency: 'USD' }), licenceBinding: 7 }]))
       const cart = useCartStore()
 
       cart.init()
@@ -414,5 +531,20 @@ describe('useCartStore', () => {
       expect(cart.bundle).toBeNull()
       expect(cart.items.map(i => i.pid)).toEqual([5])
     })
+  })
+})
+
+describe('cartLineLocation', () => {
+  it('shows the name kept when the line was added', () => {
+    expect(cartLineLocation(hostingItem({ pid: 1, amount: 10, currency: 'USD', locationId: 'loc-fra', locationName: 'Frankfurt' })))
+      .toBe('Frankfurt')
+  })
+
+  it('shows the id of a line saved before names were kept', () => {
+    expect(cartLineLocation(hostingItem({ pid: 1, amount: 10, currency: 'USD', locationId: 'loc-fra' }))).toBe('loc-fra')
+  })
+
+  it('shows nothing for a line placed in no location', () => {
+    expect(cartLineLocation(hostingItem({ pid: 1, amount: 10, currency: 'USD' }))).toBeUndefined()
   })
 })

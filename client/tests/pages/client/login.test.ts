@@ -25,6 +25,9 @@ import { useDemoStore } from '~/stores/demo'
 import { DemoAccountRole } from '~/types/demoaccountrole'
 import { waitUntil } from '~/tests/helpers/waitUntil'
 
+/** The BFF path of the external provider list. */
+const PROVIDERS_PATH = '/api/portal/auth/external/providers'
+
 /** What the password sign-in answers when the account has a second factor. */
 const CHALLENGE = { twoFactorRequired: true, pendingToken: 'p' }
 
@@ -302,5 +305,67 @@ describe('client login page (demo mode)', () => {
 
     expect((wrapper.find('[data-testid="login-email"]').element as HTMLInputElement).value).toBe(CLIENT.email)
     expect((wrapper.find('[data-testid="login-password"]').element as HTMLInputElement).value).toBe(CLIENT.password)
+  })
+})
+
+describe('client login page (external providers)', () => {
+  /** Two offered providers, one with an icon. */
+  const providers = [
+    { providerKey: 'acme', displayName: 'Acme', iconUrl: '/api/auth/external/acme/icon' },
+    { providerKey: 'globex', displayName: 'Globex', iconUrl: null }
+  ]
+
+  it('shows one button per provider with the divider', async () => {
+    table[`GET ${PROVIDERS_PATH}`] = { body: providers }
+    stubAuthRuntime()
+    const wrapper = await mountPage(LoginPage)
+
+    await waitUntil(() => expect(wrapper.find('[data-testid="external-sign-in"]').exists()).toBe(true))
+    expect(wrapper.find('[data-testid="external-sign-in-acme"]').exists()).toBe(true)
+    expect(wrapper.find('[data-testid="external-sign-in-globex"]').exists()).toBe(true)
+    expect(wrapper.find('[data-testid="external-sign-in-divider"]').exists()).toBe(true)
+  })
+
+  it('hides the whole section when there are no providers', async () => {
+    table[`GET ${PROVIDERS_PATH}`] = { body: [] }
+    stubAuthRuntime()
+    const wrapper = await mountPage(LoginPage)
+    await waitUntil(() => expect(requestsTo(stub.requests, PROVIDERS_PATH)).toHaveLength(1))
+    await flushPromises()
+
+    expect(wrapper.find('[data-testid="external-sign-in"]').exists()).toBe(false)
+    expect(wrapper.find('[data-testid="external-sign-in-divider"]').exists()).toBe(false)
+  })
+
+  it('hides the section silently when the providers cannot be read', async () => {
+    stubAuthRuntime()
+    const wrapper = await mountPage(LoginPage)
+    await waitUntil(() => expect(requestsTo(stub.requests, PROVIDERS_PATH)).toHaveLength(1))
+    await flushPromises()
+
+    expect(wrapper.find('[data-testid="external-sign-in"]').exists()).toBe(false)
+    expect(wrapper.find('[data-testid="login-error"]').exists()).toBe(false)
+  })
+
+  it('shows the sentence for the error code in the address', async () => {
+    stubAuthRuntime({ query: { externalError: 'EXTERNAL_SIGN_IN_ACCOUNT_NOT_FOUND' } })
+    const wrapper = await mountPage(LoginPage)
+    await flushPromises()
+
+    expect(wrapper.find('[data-testid="login-error"]').text()).toContain('client.externalLogin.errors.EXTERNAL_SIGN_IN_ACCOUNT_NOT_FOUND')
+  })
+
+  it('opens the code step for the pending token in the fragment and removes the fragment', async () => {
+    window.history.replaceState(null, '', '/client/login#externalTwoFactor=pending-1')
+    table[writeOf(AccountEndpoint.TwoFactorLogin)] = { body: { success: true } }
+    stubAuthRuntime()
+    const wrapper = await mountPage(LoginPage)
+    await flushPromises()
+
+    expect(wrapper.find('[data-testid="login-2fa-form"]').exists()).toBe(true)
+    expect(window.location.hash).toBe('')
+    await typeCode(wrapper, '123456')
+    await waitUntil(() => expect(requestsTo(stub.requests, AccountEndpoint.TwoFactorLogin)).toHaveLength(1))
+    expect(bodyOf(requestsTo(stub.requests, AccountEndpoint.TwoFactorLogin)[0]!)).toMatchObject({ pendingToken: 'pending-1', code: '123456' })
   })
 })

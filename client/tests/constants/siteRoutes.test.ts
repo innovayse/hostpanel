@@ -16,6 +16,7 @@ import {
   SITE_DOMAINS_PATH,
   SITE_DOMAINS_TRANSFER_PATH,
   SITE_FAQ_PATH,
+  SITE_STATUS_PATH,
   SITE_HOME_PATH,
   SITE_HOSTING_PATH,
   SITE_HOSTING_PLANS_PATH,
@@ -70,6 +71,7 @@ describe('site routes', () => {
   it('serves the help pages at /knowledgebase and /faq', () => {
     expect(SITE_KNOWLEDGEBASE_PATH).toBe('/knowledgebase')
     expect(SITE_FAQ_PATH).toBe('/faq')
+    expect(SITE_STATUS_PATH).toBe('/status')
   })
 
   it('serves the policies at their own paths', () => {

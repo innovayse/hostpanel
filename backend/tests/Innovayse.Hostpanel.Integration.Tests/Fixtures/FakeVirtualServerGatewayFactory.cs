@@ -26,7 +26,7 @@ public sealed class FakeVirtualServerGatewayFactory : IVirtualServerGatewayFacto
     /// <returns>The fake virtual server modules.</returns>
     public Task<IReadOnlyCollection<string>> SupportedModulesAsync(CancellationToken ct)
     {
-        return Task.FromResult<IReadOnlyCollection<string>>([FakeVirtualServerModules.Plain, FakeVirtualServerModules.WithConsole]);
+        return Task.FromResult<IReadOnlyCollection<string>>([FakeVirtualServerModules.Plain, FakeVirtualServerModules.WithConsole, FakeVirtualServerModules.SshKeyRequired, FakeVirtualServerModules.WithForcePowerOff]);
     }
 
     /// <inheritdoc/>

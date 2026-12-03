@@ -174,18 +174,13 @@ docker/                              compose set (shared·dev·prod·platform), 
   header, behind `ICallerAccessToken`, and `API/Identity/HttpCallerClientMemo`, the request's `HttpContext.Items`, behind
   `ICallerClientMemo`). The SDK's `IProvisioningPlugin` is only a marker with no operations; the operations live in
   `IProvisioningPanelPlugin` (capability `provisioningPanel`), which the host calls (#1353, "Panel plugins" below). The
-  provider the host still builds itself is cPanel, because no plugin serves it yet. Every other hosting panel, Control Web Panel included, works only through its plugin.
-- **The cPanel provider lives in the host for now.** `WhmProvisioningProvider`, `WhmApiClient` and their
-  models (`Infrastructure/Integrations/CPanel/Whm/`) implement `IProvisioningProvider` and are built per server
-  by `ProvisioningProviderFactory` and not shipped as a plugin. The reason is that no cPanel plugin exists yet: the SDK
-  carries the contract and the host calls it (#1353), so every screen that reaches a panel already works for a plugin. Moving the provider
-  out is wanted once a cPanel plugin ships, and it is tracked in #997; until then the provider stays in
-  Infrastructure, takes its numbers from `ProvisioningOptions`
-  (`CPanelWhmPort` and `CPanelUserPort`, both checked to be 1 to 65535 at startup by
-  `ProvisioningOptionsValidator`), and its HTTP client is registered only through
-  `AddCPanelWhmHttpClient`, which the tests resolve too. It does not trust what WHM sends back: a
-  single sign-on address is passed on only as an https address on the server's own host (`WhmInputRules`),
-  a username or domain is checked before WHM is called, and a reply is capped at `WhmApiClient.MaxResponseBytes`.
+  host builds no hosting panel provider of its own: every panel, cPanel and Control Web Panel included, works only through its plugin.
+- **cPanel is a plugin.** The WHM provider left the host (#997): cPanel/WHM is the installable plugin `innovayse/hostpanel-cpanel`
+  (plugin id `cpanel`, server module `cpanel`), which owns the WHM client, its ports (`whm_port`, `cpanel_port`), the API user and
+  token, and the checks on what WHM sends back. Migration `MoveCpanelServersToPlugin` renames stored `CPanel` servers to the
+  plugin's module id, switches the plugin on where such servers exist, and maps the old built-in integration's settings
+  (`integration:cpanel:port` to `whm_port`, `username` to `api_username`, `api_token` kept as stored, `host` removed). Without the
+  plugin a cPanel server answers `PANEL_PLUGIN_UNAVAILABLE` like any other panel. No vendor code returns to the host.
 - **"Test Connection" asks the plugin.** There is no host-side probe port: a built-in integration is checked for its required
   fields, and a plugin is asked through `IPluginStatusProbe` (below). A registrar plugin is tested through its own
   `IRegistrarOperationsPlugin.TestConnectionAsync`, with the connection built from its saved settings, and its answer is reported
@@ -418,8 +413,7 @@ docker/                              compose set (shared·dev·prod·platform), 
   plugin as enabled for its conflict check, as it does one missing a required setting. The manifest validator refuses
   an unknown capability, one declared twice and `storedCredentials` outside a payment plugin
   (`PLUGIN_CAPABILITY_NOT_ALLOWED`); `docs/en/developers/write-a-plugin.md` documents both.
-- **Panel plugins (#1353).** A server's `Module` is an open text id (`Server.Module`, `ServerModules` in Domain: `Known` is the one module the host provisions itself, `CPanel`, so it is the only
-  one offered without a panel plugin, and `ServerModules.Same` is the one comparison, ordinal and ignoring case); the column was always text, so no row is rewritten and
+- **Panel plugins (#1353).** A server's `Module` is an open text id (`Server.Module`, `ServerModules` in Domain: `Listed` holds only `Linux`, the one module offered without a panel plugin, never orderable, `Sandbox` is the development and demo stand-in, and `ServerModules.Same` is the one comparison, ordinal and ignoring case); the column was always text, so no row is rewritten and
   a server stored under an older id is served by a plugin that declares it, whatever the case, and stays valid when edited (`IServerModuleCatalog.Canonical` takes the stored id). `IServerModulePluginResolver` (Application port, `ServerModulePluginResolver` in `Infrastructure/Plugins`, general:
   the module id and a capability name, `Served`, `NotServed` or `Conflict`) is the one reader of the plugins' `serverModules` for calls, and
   `IServerModuleCatalog` (`ServerModuleCatalog`) the one for the admin side: `GET /api/admin/servers/modules` feeds the server form and the
@@ -440,9 +434,8 @@ docker/                              compose set (shared·dev·prod·platform), 
   (Application) is the one mapper to `PanelServerConnection`: `UseSsl` is on the DTO, the stored password is read by
   `PanelConnectionReader` for a plugin call only and no built in provider receives it, and `Port` is `null`. Test Connection
   (`ServerConnectionTester`), the disk usage report (`DiskUsageService` with `PanelPluginAccountReader`, paged listing capped at 1000 pages)
-  and the account count cron use the same resolver and caller. No panel that has a plugin keeps a built in provider; cPanel remains built in until a plugin serves it, and its
-  `#pragma warning disable CS0618` blocks stay for that reason. `PanelPluginPortTests` keeps the panel contracts out of every other layer. A panel plugin's Settings tab in the admin lists its servers (#1411): `GET /api/admin/plugins/{pluginId}/servers` (`ListPluginServers`, `PluginServersController`) reads `IServerModuleCatalog.ModulesOf(pluginId)` (the declared `serverModules` of a loaded plugin that declares a provisioning capability, else none), narrows the stored servers with `ServerQueryableExtensions.OfModules` and projects them with `ToOptions` (the same lean `ServerOptionDto` the option lookup answers, now with `LastTestedAt`), and answers `PLUGIN_NOT_FOUND` for an id that is not loaded; the tab shows the section only when the plugin declares a module, and names no panel. Open panel is one generic path for every panel: `GET /api/provisioning/{id}/panel-sso` and `GET /api/me/services/{id}/panel-sso` reach `IProvisioningProvider.GetPanelSsoUrlAsync` (a plugin through `PanelPluginProvisioningProvider`, which alone judges the link with `PanelSsoLinkRules`: https, no user info, the server's own host), the service reads carry `server.panelPlugin` from `IServerPanelPluginReader` (the serving plugin's id, name and the version of its icon, `null` when it ships none, `null` for the whole entry when none serves the module) so both frontends draw its icon on the button and the generic icon otherwise, the portal reads that icon from `GET /api/me/plugins/{id}/icon`, and a refusal shows the API's own sentence with no panel specific fallback, except that a plugin answering `PANEL_OPERATION_NOT_SUPPORTED` for the sign in makes both frontends read `GET /api/provisioning/{id}/panel-login` and `GET /api/me/services/{id}/panel-login` (`GetPanelLoginDetails`, which reuses the login details read and never carries a password) and show the panel's sign in page as a link with the user name, domain and server (#1463).
-- **Panel account read and sync (#1409).** `IProvisioningProvider.GetAccountAsync(AccountStateOrder)` reads one account as a `HostedAccountState` (Domain: `HostedAccountStatus` in `Enums/`, domain, package, IP address). `PanelPluginProvisioningProvider` answers it through `RunOnPanelAsync` only when the manifest declares `provisioningPanelAccount` (else `PANEL_OPERATION_NOT_SUPPORTED`) and maps `PanelAccount` including `IpAddress`; the built in cPanel provider answers `PANEL_OPERATION_NOT_SUPPORTED`. Two use cases in `Provisioning/Commands` share the one read (`HostedAccountReadExtensions.ReadHostedAccountAsync`, a failure is `SERVICE_PANEL_SYNC_UPSTREAM_FAILED`, a panel refusal passes through as its own code). `RefreshServiceFromPanel` only reads and records the address (`ClientService.RecordAssignedIp`, into the existing `DedicatedIp` column, only an address `PanelIpAddress` accepts); `ProvisionServiceHandler` dispatches it after the activation save and logs a failure without failing the provisioning. `SyncServiceWithPanel` (`POST /api/admin/services/{id}/sync-panel`, `ProvisioningController`) takes the platform as the source of truth: the pure `HostedAccountDiff` compares status, package (ignoring case), domain and address (and the password when `PushPassword`), and only existing operations apply it (`IHostedAccountOperations` suspend and unsuspend, `ChangePackageCommand`, `ChangePasswordCommand`), the address is recorded, and a domain that differs is reported `Unsupported` and never changed. The answer is a `ServiceSyncDto` with one `PanelSyncField`/`PanelSyncOutcome` entry per field (`InSync`, `Applied`, `Failed`, `Unsupported`), never the password. The admin shows it from the service's Module commands card (`useServicesStore.syncWithPanel`) and labels the address **Assigned IP**.
+  and the account count cron use the same resolver and caller. No panel keeps a built in provider, cPanel included (it is the `hostpanel-cpanel` plugin). `PanelPluginPortTests` keeps the panel contracts out of every other layer. A panel plugin's Settings tab in the admin lists its servers (#1411): `GET /api/admin/plugins/{pluginId}/servers` (`ListPluginServers`, `PluginServersController`) reads `IServerModuleCatalog.ModulesOf(pluginId)` (the declared `serverModules` of a loaded plugin that declares a provisioning capability, else none), narrows the stored servers with `ServerQueryableExtensions.OfModules` and projects them with `ToOptions` (the same lean `ServerOptionDto` the option lookup answers, now with `LastTestedAt`), and answers `PLUGIN_NOT_FOUND` for an id that is not loaded; the tab shows the section only when the plugin declares a module, and names no panel. Open panel is one generic path for every panel: `GET /api/provisioning/{id}/panel-sso` and `GET /api/me/services/{id}/panel-sso` reach `IProvisioningProvider.GetPanelSsoUrlAsync` (a plugin through `PanelPluginProvisioningProvider`, which alone judges the link with `PanelSsoLinkRules`: https, no user info, the server's own host), the service reads carry `server.panelPlugin` from `IServerPanelPluginReader` (the serving plugin's id, name and the version of its icon, `null` when it ships none, `null` for the whole entry when none serves the module) so both frontends draw its icon on the button and the generic icon otherwise, the portal reads that icon from `GET /api/me/plugins/{id}/icon`, and a refusal shows the API's own sentence with no panel specific fallback, except that a plugin answering `PANEL_OPERATION_NOT_SUPPORTED` for the sign in makes both frontends read `GET /api/provisioning/{id}/panel-login` and `GET /api/me/services/{id}/panel-login` (`GetPanelLoginDetails`, which reuses the login details read and never carries a password) and show the panel's sign in page as a link with the user name, domain and server (#1463).
+- **Panel account read and sync (#1409).** `IProvisioningProvider.GetAccountAsync(AccountStateOrder)` reads one account as a `HostedAccountState` (Domain: `HostedAccountStatus` in `Enums/`, domain, package, IP address). `PanelPluginProvisioningProvider` answers it through `RunOnPanelAsync` only when the manifest declares `provisioningPanelAccount` (else `PANEL_OPERATION_NOT_SUPPORTED`) and maps `PanelAccount` including `IpAddress`. Two use cases in `Provisioning/Commands` share the one read (`HostedAccountReadExtensions.ReadHostedAccountAsync`, a failure is `SERVICE_PANEL_SYNC_UPSTREAM_FAILED`, a panel refusal passes through as its own code). `RefreshServiceFromPanel` only reads and records the address (`ClientService.RecordAssignedIp`, into the existing `DedicatedIp` column, only an address `PanelIpAddress` accepts); `ProvisionServiceHandler` dispatches it after the activation save and logs a failure without failing the provisioning. `SyncServiceWithPanel` (`POST /api/admin/services/{id}/sync-panel`, `ProvisioningController`) takes the platform as the source of truth: the pure `HostedAccountDiff` compares status, package (ignoring case), domain and address (and the password when `PushPassword`), and only existing operations apply it (`IHostedAccountOperations` suspend and unsuspend, `ChangePackageCommand`, `ChangePasswordCommand`), the address is recorded, and a domain that differs is reported `Unsupported` and never changed. The answer is a `ServiceSyncDto` with one `PanelSyncField`/`PanelSyncOutcome` entry per field (`InSync`, `Applied`, `Failed`, `Unsupported`), never the password. The admin shows it from the service's Module commands card (`useServicesStore.syncWithPanel`) and labels the address **Assigned IP**.
 - **A plain Linux server module (#1426).** `ServerModules.Listed` (`Known` plus `Linux`) is what `ServerModuleCatalog` lists, as built in, while `Known` stays the only list `SupportedModulesAsync` and `ServerModules.Known` read, so an order never picks it; `SshKeyProviderFactory.AgentProfileFor` maps it to the built in `generic-linux` profile (`PluginSshAgentLayout.ReservedProfile`), and `SshAgentBundles` serves the built in bundle for it. The admin label is `servers.module.linux` in every locale.
 - **A server's API address is checked by one rule chain.** `ServerApiHostRules` (`Admin/Servers/Common`) decides whether an address is well formed and
   dialable: `IsWellFormed` also refuses a name whose last label is all digits or a `0x` hex number (`2130706433`, `127.1`), because a resolver reads
@@ -1473,6 +1466,18 @@ docker/                              compose set (shared·dev·prod·platform), 
     `Invoices.GatewayReversalNotifiedAt` (`Invoice.MarkGatewayReversalNotified`, cleared with the other gateway marks by a new
     session) is saved first and the event published after, and nothing is read or sent when the mark is set or
     `Invoice.ShowsRefundThrough` says the invoice is refunded, has a refund through that gateway or has one in flight.
+  - **`Reversed` reopens a plainly Paid invoice.** `GatewayPaymentState.Reversed` is the one status that moves money, and only
+    from the host's own `GetStatusAsync` read, never from a callback. A plugin returns it only for a payment the gateway took
+    back after reporting it paid (failed after confirmation, charge back); a refund stays `Declined`. When the read is
+    `Reversed` and `Invoice.CanReverseGatewayPayment` holds (Paid, not a credit top-up, no refund, credit note or refund in
+    flight, a net payment through that gateway), `Invoice.ReverseGatewayPayment` adds an `InvoiceTransactionType.Reversal` of
+    the net amount, returns a `TransactionSource.GatewayReversal` ledger row, turns the invoice Unpaid and clears the gateway
+    session, so a repeated callback, read or reconciler pass finds nothing to reverse (idempotent). The event carries
+    `InvoiceReopened = true`: staff get the same template's reopened branch and the client gets `invoice-payment-reversed`
+    (`InvoicePaymentReversedTemplatesSeeder`, five languages). Otherwise `Reversed` is handled as `Declined`. Every sum of
+    "money received" nets `Reversal` off `Payment` (`Invoice.PaymentsRecorded`, income, aged balances, the renewal job's
+    covered-invoice check, the client `paymentsToDate`); `GatewayReversal` is kept apart from `GatewayRefund` so a later refund
+    never counts it as money already returned.
   - **Status codes.** `PLUGIN_ROUTE_NOT_FOUND` 404, `PLUGIN_REQUEST_TOO_LARGE` 413 (the `_TOO_LARGE` suffix),
     `PLUGIN_FAILED` 502 and `PLUGIN_STORE_QUOTA_EXCEEDED` 402 (exact `StatusMapping` rows); each has its sentence in
     en/ru/hy. `PLUGIN_STREAMING_NOT_SUPPORTED` went with #641.
@@ -2403,10 +2408,11 @@ adds the weights and holds the sum to 0 to 100. A block list hit weighs 100, so 
   mode; a sign-up through the external sign-on provider never reaches this host). A held order is stored already `UnderReview`, never Pending.
 - **The log is the memory of the signals.** Orders from one address within the velocity window and the other e-mail addresses seen from it within 30 days are
   counted from `FraudLogEntries`; only the automatic decisions (Approved, Review, Rejected) count as orders. The log keeps no foreign key to an order or client.
-- **The external service** is `MaxMindFraudScoringProvider` (`Infrastructure/Integrations/MaxMind/`, the `maxmind` integration, minFraud Insights). It sends the
-  address, the domain of the e-mail address and the billing country, never the address itself; any failure is logged without the response body and ends as
-  no answer, and the higher of the local and the service's score counts. Without it only the country of the IP address is unknown, so the country mismatch
-  signal stays silent.
+- **External scoring services** are `IFraudScoringProvider` registrations; the host carries none of its own (no vendor code in the host: MaxMind is the
+  `maxmind-minfraud` plugin, and migration `MoveMaxMindSettingsToPlugin` moved the old `integration:maxmind:*` settings to it). `EvaluateFraudRiskHandler`
+  asks the registered providers in order and keeps the first answer; a provider logs its own failures and answers `null`, and the higher of the local and the
+  service's score counts. With none registered the local score decides alone and the country of the IP address is unknown, so the country mismatch signal
+  stays silent. The SDK has no fraud-scoring plugin contract yet, so no plugin is bridged to `IFraudScoringProvider` (see #1125).
 
 ## Demo mode
 
@@ -2832,13 +2838,13 @@ admin cannot import across the repository (`brandPalette.shared.test.ts` fails o
 `Application/Notifications/Rendering/BrandPalette.cs` is the e-mail renderer's port with the same
 reference numbers in `BrandPaletteTests`. Change the client file first; then the other two.
 
-**Third-party scripts come from settings and never from a literal.** The tag-manager container
-(`portal.analytics.gtm_id`) loads in `plugins/tracking.client.ts` only when set **and** the
+**Third-party scripts come from settings and never from a literal.** The analytics script
+(`portal.analytics.script_url`, an `https://` address, never inline code) loads in `plugins/tracking.client.ts` only when set **and** the
 visitor's `cookie-consent` is `all`: `useCookieConsent()` is the one owner of that cookie, the
 banner writes it, the loader watches it. The live-chat widget (`portal.chat.provider`,
 `.base_url`, `.website_token[.<language>]`) loads in `plugins/live-chat.ts` when all three are set,
 without waiting for consent, because it is how a visitor reaches a person. `app.vue` adds no
-script at all; vendor ids never live in the repository, they belong in the deployment `.env`.
+script at all; vendor ids and hosts never live in the repository, they belong in the deployment `.env`; the script's origin is allowed by the edge CSP through `EDGE_CLIENT_CSP_SOURCES`, not by a named host.
 
 **Every e-mail renders with `brand.*` and `site.*` in scope.** `TemplateRenderer` adds them
 beside the caller's typed model (one `EmailTemplateModel` record per template in

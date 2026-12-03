@@ -34,7 +34,9 @@
       "serviceConnection": "Read the server connection details of a client's own service, including the stored panel credentials"
     },
     "capabilities": {
+      "accountingSync": "Keep an accounting system in step with invoices and payments",
       "endpoints": "Add its own pages, menus and widgets to the panels",
+      "fraudScoring": "Rate the fraud risk of a registration or an order",
       "paymentReturn": "Complete a payment from the payer's return from the gateway",
       "provisioningPanel": "Create and manage hosting accounts on a control panel",
       "provisioningPanelAccount": "Read a single hosting account from a control panel",
@@ -50,6 +52,7 @@
       "registrarRestore": "Restore a domain from redemption",
       "registrarSuggestions": "Suggest domain names",
       "registrarWhois": "Look up the WHOIS record of a domain",
+      "signIn": "Sign-in through a login provider",
       "storedCredentials": "Charge saved cards and payment accounts",
       "tax": "Calculate the tax of an invoice",
       "virtualServer": "Create and manage virtual servers",
@@ -57,7 +60,8 @@
       "virtualServerConsole": "Open a console to a virtual server",
       "virtualServerFirewall": "Manage the firewall rules of virtual servers",
       "virtualServerList": "List the virtual servers of a platform",
-      "virtualServerSnapshots": "Manage snapshots of virtual servers"
+      "virtualServerSnapshots": "Manage snapshots of virtual servers",
+      "virtualServerSshKeyRequired": "Require an SSH key to create a virtual server"
     }
   },
   "restartBanner": {

@@ -34,7 +34,9 @@
       "serviceConnection": "Leer los datos de conexión al servidor del servicio de un cliente, incluidas las credenciales guardadas del panel"
     },
     "capabilities": {
+      "accountingSync": "Mantener un sistema de contabilidad al día con facturas y pagos",
       "endpoints": "Añade sus propias páginas, menús y widgets a los paneles",
+      "fraudScoring": "Valorar el riesgo de fraude de un registro o de un pedido",
       "paymentReturn": "Completar un pago cuando el pagador vuelve de la pasarela",
       "provisioningPanel": "Crear y gestionar cuentas de hosting en un panel de control",
       "provisioningPanelAccount": "Leer una cuenta de hosting concreta de un panel de control",
@@ -50,6 +52,7 @@
       "registrarRestore": "Restaurar un dominio del periodo de redención",
       "registrarSuggestions": "Sugerir nombres de dominio",
       "registrarWhois": "Consultar el registro WHOIS de un dominio",
+      "signIn": "Inicio de sesión mediante un proveedor",
       "storedCredentials": "Cobrar en tarjetas guardadas y cuentas de pago",
       "tax": "Calcular el impuesto de una factura",
       "virtualServer": "Crear y gestionar servidores virtuales",
@@ -57,7 +60,8 @@
       "virtualServerConsole": "Abrir una consola de un servidor virtual",
       "virtualServerFirewall": "Gestionar las reglas de cortafuegos de los servidores virtuales",
       "virtualServerList": "Listar los servidores virtuales de una plataforma",
-      "virtualServerSnapshots": "Gestionar las instantáneas de los servidores virtuales"
+      "virtualServerSnapshots": "Gestionar las instantáneas de los servidores virtuales",
+      "virtualServerSshKeyRequired": "Exigir una clave SSH al crear un servidor virtual"
     }
   },
   "restartBanner": {

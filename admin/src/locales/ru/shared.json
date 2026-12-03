@@ -94,6 +94,7 @@
   "companyName": "Название компании",
   "acmeInc": "ООО «Ромашка»",
   "phone": "Телефон",
+  "phoneNeedsUpdate": "Этот номер телефона не в действительном международном формате. Обновите его; форма сохраняется, пока номер не изменён.",
   "language": "Язык",
   "default": "По умолчанию",
   "suite100": "Офис 100",
@@ -200,7 +201,7 @@
     "hostingUser": "account_user",
     "tld": "com",
     "internalPath": "/order/product",
-    "tagManagerId": "GTM-XXXXXXX",
+    "analyticsScriptUrl": "https://analytics.example.com/script.js",
     "colorHex": "#06b6d4"
   },
   "recordDeleted": "Запись удалена.",

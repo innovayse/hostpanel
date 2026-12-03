@@ -1,9 +1,15 @@
+using Hostpanel.Sdk.Plugins.Accounting;
+using Hostpanel.Sdk.Plugins.Certificates;
 using Hostpanel.Sdk.Plugins.Endpoints;
 using Hostpanel.Sdk.Plugins.Enums;
+using Hostpanel.Sdk.Plugins.Fraud;
+using Hostpanel.Sdk.Plugins.Licences;
 using Hostpanel.Sdk.Plugins.Manifest;
+using Hostpanel.Sdk.Plugins.Notifications;
 using Hostpanel.Sdk.Plugins.Payment;
 using Hostpanel.Sdk.Plugins.Provisioning;
 using Hostpanel.Sdk.Plugins.Registrar;
+using Hostpanel.Sdk.Plugins.SignIn;
 using Hostpanel.Sdk.Plugins.StoredCredentials;
 using Hostpanel.Sdk.Plugins.Tax;
 using Hostpanel.Sdk.Plugins.VirtualServers;
@@ -34,6 +40,10 @@ internal static class PluginCapabilityRules
             [PluginCapabilities.PaymentReturn] = new(typeof(IPaymentReturnPlugin), PluginType.Payment, null),
             [PluginCapabilities.Endpoints] = new(typeof(IPluginEndpoints), null, null),
             [PluginCapabilities.Tax] = new(typeof(ITaxPlugin), null, null),
+            [PluginCapabilities.AccountingSync] = new(typeof(IAccountingSyncPlugin), null, null),
+            [PluginCapabilities.FraudScoring] = new(typeof(IFraudScoringPlugin), null, null),
+            [PluginCapabilities.NotificationChannel] = new(typeof(INotificationChannelPlugin), null, null),
+            [PluginCapabilities.SignIn] = new(typeof(ISignInPlugin), null, null),
             [PluginCapabilities.ProvisioningPanel] = new(typeof(IProvisioningPanelPlugin), PluginType.Provisioning, null),
             [PluginCapabilities.ProvisioningPanelLogin] = new(
                 typeof(IProvisioningPanelLoginPlugin), PluginType.Provisioning, PluginCapabilities.ProvisioningPanel),
@@ -41,8 +51,18 @@ internal static class PluginCapabilityRules
                 typeof(IProvisioningPanelPackagesPlugin), PluginType.Provisioning, PluginCapabilities.ProvisioningPanel),
             [PluginCapabilities.ProvisioningPanelAccount] = new(
                 typeof(IProvisioningPanelAccountPlugin), PluginType.Provisioning, PluginCapabilities.ProvisioningPanel),
+            [PluginCapabilities.ProvisioningPanelAccountRules] = new(
+                typeof(IProvisioningPanelAccountRulesPlugin), PluginType.Provisioning, PluginCapabilities.ProvisioningPanel),
+            [PluginCapabilities.ProvisioningPanelReseller] = new(
+                typeof(IProvisioningPanelResellerPlugin), PluginType.Provisioning, PluginCapabilities.ProvisioningPanel),
+            [PluginCapabilities.ProvisioningPanelReinstall] = new(
+                typeof(IProvisioningPanelReinstallPlugin), PluginType.Provisioning, PluginCapabilities.ProvisioningPanel),
             [PluginCapabilities.VirtualServer] = new(typeof(IVirtualServerPlugin), PluginType.Provisioning, null),
+            [PluginCapabilities.Certificate] = new(typeof(IProvisioningCertificatePlugin), PluginType.Provisioning, null),
+            [PluginCapabilities.Licence] = new(typeof(ILicenceProviderPlugin), PluginType.Provisioning, null),
             [PluginCapabilities.VirtualServerList] = new(typeof(IVirtualServerListPlugin), PluginType.Provisioning, null),
+            [PluginCapabilities.VirtualServerLocations] = new(
+                typeof(IVirtualServerLocationPlugin), PluginType.Provisioning, PluginCapabilities.VirtualServer),
             [PluginCapabilities.VirtualServerSnapshots] = new(
                 typeof(IVirtualServerSnapshotPlugin), PluginType.Provisioning, PluginCapabilities.VirtualServer),
             [PluginCapabilities.VirtualServerBackups] = new(
@@ -53,7 +73,19 @@ internal static class PluginCapabilityRules
             // A promise about one member of IVirtualServerPlugin, so the class is held to that interface and nothing more.
             [PluginCapabilities.VirtualServerConsole] = new(
                 typeof(IVirtualServerPlugin), PluginType.Provisioning, PluginCapabilities.VirtualServer),
-            [PluginCapabilities.RegistrarOperations] = new(typeof(IRegistrarOperationsPlugin), PluginType.Registrar, null),
+
+            // A promise about how the plugin creates servers (always with an SSH key), not about a member of its own.
+            [PluginCapabilities.VirtualServerSshKeyRequired] = new(
+                typeof(IVirtualServerPlugin), PluginType.Provisioning, PluginCapabilities.VirtualServer),
+
+            // A terminate the platform may carry out later; the plugin class also implements the plain virtual server contract.
+            [PluginCapabilities.VirtualServerScheduledTerminate] = new(
+                typeof(IVirtualServerScheduledTerminatePlugin), PluginType.Provisioning, PluginCapabilities.VirtualServer),
+
+            // The hard cut of the power, a separate promise from the graceful stop of IVirtualServerPlugin.StopServerAsync.
+            [PluginCapabilities.VirtualServerPowerOff] = new(
+                typeof(IVirtualServerPowerOffPlugin), PluginType.Provisioning, PluginCapabilities.VirtualServer),
+            [PluginCapabilities.RegistrarOperations] =new(typeof(IRegistrarOperationsPlugin), PluginType.Registrar, null),
             [PluginCapabilities.RegistrarEmailForwarding] = new(typeof(IRegistrarEmailForwardingPlugin), PluginType.Registrar, null),
             [PluginCapabilities.RegistrarDnsManagement] = new(typeof(IRegistrarDnsManagementPlugin), PluginType.Registrar, null),
             [PluginCapabilities.RegistrarWhois] = new(typeof(IRegistrarWhoisPlugin), PluginType.Registrar, null),

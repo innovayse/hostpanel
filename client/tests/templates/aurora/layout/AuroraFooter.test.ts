@@ -107,13 +107,35 @@ describe('AuroraFooter', () => {
     expect(wrapper.text()).toContain('TIN-1')
   })
 
-  it('shows only the social profiles that are set, building Telegram from a handle', async () => {
-    await loadGlobals({ settings: { 'portal.social.youtube': 'https://youtube.test/acme', 'portal.contact.telegram': 'acme' } })
+  it('shows only the social profiles that are set', async () => {
+    await loadGlobals({ settings: { 'portal.social.youtube': 'https://youtube.test/acme' } })
     const wrapper = mountWithKit(AuroraFooter)
 
     expect(wrapper.find('[data-testid="footer-social-yt"]').attributes('href')).toBe('https://youtube.test/acme')
-    expect(wrapper.find('[data-testid="footer-social-tg"]').attributes('href')).toBe('https://t.me/acme')
     expect(wrapper.find('[data-testid="footer-social-fb"]').exists()).toBe(false)
+  })
+
+  it('lists the operator contact channels, each linked as written and none when unset', async () => {
+    await loadGlobals({
+      settings: {
+        'portal.contact.channels': JSON.stringify([
+          { label: 'Chat with us', icon: 'chat', url: 'https://chat.example.test/acme' },
+          { label: 'Call', icon: 'phone', url: 'tel:+15550100200' },
+        ]),
+      },
+    })
+    const wrapper = mountWithKit(AuroraFooter)
+
+    const chat = wrapper.find('[data-testid="footer-channel-0"]')
+    expect(chat.attributes('href')).toBe('https://chat.example.test/acme')
+    expect(chat.attributes('aria-label')).toBe('Chat with us')
+    expect(chat.attributes('target')).toBe('_blank')
+    expect(chat.attributes('rel')).toContain('noopener')
+    expect(wrapper.find('[data-testid="footer-channel-1"]').attributes('href')).toBe('tel:+15550100200')
+    expect(wrapper.find('[data-testid="footer-channel-1"]').attributes('target')).toBeUndefined()
+
+    await loadGlobals({ settings: {} })
+    expect(mountWithKit(AuroraFooter).find('[data-testid="footer-channel-0"]').exists()).toBe(false)
   })
 
   it('opens social profiles in a new tab without handing over the opener', async () => {

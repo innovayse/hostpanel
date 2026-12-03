@@ -228,7 +228,7 @@ public sealed class AgentSshKeyProviderTests
         var factory = SshAgentTestSeeds.KeyFactory();
 
         Assert.IsType<AgentSshKeyProvider>(factory.CreateFor(Target(ServerModules.Linux, Agent(isComplete: true))));
-        Assert.Null(factory.CreateFor(Target(ServerModules.CPanel, Agent(isComplete: true))));
+        Assert.Null(factory.CreateFor(Target(TestPanelModules.Primary, Agent(isComplete: true))));
         Assert.Throws<InvalidOperationException>(() => factory.CreateFor(Target(ServerModules.Linux, null)));
         Assert.Throws<InvalidOperationException>(() => factory.CreateFor(Target(ServerModules.Linux, Agent(isComplete: false))));
     }

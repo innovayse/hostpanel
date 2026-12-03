@@ -1,4 +1,17 @@
 {
   "noAnswer": "Der Server ist nicht erreichbar. Prüfen Sie Ihre Verbindung und versuchen Sie es erneut.",
-  "signInLoop": "Anmeldung erfolgt, aber die Sitzung wurde nicht akzeptiert. Versuchen Sie es erneut."
+  "signInLoop": "Anmeldung erfolgt, aber die Sitzung wurde nicht akzeptiert. Versuchen Sie es erneut.",
+  "certificate": {
+    "serviceNotCertificate": "Dieser Dienst ist kein Zertifikat.",
+    "serverNotCertificate": "Die Server dieser Gruppe sind keine Konten einer Zertifizierungsstelle."
+  },
+  "licence": {
+    "bindingInvalid": "Diese Adresse kann für die Lizenz nicht verwendet werden. Geben Sie eine gültige IP-Adresse oder einen gültigen Hostnamen für das Produkt ein.",
+    "serviceNotLicence": "Dieser Dienst ist keine Lizenz.",
+    "serverNotLicence": "Die Server dieser Gruppe sind keine Lizenz-Reseller-Konten.",
+    "productMissing": "Das Lizenzprodukt benennt kein Produkt des Anbieters. Wählen Sie eines in den Produkteinstellungen.",
+    "addressInvalid": "Der Anbieter akzeptiert diese Adresse nicht.",
+    "addressTaken": "Eine andere Lizenz verwendet diese Adresse bereits.",
+    "upstreamFailed": "Der Lizenzanbieter hat nicht geantwortet. Versuchen Sie es gleich noch einmal."
+  }
 }

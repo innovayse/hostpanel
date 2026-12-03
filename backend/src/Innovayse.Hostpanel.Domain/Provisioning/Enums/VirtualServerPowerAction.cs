@@ -6,9 +6,12 @@ public enum VirtualServerPowerAction
     /// <summary>Power the server on.</summary>
     Start = 1,
 
-    /// <summary>Power the server off.</summary>
+    /// <summary>Shut the server down gracefully, letting the guest stop its services.</summary>
     Stop = 2,
 
     /// <summary>Restart the server.</summary>
     Reboot = 3,
+
+    /// <summary>Cut the server's power at once, without a guest shutdown.</summary>
+    ForcePowerOff = 4,
 }

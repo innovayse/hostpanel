@@ -14,4 +14,7 @@ public enum GatewayLogResult
 
     /// <summary>A hosted-gateway payment session was started and has not been settled yet.</summary>
     Pending = 3,
+
+    /// <summary>A payment the gateway took back after it was recorded (failed after confirmation or charged back) was recorded against an invoice.</summary>
+    Reversal = 4,
 }

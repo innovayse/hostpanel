@@ -25,7 +25,7 @@ Type part of a name, host name or IP address in the search box to find a server.
 **DEFAULT** badge marks the default server for its module. When other things are equal, the default server is preferred within its group or module when a server is picked for a new account (see [Fill types](#fill-types)).
 
 <Callout type="note">
-<strong>cPanel</strong> provisions accounts automatically and is built in; it is new and not yet tested against a live WHM server, see <a href="./cpanel">cPanel servers</a>. Every other control panel, Control Web Panel (CWP) and DirectAdmin among them, works only through its plugin: install the plugin from the plugin registry or by upload, switch it on in Integrations (a newly installed plugin is loaded at the next start), and its panel types appear in the Module list, ready to pick, to test and to provision accounts on. The Module list holds only cPanel, the Linux server below and the types of the installed plugins, so a panel with no plugin is not offered. A server that uses a panel type whose plugin is switched off, not configured or missing answers that the plugin is not available (<code>PANEL_PLUGIN_UNAVAILABLE</code>), and two installed plugins that claim one panel type are refused (<code>PANEL_PLUGIN_CONFLICT</code>); the host never falls back to another provider.
+No control panel is built into the host. <strong>cPanel</strong>, like Control Web Panel (CWP), DirectAdmin and every other panel, works only through its plugin (for cPanel, <code>hostpanel-cpanel</code>, see <a href="./cpanel">cPanel servers</a>): install the plugin from the plugin registry or by upload, switch it on in Integrations (a newly installed plugin is loaded at the next start), and its panel types appear in the Module list, ready to pick, to test and to provision accounts on. The Module list holds only the Linux server below and the types of the installed plugins, so a panel with no plugin is not offered. A server that uses a panel type whose plugin is switched off, not configured or missing answers that the plugin is not available (<code>PANEL_PLUGIN_UNAVAILABLE</code>), and two installed plugins that claim one panel type are refused (<code>PANEL_PLUGIN_CONFLICT</code>); the host never falls back to another provider.
 </Callout>
 
 A server with no control panel at all is added with the **Linux server (no control panel)** module. It is not a product, so orders never pick it: add it with the existing service flow, give it an SSH key and the agent installs the built-in `generic-linux` profile, which supports SSH accounts, websites and databases (see [Plain Linux servers](./ssh-key-agent#plain-linux-servers-generic-linux)).
@@ -57,7 +57,7 @@ Up to five nameservers (hostname and IP each) shown to clients when an account i
 
 | Field | Notes |
 |-------|-------|
-| Module | Control panel type: cPanel, Linux server (no control panel) and the types of the installed panel plugins; a server saved with an older type keeps it while you edit it |
+| Module | Control panel type: Linux server (no control panel) and the types of the installed panel plugins; a server saved with an older type keeps it while you edit it |
 | Username | API username |
 | Password | API password (stored encrypted) |
 | API Token | API token where the module uses token-based auth (stored encrypted) |

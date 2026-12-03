@@ -6,7 +6,7 @@ using Innovayse.Hostpanel.Infrastructure.Plugins;
 namespace Innovayse.Hostpanel.Integration.Tests.Adapters.Plugins;
 
 /// <summary>
-/// <see cref="ServerModuleCatalog"/>: the host's module (cPanel) plus the ones installed provisioning plugins declare, each id once, and the
+/// <see cref="ServerModuleCatalog"/>: the host's own module (the plain Linux server) plus the ones installed provisioning plugins declare, each id once, and the
 /// spelling to store for an id typed in any case.
 /// </summary>
 public sealed class ServerModuleCatalogTests
@@ -26,7 +26,7 @@ public sealed class ServerModuleCatalogTests
         options.Should().OnlyContain(o => o.Source == ServerModuleSource.BuiltIn);
     }
 
-    /// <summary>The plain Linux module is listed as built in next to cPanel, so an existing server can be added with it.</summary>
+    /// <summary>The plain Linux module is listed as built in, so an existing server can be added with it.</summary>
     [Fact]
     public void List_IncludesTheLinuxModuleAsBuiltIn()
     {
@@ -42,7 +42,7 @@ public sealed class ServerModuleCatalogTests
     [Fact]
     public void List_AddsPluginModules_AndMergesOnesTheHostKnows()
     {
-        var plugin = PanelPluginHarness.Plugin("hestia", Implementation, ["hestiacp", "cpanel"], [PluginCapabilities.ProvisioningPanel]);
+        var plugin = PanelPluginHarness.Plugin("hestia", Implementation, ["hestiacp", "linux"], [PluginCapabilities.ProvisioningPanel]);
         var catalog = new ServerModuleCatalog(PluginActivationTestSeeds.Registry(plugin));
 
         var options = catalog.List();
@@ -51,9 +51,9 @@ public sealed class ServerModuleCatalogTests
         var hestia = options.Single(o => o.Id == "hestiacp");
         hestia.Name.Should().Be("Panel plugin");
         hestia.Source.Should().Be(ServerModuleSource.Plugin);
-        var cpanel = options.Single(o => o.Id == ServerModules.CPanel);
-        cpanel.Name.Should().Be("Panel plugin");
-        cpanel.Source.Should().Be(ServerModuleSource.Plugin);
+        var linux = options.Single(o => o.Id == ServerModules.Linux);
+        linux.Name.Should().Be("Panel plugin");
+        linux.Source.Should().Be(ServerModuleSource.Plugin);
     }
 
     /// <summary>The spelling to store is the host's for a module it knows, the plugin's for one only a plugin declares, and nothing for an unknown id.</summary>
@@ -63,7 +63,7 @@ public sealed class ServerModuleCatalogTests
         var plugin = PanelPluginHarness.Plugin("hestia", Implementation, ["HestiaCP"], [PluginCapabilities.ProvisioningPanel]);
         var catalog = new ServerModuleCatalog(PluginActivationTestSeeds.Registry(plugin));
 
-        catalog.Canonical("cPaNeL").Should().Be(ServerModules.CPanel);
+        catalog.Canonical("lInUx").Should().Be(ServerModules.Linux);
         catalog.Canonical("hestiacp").Should().Be("HestiaCP");
         catalog.Canonical("nobody").Should().BeNull();
     }

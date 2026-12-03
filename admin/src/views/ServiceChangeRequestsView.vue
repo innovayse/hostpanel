@@ -38,7 +38,7 @@ import { serviceChangeStatusLabel, serviceChangeStatusTone, serviceChangeTypeLab
 import { schemaHeader } from '@/lib/schemaHeader'
 import { useServiceChangeRequestsStore } from '@/stores/serviceChangeRequests'
 import { ServiceChangeDecision, ServiceChangeStatus } from '@/types/servicechangerequest'
-import type { ServiceChangeRequestItem } from '@/types/servicechangerequest'
+import type { ServiceChangeOptionLine, ServiceChangeRequestItem } from '@/types/servicechangerequest'
 import { UiTableDensity } from '@/utils/ui/injection'
 import { UiAlignItems, UiDirection, UiWidth } from '@/utils/ui/layout'
 import { UiTone } from '@/utils/ui/tone'
@@ -48,6 +48,23 @@ import { UiSize } from '@/utils/ui/size'
 import { UiTextSize, UiTextTone } from '@/utils/ui/text'
 
 const { t } = useI18n()
+
+/**
+ * Lists configurable options with their values and amounts, e.g. "Disk: 50 GB x2 (5.00 USD), IP: Dedicated (2.00 USD)".
+ *
+ * @param item - The request, whose currency the amounts are in.
+ * @param lines - The options.
+ * @returns The options as staff read them.
+ */
+const optionList = (item: ServiceChangeRequestItem, lines: ServiceChangeOptionLine[]): string =>
+  lines
+    .map((line) => {
+      const value = line.textValue ?? line.optionName
+      const quantity = line.quantity > 1 ? ` x${line.quantity}` : ''
+      const name = value ? `${line.groupName}: ${value}${quantity}` : `${line.groupName}${quantity}`
+      return `${name} (${formatPlainAmount(line.recurringAmount, item.currencyCode)})`
+    })
+    .join(', ')
 
 /** The route, whose `serviceId` query narrows the list to one service. */
 const route = useRoute()
@@ -297,6 +314,22 @@ onMounted(() => {
               <UiIcon :markup="Icon.ArrowRight" :size="UiSize.Sm" />
               <UiText truncate>{{ item.toProductName }}</UiText>
             </UiStack>
+            <UiText
+              v-if="item.carriedOptions.length > 0"
+              :tone="UiTextTone.Muted"
+              :size="UiTextSize.Xs"
+              :data-testid="`plan-changes-options-kept-${item.id}`"
+            >
+              {{ t('serviceChangeRequests.optionsKept', { options: optionList(item, item.carriedOptions) }) }}
+            </UiText>
+            <UiText
+              v-if="item.droppedOptions.length > 0"
+              :tone="UiTextTone.Muted"
+              :size="UiTextSize.Xs"
+              :data-testid="`plan-changes-options-dropped-${item.id}`"
+            >
+              {{ t('serviceChangeRequests.optionsDropped', { options: optionList(item, item.droppedOptions) }) }}
+            </UiText>
             <UiText v-if="item.note" :tone="UiTextTone.Muted" :size="UiTextSize.Xs" truncate>{{ t('serviceChangeRequests.note') }}: {{ item.note }}</UiText>
           </UiTableCell>
           <UiTableCell>

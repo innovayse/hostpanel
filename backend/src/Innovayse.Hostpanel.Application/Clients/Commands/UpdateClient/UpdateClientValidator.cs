@@ -29,6 +29,8 @@ public sealed class UpdateClientValidator : LocalizedValidator<UpdateClientComma
         RuleFor(x => x.Phone)
             .MaximumLength(50).WithMessage(L["ClientPhoneInvalid"])
             .When(x => x.Phone is not null);
+        // Whether the number is valid is judged by the handler against the stored one, so an unchanged legacy
+        // value stays saveable; see PhoneNumberNormalizerExtensions.TryToStoredPhone.
         RuleFor(x => x.Address.Street)
             .MaximumLength(200).WithMessage(L["ClientStreetInvalid"])
             .When(x => x.Address.Street is not null);

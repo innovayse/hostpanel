@@ -46,6 +46,20 @@
     "refunded": "Возврат отправлен.",
     "topUpRefund": "Это счёт на пополнение баланса. Его можно вернуть только вручную, и возвращённая сумма сразу списывается с баланса клиента. Если клиент уже потратил кредит, на балансе не хватит средств, и возврат будет отклонён."
   },
+  "invoicePendingRefunds": {
+    "title": "Возвраты через шлюз, ещё не выплаченные",
+    "started": "Начат",
+    "lastChecked": "Последняя проверка",
+    "resolved": "Завершён",
+    "claimLink": "Ссылка для получения",
+    "openClaimLink": "Открыть ссылку для получения",
+    "checkNow": "Проверить сейчас",
+    "statusPending": "Ожидает",
+    "statusCompleted": "Выплачен",
+    "statusFailed": "Не удался",
+    "statusNeedsAttention": "Требует внимания",
+    "checked": "Возврат проверен."
+  },
   "invoiceSummaryTab": {
     "thisIsADraftInvoice": "Это черновик счёта. Клиент не видит этот счёт и не имеет к нему доступа, пока он не опубликован.",
     "viewInvoices": "Посмотреть счета",
@@ -131,7 +145,42 @@
     "refund": "Возврат",
     "credit": "Кредит",
     "pending": "Ожидает",
+    "reversal": "Отмена платежа",
     "searchPlaceholder": "Поиск по шлюзу или отладочным данным"
+  },
+  "accountingFailures": {
+    "heading": "Сбои передачи в бухгалтерию",
+    "subtitle": "События биллинга, которые бухгалтерский плагин не смог принять. Устраните причину и повторите передачу.",
+    "searchPlaceholder": "Поиск по id плагина",
+    "empty": "Неудавшихся передач в бухгалтерию нет.",
+    "plugin": "Плагин",
+    "kind": "Событие",
+    "document": "Документ",
+    "attempts": "Попытки",
+    "lastError": "Последняя ошибка",
+    "documentDeleted": "#{id} (удалён)",
+    "creditNoteId": "Кредит-нота #{id}",
+    "confirmRetryTitle": "Повторить передачу",
+    "confirmRetryMessage": "Передать это событие плагину {plugin} ещё раз?",
+    "retried": "Повтор запрошен.",
+    "kindLabel": {
+      "InvoiceIssued": "Счёт выставлен",
+      "InvoiceUpdated": "Счёт обновлён",
+      "InvoicePaid": "Счёт оплачен",
+      "InvoiceVoided": "Счёт аннулирован",
+      "PaymentRecorded": "Платёж записан",
+      "PaymentReversed": "Платёж отменён",
+      "Refunded": "Возврат",
+      "CreditNoteIssued": "Кредит-нота выставлена",
+      "CreditNoteVoided": "Кредит-нота аннулирована",
+      "CreditNoteApplied": "Кредит-нота применена"
+    },
+    "error": {
+      "ACCOUNTING_PLUGIN_FAILED": "Бухгалтерский плагин сообщил об ошибке.",
+      "ACCOUNTING_PLUGIN_TIMED_OUT": "Бухгалтерский плагин не ответил вовремя.",
+      "ACCOUNTING_ATTEMPT_ABANDONED": "Предыдущая попытка была прервана до завершения.",
+      "ACCOUNTING_DOCUMENT_UNAVAILABLE": "Документ больше недоступен."
+    }
   },
   "renewals": {
     "heading": "Предстоящие продления",
@@ -385,5 +434,8 @@
     "markUnpaid": "Отметить неоплаченным",
     "markCancelled": "Отметить отменённым",
     "downloadPdf": "Скачать PDF"
+  },
+  "invoiceTransactions": {
+    "reversed": "Отозван"
   }
 }

@@ -88,6 +88,8 @@ export interface OrderItemDetail {
   canRetry: boolean
   /** Whether staff may close the line as refunded by hand: it failed, its refund is stuck, or it was only partly refunded. */
   canClose: boolean
+  /** Id of the location the line's virtual server is created in, as the platform lists it; null for none or the platform's default. */
+  locationId: string | null
 }
 
 /** What a line of an order is fulfilled as, exactly as the API sends it. */

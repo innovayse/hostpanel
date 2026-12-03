@@ -7,6 +7,7 @@
  */
 
 import type { BillingCycle } from '~/types/billingcycle'
+import type { ProductType } from '~/types/producttype'
 import type { ServiceServer } from '~/types/serviceserver'
 import type { ServiceStatus } from '~/types/servicestatus'
 import type { ServiceUsage } from '~/types/serviceusage'
@@ -48,4 +49,18 @@ export interface ClientService {
   suspensionSource: SuspensionSource | null
   /** The disk and bandwidth figures the server last reported; null when it reported none. */
   usage: ServiceUsage | null
+  /**
+   * The IP address or host name a licence service is bound to, available while the licence is still
+   * being issued; null for every service that is not a licence.
+   */
+  licenceBinding: string | null
+  /** Whether the client may reinstall the service's account: its product allows it and the service is active. */
+  mayReinstall?: boolean
+  /** The type of the ordered product; an `Ssl` service is a certificate and is the only kind with a certificate panel. */
+  productType: ProductType
+  /**
+   * Id of the location the service's virtual server is created in, as the platform lists it; null (or absent) for none or
+   * the platform's default. Shown by the name the product's location list gives it, else the id.
+   */
+  locationId?: string | null
 }

@@ -514,4 +514,42 @@ public sealed class ProcessRenewalsCronTests(IntegrationTestFactory factory) : I
         settled.Status.Should().Be(InvoiceStatus.Paid);
         settled.GatewayTransactionId.Should().BeOneOf("half-1", "half-2");
     }
+
+    /// <summary>
+    /// An invoice reopened because the gateway took its payment back still carries that payment row; the reversal cancels it,
+    /// so the daily run must not treat the invoice as covered and mark it paid again.
+    /// </summary>
+    /// <returns>A task.</returns>
+    [Fact]
+    public async Task InvoiceReopenedByGatewayReversal_StaysUnpaid()
+    {
+        using var host = Host(new FakeEmailSender());
+        int invoiceId;
+        using (var seed = host.Services.CreateScope())
+        {
+            var context = seed.ServiceProvider.GetRequiredService<IHostpanelDbContext>();
+            var client = Client.Create($"subject-{Guid.NewGuid():N}", "Ada", "Lovelace", $"{Guid.NewGuid():N}@example.test", TestMoments.Seeded);
+            context.Clients.Add(client);
+            await context.SaveChangesAsync(CancellationToken.None);
+            var invoice = Invoice.Create(client.Id, TestMoments.Seeded.AddDays(7), "USD", TestMoments.Seeded);
+            invoice.AddItem("Hosting", 10m, 1);
+            context.Invoices.Add(invoice);
+            await context.SaveChangesAsync(CancellationToken.None);
+            context.Transactions.Add(invoice.AddPayment(
+                TestMoments.Seeded, "test-gateway", "pay-1", 10m, 0m, null, TransactionSource.GatewayPayment));
+            await context.SaveChangesAsync(CancellationToken.None);
+            context.Transactions.Add(invoice.ReverseGatewayPayment("test-gateway", ["pay-1"], TestMoments.Seeded.AddHours(1), hasPendingGatewayRefund: false));
+            await context.SaveChangesAsync(CancellationToken.None);
+            invoiceId = invoice.Id;
+        }
+
+        using var scope = host.Services.CreateScope();
+        await scope.ServiceProvider.GetRequiredService<IMessageBus>()
+            .InvokeAsync(new ProcessRenewalsCronCommand(), CancellationToken.None);
+
+        var readContext = scope.ServiceProvider.GetRequiredService<IHostpanelDbContext>();
+        var reopened = await readContext.Invoices.AsNoTracking().FirstAsync(i => i.Id == invoiceId, CancellationToken.None);
+        reopened.Status.Should().Be(InvoiceStatus.Unpaid);
+        reopened.PaidAt.Should().BeNull();
+    }
 }

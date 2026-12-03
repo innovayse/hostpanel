@@ -28,7 +28,9 @@ namespace Innovayse.Hostpanel.Application.Reports.Queries.ClientStatement;
 /// Every ledger transaction: money in is a credit, money out a debit. The one exception is a
 /// refund kept on the credit balance (payment method <see cref="PaymentMethodNames.CreditBalance"/>):
 /// no money left, the refund already lowered the invoice's debit and the amount now sits in the
-/// balance, so a debit for it would count it twice.
+/// balance, so a debit for it would count it twice. A payment a gateway took back
+/// (<see cref="TransactionSource.GatewayReversal"/>) is money out, so it is a debit that cancels the
+/// payment's credit: the reopened invoice is still charged and the client owes it again.
 /// </item>
 /// <item>
 /// A credit for each invoice that arrived already paid (imported history: settled with no payment

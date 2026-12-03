@@ -34,10 +34,11 @@ const detail: ServiceDetail = {
   allowedStatuses: [ServiceStatus.Active, ServiceStatus.Pending, ServiceStatus.Suspended, ServiceStatus.Terminated],
   createdAt: '2030-01-01T00:00:00Z',
   terminatedAt: '2030-06-01T00:00:00Z',
+  platformRemovalScheduledAt: null,
   adminNotes: 'Old note',
   serverId: null,
   server: null,
-  account: { dedicatedIp: null, username: 'siteuser', password: null, provisioningRef: 'acct1' },
+  account: { dedicatedIp: null, username: 'siteuser', password: null, provisioningRef: 'acct1', sshKeyOnly: false, sshPublicKey: null },
   billing: {
     quantity: 1,
     firstPaymentAmount: 5,
@@ -50,6 +51,8 @@ const detail: ServiceDetail = {
     autoRenew: true,
   },
   automation: { overrideAutoSuspend: false, suspendUntil: null, autoTerminateEndOfCycle: false, autoTerminateReason: null },
+  locationId: null,
+  licenceBinding: null,
 }
 
 /** One row of the client's service lookup, a service other than the open one. */
@@ -128,6 +131,12 @@ afterEach(() => {
   vi.unstubAllGlobals()
 })
 
+/** A server served by a virtual server plugin that does or does not declare the force power off capability. */
+const powerOffServer = (supportsForcePowerOff: boolean) => ({
+  name: 'srv', hostname: 'srv.example', ipAddress: null,
+  panelPlugin: { id: 'cloud-vm', name: 'Cloud VM', iconVersion: null, supportsForcePowerOff },
+})
+
 describe('ClientServiceDetailView', () => {
   it('keeps the real header, tabs and the cards of the schema as placeholders while the service loads', async () => {
     vi.stubGlobal('fetch', vi.fn(() => new Promise<Response>(() => undefined)))
@@ -180,6 +189,26 @@ describe('ClientServiceDetailView', () => {
     const { wrapper } = await mountLoaded({ ...detail, status: ServiceStatus.Active })
 
     expect(wrapper.get('[data-testid="client-service-dedicated-ip"]').attributes('placeholder')).toBe('203.0.113.10')
+  })
+
+  it('shows the password field of a server that has a root password', async () => {
+    const { wrapper } = await mountLoaded({ ...detail, status: ServiceStatus.Active })
+
+    expect(wrapper.find('[data-testid="client-service-password"]').exists()).toBe(true)
+    expect(wrapper.find('[data-testid="client-service-ssh-key-only"]').exists()).toBe(false)
+    expect(wrapper.find('[data-testid="client-service-change-password"]').exists()).toBe(true)
+  })
+
+  it('shows the SSH key notice instead of a password for a server reached only with its key', async () => {
+    const { wrapper } = await mountLoaded({
+      ...detail,
+      status: ServiceStatus.Active,
+      account: { ...detail.account, password: null, sshKeyOnly: true },
+    })
+
+    expect(wrapper.find('[data-testid="client-service-password"]').exists()).toBe(false)
+    expect(wrapper.find('[data-testid="client-service-change-password"]').exists()).toBe(false)
+    expect(wrapper.get('[data-testid="client-service-ssh-key-only"]').text()).toContain('no root password')
   })
 
   it('names the open service in the switcher although the lookup page of the client does not list it', async () => {
@@ -324,7 +353,7 @@ describe('ClientServiceDetailView', () => {
   })
 
   it('draws the icon of the plugin that serves the server on the Open panel button, named after the plugin', async () => {
-    const server = { name: 'srv', hostname: 'srv.example', ipAddress: null, panelPlugin: { id: 'acme-panel', name: 'Acme Panel', iconVersion: '1.2.0' } }
+    const server = { name: 'srv', hostname: 'srv.example', ipAddress: null, panelPlugin: { id: 'acme-panel', name: 'Acme Panel', iconVersion: '1.2.0', supportsForcePowerOff: false } }
     const { wrapper } = await mountLoaded({ ...detail, status: ServiceStatus.Active, server })
 
     const icon = wrapper.get('[data-testid="client-service-panel"]').get('[data-testid="plugin-avatar-image"]')
@@ -334,7 +363,7 @@ describe('ClientServiceDetailView', () => {
 
   it('keeps the generic icon on the Open panel button when no plugin serves the server or the plugin has no icon', async () => {
     const plain = { name: 'srv', hostname: 'srv.example', ipAddress: null, panelPlugin: null }
-    const iconless = { ...plain, panelPlugin: { id: 'acme-panel', name: 'Acme Panel', iconVersion: null } }
+    const iconless = { ...plain, panelPlugin: { id: 'acme-panel', name: 'Acme Panel', iconVersion: null, supportsForcePowerOff: false } }
     const { wrapper: builtIn } = await mountLoaded({ ...detail, status: ServiceStatus.Active, server: plain })
     const { wrapper: noIcon } = await mountLoaded({ ...detail, status: ServiceStatus.Active, server: iconless })
 
@@ -457,6 +486,128 @@ describe('ClientServiceDetailView', () => {
     ])
   })
 
+  it('confirms a reinstall with the danger prompt before sending it, then toasts the outcome', async () => {
+    const { wrapper, mock } = await mountLoaded(
+      { ...detail, status: ServiceStatus.Active },
+      undefined,
+      { 'POST /api/provisioning/9/reinstall': () => new Response(null, { status: 204 }) },
+    )
+    const postsOf = () => mock.mock.calls.map((_, index) => callOf(mock, index)).filter((call) => call.url === '/api/provisioning/9/reinstall')
+
+    await wrapper.get('[data-testid="client-service-reinstall"]').trigger('click')
+    await flushPromises()
+
+    expect(postsOf()).toEqual([])
+    expect(wrapper.get('[data-testid="dialog-confirm"]').classes().join(' ')).toContain('status-red')
+
+    await wrapper.get('[data-testid="dialog-confirm"]').trigger('click')
+    await flushPromises()
+
+    expect(postsOf()).toHaveLength(1)
+    expect(toastsOnScreen()).toEqual([['Reinstall started.', UiTone.Success]])
+    expect(wrapper.find('[data-testid="dialog-confirm"]').exists()).toBe(false)
+  })
+
+  it('sends nothing when the reinstall prompt is cancelled', async () => {
+    const { wrapper, mock } = await mountLoaded({ ...detail, status: ServiceStatus.Active })
+    const callsBefore = mock.mock.calls.length
+
+    await wrapper.get('[data-testid="client-service-reinstall"]').trigger('click')
+    await flushPromises()
+    await wrapper.get('[data-testid="dialog-cancel"]').trigger('click')
+    await flushPromises()
+
+    expect(wrapper.find('[data-testid="dialog-confirm"]').exists()).toBe(false)
+    expect(mock.mock.calls).toHaveLength(callsBefore)
+  })
+
+  it('toasts a refused reinstall as a danger toast', async () => {
+    const { wrapper } = await mountLoaded(
+      { ...detail, status: ServiceStatus.Active },
+      undefined,
+      { 'POST /api/provisioning/9/reinstall': () => problem('The panel refused the reinstall.', 502) },
+    )
+
+    await wrapper.get('[data-testid="client-service-reinstall"]').trigger('click')
+    await flushPromises()
+    await wrapper.get('[data-testid="dialog-confirm"]').trigger('click')
+    await flushPromises()
+
+    expect(toastsOnScreen()).toEqual([['The panel refused the reinstall.', UiTone.Danger]])
+  })
+
+  it('offers the force power off only on a virtual server, and confirms it before sending', async () => {
+    const vps = { 'GET /api/products': () => json([{ id: 2, type: 'Vps' }]) }
+    const { wrapper, mock } = await mountLoaded(
+      { ...detail, status: ServiceStatus.Active, server: powerOffServer(true) },
+      undefined,
+      { ...vps, 'POST /api/provisioning/9/force-power-off': () => new Response(null, { status: 204 }) },
+    )
+    const postsOf = () => mock.mock.calls.map((_, index) => callOf(mock, index)).filter((call) => call.url === '/api/provisioning/9/force-power-off')
+
+    await wrapper.get('[data-testid="client-service-force-power-off"]').trigger('click')
+    await flushPromises()
+
+    expect(postsOf()).toEqual([])
+    expect(wrapper.get('[data-testid="dialog-confirm"]').classes().join(' ')).toContain('status-red')
+
+    await wrapper.get('[data-testid="dialog-confirm"]').trigger('click')
+    await flushPromises()
+
+    expect(postsOf()).toHaveLength(1)
+    expect(toastsOnScreen()).toEqual([['Power cut.', UiTone.Success]])
+  })
+
+  it('offers no force power off on a virtual server whose plugin declares no power off', async () => {
+    const vps = { 'GET /api/products': () => json([{ id: 2, type: 'Vps' }]) }
+    const { wrapper } = await mountLoaded({ ...detail, status: ServiceStatus.Active, server: powerOffServer(false) }, undefined, vps)
+
+    expect(wrapper.find('[data-testid="client-service-force-power-off"]').exists()).toBe(false)
+  })
+
+  it('offers no force power off on a service that is not a virtual server', async () => {
+    const { wrapper } = await mountLoaded({ ...detail, status: ServiceStatus.Active })
+
+    expect(wrapper.find('[data-testid="client-service-force-power-off"]').exists()).toBe(false)
+  })
+
+  it('shows the certificate panel of an Ssl service instead of the hosting account commands', async () => {
+    const certificate = {
+      serviceId: 9, status: 'Issued', productCode: 'dv-1', product: null, termMonths: 12, commonName: 'site.example', sans: [],
+      dcvMethod: 'Http', approverEmail: null, organizationName: null, validationSteps: [], hasCertificate: true, serialNumber: 'AB',
+      notBefore: '2030-01-01T00:00:00Z', notAfter: '2031-01-01T00:00:00Z', failureCode: null, submittedAt: null, checkedAt: null,
+      provisioningRef: 'ord-1', previousProvisioningRef: null, canRevoke: true,
+    }
+    const ssl = {
+      'GET /api/products': () => json([{ id: 2, type: 'Ssl' }]),
+      'GET /api/admin/services/9/certificate': () => json(certificate),
+    }
+    const { wrapper, mock } = await mountLoaded({ ...detail, status: ServiceStatus.Active }, undefined, ssl)
+
+    expect(mock.mock.calls.some(([url]) => String(url).includes('/admin/services/9/certificate'))).toBe(true)
+    expect(wrapper.find('[data-testid="service-certificate-panel"]').exists()).toBe(true)
+    expect(wrapper.find('[data-testid="client-service-reinstall"]').exists()).toBe(false)
+    expect(wrapper.find('[data-testid="client-service-change-package"]').exists()).toBe(false)
+  })
+
+  it('neither asks for a certificate nor shows its panel for a service that is not Ssl', async () => {
+    const vps = { 'GET /api/products': () => json([{ id: 2, type: 'Vps' }]) }
+    const { wrapper, mock } = await mountLoaded({ ...detail, status: ServiceStatus.Active }, undefined, vps)
+
+    expect(mock.mock.calls.some(([url]) => String(url).includes('/certificate'))).toBe(false)
+    expect(wrapper.find('[data-testid="service-certificate-panel"]').exists()).toBe(false)
+  })
+
+  it('offers no reinstall on a service without a provisioned account', async () => {
+    const { wrapper } = await mountLoaded({
+      ...detail,
+      status: ServiceStatus.Active,
+      account: { ...detail.account, provisioningRef: null },
+    })
+
+    expect(wrapper.get('[data-testid="client-service-reinstall"]').attributes('disabled')).toBeDefined()
+  })
+
   it('keeps unsaved edits in other sections after one section is saved', async () => {
     const { wrapper } = await mountLoaded()
 
@@ -553,6 +704,14 @@ describe('ClientServiceDetailView', () => {
     expect(putsOf(mock)).toEqual([
       expect.objectContaining({ url: '/api/services/9/termination-date', body: { terminatedAt: '2030-06-01' } }),
     ])
+  })
+
+  it('shows the date the platform removes a terminated server only when it has one', async () => {
+    const { wrapper: scheduled } = await mountLoaded({ ...detail, platformRemovalScheduledAt: '2030-07-01T00:00:00Z' })
+    const { wrapper: removed } = await mountLoaded(detail)
+
+    expect(scheduled.find('[data-testid="client-service-platform-removal"]').exists()).toBe(true)
+    expect(removed.find('[data-testid="client-service-platform-removal"]').exists()).toBe(false)
   })
 
   it('offers the panel sync on a live service that has an account, and on no other', async () => {

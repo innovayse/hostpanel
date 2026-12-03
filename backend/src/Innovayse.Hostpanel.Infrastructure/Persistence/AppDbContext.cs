@@ -4,6 +4,7 @@ using Innovayse.Hostpanel.Domain.Audit;
 using Innovayse.Hostpanel.Domain.Auth;
 using Innovayse.Hostpanel.Domain.Billing;
 using Innovayse.Hostpanel.Domain.Campaigns;
+using Innovayse.Hostpanel.Domain.Certificates;
 using Innovayse.Hostpanel.Domain.Clients;
 using Innovayse.Hostpanel.Domain.Domains;
 using Innovayse.Hostpanel.Domain.Faqs;
@@ -186,14 +187,32 @@ public sealed class AppDbContext : IdentityDbContext<AppUser>, IHostpanelDbConte
     /// <summary>Gets the fulfilment records: one plugin told one thing about one invoice, and how far it got.</summary>
     public DbSet<FulfilmentRecord> FulfilmentRecords => Set<FulfilmentRecord>();
 
+    /// <summary>Gets the notification channel outbox: one message owed to one channel plugin, and how far it got.</summary>
+    public DbSet<NotificationDelivery> NotificationDeliveries => Set<NotificationDelivery>();
+
+    /// <summary>Gets what staff chose for each notification channel: the event kinds and the language.</summary>
+    public DbSet<NotificationChannelSubscription> NotificationChannelSubscriptions => Set<NotificationChannelSubscription>();
+
+    /// <summary>Gets the clients' consents to be reached by the notification channels, per kind of address.</summary>
+    public DbSet<ClientNotificationConsent> ClientNotificationConsents => Set<ClientNotificationConsent>();
+
+    /// <summary>Gets the accounting event records: one plugin told one change of one billing document, and how far it got.</summary>
+    public DbSet<AccountingEventRecord> AccountingEventRecords => Set<AccountingEventRecord>();
+
     /// <summary>Gets the customers payment gateway modules keep for clients: one per client and module.</summary>
     public DbSet<GatewayCustomer> GatewayCustomers => Set<GatewayCustomer>();
 
     /// <summary>Gets the clients' consents to have a stored payment method charged without them present.</summary>
     public DbSet<CardChargeConsent> CardChargeConsents => Set<CardChargeConsent>();
 
+    /// <summary>Gets the exchange rate snapshots locked for gateway sessions charged in a currency other than the invoice's.</summary>
+    public DbSet<GatewayChargeQuote> GatewayChargeQuotes => Set<GatewayChargeQuote>();
+
     /// <summary>Gets the claims on invoices while a stored payment method charge is in flight.</summary>
     public DbSet<InvoicePaymentClaim> InvoicePaymentClaims => Set<InvoicePaymentClaim>();
+
+    /// <summary>Gets the gateway refunds a plugin accepted but has not paid out yet.</summary>
+    public DbSet<PendingGatewayRefund> PendingGatewayRefunds => Set<PendingGatewayRefund>();
 
     /// <summary>Gets the transactions table.</summary>
     public DbSet<Transaction> Transactions => Set<Transaction>();
@@ -294,6 +313,9 @@ public sealed class AppDbContext : IdentityDbContext<AppUser>, IHostpanelDbConte
     /// <summary>SSL certificate check results.</summary>
     public DbSet<SslCheck> SslChecks => Set<SslCheck>();
 
+    /// <summary>The certificates sold through certificate plugins, one per certificate service.</summary>
+    public DbSet<CertificateOrder> CertificateOrders => Set<CertificateOrder>();
+
     /// <summary>Disk and bandwidth usage stats cached from hosting servers.</summary>
     public DbSet<DiskUsageStat> DiskUsageStats => Set<DiskUsageStat>();
 
@@ -381,6 +403,12 @@ public sealed class AppDbContext : IdentityDbContext<AppUser>, IHostpanelDbConte
     /// purge on uninstall.
     /// </summary>
     public DbSet<PluginDataEntry> PluginDataEntries => Set<PluginDataEntry>();
+
+    /// <summary>Gets the external identities linked to local accounts by sign-in plugins.</summary>
+    public DbSet<ExternalLogin> ExternalLogins => Set<ExternalLogin>();
+
+    /// <summary>Gets the pending external sign-in attempts, each used once and only within its lifetime.</summary>
+    public DbSet<ExternalSignInAttempt> ExternalSignInAttempts => Set<ExternalSignInAttempt>();
 
     /// <summary>
     /// Gets the running totals of each plugin store scope (keys held, characters held, write revision), one row per
@@ -471,6 +499,17 @@ public sealed class AppDbContext : IdentityDbContext<AppUser>, IHostpanelDbConte
             // save, so it takes the same path. PluginStore answers it by writing over the row that won.
             throw new ConcurrencyConflictException(
                 "Another call wrote the same plugin store key concurrently.", ex);
+        }
+        catch (DbUpdateException ex) when (ex.InnerException is PostgresException
+        {
+            SqlState: PostgresErrorCodes.UniqueViolation,
+            ConstraintName: ExternalLoginConfiguration.SubjectIndex or ExternalLoginConfiguration.UserProviderIndex,
+        })
+        {
+            // Two callbacks linked the same external identity, or two identities of one provider to one account, at once:
+            // the same lost race as a concurrent save. The sign-in handler answers it as an identity already linked.
+            throw new ConcurrencyConflictException(
+                "Another sign-in linked the same external identity concurrently.", ex);
         }
         catch (DbUpdateException ex) when (ex.InnerException is PostgresException
         {

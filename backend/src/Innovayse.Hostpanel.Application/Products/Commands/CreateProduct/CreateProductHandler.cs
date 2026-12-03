@@ -3,6 +3,7 @@ using Innovayse.Hostpanel.Application.Common.Interfaces;
 using Innovayse.Hostpanel.Application.Common.Limits;
 using Innovayse.Hostpanel.Application.Products.Extensions;
 using Innovayse.Hostpanel.Domain.Products;
+using Innovayse.Hostpanel.Domain.Products.Enums;
 using Innovayse.Hostpanel.Shared.Models;
 using Microsoft.EntityFrameworkCore;
 
@@ -23,6 +24,9 @@ public sealed class CreateProductHandler
     /// <summary>Refuses the product when the installation already holds as many as the operator allows.</summary>
     private readonly InstanceLimitGuard _limits;
 
+    /// <summary>Tells whether the panel behind a server group supports reseller accounts.</summary>
+    private readonly IProductResellerSupport _reseller;
+
     /// <summary>
     ///     Initializes the handler.
     /// </summary>
@@ -30,9 +34,12 @@ public sealed class CreateProductHandler
     /// <param name="payerCurrency">Resolves the base currency the legacy price fields and columns are in.</param>
     /// <param name="clock">Reads the current moment.</param>
     /// <param name="limits">Refuses the product when the installation already holds as many as the operator allows.</param>
-    public CreateProductHandler(IHostpanelDbContext context, IPayerCurrencyResolver payerCurrency, IClock clock, InstanceLimitGuard limits)
+    /// <param name="reseller">Tells whether the panel behind a server group supports reseller accounts.</param>
+    public CreateProductHandler(
+        IHostpanelDbContext context, IPayerCurrencyResolver payerCurrency, IClock clock, InstanceLimitGuard limits, IProductResellerSupport reseller)
     {
         _limits = limits;
+        _reseller = reseller;
         _context = context;
         _payerCurrency = payerCurrency;
         _clock = clock;
@@ -46,7 +53,8 @@ public sealed class CreateProductHandler
     /// <returns>
     /// The newly created product id, <c>PRODUCT_GROUP_NOT_FOUND</c> when the group does not exist, or
     /// <c>PRODUCT_SKU_ALREADY_IN_USE</c> when another product already holds the SKU, or <c>INSTANCE_PRODUCT_LIMIT_REACHED</c> when the
-    /// installation already holds as many products as <c>Limits:MaxProducts</c> allows.
+    /// installation already holds as many products as <c>Limits:MaxProducts</c> allows, or <c>PRODUCT_RESELLER_NOT_SUPPORTED</c> when the
+    /// product asks for reseller accounts and the panel behind its server group does not support them.
     /// </returns>
     public async Task<Result<int>> HandleAsync(CreateProductCommand cmd, CancellationToken ct)
     {
@@ -61,6 +69,11 @@ public sealed class CreateProductHandler
         if (cmd.Sku is not null && await _context.ProductSkuInUseAsync(cmd.Sku, excludingId: null, ct))
         {
             return Result<int>.FailureCode(HostpanelErrorCodes.PRODUCT_SKU_ALREADY_IN_USE);
+        }
+
+        if (cmd.ProvisionAsReseller && !await _reseller.SupportsAsync(cmd.ServerGroupId, ct))
+        {
+            return Result<int>.FailureCode(HostpanelErrorCodes.PRODUCT_RESELLER_NOT_SUPPORTED);
         }
 
         // The operator's cap on products. Its lock on the count is held until the product is saved and committed below, so a
@@ -92,6 +105,13 @@ public sealed class CreateProductHandler
         product.SetMaxActiveServices(cmd.MaxActiveServices is > 0 ? cmd.MaxActiveServices : null);
         product.SetOnePerClient(cmd.OnePerClient);
         product.SetImages(cmd.ImageId, cmd.RebuildImageIds ?? []);
+        product.SetLicenceProduct(cmd.LicenceProductId);
+        product.SetCertificateServer(cmd.Type is ProductType.Ssl ? cmd.CertificateServerId : null);
+        product.SetPanelOptions(ProductPanelOptions.From(cmd.PanelOptions));
+        product.SetClientMayReinstall(cmd.ClientMayReinstall);
+        product.SetAllowClientForcePowerOff(cmd.AllowClientForcePowerOff);
+        product.SetProvisionAsReseller(cmd.ProvisionAsReseller);
+        product.SetLocations(cmd.LocationIds ?? []);
 
         // Hidden is the Inactive status: the public catalogue and order paths only take active products.
         if (cmd.IsHidden)

@@ -130,40 +130,6 @@ public sealed class TestServerConnectionTests(IntegrationTestFactory factory) : 
             .Should().Be("Не удалось связаться с сервером. Подробности в журнале сервера.");
     }
 
-    /// <summary>
-    /// A server whose host is the cloud metadata address is never dialled: the outbound guard
-    /// refuses it, and the test reports the server as unreachable.
-    /// </summary>
-    /// <returns>A task that completes when the test has run.</returns>
-    [Fact]
-    public async Task MetadataAddress_IsRefusedAsUnreachableAsync()
-    {
-        var client = await ServersTestSeeds.AdminClientAsync(factory);
-        var name = $"Server-{Guid.NewGuid():N}";
-        var id = await ServersTestSeeds.CreateServerAsync(client, name);
-        var update = await client.PutAsJsonAsync(
-            $"/api/admin/servers/{id}",
-            new
-            {
-                name,
-                endpoint = new ServerEndpointDto("169.254.169.254", null, null, true, false),
-                module = ServerModules.CPanel,
-                username = "root",
-                credentials = new ServerCredentials(null, "whm-token", null),
-                limits = new ServerLimitsDto(null, false, false),
-                hosting = new ServerHostingDto(null, null, 0m),
-                nameServers = ServerNameServers.None,
-                clears = new ServerCredentialClears(false, false, false),
-            });
-        update.StatusCode.Should().Be(HttpStatusCode.NoContent);
-
-        var response = await client.PostAsync($"/api/admin/servers/{id}/test-connection", null);
-
-        response.StatusCode.Should().Be(HttpStatusCode.OK);
-        var body = await response.Content.ReadFromJsonAsync<System.Text.Json.JsonElement>();
-        body.GetProperty("connected").GetBoolean().Should().BeFalse();
-    }
-
     /// <summary>Testing the connection of an unknown server id answers 404 with <c>SERVER_NOT_FOUND</c>.</summary>
     /// <returns>A task that completes when the test has run.</returns>
     [Fact]

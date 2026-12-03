@@ -5,6 +5,7 @@ using Innovayse.Hostpanel.Application.Common.Errors;
 using Innovayse.Hostpanel.Application.Common.Interfaces;
 using Innovayse.Hostpanel.Domain.Audit;
 using Innovayse.Hostpanel.Domain.Notifications;
+using Innovayse.Hostpanel.Domain.Notifications.Enums;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 
@@ -246,6 +247,49 @@ public sealed class ExportClientDataTests(IntegrationTestFactory factory) : ICla
         var response = await admin.GetAsync($"/api/clients/{clientId}/export?fields=PROFILEDATA");
 
         response.StatusCode.Should().Be(HttpStatusCode.OK);
+    }
+
+    /// <summary>
+    /// The consent history carries each notification channel consent after the marketing choice, with when it was given,
+    /// withdrawn and withdrawn because the address changed, and never the fingerprint of the address it covers.
+    /// </summary>
+    /// <returns>A task that completes when the test has run.</returns>
+    [Fact]
+    public async Task ExportConsentHistoryCarriesTheChannelConsentFields()
+    {
+        var (clientId, _) = await ClientsTestSeeds.SeedClientAsync(factory);
+        using (var scope = factory.Services.CreateScope())
+        {
+            var context = scope.ServiceProvider.GetRequiredService<IHostpanelDbContext>();
+            var phone = ClientNotificationConsent.Create(clientId, NotificationAddressKind.Phone, true, SeededAt, "fingerprint-of-phone");
+            phone.RevokeForAddressChange(SeededAt.AddHours(1));
+            context.ClientNotificationConsents.Add(phone);
+            context.ClientNotificationConsents.Add(
+                ClientNotificationConsent.Create(clientId, NotificationAddressKind.Email, true, SeededAt.AddHours(2), "fingerprint-of-email"));
+            await context.SaveChangesAsync(CancellationToken.None);
+        }
+
+        var admin = await ClientsTestSeeds.AdminClientAsync(factory);
+
+        var response = await admin.GetAsync($"/api/clients/{clientId}/export?fields=consentHistory");
+
+        response.StatusCode.Should().Be(HttpStatusCode.OK);
+        var rows = (await response.Content.ReadFromJsonAsync<JsonElement>()).GetProperty("consentHistory").EnumerateArray().ToList();
+        rows.Select(r => r.GetProperty("purpose").GetString())
+            .Should().Equal("Marketing", "NotificationChannelsPhone", "NotificationChannelsEmail");
+
+        var phoneRow = rows[1];
+        phoneRow.GetProperty("granted").GetBoolean().Should().BeFalse();
+        phoneRow.GetProperty("grantedAt").GetDateTimeOffset().Should().Be(SeededAt);
+        phoneRow.GetProperty("revokedAt").GetDateTimeOffset().Should().Be(SeededAt.AddHours(1));
+        phoneRow.GetProperty("addressChangedAt").GetDateTimeOffset().Should().Be(SeededAt.AddHours(1));
+
+        var emailRow = rows[2];
+        emailRow.GetProperty("granted").GetBoolean().Should().BeTrue();
+        emailRow.GetProperty("grantedAt").GetDateTimeOffset().Should().Be(SeededAt.AddHours(2));
+
+        rows.Should().OnlyContain(r => !r.TryGetProperty("addressFingerprint", out _), "the fingerprint is the host's, not the client's data");
+        (await response.Content.ReadAsStringAsync()).Should().NotContain("fingerprint-of-");
     }
 
     /// <summary>Writes mail log lines addressed to one address.</summary>

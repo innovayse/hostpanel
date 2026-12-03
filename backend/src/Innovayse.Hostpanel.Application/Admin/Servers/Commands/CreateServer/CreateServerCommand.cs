@@ -20,6 +20,11 @@ namespace Innovayse.Hostpanel.Application.Admin.Servers.Commands.CreateServer;
 /// <param name="Limits">Account capacity and whether the server takes new accounts.</param>
 /// <param name="Hosting">Datacenter, status page and monthly cost.</param>
 /// <param name="NameServers">Nameservers the server's accounts are delegated to.</param>
+/// <param name="PluginSettings">
+/// The values of the per-server fields the module's plugin declares, by key, or <see langword="null"/> for none. A blank value
+/// keeps the stored one, so a stored secret the form never holds is not wiped.
+/// </param>
+/// <param name="ClearedPluginSettings">The keys of the per-server fields whose stored value is removed, or <see langword="null"/> for none.</param>
 public sealed record CreateServerCommand(
     string Name,
     [property: JsonRequired] ServerEndpointDto Endpoint,
@@ -28,4 +33,6 @@ public sealed record CreateServerCommand(
     [property: JsonRequired] ServerCredentials Credentials,
     [property: JsonRequired] ServerLimitsDto Limits,
     [property: JsonRequired] ServerHostingDto Hosting,
-    [property: JsonRequired] ServerNameServers NameServers);
+    [property: JsonRequired] ServerNameServers NameServers,
+    IReadOnlyDictionary<string, string>? PluginSettings = null,
+    IReadOnlyList<string>? ClearedPluginSettings = null);

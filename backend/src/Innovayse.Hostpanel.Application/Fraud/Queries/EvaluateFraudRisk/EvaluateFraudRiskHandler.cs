@@ -25,8 +25,11 @@ public sealed class EvaluateFraudRiskHandler
     /// <summary>The operator's thresholds and limits.</summary>
     private readonly FraudSettingsReader _settings;
 
-    /// <summary>The external scoring service, which adds to the local signals when it is set up.</summary>
-    private readonly IFraudScoringProvider _provider;
+    /// <summary>
+    /// The external scoring services registered with the host, in registration order. The host registers none of its own,
+    /// so the local signals decide alone until a scoring provider is registered.
+    /// </summary>
+    private readonly IReadOnlyList<IFraudScoringProvider> _providers;
 
     /// <summary>The caller's IP address; the query does not state it, and must not.</summary>
     private readonly ICurrentUserService _caller;
@@ -37,19 +40,20 @@ public sealed class EvaluateFraudRiskHandler
     /// <summary>Initializes the handler.</summary>
     /// <param name="context">The module's data context.</param>
     /// <param name="settings">The operator's thresholds and limits.</param>
-    /// <param name="provider">The external scoring service, which adds to the local signals when it is set up.</param>
+    /// <param name="providers">The external scoring services registered with the host; may be empty.</param>
     /// <param name="caller">The caller's IP address; the query does not state it, and must not.</param>
     /// <param name="clock">The clock the lookback and the velocity window are measured from.</param>
     public EvaluateFraudRiskHandler(
         IHostpanelDbContext context,
         FraudSettingsReader settings,
-        IFraudScoringProvider provider,
+        IEnumerable<IFraudScoringProvider> providers,
         ICurrentUserService caller,
         IClock clock)
     {
         _context = context;
         _settings = settings;
-        _provider = provider;
+        ArgumentNullException.ThrowIfNull(providers);
+        _providers = [.. providers];
         _caller = caller;
         _clock = clock;
     }
@@ -75,9 +79,9 @@ public sealed class EvaluateFraudRiskHandler
         var blockList = await _context.BlockListEntries.AsNoTracking().ToListAsync(ct);
         var (otherAccounts, ordersInWindow) = ip is null ? (0, 0) : await CountRecentAsync(ip, email, settings, ct);
 
-        // The external service is asked only when there is an address to ask about; its failure is its adapter's to log, and
+        // An external service is asked only when there is an address to ask about; its failure is its adapter's to log, and
         // the local score decides alone.
-        var external = ip is null ? null : await _provider.ScoreAsync(new FraudProviderContext(ip, email, country), ct);
+        var external = ip is null ? null : await AskProvidersAsync(new FraudProviderContext(query.Kind, ip, email, country), ct);
 
         var local = FraudRiskScorer.Assess(new FraudSignalContext(
             ip, email, country, external?.IpCountry, blockList, otherAccounts, ordersInWindow, settings.MaxAccountsPerIp, settings.VelocityMaxOrders));
@@ -85,6 +89,23 @@ public sealed class EvaluateFraudRiskHandler
 
         var decision = FraudDecisionPolicy.Decide(assessment.Score, settings.ManualReviewRiskScore, settings.AutoRejectRiskScore);
         return Result.Success(new FraudVerdictDto(true, decision, assessment.Score, assessment.Reasons));
+    }
+
+    /// <summary>Asks the registered scoring services in order and keeps the first answer.</summary>
+    /// <param name="context">What the services are asked.</param>
+    /// <param name="ct">Cancellation token.</param>
+    /// <returns>The first assessment given, or <see langword="null"/> when no service is registered or none answered.</returns>
+    private async Task<FraudProviderAssessmentDto?> AskProvidersAsync(FraudProviderContext context, CancellationToken ct)
+    {
+        foreach (var provider in _providers)
+        {
+            if (await provider.ScoreAsync(context, ct) is { } assessment)
+            {
+                return assessment;
+            }
+        }
+
+        return null;
     }
 
     /// <summary>Counts what the fraud log remembers of one IP address.</summary>

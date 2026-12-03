@@ -133,7 +133,15 @@ public sealed class ClientCredit : IClientCredit
 
         var currency = await _db.GetCreditCurrencyAsync(client, ct);
         var line = Transaction.CreateCreditMovement(
-            client.Id, _clock.UtcNow, Describe(change), change.InvoiceId, currency, change.Movement, signedAmount, client.CreditBalance);
+            client.Id,
+            _clock.UtcNow,
+            Describe(change),
+            change.InvoiceId,
+            currency,
+            change.Movement,
+            signedAmount,
+            client.CreditBalance,
+            change.Reference);
         _db.Transactions.Add(line);
         return line;
     }
@@ -158,6 +166,7 @@ public sealed class ClientCredit : IClientCredit
                 CreditMovementType.TopUp => $"Top-up {invoice} paid",
                 CreditMovementType.TopUpRefunded => $"Top-up {invoice} refunded",
                 CreditMovementType.PaymentSurplus => $"Payment beyond {invoice} credited to balance",
+                CreditMovementType.PaymentSurplusReversed => $"Reversed payment beyond {invoice} taken off balance",
                 CreditMovementType.TransactionReversed => "Ledger entry deleted, credit movement undone",
                 CreditMovementType.CreditNoteIssued => $"Credit note issued against {invoice}",
                 CreditMovementType.CreditNoteVoided => $"Credit note against {invoice} voided",

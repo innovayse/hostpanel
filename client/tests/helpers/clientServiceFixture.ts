@@ -7,6 +7,7 @@
 
 import type { ClientService } from '~/types/clientservice'
 import { BillingCycle } from '~/types/billingcycle'
+import { ProductType } from '~/types/producttype'
 import { ServiceStatus } from '~/types/servicestatus'
 
 /**
@@ -33,5 +34,9 @@ export const makeClientService = (overrides: Partial<ClientService> = {}): Clien
   createdAt: '2026-01-01T00:00:00Z',
   suspensionSource: null,
   usage: null,
+  locationId: null,
+  licenceBinding: null,
+  mayReinstall: false,
+  productType: ProductType.SharedHosting,
   ...overrides,
 })

@@ -135,6 +135,7 @@ export const NAV_SECTIONS: readonly NavSection[] = [
           { to: AppRoute.BillingBankTransfers, labelKey: 'nav.billingChildren.bankTransfers', titleKey: 'billing.bankTransfers.heading' },
           { to: AppRoute.BillingCreditNotes, labelKey: 'nav.billingChildren.creditNotes', titleKey: 'billing.creditNotes.heading' },
           { to: AppRoute.BillingRenewals, labelKey: 'nav.billingChildren.renewals', titleKey: 'billing.renewals.heading' },
+          { to: AppRoute.BillingAccountingFailures, labelKey: 'nav.billingChildren.accountingFailures', titleKey: 'billing.accountingFailures.heading' },
         ],
       },
       {
@@ -223,6 +224,7 @@ export const NAV_SECTIONS: readonly NavSection[] = [
           { to: AppRoute.SettingsTldPricing, labelKey: 'nav.settingsChildren.tldPricing', titleKey: 'settings.tldConfigs.tldPricing' },
           { to: AppRoute.SettingsSlides, labelKey: 'nav.settingsChildren.slides' },
           { to: AppRoute.SettingsEmailTemplates, labelKey: 'nav.settingsChildren.emailTemplates', titleKey: 'settings.emailTemplates.emailTemplates' },
+          { to: AppRoute.SettingsNotificationChannels, labelKey: 'nav.settingsChildren.notificationChannels', titleKey: 'notificationChannels.title' },
           { to: AppRoute.IntegrationsPayments, labelKey: 'nav.settingsChildren.gateways' },
           { to: AppRoute.SettingsCurrencies, labelKey: 'nav.settingsChildren.currencies' },
           { to: AppRoute.SettingsTaxRules, labelKey: 'nav.settingsChildren.taxRules', titleKey: 'taxRules.title' },

@@ -13,6 +13,7 @@ import { CLIENT_STATUS_OPTIONS, CONTACT_TYPE_OPTIONS } from '@/lib/constants'
 import { contactTypeTone, statusLabel } from '@/lib/tones'
 import { formatDate, EMPTY_VALUE } from '@/lib/format'
 import { useGeoOptions } from '@/composables/useGeoOptions'
+import { needsPhoneUpdate } from '@/lib/phone'
 import { restrictsAccount, type RestrictiveClientStatus } from '@/lib/clientStatus'
 import { ClientStatus, type ClientSettings } from '@/types/client'
 import type { ContactNotifications } from '@/types/contactnotifications'
@@ -82,6 +83,12 @@ const phone = ref('')
 
 /** Selected phone country ISO2 code. */
 const phoneCountry = ref('US')
+
+/** The phone the client holds today, sent back as it is while the field is left untouched. */
+const storedPhone = ref<string | null>(null)
+
+/** Whether the stored phone is a legacy value the server could not read, so the form asks to update it. */
+const storedPhoneNeedsUpdate = computed(() => needsPhoneUpdate(storedPhone.value))
 
 /** Client status. */
 const status = ref<ClientStatus>(ClientStatus.Active)
@@ -164,10 +171,7 @@ const settings = reactive<ClientSettings>({
 /** Internal admin notes. */
 const adminNotes = ref('')
 
-const { countryOptions, resolvePhoneCode, parsePhone } = useGeoOptions()
-
-/** Resolves the selected country's phone code for the payload. */
-const selectedPhoneCode = computed(() => resolvePhoneCode(phoneCountry.value))
+const { countryOptions, parsePhone, composePhone } = useGeoOptions()
 
 /** Currency options for the UiSelect dropdown. */
 const currencyOptions = computed(() =>
@@ -226,6 +230,7 @@ const populateForm = (): void => {
   clientGroupId.value = c.clientGroupId ?? null
 
   // Phone is stored as one string; split it back into country code and national number.
+  storedPhone.value = c.phone ?? null
   if (c.phone) {
     const parsed = parsePhone(c.phone)
     phoneCountry.value = parsed.countryIso2
@@ -302,7 +307,7 @@ const saveClient = async (): Promise<void> => {
     firstName: firstName.value.trim(),
     lastName: lastName.value.trim(),
     companyName: companyName.value.trim() || null,
-    phone: phone.value.trim() ? `${selectedPhoneCode.value} ${phone.value.trim()}` : null,
+    phone: composePhone(phoneCountry.value, phone.value, storedPhone.value),
     address: {
       street: street.value.trim() || null,
       address2: address2.value.trim() || null,
@@ -404,6 +409,14 @@ onBeforeUnmount(() => {
           v-model:country-code="phoneCountry"
           data-testid="client-profile-phone"
         />
+        <UiText
+          v-if="storedPhoneNeedsUpdate"
+          :tone="UiTextTone.Warning"
+          :size="UiTextSize.Sm"
+          data-testid="client-profile-phone-update-hint"
+        >
+          {{ t('shared.phoneNeedsUpdate') }}
+        </UiText>
       </template>
       <template #field-status>
         <UiSelect data-testid="client-profile-status" v-model="status" :options="statusOptions" :placeholder="t('shared.status')" />

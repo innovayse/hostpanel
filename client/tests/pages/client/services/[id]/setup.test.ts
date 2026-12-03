@@ -111,4 +111,14 @@ describe('hosting setup page', () => {
 
     expect(wrapper.find(WIZARD).exists()).toBe(false)
   })
+
+  it('sends a licence service to its own page and never offers the hosting wizard', async () => {
+    table[`GET ${SERVICE_PATH}`] = { body: pendingService({ username: null, licenceBinding: '203.0.113.7' }) }
+    stubClientRuntime({ params: { id: '4' } })
+
+    const wrapper = await mountPage(SetupPage)
+
+    await waitUntil(() => expect(navigate).toHaveBeenCalledWith(clientServicePath(4), { replace: true }))
+    expect(wrapper.find(WIZARD).exists()).toBe(false)
+  })
 })

@@ -1,15 +1,18 @@
 using Innovayse.Hostpanel.Application.Admin.Servers.Commands.SyncServerAccountCountsCron;
 using Innovayse.Hostpanel.Application.Billing.Commands.CheckOverdueInvoicesCron;
+using Innovayse.Hostpanel.Application.Billing.Commands.DispatchAccountingEventsCron;
 using Innovayse.Hostpanel.Application.Billing.Commands.DispatchFulfilmentCron;
 using Innovayse.Hostpanel.Application.Billing.Commands.ProcessBillableItemsCron;
 using Innovayse.Hostpanel.Application.Billing.Commands.ProcessRenewalsCron;
 using Innovayse.Hostpanel.Application.Billing.Commands.ReconcileGatewayPaymentsCron;
+using Innovayse.Hostpanel.Application.Billing.Commands.SettlePendingGatewayRefundsCron;
 using Innovayse.Hostpanel.Application.Billing.Commands.SendRenewalRemindersCron;
 using Innovayse.Hostpanel.Application.Billing.Commands.SuspendOverdueServicesCron;
 using Innovayse.Hostpanel.Application.Billing.Currencies.Commands.UpdateExchangeRatesCron;
 using Innovayse.Hostpanel.Application.Clients.Commands.RecheckVatNumbersCron;
 using Innovayse.Hostpanel.Application.Common;
 using Innovayse.Hostpanel.Application.Provisioning.Commands.AutoTerminateSuspendedCron;
+using Innovayse.Hostpanel.Application.Provisioning.Commands.RetryPendingLicencesCron;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 
@@ -56,8 +59,11 @@ public sealed class BillingScheduledJobsStartup : IHostedService
         await jobs.StartAsync<SuspendOverdueServicesCronCommand>(schedules.SuspendOverdueServices, cancellationToken);
         await jobs.StartAsync<SyncServerAccountCountsCronCommand>(schedules.SyncServerAccountCounts, cancellationToken);
         await jobs.StartAsync<AutoTerminateSuspendedCronCommand>(schedules.AutoTerminateSuspended, cancellationToken);
+        await jobs.StartAsync<RetryPendingLicencesCronCommand>(schedules.RetryPendingLicences, cancellationToken);
         await jobs.StartAsync<ReconcileGatewayPaymentsCronCommand>(schedules.ReconcileGatewayPayments, cancellationToken);
+        await jobs.StartAsync<SettlePendingGatewayRefundsCronCommand>(schedules.SettlePendingGatewayRefunds, cancellationToken);
         await jobs.StartAsync<DispatchFulfilmentCronCommand>(schedules.DispatchFulfilment, cancellationToken);
+        await jobs.StartAsync<DispatchAccountingEventsCronCommand>(schedules.DispatchAccountingEvents, cancellationToken);
     }
 
     /// <summary>

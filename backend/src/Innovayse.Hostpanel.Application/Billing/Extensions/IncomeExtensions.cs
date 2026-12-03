@@ -45,7 +45,9 @@ public static class IncomeExtensions
 
         var moved = context.InvoiceTransactions
             .AsNoTracking()
-            .Where(t => t.Type == InvoiceTransactionType.Payment || t.Type == InvoiceTransactionType.Refund)
+            .Where(t => t.Type == InvoiceTransactionType.Payment
+                || t.Type == InvoiceTransactionType.Refund
+                || t.Type == InvoiceTransactionType.Reversal)
             .Join(
                 context.Invoices.AsNoTracking(),
                 t => t.InvoiceId,

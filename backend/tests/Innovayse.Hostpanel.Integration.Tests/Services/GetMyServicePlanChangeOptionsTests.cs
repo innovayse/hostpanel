@@ -5,6 +5,7 @@ using Innovayse.Hostpanel.Application.Common.Errors;
 using Innovayse.Hostpanel.Application.Common.Interfaces;
 using Innovayse.Hostpanel.Domain.Products;
 using Innovayse.Hostpanel.Domain.Products.Enums;
+using Innovayse.Hostpanel.Domain.Services;
 using Innovayse.Hostpanel.Domain.Services.Enums;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
@@ -77,6 +78,39 @@ public sealed class GetMyServicePlanChangeOptionsTests(IntegrationTestFactory fa
         var down = options.Single(o => o.GetProperty("productId").GetInt32() == cheaper);
         down.GetProperty("type").GetString().Should().Be(nameof(ServiceChangeType.Downgrade));
         down.GetProperty("prorationAmount").GetDecimal().Should().Be(ServiceChangeTestSeeds.ExpectedProration(10m, 4m, seeded.NextRenewalAt));
+    }
+
+    /// <summary>
+    /// The options the target plan offers too are carried at its prices and counted in the new amount; the others are
+    /// listed as dropped.
+    /// </summary>
+    /// <returns>A task that completes when the test has run.</returns>
+    [Fact]
+    public async Task QuotesCarriedAndDroppedOptions_AndCountsTheCarriedOnes()
+    {
+        var (owner, clientId) = await ServicesTestSeeds.RegisterOwnerAsync(factory, "options-carry");
+        var seeded = await ServiceChangeTestSeeds.SeedServiceAsync(
+            factory,
+            clientId,
+            10m,
+            20m,
+            options: [new ServiceOptionTerms(1, 1, "Disk", "50 GB", 1, null, 3m), new ServiceOptionTerms(2, 2, "Backups", "Daily", 1, null, 2m)]);
+        await ServiceChangeTestSeeds.AddOptionGroupAsync(factory, seeded.ToProductId, "Disk", "50 GB", 4m);
+
+        var response = await owner.GetAsync(RouteOf(seeded.ServiceId));
+
+        response.StatusCode.Should().Be(HttpStatusCode.OK);
+        var pro = (await response.Content.ReadFromJsonAsync<JsonElement>()).EnumerateArray()
+            .Single(o => o.GetProperty("productId").GetInt32() == seeded.ToProductId);
+        pro.GetProperty("planPrice").GetDecimal().Should().Be(20m);
+        pro.GetProperty("newRecurringAmount").GetDecimal().Should().Be(24m);
+        pro.GetProperty("prorationAmount").GetDecimal().Should().Be(ServiceChangeTestSeeds.ExpectedProration(10m, 24m, seeded.NextRenewalAt));
+        var carried = pro.GetProperty("carriedOptions").EnumerateArray().Should().ContainSingle().Subject;
+        carried.GetProperty("groupName").GetString().Should().Be("Disk");
+        carried.GetProperty("recurringAmount").GetDecimal().Should().Be(4m);
+        var dropped = pro.GetProperty("droppedOptions").EnumerateArray().Should().ContainSingle().Subject;
+        dropped.GetProperty("groupName").GetString().Should().Be("Backups");
+        dropped.GetProperty("recurringAmount").GetDecimal().Should().Be(2m);
     }
 
     /// <summary>

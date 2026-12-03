@@ -1,4 +1,5 @@
 using FluentValidation;
+using Innovayse.Hostpanel.Application.Common.Interfaces;
 using Innovayse.Hostpanel.Application.Common.Validators;
 using Innovayse.Hostpanel.Application.Resources;
 using Microsoft.Extensions.Localization;
@@ -10,7 +11,8 @@ public sealed class ModifyDomainContactValidator : LocalizedValidator<ModifyDoma
 {
     /// <summary>Initializes validator with localization service.</summary>
     /// <param name="localizer">String localizer for validation messages.</param>
-    public ModifyDomainContactValidator(IStringLocalizer<ApplicationValidationMessages> localizer)
+    /// <param name="phones">Parses and validates phone numbers.</param>
+    public ModifyDomainContactValidator(IStringLocalizer<ApplicationValidationMessages> localizer, IPhoneNumberNormalizer phones)
         : base(localizer)
     {
         RuleFor(x => x.DomainId).GreaterThan(0).WithMessage(L["DomainIdRequired"]);
@@ -20,6 +22,7 @@ public sealed class ModifyDomainContactValidator : LocalizedValidator<ModifyDoma
             .NotEmpty().WithMessage(L["DomainContactEmailRequired"])
             .EmailAddress().WithMessage(L["DomainContactEmailInvalid"]);
         RuleFor(x => x.Phone).NotEmpty().WithMessage(L["DomainContactPhoneRequired"]);
+        RuleFor(x => x.Phone).MustBePhoneNumber(phones, x => x.Country, L["PhoneNumberInvalid"]);
         RuleFor(x => x.Address1).NotEmpty().WithMessage(L["DomainContactAddress1Required"]);
         RuleFor(x => x.City).NotEmpty().WithMessage(L["DomainContactCityRequired"]);
         RuleFor(x => x.State).NotEmpty().WithMessage(L["DomainContactStateRequired"]);

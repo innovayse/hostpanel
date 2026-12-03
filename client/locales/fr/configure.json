@@ -8,6 +8,24 @@
     "setupFees": "Frais d'installation",
     "totalDueToday": "Total à payer aujourd'hui",
     "haveQuestions": "Des questions ? Contactez notre équipe commerciale.",
-    "clickHere": "Cliquez ici"
+    "clickHere": "Cliquez ici",
+    "chooseLocation": "Choisissez l'emplacement",
+    "location": "Emplacement",
+    "locationsUnavailable": "Les emplacements de ce produit ne peuvent pas être lus pour le moment. Réessayez plus tard.",
+    "licenceBinding": {
+      "title": "Serveur sous licence",
+      "label": "Adresse IP ou nom d'hôte du serveur",
+      "placeholder": "203.0.113.10 ou server.example.com",
+      "help": "La licence est émise uniquement pour ce serveur. Saisissez son adresse IP publique ou un nom d'hôte tel que server.example.com. Vous pourrez la modifier plus tard.",
+      "summary": "Adresse sous licence"
+    },
+    "sshKey": {
+      "title": "Clé SSH",
+      "label": "Clé publique SSH",
+      "placeholder": "ssh-ed25519 AAAA... nom",
+      "help": "Ce serveur n'a pas de mot de passe. Vous vous connectez en root avec la clé privée correspondante. Collez la ligne de la clé publique (elle commence par ssh-ed25519), jamais la clé privée.",
+      "invalid": "Ce n'est pas une clé publique ED25519 valide. Collez la ligne unique qui commence par ssh-ed25519.",
+      "summary": "Clé SSH"
+    }
   }
 }

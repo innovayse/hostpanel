@@ -5,6 +5,8 @@
  */
 
 import { buildQuery, useApi } from '@/composables/useApi'
+import type { CertificateProductDto } from '@/types/certificate'
+import type { LicenceProductDto } from '@/types/licence'
 import type { PaginatedList } from '@/types/paginatedlist'
 import type {
   ServerDto,
@@ -14,8 +16,10 @@ import type {
   ServerModuleOptionDto,
   ServerOptionDto,
   ServerPayload,
+  ServerPluginSettingDto,
   TestConnectionResultDto,
   VirtualServerImageDto,
+  VirtualServerLocationDto,
   VirtualServerPlanDto,
   VirtualServerReconciliationRowDto,
 } from '@/types/server'
@@ -64,6 +68,16 @@ export const useServersApi = () => {
    */
   const listServerModules = (): Promise<ServerModuleOptionDto[]> =>
     request<ServerModuleOptionDto[]>(ApiPath.AdminServerModules)
+
+  /**
+   * Reads the per-server fields a module's plugin declares, with what a server has saved for them; a secret comes back only as set.
+   *
+   * @param module - The module chosen on the form.
+   * @param serverId - The server being edited; omitted for a new one.
+   * @returns The fields in declared order, empty when the module has none.
+   */
+  const getServerPluginSettings = (module: string, serverId?: number): Promise<ServerPluginSettingDto[]> =>
+    request<ServerPluginSettingDto[]>(`${ApiPath.AdminServerPluginSettings}${buildQuery({ module, serverId })}`)
 
   /**
    * Creates a server.
@@ -212,6 +226,16 @@ export const useServersApi = () => {
     request<VirtualServerImageDto[]>(`${ApiPath.AdminServers}/${id}/virtual-server/images`)
 
   /**
+   * Lists the locations the virtual server platform behind a server can create a server in. Rejects with
+   * `PANEL_OPERATION_NOT_SUPPORTED` when the plugin does not declare the location catalogue.
+   *
+   * @param id - Server id.
+   * @returns The locations, each once.
+   */
+  const listVirtualServerLocations = (id: number): Promise<VirtualServerLocationDto[]> =>
+    request<VirtualServerLocationDto[]>(`${ApiPath.AdminServers}/${id}/virtual-server/locations`)
+
+  /**
    * Compares the servers the virtual server platform behind a server holds with the host's services. Read only.
    *
    * @param id - Server id.
@@ -220,10 +244,31 @@ export const useServersApi = () => {
   const listVirtualServerRemoteServers = (id: number): Promise<VirtualServerReconciliationRowDto[]> =>
     request<VirtualServerReconciliationRowDto[]>(`${ApiPath.AdminServers}/${id}/virtual-server/remote-servers`)
 
+  /**
+   * Lists the products the licence reseller account behind a server sells. Rejects with `SERVER_NOT_LICENCE` when the
+   * server's module is not a licence plugin.
+   *
+   * @param id - Server id.
+   * @returns The vendor's products, each with what it can be bound to.
+   */
+  const listLicenceProducts = (id: number): Promise<LicenceProductDto[]> =>
+    request<LicenceProductDto[]>(`${ApiPath.AdminServers}/${id}/licence/products`)
+
+  /**
+   * Lists the products the certificate authority account behind a server sells. Rejects with `SERVER_NOT_CERTIFICATE` when the
+   * server's module is not a certificate plugin.
+   *
+   * @param id - Server id.
+   * @returns The authority's products, each with its validation level, coverage, terms and cost.
+   */
+  const listCertificateProducts = (id: number): Promise<CertificateProductDto[]> =>
+    request<CertificateProductDto[]>(`${ApiPath.AdminServers}/${id}/certificate/products`)
+
   return {
     listServers,
     listServerOptions,
     listServerModules,
+    getServerPluginSettings,
     createServer,
     updateServer,
     deleteServer,
@@ -240,6 +285,9 @@ export const useServersApi = () => {
     scanServerSshHostKey,
     listVirtualServerPlans,
     listVirtualServerImages,
+    listVirtualServerLocations,
     listVirtualServerRemoteServers,
+    listLicenceProducts,
+    listCertificateProducts,
   }
 }

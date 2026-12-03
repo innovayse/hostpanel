@@ -8,6 +8,24 @@
     "setupFees": "Setup Fees",
     "totalDueToday": "Total Due Today",
     "haveQuestions": "Have questions? Contact our sales team.",
-    "clickHere": "Click here"
+    "clickHere": "Click here",
+    "chooseLocation": "Choose Location",
+    "location": "Location",
+    "locationsUnavailable": "The locations for this product cannot be read right now. Please try again later.",
+    "licenceBinding": {
+      "title": "Licensed server",
+      "label": "Server IP address or host name",
+      "placeholder": "203.0.113.10 or server.example.com",
+      "help": "The licence is issued for this server only. Enter its public IP address or a host name such as server.example.com. You can change it later.",
+      "summary": "Licensed address"
+    },
+    "sshKey": {
+      "title": "SSH key",
+      "label": "SSH public key",
+      "placeholder": "ssh-ed25519 AAAA... name",
+      "help": "This server has no password. You sign in as root with the matching private key. Paste the public key line (starting with ssh-ed25519), never the private key.",
+      "invalid": "This is not a valid ED25519 public key. Paste the single line that starts with ssh-ed25519.",
+      "summary": "SSH key"
+    }
   }
 }

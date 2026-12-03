@@ -415,7 +415,6 @@ Common causes:
 |---|---|
 | Secret still `CHANGE_ME` or too short | `JWT_SECRET`, `ENCRYPTION_KEY`, `SESSION_ENCRYPTION_KEY` or `HOSTPANEL_BACKCHANNEL_LOGOUT_KEY` holds a placeholder. Generate a real value with `openssl rand`. |
 | `SMTP_ENCRYPTION` invalid | Value is unset, misspelled or not one of `tls`, `ssl`, `none`. |
-| Only one of an optional pair is set | e.g. `TELEGRAM_BOT_TOKEN` set but `TELEGRAM_CHAT_ID` empty. Set both or clear both. |
 
 **Certificates are not issued**
 

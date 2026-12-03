@@ -35,7 +35,7 @@ public sealed class GetServerSshSettingsTests(IntegrationTestFactory factory) : 
         var admin = await SshAdminTestSupport.AdminAsync(factory);
         var created = await admin.PostAsJsonAsync(
             "/api/admin/servers",
-            ServersTestSeeds.ServerBody($"plain-{Guid.NewGuid():N}", hostname: "plain.example.test", module: ServerModules.CPanel));
+            ServersTestSeeds.ServerBody($"plain-{Guid.NewGuid():N}", hostname: "plain.example.test", module: TestPanelModules.Primary));
         created.EnsureSuccessStatusCode();
         var serverId = await created.Content.ReadFromJsonAsync<int>();
 

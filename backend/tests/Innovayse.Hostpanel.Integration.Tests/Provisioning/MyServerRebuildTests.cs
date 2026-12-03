@@ -156,4 +156,54 @@ public sealed class MyServerRebuildTests(IntegrationTestFactory factory) : IClas
         var entry = entries.Should().ContainSingle(d => d.StartsWith("Rebuilt", StringComparison.Ordinal)).Which;
         entry.Should().Contain($"#{owner.ServiceId}").And.Contain("Debian 12").And.NotContain(sentPassword).And.NotContain("platform-made-secret");
     }
+
+    /// <summary>
+    /// A platform that rebuilds with no root password applied none of the requested one: the client gets no password, and the service
+    /// drops any it held and is marked as reached only with its SSH key.
+    /// </summary>
+    /// <returns>A task that completes when the assertions have run.</returns>
+    [Fact]
+    public async Task SshKeyOnlyAnswer_KeepsNoPasswordAndMarksTheServiceAsync()
+    {
+        var gateway = new FakeVirtualServerGateway { SshKeyOnlyAnswer = true };
+        var owner = await VirtualServerTestSeeds.OwnerWithServerAsync(factory, VirtualServerTestSeeds.Host(factory, gateway), "srv-rebuild-keyonly");
+
+        var response = await owner.Http.PostAsJsonAsync($"{owner.Route}/rebuild", new { imageId = "img-debian" });
+
+        response.StatusCode.Should().Be(HttpStatusCode.OK);
+        (await response.Content.ReadFromJsonAsync<JsonElement>()).GetProperty("password").ValueKind.Should().Be(JsonValueKind.Null);
+        using var scope = factory.Services.CreateScope();
+        var context = scope.ServiceProvider.GetRequiredService<IHostpanelDbContext>();
+        var service = await context.ClientServices.AsNoTracking().SingleAsync(s => s.Id == owner.ServiceId);
+        service.SshKeyOnly.Should().BeTrue();
+        service.Password.Should().BeNull();
+    }
+    /// <summary>
+    /// A key-only server rebuilt by a platform that answers with a root password becomes an ordinary server: the key-only flag is
+    /// cleared and the client is shown the new root password, as on any rebuild.
+    /// </summary>
+    /// <returns>A task that completes when the assertions have run.</returns>
+    [Fact]
+    public async Task KeyOnlyServer_RebuiltWithAPassword_ClearsTheFlagAndAnswersThePasswordAsync()
+    {
+        var gateway = new FakeVirtualServerGateway();
+        var owner = await VirtualServerTestSeeds.OwnerWithServerAsync(factory, VirtualServerTestSeeds.Host(factory, gateway), "srv-rebuild-unkey");
+        using (var seed = factory.Services.CreateScope())
+        {
+            var seedContext = seed.ServiceProvider.GetRequiredService<IHostpanelDbContext>();
+            (await seedContext.ClientServices.SingleAsync(s => s.Id == owner.ServiceId)).MarkSshKeyOnly();
+            await seedContext.SaveChangesAsync(CancellationToken.None);
+        }
+
+        var response = await owner.Http.PostAsJsonAsync($"{owner.Route}/rebuild", new { imageId = "img-debian" });
+
+        response.StatusCode.Should().Be(HttpStatusCode.OK);
+        var body = await response.Content.ReadFromJsonAsync<JsonElement>();
+        var sentPassword = gateway.Received.OfType<VirtualServerRebuildOrder>().Single().RootPassword;
+        body.GetProperty("password").GetString().Should().Be(sentPassword);
+        body.GetProperty("sshKeyOnly").GetBoolean().Should().BeFalse();
+        using var scope = factory.Services.CreateScope();
+        var context = scope.ServiceProvider.GetRequiredService<IHostpanelDbContext>();
+        (await context.ClientServices.AsNoTracking().SingleAsync(s => s.Id == owner.ServiceId)).SshKeyOnly.Should().BeFalse();
+    }
 }

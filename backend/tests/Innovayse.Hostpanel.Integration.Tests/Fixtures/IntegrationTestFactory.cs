@@ -4,6 +4,7 @@ using Innovayse.Hostpanel.Application.Common.Interfaces;
 using Innovayse.Hostpanel.Domain.Auth;
 using Innovayse.Hostpanel.Infrastructure.Auth;
 using Innovayse.Hostpanel.Infrastructure.Persistence;
+using Innovayse.Hostpanel.Infrastructure.Plugins;
 using JasperFx.CommandLine;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Identity;
@@ -151,6 +152,12 @@ public sealed class IntegrationTestFactory : WebApplicationFactory<Program>, IAs
             services.AddScoped<IRegistrarProviderFactory, StubRegistrarProviderFactory>();
             services.RemoveAll<IRegistrarModuleCatalogue>();
             services.AddSingleton<IRegistrarModuleCatalogue, FakeRegistrarModuleCatalogue>();
+
+            // The panels the provisioning doubles stand in for are listed in the module catalog, as an installed panel plugin's
+            // modules would be, so a server created through the admin routes may name them.
+            services.RemoveAll<IServerModuleCatalog>();
+            services.AddScoped<IServerModuleCatalog>(sp => new TestServerModuleCatalog(
+                new ServerModuleCatalog(sp.GetRequiredService<PluginRegistry>())));
 
             // Replace real control panel provisioning provider with a no-op stub.
             services.RemoveAll<IProvisioningProvider>();

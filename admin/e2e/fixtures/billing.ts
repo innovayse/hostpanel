@@ -22,6 +22,7 @@ export const createdInvoice: InvoiceDetail = {
   },
   amounts: { subTotal: 240, credit: 0, tax: 0, taxRate: 0, total: 240 },
   amountDue: 240,
+  refundableAmount: 0,
   creditableAmount: 0,
   isCreditTopUp: false,
   reverseCharge: false,
@@ -30,6 +31,7 @@ export const createdInvoice: InvoiceDetail = {
   notes: null,
   items: [{ id: 1, description: 'Managed hosting', unitPrice: 120, quantity: 2, amount: 240, taxRate: 0, taxAmount: 0, sku: null }],
   transactions: [],
+  pendingRefunds: [],
 }
 
 /** `GET /api/billing/client/7` before anything was created. */

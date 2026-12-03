@@ -49,7 +49,7 @@ export interface ServiceChangeRequestItem {
   prorationAmount: number
   /** ISO 4217 code of the client's billing currency. */
   currencyCode: string
-  /** The new plan's recurring price per cycle, in `currencyCode`. */
+  /** What the service is billed per cycle on the new plan: its price plus `carriedOptions`, in `currencyCode`. */
   newRecurringAmount: number
   /** Proration invoice of an upgrade, null when there is none. */
   invoiceId: number | null
@@ -59,6 +59,24 @@ export interface ServiceChangeRequestItem {
   createdAt: string
   /** UTC timestamp when it was completed or rejected, null while open. */
   resolvedAt: string | null
+  /** The service's options carried over to the new plan, at its prices. */
+  carriedOptions: ServiceChangeOptionLine[]
+  /** The service's options the new plan does not offer, at what they cost on the old plan. */
+  droppedOptions: ServiceChangeOptionLine[]
+}
+
+/** One configurable option a plan change request carries over or drops. */
+export interface ServiceChangeOptionLine {
+  /** The option group's question. */
+  groupName: string
+  /** The option chosen, or null for a quantity or text group that holds none. */
+  optionName: string | null
+  /** How many units; 1 for every type but a quantity group. */
+  quantity: number
+  /** The value typed for a text group, or null. */
+  textValue: string | null
+  /** What the option adds to every renewal, in the request's currency. */
+  recurringAmount: number
 }
 
 /** What staff decide about a plan change request. */

@@ -1,7 +1,6 @@
 using Hostpanel.Sdk.Plugins.Manifest;
 using Innovayse.Hostpanel.Application.Admin.Plugins.Common;
 using Innovayse.Hostpanel.Application.Services.Common;
-using Innovayse.Hostpanel.Domain.Servers;
 using Innovayse.Hostpanel.Infrastructure.Plugins;
 using Microsoft.Extensions.Logging.Abstractions;
 
@@ -38,13 +37,27 @@ public sealed class ServerPanelPluginReaderTests
         reader.Find("hestiacp")!.IconVersion.Should().Be(withIcon.Manifest.Version);
     }
 
-    /// <summary>The module the host provisions itself, with no plugin declaring it, has no serving plugin.</summary>
+    /// <summary>A plugin that declares the force power off capability is reported as offering it; one that does not, is not.</summary>
     [Fact]
-    public void Find_BuiltInModuleNoPluginServes_IsNull()
+    public void Find_PowerOffCapability_IsReported()
+    {
+        var withPowerOff = ReaderOver(PanelPluginHarness.Plugin(
+            "cloud", Implementation, ["cloudvm"],
+            [PluginCapabilities.ProvisioningPanel, PluginCapabilities.VirtualServer, PluginCapabilities.VirtualServerPowerOff]));
+        var without = ReaderOver(PanelPluginHarness.Plugin(
+            "cloud", Implementation, ["cloudvm"], [PluginCapabilities.ProvisioningPanel, PluginCapabilities.VirtualServer]));
+
+        withPowerOff.Find("cloudvm")!.SupportsForcePowerOff.Should().BeTrue();
+        without.Find("cloudvm")!.SupportsForcePowerOff.Should().BeFalse();
+    }
+
+    /// <summary>A module no installed plugin declares has no serving plugin.</summary>
+    [Fact]
+    public void Find_ModuleNoPluginDeclares_IsNull()
     {
         var reader = ReaderOver(PanelPluginHarness.Plugin("hestia", Implementation, ["hestiacp"], [PluginCapabilities.ProvisioningPanel]));
 
-        reader.Find(ServerModules.CPanel).Should().BeNull();
+        reader.Find(TestPanelModules.Primary).Should().BeNull();
     }
 
     /// <summary>A plugin that declares the module but not the panel capability does not serve it.</summary>

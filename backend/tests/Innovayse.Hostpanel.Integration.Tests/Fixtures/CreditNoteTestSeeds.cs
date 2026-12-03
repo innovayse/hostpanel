@@ -180,7 +180,7 @@ public static class CreditNoteTestSeeds
         var context = scope.ServiceProvider.GetRequiredService<IHostpanelDbContext>();
         var invoice = await context.Invoices.Include(i => i.Transactions).SingleAsync(i => i.Id == invoiceId);
         var note = CreditNote.Create(
-            invoice, [CreditNoteItem.Create("Draft line", 5m, 1, invoice.Currency)], CreditNoteMethod.AccountCredit, Reason, TestMoments.Seeded);
+            invoice, [CreditNoteItem.Create("Draft line", 5m, 1, invoice.Currency)], CreditNoteMethod.AccountCredit, Reason, TestMoments.Seeded, 0m);
         context.CreditNotes.Add(note);
         await context.SaveChangesAsync(CancellationToken.None);
         return note.Id;

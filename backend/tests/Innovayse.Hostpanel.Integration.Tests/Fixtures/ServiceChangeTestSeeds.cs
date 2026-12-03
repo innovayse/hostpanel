@@ -40,6 +40,7 @@ public static class ServiceChangeTestSeeds
     /// <param name="toSku">The other product's SKU, or <see langword="null"/> for none.</param>
     /// <param name="toMetadata">The other product's metadata JSON object text, or <see langword="null"/> for none.</param>
     /// <param name="quantity">The quantity the service is held with.</param>
+    /// <param name="options">The configurable options the service is ordered with, or <see langword="null"/> for none; <paramref name="fromPrice"/> must cover them.</param>
     /// <returns>The seeded ids and prices.</returns>
     public static async Task<SeededPlanChange> SeedServiceAsync(
         IntegrationTestFactory factory,
@@ -52,7 +53,8 @@ public static class ServiceChangeTestSeeds
         ProductType toType = ProductType.SharedHosting,
         string? toSku = null,
         string? toMetadata = null,
-        int quantity = 1)
+        int quantity = 1,
+        IReadOnlyList<ServiceOptionTerms>? options = null)
     {
         using var scope = factory.Services.CreateScope();
         var context = scope.ServiceProvider.GetRequiredService<IHostpanelDbContext>();
@@ -75,7 +77,7 @@ public static class ServiceChangeTestSeeds
         await context.SaveChangesAsync(CancellationToken.None);
 
         var service = ClientService.CreateOrdered(
-            ownerId, from.Id, BillingCycle.Monthly, null, fromPrice, fromPrice, null, null, now);
+            ownerId, from.Id, BillingCycle.Monthly, null, fromPrice, fromPrice, null, null, now, options: options);
         if (provisioned)
         {
             var server = await ProvisioningTestSeeds.SeedServerAsync(context);
@@ -114,9 +116,11 @@ public static class ServiceChangeTestSeeds
     /// <param name="seeded">The seeded service.</param>
     /// <param name="status">The status to leave the request in: Pending, Approved, Completed or Rejected.</param>
     /// <param name="invoiceId">The proration invoice an approved upgrade waits for, or <see langword="null"/> for none.</param>
+    /// <param name="options">The options the request carries over and drops, or <see langword="null"/> for none; the carried ones are added to the new amount.</param>
     /// <returns>The new request's id.</returns>
     public static async Task<int> SeedRequestAsync(
-        IntegrationTestFactory factory, SeededPlanChange seeded, ServiceChangeStatus status, int? invoiceId = null)
+        IntegrationTestFactory factory, SeededPlanChange seeded, ServiceChangeStatus status, int? invoiceId = null,
+        ServiceOptionCarryOver? options = null)
     {
         using var scope = factory.Services.CreateScope();
         var context = scope.ServiceProvider.GetRequiredService<IHostpanelDbContext>();
@@ -130,8 +134,9 @@ public static class ServiceChangeTestSeeds
             seeded.ToProductId,
             new ProratedPlanChange(type, ExpectedProration(seeded.FromPrice, seeded.ToPrice, seeded.NextRenewalAt)),
             "USD",
-            seeded.ToPrice,
-            now);
+            seeded.ToPrice + (options?.CarriedAmount ?? 0m),
+            now,
+            options);
         if (status is ServiceChangeStatus.Rejected)
         {
             request.Reject("Not now", now);
@@ -208,7 +213,26 @@ public static class ServiceChangeTestSeeds
     {
         using var scope = factory.Services.CreateScope();
         var context = scope.ServiceProvider.GetRequiredService<IHostpanelDbContext>();
-        return await context.ClientServices.AsNoTracking().FirstAsync(s => s.Id == serviceId);
+        return await context.ClientServices.AsNoTracking().Include(s => s.Options).FirstAsync(s => s.Id == serviceId);
+    }
+
+    /// <summary>Gives a product a dropdown option group holding one fixed-price option.</summary>
+    /// <param name="factory">The test host.</param>
+    /// <param name="productId">The product.</param>
+    /// <param name="groupName">The group's question.</param>
+    /// <param name="optionName">The option's name.</param>
+    /// <param name="monthlyPrice">The option's monthly price in the base currency.</param>
+    /// <returns>The group's and the option's ids.</returns>
+    public static async Task<(int GroupId, int OptionId)> AddOptionGroupAsync(
+        IntegrationTestFactory factory, int productId, string groupName, string optionName, decimal monthlyPrice)
+    {
+        using var scope = factory.Services.CreateScope();
+        var context = scope.ServiceProvider.GetRequiredService<IHostpanelDbContext>();
+        var group = ProductOptionGroup.Create(productId, groupName, ProductOptionType.Dropdown, false, 0, null, null);
+        var option = group.AddOption(optionName, monthlyPrice, ProductOptionPriceType.Fixed, 0m, 0);
+        context.ProductOptionGroups.Add(group);
+        await context.SaveChangesAsync(CancellationToken.None);
+        return (group.Id, option.Id);
     }
 
     /// <summary>Reads a client's credit balance.</summary>

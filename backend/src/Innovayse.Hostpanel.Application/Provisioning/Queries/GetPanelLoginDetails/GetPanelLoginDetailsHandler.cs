@@ -39,6 +39,6 @@ public sealed class GetPanelLoginDetailsHandler
         }
 
         var value = credentials.Value!;
-        return Result<PanelLoginDetailsDto>.Success(new PanelLoginDetailsDto(value.Username, value.Domain, value.ServerIp, value.CpanelUrl));
+        return Result<PanelLoginDetailsDto>.Success(new PanelLoginDetailsDto(value.Username, value.Domain, value.ServerIp, value.PanelUrl));
     }
 }

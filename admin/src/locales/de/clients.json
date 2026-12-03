@@ -292,6 +292,7 @@
     "noQuotesMatchYourFilters": "Keine Angebote entsprechen Ihren Filtern"
   },
   "clientServiceDetail": {
+    "location": "Standort",
     "serviceIdProductname": "Service #{id}: {productName}",
     "loginToControlPanel": "Control Panel öffnen",
     "panelLoginTitle": "Beim Control Panel anmelden",
@@ -319,6 +320,7 @@
     "firstPaymentAmount": "Betrag der ersten Zahlung",
     "recurringAmount": "Wiederkehrender Betrag",
     "terminationDate": "Beendigungsdatum",
+    "platformRemovalScheduledAt": "Die Plattform entfernt den Server am",
     "promotionCode": "Aktionscode",
     "subscriptionId": "Abonnement-ID",
     "autoManagement": "Automatische Verwaltung",
@@ -338,6 +340,14 @@
     "suspendService": "Service sperren",
     "areYouSureYouWant": "Sind Sie sicher, dass Sie diesen Service sperren möchten? Der Kunde verliert den Zugriff, bis der Service entsperrt wird.",
     "terminateService": "Service beenden",
+    "reinstall": "Neu installieren",
+    "reinstallService": "Service neu installieren",
+    "reinstallWarning": "Das Konto wird im Panel aus seinem Paket neu installiert und alle seine Daten werden gelöscht. Dies kann nicht rückgängig gemacht werden.",
+    "reinstalled": "Neuinstallation gestartet.",
+    "forcePowerOff": "Ausschalten erzwingen",
+    "forcePowerOffTitle": "Ausschalten erzwingen",
+    "forcePowerOffWarning": "Der Strom des Servers wird sofort getrennt, als würde der Stecker gezogen. Das Betriebssystem kann nicht mehr herunterfahren, nicht gespeicherte Daten können verloren gehen. Für ein sauberes Herunterfahren nutzen Sie Stoppen im Kundenbereich.",
+    "forcePoweredOff": "Strom getrennt.",
     "thisActionCannotBeUndone": "Diese Aktion kann nicht rückgängig gemacht werden. Der Service wird endgültig beendet.",
     "changeStatusTo": "Status ändern auf {status}",
     "provisioned": "Service auf dem Server erstellt.",
@@ -366,7 +376,119 @@
       "failed": "Fehlgeschlagen",
       "unsupported": "Nicht abgleichbar"
     },
-    "choosePackage": "Paket wählen"
+    "choosePackage": "Paket wählen",
+    "licence": {
+      "title": "Lizenz",
+      "productId": "Anbieterprodukt",
+      "binding": "Gebunden an",
+      "bindingKindLabel": "Bindungsart",
+      "status": "Lizenzstatus",
+      "expires": "Läuft ab",
+      "noExpiry": "Läuft nicht ab",
+      "storedBinding": "Angeforderte Adresse",
+      "pendingNote": "Die Lizenz ist noch nicht ausgestellt. Sie wird an die angeforderte Adresse gebunden, sobald der Dienst bereitgestellt ist.",
+      "refresh": "Status neu lesen",
+      "change": "Adresse ändern",
+      "changeTitle": "Lizenzadresse ändern",
+      "changeIntro": "Die Lizenz wird beim Anbieter an die neue Adresse gebunden. Der Lizenzschlüssel wird hier weder angezeigt noch geändert.",
+      "newBinding": "Neue Adresse",
+      "newBindingPlaceholder": "IP-Adresse oder Hostname",
+      "bindingRequired": "Geben Sie eine IP-Adresse oder einen Hostnamen ohne Leerzeichen ein.",
+      "rebound": "Die Lizenzadresse wurde geändert.",
+      "refreshed": "Der Lizenzstatus wurde neu gelesen.",
+      "unavailable": "Die Lizenz konnte nicht beim Anbieter gelesen werden.",
+      "bindingKind": {
+        "ipAddress": "IP-Adresse",
+        "hostname": "Hostname"
+      },
+      "statusName": {
+        "active": "Aktiv",
+        "pending": "Ausstehend",
+        "suspended": "Gesperrt",
+        "expired": "Abgelaufen",
+        "cancelled": "Storniert"
+      },
+      "lifecycleHint": "Sperren, Entsperren und Beenden der Lizenz erfolgen über die Dienstbefehle."
+    },
+    "certificate": {
+      "lifecycleHint": "Den Zertifikatsdienst sperren, entsperren und beenden Sie mit den Dienstbefehlen.",
+      "awaitingNote": "Der Dienst ist aktiv und wartet darauf, dass der Kunde die Zertifikatsanforderung sendet.",
+      "status": "Zertifikatsstatus",
+      "product": "Produkt",
+      "term": "Laufzeit",
+      "termMonths": "{count} Monate",
+      "names": "Namen",
+      "dcvMethod": "Domainprüfung",
+      "organization": "Organisation",
+      "validity": "Gültig",
+      "serial": "Seriennummer",
+      "failureCode": "Fehlercode",
+      "submittedAt": "An die Zertifizierungsstelle gesendet",
+      "checkedAt": "Zuletzt geprüft",
+      "provisioningRef": "Referenz der Zertifizierungsstelle",
+      "previousRef": "Vorherige Referenz der Zertifizierungsstelle",
+      "validationSteps": "Domainprüfungen",
+      "approverEmail": "Die Bestätigungsmail geht an",
+      "httpUrl": "Datei bereitstellen unter",
+      "httpContent": "Die Datei muss enthalten",
+      "cnameHost": "DNS-Eintrag anlegen mit dem Namen",
+      "cnameTarget": "Der verweist auf",
+      "txtRecordName": "TXT-Eintrag anlegen mit dem Namen",
+      "txtRecordValue": "Mit dem Wert",
+      "refresh": "Status neu lesen",
+      "renew": "Verlängern",
+      "cancel": "Bestellung stornieren",
+      "revoke": "Widerrufen",
+      "renewTitle": "Zertifikat verlängern",
+      "renewMessage": "Anstelle dieses Zertifikats wird ein neues bestellt. Der Kunde muss eine neue Zertifikatsanforderung senden.",
+      "cancelTitle": "Bestellung stornieren",
+      "cancelMessage": "Die Bestellung wird bei der Zertifizierungsstelle storniert und es wird kein Zertifikat ausgestellt.",
+      "revokeTitle": "Zertifikat widerrufen",
+      "revokeWarning": "Ein Widerruf kann nicht rückgängig gemacht werden. Dem Zertifikat wird sofort nicht mehr vertraut, und Websites, die es nutzen, zeigen Fehler an, bis ein neues installiert ist.",
+      "revokeTypeName": "Zur Bestätigung geben Sie den Hauptnamen ein: {name}",
+      "refreshed": "Der Zertifikatsstatus wurde neu gelesen.",
+      "renewed": "Die Verlängerung wurde gestartet.",
+      "cancelled": "Die Bestellung wurde storniert.",
+      "revoked": "Das Zertifikat wurde widerrufen.",
+      "unavailable": "Das Zertifikat konnte nicht von der Zertifizierungsstelle gelesen werden.",
+      "statusName": {
+        "awaitingConfiguration": "Wartet auf den Kunden",
+        "submitting": "Wird gesendet",
+        "pending": "Ausstehend",
+        "validating": "Wird geprüft",
+        "issued": "Ausgestellt",
+        "rejected": "Abgelehnt",
+        "revoked": "Widerrufen",
+        "expired": "Abgelaufen",
+        "cancelled": "Storniert",
+        "reissuing": "Wird neu ausgestellt"
+      },
+      "level": {
+        "domain": "Domainvalidierung",
+        "organization": "Organisationsvalidierung",
+        "extended": "Erweiterte Validierung"
+      },
+      "coverage": {
+        "single": "Ein Name",
+        "multiDomain": "Mehrere Namen",
+        "wildcard": "Wildcard"
+      },
+      "dcv": {
+        "email": "E-Mail",
+        "http": "Datei auf der Website",
+        "cname": "DNS-CNAME-Eintrag",
+        "dnsTxt": "DNS-TXT-Eintrag"
+      },
+      "step": {
+        "pending": "Noch nicht bestanden",
+        "passed": "Bestanden",
+        "failed": "Fehlgeschlagen"
+      }
+    },
+    "sshKeyOnly": {
+      "title": "Zugriff nur per SSH-Schlüssel",
+      "notice": "Dieser Server hat kein Root-Passwort. Er ist nur mit dem SSH-Schlüssel erreichbar, mit dem er bestellt wurde; es gibt kein Passwort, das angezeigt oder geändert werden könnte."
+    }
   },
   "clientServicesList": {
     "nextDue": "Nächste Fälligkeit",
@@ -528,6 +650,8 @@
     "log": "Protokoll"
   },
   "addExistingService": {
+    "location": "Standort",
+    "locationsUnavailable": "Die Standorte dieses Produkts konnten nicht gelesen werden. Versuchen Sie es später erneut.",
     "open": "Account hinzufügen",
     "title": "Bestehenden Hosting-Account hinzufügen",
     "intro": "Für einen Account, der bereits auf dem Server existiert: wiederhergestellt, von einem anderen Server verschoben oder manuell eingerichtet. Der Service startet als Aktiv; im Panel wird nichts erstellt und es wird keine E-Mail gesendet. Das Bedienfeld des Servers wird zuerst gefragt und muss das Konto führen.",
@@ -590,6 +714,7 @@
       "TopUp": "Aufladung bezahlt",
       "TopUpRefunded": "Aufladung erstattet",
       "PaymentSurplus": "Zahlung über den Rechnungsbetrag hinaus",
+      "PaymentSurplusReversed": "Rückgebuchte Zahlung über den Rechnungsbetrag hinaus",
       "TransactionReversed": "Buchung storniert",
       "CreditNoteIssued": "Gutschrift als Kontoguthaben ausgestellt",
       "CreditNoteVoided": "Gutschrift storniert",

@@ -1,4 +1,5 @@
 using FluentValidation;
+using Innovayse.Hostpanel.Application.Common.Interfaces;
 using Innovayse.Hostpanel.Application.Common.Validators;
 using Innovayse.Hostpanel.Application.Resources;
 using Microsoft.Extensions.Localization;
@@ -10,7 +11,8 @@ public sealed class AddContactValidator : LocalizedValidator<AddContactCommand>
 {
     /// <summary>Initializes validator with localization service.</summary>
     /// <param name="localizer">String localizer for validation messages.</param>
-    public AddContactValidator(IStringLocalizer<ApplicationValidationMessages> localizer)
+    /// <param name="phones">Parses and validates phone numbers.</param>
+    public AddContactValidator(IStringLocalizer<ApplicationValidationMessages> localizer, IPhoneNumberNormalizer phones)
         : base(localizer)
     {
         RuleFor(x => x.ClientId).MustBePositiveId(L["ClientIdInvalid"]);
@@ -23,6 +25,7 @@ public sealed class AddContactValidator : LocalizedValidator<AddContactCommand>
         RuleFor(x => x.Phone)
             .MaximumLength(50).WithMessage(L["ClientContactPhoneInvalid"])
             .When(x => x.Phone is not null);
+        RuleFor(x => x.Phone).MustBePhoneNumber(phones, x => x.Address.Country, L["PhoneNumberInvalid"]);
         RuleFor(x => x.Type).IsInEnum().WithMessage(L["ClientContactTypeInvalid"]);
         RuleFor(x => x.Address.Street)
             .MaximumLength(200).WithMessage(L["ClientContactStreetInvalid"])

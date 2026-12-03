@@ -17,11 +17,14 @@ import { SERVICE_STATUS_OPTIONS, BILLING_CYCLE_OPTIONS } from '@/lib/constants'
 import { serverAccountsLabel } from '@/lib/servers'
 import { pluginIconPath } from '@/lib/apiPaths'
 import { serviceStatusTone, statusLabel } from '@/lib/tones'
+import { ProductType } from '@/types/productenums'
 import { BillingCycle, PanelEntryKind, ServiceChangeReason, ServiceSection, ServiceStatus } from '@/types/service'
 import { formatDate, toDateInputValue } from '@/lib/format'
 import type { PanelLoginDetails, ServiceListItem } from '@/types/service'
 import PluginSlot from '@/components/plugins/PluginSlot.vue'
 import ServicePanelLoginDialog from '@/components/services/ServicePanelLoginDialog.vue'
+import ServiceCertificatePanel from '@/components/services/ServiceCertificatePanel.vue'
+import ServiceLicencePanel from '@/components/services/ServiceLicencePanel.vue'
 import ServicePanelSyncDialog from '@/components/services/ServicePanelSyncDialog.vue'
 import UiAlert from '@/components/ui/UiAlert.vue'
 import UiBadge from '@/components/ui/UiBadge.vue'
@@ -52,6 +55,7 @@ import { UiTone } from '@/utils/ui/tone'
 import { UiDialogVariant } from '@/utils/ui/dialog'
 import { ClientSection, clientItemPath, servicePlanChangesPath } from '@/lib/routes'
 import schema, { BILLING_COLUMNS, NOTES_COLUMNS } from '@/views/ClientServiceDetailView.schema'
+import ServiceLocationName from '@/components/services/ServiceLocationName.vue'
 import { UiActionKind } from '@/utils/ui/actions'
 import { headerAction } from '@/utils/ui/actionBar'
 import type { UiBarPluginIcon, UiHeaderAction } from '@/utils/ui/actionBar'
@@ -105,6 +109,10 @@ enum DangerAction {
   Terminate = 'terminate',
   /** Saving the status section with a terminal status. */
   StatusChange = 'status-change',
+  /** Reinstalling the account from its package, which wipes its data. */
+  Reinstall = 'reinstall',
+  /** Cutting a virtual server's power at once, which risks the guest's unsaved data. */
+  ForcePowerOff = 'force-power-off',
 }
 
 /** Current route, source of the client and service ids. */
@@ -134,11 +142,17 @@ const serviceId = computed(() => route.params.serviceId as string)
 /** Fetched service detail, null until loaded (owned by the store). */
 const service = computed(() => store.current)
 
+/** Whether the service's virtual server has no root password and is reached only with its SSH key: no password is shown, edited or changed. */
+const sshKeyOnly = computed(() => service.value?.account.sshKeyOnly === true)
+
 /** The serving plugin's picture for the Open panel button; undefined (the generic icon) when no plugin serves the server's module or it ships no icon. */
 const panelPluginIcon = computed<UiBarPluginIcon | undefined>(() => {
   const plugin = service.value?.server?.panelPlugin
   return plugin?.iconVersion ? { name: plugin.name, iconUrl: pluginIconPath(plugin.id, plugin.iconVersion) } : undefined
 })
+
+/** Whether the hard power off is offered: a virtual server whose serving plugin declares the force power off capability. */
+const canForcePowerOff = computed<boolean>(() => isVirtualServer.value && service.value?.server?.panelPlugin?.supportsForcePowerOff === true)
 
 /** True while the initial load is in flight (owned by the store). */
 const loading = computed(() => store.loading)
@@ -284,6 +298,18 @@ const statusOptions = computed(() =>
 /** Whether the service is terminated: its status is final, so the status form gives way to the locked note. */
 const isTerminated = computed<boolean>(() => service.value?.status === ServiceStatus.Terminated)
 
+/** Whether the service is a licence: its product is of the Licence type, so the licence panel replaces the hosting account commands. */
+const isLicence = computed<boolean>(() => settingsStore.products.find((p) => p.id === service.value?.productId)?.type === ProductType.Licence)
+
+/** Whether the service is a TLS certificate: its product is of the Ssl type, so the certificate panel replaces the hosting account commands. */
+const isCertificate = computed<boolean>(() => settingsStore.products.find((p) => p.id === service.value?.productId)?.type === ProductType.Ssl)
+
+/** Whether the service is a virtual server: its product is of the Vps type, so the power commands of the platform apply. */
+const isVirtualServer = computed<boolean>(() => settingsStore.products.find((p) => p.id === service.value?.productId)?.type === ProductType.Vps)
+
+/** Whether the service has no hosting account to command: a licence and a certificate are kept at a vendor instead. */
+const hasNoAccount = computed<boolean>(() => isLicence.value || isCertificate.value)
+
 /** Billing cycle options for the UiSelect dropdown. */
 const billingCycleOptions = BILLING_CYCLE_OPTIONS
 
@@ -327,18 +353,44 @@ const currentServiceLabel = computed<string | undefined>(() =>
 )
 
 /** Title of the danger confirmation. */
-const dangerTitle = computed<string>(() =>
-  dangerConfirm.value === DangerAction.StatusChange
-    ? t('clients.clientServiceDetail.changeStatusTo', { status: status.value })
-    : t('clients.clientServiceDetail.terminateService'),
-)
+const dangerTitle = computed<string>(() => {
+  switch (dangerConfirm.value) {
+    case DangerAction.StatusChange:
+      return t('clients.clientServiceDetail.changeStatusTo', { status: status.value })
+    case DangerAction.Reinstall:
+      return t('clients.clientServiceDetail.reinstallService')
+    case DangerAction.ForcePowerOff:
+      return t('clients.clientServiceDetail.forcePowerOffTitle')
+    default:
+      return t('clients.clientServiceDetail.terminateService')
+  }
+})
+
+/** Body of the danger confirmation. */
+const dangerMessage = computed<string>(() => {
+  switch (dangerConfirm.value) {
+    case DangerAction.Reinstall:
+      return t('clients.clientServiceDetail.reinstallWarning')
+    case DangerAction.ForcePowerOff:
+      return t('clients.clientServiceDetail.forcePowerOffWarning')
+    default:
+      return t('clients.clientServiceDetail.thisActionCannotBeUndone')
+  }
+})
 
 /** Confirm label of the danger confirmation. */
-const dangerConfirmLabel = computed<string>(() =>
-  dangerConfirm.value === DangerAction.StatusChange
-    ? t('shared.confirm')
-    : t('clients.clientServiceDetail.terminate'),
-)
+const dangerConfirmLabel = computed<string>(() => {
+  switch (dangerConfirm.value) {
+    case DangerAction.StatusChange:
+      return t('shared.confirm')
+    case DangerAction.Reinstall:
+      return t('clients.clientServiceDetail.reinstall')
+    case DangerAction.ForcePowerOff:
+      return t('clients.clientServiceDetail.forcePowerOff')
+    default:
+      return t('clients.clientServiceDetail.terminate')
+  }
+})
 
 /** True while the confirmed irreversible change runs. */
 const dangerLoading = computed<boolean>(() => commandLoading.value || saving.value === ServiceSection.Status)
@@ -536,7 +588,7 @@ const saveHostingAccount = (): Promise<void> =>
     provisioningRef: provisioningRef.value.trim() || null,
     dedicatedIp: dedicatedIp.value.trim() || null,
     username: username.value.trim() || null,
-    password: password.value.trim() || null,
+    password: sshKeyOnly.value ? null : password.value.trim() || null,
   }))
 
 /**
@@ -777,6 +829,10 @@ const handleTerminate = async (): Promise<void> => {
 const confirmDanger = async (): Promise<void> => {
   if (dangerConfirm.value === DangerAction.StatusChange) {
     await applyStatus()
+  } else if (dangerConfirm.value === DangerAction.Reinstall) {
+    await runCommand(() => store.reinstall(serviceId.value), 'clients.clientServiceDetail.reinstalled')
+  } else if (dangerConfirm.value === DangerAction.ForcePowerOff) {
+    await runCommand(() => store.forcePowerOff(serviceId.value), 'clients.clientServiceDetail.forcePoweredOff')
   } else {
     await handleTerminate()
   }
@@ -870,6 +926,12 @@ onMounted(() => {
                   <UiLabel :variant="UiLabelVariant.Field">{{ t('clients.clientServiceDetail.order') }}</UiLabel>
                   <UiText :tone="UiTextTone.Secondary">{{ service?.id }}</UiText>
                 </UiStack>
+                <UiStack v-if="service?.locationId" :gap="UiGap.Xs" data-testid="client-service-location">
+                  <UiLabel :variant="UiLabelVariant.Field">{{ t('clients.clientServiceDetail.location') }}</UiLabel>
+                  <UiText :tone="UiTextTone.Secondary">
+                    <ServiceLocationName :product-id="service.productId" :location-id="service.locationId" />
+                  </UiText>
+                </UiStack>
                 <UiField :label="t('clients.clientServiceDetail.server')">
                   <UiSelect
                     data-testid="client-service-server"
@@ -924,7 +986,7 @@ onMounted(() => {
                     />
                   </template>
                 </UiField>
-                <UiField :label="t('shared.password')">
+                <UiField v-if="!sshKeyOnly" :label="t('shared.password')">
                   <template #default="{ id }">
                     <UiInput
                       :id="id"
@@ -933,6 +995,13 @@ onMounted(() => {
                       placeholder="********"
                       data-testid="client-service-password"
                     />
+                  </template>
+                </UiField>
+                <UiField v-else :label="t('clients.clientServiceDetail.sshKeyOnly.title')">
+                  <template #default>
+                    <UiText :tone="UiTextTone.Muted" data-testid="client-service-ssh-key-only">
+                      {{ t('clients.clientServiceDetail.sshKeyOnly.notice') }}
+                    </UiText>
                   </template>
                 </UiField>
               </UiGrid>
@@ -998,6 +1067,13 @@ onMounted(() => {
                     {{ t('shared.save') }}
                   </UiButton>
                 </UiFieldRow>
+                <UiText v-if="service?.platformRemovalScheduledAt"
+                  :tone="UiTextTone.Muted"
+                  data-testid="client-service-platform-removal"
+                >
+                  {{ t('clients.clientServiceDetail.platformRemovalScheduledAt') }}
+                  {{ formatDate(service.platformRemovalScheduledAt) }}
+                </UiText>
               </UiStack>
             </UiForm>
 
@@ -1042,7 +1118,7 @@ onMounted(() => {
                 >
                   {{ t('clients.clientServiceDetail.terminate') }}
                 </UiButton>
-                <UiButton :action="UiActionKind.Edit"
+                <UiButton v-if="!hasNoAccount" :action="UiActionKind.Edit"
                   :type="UiButtonType.Button"
                   :variant="UiButtonVariant.Secondary"
                   :loading="commandLoading || packagesLoading"
@@ -1052,7 +1128,7 @@ onMounted(() => {
                 >
                   {{ t('clients.clientServiceDetail.changePackage') }}
                 </UiButton>
-                <UiButton :action="UiActionKind.Edit"
+                <UiButton v-if="!hasNoAccount && !sshKeyOnly" :action="UiActionKind.Edit"
                   :type="UiButtonType.Button"
                   :variant="UiButtonVariant.Secondary"
                   :loading="commandLoading"
@@ -1061,6 +1137,26 @@ onMounted(() => {
                   @click="showChangePasswordModal = true"
                 >
                   {{ t('shared.changePassword') }}
+                </UiButton>
+                <UiButton v-if="!hasNoAccount" :action="UiActionKind.Refresh"
+                  :type="UiButtonType.Button"
+                  :variant="UiButtonVariant.Danger"
+                  :loading="commandLoading"
+                  :disabled="!service.account.provisioningRef"
+                  data-testid="client-service-reinstall"
+                  @click="dangerConfirm = DangerAction.Reinstall"
+                >
+                  {{ t('clients.clientServiceDetail.reinstall') }}
+                </UiButton>
+                <UiButton v-if="canForcePowerOff" :action="UiActionKind.Stop"
+                  :type="UiButtonType.Button"
+                  :variant="UiButtonVariant.Danger"
+                  :loading="commandLoading"
+                  :disabled="!service.account.provisioningRef"
+                  data-testid="client-service-force-power-off"
+                  @click="dangerConfirm = DangerAction.ForcePowerOff"
+                >
+                  {{ t('clients.clientServiceDetail.forcePowerOff') }}
                 </UiButton>
               </template>
 
@@ -1086,7 +1182,7 @@ onMounted(() => {
               </template>
 
               <UiButton
-                v-if="service?.status === ServiceStatus.Active || service?.status === ServiceStatus.Suspended"
+                v-if="!hasNoAccount && (service?.status === ServiceStatus.Active || service?.status === ServiceStatus.Suspended)"
                 :action="UiActionKind.Refresh"
                 type="button"
                 :variant="UiButtonVariant.Secondary"
@@ -1098,6 +1194,21 @@ onMounted(() => {
                 {{ t('clients.clientServiceDetail.syncWithPanel') }}
               </UiButton>
             </UiStack>
+
+            <ServiceLicencePanel
+              v-if="isLicence && service"
+              :service-id="service.id"
+              :service-status="service.status"
+              :stored-binding="service.licenceBinding"
+              @rebound="fetchService"
+            />
+
+            <ServiceCertificatePanel
+              v-if="isCertificate && service"
+              :service-id="service.id"
+              :service-status="service.status"
+              @changed="fetchService"
+            />
           </template>
         </UiDetailCards>
 
@@ -1376,7 +1487,7 @@ onMounted(() => {
         v-if="dangerConfirm !== null"
         :variant="UiDialogVariant.Confirm"
         :title="dangerTitle"
-        :message="t('clients.clientServiceDetail.thisActionCannotBeUndone')"
+        :message="dangerMessage"
         :confirm-label="dangerConfirmLabel"
         :loading="dangerLoading"
         :tone="UiTone.Danger"

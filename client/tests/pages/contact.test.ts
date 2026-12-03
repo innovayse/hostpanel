@@ -118,12 +118,15 @@ describe('pages/contact', () => {
     expect(hidden.find('[data-testid="contact-hours"]').exists()).toBe(false)
   })
 
-  it('links the operator-configured contact details to mail, phone and the two messengers', async () => {
+  it('links the operator-configured contact details to mail and phone and lists the contact channels', async () => {
     await loadPortalSettings(replies, {
       [PortalSettingKey.ContactEmail]: 'hello@acme.test',
       [PortalSettingKey.ContactPhone]: '+1 555 010 200',
-      [PortalSettingKey.ContactTelegram]: '@acme',
-      [PortalSettingKey.ContactWhatsapp]: '+1 555 010 200',
+      [PortalSettingKey.ContactChannels]: JSON.stringify([
+        { label: 'Chat with us', icon: 'chat', url: 'https://chat.example.test/acme', hint: 'We reply within an hour' },
+        { label: 'Call', icon: 'phone', url: 'tel:+15550100200' },
+        { label: 'Script', icon: 'chat', url: 'javascript:alert(1)' },
+      ]),
       [PortalSettingKey.ContactAddress]: '1 Example Street\nSpringfield',
       [PortalSettingKey.ContactMapUrl]: 'https://maps.example.test/embed?ll=1,2',
     })
@@ -131,9 +134,13 @@ describe('pages/contact', () => {
 
     expect(wrapper.find('[data-testid="contact-email-link"]').attributes('href')).toBe('mailto:hello@acme.test')
     expect(wrapper.find('[data-testid="contact-phone-link"]').attributes('href')).toBe('tel:+1555010200')
-    expect(wrapper.find('[data-testid="contact-telegram"]').attributes('href')).toBe('https://t.me/acme')
-    expect(wrapper.find('[data-testid="contact-telegram"]').attributes('target')).toBe('_blank')
-    expect(wrapper.find('[data-testid="contact-whatsapp"]').attributes('href')).toBe('https://wa.me/1555010200')
+    expect(wrapper.find('[data-testid="contact-channel-0"]').attributes('href')).toBe('https://chat.example.test/acme')
+    expect(wrapper.find('[data-testid="contact-channel-0"]').attributes('target')).toBe('_blank')
+    expect(wrapper.find('[data-testid="contact-channel-0"]').text()).toContain('Chat with us')
+    expect(wrapper.find('[data-testid="contact-channel-1"]').attributes('href')).toBe('tel:+15550100200')
+    expect(wrapper.find('[data-testid="contact-channel-1"]').attributes('target')).toBeUndefined()
+    // An address with a script scheme is dropped, never linked.
+    expect(wrapper.find('[data-testid="contact-channel-2"]').exists()).toBe(false)
     expect(wrapper.find('[data-testid="contact-address"]').text()).toContain('1 Example Street')
     expect(wrapper.find('[data-testid="contact-map"] iframe').attributes('src')).toContain('theme=light')
     expect(wrapper.find('[data-testid="contact-map"] iframe').attributes('title')).toBe('contact.map.title')
@@ -152,8 +159,7 @@ describe('pages/contact', () => {
 
     expect(wrapper.find('[data-testid="contact-email-link"]').exists()).toBe(false)
     expect(wrapper.find('[data-testid="contact-phone-link"]').exists()).toBe(false)
-    expect(wrapper.find('[data-testid="contact-telegram"]').exists()).toBe(false)
-    expect(wrapper.find('[data-testid="contact-whatsapp"]').exists()).toBe(false)
+    expect(wrapper.find('[data-testid="contact-channel-0"]').exists()).toBe(false)
     expect(wrapper.find('[data-testid="contact-map"]').exists()).toBe(false)
     expect(wrapper.find('[data-testid="contact-office"]').exists()).toBe(false)
     expect(wrapper.find('[data-testid="contact-methods"]').exists()).toBe(false)

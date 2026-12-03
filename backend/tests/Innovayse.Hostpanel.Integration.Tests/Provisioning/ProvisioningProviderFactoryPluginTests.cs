@@ -3,7 +3,6 @@ using Innovayse.Hostpanel.Application.Admin.Servers.Common;
 using Innovayse.Hostpanel.Application.Common.Errors;
 using Innovayse.Hostpanel.Domain;
 using Innovayse.Hostpanel.Domain.Servers;
-using Innovayse.Hostpanel.Infrastructure.Integrations.CPanel;
 using Innovayse.Hostpanel.Infrastructure.Plugins;
 using Innovayse.Hostpanel.Infrastructure.Provisioning;
 using Innovayse.Hostpanel.Infrastructure.Provisioning.Settings;
@@ -13,8 +12,8 @@ using Microsoft.Extensions.Logging.Abstractions;
 namespace Innovayse.Hostpanel.Integration.Tests.Provisioning;
 
 /// <summary>
-/// <see cref="ProvisioningProviderFactory"/> with panel plugins installed: a module a plugin serves gets the plugin provider (ahead of
-/// a built in provider for the same panel, whatever the stored spelling), two serving plugins refuse, and a new order may pick only
+/// <see cref="ProvisioningProviderFactory"/> with panel plugins installed: a module a plugin serves gets the plugin provider, whatever
+/// the stored spelling, a module no plugin serves is an unavailable panel, two serving plugins refuse, and a new order may pick only
 /// the modules of plugins that are switched on and configured.
 /// </summary>
 /// <param name="factory">The shared API + PostgreSQL host.</param>
@@ -48,17 +47,17 @@ public sealed class ProvisioningProviderFactoryPluginTests(IntegrationTestFactor
         provider.Should().BeOfType<PanelPluginProvisioningProvider>();
     }
 
-    /// <summary>A module no plugin serves keeps its built in provider.</summary>
+    /// <summary>A module no installed plugin serves, next to one that is served, is refused as an unavailable panel: the host has no provider of its own.</summary>
     /// <returns>A task that completes when the assertions have run.</returns>
     [Fact]
-    public async Task CreateFor_ModuleNoPluginServes_KeepsTheBuiltInProviderAsync()
+    public async Task CreateFor_ModuleNoPluginServes_IsAnUnavailablePanelAsync()
     {
         using var harness = await PanelPluginHarness.CreateAsync(factory, typeof(FakePanelPlugin));
-        var cpanel = new ServerConnectionDto(1, "cp", ServerModules.CPanel, "panel.example.test", null, null, "root", "whm-token");
+        var other = new ServerConnectionDto(1, "other", TestPanelModules.Second, "panel.example.test", null, null, "root", "panel-token");
 
-        var provider = harness.Factory().CreateFor(cpanel);
+        var act = () => harness.Factory().CreateFor(other);
 
-        provider.Should().NotBeOfType<PanelPluginProvisioningProvider>();
+        act.Should().Throw<DomainRuleException>().Which.Code.Should().Be(HostpanelErrorCodes.PANEL_PLUGIN_UNAVAILABLE);
     }
 
     /// <summary>Two plugins serving a module refuse every call with <c>PANEL_PLUGIN_CONFLICT</c>.</summary>
@@ -77,7 +76,7 @@ public sealed class ProvisioningProviderFactoryPluginTests(IntegrationTestFactor
         act.Should().Throw<DomainRuleException>().Which.Code.Should().Be(HostpanelErrorCodes.PANEL_PLUGIN_CONFLICT);
     }
 
-    /// <summary>The modules of a plugin that is switched on and configured are supported alongside the host's own.</summary>
+    /// <summary>The modules of a plugin that is switched on and configured are the supported ones.</summary>
     /// <returns>A task that completes when the assertions have run.</returns>
     [Fact]
     public async Task SupportedModules_IncludeAnActivatedPluginsModulesAsync()
@@ -86,7 +85,7 @@ public sealed class ProvisioningProviderFactoryPluginTests(IntegrationTestFactor
 
         var supported = await harness.Factory().SupportedModulesAsync(CancellationToken.None);
 
-        supported.Should().Contain(ServerModules.Known).And.Contain(harness.Module);
+        supported.Should().BeEquivalentTo([harness.Module]);
     }
 
     /// <summary>A plugin that is switched off contributes no module: an order is never placed on a server its plugin would only refuse.</summary>
@@ -98,7 +97,7 @@ public sealed class ProvisioningProviderFactoryPluginTests(IntegrationTestFactor
 
         var supported = await harness.Factory().SupportedModulesAsync(CancellationToken.None);
 
-        supported.Should().BeEquivalentTo(ServerModules.Known);
+        supported.Should().BeEmpty();
     }
 
     /// <summary>The plain Linux module is never supported for orders, with or without an active plugin.</summary>
@@ -113,19 +112,7 @@ public sealed class ProvisioningProviderFactoryPluginTests(IntegrationTestFactor
         supported.Should().NotContain(ServerModules.Linux);
     }
 
-    /// <summary>A module both the host and an active plugin serve is listed once.</summary>
-    /// <returns>A task that completes when the assertions have run.</returns>
-    [Fact]
-    public async Task SupportedModules_ListAModuleOnceWhenHostAndPluginBothServeItAsync()
-    {
-        using var harness = await PanelPluginHarness.CreateAsync(factory, typeof(FakePanelPlugin), serverModule: "cpanel");
-
-        var supported = await harness.Factory().SupportedModulesAsync(CancellationToken.None);
-
-        supported.Count(module => ServerModules.Same(module, ServerModules.CPanel)).Should().Be(1);
-    }
-
-    /// <summary>With the development fake provider on, every known module is supported and the fake answers any server.</summary>
+    /// <summary>With the development fake provider on, the sandbox stand-in is the one supported module and the fake answers any server.</summary>
     /// <returns>A task that completes when the assertions have run.</returns>
     [Fact]
     public async Task FakeProvider_IsUnchangedByInstalledPluginsAsync()
@@ -133,7 +120,7 @@ public sealed class ProvisioningProviderFactoryPluginTests(IntegrationTestFactor
         using var harness = await PanelPluginHarness.CreateAsync(factory, typeof(FakePanelPlugin));
         var fake = harness.Factory(new ProvisioningOptions { UseFakeProvider = true });
 
-        (await fake.SupportedModulesAsync(CancellationToken.None)).Should().BeEquivalentTo(ServerModules.Known);
-        fake.CreateFor(harness.Connection).Should().BeOfType<NullCPanelProvisioningProvider>();
+        (await fake.SupportedModulesAsync(CancellationToken.None)).Should().Equal(ServerModules.Sandbox);
+        fake.CreateFor(harness.Connection).Should().BeOfType<DevelopmentProvisioningProvider>();
     }
 }

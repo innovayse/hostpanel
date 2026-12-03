@@ -26,6 +26,15 @@ public sealed class ServiceChangeRequestConfiguration : IEntityTypeConfiguration
         // complete it (and credit a downgrade twice): the second save fails with ConcurrencyConflictException.
         builder.UseXminConcurrencyToken();
 
+        // The options the move carries over or drops are the request's own rows and go with it.
+        builder.HasMany(x => x.Options)
+            .WithOne()
+            .HasForeignKey(x => x.ServiceChangeRequestId)
+            .OnDelete(DeleteBehavior.Cascade);
+        builder.Navigation(x => x.Options)
+            .HasField("_options")
+            .UsePropertyAccessMode(PropertyAccessMode.Field);
+
         // A service's plan change history, and the staff list of requests in one status (the pending queue).
         builder.HasIndex(x => x.ServiceId);
         builder.HasIndex(x => x.Status);

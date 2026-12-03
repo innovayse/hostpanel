@@ -29,10 +29,8 @@ export const SettingKey = {
   ContactEmail: 'portal.contact.email',
   /** Contact phone. */
   ContactPhone: 'portal.contact.phone',
-  /** WhatsApp number. */
-  ContactWhatsapp: 'portal.contact.whatsapp',
-  /** Telegram handle. */
-  ContactTelegram: 'portal.contact.telegram',
+  /** The contact channels the storefront offers: a JSON list of label, icon, url and hint. */
+  ContactChannels: 'portal.contact.channels',
   /** Postal address. */
   ContactAddress: 'portal.contact.address',
   /** Link to the address on a map. */
@@ -80,7 +78,7 @@ export const SettingKey = {
   /** Body font. */
   BrandFontBody: 'portal.brand.font_body',
   /** Tag manager container id. */
-  AnalyticsGtmId: 'portal.analytics.gtm_id',
+  AnalyticsScriptUrl: 'portal.analytics.script_url',
   /** Chat widget provider. */
   ChatProvider: 'portal.chat.provider',
   /** Chat server address. */
@@ -167,6 +165,26 @@ export const PluginSettingKey = {
 /** One of the {@link PluginSettingKey} values. */
 export type PluginSettingKey = (typeof PluginSettingKey)[keyof typeof PluginSettingKey]
 
+/** Keys of the external sign-in settings; the strings are the rows' `key` values. */
+export const AuthSettingKey = {
+  /** Whether signing in with an external provider may create a new account when the provider verified the email. */
+  ExternalSignInRegistration: 'auth.external_sign_in_registration',
+  /** Whether signing in with an external provider may link an existing account whose email matches a provider-verified email. */
+  ExternalSignInEmailLink: 'auth.external_sign_in_email_link',
+} as const
+
+/** One of the {@link AuthSettingKey} values. */
+export type AuthSettingKey = (typeof AuthSettingKey)[keyof typeof AuthSettingKey]
+
+/** Keys of the certificate settings; the strings are the rows' `key` values. */
+export const CertificateSettingKey = {
+  /** Whether terminating a certificate service revokes its issued certificate: `true`, `false`, or empty for the server's configured default. */
+  RevokeOnTermination: 'certificates.revoke_on_termination',
+} as const
+
+/** One of the {@link CertificateSettingKey} values. */
+export type CertificateSettingKey = (typeof CertificateSettingKey)[keyof typeof CertificateSettingKey]
+
 /** Keys of the billing settings a card edits; the strings are the rows' `key` values. */
 export const BillingSettingKey = {
   /** Which bank the currency exchange rates are taken from: an `ExchangeRateProvider` value. */
@@ -175,6 +193,10 @@ export const BillingSettingKey = {
   TaxEnabled: 'billing.tax.enabled',
   /** Whether the prices of new invoices already include tax (`true` or `false`). */
   PricesIncludeTax: 'billing.tax.prices_include_tax',
+  /** Payment module ids (comma-separated) allowed to charge another enabled currency when they cannot charge the invoice's. */
+  GatewayCurrencyConversionModules: 'billing.gateway.currency_conversion_modules',
+  /** Oldest exchange rate, in whole hours from 1 to 720, a gateway payment may be converted at. */
+  GatewayCurrencyConversionMaxRateAgeHours: 'billing.gateway.currency_conversion_max_rate_age_hours',
 } as const
 
 /** One of the {@link BillingSettingKey} values. */
@@ -193,8 +215,7 @@ export const SettingEnv: Record<SettingKey, string> = {
   [SettingKey.HeroBadge]: `${SETTING_ENV_PREFIX}HERO_BADGE`,
   [SettingKey.ContactEmail]: `${SETTING_ENV_PREFIX}CONTACT_EMAIL`,
   [SettingKey.ContactPhone]: `${SETTING_ENV_PREFIX}CONTACT_PHONE`,
-  [SettingKey.ContactWhatsapp]: `${SETTING_ENV_PREFIX}CONTACT_WHATSAPP`,
-  [SettingKey.ContactTelegram]: `${SETTING_ENV_PREFIX}CONTACT_TELEGRAM`,
+  [SettingKey.ContactChannels]: `${SETTING_ENV_PREFIX}CONTACT_CHANNELS`,
   [SettingKey.ContactAddress]: `${SETTING_ENV_PREFIX}CONTACT_ADDRESS`,
   [SettingKey.ContactMapUrl]: `${SETTING_ENV_PREFIX}CONTACT_MAP_URL`,
   [SettingKey.ContactHours]: `${SETTING_ENV_PREFIX}CONTACT_HOURS`,
@@ -218,7 +239,7 @@ export const SettingEnv: Record<SettingKey, string> = {
   [SettingKey.BrandAccent]: `${SETTING_ENV_PREFIX}BRAND_ACCENT`,
   [SettingKey.BrandFontHeading]: `${SETTING_ENV_PREFIX}BRAND_FONT_HEADING`,
   [SettingKey.BrandFontBody]: `${SETTING_ENV_PREFIX}BRAND_FONT_BODY`,
-  [SettingKey.AnalyticsGtmId]: `${SETTING_ENV_PREFIX}GTM_ID`,
+  [SettingKey.AnalyticsScriptUrl]: `${SETTING_ENV_PREFIX}ANALYTICS_SCRIPT_URL`,
   [SettingKey.ChatProvider]: `${SETTING_ENV_PREFIX}CHAT_PROVIDER`,
   [SettingKey.ChatBaseUrl]: `${SETTING_ENV_PREFIX}CHAT_BASE_URL`,
   [SettingKey.ChatWebsiteToken]: `${SETTING_ENV_PREFIX}CHAT_WEBSITE_TOKEN`,

@@ -22,15 +22,17 @@ public sealed class SaveIntegrationConfigTests(IntegrationTestFactory factory) :
     public async Task SaveWithEmptySecret_KeepsTheStoredSecretAsync()
     {
         var client = await IntegrationsTestSeeds.AdminClientAsync(factory);
-        var slug = "maxmind";
+        var slug = "smtp";
 
         await client.PutAsJsonAsync($"/api/admin/integrations/{slug}", new
         {
             isEnabled = false,
             config = new Dictionary<string, string>
             {
-                ["license_key"] = "original-secret-value",
-                ["account_id"] = "someone",
+                ["host"] = "mail.example.test",
+                ["from_address"] = "billing@example.test",
+                ["password"] = "original-secret-value",
+                ["username"] = "someone",
             },
         });
 
@@ -39,17 +41,17 @@ public sealed class SaveIntegrationConfigTests(IntegrationTestFactory factory) :
             isEnabled = true,
             config = new Dictionary<string, string>
             {
-                ["license_key"] = string.Empty,
-                ["account_id"] = "someone-else",
+                ["password"] = string.Empty,
+                ["username"] = "someone-else",
             },
         });
         resave.StatusCode.Should().Be(HttpStatusCode.NoContent);
 
         var test = await client.PostAsync($"/api/admin/integrations/{slug}/test", null);
         var body = await test.Content.ReadFromJsonAsync<JsonElement>();
-        body.GetProperty("success").GetBoolean().Should().BeTrue("the original key is still stored");
-        (await SecretSettingTestSeeds.ReadAsync(factory, "integration:maxmind:license_key")).Should().Be("original-secret-value");
-        (await SecretSettingTestSeeds.ReadAsync(factory, "integration:maxmind:account_id")).Should().Be("someone-else");
+        body.GetProperty("success").GetBoolean().Should().BeTrue("the original password is still stored");
+        (await SecretSettingTestSeeds.ReadAsync(factory, "integration:smtp:password")).Should().Be("original-secret-value");
+        (await SecretSettingTestSeeds.ReadAsync(factory, "integration:smtp:username")).Should().Be("someone-else");
     }
 
     /// <summary>A secret field left out of the body keeps the stored value too.</summary>
@@ -58,16 +60,16 @@ public sealed class SaveIntegrationConfigTests(IntegrationTestFactory factory) :
     public async Task SaveWithoutTheSecretField_KeepsTheStoredSecretAsync()
     {
         var client = await IntegrationsTestSeeds.AdminClientAsync(factory);
-        await SecretSettingTestSeeds.StoreAsync(factory, "integration:maxmind:license_key", "kept-licence");
+        await SecretSettingTestSeeds.StoreAsync(factory, "integration:smtp:password", "kept-password");
 
-        var save = await client.PutAsJsonAsync("/api/admin/integrations/maxmind", new
+        var save = await client.PutAsJsonAsync("/api/admin/integrations/smtp", new
         {
             isEnabled = false,
-            config = new Dictionary<string, string> { ["account_id"] = "42" },
+            config = new Dictionary<string, string> { ["username"] = "42" },
         });
 
         save.StatusCode.Should().Be(HttpStatusCode.NoContent);
-        (await SecretSettingTestSeeds.ReadAsync(factory, "integration:maxmind:license_key")).Should().Be("kept-licence");
+        (await SecretSettingTestSeeds.ReadAsync(factory, "integration:smtp:password")).Should().Be("kept-password");
     }
 
     /// <summary>A new value for a secret field replaces the stored one.</summary>
@@ -76,16 +78,16 @@ public sealed class SaveIntegrationConfigTests(IntegrationTestFactory factory) :
     public async Task SaveWithNewSecret_ReplacesTheStoredSecretAsync()
     {
         var client = await IntegrationsTestSeeds.AdminClientAsync(factory);
-        await SecretSettingTestSeeds.StoreAsync(factory, "integration:maxmind:license_key", "old-gateway-key");
+        await SecretSettingTestSeeds.StoreAsync(factory, "integration:smtp:password", "old-gateway-key");
 
-        var save = await client.PutAsJsonAsync("/api/admin/integrations/maxmind", new
+        var save = await client.PutAsJsonAsync("/api/admin/integrations/smtp", new
         {
             isEnabled = false,
-            config = new Dictionary<string, string> { ["license_key"] = "new-gateway-key" },
+            config = new Dictionary<string, string> { ["password"] = "new-gateway-key" },
         });
 
         save.StatusCode.Should().Be(HttpStatusCode.NoContent);
-        (await SecretSettingTestSeeds.ReadAsync(factory, "integration:maxmind:license_key")).Should().Be("new-gateway-key");
+        (await SecretSettingTestSeeds.ReadAsync(factory, "integration:smtp:password")).Should().Be("new-gateway-key");
     }
 
     /// <summary>An explicit clear removes the stored secret, and the detail then reports it as not set.</summary>
@@ -94,19 +96,19 @@ public sealed class SaveIntegrationConfigTests(IntegrationTestFactory factory) :
     public async Task SaveWithClear_RemovesTheStoredSecretAsync()
     {
         var client = await IntegrationsTestSeeds.AdminClientAsync(factory);
-        await SecretSettingTestSeeds.StoreAsync(factory, "integration:maxmind:license_key", "licence-to-clear");
+        await SecretSettingTestSeeds.StoreAsync(factory, "integration:smtp:password", "password-to-clear");
 
-        var save = await client.PutAsJsonAsync("/api/admin/integrations/maxmind", new
+        var save = await client.PutAsJsonAsync("/api/admin/integrations/smtp", new
         {
             isEnabled = false,
-            config = new Dictionary<string, string> { ["license_key"] = "ignored-because-cleared" },
-            clearFields = new[] { "license_key" },
+            config = new Dictionary<string, string> { ["password"] = "ignored-because-cleared" },
+            clearFields = new[] { "password" },
         });
 
         save.StatusCode.Should().Be(HttpStatusCode.NoContent);
-        (await SecretSettingTestSeeds.ReadAsync(factory, "integration:maxmind:license_key")).Should().BeEmpty();
-        var detail = await client.GetFromJsonAsync<JsonElement>("/api/admin/integrations/maxmind");
-        detail.GetProperty("config").GetProperty("license_key").GetProperty("hasValue").GetBoolean().Should().BeFalse();
+        (await SecretSettingTestSeeds.ReadAsync(factory, "integration:smtp:password")).Should().BeEmpty();
+        var detail = await client.GetFromJsonAsync<JsonElement>("/api/admin/integrations/smtp");
+        detail.GetProperty("config").GetProperty("password").GetProperty("hasValue").GetBoolean().Should().BeFalse();
     }
 
     /// <summary>A saved secret is stored encrypted: the raw column differs from the input, the read returns it.</summary>
@@ -115,19 +117,19 @@ public sealed class SaveIntegrationConfigTests(IntegrationTestFactory factory) :
     public async Task SaveSecret_StoresItEncryptedAsync()
     {
         var client = await IntegrationsTestSeeds.AdminClientAsync(factory);
-        var secret = SecretSettingTestSeeds.Sentinel("cpanel-token");
+        var secret = SecretSettingTestSeeds.Sentinel("smtp-password");
 
-        var save = await client.PutAsJsonAsync("/api/admin/integrations/cpanel", new
+        var save = await client.PutAsJsonAsync("/api/admin/integrations/smtp", new
         {
             isEnabled = false,
-            config = new Dictionary<string, string> { ["api_token"] = secret },
+            config = new Dictionary<string, string> { ["password"] = secret },
         });
 
         save.StatusCode.Should().Be(HttpStatusCode.NoContent);
-        var raw = await SecretSettingTestSeeds.ReadRawAsync(factory, "integration:cpanel:api_token");
+        var raw = await SecretSettingTestSeeds.ReadRawAsync(factory, "integration:smtp:password");
         raw.Should().NotBeNullOrEmpty();
         raw.Should().NotBe(secret).And.NotContain(secret);
-        (await SecretSettingTestSeeds.ReadAsync(factory, "integration:cpanel:api_token")).Should().Be(secret);
+        (await SecretSettingTestSeeds.ReadAsync(factory, "integration:smtp:password")).Should().Be(secret);
     }
 
     /// <summary>A slug that names neither a built-in integration nor a loaded plugin is refused with 404.</summary>
@@ -194,11 +196,11 @@ public sealed class SaveIntegrationConfigTests(IntegrationTestFactory factory) :
     {
         var client = await IntegrationsTestSeeds.AdminClientAsync(factory);
 
-        var response = await SaveAsync(client, "cpanel", new() { ["not_a_field"] = "value" });
+        var response = await SaveAsync(client, "smtp", new() { ["not_a_field"] = "value" });
 
         response.StatusCode.Should().Be(HttpStatusCode.BadRequest);
         await AdminTestSeeds.AssertCodeAsync(response, HostpanelErrorCodes.INTEGRATION_FIELD_UNKNOWN);
-        await AssertNothingStoredAsync("cpanel", "not_a_field");
+        await AssertNothingStoredAsync("smtp", "not_a_field");
     }
 
     /// <summary>The reserved switch key cannot be written as a field.</summary>

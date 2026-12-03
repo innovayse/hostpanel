@@ -6,6 +6,8 @@
  */
 
 import { buildQuery, useApi } from '@/composables/useApi'
+import type { CertificateDetailsDto, CertificateRevokePayload } from '@/types/certificate'
+import type { LicenceInfoDto, LicenceRebindPayload } from '@/types/licence'
 import type { PaginatedList } from '@/types/paginatedlist'
 import {
   type AddExistingServicePayload,
@@ -183,6 +185,15 @@ export const useServicesApi = () => {
     request<void>(`${ApiPath.Provisioning}/${id}/change-package`, { method: HttpMethod.Post, body: JSON.stringify({ newPackage }) })
 
   /**
+   * Reinstalls the hosting account from its package on the panel, keeping the account. Destructive.
+   *
+   * @param id - Service id.
+   * @returns Nothing.
+   */
+  const reinstallService = (id: number | string): Promise<void> =>
+    request<void>(`${ApiPath.Provisioning}/${id}/reinstall`, { method: HttpMethod.Post })
+
+  /**
    * Lists the hosting packages the server of a provisioned service offers.
    *
    * @param id - Service id.
@@ -213,6 +224,15 @@ export const useServicesApi = () => {
     request<void>(`${ApiPath.Provisioning}/${id}/suspend`, { method: HttpMethod.Post, body: JSON.stringify(payload) })
 
   /**
+   * Cuts the power of a virtual server service at once, without a guest shutdown.
+   *
+   * @param id - Service id.
+   * @returns Nothing.
+   */
+  const forcePowerOffService = (id: number | string): Promise<void> =>
+    request<void>(`${ApiPath.Provisioning}/${id}/force-power-off`, { method: HttpMethod.Post })
+
+  /**
    * Unsuspends a service.
    *
    * @param id - Service id.
@@ -240,9 +260,79 @@ export const useServicesApi = () => {
   const addExistingService = (payload: AddExistingServicePayload): Promise<number> =>
     request<number>(`${ApiPath.Services}/existing`, { method: HttpMethod.Post, body: JSON.stringify(payload) })
 
+  /**
+   * Reads the licence a service holds, live from the vendor. Rejects with `SERVICE_NOT_LICENCE` for a service that is no licence,
+   * `SERVICE_NOT_ACTIVE` before it is provisioned, and `SERVICE_LICENCE_UPSTREAM_FAILED` when the vendor does not answer. The
+   * licence key is never part of the answer.
+   *
+   * @param id - Service id.
+   * @returns The licence's product, binding, status and expiry.
+   */
+  const getLicence = (id: number | string): Promise<LicenceInfoDto> =>
+    request<LicenceInfoDto>(`${ApiPath.Provisioning}/${id}/licence`)
+
+  /**
+   * Binds a service's licence to another address.
+   *
+   * @param id - Service id.
+   * @param payload - The new address.
+   * @returns The licence after the change.
+   */
+  const rebindLicence = (id: number | string, payload: LicenceRebindPayload): Promise<LicenceInfoDto> =>
+    request<LicenceInfoDto>(`${ApiPath.Provisioning}/${id}/licence/rebind`, { method: HttpMethod.Post, body: JSON.stringify(payload) })
+
+  /**
+   * Reads the certificate a service holds as the platform last recorded it. Rejects with `SERVICE_NOT_CERTIFICATE` for a service
+   * that is no certificate. The private key and the certificate request are never part of the answer.
+   *
+   * @param id - Service id.
+   * @returns The certificate's status, product, names, domain checks, validity and references.
+   */
+  const getCertificate = (id: number | string): Promise<CertificateDetailsDto> =>
+    request<CertificateDetailsDto>(`${ApiPath.AdminServices}/${id}/certificate`)
+
+  /**
+   * Asks the authority where the certificate stands and records the answer.
+   *
+   * @param id - Service id.
+   * @returns The certificate after the read.
+   */
+  const refreshCertificate = (id: number | string): Promise<CertificateDetailsDto> =>
+    request<CertificateDetailsDto>(`${ApiPath.AdminServices}/${id}/certificate/refresh`, { method: HttpMethod.Post })
+
+  /**
+   * Orders a new certificate in place of an issued or expired one.
+   *
+   * @param id - Service id.
+   * @returns The certificate after the renewal was started.
+   */
+  const renewCertificate = (id: number | string): Promise<CertificateDetailsDto> =>
+    request<CertificateDetailsDto>(`${ApiPath.AdminServices}/${id}/certificate/renew`, { method: HttpMethod.Post })
+
+  /**
+   * Cancels an order the authority has not issued yet.
+   *
+   * @param id - Service id.
+   * @returns The certificate after the cancellation.
+   */
+  const cancelCertificate = (id: number | string): Promise<CertificateDetailsDto> =>
+    request<CertificateDetailsDto>(`${ApiPath.AdminServices}/${id}/certificate/cancel`, { method: HttpMethod.Post })
+
+  /**
+   * Revokes an issued certificate. This cannot be undone, so the body must carry the confirmation.
+   *
+   * @param id - Service id.
+   * @param payload - The confirmation.
+   * @returns The certificate after the revocation.
+   */
+  const revokeCertificate = (id: number | string, payload: CertificateRevokePayload): Promise<CertificateDetailsDto> =>
+    request<CertificateDetailsDto>(`${ApiPath.AdminServices}/${id}/certificate/revoke`, { method: HttpMethod.Post, body: JSON.stringify(payload) })
+
   return {
     addExistingService, listServices, getService, updateBillingTerms, updateHostingAccount, updateAutomation, updateNotes,
     changeStatus, correctTerminationDate, getPanelLoginUrl, getPanelLoginDetails,
-    provisionService, changePassword, changePackage, listPackages, syncServiceWithPanel, suspendService, unsuspendService, terminateService,
+    provisionService, changePassword, changePackage, reinstallService, listPackages, syncServiceWithPanel, suspendService, forcePowerOffService, unsuspendService, terminateService,
+    getLicence, rebindLicence,
+    getCertificate, refreshCertificate, renewCertificate, cancelCertificate, revokeCertificate,
   }
 }

@@ -2,6 +2,25 @@
 
 What changed in each release, in short. The full list, with every fix, is in [CHANGELOG.md](https://github.com/innovayse/hostpanel/blob/main/CHANGELOG.md) and the [GitHub releases](https://github.com/innovayse/hostpanel/releases).
 
+## 0.12.0 (2026-12-03) {#v0-12-0}
+
+**Added**
+
+- Licence and TLS certificate products, sold through licence and certificate plugins.
+- Notification channel plugins and accounting sync plugins, each fed by its own outbox.
+- External sign-in through sign-in plugins, with linking from the profile page.
+- Reseller accounts, per-server plugin settings, virtual server locations, SSH-key-only servers, force power off and scheduled terminate.
+- Phone numbers are validated and stored in E.164.
+
+**Changed**
+
+- Analytics is vendor-neutral: set an analytics script address instead of a Google Tag Manager id.
+- The shipped edges route `/api/portal/*` to the client portal.
+
+**Removed**
+
+- The built-in cPanel/WHM and MaxMind integrations; install the `cpanel` and `maxmind-minfraud` plugins before upgrading.
+
 ## 0.11.1 (2026-12-03) {#v0-11-1}
 
 **Fixed**

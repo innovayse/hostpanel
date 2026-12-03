@@ -161,6 +161,14 @@ public sealed class Order : BaseEntity, IAggregateRoot
     /// <param name="eppCode">EPP code for domain transfers.</param>
     /// <param name="years">Domain registration period in years.</param>
     /// <param name="extendedAttributes">The registry's extra values for a domain registration or transfer; <see langword="null"/> for none.</param>
+    /// <param name="options">
+    /// The configurable options chosen on a product line, priced; <see langword="null"/> for none. Their amounts are
+    /// added to the line's (see <see cref="OrderItem.Options"/>), so the two amounts above are the product's alone.
+    /// </param>
+    /// <param name="locationId">The location the line's virtual server is created in; <see langword="null"/> for the platform's default.</param>
+    /// <param name="licenceBinding">The normalised IP address or host name a licence line is bound to; <see langword="null"/> for any other line.</param>
+    /// <param name="sshPublicKey">The SSH public key the line's virtual server is created with; <see langword="null"/> for none.</param>
+    /// <exception cref="DomainRuleException">Options, a location or an SSH key were given on a domain line, or the key is not a valid public key.</exception>
     public void AddItem(
         int productId,
         string productName,
@@ -172,12 +180,16 @@ public sealed class Order : BaseEntity, IAggregateRoot
         DomainAction? domainAction = null,
         string? eppCode = null,
         int? years = null,
-        DomainExtendedAttributes? extendedAttributes = null)
+        DomainExtendedAttributes? extendedAttributes = null,
+        IReadOnlyList<OrderOptionLine>? options = null,
+        string? locationId = null,
+        string? licenceBinding = null,
+        string? sshPublicKey = null)
     {
         _items.Add(OrderItem.Create(
             productId, productName, billingCycle,
             firstPaymentAmount, recurringAmount,
-            domain, hostname, domainAction, eppCode, years, extendedAttributes));
+            domain, hostname, domainAction, eppCode, years, extendedAttributes, options, locationId, licenceBinding, sshPublicKey));
     }
 
     /// <summary>

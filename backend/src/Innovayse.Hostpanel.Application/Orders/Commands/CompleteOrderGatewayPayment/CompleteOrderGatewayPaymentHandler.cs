@@ -64,6 +64,6 @@ public sealed class CompleteOrderGatewayPaymentHandler
             return Result<OrderGatewayCompletionDto>.FailureCode(completion.ErrorCode!);
         }
 
-        return Result.Success(new OrderGatewayCompletionDto(completion.Value!.State, order.OrderNumber));
+        return Result.Success(new OrderGatewayCompletionDto(completion.Value!.State, order.OrderNumber, completion.Value.FailureReason));
     }
 }

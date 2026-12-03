@@ -6,6 +6,7 @@ using Innovayse.Hostpanel.Application.Notifications.Common.TemplateModels;
 using Innovayse.Hostpanel.Application.Notifications.Seeding;
 using Innovayse.Hostpanel.Shared.Models;
 using Innovayse.Hostpanel.Shared.MultiTenancy;
+using Microsoft.EntityFrameworkCore;
 using Wolverine;
 
 namespace Innovayse.Hostpanel.Application.Clients.Commands.ConfirmMyEmailChange;
@@ -82,6 +83,14 @@ public sealed class ConfirmMyEmailChangeHandler
         if (!changed.Value)
         {
             return Result.FailureCode(HostpanelErrorCodes.TOKEN_INVALID_OR_EXPIRED);
+        }
+
+        // Consent to be messaged at the old address does not carry over to the new one. A staff account has no client.
+        var client = await _context.Clients.FirstOrDefaultAsync(c => c.UserId == subject, ct);
+        if (client is not null)
+        {
+            client.RecordEmailChanged();
+            await _context.SaveChangesAsync(ct);
         }
 
         // The previous address hears about it, so a change the holder did not make does not go

@@ -275,8 +275,8 @@ public sealed class ProvisionServiceTests(IntegrationTestFactory factory) : ICla
     /// <param name="code">The provider's coded refusal.</param>
     /// <returns>A task that completes when the assertions have run.</returns>
     [Theory]
-    [InlineData(HostpanelErrorCodes.CPANEL_USERNAME_INVALID)]
-    [InlineData(HostpanelErrorCodes.CPANEL_DOMAIN_INVALID)]
+    [InlineData(HostpanelErrorCodes.PANEL_USERNAME_INVALID)]
+    [InlineData(HostpanelErrorCodes.PANEL_DOMAIN_INVALID)]
     public async Task Provision_ProviderRejectsTheStoredDetails_Returns409WithItsCodeAsync(string code)
     {
         var setupHttp = factory.CreateClient();
@@ -314,7 +314,11 @@ public sealed class ProvisionServiceTests(IntegrationTestFactory factory) : ICla
         (await ProvisioningTestSeeds.CodeOfAsync(response)).Should().Be(HostpanelErrorCodes.PROVISIONING_OUTCOME_UNKNOWN);
         (await response.Content.ReadAsStringAsync()).Should().NotContain("the answer was lost");
         provider.ProvisionCalls.Should().Be(1);
-        (await ReloadAsync(serviceId)).Status.Should().Be(ServiceStatus.Pending);
+        var pending = await ReloadAsync(serviceId);
+        pending.Status.Should().Be(ServiceStatus.Pending);
+
+        // The server is pinned before the panel is called, so the retry goes back to the server the account may have been created on.
+        pending.ServerId.Should().NotBeNull();
 
         // The retry: the account the lost answer hid is now found, so it is adopted and the service activates.
         provider.FailWith = null;
@@ -327,6 +331,7 @@ public sealed class ProvisionServiceTests(IntegrationTestFactory factory) : ICla
         var stored = await ReloadAsync(serviceId);
         stored.Status.Should().Be(ServiceStatus.Active);
         stored.ProvisioningRef.Should().Be($"prov{serviceId}");
+        stored.ServerId.Should().Be(pending.ServerId);
     }
 
     /// <summary>

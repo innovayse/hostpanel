@@ -47,6 +47,7 @@ public sealed class MyServicesRoutesAreOwnershipScopedTests(IntegrationTestFacto
         { "GET", "invoices", "invoices", null },
         { "GET", "cancellation-status", "cancellation-status", null },
         { "GET", "hosting-info", "hosting-info", null },
+        { "GET", "options", "options", null },
         { "POST", "change-password", "change-password", new { newPassword = "Passw0rd!x" } },
         { "GET", "ssh", "ssh", null },
         { "GET", "ssh/keys", "ssh/keys", null },

@@ -1,5 +1,6 @@
 using Hostpanel.Sdk.Plugins.Enums;
 using Innovayse.Hostpanel.Application.Common.Errors;
+using Innovayse.Hostpanel.Application.Common.Extensions;
 using Innovayse.Hostpanel.Application.Common.Interfaces;
 using Innovayse.Hostpanel.Application.Domains.Common;
 using Innovayse.Hostpanel.Application.Domains.Extensions;
@@ -28,17 +29,23 @@ public sealed class ModifyDomainContactHandler
     /// <summary>Logger that records the registrar's refusal code for operators.</summary>
     private readonly ILogger<ModifyDomainContactHandler> _logger;
 
+    /// <summary>Parses the phone number into E.164, the form a registrar contact carries.</summary>
+    private readonly IPhoneNumberNormalizer _phones;
+
     /// <summary>Initializes the handler.</summary>
     /// <param name="context">The data context the domain aggregate is read through.</param>
     /// <param name="registrars">Resolves the registrar that holds the domain's TLD.</param>
     /// <param name="fieldsValidation">Checks the registry's extra values against the fields the registrar plugin declares.</param>
     /// <param name="logger">Logger that records the registrar's refusal code for operators.</param>
+    /// <param name="phones">Parses the phone number into E.164, the form a registrar contact carries.</param>
     public ModifyDomainContactHandler(
         IHostpanelDbContext context,
         RegistrarProviderResolver registrars,
         DomainFieldsValidation fieldsValidation,
-        ILogger<ModifyDomainContactHandler> logger)
+        ILogger<ModifyDomainContactHandler> logger,
+        IPhoneNumberNormalizer phones)
     {
+        _phones = phones;
         _context = context;
         _registrars = registrars;
         _fieldsValidation = fieldsValidation;
@@ -73,7 +80,7 @@ public sealed class ModifyDomainContactHandler
         }
 
         var contact = new DomainContact(
-            cmd.FirstName, cmd.LastName, cmd.Organization, cmd.Email, cmd.Phone,
+            cmd.FirstName, cmd.LastName, cmd.Organization, cmd.Email, _phones.ToStoredPhone(cmd.Phone, cmd.Country) ?? cmd.Phone,
             cmd.Address1, cmd.Address2, cmd.City, cmd.State, cmd.PostalCode, cmd.Country);
         var fields = await _fieldsValidation.ValidateAsync(
             domain.Name, domain.RegistrarModule, DomainFieldsValidation.HolderOf(contact.Organization),

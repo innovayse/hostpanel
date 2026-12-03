@@ -292,6 +292,7 @@
     "noQuotesMatchYourFilters": "No quotes match your filters"
   },
   "clientServiceDetail": {
+    "location": "Location",
     "serviceIdProductname": "Service #{id}: {productName}",
     "loginToControlPanel": "Open control panel",
     "panelLoginTitle": "Sign in to the control panel",
@@ -319,6 +320,7 @@
     "firstPaymentAmount": "First Payment Amount",
     "recurringAmount": "Recurring Amount",
     "terminationDate": "Termination Date",
+    "platformRemovalScheduledAt": "Platform removes the server on",
     "promotionCode": "Promotion Code",
     "subscriptionId": "Subscription ID",
     "autoManagement": "Auto-Management",
@@ -338,6 +340,14 @@
     "suspendService": "Suspend Service",
     "areYouSureYouWant": "Are you sure you want to suspend this service? The client will lose access until the service is unsuspended.",
     "terminateService": "Terminate Service",
+    "reinstall": "Reinstall",
+    "reinstallService": "Reinstall Service",
+    "reinstallWarning": "The account is reinstalled from its package on the panel and all of its data is wiped. This cannot be undone.",
+    "reinstalled": "Reinstall started.",
+    "forcePowerOff": "Force power off",
+    "forcePowerOffTitle": "Force power off",
+    "forcePowerOffWarning": "The server's power is cut at once, as if the plug were pulled. The operating system gets no chance to shut down, so unsaved data may be lost. Use Stop in the client area for a clean shutdown.",
+    "forcePoweredOff": "Power cut.",
     "thisActionCannotBeUndone": "This action cannot be undone. The service will be permanently terminated.",
     "changeStatusTo": "Change status to {status}",
     "provisioned": "Service created on the server.",
@@ -366,7 +376,119 @@
       "failed": "Failed",
       "unsupported": "Cannot be reconciled"
     },
-    "choosePackage": "Choose a package"
+    "choosePackage": "Choose a package",
+    "licence": {
+      "title": "Licence",
+      "productId": "Vendor product",
+      "binding": "Bound to",
+      "bindingKindLabel": "Binding type",
+      "status": "Licence status",
+      "expires": "Expires",
+      "noExpiry": "Does not expire",
+      "storedBinding": "Requested address",
+      "pendingNote": "The licence is not issued yet. It is bound to the requested address once the service is provisioned.",
+      "refresh": "Re-read status",
+      "change": "Change address",
+      "changeTitle": "Change the licence address",
+      "changeIntro": "The licence is bound to the new address at the vendor. The licence key is not shown or changed here.",
+      "newBinding": "New address",
+      "newBindingPlaceholder": "IP address or hostname",
+      "bindingRequired": "Enter an IP address or hostname without spaces.",
+      "rebound": "The licence address was changed.",
+      "refreshed": "The licence status was read again.",
+      "unavailable": "The licence could not be read from the vendor.",
+      "bindingKind": {
+        "ipAddress": "IP address",
+        "hostname": "Hostname"
+      },
+      "statusName": {
+        "active": "Active",
+        "pending": "Pending",
+        "suspended": "Suspended",
+        "expired": "Expired",
+        "cancelled": "Cancelled"
+      },
+      "lifecycleHint": "Suspend, unsuspend and terminate the licence with the service commands."
+    },
+    "certificate": {
+      "lifecycleHint": "Suspend, unsuspend and terminate the certificate service with the service commands.",
+      "awaitingNote": "The service is active and waits for the client to send the certificate request.",
+      "status": "Certificate status",
+      "product": "Product",
+      "term": "Term",
+      "termMonths": "{count} months",
+      "names": "Names",
+      "dcvMethod": "Domain check",
+      "organization": "Organization",
+      "validity": "Valid",
+      "serial": "Serial number",
+      "failureCode": "Failure code",
+      "submittedAt": "Sent to the authority",
+      "checkedAt": "Last checked",
+      "provisioningRef": "Authority reference",
+      "previousRef": "Previous authority reference",
+      "validationSteps": "Domain checks",
+      "approverEmail": "Approval message goes to",
+      "httpUrl": "Serve the file at",
+      "httpContent": "The file must contain",
+      "cnameHost": "Create a DNS record named",
+      "cnameTarget": "That points to",
+      "txtRecordName": "Create a TXT record named",
+      "txtRecordValue": "Holding the value",
+      "refresh": "Re-read status",
+      "renew": "Renew",
+      "cancel": "Cancel order",
+      "revoke": "Revoke",
+      "renewTitle": "Renew the certificate",
+      "renewMessage": "A new certificate is ordered in place of this one. The client must send a new certificate request.",
+      "cancelTitle": "Cancel the order",
+      "cancelMessage": "The order is cancelled at the authority and no certificate is issued.",
+      "revokeTitle": "Revoke the certificate",
+      "revokeWarning": "Revoking cannot be undone. The certificate stops being trusted at once and the sites that use it show errors until a new one is installed.",
+      "revokeTypeName": "To confirm, type the main name: {name}",
+      "refreshed": "The certificate status was read again.",
+      "renewed": "The renewal was started.",
+      "cancelled": "The order was cancelled.",
+      "revoked": "The certificate was revoked.",
+      "unavailable": "The certificate could not be read from the authority.",
+      "statusName": {
+        "awaitingConfiguration": "Awaiting the client",
+        "submitting": "Sending",
+        "pending": "Pending",
+        "validating": "Validating",
+        "issued": "Issued",
+        "rejected": "Rejected",
+        "revoked": "Revoked",
+        "expired": "Expired",
+        "cancelled": "Cancelled",
+        "reissuing": "Reissuing"
+      },
+      "level": {
+        "domain": "Domain validation",
+        "organization": "Organization validation",
+        "extended": "Extended validation"
+      },
+      "coverage": {
+        "single": "Single name",
+        "multiDomain": "Several names",
+        "wildcard": "Wildcard"
+      },
+      "dcv": {
+        "email": "Email",
+        "http": "File on the site",
+        "cname": "DNS CNAME record",
+        "dnsTxt": "DNS TXT record"
+      },
+      "step": {
+        "pending": "Not passed yet",
+        "passed": "Passed",
+        "failed": "Failed"
+      }
+    },
+    "sshKeyOnly": {
+      "title": "SSH key access only",
+      "notice": "This server has no root password. It is reached only with the SSH key it was ordered with, so there is no password to show or change."
+    }
   },
   "clientServicesList": {
     "nextDue": "Next Due",
@@ -528,6 +650,8 @@
     "log": "Log"
   },
   "addExistingService": {
+    "location": "Location",
+    "locationsUnavailable": "The locations of this product could not be read. Try again later.",
     "open": "Add account",
     "title": "Add an existing hosting account",
     "intro": "For an account that already exists on the server: restored, moved from another server, or set up by hand. The service starts Active; nothing is created on the panel and no email is sent. The server's panel is asked first and must hold the account.",
@@ -590,6 +714,7 @@
       "TopUp": "Top-up paid",
       "TopUpRefunded": "Top-up refunded",
       "PaymentSurplus": "Payment beyond an invoice",
+      "PaymentSurplusReversed": "Reversed payment beyond an invoice",
       "TransactionReversed": "Ledger entry reversed",
       "CreditNoteIssued": "Credit note issued as account credit",
       "CreditNoteVoided": "Credit note voided",

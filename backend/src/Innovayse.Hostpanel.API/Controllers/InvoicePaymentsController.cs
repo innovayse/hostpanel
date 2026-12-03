@@ -1,6 +1,7 @@
 using Innovayse.Hostpanel.Application.Billing.Commands.AddInvoicePayment;
 using Innovayse.Hostpanel.Application.Billing.Commands.ApplyInvoiceCredit;
 using Innovayse.Hostpanel.Application.Billing.Commands.BulkInvoiceAction;
+using Innovayse.Hostpanel.Application.Billing.Commands.CheckPendingGatewayRefund;
 using Innovayse.Hostpanel.Application.Billing.Commands.ConfirmBankTransfer;
 using Innovayse.Hostpanel.Application.Billing.Commands.RefundInvoicePayment;
 using Innovayse.Hostpanel.Application.Billing.Commands.RejectBankTransfer;
@@ -9,10 +10,12 @@ using Innovayse.Hostpanel.Application.Billing.Common;
 using Innovayse.Hostpanel.Application.Billing.Queries.ListInvoicePaymentClaims;
 using Innovayse.Hostpanel.Application.Billing.Queries.ListPendingBankTransfers;
 using Innovayse.Hostpanel.Shared.Authorization;
+using Innovayse.Hostpanel.Shared.Constants;
 using Innovayse.Hostpanel.Shared.Controllers;
 using Innovayse.Hostpanel.Shared.Models;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.RateLimiting;
 using Wolverine;
 
 namespace Innovayse.Hostpanel.API.Controllers;
@@ -134,6 +137,33 @@ public sealed class InvoicePaymentsController : BaseApiController
         int id, [FromBody] RefundInvoicePaymentCommand command, CancellationToken ct)
     {
         var outcome = await _bus.InvokeAsync<Result>(command with { InvoiceId = id }, ct);
+        return HandleResult(outcome);
+    }
+
+    /// <summary>
+    /// Asks the payment plugin now where a pending gateway refund of an invoice stands, and applies the answer: a refund the
+    /// gateway paid out is recorded on the invoice, one it ended releases its amount, one still waiting stays as it is.
+    /// </summary>
+    /// <param name="id">Invoice primary key.</param>
+    /// <param name="refundId">Pending gateway refund primary key.</param>
+    /// <param name="ct">Cancellation token.</param>
+    /// <returns>
+    /// 200 with the refund as it stands after the check; 400 when an id is not positive; 404 with
+    /// <c>PENDING_GATEWAY_REFUND_NOT_FOUND</c> when the invoice has no such refund; 401 without a session; 403 for a caller who
+    /// is not an admin; 429 when the rate limit is hit.
+    /// </returns>
+    [HttpPost("{id:int}/pending-refunds/{refundId:int}/check")]
+    [Authorize(Policy = Policies.Admin)]
+    [EnableRateLimiting(RateLimitPolicies.Upstream)]
+    [ProducesResponseType(typeof(PendingGatewayRefundDto), StatusCodes.Status200OK)]
+    [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status403Forbidden)]
+    [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status404NotFound)]
+    public async Task<IActionResult> CheckPendingRefundAsync(int id, int refundId, CancellationToken ct)
+    {
+        var outcome = await _bus.InvokeAsync<Result<PendingGatewayRefundDto>>(
+            new CheckPendingGatewayRefundCommand(id, refundId), ct);
         return HandleResult(outcome);
     }
 

@@ -15,7 +15,7 @@ import { stubRouteTable } from '../helpers/routes'
 import { serverDto, serverModuleOptionDtos } from '../helpers/serverFixtures'
 
 /** The platform's plans. */
-const plans = [{ name: 'Small', cpuCores: 1, memoryBytes: null, diskBytes: null }]
+const plans = [{ name: 'Small', displayName: null, cpuCores: 1, memoryBytes: null, diskBytes: null }]
 
 /** The platform's images. */
 const images = [{ id: 'img-1', name: 'Ubuntu' }]
@@ -35,7 +35,7 @@ describe('useVirtualServerCatalog', () => {
       'GET /admin/servers/2/virtual-server/plans': () => json(plans),
       'GET /admin/servers/2/virtual-server/images': () => json(images),
     })
-    const catalog = useVirtualServerCatalog(ref([serverDto({ id: 1, module: 'CPanel' }), serverDto({ id: 2, module: 'hestiacp' })]))
+    const catalog = useVirtualServerCatalog(ref([serverDto({ id: 1, module: 'Linux' }), serverDto({ id: 2, module: 'hestiacp' })]))
 
     expect(catalog.loading.value).toBe(true)
     await flushPromises()
@@ -46,9 +46,37 @@ describe('useVirtualServerCatalog', () => {
     expect(catalog.images.value).toEqual(images)
   })
 
+  it('reads the locations once the plans and images are in', async () => {
+    const locations = [{ id: 'loc-fra', name: 'Frankfurt', countryCode: 'DE', city: null, availablePlans: null }]
+    stubRouteTable({
+      'GET /admin/servers/2/virtual-server/plans': () => json(plans),
+      'GET /admin/servers/2/virtual-server/images': () => json(images),
+      'GET /admin/servers/2/virtual-server/locations': () => json(locations),
+    })
+    const catalog = useVirtualServerCatalog(ref([serverDto({ id: 2, module: 'hestiacp' })]))
+    await flushPromises()
+
+    expect(catalog.locations.value).toEqual(locations)
+  })
+
+  it('stays available with no locations when the platform lists none', async () => {
+    stubRouteTable({
+      'GET /admin/servers/2/virtual-server/plans': () => json(plans),
+      'GET /admin/servers/2/virtual-server/images': () => json(images),
+      'GET /admin/servers/2/virtual-server/locations': () =>
+        json({ type: 'PANEL_OPERATION_NOT_SUPPORTED', title: 'Refused', status: 409, detail: 'No.' }, 409),
+    })
+    const catalog = useVirtualServerCatalog(ref([serverDto({ id: 2, module: 'hestiacp' })]))
+    await flushPromises()
+
+    expect(catalog.available.value).toBe(true)
+    expect(catalog.locations.value).toEqual([])
+    expect(useServersStore().virtualServerError).toBeNull()
+  })
+
   it('asks nobody for a group with no plugin server', async () => {
     const mock = stubRouteTable({})
-    const catalog = useVirtualServerCatalog(ref([serverDto({ id: 1, module: 'CPanel' })]))
+    const catalog = useVirtualServerCatalog(ref([serverDto({ id: 1, module: 'Linux' })]))
     await flushPromises()
 
     expect(mock).not.toHaveBeenCalled()

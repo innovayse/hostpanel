@@ -17,7 +17,17 @@ import { ServiceChangeType } from '~/types/servicechangetype'
 let stub: StubServer
 
 /** One plan the service can move to. */
-const option = { productId: 3, name: 'Pro', type: ServiceChangeType.Upgrade, newRecurringAmount: 20, prorationAmount: 5, currencyCode: 'USD' }
+const option = {
+  productId: 3,
+  name: 'Pro',
+  type: ServiceChangeType.Upgrade,
+  newRecurringAmount: 20,
+  prorationAmount: 5,
+  currencyCode: 'USD',
+  planPrice: 20,
+  carriedOptions: [],
+  droppedOptions: [],
+}
 
 describe('useServicePlanChangeStore', () => {
   beforeEach(async () => {

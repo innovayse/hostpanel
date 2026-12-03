@@ -11,6 +11,7 @@ using Innovayse.Hostpanel.Application.Services.Commands.UpdateServiceHostingAcco
 using Innovayse.Hostpanel.Application.Services.Commands.UpdateServiceNotes;
 using Innovayse.Hostpanel.Application.Services.Common;
 using Innovayse.Hostpanel.Application.Services.Queries.GetService;
+using Innovayse.Hostpanel.Application.Services.Queries.GetServiceOptions;
 using Innovayse.Hostpanel.Application.Services.Queries.GetServices;
 using Innovayse.Hostpanel.Application.Services.Queries.ListUpcomingServiceRenewals;
 using Innovayse.Hostpanel.Shared.Authorization;
@@ -62,7 +63,7 @@ public sealed class ServicesController : BaseApiController
     /// <param name="ct">Cancellation token.</param>
     /// <returns>
     /// 200 with the detail; 400 when a value is refused; 404 when the id names no service;
-    /// 409 with <c>CPANEL_USERNAME_INVALID</c> when the username breaks the cPanel account rules for the
+    /// 409 with <c>PANEL_USERNAME_INVALID</c> when the server's panel would not accept the username for the
     /// service's state; 401 when the caller is not signed in; 403 when the caller's role is not allowed;
     /// 429 when the rate limit is hit.
     /// </returns>
@@ -76,6 +77,27 @@ public sealed class ServicesController : BaseApiController
     public async Task<IActionResult> GetByIdAsync(int id, CancellationToken ct)
     {
         var outcome = await _bus.InvokeAsync<Result<ServiceDetailDto>>(new GetServiceQuery(id), ct);
+        return HandleResult(outcome);
+    }
+
+    /// <summary>Returns the configurable options a client service runs with, as its order sold them.</summary>
+    /// <param name="id">Service primary key.</param>
+    /// <param name="ct">Cancellation token.</param>
+    /// <returns>
+    /// 200 with the options, empty when the service has none; 400 with <c>VALIDATION_ERROR</c> for a non-positive id;
+    /// 401 when the caller is not signed in; 403 when the caller's role is not allowed; 404 with <c>SERVICE_NOT_FOUND</c>
+    /// when the id names no service; 429 when the rate limit is hit.
+    /// </returns>
+    [HttpGet("{id:int}/options")]
+    [Authorize(Policy = Policies.Admin)]
+    [ProducesResponseType(typeof(IReadOnlyList<ServiceOptionDto>), StatusCodes.Status200OK)]
+    [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status403Forbidden)]
+    [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status404NotFound)]
+    public async Task<IActionResult> GetOptionsAsync(int id, CancellationToken ct)
+    {
+        var outcome = await _bus.InvokeAsync<Result<IReadOnlyList<ServiceOptionDto>>>(new GetServiceOptionsQuery(id), ct);
         return HandleResult(outcome);
     }
 
@@ -113,7 +135,8 @@ public sealed class ServicesController : BaseApiController
     /// when a live service already holds that username on that server, <c>SERVICE_DOMAIN_ALREADY_SERVED</c> when another live
     /// service holds the domain and <c>confirmSharedDomain</c> is not set, <c>SERVICE_HOSTING_ACCOUNT_NOT_ON_SERVER</c> when the panel
     /// has no such account, <c>SERVICE_HOSTING_ACCOUNT_UNVERIFIED</c> when the panel cannot read accounts and <c>confirmUnverified</c>
-    /// is not set, or <c>CPANEL_USERNAME_INVALID</c> when the username breaks the cPanel account rules; 502 with
+    /// is not set, or <c>PANEL_USERNAME_INVALID</c> when the server's panel would not accept the username; 400 with
+    /// <c>PRODUCT_LOCATION_INVALID</c> when the location is not one the product allows; 502 with
     /// <c>SERVICE_PANEL_SYNC_UPSTREAM_FAILED</c> when the panel cannot be read; 503 with <c>PANEL_PLUGIN_UNAVAILABLE</c> when the
     /// plugin that serves the panel is off; 401 when the caller is not signed in; 403 when the caller's role is not allowed; 429 when
     /// the rate limit is hit.

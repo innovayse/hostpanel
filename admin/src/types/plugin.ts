@@ -106,6 +106,10 @@ export const PluginCapability = {
   Endpoints: 'endpoints',
   /** A plugin of any type that also calculates the tax of an invoice. */
   Tax: 'tax',
+  /** A plugin of any type that also receives the billing events and keeps an external accounting system in step. */
+  AccountingSync: 'accountingSync',
+  /** A plugin of any type that also rates the fraud risk of a registration or an order before it is created. */
+  FraudScoring: 'fraudScoring',
   /** A provisioning plugin that runs the account operations of a hosting control panel. */
   ProvisioningPanel: 'provisioningPanel',
   /** A panel plugin that tells how a client signs in to an account. */
@@ -126,6 +130,8 @@ export const PluginCapability = {
   VirtualServerFirewall: 'virtualServerFirewall',
   /** A virtual server plugin that opens a console session. */
   VirtualServerConsole: 'virtualServerConsole',
+  /** A virtual server plugin that needs an SSH public key on every create. */
+  VirtualServerSshKeyRequired: 'virtualServerSshKeyRequired',
   /** A registrar plugin that runs the domain operations. */
   RegistrarOperations: 'registrarOperations',
   /** A registrar plugin that manages e-mail forwarding. */
@@ -146,6 +152,8 @@ export const PluginCapability = {
   RegistrarSuggestions: 'registrarSuggestions',
   /** A registrar plugin that reads the account balance. */
   RegistrarBalance: 'registrarBalance',
+  /** A plugin of any type that also signs clients in with an external identity provider. */
+  SignIn: 'signIn',
 } as const
 
 /** One of the {@link PluginCapability} values. */

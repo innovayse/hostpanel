@@ -58,4 +58,28 @@ public static class ProductOptionGroupExtensions
             .Include(g => g.Options)
             .FirstOrDefaultAsync(g => g.Options.Any(o => o.Id == optionId), ct);
     }
+
+    /// <summary>
+    /// Loads, read only, the option groups with their options of several products, for checking a client's answers
+    /// against them (<see cref="ProductOptionSelection.Resolve"/>).
+    /// </summary>
+    /// <param name="context">The module's data context.</param>
+    /// <param name="productIds">The products whose groups are wanted.</param>
+    /// <param name="ct">Cancellation token.</param>
+    /// <returns>Each product's groups by product id; a product with no group has no entry.</returns>
+    public static async Task<IReadOnlyDictionary<int, IReadOnlyCollection<ProductOptionGroup>>> LoadProductOptionGroupsAsync(
+        this IHostpanelDbContext context, IReadOnlyCollection<int> productIds, CancellationToken ct)
+    {
+        ArgumentNullException.ThrowIfNull(context);
+        ArgumentNullException.ThrowIfNull(productIds);
+
+        var groups = await context.ProductOptionGroups
+            .AsNoTracking()
+            .Include(g => g.Options)
+            .Where(g => productIds.Contains(g.ProductId))
+            .ToListAsync(ct);
+        return groups
+            .GroupBy(g => g.ProductId)
+            .ToDictionary(g => g.Key, g => (IReadOnlyCollection<ProductOptionGroup>)g.ToList());
+    }
 }

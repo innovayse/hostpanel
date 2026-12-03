@@ -24,6 +24,15 @@ public sealed class Product : BaseEntity, IAggregateRoot
     /// <summary>The most images a product may list for a rebuild.</summary>
     public const int MaxRebuildImages = 100;
 
+    /// <summary>The longest location id a product keeps, as the platform's location catalogue writes it.</summary>
+    public const int LocationIdMaxLength = 200;
+
+    /// <summary>The most locations a product may allow.</summary>
+    public const int MaxLocations = 100;
+
+    /// <summary>Longest a licence provider's product id may be: matches the <c>Products.LicenceProductId</c> column.</summary>
+    public const int LicenceProductIdMaxLength = 200;
+
     /// <summary>The grace period a product starts with, in days.</summary>
     public const int DefaultGracePeriodDays = 7;
 
@@ -58,6 +67,33 @@ public sealed class Product : BaseEntity, IAggregateRoot
     public string? PackageName { get; private set; }
 
     /// <summary>
+    /// Gets the stored form of <see cref="PanelOptions"/>, a JSON object, or <see langword="null"/> when the product has none.
+    /// </summary>
+    public string? PanelOptionsJson { get; private set; }
+
+    /// <summary>Gets the choices handed to the provisioning panel's plugin with every create (see <see cref="ProductPanelOptions"/>).</summary>
+    public ProductPanelOptions PanelOptions => ProductPanelOptions.Parse(PanelOptionsJson);
+
+    /// <summary>
+    /// Gets a value indicating whether a client may reinstall a service of this product from the client area. Off by default:
+    /// a reinstall wipes the account's data, so the operator opts a product in.
+    /// </summary>
+    public bool ClientMayReinstall { get; private set; }
+
+    /// <summary>
+    /// Gets a value indicating whether a client may cut the power of a virtual server of this product at once, without a guest
+    /// shutdown. Off by default: it risks the guest's data, so the operator opts a product in. The operator may always do it.
+    /// </summary>
+    public bool AllowClientForcePowerOff { get; private set; }
+
+    /// <summary>
+    /// Gets a value indicating whether a service of this product is provisioned as a reseller account (one that may own user
+    /// accounts) on the panel instead of an ordinary account. Off by default; only meaningful for a product on a panel whose
+    /// plugin supports resellers, which the product commands check.
+    /// </summary>
+    public bool ProvisionAsReseller { get; private set; }
+
+    /// <summary>
     /// Gets the id of the operating system image a virtual server of this product is created from, as the platform lists it, or
     /// <see langword="null"/> when the product names none (a hosting product, or a virtual server product made before images were
     /// chosen, which the platform then creates without one).
@@ -72,6 +108,40 @@ public sealed class Product : BaseEntity, IAggregateRoot
     /// lists, which is what a product has until an operator restricts it.
     /// </summary>
     public IReadOnlyList<string> RebuildImageIds => _rebuildImageIds.AsReadOnly();
+
+    /// <summary>Backing field for the locations a virtual server of this product may be created in.</summary>
+    private List<string> _locationIds = [];
+
+    /// <summary>
+    /// Gets the ids of the locations a virtual server of this product may be created in, as the platform's location catalogue lists
+    /// them. Empty leaves the location to the platform's default, one fixes it, and more than one lets the client choose at order time.
+    /// </summary>
+    public IReadOnlyList<string> LocationIds => _locationIds.AsReadOnly();
+
+    /// <summary>Gets a value indicating whether the client chooses the location at order time (the product allows more than one).</summary>
+    public bool ClientChoosesLocation => LetsClientChooseLocation(_locationIds);
+
+    /// <summary>Tells whether a client chooses the location of a product that allows the given locations: it does when there are several.</summary>
+    /// <param name="allowed">The locations the product allows.</param>
+    /// <returns><see langword="true"/> when more than one location is allowed.</returns>
+    public static bool LetsClientChooseLocation(IReadOnlyCollection<string> allowed)
+    {
+        ArgumentNullException.ThrowIfNull(allowed);
+        return allowed.Count > 1;
+    }
+
+    /// <summary>
+    /// Gets the id of the licence product the vendor sells for this product, as the licence provider plugin lists it, or
+    /// <see langword="null"/> when the product is not a <see cref="ProductType.Licence"/> product or none is chosen yet.
+    /// </summary>
+    public string? LicenceProductId { get; private set; }
+
+    /// <summary>
+    /// Gets the server (the certificate authority account) a <see cref="ProductType.Ssl"/> product orders its certificates on, as
+    /// the operator chose it from the product's server group, or <see langword="null"/> when none is chosen yet. A certificate
+    /// product's package name is a product of this one account, so the account is chosen, never left to automatic selection.
+    /// </summary>
+    public int? CertificateServerId { get; private set; }
 
     /// <summary>Gets the product type (hosting, VPS, domain, etc.).</summary>
     public ProductType Type { get; private set; }
@@ -425,6 +495,89 @@ public sealed class Product : BaseEntity, IAggregateRoot
         _rebuildImageIds = rebuild;
     }
 
+    /// <summary>Sets the certificate authority account a certificate product orders on.</summary>
+    /// <param name="serverId">The server, or <see langword="null"/> for none.</param>
+    /// <exception cref="ArgumentOutOfRangeException">The id is not positive.</exception>
+    public void SetCertificateServer(int? serverId)
+    {
+        if (serverId is <= 0)
+        {
+            throw new ArgumentOutOfRangeException(nameof(serverId), "A certificate server id must be positive.");
+        }
+
+        CertificateServerId = serverId;
+    }
+
+    /// <summary>Sets the vendor's licence product this product sells; the id is kept exactly as the plugin lists it.</summary>
+    /// <param name="licenceProductId">The vendor product id, or <see langword="null"/> or blank for none.</param>
+    /// <exception cref="ArgumentOutOfRangeException">The id is longer than <see cref="LicenceProductIdMaxLength"/>.</exception>
+    public void SetLicenceProduct(string? licenceProductId)
+    {
+        var id = string.IsNullOrWhiteSpace(licenceProductId) ? null : licenceProductId.Trim();
+        if (id?.Length > LicenceProductIdMaxLength)
+        {
+            throw new ArgumentOutOfRangeException(nameof(licenceProductId), "The licence product id is longer than a product keeps.");
+        }
+
+        LicenceProductId = id;
+    }
+
+    /// <summary>
+    /// Replaces the locations a virtual server of this product may be created in. Ids are kept exactly as the platform wrote them, a
+    /// blank one is dropped and one listed twice is kept once.
+    /// </summary>
+    /// <param name="locationIds">The allowed locations: empty for the platform's default, one to fix it, more to let the client choose.</param>
+    /// <exception cref="DomainRuleException">
+    /// <see cref="ProductsErrors.ProductDomainShapeInvalid"/>: a location is given to a <see cref="ProductType.Domain"/> product.
+    /// </exception>
+    /// <exception cref="ArgumentOutOfRangeException">An id is longer than <see cref="LocationIdMaxLength"/> or more than <see cref="MaxLocations"/> are listed.</exception>
+    public void SetLocations(IEnumerable<string> locationIds)
+    {
+        ArgumentNullException.ThrowIfNull(locationIds);
+
+        var locations = locationIds.Where(id => !string.IsNullOrWhiteSpace(id)).Distinct(StringComparer.Ordinal).ToList();
+        if (IsDomain && locations.Count > 0)
+        {
+            throw new DomainRuleException(
+                ProductsErrors.ProductDomainShapeInvalid, "A domain product has no locations: nothing is provisioned on it.");
+        }
+
+        if (locations.Any(id => id.Length > LocationIdMaxLength) || locations.Count > MaxLocations)
+        {
+            throw new ArgumentOutOfRangeException(nameof(locationIds), "A location id or the number of locations is beyond what a product keeps.");
+        }
+
+        _locationIds = locations;
+    }
+
+    /// <summary>
+    /// Resolves the location a new virtual server of a product is created in from what the client asked for.
+    /// </summary>
+    /// <param name="allowed">The locations the product allows (<see cref="LocationIds"/>).</param>
+    /// <param name="requested">The location the client chose, or <see langword="null"/> or blank for none.</param>
+    /// <returns>
+    /// The fixed location when the product allows one, the client's choice when it is one of the allowed set, and
+    /// <see langword="null"/> when the product allows none (the platform's default).
+    /// </returns>
+    /// <exception cref="DomainRuleException">
+    /// <see cref="ProductsErrors.ProductLocationInvalid"/>: the client must choose and did not, chose one outside the allowed set, or
+    /// chose one for a product that does not let it.
+    /// </exception>
+    public static string? ResolveLocation(IReadOnlyList<string> allowed, string? requested)
+    {
+        ArgumentNullException.ThrowIfNull(allowed);
+
+        var chosen = string.IsNullOrWhiteSpace(requested) ? null : requested;
+        return allowed.Count switch
+        {
+            0 when chosen is null => null,
+            1 when chosen is null || string.Equals(chosen, allowed[0], StringComparison.Ordinal) => allowed[0],
+            > 1 when chosen is not null && allowed.Contains(chosen, StringComparer.Ordinal) => chosen,
+            _ => throw new DomainRuleException(
+                ProductsErrors.ProductLocationInvalid, "The location is not one the product allows."),
+        };
+    }
+
     /// <summary>Sets how many days a service stays usable after its due date before it is suspended.</summary>
     /// <param name="days">The grace period, from <see cref="MinGracePeriodDays"/> to <see cref="MaxGracePeriodDays"/>.</param>
     /// <exception cref="DomainRuleException">
@@ -497,6 +650,26 @@ public sealed class Product : BaseEntity, IAggregateRoot
     /// <summary>Sets whether a client may hold only one live service of this product.</summary>
     /// <param name="onePerClient"><see langword="true"/> to allow one live service per client.</param>
     public void SetOnePerClient(bool onePerClient) => OnePerClient = onePerClient;
+
+    /// <summary>Replaces the choices handed to the provisioning panel's plugin with every create.</summary>
+    /// <param name="options">The options.</param>
+    public void SetPanelOptions(ProductPanelOptions options)
+    {
+        ArgumentNullException.ThrowIfNull(options);
+        PanelOptionsJson = options.Serialize();
+    }
+
+    /// <summary>Sets whether a client may reinstall a service of this product from the client area.</summary>
+    /// <param name="clientMayReinstall"><see langword="true"/> to let the client reinstall.</param>
+    public void SetClientMayReinstall(bool clientMayReinstall) => ClientMayReinstall = clientMayReinstall;
+
+    /// <summary>Sets whether a client may cut the power of a virtual server of this product at once.</summary>
+    /// <param name="allowClientForcePowerOff"><see langword="true"/> to let the client force the power off.</param>
+    public void SetAllowClientForcePowerOff(bool allowClientForcePowerOff) => AllowClientForcePowerOff = allowClientForcePowerOff;
+
+    /// <summary>Sets whether a service of this product is provisioned as a reseller account on the panel.</summary>
+    /// <param name="provisionAsReseller"><see langword="true"/> to provision a reseller account.</param>
+    public void SetProvisionAsReseller(bool provisionAsReseller) => ProvisionAsReseller = provisionAsReseller;
 
     /// <summary>
     /// Tells whether a product with these two rules takes a place that must be counted and locked: it has a cap on live

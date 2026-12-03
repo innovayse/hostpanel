@@ -18,8 +18,9 @@ import { DomainStatus } from '@/types/domain'
 import { FraudDecision } from '@/types/fraud'
 import { GatewayLogResult } from '@/types/gatewaylog'
 import { IntegrationConnectionState } from '@/types/integration'
-import { FulfilmentStatus, InvoiceStatus, InvoiceTransactionType } from '@/types/invoice'
+import { FulfilmentStatus, InvoiceStatus, InvoiceTransactionType, PendingGatewayRefundStatus } from '@/types/invoice'
 import { InvoicePaymentClaimStatus } from '@/types/invoicepaymentclaim'
+import { LicenceStatus } from '@/types/licence'
 import { MigrationLogAction, MigrationStatus } from '@/types/migration'
 import type { MigrationJob, MigrationLogEntry } from '@/types/migration'
 import { NetworkIssuePriority, NetworkIssueStatus } from '@/types/networkissue'
@@ -91,6 +92,15 @@ const SERVICE_TONES: Record<ServiceStatus, UiTone> = {
   [ServiceStatus.Terminated]: UiTone.Neutral,
 }
 
+/** Badge tone of each licence status at the vendor. */
+const LICENCE_TONES: Record<LicenceStatus, UiTone> = {
+  [LicenceStatus.Active]: UiTone.Success,
+  [LicenceStatus.Pending]: UiTone.Primary,
+  [LicenceStatus.Suspended]: UiTone.Warning,
+  [LicenceStatus.Expired]: UiTone.Danger,
+  [LicenceStatus.Cancelled]: UiTone.Neutral,
+}
+
 /** Badge tone of each domain status. */
 const DOMAIN_TONES: Record<DomainStatus, UiTone> = {
   [DomainStatus.Active]: UiTone.Success,
@@ -152,6 +162,7 @@ const TRANSACTION_TYPE_TONES: Record<InvoiceTransactionType, UiTone> = {
   [InvoiceTransactionType.Payment]: UiTone.Success,
   [InvoiceTransactionType.Refund]: UiTone.Danger,
   [InvoiceTransactionType.Credit]: UiTone.Warning,
+  [InvoiceTransactionType.Reversal]: UiTone.Danger,
 }
 
 /** Badge tone of each fulfilment record status. */
@@ -160,6 +171,14 @@ const FULFILMENT_STATUS_TONES: Record<FulfilmentStatus, UiTone> = {
   [FulfilmentStatus.Processing]: UiTone.Info,
   [FulfilmentStatus.Done]: UiTone.Success,
   [FulfilmentStatus.Failed]: UiTone.Danger,
+}
+
+/** Badge tone of each pending gateway refund status. */
+const PENDING_REFUND_STATUS_TONES: Record<PendingGatewayRefundStatus, UiTone> = {
+  [PendingGatewayRefundStatus.Pending]: UiTone.Warning,
+  [PendingGatewayRefundStatus.Completed]: UiTone.Success,
+  [PendingGatewayRefundStatus.Failed]: UiTone.Danger,
+  [PendingGatewayRefundStatus.NeedsAttention]: UiTone.Warning,
 }
 
 /** Badge tone of each invoice payment claim status. */
@@ -179,6 +198,7 @@ const GATEWAY_LOG_RESULT_TONES: Record<string, UiTone> = {
   [GatewayLogResult.Refund]: UiTone.Danger,
   [GatewayLogResult.Credit]: UiTone.Warning,
   [GatewayLogResult.Pending]: UiTone.Info,
+  [GatewayLogResult.Reversal]: UiTone.Danger,
 }
 
 /**
@@ -236,6 +256,14 @@ export const orderLineFulfilmentTone = (state: OrderItemFulfilmentState): UiTone
  * @returns The kit tone.
  */
 export const serviceStatusTone = (status: ServiceStatus): UiTone => toneOf(SERVICE_TONES, status)
+
+/**
+ * Tone of a licence status badge.
+ *
+ * @param status - Licence status as sent by the API.
+ * @returns The kit tone; neutral for a status the API adds later.
+ */
+export const licenceStatusTone = (status: string): UiTone => toneOf(LICENCE_TONES, status)
 
 /**
  * Tone of what the panel sync did about one field of a hosting account.
@@ -308,6 +336,14 @@ export const transactionTypeTone = (type: string): UiTone => toneOf(TRANSACTION_
  * @returns The tone; neutral for a status this panel does not know.
  */
 export const fulfilmentStatusTone = (status: string): UiTone => toneOf(FULFILMENT_STATUS_TONES, status)
+
+/**
+ * Tone of a pending gateway refund status badge.
+ *
+ * @param status - The status string the API sent.
+ * @returns The tone; neutral for a status this panel does not know.
+ */
+export const pendingRefundStatusTone = (status: string): UiTone => toneOf(PENDING_REFUND_STATUS_TONES, status)
 
 /**
  * Tone of an invoice payment claim status badge.

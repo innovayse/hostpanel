@@ -256,7 +256,7 @@ public sealed class PlaceOrderTests(IntegrationTestFactory factory) : IClassFixt
             lastName = "Lovelace",
             email = $"guest-{Guid.NewGuid():N}@example.test",
             password = TestPassword,
-            phoneNumber = "+37400000000",
+            phoneNumber = "+374 10 123456",
             paymentMethod = "bank_transfer",
             items = new[] { new { productId, billingCycle = nameof(BillingCycle.Monthly) } },
         });
@@ -275,7 +275,8 @@ public sealed class PlaceOrderTests(IntegrationTestFactory factory) : IClassFixt
         var orderId = body.RootElement.GetProperty("orderId").GetInt32();
         var clientId = await db.Orders.AsNoTracking().Where(o => o.Id == orderId).Select(o => o.ClientId).SingleAsync();
         var stored = await db.Clients.AsNoTracking().SingleAsync(c => c.Id == clientId);
-        stored.Phone.Should().Be("+37400000000");
+        // Stored in E.164, whatever spacing the guest typed.
+        stored.Phone.Should().Be("+37410123456");
     }
 
     /// <summary>

@@ -117,12 +117,12 @@ public sealed class ListServersTests(IntegrationTestFactory factory) : IClassFix
         var admin = await ServersTestSeeds.AdminClientAsync(factory);
 
         var (second, secondCount) = await PagedListReads.ReadIdsAsync(admin, $"{Route}?page=1&pageSize=100&search={mix.Token}&module={TestPanelModules.Second}");
-        var (cpanel, cpanelCount) = await PagedListReads.ReadIdsAsync(admin, $"{Route}?page=1&pageSize=100&search={mix.Token}&module=CPanel");
+        var (primary, primaryCount) = await PagedListReads.ReadIdsAsync(admin, $"{Route}?page=1&pageSize=100&search={mix.Token}&module={TestPanelModules.Primary}");
 
         second.Should().Equal(mix.Online);
         secondCount.Should().Be(1);
-        cpanel.Should().Equal(mix.Offline, mix.Untested);
-        cpanelCount.Should().Be(2);
+        primary.Should().Equal(mix.Offline, mix.Untested);
+        primaryCount.Should().Be(2);
     }
 
     /// <summary>
@@ -154,7 +154,7 @@ public sealed class ListServersTests(IntegrationTestFactory factory) : IClassFix
         var (online, _) = await PagedListReads.ReadIdsAsync(admin, $"{Route}?page=1&pageSize=100&search={mix.Token}&state=Online");
         var (offline, _) = await PagedListReads.ReadIdsAsync(admin, $"{Route}?page=1&pageSize=100&search={mix.Token}&state=offline");
         var (untested, untestedCount) = await PagedListReads.ReadIdsAsync(admin, $"{Route}?page=1&pageSize=100&search={mix.Token}&state=Untested");
-        var (both, _) = await PagedListReads.ReadIdsAsync(admin, $"{Route}?page=1&pageSize=100&search={mix.Token}&module=CPanel&state=Untested");
+        var (both, _) = await PagedListReads.ReadIdsAsync(admin, $"{Route}?page=1&pageSize=100&search={mix.Token}&module={TestPanelModules.Primary}&state=Untested");
 
         online.Should().Equal(mix.Online);
         offline.Should().Equal(mix.Offline);
@@ -295,7 +295,7 @@ public sealed class ListServersTests(IntegrationTestFactory factory) : IClassFix
         response.StatusCode.Should().Be(HttpStatusCode.Unauthorized);
     }
 
-    /// <summary>Seeds an online server of the second test panel, an offline and an untested cPanel server, named so they sort in that order.</summary>
+    /// <summary>Seeds an online server of the second test panel, an offline and an untested server of the primary test panel, named so they sort in that order.</summary>
     /// <returns>The mix.</returns>
     private async Task<ServerMix> SeedMixAsync()
     {

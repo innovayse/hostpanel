@@ -9,6 +9,7 @@ using Innovayse.Hostpanel.Application.Domains.Extensions;
 using Innovayse.Hostpanel.Application.Domains.Queries.GetTldRenewPrice;
 using Innovayse.Hostpanel.Application.Orders.Queries.ListPendingDomainRenewOrderInvoices;
 using Innovayse.Hostpanel.Application.Products.Extensions;
+using Innovayse.Hostpanel.Application.Services.Common;
 using Innovayse.Hostpanel.Application.Services.Extensions;
 using Innovayse.Hostpanel.Domain.Billing;
 using Innovayse.Hostpanel.Domain.Billing.Enums;
@@ -320,12 +321,49 @@ public sealed class RaiseClientRenewalInvoicesHandler
             // delivers what is sold today, not what the catalogue held when the service was first ordered.
             var product = products[service.ProductId];
             var snapshot = product.Fulfilment.ToSnapshot(service.BillingCycle);
+            var optionLines = PricedOptions(service);
+            var baseAmount = service.RecurringAmount - optionLines.Sum(o => o.RecurringAmount);
             result.Add(new PendingLine(
                 start,
-                inv => inv.AddServiceRenewal($"Renewal: {product.Name}", service.RecurringAmount, service.Id, start, end, snapshot)));
+                inv =>
+                {
+                    inv.AddServiceRenewal($"Renewal: {product.Name}", baseAmount, service.Id, start, end, snapshot);
+
+                    // Plain lines tied to the service, not renewal lines: the period is applied once, by the base line.
+                    foreach (var option in optionLines)
+                    {
+                        inv.AddItem(DescribeOption(product.Name, option), option.RecurringAmount, 1, service.Id);
+                    }
+                }));
         }
 
         return result;
+    }
+
+    /// <summary>
+    /// The options of <paramref name="service"/> that are billed on a line of their own: those that cost something, so the
+    /// base line is the recurring amount less them and the invoice total is unchanged. None when the options do not fit
+    /// inside the recurring amount (an amount edited below them), so the service is billed as one line, as before.
+    /// </summary>
+    /// <param name="service">The service due.</param>
+    /// <returns>The options to itemise, in the order they were chosen.</returns>
+    private static IReadOnlyList<ServiceOptionDto> PricedOptions(RenewableServiceDto service)
+    {
+        var priced = service.Options.Where(o => o.RecurringAmount > 0m).ToList();
+        return priced.Sum(o => o.RecurringAmount) <= service.RecurringAmount ? priced : [];
+    }
+
+    /// <summary>The invoice text of an option line: the product, the group's question and the answer, as an order's option line reads.</summary>
+    /// <param name="productName">The product the service was ordered from.</param>
+    /// <param name="option">The option.</param>
+    /// <returns>The description, at most <see cref="InvoiceItem.DescriptionMaxLength"/> characters.</returns>
+    private static string DescribeOption(string productName, ServiceOptionDto option)
+    {
+        var value = option.TextValue ?? option.OptionName;
+        var answer = value is null ? string.Empty : $": {value}";
+        var quantity = option.Quantity > 1 ? $" x {option.Quantity}" : string.Empty;
+        var text = $"Renewal: {productName} - {option.GroupName}{answer}{quantity}";
+        return text.Length > InvoiceItem.DescriptionMaxLength ? text[..InvoiceItem.DescriptionMaxLength] : text;
     }
 
     /// <summary>The client's domains due a renewal line, priced from their TLD.</summary>

@@ -28,13 +28,13 @@ public sealed class ServerModulePluginResolverTests
         match.PluginId.Should().Be("hestia-plugin");
     }
 
-    /// <summary>A module no installed plugin declares is not served, so the host's own provider, if any, handles it.</summary>
+    /// <summary>A module no installed plugin declares is not served, and the caller answers it as an unavailable panel.</summary>
     [Fact]
     public void Find_ModuleNobodyDeclares_IsNotServed()
     {
         var resolver = ResolverOver(PanelPluginHarness.Plugin("a", Implementation, ["hestiacp"], [PluginCapabilities.ProvisioningPanel]));
 
-        var match = resolver.Find("cpanel", PluginCapabilities.ProvisioningPanel);
+        var match = resolver.Find("otherpanel", PluginCapabilities.ProvisioningPanel);
 
         match.Outcome.Should().Be(ServerModulePluginOutcome.NotServed);
         match.PluginId.Should().BeNull();

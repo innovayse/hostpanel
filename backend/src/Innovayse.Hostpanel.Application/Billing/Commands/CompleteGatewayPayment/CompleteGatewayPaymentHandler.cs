@@ -96,7 +96,10 @@ public sealed class CompleteGatewayPaymentHandler
     /// unpaid). A paid amount above what is owed (a payment recorded while the session was open)
     /// settles the invoice and puts the rest on the client's credit balance, and staff are alerted
     /// after the save that credited it; a replay finds the ledger row and does not alert again. A paid
-    /// status without an amount is a mismatch. A paid status with no payment reference at all (neither
+    /// status without an amount is a mismatch. A session charged in another currency that took its whole quoted charge while
+    /// the invoice came to owe more after the quote was locked answers <c>GATEWAY_PAYMENT_DUE_CHANGED</c>: the money is put on
+    /// the client's balance (or held for an operator) and staff are told once, as for a payment the invoice could not record.
+    /// A paid status with no payment reference at all (neither
     /// the gateway's transaction id nor the invoice's session id) is a mismatch too: nothing is
     /// recorded or credited, and staff are alerted once per session through
     /// <see cref="GatewayPaymentWithoutReferenceEvent"/>. When another path settled or closed the
@@ -143,7 +146,9 @@ public sealed class CompleteGatewayPaymentHandler
             return Result<GatewayCompletionDto>.FailureCode(HostpanelErrorCodes.PAYMENT_GATEWAY_SERVICE_UNAVAILABLE);
         }
 
-        var status = await plugin.GetStatusAsync(invoice.GatewayOrderId, ct);
+        // The session this completion reads; kept apart from the invoice, whose session a conflicting writer may replace.
+        var paidOrderId = invoice.GatewayOrderId;
+        var status = await plugin.GetStatusAsync(paidOrderId, ct);
 
         if (status.State != GatewayPaymentState.Paid)
         {
@@ -151,22 +156,51 @@ public sealed class CompleteGatewayPaymentHandler
                 "Invoice {InvoiceId} gateway session {GatewayOrderId} is {State} ({Raw}).",
                 invoice.Id, invoice.GatewayOrderId, status.State, status.RawStatus);
 
+            // Why the gateway did not take the attempt, in the host's own terms: stored with the session so the client can be
+            // told, and answered here for the result page. The gateway's own text (RawStatus) stays in the log above.
+            var failure = status.FailureReason.ToHostReason();
+            invoice.RecordGatewayFailure(failure);
+
             // A declined session is final (a new attempt is allowed past it), so the method it was asked to keep is never stored.
+            // That save stores the reason too; a pending session with a reason saves it on its own.
             if (status.State != GatewayPaymentState.Pending)
             {
                 await RevokeDeclinedSessionConsentAsync(invoice, invoice.GatewayModule, invoice.GatewayOrderId, ct);
+            }
+            else if (failure is not null)
+            {
+                await SaveFailureReasonAsync(invoice, ct);
             }
 
             return Result<GatewayCompletionDto>.Success(new GatewayCompletionDto(
                 status.State == GatewayPaymentState.Pending
                     ? GatewayCompletionState.Pending
-                    : GatewayCompletionState.Declined));
+                    : GatewayCompletionState.Declined,
+                invoice.GatewayFailureReason));
         }
 
         var dueMinor = CurrencyCode.ToMinorUnits(invoice.AmountDue, invoice.Currency);
 
-        // A paid status with no amount says nothing about what was taken, so it is not a settlement.
-        if (status.AmountMinor is not { } paidMinor || paidMinor < dueMinor || !await MatchesCurrencyAsync(invoice, status, ct))
+        // A paid status with no amount says nothing about what was taken, so it is not a settlement. A session charged in
+        // another currency is weighed in the invoice currency at the rate locked when it was opened.
+        var convertedMinor = await PaidInInvoiceCurrencyAsync(invoice, invoice.GatewayModule, invoice.GatewayOrderId, status, ct);
+        if (convertedMinor is { } shortMinor
+            && shortMinor < dueMinor
+            && await DueRoseAfterQuoteAsync(invoice.GatewayModule, invoice.GatewayOrderId, shortMinor, ct)
+            && PickReference(status, invoice.GatewayOrderId) is { } heldReference)
+        {
+            // The gateway took the whole charge it was quoted, but the invoice came to owe more after the quote was locked
+            // (a line or the tax went up): the charge cannot settle it. It is not refused silently: the money is put on the
+            // client's balance (or held for an operator when it cannot be), staff are told once through the ledger row that
+            // also keeps a replay from doing it again, and the client is answered with what happened.
+            _logger.LogWarning(
+                "Invoice {InvoiceId} gateway session {GatewayOrderId} took its whole quoted charge, but the invoice now owes {Due} minor units more than was quoted; the payment is kept off the invoice and staff are told.",
+                invoice.Id, invoice.GatewayOrderId, dueMinor - shortMinor);
+            await HandBackUnrecordedAsync(invoice, invoice.GatewayModule, invoice.GatewayOrderId, heldReference, status, ct);
+            return Result<GatewayCompletionDto>.FailureCode(HostpanelErrorCodes.GATEWAY_PAYMENT_DUE_CHANGED);
+        }
+
+        if (convertedMinor is not { } paidMinor || paidMinor < dueMinor)
         {
             _logger.LogWarning(
                 "Invoice {InvoiceId} gateway session {GatewayOrderId} reports {Amount} in {Currency}, which is not what the invoice owes; not marked paid.",
@@ -215,11 +249,15 @@ public sealed class CompleteGatewayPaymentHandler
 
         // The session was opened for the amount due then; a payment recorded while it was open
         // lowered what is due now, so the gateway took more than the settlement records. The rest
-        // belongs to the client and is kept on their balance, in the same save.
+        // belongs to the client and is kept on their balance, in the same save. The credit line carries the payment's
+        // reference, so a later reversal of this payment finds the part that went to the balance and takes it back too.
         var surplus = CurrencyCode.FromMinorUnits(Math.Max(paidMinor - dueMinor, 0L), invoice.Currency);
         if (paidMinor > dueMinor)
         {
-            var credited = await _clientCredit.AddAsync(new ClientCreditChange(invoice.ClientId, surplus, CreditMovementType.PaymentSurplus, invoice.Id), ct);
+            var credited = await _clientCredit.AddAsync(
+                new ClientCreditChange(
+                    invoice.ClientId, surplus, CreditMovementType.PaymentSurplus, invoice.Id, Reference: gatewayTransactionId),
+                ct);
             if (credited.IsFailure)
             {
                 return Result<GatewayCompletionDto>.FailureCode(credited.ErrorCode!);
@@ -241,7 +279,7 @@ public sealed class CompleteGatewayPaymentHandler
             // the dropped changes: a concurrent completion of this same payment bound it in its own save, and a path that
             // settled the invoice another way leaves the consent unbound, as a payment with no stored method does.
             _context.DetachAll();
-            var outcome = await CompleteAfterConflictAsync(cmd.InvoiceId, module, gatewayTransactionId, status, ct);
+            var outcome = await CompleteAfterConflictAsync(cmd.InvoiceId, module, paidOrderId, gatewayTransactionId, status, ct);
             if (outcome is null)
             {
                 throw;
@@ -352,6 +390,27 @@ public sealed class CompleteGatewayPaymentHandler
     }
 
     /// <summary>
+    /// Saves the failure reason recorded for a session that is still pending. A save that loses to another writer is logged
+    /// and dropped: the reason is informational, and the next completion or reconciler pass records it again.
+    /// </summary>
+    /// <param name="invoice">The invoice the session belongs to.</param>
+    /// <param name="ct">Cancellation token.</param>
+    /// <returns>A task that completes once the reason is saved, or the save was dropped.</returns>
+    private async Task SaveFailureReasonAsync(Invoice invoice, CancellationToken ct)
+    {
+        try
+        {
+            await _context.SaveChangesAsync(ct);
+        }
+        catch (ConcurrencyConflictException)
+        {
+            _logger.LogInformation(
+                "Invoice {InvoiceId} changed while the failure reason of its pending gateway session was saved; the next completion records it again.",
+                invoice.Id);
+        }
+    }
+
+    /// <summary>
     /// Revokes the consent recorded for a session the gateway declined and saves it. A consent that already covers a method
     /// is left alone. A save that loses to another writer (the client revoked the consent, or a completion bound it) drops
     /// only the consents this call revoked, never what else the context tracks, and is logged: the session stays declined, so
@@ -414,7 +473,7 @@ public sealed class CompleteGatewayPaymentHandler
                     }
                     else
                     {
-                        await HandBackUnrecordedAsync(invoice, module, reference, status, ct);
+                        await HandBackUnrecordedAsync(invoice, module, orderId, reference, status, ct);
                     }
                 }
             }
@@ -430,6 +489,7 @@ public sealed class CompleteGatewayPaymentHandler
     /// </summary>
     /// <param name="invoiceId">The invoice id.</param>
     /// <param name="module">The plugin id of the session that took the money.</param>
+    /// <param name="gatewayOrderId">The gateway's id of the session that took the money.</param>
     /// <param name="reference">The gateway's reference of the payment.</param>
     /// <param name="status">The gateway's paid status.</param>
     /// <param name="ct">Cancellation token.</param>
@@ -440,7 +500,7 @@ public sealed class CompleteGatewayPaymentHandler
     /// invoice is still open, so the conflict is the caller's to raise.
     /// </returns>
     private async Task<Result<GatewayCompletionDto>?> CompleteAfterConflictAsync(
-        int invoiceId, string module, string reference, GatewayPaymentStatus status, CancellationToken ct)
+        int invoiceId, string module, string gatewayOrderId, string reference, GatewayPaymentStatus status, CancellationToken ct)
     {
         var current = await _context.Invoices
             .Include(i => i.Transactions)
@@ -456,7 +516,7 @@ public sealed class CompleteGatewayPaymentHandler
         }
         else
         {
-            await HandBackUnrecordedAsync(current, module, reference, status, ct);
+            await HandBackUnrecordedAsync(current, module, gatewayOrderId, reference, status, ct);
         }
 
         if (!current.IsSettled)
@@ -470,7 +530,8 @@ public sealed class CompleteGatewayPaymentHandler
 
     /// <summary>
     /// Puts the whole amount a gateway session took on the client's credit balance when the invoice
-    /// could not record it (another path settled it, or it was closed), the same rule as the part
+    /// could not record it (another path settled it, it was closed, or it came to owe more than the session's locked quote
+    /// covered), the same rule as the part
     /// above what is due on a settlement. The money is written to the ledger under the gateway's
     /// reference in the same save, so a replay finds it there and never credits it twice, and staff are
     /// told after that save, once, through <see cref="GatewayPaymentCreditedEvent"/>. Money in
@@ -479,12 +540,16 @@ public sealed class CompleteGatewayPaymentHandler
     /// </summary>
     /// <param name="invoice">The invoice the session was opened for (tracked).</param>
     /// <param name="module">The plugin id of the session that took the money.</param>
+    /// <param name="gatewayOrderId">
+    /// The gateway's id of the session that took the money, whose quote converts its amount; not the invoice's current
+    /// session, which another path may have replaced or cleared since.
+    /// </param>
     /// <param name="reference">The gateway's reference of the payment (never empty).</param>
     /// <param name="status">The gateway's paid status.</param>
     /// <param name="ct">Cancellation token.</param>
     /// <returns>A task that completes once the outcome is saved.</returns>
     private async Task HandBackUnrecordedAsync(
-        Invoice invoice, string module, string reference, GatewayPaymentStatus status, CancellationToken ct)
+        Invoice invoice, string module, string gatewayOrderId, string reference, GatewayPaymentStatus status, CancellationToken ct)
     {
         // Recorded on the invoice's own payment history or on the ledger: the money is accounted for.
         if (invoice.Transactions.Any(t => t.TransactionId == reference) || await _context.IsRecordedAsync(module, reference, ct))
@@ -492,7 +557,7 @@ public sealed class CompleteGatewayPaymentHandler
             return;
         }
 
-        if (status.AmountMinor is not { } paidMinor || paidMinor <= 0)
+        if (status.AmountMinor is not { } reportedMinor || reportedMinor <= 0)
         {
             _logger.LogCritical(
                 "Invoice {InvoiceId} gateway session {Reference} through {Module} reports paid with no amount while the invoice could not record it; an operator has to settle it.",
@@ -500,8 +565,11 @@ public sealed class CompleteGatewayPaymentHandler
             return;
         }
 
-        var amount = CurrencyCode.FromMinorUnits(paidMinor, invoice.Currency);
-        var creditable = await MatchesCurrencyAsync(invoice, status, ct)
+        // Money taken in another currency is worth its locked-rate equivalent; money in a currency nothing explains is held
+        // at its reported figure for an operator, never credited.
+        var paidMinor = await PaidInInvoiceCurrencyAsync(invoice, module, gatewayOrderId, status, ct);
+        var amount = CurrencyCode.FromMinorUnits(paidMinor ?? reportedMinor, invoice.Currency);
+        var creditable = paidMinor is not null
             && await _bus.IsClientBillingCurrencyAsync(invoice, invoice.Currency, ct);
 
         // Not linked to the invoice: none of this money pays it. The entry that holds the gateway money also carries the
@@ -620,9 +688,8 @@ public sealed class CompleteGatewayPaymentHandler
         // The gateway's figure is in the gateway's own currency, so it is printed only when that currency
         // is reported and is the invoice's; otherwise a wrong amount would reach staff, and none is given.
         decimal? amount = null;
-        if (status.AmountMinor is { } minor
-            && status.Currency is not null
-            && await MatchesCurrencyAsync(invoice, status, ct))
+        if (status.Currency is not null
+            && await PaidInInvoiceCurrencyAsync(invoice, module, invoice.GatewayOrderId, status, ct) is { } minor)
         {
             amount = CurrencyCode.FromMinorUnits(minor, invoice.Currency);
         }
@@ -678,4 +745,63 @@ public sealed class CompleteGatewayPaymentHandler
             && int.TryParse(status.Currency, out var reported)
             && expected == reported;
     }
+
+    /// <summary>
+    /// What the gateway took, in the invoice currency's minor units. A session opened in the invoice currency is taken at
+    /// its word when the reported currency is the invoice's. A session charged in another currency is weighed against the
+    /// quote locked when it was opened (<see cref="GatewayChargeQuote"/>): the reported currency must be the quoted one and
+    /// the amount is converted at the locked rate, never at today's.
+    /// </summary>
+    /// <param name="invoice">The invoice the session was opened for.</param>
+    /// <param name="module">The plugin id of the session.</param>
+    /// <param name="orderId">The gateway session id, or <see langword="null"/> when the invoice holds none.</param>
+    /// <param name="status">The gateway's paid status.</param>
+    /// <param name="ct">Cancellation token.</param>
+    /// <returns>The amount in the invoice currency's minor units, or <see langword="null"/> when no amount is reported or its currency is not the one expected.</returns>
+    private async Task<long?> PaidInInvoiceCurrencyAsync(
+        Invoice invoice, string module, string? orderId, GatewayPaymentStatus status, CancellationToken ct)
+    {
+        if (status.AmountMinor is not { } reportedMinor)
+        {
+            return null;
+        }
+
+        var quote = await FindQuoteAsync(module, orderId, ct);
+        if (quote is null)
+        {
+            return await MatchesCurrencyAsync(invoice, status, ct) ? reportedMinor : null;
+        }
+
+        // A plugin that reports no currency charges in the one it was asked to; one that reports another is a mismatch.
+        var sameInvoice = quote.InvoiceId == invoice.Id
+            && string.Equals(quote.InvoiceCurrency, invoice.Currency, StringComparison.OrdinalIgnoreCase);
+        return sameInvoice && (status.Currency is null || quote.IsChargeCurrency(status.Currency))
+            ? quote.ToInvoiceMinor(reportedMinor)
+            : null;
+    }
+
+    /// <summary>
+    /// Whether a session charged in another currency took at least the whole invoice amount its quote converted, so a charge
+    /// short of what the invoice owes now means the invoice came to owe more after the quote was locked, not that the gateway
+    /// took too little.
+    /// </summary>
+    /// <param name="module">The plugin id of the session.</param>
+    /// <param name="orderId">The gateway session id.</param>
+    /// <param name="paidMinor">What the gateway took, converted into the invoice currency's minor units.</param>
+    /// <param name="ct">Cancellation token.</param>
+    /// <returns><see langword="true"/> when the session has a quote and the charge covered its invoice amount.</returns>
+    private async Task<bool> DueRoseAfterQuoteAsync(string module, string orderId, long paidMinor, CancellationToken ct) =>
+        await FindQuoteAsync(module, orderId, ct) is { } quote && paidMinor >= quote.InvoiceAmountMinor;
+
+    /// <summary>The quote locked when a session was opened in another currency than the invoice's, if any.</summary>
+    /// <param name="module">The plugin id of the session.</param>
+    /// <param name="orderId">The gateway session id, or <see langword="null"/> when there is none.</param>
+    /// <param name="ct">Cancellation token.</param>
+    /// <returns>The quote, untracked, or <see langword="null"/>.</returns>
+    private async Task<GatewayChargeQuote?> FindQuoteAsync(string module, string? orderId, CancellationToken ct) =>
+        orderId is null
+            ? null
+            : await _context.GatewayChargeQuotes
+                .AsNoTracking()
+                .FirstOrDefaultAsync(q => q.GatewayModuleId == module && q.GatewayOrderId == orderId, ct);
 }

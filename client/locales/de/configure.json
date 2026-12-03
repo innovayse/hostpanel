@@ -8,6 +8,24 @@
     "setupFees": "Einrichtungsgebühren",
     "totalDueToday": "Heute fällig",
     "haveQuestions": "Fragen? Kontaktieren Sie unser Vertriebsteam.",
-    "clickHere": "Hier klicken"
+    "clickHere": "Hier klicken",
+    "chooseLocation": "Standort wählen",
+    "location": "Standort",
+    "locationsUnavailable": "Die Standorte für dieses Produkt können gerade nicht gelesen werden. Bitte versuchen Sie es später erneut.",
+    "licenceBinding": {
+      "title": "Lizenzierter Server",
+      "label": "Server-IP-Adresse oder Hostname",
+      "placeholder": "203.0.113.10 oder server.example.com",
+      "help": "Die Lizenz wird nur für diesen Server ausgestellt. Geben Sie seine öffentliche IP-Adresse oder einen Hostnamen wie server.example.com ein. Sie können sie später ändern.",
+      "summary": "Lizenzierte Adresse"
+    },
+    "sshKey": {
+      "title": "SSH-Schlüssel",
+      "label": "Öffentlicher SSH-Schlüssel",
+      "placeholder": "ssh-ed25519 AAAA... name",
+      "help": "Dieser Server hat kein Passwort. Sie melden sich als root mit dem passenden privaten Schlüssel an. Fügen Sie die Zeile des öffentlichen Schlüssels (beginnt mit ssh-ed25519) ein, niemals den privaten Schlüssel.",
+      "invalid": "Das ist kein gültiger öffentlicher ED25519-Schlüssel. Fügen Sie die einzelne Zeile ein, die mit ssh-ed25519 beginnt.",
+      "summary": "SSH-Schlüssel"
+    }
   }
 }

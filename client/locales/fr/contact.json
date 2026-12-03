@@ -52,8 +52,6 @@
       },
       "quickConnect": {
         "title": "Contact rapide",
-        "telegram": "Telegram",
-        "whatsapp": "WhatsApp",
         "liveChat": "Chat en direct",
         "toggle": "Nous contacter"
       }

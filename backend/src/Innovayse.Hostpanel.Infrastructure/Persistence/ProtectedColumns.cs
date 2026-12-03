@@ -21,6 +21,7 @@ public static class ProtectedColumns
         new(typeof(Server), nameof(Server.Password), ProtectedValueLimits.ServerPassword),
         new(typeof(Server), nameof(Server.ApiToken), ProtectedValueLimits.ServerApiToken),
         new(typeof(Server), nameof(Server.AccessHash), ProtectedValueLimits.ServerAccessHash),
+        new(typeof(Server), nameof(Server.PluginSettingsJson), ProtectedValueLimits.ServerPluginSettings),
         new(typeof(ServerSshSettings), nameof(ServerSshSettings.AgentPrivateKey), ProtectedValueLimits.AgentPrivateKey),
         new(typeof(ClientService), nameof(ClientService.Password), ProtectedValueLimits.ServicePassword),
         new(typeof(AppUser), nameof(AppUser.TwoFactorSecret), ProtectedValueLimits.TwoFactorSecret),

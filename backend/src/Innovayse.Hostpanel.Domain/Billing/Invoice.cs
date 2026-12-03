@@ -63,6 +63,13 @@ public sealed class Invoice : BaseEntity, IAggregateRoot
     public DateTimeOffset CreatedAt { get; private set; }
 
     /// <summary>
+    /// Gets when the invoice, its lines or its transactions last changed (UTC), to the microsecond. Stamped by the
+    /// persistence layer on every save that touches the invoice, never by a domain method, and strictly later than the
+    /// value it replaces, so its ticks serve as the document version an accounting plugin compares.
+    /// </summary>
+    public DateTimeOffset UpdatedAt { get; private set; }
+
+    /// <summary>
     /// Gets the UTC timestamp when payment was received; null if never paid. A historical fact: it
     /// stays when the invoice is refunded, so read <see cref="Status"/> to know whether it is paid now.
     /// </summary>
@@ -164,6 +171,13 @@ public sealed class Invoice : BaseEntity, IAggregateRoot
     /// reversal means.
     /// </summary>
     public DateTimeOffset? GatewayReversalNotifiedAt { get; private set; }
+
+    /// <summary>
+    /// Gets why the gateway did not take the latest session's last attempt, as the payment plugin reported it in the
+    /// gateway-neutral terms of <see cref="Enums.GatewayFailureReason"/>; null when the gateway gave no reason or the session
+    /// has not failed. A new session starts without one.
+    /// </summary>
+    public GatewayFailureReason? GatewayFailureReason { get; private set; }
 
     /// <summary>
     /// Gets when the latest refund began (UTC), or null when none has or an unanswered one was
@@ -329,8 +343,11 @@ public sealed class Invoice : BaseEntity, IAggregateRoot
     /// <summary>Gets whether the invoice may be deleted: only a Draft or a Cancelled one, which took no money.</summary>
     public bool CanDelete => Status is InvoiceStatus.Draft or InvoiceStatus.Cancelled;
 
-    /// <summary>Gets the sum of the payments recorded through <see cref="AddPayment"/> and <see cref="Settle"/>.</summary>
-    public decimal PaymentsRecorded => SumOf(InvoiceTransactionType.Payment);
+    /// <summary>
+    /// Gets the sum of the payments recorded through <see cref="AddPayment"/> and <see cref="Settle"/>, less the payments a
+    /// gateway took back since (<see cref="ReverseGatewayPayment"/>), so a reversed payment is owed again.
+    /// </summary>
+    public decimal PaymentsRecorded => SumOf(InvoiceTransactionType.Payment) - SumOf(InvoiceTransactionType.Reversal);
 
     /// <summary>Gets the sum of the refunds recorded through <see cref="AddRefund"/>.</summary>
     public decimal AmountRefunded => SumOf(InvoiceTransactionType.Refund);
@@ -393,11 +410,26 @@ public sealed class Invoice : BaseEntity, IAggregateRoot
     /// less every refund, every credit note kept as account credit and a gateway refund that is claimed and not recorded yet
     /// (<see cref="PendingRefundAmount"/>), never negative. Zero unless the invoice
     /// <see cref="IsPaid"/>, and always zero for a credit top-up, which is credit already and is refunded by hand instead.
+    /// A gateway refund handed off to a <see cref="PendingGatewayRefund"/> is a separate aggregate the invoice cannot see, so it
+    /// is not counted here: <see cref="CreditableAmountLess"/> takes it into account and is the cap every credit note is held to.
     /// </summary>
     public decimal CreditableAmount =>
         IsPaid && !IsCreditTopUp
             ? Math.Max(0m, SubTotal + Tax - AmountRefunded - CreditNotedAmount - (PendingRefundAmount ?? 0m))
             : 0m;
+
+    /// <summary>
+    /// Gets what a credit note may still cover once the gateway refunds still waiting for their payout are held back:
+    /// <see cref="CreditableAmount"/> less <paramref name="reservedByPendingRefunds"/>, never negative.
+    /// </summary>
+    /// <param name="reservedByPendingRefunds">The sum of the invoice's pending gateway refunds, in the invoice currency; not negative.</param>
+    /// <returns>The amount still creditable.</returns>
+    /// <exception cref="ArgumentOutOfRangeException"><paramref name="reservedByPendingRefunds"/> is negative.</exception>
+    public decimal CreditableAmountLess(decimal reservedByPendingRefunds)
+    {
+        ArgumentOutOfRangeException.ThrowIfNegative(reservedByPendingRefunds);
+        return Math.Max(0m, CreditableAmount - reservedByPendingRefunds);
+    }
 
     /// <summary>
     /// Gets the credit the invoice holds beyond what it still needs: the amount <see cref="Total"/>
@@ -423,7 +455,7 @@ public sealed class Invoice : BaseEntity, IAggregateRoot
     /// <returns>The amount still refundable through that gateway, never negative.</returns>
     public decimal RefundableThrough(string gateway)
     {
-        var paid = _transactions.Where(t => t.Type == InvoiceTransactionType.Payment && t.Gateway == gateway).Sum(t => t.Amount);
+        var paid = NetPaidThrough(gateway);
         var refunded = _transactions.Where(t => t.Type == InvoiceTransactionType.Refund && t.Gateway == gateway).Sum(t => t.Amount);
         return Math.Min(RefundableAmount, Math.Max(0m, paid - refunded));
     }
@@ -1215,6 +1247,7 @@ public sealed class Invoice : BaseEntity, IAggregateRoot
         GatewayStalledNotifiedAt = null;
         GatewayUnreferencedNotifiedAt = null;
         GatewayReversalNotifiedAt = null;
+        GatewayFailureReason = null;
     }
 
     /// <summary>
@@ -1231,6 +1264,20 @@ public sealed class Invoice : BaseEntity, IAggregateRoot
         if (concluded)
         {
             GatewayConcludedAt = checkedAt;
+        }
+    }
+
+    /// <summary>
+    /// Records why the gateway did not take the latest session's last attempt, so the client can be told why. A null reason
+    /// leaves a reason recorded earlier for the same session in place: a later answer without one does not mean the cause
+    /// went away.
+    /// </summary>
+    /// <param name="reason">The reason the plugin reported, or null when it reported none.</param>
+    public void RecordGatewayFailure(GatewayFailureReason? reason)
+    {
+        if (reason is { } known)
+        {
+            GatewayFailureReason = known;
         }
     }
 
@@ -1399,6 +1446,160 @@ public sealed class Invoice : BaseEntity, IAggregateRoot
     }
 
     /// <summary>
+    /// Gets whether a payment taken through <paramref name="gateway"/> can be reversed on this invoice without a person
+    /// deciding: the invoice is Paid (not refunded in part or whole), it is not a credit top-up (whose money already sits on
+    /// the client's balance), no refund or credit note touched it and none is in flight, and the gateway still holds a net
+    /// payment on it. Anything else is ambiguous (the host cannot tell its own refund from the gateway's reversal), so staff
+    /// are told instead. A gateway refund handed off to a <see cref="PendingGatewayRefund"/> lives outside the invoice, so the
+    /// caller says whether one is open; while it is, reversing as well could pay the same money out twice.
+    /// </summary>
+    /// <param name="gateway">The gateway (payment plugin id) the payment was taken through.</param>
+    /// <param name="now">The current moment (UTC).</param>
+    /// <param name="hasPendingGatewayRefund">Whether a gateway refund of this invoice is still waiting for its payout.</param>
+    /// <returns>
+    /// <see langword="true"/> when a reversal of a session of the gateway is possible at all; whether one session's payment
+    /// can be reversed is <see cref="CanReverseGatewayPayment(string, IReadOnlyCollection{string}, DateTimeOffset, bool)"/>.
+    /// </returns>
+    public bool CanReverseGatewayPayment(string gateway, DateTimeOffset now, bool hasPendingGatewayRefund) =>
+        MayReverseGatewayPayment(now, hasPendingGatewayRefund) && NetPaidThrough(gateway) > 0m;
+
+    /// <summary>
+    /// Gets whether the payment one gateway session took can be reversed: the conditions of
+    /// <see cref="CanReverseGatewayPayment(string, DateTimeOffset, bool)"/>, and the payments recorded under that session's
+    /// references are still held net of their reversals. Payments other sessions of the same gateway took are not counted.
+    /// </summary>
+    /// <param name="gateway">The gateway (payment plugin id) the payment was taken through.</param>
+    /// <param name="sessionReferences">
+    /// The references the session's payments are recorded under: its gateway order id and the transaction id the gateway
+    /// reported for it, as the status read that confirmed the reversal answered them.
+    /// </param>
+    /// <param name="now">The current moment (UTC).</param>
+    /// <param name="hasPendingGatewayRefund">Whether a gateway refund of this invoice is still waiting for its payout.</param>
+    /// <returns><see langword="true"/> when <see cref="ReverseGatewayPayment"/> may run for that session.</returns>
+    public bool CanReverseGatewayPayment(
+        string gateway, IReadOnlyCollection<string> sessionReferences, DateTimeOffset now, bool hasPendingGatewayRefund)
+    {
+        ArgumentNullException.ThrowIfNull(sessionReferences);
+        return MayReverseGatewayPayment(now, hasPendingGatewayRefund) && NetPaidThrough(gateway, sessionReferences) > 0m;
+    }
+
+    /// <summary>
+    /// Gets whether the payments one gateway session recorded on this invoice are still held net of their reversals; once
+    /// the session's payment was reversed (or it never paid) nothing it reports can take money from the invoice.
+    /// </summary>
+    /// <param name="gateway">The gateway (payment plugin id) the session belongs to.</param>
+    /// <param name="sessionReferences">The references the session's payments are recorded under.</param>
+    /// <returns><see langword="true"/> when the session still holds a positive net payment on the invoice.</returns>
+    public bool HoldsGatewaySessionPayment(string gateway, IReadOnlyCollection<string> sessionReferences)
+    {
+        ArgumentNullException.ThrowIfNull(sessionReferences);
+        return NetPaidThrough(gateway, sessionReferences) > 0m;
+    }
+
+    /// <summary>
+    /// Records that the gateway took back the payment one of its sessions made on this invoice (it failed after
+    /// confirmation, or was charged back) and reopens the invoice: a <see cref="InvoiceTransactionType.Reversal"/> of what
+    /// that session's payments still hold is added under the reference of that session's payment, the invoice turns Unpaid
+    /// and owes that amount again, and the gateway session is cleared so neither the reconciler nor a repeated callback can
+    /// settle or reverse the same session again. Payments other sessions took, through this gateway or another, stay paid.
+    /// The caller must have confirmed the reversal with the plugin's own status read of that session; a callback alone is
+    /// never enough.
+    /// </summary>
+    /// <param name="gateway">The gateway (payment plugin id) the payment was taken through.</param>
+    /// <param name="sessionReferences">
+    /// The references the reversed session's payments are recorded under: its gateway order id and the transaction id the
+    /// gateway reported for it.
+    /// </param>
+    /// <param name="at">When the reversal was confirmed (UTC).</param>
+    /// <param name="hasPendingGatewayRefund">Whether a gateway refund of this invoice is still waiting for its payout.</param>
+    /// <returns>The client ledger row for the money taken back, to be saved with the invoice.</returns>
+    /// <exception cref="DomainRuleException">
+    /// <c>INVOICE_NOT_PAID</c> when <see cref="CanReverseGatewayPayment(string, IReadOnlyCollection{string}, DateTimeOffset, bool)"/>
+    /// is false.
+    /// </exception>
+    public Transaction ReverseGatewayPayment(
+        string gateway, IReadOnlyCollection<string> sessionReferences, DateTimeOffset at, bool hasPendingGatewayRefund)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(gateway);
+        if (!CanReverseGatewayPayment(gateway, sessionReferences, at, hasPendingGatewayRefund))
+        {
+            throw new DomainRuleException(
+                BillingErrors.InvoiceNotPaid,
+                $"The payment through {gateway} cannot be reversed on invoice {Id} in status {Status}.");
+        }
+
+        var amount = NetPaidThrough(gateway, sessionReferences);
+        var reference = _transactions
+            .Last(t => IsSessionRow(t, InvoiceTransactionType.Payment, gateway, sessionReferences))
+            .TransactionId;
+
+        _transactions.Add(InvoiceTransaction.Create(
+            Id, at, gateway, reference, amount, InvoiceTransactionType.Reversal, 0m, "Reversed by the gateway"));
+        Status = InvoiceStatus.Unpaid;
+        PaidAt = null;
+        GatewayTransactionId = null;
+        ClearGatewaySession();
+        return Transaction.CreateInvoicePaymentReversal(this, at, gateway, reference, amount);
+    }
+
+    /// <summary>
+    /// Gets whether nothing but the gateway's own payment stands in the way of a reversal: the invoice is plainly Paid, not a
+    /// top-up, and no refund or credit note touched it or is in flight.
+    /// </summary>
+    /// <param name="now">The current moment (UTC).</param>
+    /// <param name="hasPendingGatewayRefund">Whether a gateway refund of this invoice is still waiting for its payout.</param>
+    /// <returns><see langword="true"/> when a reversal is not ruled out by the invoice itself.</returns>
+    private bool MayReverseGatewayPayment(DateTimeOffset now, bool hasPendingGatewayRefund) =>
+        !hasPendingGatewayRefund
+        && Status == InvoiceStatus.Paid
+        && !IsCreditTopUp
+        && AmountRefunded == 0m
+        && CreditNotedAmount == 0m
+        && PendingRefundId is null
+        && !IsRefundInFlight(now);
+
+    /// <summary>Gets the payments recorded through one gateway less the reversals recorded against them, never negative.</summary>
+    /// <param name="gateway">The gateway or payment method name the payments were recorded under.</param>
+    /// <returns>The net amount the gateway still holds as paid on this invoice.</returns>
+    private decimal NetPaidThrough(string gateway)
+    {
+        var paid = _transactions.Where(t => t.Type == InvoiceTransactionType.Payment && t.Gateway == gateway).Sum(t => t.Amount);
+        var reversed = _transactions.Where(t => t.Type == InvoiceTransactionType.Reversal && t.Gateway == gateway).Sum(t => t.Amount);
+        return Math.Max(0m, paid - reversed);
+    }
+
+    /// <summary>
+    /// Gets the payments one gateway session recorded (lines under one of its references) less the reversals recorded under
+    /// the same references, never negative.
+    /// </summary>
+    /// <param name="gateway">The gateway the payments were recorded under.</param>
+    /// <param name="sessionReferences">The references the session's payments are recorded under.</param>
+    /// <returns>The net amount the session still holds as paid on this invoice.</returns>
+    private decimal NetPaidThrough(string gateway, IReadOnlyCollection<string> sessionReferences)
+    {
+        var paid = _transactions
+            .Where(t => IsSessionRow(t, InvoiceTransactionType.Payment, gateway, sessionReferences))
+            .Sum(t => t.Amount);
+        var reversed = _transactions
+            .Where(t => IsSessionRow(t, InvoiceTransactionType.Reversal, gateway, sessionReferences))
+            .Sum(t => t.Amount);
+        return Math.Max(0m, paid - reversed);
+    }
+
+    /// <summary>Whether a payment line is of one type, through one gateway, under one of a session's references.</summary>
+    /// <param name="line">The payment line.</param>
+    /// <param name="type">The line type wanted.</param>
+    /// <param name="gateway">The gateway wanted.</param>
+    /// <param name="sessionReferences">The session's references; a line with no reference never matches.</param>
+    /// <returns><see langword="true"/> when the line belongs to the session.</returns>
+    private static bool IsSessionRow(
+        InvoiceTransaction line, InvoiceTransactionType type, string gateway, IReadOnlyCollection<string> sessionReferences) =>
+        line.Type == type
+        && line.Gateway == gateway
+        && !string.IsNullOrWhiteSpace(line.TransactionId)
+        && sessionReferences.Contains(line.TransactionId, StringComparer.Ordinal);
+
+    /// <summary>
     /// Records a refund against this paid invoice, full or partial, never more than
     /// <see cref="RefundableAmount"/>. The invoice turns Refunded once the refunds cover everything
     /// it took; a refund that leaves part of the money turns it PartiallyRefunded, and a further
@@ -1412,6 +1613,7 @@ public sealed class Invoice : BaseEntity, IAggregateRoot
     /// <param name="notes">Free-form note, or null.</param>
     /// <param name="addedToCredit">Whether the refund goes to the client's credit balance instead of back to the payer.</param>
     /// <param name="source">Where the refund came from: <see cref="TransactionSource.Manual"/> (no gateway money moved) or <see cref="TransactionSource.GatewayRefund"/>.</param>
+    /// <param name="gatewayOrderId">The gateway-side order a gateway refund was paid back on, kept on the ledger row; <see langword="null"/> for any other refund.</param>
     /// <returns>The client ledger row for this refund, to be saved with the invoice.</returns>
     /// <exception cref="ArgumentOutOfRangeException"><paramref name="amount"/> is not positive.</exception>
     /// <exception cref="DomainRuleException">
@@ -1420,7 +1622,7 @@ public sealed class Invoice : BaseEntity, IAggregateRoot
     /// </exception>
     public Transaction AddRefund(
         DateTimeOffset date, string gateway, string transactionId, decimal amount, decimal fees, string? notes, bool addedToCredit,
-        TransactionSource source)
+        TransactionSource source, string? gatewayOrderId = null)
     {
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(amount);
         EnsureRefundable();
@@ -1457,7 +1659,7 @@ public sealed class Invoice : BaseEntity, IAggregateRoot
             Status = InvoiceStatus.PartiallyRefunded;
         }
 
-        return Transaction.CreateInvoiceRefund(this, date, gateway, transactionId, amount, addedToCredit, source);
+        return Transaction.CreateInvoiceRefund(this, date, gateway, transactionId, amount, addedToCredit, source, gatewayOrderId);
     }
 
     /// <summary>
@@ -1506,6 +1708,25 @@ public sealed class Invoice : BaseEntity, IAggregateRoot
         }
 
         return PendingRefundId.Value;
+    }
+
+    /// <summary>
+    /// Hands a gateway refund claimed through <see cref="BeginGatewayRefund"/> over to a <see cref="PendingGatewayRefund"/>:
+    /// the gateway accepted it but pays it out later, so the claim and its refund id are released and the pending record
+    /// holds the amount as reserved from then on. A later refund then gets a new id instead of replaying this one. A
+    /// claim that no longer holds <paramref name="refundId"/> is left as it is, so a repeat changes nothing.
+    /// </summary>
+    /// <param name="refundId">The refund id the claim was taken with.</param>
+    public void HandOffGatewayRefund(Guid refundId)
+    {
+        if (PendingRefundId != refundId)
+        {
+            return;
+        }
+
+        PendingRefundId = null;
+        PendingRefundAmount = null;
+        RefundStartedAt = null;
     }
 
     /// <summary>
@@ -1599,15 +1820,17 @@ public sealed class Invoice : BaseEntity, IAggregateRoot
 
     /// <summary>
     /// Refuses a credit note that this invoice cannot take: the invoice is not paid, is a credit top-up, or the note is
-    /// more than <see cref="CreditableAmount"/> still allows once every earlier note and refund is counted.
+    /// more than <see cref="CreditableAmountLess"/> still allows once every earlier note and refund, and every gateway refund
+    /// still waiting for its payout, is counted.
     /// </summary>
     /// <param name="total">The credit note's total, tax included, in the invoice currency.</param>
     /// <param name="now">The current moment (UTC), to tell whether a gateway refund is still waiting for its gateway.</param>
+    /// <param name="reservedByPendingRefunds">The sum of the invoice's pending gateway refunds, in the invoice currency.</param>
     /// <exception cref="DomainRuleException">
     /// <c>INVOICE_NOT_PAID</c>, <c>CREDIT_NOTE_TOP_UP_INVOICE</c>, <c>INVOICE_REFUND_CONFLICT</c> while a gateway refund of the
     /// invoice is in flight (the note and the refund would give back the same money) or <c>CREDIT_NOTE_EXCEEDS_CREDITABLE</c>.
     /// </exception>
-    public void EnsureCreditable(decimal total, DateTimeOffset now)
+    public void EnsureCreditable(decimal total, DateTimeOffset now, decimal reservedByPendingRefunds)
     {
         if (IsCreditTopUp)
         {
@@ -1627,10 +1850,11 @@ public sealed class Invoice : BaseEntity, IAggregateRoot
                 BillingErrors.InvoiceRefundConflict, "A refund of this invoice is still waiting for its gateway, so a credit note cannot be issued on it yet.");
         }
 
-        if (total > CreditableAmount)
+        var creditable = CreditableAmountLess(reservedByPendingRefunds);
+        if (total > creditable)
         {
             throw new DomainRuleException(
-                BillingErrors.CreditNoteExceedsCreditable, $"Credit note {total} is more than the {CreditableAmount} still creditable.");
+                BillingErrors.CreditNoteExceedsCreditable, $"Credit note {total} is more than the {creditable} still creditable.");
         }
     }
 
@@ -1640,12 +1864,13 @@ public sealed class Invoice : BaseEntity, IAggregateRoot
     /// </summary>
     /// <param name="total">The credit note's total, tax included, in the invoice currency; greater than 0.</param>
     /// <param name="now">The current moment (UTC).</param>
+    /// <param name="reservedByPendingRefunds">The sum of the invoice's pending gateway refunds, in the invoice currency.</param>
     /// <exception cref="ArgumentOutOfRangeException"><paramref name="total"/> is not positive.</exception>
     /// <exception cref="DomainRuleException">The invoice cannot take it (see <see cref="EnsureCreditable"/>).</exception>
-    public void AddCreditNoted(decimal total, DateTimeOffset now)
+    public void AddCreditNoted(decimal total, DateTimeOffset now, decimal reservedByPendingRefunds)
     {
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(total);
-        EnsureCreditable(total, now);
+        EnsureCreditable(total, now, reservedByPendingRefunds);
 
         CreditNotedAmount += total;
     }

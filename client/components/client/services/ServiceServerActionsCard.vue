@@ -9,6 +9,59 @@
     <UiStack gap="lg">
       <UiAlert v-if="error" variant="error" data-testid="server-actions-error">{{ error }}</UiAlert>
 
+      <!-- A server with no root password: nothing to show or reset, only the key it was ordered with. -->
+      <UiAlert
+        v-if="sshKeyOnly"
+        variant="info"
+        :title="$t('client.services.serverActions.sshKeyOnly.title')"
+        data-testid="server-ssh-key-only"
+      >
+        {{ $t('client.services.serverActions.sshKeyOnly.notice') }}
+      </UiAlert>
+
+      <!-- The console in endpoint form: shown once, the password masked until revealed; cleared when dismissed or the page is left. -->
+      <UiAlert
+        v-if="consoleEndpoint"
+        variant="warning"
+        :title="$t('client.services.serverActions.consoleEndpoint.title')"
+        data-testid="server-console-endpoint"
+      >
+        <UiStack gap="sm">
+          <UiText size="sm">{{ $t('client.services.serverActions.consoleEndpoint.notice') }}</UiText>
+          <UiKeyValue
+            :label="$t('client.services.serverActions.consoleEndpoint.protocol')"
+            :value="$t(`client.services.serverActions.consoleEndpoint.protocols.${consoleEndpoint.protocol}`)"
+            data-testid="server-console-protocol"
+          />
+          <UiKeyValue :label="$t('client.services.serverActions.consoleEndpoint.host')" :value="consoleEndpoint.host" data-testid="server-console-host" />
+          <UiKeyValue :label="$t('client.services.serverActions.consoleEndpoint.port')" :value="String(consoleEndpoint.port)" data-testid="server-console-port" />
+          <UiStack v-if="consoleEndpoint.password" gap="xs">
+            <UiText size="xs" tone="subtle">{{ $t('client.services.serverActions.consoleEndpoint.password') }}</UiText>
+            <UiStack direction="row" gap="sm" align="center">
+              <UiCodeBlock class="min-w-0 flex-1 select-all break-all" data-testid="server-console-password">{{ consolePasswordText }}</UiCodeBlock>
+              <UiIconButton
+                :label="showConsolePassword ? $t('client.services.serverActions.consoleEndpoint.hide') : $t('client.services.serverActions.consoleEndpoint.show')"
+                :icon="showConsolePassword ? EyeOff : Eye"
+                size="sm"
+                testid="server-console-password-toggle"
+                @click="showConsolePassword = !showConsolePassword"
+              />
+              <UiCopyButton
+                :value="consoleEndpoint.password"
+                :label="$t('common.copy')"
+                :copied-label="$t('common.copied')"
+                testid="server-console-password-copy"
+              />
+            </UiStack>
+          </UiStack>
+          <UiStack direction="row">
+            <UiButton variant="outline" size="sm" data-testid="server-console-endpoint-dismiss" @click="closeConsoleEndpoint">
+              {{ $t('client.services.serverActions.consoleEndpoint.dismiss') }}
+            </UiButton>
+          </UiStack>
+        </UiStack>
+      </UiAlert>
+
       <!-- The new root password: shown here once, cleared when dismissed or when the page is left. -->
       <UiAlert
         v-if="rootPassword"
@@ -73,6 +126,18 @@
           >
             <RotateCw :size="14" :stroke-width="2" class="mr-1.5" />
             {{ $t('client.services.serverActions.actions.reboot') }}
+          </UiButton>
+          <UiButton
+            v-if="offered[VirtualServerAction.ForcePowerOff]"
+            variant="secondary"
+            size="sm"
+            :loading="running === VirtualServerAction.ForcePowerOff"
+            :disabled="busy"
+            data-testid="server-action-force-power-off"
+            @click="ask(VirtualServerAction.ForcePowerOff)"
+          >
+            <Power :size="14" :stroke-width="2" class="mr-1.5" />
+            {{ $t('client.services.serverActions.actions.forcePowerOff') }}
           </UiButton>
         </UiStack>
       </UiStack>
@@ -188,11 +253,13 @@
  * draws nothing unless the service is a virtual server, and offers only what the service answers it
  * may do; an action the panel refuses as unsupported is taken off for the rest of the visit. Stop,
  * restart, rebuild and the password reset are asked to be confirmed first. The new root password is
- * shown once in a box of its own and is cleared when dismissed or when the page is left. The
+ * shown once in a box of its own and is cleared when dismissed or when the page is left. A server with no root password says
+ * so (SSH key access only) and offers no password reset; a console in endpoint form (host, port, password) is shown once with its
+ * password masked until revealed. The
  * requests, flags and refusals belong to {@link useMyServerActions}.
  */
 import { computed, onMounted, ref } from 'vue'
-import { KeyRound, Play, Power, RefreshCw, RotateCw, Square, Terminal, Wrench } from 'lucide-vue-next'
+import { Eye, EyeOff, KeyRound, Play, Power, RefreshCw, RotateCw, Square, Terminal, Wrench } from 'lucide-vue-next'
 import { useMyServerActions } from '~/composables/useMyServerActions'
 import { ActionOutcome } from '~/types/actionoutcome'
 import type { VirtualServerMeterReading } from '~/types/virtualserver'
@@ -225,15 +292,36 @@ const STATE_TONES: Record<VirtualServerState, `${UiTone}`> = {
 const CONFIRM_KEYS: Partial<Record<VirtualServerAction, string>> = {
   [VirtualServerAction.Stop]: 'stop',
   [VirtualServerAction.Reboot]: 'reboot',
+  [VirtualServerAction.ForcePowerOff]: 'forcePowerOff',
   [VirtualServerAction.Rebuild]: 'rebuild',
   [VirtualServerAction.ResetRootPassword]: 'resetRootPassword'
 }
 
 /** The server controls of this service. */
 const {
-  isVirtualServer, canViewUsage, offered, usage, usageError, usageLoading, images, rootPassword, error, running,
-  loadCapabilities, loadUsage, loadImages, start, stop, reboot, rebuild, resetRootPassword, openConsole, dismissRootPassword
+  isVirtualServer, sshKeyOnly, canViewUsage, offered, usage, usageError, usageLoading, images, rootPassword, consoleEndpoint, error, running,
+  loadCapabilities, loadUsage, loadImages, start, stop, forcePowerOff, reboot, rebuild, resetRootPassword, openConsole, dismissRootPassword,
+  dismissConsoleEndpoint
 } = useMyServerActions(props.serviceId)
+
+/** Whether the console password is written out; it starts masked every time an endpoint is shown. */
+const showConsolePassword = ref(false)
+
+/** The console password as shown: masked until revealed, and the same width either way so the reveal never moves the page. */
+const consolePasswordText = computed(() => {
+  const password = consoleEndpoint.value?.password ?? ''
+  return showConsolePassword.value ? password : '•'.repeat(Math.min(password.length, 24))
+})
+
+/**
+ * Closes the console endpoint box and masks the password again for the next one.
+ *
+ * @returns Nothing.
+ */
+const closeConsoleEndpoint = (): void => {
+  showConsolePassword.value = false
+  dismissConsoleEndpoint()
+}
 
 /** The action waiting for the reader's confirmation. */
 const pending = ref<VirtualServerAction | null>(null)
@@ -246,7 +334,8 @@ const busy = computed(() => running.value !== null)
 
 /** Whether the power group has a button to show. */
 const hasPowerActions = computed(() =>
-  offered.value[VirtualServerAction.Start] || offered.value[VirtualServerAction.Stop] || offered.value[VirtualServerAction.Reboot])
+  offered.value[VirtualServerAction.Start] || offered.value[VirtualServerAction.Stop] || offered.value[VirtualServerAction.Reboot]
+  || offered.value[VirtualServerAction.ForcePowerOff])
 
 /** Whether the access group has a button to show. */
 const hasAccessActions = computed(() => offered.value[VirtualServerAction.ResetRootPassword] || offered.value[VirtualServerAction.Console])
@@ -263,9 +352,13 @@ const meters = computed(() => virtualServerMeters(usage.value))
 /** The locale-key stem of the open confirmation. */
 const confirmKey = computed(() => (pending.value ? CONFIRM_KEYS[pending.value] ?? '' : ''))
 
-/** Rebuilding and resetting the password are destructive; stop and restart only interrupt. */
+/** Rebuilding, resetting the password and cutting the power are destructive; stop and restart only interrupt. */
 const confirmVariant = computed(() =>
-  pending.value === VirtualServerAction.Rebuild || pending.value === VirtualServerAction.ResetRootPassword ? UiConfirmVariant.Danger : UiConfirmVariant.Warning)
+  pending.value === VirtualServerAction.Rebuild
+  || pending.value === VirtualServerAction.ResetRootPassword
+  || pending.value === VirtualServerAction.ForcePowerOff
+    ? UiConfirmVariant.Danger
+    : UiConfirmVariant.Warning)
 
 /** The question of the open confirmation. */
 const confirmTitle = computed(() => (confirmKey.value ? t(`client.services.serverActions.confirm.${confirmKey.value}.title`) : ''))
@@ -304,6 +397,8 @@ const confirmPending = async (): Promise<void> => {
   const action = pending.value
   if (action === VirtualServerAction.Stop) {
     await stop()
+  } else if (action === VirtualServerAction.ForcePowerOff) {
+    await forcePowerOff()
   } else if (action === VirtualServerAction.Reboot) {
     await reboot()
   } else if (action === VirtualServerAction.Rebuild && typeof selectedImage.value === 'string') {

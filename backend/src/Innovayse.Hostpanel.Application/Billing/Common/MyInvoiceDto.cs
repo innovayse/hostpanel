@@ -47,4 +47,8 @@ public sealed record MyInvoiceDto(
     bool IsBankTransferPending,
     string? PaymentMethod,
     IReadOnlyList<InvoiceItemDto> Items,
-    IReadOnlyList<MyInvoiceTransactionDto> Transactions);
+    IReadOnlyList<MyInvoiceTransactionDto> Transactions)
+{
+    /// <summary>Gets the refunds the gateway accepted for this invoice and has not paid out yet; only the single-invoice read fills it.</summary>
+    public IReadOnlyList<MyPendingRefundDto> PendingRefunds { get; init; } = [];
+}

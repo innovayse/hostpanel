@@ -17,7 +17,7 @@ beforeEach(() => {
 
 /** Every row the card edits, as the API seeds them. */
 const rows: Setting[] = [
-  { id: 1, key: 'portal.analytics.gtm_id', value: '' },
+  { id: 1, key: 'portal.analytics.script_url', value: '' },
   { id: 2, key: 'portal.chat.provider', value: '' },
   { id: 3, key: 'portal.chat.base_url', value: 'https://chat.example.com' },
   { id: 4, key: 'portal.chat.website_token', value: '' },
@@ -28,13 +28,13 @@ const rows: Setting[] = [
 ]
 
 describe('TrackingChatCard', () => {
-  it('saves the tag-manager id', async () => {
+  it('saves the analytics script address', async () => {
     const { wrapper, registry } = await mountSettingsCard(TrackingChatCard, rows)
 
-    await wrapper.get('[data-testid="tracking-gtm"]').setValue('GTM-ABC1234')
+    await wrapper.get('[data-testid="tracking-analytics"]').setValue('https://analytics.example.com/script.js')
     await registry.saveAll(save)
 
-    expect(save.mock.calls).toEqual([[1, 'GTM-ABC1234']])
+    expect(save.mock.calls).toEqual([[1, 'https://analytics.example.com/script.js']])
   })
 
   it('shows chat as off and saves the chosen provider', async () => {

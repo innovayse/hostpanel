@@ -465,7 +465,8 @@ public sealed class PluginHostApiTests(IntegrationTestFactory factory) : IClassF
             sp.GetRequiredService<PluginSshAccessService>(),
             sp.GetRequiredService<PluginHostingService>(),
             sp.GetRequiredService<PluginServiceConnectionService>(),
-            sp.GetRequiredService<PluginOrderReadService>());
+            sp.GetRequiredService<PluginOrderReadService>(),
+            sp.GetRequiredService<PluginBillingDocumentsService>());
     }
 
     /// <summary>Seeds a product so services can reference it.</summary>

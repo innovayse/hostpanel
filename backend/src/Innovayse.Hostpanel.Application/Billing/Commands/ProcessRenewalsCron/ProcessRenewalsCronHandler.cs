@@ -296,7 +296,9 @@ public sealed class ProcessRenewalsCronHandler
                 .Where(i => i.Id > lastId
                             && ((i.Total == 0 && i.Items.Any(l => l.RenewalPeriodStart != null))
                                 || (i.Total > 0
-                                    && i.Transactions.Where(t => t.Type == InvoiceTransactionType.Payment).Sum(t => t.Amount) >= i.Total)))
+                                    && i.Transactions
+                                        .Where(t => t.Type == InvoiceTransactionType.Payment || t.Type == InvoiceTransactionType.Reversal)
+                                        .Sum(t => t.Type == InvoiceTransactionType.Payment ? t.Amount : -t.Amount) >= i.Total)))
                 .OrderBy(i => i.Id)
                 .Include(i => i.Transactions)
                 .Take(JobBatch.Size)

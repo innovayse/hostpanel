@@ -26,13 +26,13 @@ defineProps<{
   /** The settings key that has no row. */
   settingKey: string
   /** The environment variable the portal falls back to until the row exists. */
-  envName: string
+  envName?: string
 }>()
 </script>
 
 <template>
   <UiField v-if="loading" loading data-testid="setting-loading" />
   <UiAlert v-else :variant="UiTone.Warning" data-testid="setting-not-seeded">
-    {{ t('settings.portalAppearance.notSeeded', { key: settingKey, env: envName }) }}
+    {{ envName ? t('settings.portalAppearance.notSeeded', { key: settingKey, env: envName }) : t('settings.notSeededNoEnv', { key: settingKey }) }}
   </UiAlert>
 </template>

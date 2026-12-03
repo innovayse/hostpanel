@@ -53,6 +53,15 @@ export const useServiceManagementStore = defineStore('serviceManagement', () => 
   /** The sentence for the last refused password change; empty when there is nothing to report. */
   const passwordError = ref('')
 
+  /** True while a reinstall request is in flight. */
+  const reinstalling = ref(false)
+
+  /** True once the panel accepted the reinstall of the service on screen. */
+  const reinstallSuccess = ref(false)
+
+  /** The API's sentence for the last refused reinstall; empty when none. */
+  const reinstallError = ref('')
+
   /** True while a cancellation request is in flight. */
   const cancelSubmitting = ref(false)
   /** The sentence for the last refused cancellation; empty when there is nothing to report. */
@@ -103,6 +112,8 @@ export const useServiceManagementStore = defineStore('serviceManagement', () => 
     passwordChanging.value = false
     passwordSuccess.value = false
     passwordError.value = ''
+    reinstallSuccess.value = false
+    reinstallError.value = ''
     cancelSubmitting.value = false
     cancelError.value = ''
     cancelDone.value = false
@@ -171,6 +182,27 @@ export const useServiceManagementStore = defineStore('serviceManagement', () => 
       cancelStatus.value = await api.fetchCancellationStatus(serviceId)
     } catch {
       cancelStatus.value = { pending: false }
+    }
+  }
+
+  /**
+   * Reinstalls the account of a service from its package; the panel wipes its data.
+   *
+   * @param serviceId - Service id.
+   * @returns How the attempt ended; on failure {@link reinstallError} holds the sentence to show.
+   */
+  const reinstall = async (serviceId: string): Promise<ActionOutcome> => {
+    reinstallError.value = ''
+    reinstalling.value = true
+    try {
+      await api.reinstallService(serviceId)
+      reinstallSuccess.value = true
+      return ActionOutcome.Succeeded
+    } catch (e: unknown) {
+      reinstallError.value = apiErrorMessage(e)
+      return ActionOutcome.Failed
+    } finally {
+      reinstalling.value = false
     }
   }
 
@@ -381,6 +413,10 @@ export const useServiceManagementStore = defineStore('serviceManagement', () => 
     passwordChanging,
     passwordSuccess,
     passwordError,
+    reinstalling,
+    reinstallSuccess,
+    reinstallError,
+    reinstall,
     cancelSubmitting,
     cancelError,
     cancelDone,

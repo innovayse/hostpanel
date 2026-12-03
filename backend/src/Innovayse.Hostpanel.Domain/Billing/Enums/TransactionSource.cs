@@ -18,4 +18,11 @@ public enum TransactionSource
 
     /// <summary>A row copied in by the migration importers from another system, whose references the source owns.</summary>
     Import = 3,
+
+    /// <summary>
+    /// Money a payment gateway took back after a payment was recorded (the payment failed after confirmation, or was charged
+    /// back), recorded when the plugin's own status read confirmed the reversal. It is kept apart from
+    /// <see cref="GatewayRefund"/> so a refund the host makes later never counts it as money it already returned.
+    /// </summary>
+    GatewayReversal = 4,
 }

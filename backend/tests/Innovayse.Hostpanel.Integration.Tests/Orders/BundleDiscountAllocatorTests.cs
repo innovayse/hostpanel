@@ -1,5 +1,9 @@
 using Innovayse.Hostpanel.Application.Orders.Common;
+using Innovayse.Hostpanel.Application.Orders.Extensions;
+using Innovayse.Hostpanel.Domain.Orders;
+using Innovayse.Hostpanel.Domain.Products;
 using Innovayse.Hostpanel.Domain.Products.Enums;
+using Innovayse.Hostpanel.SharedKernel.Domain;
 
 namespace Innovayse.Hostpanel.Integration.Tests.Orders;
 
@@ -135,6 +139,75 @@ public sealed class BundleDiscountAllocatorTests
         taken.Should().Be(Math.Min((decimal)amount, subtotal));
     }
 
+    /// <summary>A percentage comes off the price and off every option's recurring amount and setup fee.</summary>
+    [Fact]
+    public void Lines_Percentage_DiscountsThePriceAndTheOptions()
+    {
+        var result = BundleDiscountAllocator.AllocateLines(
+            [Line(100m, (20m, 10m), (5m, 0m)), Line(50m)], BundleDiscountType.Percentage, 10m, "USD");
+
+        result[0].Price.Should().Be(90m);
+        result[0].ChosenOptions.Select(o => o.Charge).Should().Equal(new ProductOptionCharge(18m, 9m), new ProductOptionCharge(4.5m, 0m));
+        result[1].Price.Should().Be(45m);
+    }
+
+    /// <summary>A fixed amount is split in proportion over the prices and the options together, summing exactly.</summary>
+    [Fact]
+    public void Lines_Fixed_SpreadsOverThePricesAndTheOptionsExactly()
+    {
+        var lines = new[] { Line(10m, (10m, 10m)), Line(10m) };
+
+        var result = BundleDiscountAllocator.AllocateLines(lines, BundleDiscountType.Fixed, 10m, "USD");
+
+        // 10 off 40 across 10 / 10 / 10 / 10: a quarter of the discount each, 2.50.
+        result[0].Price.Should().Be(7.5m);
+        result[0].ChosenOptions.Single().Charge.Should().Be(new ProductOptionCharge(7.5m, 7.5m));
+        result[1].Price.Should().Be(7.5m);
+        Total(result).Should().Be(Total(lines) - 10m);
+    }
+
+    /// <summary>Whatever the cents, no charge goes below zero, an amount over the total frees everything, and the rest is untouched.</summary>
+    [Fact]
+    public void Lines_Fixed_NeverGoesNegative_AndIsCappedAtTheTotal()
+    {
+        var lines = new[] { Line(0.01m, (0.01m, 0m), (3.33m, 0.02m)), Line(7.77m, (0m, 1.5m)) };
+
+        var partial = BundleDiscountAllocator.AllocateLines(lines, BundleDiscountType.Fixed, 7.77m, "USD");
+        var capped = BundleDiscountAllocator.AllocateLines(lines, BundleDiscountType.Fixed, 1000m, "USD");
+
+        Charges(partial).Should().OnlyContain(c => c >= 0m);
+        Total(partial).Should().Be(Total(lines) - 7.77m);
+        Charges(capped).Should().OnlyContain(c => c == 0m);
+        partial.Select(l => l.ProductName).Should().Equal(lines.Select(l => l.ProductName));
+        partial[1].ChosenOptions.Single().Choice.Should().Be(lines[1].ChosenOptions.Single().Choice);
+    }
+
+    /// <summary>A bundle without a discount hands the lines back as they were.</summary>
+    [Fact]
+    public void Lines_None_LeavesTheLinesUnchanged()
+    {
+        var lines = new[] { Line(10m, (2m, 1m)) };
+
+        var result = BundleDiscountAllocator.AllocateLines(lines, BundleDiscountType.None, 0m, "USD");
+
+        Total(result).Should().Be(13m);
+        result[0].ChosenOptions.Single().Charge.Should().Be(new ProductOptionCharge(2m, 1m));
+    }
+
+    /// <summary>The group's percent stays on the line, the invoice rows keep one percent and the option rows are not discounted again.</summary>
+    [Fact]
+    public void Lines_KeepTheGroupPercent_AndTheInvoiceRowsCarryTheDiscountedAmounts()
+    {
+        var line = Line(100m, (20m, 10m)) with { DiscountPercent = 10m };
+
+        var discounted = BundleDiscountAllocator.AllocateLines([line], BundleDiscountType.Percentage, 50m, "USD")[0];
+        var rows = discounted.ToInvoiceItems(null).ToList();
+
+        discounted.DiscountPercent.Should().Be(10m);
+        rows.Select(r => r.UnitPrice).Should().Equal(50m, 10m, 5m);
+        rows.Select(r => r.DiscountPercent).Should().OnlyContain(p => p == 10m);
+    }
+
     /// <summary>A discount type the allocator does not know is refused rather than ignored.</summary>
     [Fact]
     public void UndefinedType_IsRefused()
@@ -143,4 +216,35 @@ public sealed class BundleDiscountAllocatorTests
 
         act.Should().Throw<ArgumentOutOfRangeException>();
     }
+
+    /// <summary>Builds a priced product line carrying options with the given recurring and setup charges.</summary>
+    /// <param name="price">The product's price.</param>
+    /// <param name="options">The recurring and setup charge of each chosen option.</param>
+    /// <returns>The line.</returns>
+    private static PricedOrderLine Line(decimal price, params (decimal Recurring, decimal Setup)[] options)
+    {
+        var group = ProductOptionGroup.Create(3, "Backups", ProductOptionType.Checkbox, false, 0, null, null);
+        typeof(BaseEntity).GetProperty(nameof(BaseEntity.Id))!.SetValue(group, 2);
+        var option = group.AddOption("Daily", 1m, ProductOptionPriceType.Fixed, 0m, 0);
+        typeof(BaseEntity).GetProperty(nameof(BaseEntity.Id))!.SetValue(option, 21);
+        var choice = group.Answer(new ProductOptionAnswer(2, 21, null, null))!;
+
+        return new PricedOrderLine(
+            new PlaceOrderItemDto(1, BillingCycle.Monthly, null, null),
+            "Hosting",
+            price,
+            null,
+            Options: options.Select(o => new OrderOptionLine(choice, new ProductOptionCharge(o.Recurring, o.Setup))).ToList());
+    }
+
+    /// <summary>Everything the lines charge: prices, option recurring amounts and setup fees.</summary>
+    /// <param name="lines">The lines.</param>
+    /// <returns>The sum.</returns>
+    private static decimal Total(IEnumerable<PricedOrderLine> lines) => lines.Sum(l => l.Total);
+
+    /// <summary>Every single charge of the lines.</summary>
+    /// <param name="lines">The lines.</param>
+    /// <returns>The prices and each option's recurring and setup amounts.</returns>
+    private static IEnumerable<decimal> Charges(IEnumerable<PricedOrderLine> lines)
+        => lines.SelectMany(l => l.ChosenOptions.SelectMany(o => new[] { o.Charge.Recurring, o.Charge.Setup }).Append(l.Price));
 }

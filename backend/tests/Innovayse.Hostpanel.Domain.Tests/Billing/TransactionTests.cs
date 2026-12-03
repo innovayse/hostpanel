@@ -97,6 +97,24 @@ public sealed class TransactionTests
         payment.Should().Throw<ArgumentOutOfRangeException>();
     }
 
+    /// <summary>A gateway refund keeps the gateway order it was paid back on; a manual refund never carries one.</summary>
+    [Fact]
+    public void CreateInvoiceRefund_KeepsTheGatewayOrderOfAGatewayRefundOnly()
+    {
+        var invoice = Invoice.Create(clientId: 1, dueDate: Now.AddDays(7), currency: "USD", issuedAt: Now);
+
+        Transaction.CreateInvoiceRefund(invoice, Now, "card", "re-1", 5m, false, TransactionSource.GatewayRefund, "order-1")
+            .GatewayOrderId.Should().Be("order-1");
+        Transaction.CreateInvoiceRefund(invoice, Now, "card", "re-2", 5m, false, TransactionSource.GatewayRefund)
+            .GatewayOrderId.Should().BeNull();
+        var manual = () => Transaction.CreateInvoiceRefund(invoice, Now, "Manual", "re-3", 5m, false, TransactionSource.Manual, "order-1");
+        var tooLong = () => Transaction.CreateInvoiceRefund(
+            invoice, Now, "card", "re-4", 5m, false, TransactionSource.GatewayRefund, new string('o', Transaction.MaxGatewayOrderIdLength + 1));
+
+        manual.Should().Throw<ArgumentException>();
+        tooLong.Should().Throw<ArgumentOutOfRangeException>();
+    }
+
     /// <summary>A transaction that moves no money in either direction is refused with the domain code.</summary>
     [Fact]
     public void Create_RefusesZeroAmounts()

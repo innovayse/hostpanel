@@ -137,4 +137,99 @@ public sealed class UpdateContactTests(IntegrationTestFactory factory) : IClassF
 
         await ClientsTestSeeds.AssertAuditedByAdminAsync(factory, clientId, "Modified Contact");
     }
+
+    /// <summary>
+    /// A contact whose stored phone predates validation still saves when the phone is sent back unchanged: the legacy value
+    /// is kept, not refused.
+    /// </summary>
+    /// <returns>A task that completes when the test has run.</returns>
+    [Fact]
+    public async Task UpdateKeepsAnUnchangedLegacyPhone()
+    {
+        var (clientId, _) = await ClientsTestSeeds.SeedClientAsync(factory);
+        var admin = await ClientsTestSeeds.AdminClientAsync(factory);
+        var contactId = await (await admin.PostAsJsonAsync(
+            $"/api/clients/{clientId}/contacts", ClientsTestSeeds.ContactBody("Billing"))).Content.ReadFromJsonAsync<int>();
+        await SetStoredContactPhoneAsync(contactId, "ask reception");
+
+        var response = await admin.PutAsJsonAsync(
+            $"/api/clients/{clientId}/contacts/{contactId}", ContactBodyWithPhone("Renamed", " ask reception "));
+
+        response.StatusCode.Should().Be(HttpStatusCode.NoContent);
+        (await ReadStoredContactPhoneAsync(contactId)).Should().Be("ask reception");
+    }
+
+    /// <summary>A contact's phone changed to one that is not a valid number is refused with 400 <c>PHONE_NUMBER_INVALID</c>.</summary>
+    /// <returns>A task that completes when the test has run.</returns>
+    [Fact]
+    public async Task UpdateRefusesAChangedInvalidPhone()
+    {
+        var (clientId, _) = await ClientsTestSeeds.SeedClientAsync(factory);
+        var admin = await ClientsTestSeeds.AdminClientAsync(factory);
+        var contactId = await (await admin.PostAsJsonAsync(
+            $"/api/clients/{clientId}/contacts", ClientsTestSeeds.ContactBody("Billing"))).Content.ReadFromJsonAsync<int>();
+        await SetStoredContactPhoneAsync(contactId, "ask reception");
+
+        var response = await admin.PutAsJsonAsync(
+            $"/api/clients/{clientId}/contacts/{contactId}", ContactBodyWithPhone("Renamed", "call me later"));
+
+        response.StatusCode.Should().Be(HttpStatusCode.BadRequest);
+        await ClientsTestSeeds.AssertCodeAsync(response, HostpanelErrorCodes.PHONE_NUMBER_INVALID);
+        (await ReadStoredContactPhoneAsync(contactId)).Should().Be("ask reception");
+    }
+
+    /// <summary>A contact's phone changed to a valid number is stored in E.164.</summary>
+    /// <returns>A task that completes when the test has run.</returns>
+    [Fact]
+    public async Task UpdateStoresAChangedValidPhoneInE164()
+    {
+        var (clientId, _) = await ClientsTestSeeds.SeedClientAsync(factory);
+        var admin = await ClientsTestSeeds.AdminClientAsync(factory);
+        var contactId = await (await admin.PostAsJsonAsync(
+            $"/api/clients/{clientId}/contacts", ClientsTestSeeds.ContactBody("Billing"))).Content.ReadFromJsonAsync<int>();
+        await SetStoredContactPhoneAsync(contactId, "ask reception");
+
+        var response = await admin.PutAsJsonAsync(
+            $"/api/clients/{clientId}/contacts/{contactId}", ContactBodyWithPhone("Renamed", "+374 10 123456"));
+
+        response.StatusCode.Should().Be(HttpStatusCode.NoContent);
+        (await ReadStoredContactPhoneAsync(contactId)).Should().Be("+37410123456");
+    }
+
+    /// <summary>A contact body like <see cref="ClientsTestSeeds.ContactBody(string)"/> that carries a phone number.</summary>
+    /// <param name="firstName">The first name to send.</param>
+    /// <param name="phone">The phone number to send.</param>
+    /// <returns>The request body.</returns>
+    private static object ContactBodyWithPhone(string firstName, string phone) => new
+    {
+        firstName,
+        lastName = "Probe",
+        companyName = (string?)null,
+        email = "probe@example.test",
+        phone,
+        type = "General",
+        address = ClientsTestSeeds.EmptyAddress,
+        notifications = ClientsTestSeeds.AllNotificationsOn,
+    };
+
+    /// <summary>Writes a phone straight to the stored contact, as a value saved before numbers were validated.</summary>
+    /// <param name="contactId">The contact row to write.</param>
+    /// <param name="phone">The phone value to store.</param>
+    /// <returns>A task that completes once the row is written.</returns>
+    private async Task SetStoredContactPhoneAsync(int contactId, string phone)
+    {
+        using var scope = factory.Services.CreateScope();
+        var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+        await db.Set<Contact>().Where(c => c.Id == contactId).ExecuteUpdateAsync(s => s.SetProperty(c => c.Phone, phone));
+    }
+
+    /// <summary>Reads the stored phone of a contact.</summary>
+    /// <param name="contactId">The contact row to read.</param>
+    /// <returns>The stored phone.</returns>
+    private async Task<string?> ReadStoredContactPhoneAsync(int contactId)
+    {
+        using var scope = factory.Services.CreateScope();
+        var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+        return await db.Set<Contact>().AsNoTracking().Where(c => c.Id == contactId).Select(c => c.Phone).SingleAsync();
+    }
 }

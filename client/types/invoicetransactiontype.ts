@@ -12,5 +12,7 @@ export enum InvoiceTransactionType {
   /** Money returned to the client; recorded as a positive amount. */
   Refund = 'Refund',
   /** A credit applied to the invoice; already netted out of its total. */
-  Credit = 'Credit'
+  Credit = 'Credit',
+  /** A payment the gateway took back after it was recorded (failed after confirmation or charged back); the invoice owes it again. */
+  Reversal = 'Reversal'
 }

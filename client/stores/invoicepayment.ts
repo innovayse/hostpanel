@@ -20,6 +20,7 @@ import type { ClientInvoice } from '~/types/clientinvoice'
 import type { GatewayMethod } from '~/types/gatewaymethod'
 import type { GatewayStart } from '~/types/gatewaystart'
 import { GatewayPaymentState } from '~/types/gatewaypaymentstate'
+import { asGatewayFailureReason, type GatewayFailureReason } from '~/types/gatewayfailurereason'
 import { InvoiceStatus } from '~/types/invoicestatus'
 import { PaymentModule } from '~/types/paymentmodule'
 import type { PaymentTarget } from '~/types/paymenttarget'
@@ -135,6 +136,9 @@ export const useInvoicePaymentStore = defineStore('invoicePayment', () => {
   /** The number of the order the last verified payment was for; empty for an invoice or before an answer. */
   const verifiedOrderNumber = ref('')
 
+  /** Why the last verified payment was not taken, when the backend knows; `undefined` otherwise. */
+  const verifiedFailureReason = ref<GatewayFailureReason | undefined>(undefined)
+
   /**
    * Asks the backend to settle a hosted-gateway payment with the bank, and keeps the order's
    * number from the answer in {@link verifiedOrderNumber}.
@@ -156,10 +160,12 @@ export const useInvoicePaymentStore = defineStore('invoicePayment', () => {
     returnParameters: PaymentReturnParameter[] = []
   ): Promise<GatewayPaymentState> => {
     try {
-      const { state, orderNumber } = await billing.completeGatewayPayment(target, id, paymentToken, returnParameters)
+      const { state, orderNumber, failureReason } = await billing.completeGatewayPayment(target, id, paymentToken, returnParameters)
       verifiedOrderNumber.value = orderNumber ?? ''
+      verifiedFailureReason.value = state === GatewayPaymentState.Paid ? undefined : asGatewayFailureReason(failureReason)
       return state
     } catch {
+      verifiedFailureReason.value = undefined
       return GatewayPaymentState.Unknown
     }
   }
@@ -311,6 +317,7 @@ export const useInvoicePaymentStore = defineStore('invoicePayment', () => {
     loadPaymentOptions,
     verifyGatewayPayment,
     verifiedOrderNumber,
+    verifiedFailureReason,
     submitting,
     error,
     reset,

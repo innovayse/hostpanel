@@ -22,6 +22,7 @@ import { waitUntil } from '~/tests/helpers/waitUntil'
 import ResultPage from '~/pages/payment/result.vue'
 import { useOrderPaymentToken } from '~/composables/useOrderPaymentToken'
 import { useCartStore } from '~/stores/cart'
+import { GatewayFailureReason } from '~/types/gatewayfailurereason'
 import { GatewayPaymentState } from '~/types/gatewaypaymentstate'
 import { HttpMethod } from '~/types/httpmethod'
 import { PricingCycle } from '~/types/pricingcycle'
@@ -173,6 +174,32 @@ describe('payment result page', () => {
 
     const invoice = await mountResult(ResultTitle.Declined, { invoice: '9' })
     expect(invoice.find('[data-testid="payment-try-again"]').attributes('href')).toBe(localized(clientInvoicePayPath(9)))
+  })
+
+  it('tells a declined payer why, in the page's own words, from the gateway-neutral reason', async () => {
+    table[invoiceCheck(9)] = { body: { state: GatewayPaymentState.Declined, failureReason: GatewayFailureReason.InsufficientFunds } }
+
+    const invoice = await mountResult(ResultTitle.Declined, { invoice: '9' })
+
+    expect(invoice.find('[data-testid="payment-failure-reason"]').text()).toBe('paymentResult.failureReasons.InsufficientFunds')
+  })
+
+  it('shows no reason for a value it has no sentence for, nor when none was given', async () => {
+    table[invoiceCheck(9)] = { body: { state: GatewayPaymentState.Declined, failureReason: 'card_declined: raw vendor text' } }
+    const unknown = await mountResult(ResultTitle.Declined, { invoice: '9' })
+    expect(unknown.find('[data-testid="payment-failure-reason"]').exists()).toBe(false)
+
+    table[invoiceCheck(9)] = { body: { state: GatewayPaymentState.Declined } }
+    const none = await mountResult(ResultTitle.Declined, { invoice: '9' })
+    expect(none.find('[data-testid="payment-failure-reason"]').exists()).toBe(false)
+  })
+
+  it('tells a pending payer why the last attempt failed when the gateway lets them retry', async () => {
+    table[invoiceCheck(9)] = { body: { state: GatewayPaymentState.Pending, failureReason: GatewayFailureReason.AuthenticationFailed } }
+
+    const invoice = await mountResult(ResultTitle.Pending, { invoice: '9' })
+
+    expect(invoice.find('[data-testid="payment-failure-reason"]').text()).toBe('paymentResult.failureReasons.AuthenticationFailed')
   })
 
   it('sends a declined order payer to the invoice list when the billed invoice is not remembered', async () => {

@@ -38,8 +38,8 @@ public sealed class UpdateServiceHostingAccountHandler
     /// <param name="ct">Cancellation token.</param>
     /// <returns>
     /// Success, <c>SERVICE_NOT_FOUND</c> when the id names no service, <c>SERVER_NOT_FOUND</c> when the
-    /// chosen server does not exist, or <c>CPANEL_USERNAME_INVALID</c> when the server's panel would
-    /// not accept the username (a new account's rule while the service is Pending, the looser rule
+    /// chosen server does not exist, or <c>PANEL_USERNAME_INVALID</c> / <c>PANEL_DOMAIN_INVALID</c> when the server's panel would
+    /// not accept the username or the domain (a new account's rule while the service is Pending, the looser rule
     /// for an account that already exists otherwise).
     /// </returns>
     public async Task<Result> HandleAsync(UpdateServiceHostingAccountCommand cmd, CancellationToken ct)
@@ -60,9 +60,12 @@ public sealed class UpdateServiceHostingAccountHandler
 
             // Checked here and not in the validator: the rule belongs to the server's panel, which
             // only the server record knows. A name the panel would refuse fails now, not at provisioning.
-            if (!string.IsNullOrEmpty(cmd.Username) && !AcceptsUsername(server.Value!.Module, cmd.Username, service.Status))
+            // A Pending service's account is still to be created, so the panel's rules for a new account apply.
+            var refusal = await _panelRules.RefusalAsync(
+                server.Value!.Module, cmd.Username, cmd.Domain, service.Status is ServiceStatus.Pending, ct);
+            if (refusal is not null)
             {
-                return Result.FailureCode(HostpanelErrorCodes.CPANEL_USERNAME_INVALID);
+                return Result.FailureCode(refusal);
             }
         }
 
@@ -76,17 +79,5 @@ public sealed class UpdateServiceHostingAccountHandler
 
         await _context.SaveChangesAsync(ct);
         return Result.Success();
-    }
-
-    /// <summary>Whether the panel accepts the username for a service in the given status.</summary>
-    /// <param name="module">The server's control panel module.</param>
-    /// <param name="username">The username staff entered.</param>
-    /// <param name="status">The service's status: Pending means the account is still to be created.</param>
-    /// <returns><see langword="true"/> when the panel accepts the name.</returns>
-    private bool AcceptsUsername(string module, string username, ServiceStatus status)
-    {
-        return status is ServiceStatus.Pending
-            ? _panelRules.AcceptsNewUsername(module, username)
-            : _panelRules.AcceptsAccountUsername(module, username);
     }
 }

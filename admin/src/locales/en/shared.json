@@ -94,6 +94,7 @@
   "companyName": "Company Name",
   "acmeInc": "Acme Inc.",
   "phone": "Phone",
+  "phoneNeedsUpdate": "This phone number is not in a valid international format. Please update it; the form still saves while it is left unchanged.",
   "language": "Language",
   "default": "Default",
   "suite100": "Suite 100",
@@ -200,7 +201,7 @@
     "hostingUser": "account_user",
     "tld": "com",
     "internalPath": "/order/product",
-    "tagManagerId": "GTM-XXXXXXX",
+    "analyticsScriptUrl": "https://analytics.example.com/script.js",
     "colorHex": "#06b6d4"
   },
   "recordDeleted": "Record deleted.",

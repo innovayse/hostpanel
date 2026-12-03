@@ -8,4 +8,8 @@ namespace Innovayse.Hostpanel.Application.Services.Common;
 /// icon routes are cached by address, so a screen puts the version in the address and an update shows the new icon at
 /// once, the way the <c>iconUrl</c> of the plugin list does.
 /// </param>
-public sealed record ServicePanelPluginDto(string Id, string Name, string? IconVersion);
+/// <param name="SupportsForcePowerOff">
+/// Whether the plugin declares the <c>virtualServerPowerOff</c> capability, so a screen offers the hard power off only where the
+/// platform has one.
+/// </param>
+public sealed record ServicePanelPluginDto(string Id, string Name, string? IconVersion, bool SupportsForcePowerOff = false);

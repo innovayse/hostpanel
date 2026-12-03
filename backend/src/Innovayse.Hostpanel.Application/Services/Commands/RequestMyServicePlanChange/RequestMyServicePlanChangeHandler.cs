@@ -124,7 +124,9 @@ public sealed class RequestMyServicePlanChangeHandler
             return Result<ServicePlanChangeResultDto>.FailureCode(ownershipOutcome.ErrorCode!);
         }
 
-        var service = await _context.ClientServices.AsNoTracking().FirstOrDefaultAsync(s => s.Id == cmd.ServiceId, ct);
+        var service = await _context.ClientServices.AsNoTracking()
+            .Include(s => s.Options)
+            .FirstOrDefaultAsync(s => s.Id == cmd.ServiceId, ct);
         if (service is null)
         {
             return Result<ServicePlanChangeResultDto>.FailureCode(HostpanelErrorCodes.SERVICE_NOT_FOUND);
@@ -152,7 +154,7 @@ public sealed class RequestMyServicePlanChangeHandler
             return Result<ServicePlanChangeResultDto>.FailureCode(quote.ErrorCode!);
         }
 
-        var option = quote.Value!;
+        var option = quote.Value!.Option;
         var request = ServiceChangeRequest.Create(
             service.Id,
             service.ClientId,
@@ -161,7 +163,8 @@ public sealed class RequestMyServicePlanChangeHandler
             new ProratedPlanChange(option.Type, option.ProrationAmount),
             option.CurrencyCode,
             option.NewRecurringAmount,
-            _clock.UtcNow);
+            _clock.UtcNow,
+            quote.Value.Options);
 
         var approvedAtOnce = option.Type is ServiceChangeType.Upgrade || await _settings.AutoApproveDowngradesAsync(ct);
         var needsInvoice = approvedAtOnce && option.Type is ServiceChangeType.Upgrade && option.ProrationAmount > 0m;

@@ -75,6 +75,13 @@ public sealed class CreditNote : BaseEntity, IAggregateRoot
     /// <summary>Gets when the note was created (UTC).</summary>
     public DateTimeOffset CreatedAt { get; private set; }
 
+    /// <summary>
+    /// Gets when the note or its lines last changed (UTC), to the microsecond. Stamped by the persistence layer on every
+    /// save that touches the note, never by a domain method, and strictly later than the value it replaces, so its ticks
+    /// serve as the document version an accounting plugin compares.
+    /// </summary>
+    public DateTimeOffset UpdatedAt { get; private set; }
+
     /// <summary>Gets when the note got its number (UTC); null while it is a draft.</summary>
     public DateTimeOffset? IssuedAt { get; private set; }
 
@@ -111,6 +118,9 @@ public sealed class CreditNote : BaseEntity, IAggregateRoot
     /// <param name="method">How the value goes back to the client.</param>
     /// <param name="reason">Why the note is issued; not blank.</param>
     /// <param name="createdAt">When the note is prepared (UTC).</param>
+    /// <param name="reservedByPendingRefunds">
+    /// The sum of the invoice's gateway refunds still waiting for their payout, in the invoice currency; held out of both caps.
+    /// </param>
     /// <returns>The new <see cref="CreditNoteStatus.Draft"/> note.</returns>
     /// <exception cref="DomainRuleException">
     /// <c>CREDIT_NOTE_ITEMS_REQUIRED</c> without lines or a reason; <c>INVOICE_NOT_PAID</c>; <c>CREDIT_NOTE_TOP_UP_INVOICE</c>;
@@ -118,7 +128,12 @@ public sealed class CreditNote : BaseEntity, IAggregateRoot
     /// refundable.
     /// </exception>
     public static CreditNote Create(
-        Invoice invoice, IReadOnlyList<CreditNoteItem> items, CreditNoteMethod method, string reason, DateTimeOffset createdAt)
+        Invoice invoice,
+        IReadOnlyList<CreditNoteItem> items,
+        CreditNoteMethod method,
+        string reason,
+        DateTimeOffset createdAt,
+        decimal reservedByPendingRefunds)
     {
         ArgumentNullException.ThrowIfNull(invoice);
         ArgumentNullException.ThrowIfNull(items);
@@ -145,13 +160,14 @@ public sealed class CreditNote : BaseEntity, IAggregateRoot
         note.Tax = CurrencyCode.RoundToMinorUnits(note.SubTotal * note.TaxRate / 100, note.Currency);
         note.Total = note.SubTotal + note.Tax;
 
-        invoice.EnsureCreditable(note.Total, createdAt);
+        invoice.EnsureCreditable(note.Total, createdAt, reservedByPendingRefunds);
 
         // A refund pays cash back, so it is also held to the cash the gateway can still return.
-        if (method == CreditNoteMethod.GatewayRefund && note.Total > invoice.RefundableAmount)
+        var refundable = Math.Max(0m, invoice.RefundableAmount - reservedByPendingRefunds);
+        if (method == CreditNoteMethod.GatewayRefund && note.Total > refundable)
         {
             throw new DomainRuleException(
-                BillingErrors.InvoiceRefundExceedsPaid, $"Credit note {note.Total} is more than the {invoice.RefundableAmount} still refundable.");
+                BillingErrors.InvoiceRefundExceedsPaid, $"Credit note {note.Total} is more than the {refundable} still refundable.");
         }
 
         return note;

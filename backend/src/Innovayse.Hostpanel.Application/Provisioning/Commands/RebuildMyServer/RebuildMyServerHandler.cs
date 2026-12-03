@@ -4,6 +4,7 @@ using Innovayse.Hostpanel.Application.Common.Interfaces;
 using Innovayse.Hostpanel.Application.Provisioning.Common;
 using Innovayse.Hostpanel.Domain.Provisioning;
 using Innovayse.Hostpanel.Shared.Models;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
 
 namespace Innovayse.Hostpanel.Application.Provisioning.Commands.RebuildMyServer;
@@ -40,6 +41,12 @@ public sealed class RebuildMyServerHandler
     /// <summary>Logs a platform failure without putting its detail on the wire.</summary>
     private readonly ILogger<RebuildMyServerHandler> _logger;
 
+    /// <summary>Keeps a second wipe of the service from starting while one runs or just after.</summary>
+    private readonly ServiceWipeGuard _wipes;
+
+    /// <summary>Keeps the rebuild from running while another lifecycle call of the service (a terminate, a plan change) is in flight.</summary>
+    private readonly ServiceLifecycleGuard _lifecycle;
+
     /// <summary>Initializes a new instance of <see cref="RebuildMyServerHandler"/>.</summary>
     /// <param name="ownership">The rule that says a client may only touch their own services.</param>
     /// <param name="targets">Finds the virtual server of the service and refuses a service that has none to act on.</param>
@@ -48,6 +55,8 @@ public sealed class RebuildMyServerHandler
     /// <param name="context">The module's data context, the unit of work the audit entry is saved in.</param>
     /// <param name="activity">Writes the client's activity log.</param>
     /// <param name="logger">Logs a platform failure without putting its detail on the wire.</param>
+    /// <param name="wipes">Keeps a second wipe of the service from starting while one runs or just after.</param>
+    /// <param name="lifecycle">Keeps the rebuild from running while another lifecycle call of the service is in flight.</param>
     public RebuildMyServerHandler(
         IServiceOwnership ownership,
         VirtualServerTargetResolver targets,
@@ -55,7 +64,9 @@ public sealed class RebuildMyServerHandler
         VirtualServerRebuildImages rebuildImages,
         IHostpanelDbContext context,
         IActivityLogger activity,
-        ILogger<RebuildMyServerHandler> logger)
+        ILogger<RebuildMyServerHandler> logger,
+        ServiceWipeGuard wipes,
+        ServiceLifecycleGuard lifecycle)
     {
         _ownership = ownership;
         _targets = targets;
@@ -64,6 +75,8 @@ public sealed class RebuildMyServerHandler
         _context = context;
         _activity = activity;
         _logger = logger;
+        _wipes = wipes;
+        _lifecycle = lifecycle;
     }
 
     /// <summary>Handles <see cref="RebuildMyServerCommand"/>.</summary>
@@ -73,7 +86,8 @@ public sealed class RebuildMyServerHandler
     /// The new root password, or <c>SERVICE_NOT_FOUND</c> when the service is not the caller's, when no such service exists, or when the
     /// caller has no client record, <c>SERVICE_NOT_ACTIVE</c>, <c>SERVICE_NOT_VIRTUAL_SERVER</c>, <c>SERVICE_NOT_PROVISIONED</c>,
     /// <c>SERVICE_HOSTING_ACCOUNT_REMOVED</c> or <c>SERVICE_NO_SERVER_ASSIGNED</c> when the service is not a server to act on,
-    /// <c>PANEL_IMAGE_UNKNOWN</c> when the platform does not list the image or the product does not allow it, the platform's own refusal code
+    /// <c>PANEL_IMAGE_UNKNOWN</c> when the platform does not list the image or the product does not allow it,
+    /// <c>SERVICE_WIPE_ALREADY_RUNNING</c> when a rebuild or reinstall of it runs or has just finished, <c>SERVICE_LIFECYCLE_ALREADY_RUNNING</c> when another lifecycle call of it (a terminate, a plan change) is in flight, <c>PRODUCT_SSH_KEY_REQUIRED</c> when the platform rebuilds only with an SSH key and the service has none, the platform's own refusal code
     /// (<see cref="PanelErrorCodes"/>), or <c>SERVICE_VIRTUAL_SERVER_UPSTREAM_FAILED</c>.
     /// </returns>
     /// <exception cref="UnauthorizedAccessException">Thrown when the request carries no subject.</exception>
@@ -110,19 +124,73 @@ public sealed class RebuildMyServerHandler
             return Result<VirtualServerPasswordDto>.FailureCode(HostpanelErrorCodes.PANEL_IMAGE_UNKNOWN);
         }
 
-        var order = new VirtualServerRebuildOrder(server.ServiceId, server.ProvisioningRef, image.Id, HostingPasswordGenerator.Generate());
-        var rebuilt = await PanelCall.RunAsync(
-            () => _gateways.CreateFor(server.Server).RebuildAsync(order, ct),
-            _logger, "Rebuilding a virtual server", server.ServiceId, server.Server.Id, ct,
-            HostpanelErrorCodes.SERVICE_VIRTUAL_SERVER_UPSTREAM_FAILED);
+        // A rebuild erases the keys the earlier install had: the service's key is sent again, and a platform that installs servers only
+        // with a key never gets a rebuild without one, which would leave the client locked out of a freshly erased server.
+        if (server.SshKeyRequired && string.IsNullOrWhiteSpace(server.SshPublicKey))
+        {
+            return Result<VirtualServerPasswordDto>.FailureCode(HostpanelErrorCodes.PRODUCT_SSH_KEY_REQUIRED);
+        }
+
+        var order = new VirtualServerRebuildOrder(server.ServiceId, server.ProvisioningRef, image.Id, HostingPasswordGenerator.Generate())
+        {
+            SshPublicKey = string.IsNullOrWhiteSpace(server.SshPublicKey) ? null : server.SshPublicKey,
+        };
+        // A double click or a second tab must not erase the server a second time while the first rebuild runs or just after.
+        var rebuilt = await _wipes.RunAsync(
+            server.ServiceId,
+            () => _lifecycle.RunAsync(
+                server.ServiceId,
+                () => PanelCall.RunAsync(
+                    () => _gateways.CreateFor(server.Server).RebuildAsync(order, ct),
+                    _logger, "Rebuilding a virtual server", server.ServiceId, server.Server.Id, ct,
+                    HostpanelErrorCodes.SERVICE_VIRTUAL_SERVER_UPSTREAM_FAILED),
+                Result<VirtualServerPasswordDto>.FailureCode(HostpanelErrorCodes.SERVICE_LIFECYCLE_ALREADY_RUNNING),
+                ct),
+            Result<VirtualServerPasswordDto>.FailureCode(HostpanelErrorCodes.SERVICE_WIPE_ALREADY_RUNNING),
+            ct);
         if (rebuilt.IsFailure)
         {
             return rebuilt;
+        }
+
+        // A rebuild is a fresh install, so only this answer says whether root has a password now: a server that was key-only
+        // before and is rebuilt with a root password becomes an ordinary one, and the new password is shown like any rebuild's.
+        if (rebuilt.Value!.SshKeyOnly)
+        {
+            await SetSshKeyOnlyAsync(server.ServiceId, keyOnly: true, ct);
+
+            // A server with no root password has none to show: whatever the platform answered next to the flag is dropped here.
+            rebuilt = Result<VirtualServerPasswordDto>.Success(VirtualServerPasswordDto.KeyOnly);
+        }
+        else if (server.SshKeyOnly)
+        {
+            await SetSshKeyOnlyAsync(server.ServiceId, keyOnly: false, ct);
         }
 
         await _activity.RecordAsync(
             new ActivityLogEntry(server.ClientId, $"Rebuilt the virtual server of service #{server.ServiceId} from the image \"{image.Name}\""), ct);
         await _context.SaveChangesAsync(ct);
         return rebuilt;
+    }
+
+    /// <summary>
+    /// Records what the rebuild answered about root's password: key-only drops any password the service holds and keeps none from
+    /// here on, as on a create that answered the same; otherwise the service is an ordinary server with a root password again.
+    /// </summary>
+    /// <param name="serviceId">The service of the server.</param>
+    /// <param name="keyOnly">Whether the rebuilt server is reached only with its SSH key.</param>
+    /// <param name="ct">Cancellation token.</param>
+    /// <returns>A task that completes once the service is marked; the caller saves it.</returns>
+    private async Task SetSshKeyOnlyAsync(int serviceId, bool keyOnly, CancellationToken ct)
+    {
+        var service = await _context.ClientServices.FirstAsync(s => s.Id == serviceId, ct);
+        if (keyOnly)
+        {
+            service.MarkSshKeyOnly();
+        }
+        else
+        {
+            service.ClearSshKeyOnly();
+        }
     }
 }

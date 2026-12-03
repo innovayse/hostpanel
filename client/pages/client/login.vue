@@ -101,6 +101,12 @@
       </UiButton>
     </UiForm>
 
+    <!-- External providers, offered beside the password form; hidden when there are none. -->
+    <ClientExternalSignIn
+      v-if="!isSso && !authStore.twoFactorToken"
+      :return-path="externalReturnPath"
+    />
+
     <template v-if="!isSso" #footer>
       <UiText :as="UiTextTag.Span" size="sm" tone="muted">
         {{ $t('client.login.noAccount') }}
@@ -125,6 +131,8 @@ import { Hexagon } from 'lucide-vue-next'
 import { useAuthStore } from '~/stores/auth'
 import { useDemoStore } from '~/stores/demo'
 import { SignInOutcome } from '~/types/signinoutcome'
+import { EXTERNAL_ERROR_QUERY } from '~/constants/externalSignIn'
+import { externalErrorKey, externalTwoFactorToken } from '~/utils/externalSignIn'
 import { safeReturnPath } from '~/utils/returnPath'
 import { UiTextTag } from '~/utils/ui/enums'
 
@@ -141,6 +149,9 @@ const demoAccount = computed(() => (demoStore.enabled ? demoStore.clientAccount 
 
 /** Whether the platform SSO, not this form, is the identity provider. */
 const { isSso } = useAuthMode()
+
+/** Translator for the external sign-in refusal sentences. */
+const { t } = useI18n()
 
 /** The router, used to navigate after a successful action. */
 const router = useRouter()
@@ -209,6 +220,33 @@ const handleTwoFactor = async (): Promise<void> => {
     code.value = ''
   }
 }
+
+/** The path an external sign-in returns to: the page's own `redirect`, or null for the default landing page. */
+const externalReturnPath = computed<string | null>(() => {
+  const target = safeReturnPath(route.query.redirect, '')
+  return target === '' ? null : target
+})
+
+/**
+ * Takes in what an external sign-in left in the address: a pending token in the fragment opens the
+ * code step, an error code in the query becomes the page's message. Both are removed at once so a
+ * reload or a shared link does not replay them.
+ */
+const takeExternalResult = (): void => {
+  const token = externalTwoFactorToken(window.location.hash)
+  if (token) {
+    authStore.resumeTwoFactor(token)
+    window.history.replaceState(window.history.state, '', window.location.pathname + window.location.search)
+  }
+  const code = route.query[EXTERNAL_ERROR_QUERY]
+  if (code !== undefined) {
+    authStore.error = t(externalErrorKey(Array.isArray(code) ? code[0] : code))
+    const rest = Object.fromEntries(Object.entries(route.query).filter(([key]) => key !== EXTERNAL_ERROR_QUERY))
+    void router.replace({ query: rest })
+  }
+}
+
+onMounted(takeExternalResult)
 
 /**
  * Leaves the code step for the password form.

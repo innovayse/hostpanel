@@ -17,11 +17,11 @@ public sealed class DemoProvisioningProviderFactory : IProvisioningProviderFacto
         _provider = provider;
     }
 
-    /// <summary>The demo's fake provider stands in for every panel, so a server on any module will do.</summary>
+    /// <summary>The demo's fake provider stands in for the <see cref="ServerModules.Sandbox"/> panel the demo servers carry.</summary>
     /// <param name="ct">Unused; the list is known without a call.</param>
-    /// <returns>Every known panel module.</returns>
+    /// <returns>The demo's stand-in module.</returns>
     public Task<IReadOnlyCollection<string>> SupportedModulesAsync(CancellationToken ct) =>
-        Task.FromResult<IReadOnlyCollection<string>>(ServerModules.Known);
+        Task.FromResult<IReadOnlyCollection<string>>(Array.AsReadOnly<string>([ServerModules.Sandbox]));
 
     /// <inheritdoc/>
     public IProvisioningProvider CreateFor(ServerConnectionDto server) => _provider;

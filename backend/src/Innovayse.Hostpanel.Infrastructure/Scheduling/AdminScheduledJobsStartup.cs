@@ -2,6 +2,7 @@ using Innovayse.Hostpanel.Application.Admin.Commands.CheckReleaseUpdatesCron;
 using Innovayse.Hostpanel.Application.Admin.Plugins.Commands.EnrollRegistryInstanceCron;
 using Innovayse.Hostpanel.Application.Admin.Plugins.Commands.SweepExpiredPluginDataCron;
 using Innovayse.Hostpanel.Application.Common;
+using Innovayse.Hostpanel.Application.Notifications.Channels.Commands.DispatchNotificationsCron;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 
@@ -41,6 +42,7 @@ public sealed class AdminScheduledJobsStartup : IHostedService
         await jobs.StartAsync<CheckReleaseUpdatesCronCommand>(schedules.CheckReleaseUpdates, cancellationToken);
         await jobs.StartAsync<EnrollRegistryInstanceCronCommand>(schedules.EnrollRegistryInstance, cancellationToken);
         await jobs.StartAsync<SweepExpiredPluginDataCronCommand>(schedules.SweepExpiredPluginData, cancellationToken);
+        await jobs.StartAsync<DispatchNotificationsCronCommand>(schedules.DispatchNotifications, cancellationToken);
     }
 
     /// <summary>

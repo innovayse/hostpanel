@@ -62,6 +62,8 @@ public sealed class PluginCapabilityRulesTests
     [InlineData("Provisioning", "provisioningPanel,provisioningPanelAccount")]
     [InlineData("Provisioning", "provisioningPanelLogin,provisioningPanel")]
     [InlineData("Provisioning", "virtualServer,virtualServerList,virtualServerSnapshots,virtualServerBackups,virtualServerFirewall,virtualServerConsole")]
+    [InlineData("Provisioning", "virtualServer,virtualServerScheduledTerminate")]
+    [InlineData("Provisioning", "virtualServer,virtualServerPowerOff")]
     [InlineData("Provisioning", "virtualServerList")]
     [InlineData("Registrar", "registrarOperations,registrarEmailForwarding,registrarDnsManagement,registrarWhois")]
     [InlineData("Registrar", "registrarChildNameservers,registrarDnssec,registrarRestore,registrarDomainList,registrarSuggestions,registrarBalance")]
@@ -80,6 +82,7 @@ public sealed class PluginCapabilityRulesTests
     [InlineData("Payment", "virtualServer")]
     [InlineData("Registrar", "provisioningPanel")]
     [InlineData("Registrar", "virtualServerList")]
+    [InlineData("Payment", "virtualServerPowerOff")]
     [InlineData("Provisioning", "registrarOperations")]
     [InlineData("Provisioning", "registrarWhois")]
     [InlineData("Payment", "registrarBalance")]
@@ -105,6 +108,7 @@ public sealed class PluginCapabilityRulesTests
     [InlineData("virtualServerBackups", "virtualServer")]
     [InlineData("virtualServerFirewall", "virtualServer")]
     [InlineData("virtualServerConsole", "virtualServer")]
+    [InlineData("virtualServerScheduledTerminate", "virtualServer")]
     public void Validate_CapabilityWithoutItsCompanion_IsRefused(string capability, string companion)
     {
         var violation = PluginCapabilityRules.Validate(Manifest("Provisioning", capability));

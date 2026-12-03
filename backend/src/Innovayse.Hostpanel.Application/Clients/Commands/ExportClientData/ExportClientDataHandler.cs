@@ -7,6 +7,7 @@ using Innovayse.Hostpanel.Application.Common.Errors;
 using Innovayse.Hostpanel.Application.Common.Interfaces;
 using Innovayse.Hostpanel.Domain.Billing;
 using Innovayse.Hostpanel.Domain.Clients;
+using Innovayse.Hostpanel.Domain.Notifications.Enums;
 using Innovayse.Hostpanel.Shared.Models;
 using Microsoft.EntityFrameworkCore;
 
@@ -102,9 +103,10 @@ public sealed class ExportClientDataHandler
             Notes = wanted.Contains(ClientExportSections.Notes) ? new ClientExportNotesDto(client.AdminNotes) : null,
             ActivityLog = wanted.Contains(ClientExportSections.ActivityLog) ? await ReadActivityLogAsync(clientId, ct) : null,
 
-            // Only the current marketing choice is stored, so that is the whole history there is.
+            // The current marketing choice (no history is stored for it) and every notification channel consent with its
+            // timestamps.
             ConsentHistory = wanted.Contains(ClientExportSections.ConsentHistory)
-                ? new[] { new ClientExportConsentDto(ConsentPurpose.Marketing, client.MarketingOptIn) }
+                ? await ReadConsentsAsync(client, ct)
                 : null,
 
             // Card details live at the card gateway; what is held here is the preference and whether a payment module keeps a customer for the client.
@@ -154,6 +156,30 @@ public sealed class ExportClientDataHandler
             contact.NotifyGeneral, contact.NotifyInvoice, contact.NotifySupport,
             contact.NotifyProduct, contact.NotifyDomain, contact.NotifyAffiliate),
         contact.CreatedAt);
+
+    /// <summary>Reads the <c>consentHistory</c> section: the marketing choice, then each notification channel consent.</summary>
+    /// <param name="client">The client being exported.</param>
+    /// <param name="ct">Cancellation token.</param>
+    /// <returns>The consent rows.</returns>
+    private async Task<IReadOnlyList<ClientExportConsentDto>> ReadConsentsAsync(Client client, CancellationToken ct)
+    {
+        var channels = await _context.ClientNotificationConsents.AsNoTracking()
+            .Where(c => c.ClientId == client.Id)
+            .OrderBy(c => c.AddressKind)
+            .ToListAsync(ct);
+
+        return channels
+            .Select(c => new ClientExportConsentDto(
+                c.AddressKind == NotificationAddressKind.Phone
+                    ? ConsentPurpose.NotificationChannelsPhone
+                    : ConsentPurpose.NotificationChannelsEmail,
+                c.IsGranted,
+                c.GrantedAt,
+                c.RevokedAt,
+                c.AddressChangedAt))
+            .Prepend(new ClientExportConsentDto(ConsentPurpose.Marketing, client.MarketingOptIn))
+            .ToList();
+    }
 
     /// <summary>Builds the <c>payMethods</c> section.</summary>
     /// <param name="client">The client being exported.</param>

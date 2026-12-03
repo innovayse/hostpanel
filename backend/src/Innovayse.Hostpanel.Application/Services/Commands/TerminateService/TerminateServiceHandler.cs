@@ -16,7 +16,9 @@ namespace Innovayse.Hostpanel.Application.Services.Commands.TerminateService;
 /// The state is checked before the panel is asked, so a service the transition would refuse never
 /// reaches the panel. The panel is asked synchronously and its refusal answered, so the platform's
 /// record only changes when the panel agreed; a service with no account or no usable server is still
-/// moved, because there is nowhere upstream to tell.
+/// moved, because there is nowhere upstream to tell. A virtual server platform that removes the server later answers
+/// the date, which is stored on the service: the service is terminated for billing now, and the terminate is never sent again,
+/// because the guard above refuses a terminated service before the platform is asked.
 /// </remarks>
 public sealed class TerminateServiceHandler
 {
@@ -66,15 +68,23 @@ public sealed class TerminateServiceHandler
             return Result.FailureCode(HostpanelErrorCodes.SERVICE_TERMINATE_NOT_ALLOWED);
         }
 
-        var outcome = await _hostedAccounts.TerminateAsync(
+        var termination = await _hostedAccounts.TerminateAsync(
             new HostedAccountTermination(HostedAccountTarget.Of(service), cmd.Reason), ct);
+        var outcome = termination.Outcome;
+        if (outcome is HostedAccountOutcome.Busy)
+        {
+            // Nothing was sent and nothing is recorded: the service stays as it was for the caller (staff, a cron's next run) to retry.
+            return Result.FailureCode(HostpanelErrorCodes.SERVICE_LIFECYCLE_ALREADY_RUNNING);
+        }
+
         if (outcome is HostedAccountOutcome.Failed)
         {
             return Result.FailureCode(HostpanelErrorCodes.SERVICE_TERMINATE_UPSTREAM_FAILED);
         }
 
         // The panel was asked above and its failure answered, so the event that would ask again is skipped.
-        service.Terminate(_clock.UtcNow, cmd.Reason, hostingAlreadyUpdated: true);
+        service.Terminate(
+            _clock.UtcNow, cmd.Reason, hostingAlreadyUpdated: true, platformRemovalScheduledAt: termination.RemovalScheduledAt);
 
         await _context.SaveChangesAsync(ct);
         if (outcome is HostedAccountOutcome.Updated)

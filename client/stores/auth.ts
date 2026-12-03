@@ -365,6 +365,17 @@ export const useAuthStore = defineStore('auth', () => {
   }
 
   /**
+   * Opens the code step for a sign-in that an external provider already completed up to the
+   * second factor, so it finishes with {@link confirmTwoFactor} exactly like a password sign-in.
+   *
+   * @param pendingToken - The pending token the sign-in callback handed over.
+   */
+  const resumeTwoFactor = (pendingToken: string): void => {
+    error.value = ''
+    twoFactorToken.value = pendingToken
+  }
+
+  /**
    * Abandons the open second-factor challenge and returns the sign-in page to the password form.
    * An attempt still in flight is detached: the flag it held is released here, so the password
    * form's submit button is not left disabled behind a request nobody is waiting for.
@@ -570,6 +581,7 @@ export const useAuthStore = defineStore('auth', () => {
     loginWithTwoFactor,
     twoFactorToken,
     confirmTwoFactor,
+    resumeTwoFactor,
     cancelTwoFactor,
     logout,
     endLocalSession,

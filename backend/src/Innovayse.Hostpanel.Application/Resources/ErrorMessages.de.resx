@@ -68,6 +68,7 @@
   <data name="CURRENCY_BASE_NOT_RECOMPUTED" xml:space="preserve"><value>Die Preise der Basiswährung sind die Quelle und werden nie anhand von Wechselkursen neu berechnet. Bearbeiten Sie sie direkt oder wählen Sie nur die anderen Währungen zur Neuberechnung aus.</value></data>
   <data name="BASE_CURRENCY_NOT_CONFIGURED" xml:space="preserve"><value>Es ist keine Basiswährung eingerichtet, daher können Beträge nicht umgerechnet werden. Legen Sie in den Währungseinstellungen eine Währung als Basiswährung fest und versuchen Sie es erneut.</value></data>
   <data name="INVOICE_NOT_FOUND" xml:space="preserve"><value>Rechnung nicht gefunden.</value></data>
+  <data name="PENDING_GATEWAY_REFUND_NOT_FOUND" xml:space="preserve"><value>Auf dieser Rechnung gibt es keine solche ausstehende Rückerstattung.</value></data>
   <data name="INVOICE_PDF_EXCEEDS_LIMIT" xml:space="preserve"><value>Dieses Dokument hat mehr Positionen, als das PDF-Limit erlaubt, und kann daher nicht als PDF heruntergeladen werden. Sehen Sie es sich am Bildschirm an oder bitten Sie den Administrator, das Positionslimit für PDFs zu erhöhen.</value></data>
   <data name="INVOICE_PDF_RENDER_BUSY" xml:space="preserve"><value>Derzeit werden zu viele Rechnungs-PDFs erstellt. Bitte versuchen Sie es in Kürze erneut.</value></data>
   <data name="QUOTE_NOT_FOUND" xml:space="preserve"><value>Angebot nicht gefunden.</value></data>
@@ -172,6 +173,7 @@
   <data name="PRODUCT_NOT_AVAILABLE" xml:space="preserve"><value>Das Produkt wurde nicht bestellt, weil es nicht zum Verkauf steht. Nur ein aktives Produkt kann bestellt werden. Wählen Sie ein anderes Produkt oder wenden Sie sich an den Support.</value></data>
   <data name="SERVICE_NOT_PENDING" xml:space="preserve"><value>Nur ein ausstehender Dienst kann eingerichtet werden, und dieser Dienst hat einen anderen Status. Prüfen Sie den Status des Dienstes, bevor Sie ihn einrichten.</value></data>
   <data name="NO_ELIGIBLE_SERVER" xml:space="preserve"><value>Derzeit hat kein Server dieses Produkts Platz für den Dienst. Versuchen Sie es erneut, nachdem Sie Platz geschaffen oder einen Server für dieses Produkt hinzugefügt haben.</value></data>
+  <data name="PROVISIONING_PINNED_SERVER_MISSING" xml:space="preserve"><value>Der Server, dem dieser Dienst zugewiesen wurde, existiert nicht mehr, daher kann er nicht automatisch eingerichtet werden. Unsere Mitarbeiter müssen den Server wiederherstellen oder den Dienst auf einen anderen verschieben.</value></data>
   <data name="PROVISIONING_UPSTREAM_FAILED" xml:space="preserve"><value>Der Hosting-Server hat die Einrichtung des Kontos nicht abgeschlossen, daher ist der Dienst weiterhin ausstehend. Versuchen Sie es in einigen Minuten erneut und wenden Sie sich an den Support, wenn der Fehler bestehen bleibt.</value></data>
   <data name="PROVISIONING_OUTCOME_UNKNOWN" xml:space="preserve"><value>Wir konnten nicht bestätigen, ob das Hosting-Konto erstellt wurde. Bitte versuchen Sie es in einigen Minuten erneut.</value></data>
   <data name="SERVICE_FIRST_INVOICE_UNPAID" xml:space="preserve"><value>Dieser Dienst kann eingerichtet werden, sobald seine erste Rechnung vollständig bezahlt ist.</value></data>
@@ -203,6 +205,11 @@
   <data name="PRODUCT_BUNDLE_NOT_AVAILABLE" xml:space="preserve"><value>Dieses Paket kann nicht bestellt werden.</value></data>
   <data name="PRODUCT_BUNDLE_PRODUCT_NOT_FOUND" xml:space="preserve"><value>Eines der Produkte im Paket existiert nicht.</value></data>
   <data name="PRODUCT_BUNDLE_DOMAIN_PRODUCT_NOT_ALLOWED" xml:space="preserve"><value>Ein Domain-Produkt kann nicht Teil eines Pakets sein. Aktivieren Sie stattdessen die enthaltene Domain.</value></data>
+  <data name="PRODUCT_LOCATION_INVALID" xml:space="preserve"><value>Dieser Standort wird für dieses Produkt nicht angeboten. Wählen Sie einen der aufgeführten Standorte.</value></data>
+  <data name="PRODUCT_SSH_KEY_REQUIRED" xml:space="preserve"><value>Dieses Produkt benötigt einen öffentlichen SSH-Schlüssel, um den Server anzulegen. Fügen Sie einen hinzu, um fortzufahren.</value></data>
+  <data name="PRODUCT_SSH_KEY_INVALID" xml:space="preserve"><value>Der öffentliche SSH-Schlüssel ist ungültig. Fügen Sie die Zeile des öffentlichen Schlüssels (ssh-ed25519 ...) ein, niemals den privaten Schlüssel.</value></data>
+  <data name="PRODUCT_RESELLER_NOT_SUPPORTED" xml:space="preserve"><value>Dieses Produkt kann keine Reseller-Konten einrichten: Das Panel hinter der Servergruppe hat kein Plugin, das sie unterstützt.</value></data>
+  <data name="SERVICE_SSH_KEY_ONLY" xml:space="preserve"><value>Dieser Server hat kein Root-Passwort: Er ist nur mit dem SSH-Schlüssel erreichbar, mit dem er angelegt wurde.</value></data>
   <data name="PRODUCT_DOMAIN_SHAPE_INVALID" xml:space="preserve"><value>Ein Domain-Produkt hat kein Hosting-Paket, keine Servergruppe und keine Testphase: Darauf wird nichts bereitgestellt, und den Domainpreis legt die Domain-Preisliste fest.</value></data>
   <data name="PRODUCT_BUNDLE_DOMAIN_TERM_INVALID" xml:space="preserve"><value>Ein Paket mit Domain benötigt eine Registrierungsdauer von 1 bis 10 Jahren, und ein Paket ohne Domain darf keine Dauer angeben.</value></data>
   <data name="PRODUCT_BUNDLE_DISCOUNT_INVALID" xml:space="preserve"><value>Der Rabatt passt nicht zu seinem Typ: Ein Prozentwert liegt zwischen 0 und 100, ein fester Betrag ist nicht negativ und benötigt eine Währung, und ohne Rabatt ist beides nicht erforderlich.</value></data>
@@ -211,11 +218,13 @@
   <data name="PRODUCT_BUNDLE_PRIMARY_INVALID" xml:space="preserve"><value>Ein Paket benötigt genau ein Hauptprodukt.</value></data>
   <data name="PRODUCT_OPTION_QUANTITY_RANGE_INVALID" xml:space="preserve"><value>Eine Mengenoption benötigt ein Minimum von 0 oder mehr und ein Maximum von mindestens 1, das nicht unter dem Minimum liegt. Andere Optionstypen haben keinen Bereich.</value></data>
   <data name="PRODUCT_OPTION_COUNT_NOT_ALLOWED" xml:space="preserve"><value>Diese Optionsgruppe enthält eine Option und hat sie bereits.</value></data>
+  <data name="PRODUCT_OPTION_REQUIRED_NEEDS_OPTION" xml:space="preserve"><value>Eine Pflicht-Optionsgruppe muss mindestens eine Option behalten. Machen Sie die Gruppe zuerst optional oder löschen Sie sie.</value></data>
   <data name="PRODUCT_OPTION_PRICE_NOT_ALLOWED" xml:space="preserve"><value>Eine Textoption ist ein freier Wert und kann keinen Preis haben.</value></data>
   <data name="PRODUCT_OPTION_PRICE_OUT_OF_RANGE" xml:space="preserve"><value>Ein Optionspreis darf nicht negativ sein, und ein Prozentwert darf nicht über 100 liegen.</value></data>
   <data name="PRODUCT_OPTION_NOT_FOUND" xml:space="preserve"><value>Diese Produktoption existiert nicht mehr, sie wurde möglicherweise gelöscht. Laden Sie das Produkt neu und versuchen Sie es erneut.</value></data>
   <data name="PRODUCT_OPTION_GROUP_NOT_FOUND" xml:space="preserve"><value>Diese Produktoptionsgruppe existiert nicht mehr, sie wurde möglicherweise gelöscht. Laden Sie das Produkt neu und versuchen Sie es erneut.</value></data>
   <data name="PRODUCT_OPTION_GROUP_ORDER_MISMATCH" xml:space="preserve"><value>Die neue Reihenfolge nennt nicht jede Optionsgruppe dieses Produkts genau einmal, die Gruppen haben sich möglicherweise geändert. Laden Sie das Produkt neu und sortieren Sie die Gruppen erneut.</value></data>
+  <data name="PRODUCT_OPTION_ANSWER_INVALID" xml:space="preserve"><value>Die gewählten Optionen passen nicht zu dem, was dieses Produkt jetzt anbietet. Laden Sie das Produkt neu, prüfen Sie alle Pflichtoptionen und die erlaubten Mengen und bestellen Sie erneut.</value></data>
   <data name="SLIDE_NOT_FOUND" xml:space="preserve"><value>Diese Folie existiert nicht mehr, sie wurde möglicherweise gelöscht. Laden Sie die Liste neu und versuchen Sie es erneut.</value></data>
   <data name="SETUP_ALREADY_COMPLETED" xml:space="preserve"><value>Diese Installation wurde bereits eingerichtet und die Administratorrolle ist bereits vergeben. Bitten Sie den Administrator, Ihnen Zugriff zu gewähren.</value></data>
   <data name="SETUP_TOKEN_INVALID" xml:space="preserve"><value>Dieses Einrichtungstoken stammt nicht von dieser Installation. Das aktuelle Token wird bei jedem Start der API im Serverprotokoll ausgegeben, solange die Einrichtung aussteht. Starten Sie die API neu und lesen Sie das neueste Token.</value></data>
@@ -238,7 +247,7 @@
   <data name="SERVER_NOT_FOUND" xml:space="preserve"><value>Dieser Bereitstellungsserver existiert nicht mehr, er wurde möglicherweise gelöscht. Laden Sie die Serverliste neu und versuchen Sie es erneut.</value></data>
   <data name="SERVER_CONNECTION_UNREACHABLE" xml:space="preserve"><value>Der Server ist nicht erreichbar. Details finden Sie im Serverprotokoll.</value></data>
   <data name="SERVER_CONNECTION_NO_ACCESS_HASH" xml:space="preserve"><value>Für diesen Server ist kein Access-Hash gespeichert, daher kann die Verbindung nicht getestet werden. Tragen Sie den Access-Hash in den Servereinstellungen ein und testen Sie erneut.</value></data>
-  <data name="SERVER_CONNECTION_NO_API_KEY" xml:space="preserve"><value>Für diesen Server sind weder ein API-Schlüssel noch ein Access-Hash gespeichert, daher kann die Verbindung nicht getestet werden. Tragen Sie einen davon in den Servereinstellungen ein und testen Sie erneut.</value></data>
+  <data name="SERVER_CONNECTION_NO_API_KEY" xml:space="preserve"><value>Für den Server sind keine API-Zugangsdaten hinterlegt.</value></data>
   <data name="SERVER_GROUP_NOT_FOUND" xml:space="preserve"><value>Diese Servergruppe existiert nicht mehr, sie wurde möglicherweise gelöscht. Laden Sie die Liste der Servergruppen neu und versuchen Sie es erneut.</value></data>
   <data name="PLUGIN_MANIFEST_INVALID" xml:space="preserve"><value>Dieses Archiv ist kein gültiges Plugin. Prüfen Sie, ob plugin.json im Stammverzeichnis vorhanden und korrekt aufgebaut ist.</value></data>
   <data name="PLUGIN_SDK_VERSION_UNSUPPORTED" xml:space="preserve"><value>Dieses Plugin wurde für eine SDK-Version gebaut, die dieser Server nicht unterstützt, daher kann es hier nicht installiert werden. Installieren Sie eine Version des Plugins, die für die SDK-Version dieses Servers gebaut wurde.</value></data>
@@ -443,9 +452,14 @@
   <data name="INVOICE_NOT_GATEWAY_PAID" xml:space="preserve"><value>Für diese Rechnung wurde über kein Zahlungs-Gateway Geld eingezogen, daher kann sie nicht über eines erstattet werden.</value></data>
   <data name="INVOICE_REFUND_CONFLICT" xml:space="preserve"><value>Eine andere Erstattung dieser Rechnung wartet noch auf ihr Zahlungs-Gateway. Versuchen Sie es erneut, sobald es geantwortet hat.</value></data>
   <data name="GATEWAY_REFUND_REFUSED" xml:space="preserve"><value>Das Zahlungs-Gateway hat die Erstattung abgelehnt oder sie ist fehlgeschlagen. Darüber wurde nichts zurückgezahlt.</value></data>
+  <data name="GATEWAY_REFUND_CONVERSION_AMBIGUOUS" xml:space="preserve">
+    <value>Die Zahlung wurde in einer anderen Währung belastet, und diese Erstattung lässt sich nicht eindeutig in sie umrechnen. Es wurde nichts erstattet; erstatten Sie sie manuell.</value>
+  </data>
   <data name="REFUND_ADVICE_UNAVAILABLE" xml:space="preserve"><value>Ein Fulfilment-Plugin konnte nicht angeben, wie viel dieser Rechnung erstattet werden darf, daher wurde nichts erstattet. Bitte versuchen Sie es später erneut.</value></data>
   <data name="REFUND_BLOCKED_BY_PLUGIN" xml:space="preserve"><value>Ein Fulfilment-Plugin erlaubt derzeit keine Erstattung dieser Rechnung. Es wurde nichts erstattet.</value></data>
   <data name="GATEWAY_PAYMENT_MISMATCH" xml:space="preserve"><value>Das Zahlungs-Gateway hat einen Betrag oder eine Währung gemeldet, die nicht zur Rechnung passt, daher bleibt die Rechnung unbezahlt. Prüfen Sie die Zahlung im Konto des Gateways.</value></data>
+  <data name="GATEWAY_ORDER_ID_REUSED" xml:space="preserve"><value>Das Zahlungs-Gateway hat mit einer Zahlung geantwortet, die bereits zu einer anderen Belastung gehört, daher wurde keine Zahlung gestartet. Bitte versuchen Sie es gleich erneut oder wählen Sie eine andere Zahlungsart.</value></data>
+  <data name="GATEWAY_PAYMENT_DUE_CHANGED" xml:space="preserve"><value>Der fällige Betrag dieser Rechnung ist gestiegen, nachdem Ihre Zahlung gestartet wurde, daher konnte die Zahlung nicht auf sie angewendet werden. Das abgebuchte Geld bleibt auf Ihrem Konto (Ihrem Guthaben gutgeschrieben oder zur Prüfung durch unsere Mitarbeiter zurückgehalten), und unsere Mitarbeiter wurden informiert. Bitte kontaktieren Sie uns, um den Rest der Rechnung zu begleichen.</value></data>
   <data name="INVOICE_NOT_DELETABLE" xml:space="preserve"><value>Nur ein Rechnungsentwurf oder eine stornierte Rechnung kann gelöscht werden, und diese Rechnung hat einen anderen Status, daher wurde nichts gelöscht.</value></data>
   <data name="SERVICE_TERMINATED_STATUS_LOCKED" xml:space="preserve"><value>Ein beendeter Dienst kann in keinen anderen Status versetzt werden. Beendet ist endgültig, daher wurde nichts geändert. Um diesen Dienst erneut bereitzustellen, bestellen Sie für den Kunden einen neuen.</value></data>
   <data name="SERVICE_STATUS_PENDING_UNREACHABLE" xml:space="preserve"><value>Ein Dienst kann nicht in den Status Ausstehend zurückversetzt werden. Ausstehend bedeutet nur, dass der Dienst bestellt, aber noch nicht eingerichtet ist, daher wurde nichts geändert. Wählen Sie Aktiv, Gesperrt oder Beendet.</value></data>
@@ -453,8 +467,6 @@
   <data name="SERVICE_AUTOMATION_INCONSISTENT" xml:space="preserve"><value>Legen Sie ein Haltedatum nur mit der Sperrhaltung fest und einen Kündigungsgrund nur mit der Kündigung zum Zyklusende.</value></data>
   <data name="SERVICE_NOT_TERMINATED" xml:space="preserve"><value>Nur ein beendeter Dienst hat ein Beendigungsdatum, das korrigiert werden kann, und dieser Dienst ist nicht beendet. Es wurde nichts geändert.</value></data>
   <data name="SERVICE_PANEL_SSO_URL_UPSTREAM_FAILED" xml:space="preserve"><value>Eine Sitzung im Control-Panel konnte nicht gestartet werden: Das Panel hat eine Adresse zurückgegeben, die nicht auf seinem eigenen Server liegt, daher wurde sie nicht verwendet. Versuchen Sie es erneut und prüfen Sie bei Wiederholung die Panel-Einstellungen des Servers.</value></data>
-  <data name="CPANEL_USERNAME_INVALID" xml:space="preserve"><value>Der Benutzername des Hosting-Kontos ist für cPanel ungültig. Verwenden Sie Kleinbuchstaben und Ziffern, beginnen Sie mit einem Buchstaben und nutzen Sie höchstens 16 Zeichen.</value></data>
-  <data name="CPANEL_DOMAIN_INVALID" xml:space="preserve"><value>Dies ist kein gültiger Domainname. Prüfen Sie ihn und versuchen Sie es erneut.</value></data>
   <data name="SERVICE_HOSTING_DETAILS_MISSING" xml:space="preserve"><value>Dieser Dienst hat noch keine Domain und keinen Benutzernamen. Richten Sie zuerst das Hosting-Konto ein.</value></data>
   <data name="PRODUCT_PACKAGE_MISSING" xml:space="preserve"><value>Für dieses Produkt ist kein Hosting-Paket festgelegt. Wählen Sie zuerst eines im Produkt aus.</value></data>
   <data name="PRODUCT_SERVER_GROUP_REQUIRED" xml:space="preserve"><value>Dieses Produkt hat keine Servergruppe, und Ihre Server betreiben mehr als ein Kontrollpanel. Weisen Sie dem Produkt eine Servergruppe zu, damit sein Paket im richtigen Panel angelegt wird.</value></data>
@@ -482,6 +494,21 @@
   <data name="PRODUCT_METADATA_INVALID" xml:space="preserve"><value>Produkt-Metadaten müssen ein JSON-Objekt mit höchstens 16 KB sein.</value></data>
   <data name="PRODUCT_GRACE_PERIOD_OUT_OF_RANGE" xml:space="preserve"><value>Die Nachfrist muss zwischen 0 und 365 Tagen liegen.</value></data>
   <data name="PRODUCT_TRIAL_INVALID" xml:space="preserve"><value>Die Testphase muss 1 bis 365 Tage dauern, mit höchstens 5 verschiedenen Erinnerungstagen vor ihrem Ende und einer Nachfrist von 0 bis 30 Tagen.</value></data>
+  <data name="PRODUCT_PANEL_OPTIONS_INVALID" xml:space="preserve">
+    <value>Eine Panel-Option des Produkts hat einen unzulässigen Schlüssel oder Wert, oder es sind zu viele. Schlüssel bestehen aus Buchstaben, Ziffern, Punkten, Bindestrichen, Doppelpunkten oder Unterstrichen.</value>
+  </data>
+  <data name="SERVICE_REINSTALL_UPSTREAM_FAILED" xml:space="preserve">
+    <value>Das Control Panel konnte das Konto nicht neu installieren. Versuchen Sie es später erneut.</value>
+  </data>
+  <data name="SERVICE_REINSTALL_FORBIDDEN" xml:space="preserve">
+    <value>Dieser Dienst kann nicht im Kundenbereich neu installiert werden. Wenden Sie sich an den Support.</value>
+  </data>
+  <data name="SERVICE_WIPE_ALREADY_RUNNING" xml:space="preserve">
+    <value>Eine Neuinstallation dieses Dienstes läuft bereits oder wurde gerade abgeschlossen. Warten Sie einige Minuten und versuchen Sie es erneut.</value>
+  </data>
+  <data name="SERVICE_LIFECYCLE_ALREADY_RUNNING" xml:space="preserve">
+    <value>Für diesen Dienst läuft bereits ein anderer Vorgang (Einrichtung, Paketwechsel, Neuinstallation, Sperrung oder Kündigung). Warten Sie, bis er abgeschlossen ist, und versuchen Sie es erneut.</value>
+  </data>
   <data name="EXTERNAL_ACCOUNT_ALREADY_LINKED" xml:space="preserve"><value>Dieses externe Konto ist bereits mit einem anderen Kunden verknüpft und kann daher nicht mit diesem verknüpft werden. Verwenden Sie ein Konto, das noch nicht verknüpft ist.</value></data>
   <data name="FULFILMENT_RECORD_NOT_FOUND" xml:space="preserve"><value>Der Fulfilment-Eintrag wurde nicht gefunden. Möglicherweise wurde er entfernt, laden Sie die Liste neu und versuchen Sie es erneut.</value></data>
   <data name="FULFILMENT_RECORD_NOT_RETRYABLE" xml:space="preserve"><value>Nur ein fehlgeschlagener Fulfilment-Eintrag kann wiederholt werden, und dieser ist nicht fehlgeschlagen, daher wurde nichts wiederholt.</value></data>
@@ -632,6 +659,12 @@
   <data name="SERVER_SELF_SIGNED_REQUIRES_SSL" xml:space="preserve">
     <value>Ein Server ohne SSL kann kein selbstsigniertes Zertifikat akzeptieren. Aktivieren Sie SSL oder deaktivieren Sie die Option für selbstsignierte Zertifikate.</value>
   </data>
+  <data name="SERVER_PLUGIN_SETTINGS_TOO_LONG" xml:space="preserve">
+    <value>Die Servereinstellungen des Plugins sind zu lang zum Speichern. Kürzen Sie die Werte und speichern Sie erneut.</value>
+  </data>
+  <data name="SERVER_PLUGIN_SETTING_INVALID" xml:space="preserve">
+    <value>Eine Servereinstellung des Plugins ist unbekannt, fehlt oder hat einen unzulässigen Wert. Prüfen Sie die Plugin-Felder des Servers und speichern Sie erneut.</value>
+  </data>
   <data name="SERVER_MODULE_UNKNOWN" xml:space="preserve">
     <value>Dieser Bedienfeldtyp ist nicht verfügbar. Installieren Sie zuerst das Plugin dafür oder wählen Sie einen anderen Typ.</value>
   </data>
@@ -761,4 +794,142 @@
   <data name="CREDIT_NOTE_REFUND_REFERENCE_REQUIRED" xml:space="preserve"><value>Eine als Erstattung über das Zahlungsgateway ausgezahlte Gutschrift braucht die Referenz dieser Erstattung, und es wurde keine angegeben, daher wurde die Gutschrift nicht angewendet. Schließen Sie die Erstattung beim Gateway ab und erfassen Sie sie erneut mit ihrer Referenz.</value></data>
   <data name="CREDIT_NOTE_DRAFT_NOT_VOIDABLE" xml:space="preserve"><value>Der Entwurf einer Gutschrift wurde nie ausgestellt, daher gibt es nichts zu stornieren. Lassen Sie den Entwurf unverändert oder stellen Sie ihn zuerst aus und stornieren Sie ihn danach, falls er weiterhin falsch ist.</value></data>
   <data name="INVOICE_CREDIT_NOTED_EXCEEDED" xml:space="preserve"><value>Die Rechnung enthält weniger Gutschriften als der freizugebende Betrag, daher konnte die Gutschrift nicht storniert werden. Laden Sie die Rechnung neu, um ihre Gutschriften zu sehen, und wenden Sie sich an den Support, wenn die Summen falsch aussehen.</value></data>
+  <data name="PHONE_NUMBER_INVALID" xml:space="preserve">
+    <value>Geben Sie eine gültige Telefonnummer ein: mit Ländervorwahl (zum Beispiel +374 10 123456) oder im nationalen Format des Landes der Adresse.</value>
+  </data>
+  <data name="LICENCE_BINDING_INVALID" xml:space="preserve">
+    <value>Geben Sie eine öffentliche IP-Adresse oder einen vollständigen Hostnamen wie server.example.com ein. Private, lokale und reservierte Adressen können keine Lizenz erhalten.</value>
+  </data>
+  <data name="LICENCE_PRODUCT_MISSING" xml:space="preserve">
+    <value>Für dieses Lizenzprodukt ist noch kein Anbieterprodukt gewählt. Wählen Sie eines in den Produkteinstellungen.</value>
+  </data>
+  <data name="SERVICE_LICENCE_NO_SETUP" xml:space="preserve">
+    <value>Eine Lizenz hat keine Hosting-Angaben zum Einrichten. Sie wird automatisch ausgestellt, sobald die Bestellung bezahlt ist.</value>
+  </data>
+  <data name="SERVICE_NOT_LICENCE" xml:space="preserve">
+    <value>Dieser Dienst ist keine Lizenz, die Aktion gilt daher nicht für ihn.</value>
+  </data>
+  <data name="SERVER_NOT_LICENCE" xml:space="preserve">
+    <value>Dieser Server ist kein Lizenz-Reseller-Konto, daher gelten seine Lizenzprodukte nicht.</value>
+  </data>
+  <data name="SERVICE_LICENCE_UPSTREAM_FAILED" xml:space="preserve">
+    <value>Der Lizenzanbieter hat die Aktion nicht abgeschlossen. Versuchen Sie es in einigen Minuten erneut und wenden Sie sich an den Support, falls es weiter fehlschlägt.</value>
+  </data>
+  <data name="PANEL_ADDRESS_INVALID" xml:space="preserve">
+    <value>Der Lizenzanbieter akzeptiert diese Adresse nicht. Prüfen Sie die IP-Adresse oder den Hostnamen.</value>
+  </data>
+  <data name="PANEL_ADDRESS_TAKEN" xml:space="preserve">
+    <value>Der Lizenzanbieter hält für diese Adresse bereits eine Lizenz. Verwenden Sie eine andere Adresse oder wenden Sie sich an den Support.</value>
+  </data>
+  <data name="NOTIFICATION_CONSENT_ADDRESS_MISSING" xml:space="preserve">
+    <value>In Ihrem Profil ist keine Adresse dieser Art hinterlegt, an die Benachrichtigungen gesendet werden könnten. Fügen Sie zuerst eine hinzu.</value>
+  </data>
+  <data name="NOTIFICATION_CHANNEL_NOT_FOUND" xml:space="preserve">
+    <value>Es ist kein Benachrichtigungskanal-Plugin mit dieser ID installiert.</value>
+  </data>
+  <data name="NOTIFICATION_DELIVERY_NOT_FOUND" xml:space="preserve">
+    <value>Es gibt keine Benachrichtigungszustellung mit dieser ID.</value>
+  </data>
+  <data name="NOTIFICATION_DELIVERY_RETRY_CONFLICT" xml:space="preserve">
+    <value>Nur eine fehlgeschlagene Benachrichtigungszustellung kann erneut versucht werden. Diese ist ausstehend, wird gesendet, wurde zugestellt oder übersprungen.</value>
+  </data>
+  <data name="PANEL_CSR_INVALID" xml:space="preserve">
+    <value>Die Zertifizierungsstelle hat die Zertifikatsanforderung (CSR) abgelehnt. Erzeugen Sie eine neue CSR und reichen Sie sie erneut ein.</value>
+  </data>
+  <data name="PANEL_DCV_METHOD_NOT_ALLOWED" xml:space="preserve">
+    <value>Die Zertifizierungsstelle erlaubt diese Validierungsmethode oder Genehmigeradresse nicht. Wählen Sie eine andere.</value>
+  </data>
+  <data name="PANEL_PRODUCT_UNKNOWN" xml:space="preserve">
+    <value>Die Zertifizierungsstelle verkauft dieses Zertifikatsprodukt oder diese Laufzeit nicht. Wenden Sie sich an den Support.</value>
+  </data>
+  <data name="PANEL_VALIDATION_FAILED" xml:space="preserve">
+    <value>Die Zertifizierungsstelle konnte den Auftrag nicht validieren. Prüfen Sie die Validierungsschritte und reichen Sie erneut ein.</value>
+  </data>
+  <data name="PANEL_NOT_ISSUED_YET" xml:space="preserve">
+    <value>Das Zertifikat ist noch nicht ausgestellt. Versuchen Sie es nach Abschluss der Validierung erneut.</value>
+  </data>
+  <data name="SERVICE_NOT_CERTIFICATE" xml:space="preserve">
+    <value>Dieser Dienst ist kein Zertifikat.</value>
+  </data>
+  <data name="SERVER_NOT_CERTIFICATE" xml:space="preserve">
+    <value>Kein installiertes Zertifikats-Plugin bedient diesen Server. Installieren oder aktivieren Sie das Plugin für sein Modul.</value>
+  </data>
+  <data name="SERVICE_CERTIFICATE_UPSTREAM_FAILED" xml:space="preserve">
+    <value>Die Zertifizierungsstelle war nicht erreichbar. Nichts wurde doppelt gekauft; versuchen Sie es in einigen Minuten erneut.</value>
+  </data>
+  <data name="CERTIFICATE_CSR_INVALID" xml:space="preserve">
+    <value>Der Text ist keine gültige Zertifikatsanforderung. Fügen Sie genau eine CSR samt BEGIN- und END-Zeile ein.</value>
+  </data>
+  <data name="CERTIFICATE_CSR_KEY_WEAK" xml:space="preserve">
+    <value>Der Schlüssel der CSR ist zu schwach. Verwenden Sie einen RSA-Schlüssel mit mindestens 2048 Bit oder einen ECDSA-Schlüssel mit mindestens 256 Bit.</value>
+  </data>
+  <data name="CERTIFICATE_CSR_SIGNATURE_WEAK" xml:space="preserve">
+    <value>Die CSR ist mit SHA-1 oder einem schwächeren Verfahren signiert. Erstellen Sie eine neue CSR mit SHA-256 oder stärker.</value>
+  </data>
+  <data name="CERTIFICATE_PRIVATE_KEY_REFUSED" xml:space="preserve">
+    <value>Der Text enthält einen privaten Schlüssel. Geben Sie Ihren privaten Schlüssel nie weiter: Fügen Sie nur die Zertifikatsanforderung ein. Der Text wurde nicht gespeichert.</value>
+  </data>
+  <data name="CERTIFICATE_CSR_SANS_MISMATCH" xml:space="preserve">
+    <value>Die angegebenen zusätzlichen Namen weichen von denen in der CSR ab. Geben Sie genau die Namen der CSR an.</value>
+  </data>
+  <data name="CERTIFICATE_NAME_INVALID" xml:space="preserve">
+    <value>Ein Name des Zertifikats ist kein gueltiger Domainname, oder ein Wildcard-Name passt nicht zu diesem Produkt.</value>
+  </data>
+  <data name="CERTIFICATE_TOO_MANY_NAMES" xml:space="preserve">
+    <value>Das Zertifikat hat mehr Namen, als dieses Produkt erlaubt.</value>
+  </data>
+  <data name="CERTIFICATE_DCV_METHOD_NOT_ALLOWED" xml:space="preserve">
+    <value>Mit dieser Validierungsmethode lässt sich die Kontrolle ueber diese Namen nicht nachweisen. Wildcard-Namen brauchen E-Mail- oder DNS-(CNAME-)Validierung.</value>
+  </data>
+  <data name="CERTIFICATE_DCV_APPROVER_INVALID" xml:space="preserve">
+    <value>Die Genehmigeradresse muss eine E-Mail-Adresse unter der Zertifikatsdomain sein, zum Beispiel admin@ Ihre Domain.</value>
+  </data>
+  <data name="CERTIFICATE_ORGANIZATION_REQUIRED" xml:space="preserve">
+    <value>Dieses Zertifikat validiert Ihre Organisation. Füllen Sie die Organisation und ihren Kontakt aus.</value>
+  </data>
+  <data name="CERTIFICATE_REQUEST_INVALID" xml:space="preserve">
+    <value>Die Zertifikatsanfrage ist unvollständig. Prüfen Sie das Formular und senden Sie erneut.</value>
+  </data>
+  <data name="CERTIFICATE_ORDER_STATE_INVALID" xml:space="preserve">
+    <value>Das Zertifikat ist nicht in einem Zustand, der diese Aktion erlaubt. Laden Sie die Seite neu, um den Stand zu sehen.</value>
+  </data>
+  <data name="CERTIFICATE_ORDER_INVALID" xml:space="preserve">
+    <value>Das Zertifikatsprodukt ist nicht eingerichtet: Es nennt kein Zertifikatsprodukt und keine Laufzeit. Wenden Sie sich an den Support.</value>
+  </data>
+  <data name="CERTIFICATE_NOT_ISSUED" xml:space="preserve">
+    <value>Fuer diesen Dienst ist noch kein ausgestelltes Zertifikat verfügbar.</value>
+  </data>
+  <data name="CERTIFICATE_PRODUCT_UNKNOWN" xml:space="preserve">
+    <value>Die Zertifizierungsstelle führt das Produkt dieses Dienstes nicht. Prüfen Sie die Produkteinrichtung.</value>
+  </data>
+  <data name="CERTIFICATE_ISSUED_INVALID" xml:space="preserve">
+    <value>Das Zertifikats-Plugin hat ein Zertifikat geliefert, das nicht gespeichert werden kann. Es wird erneut abgerufen.</value>
+  </data>
+  <data name="ACCOUNTING_EVENT_NOT_FOUND" xml:space="preserve">
+    <value>Die Buchhaltungszustellung wurde nicht gefunden. Laden Sie die Liste neu und versuchen Sie es erneut.</value>
+  </data>
+  <data name="ACCOUNTING_EVENT_NOT_RETRYABLE" xml:space="preserve">
+    <value>Nur eine fehlgeschlagene Buchhaltungszustellung kann wiederholt werden, und diese ist nicht fehlgeschlagen, daher wurde nichts wiederholt.</value>
+  </data>
+  <data name="EXTERNAL_SIGN_IN_UNAUTHORIZED" xml:space="preserve">
+    <value>Die Anmeldung über diesen Anbieter ist nicht gelungen. Versuchen Sie es erneut.</value>
+  </data>
+  <data name="EXTERNAL_SIGN_IN_ACCOUNT_NOT_FOUND" xml:space="preserve">
+    <value>Mit dieser Anmeldung ist kein Konto verknüpft. Melden Sie sich mit Ihrem Passwort an und verknüpfen Sie sie in Ihrem Profil.</value>
+  </data>
+  <data name="EXTERNAL_LOGIN_ALREADY_LINKED" xml:space="preserve">
+    <value>Diese Anmeldung ist bereits mit einem anderen Konto verknüpft.</value>
+  </data>
+  <data name="EXTERNAL_SIGN_IN_REGISTRATION_FAILED" xml:space="preserve">
+    <value>Mit dieser Anmeldung konnte kein Konto erstellt werden.</value>
+  </data>
+  <data name="EXTERNAL_SIGN_IN_PROVIDER_NOT_FOUND" xml:space="preserve">
+    <value>Diese Anmeldemethode ist nicht verfügbar.</value>
+  </data>
+  <data name="EXTERNAL_LOGIN_NOT_FOUND" xml:space="preserve">
+    <value>Mit Ihrem Konto ist keine Anmeldung dieses Anbieters verknüpft.</value>
+  </data>
+  <data name="EXTERNAL_LOGIN_LAST_METHOD_CONFLICT" xml:space="preserve">
+    <value>Dies ist Ihre einzige Anmeldemöglichkeit. Legen Sie zuerst ein Passwort fest oder verknüpfen Sie eine weitere Anmeldung.</value>
+  </data>
 </root>

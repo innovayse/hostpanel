@@ -1,11 +1,11 @@
 <script setup lang="ts">
 /**
- * Tracking & chat card: the tag-manager container and the live-chat server this storefront talks
+ * Tracking & chat card: the analytics script address and the live-chat server this storefront talks
  * to.
  *
  * Every value here is empty on a fresh install and nothing loads until it is set; the tag
- * additionally waits for the visitor to accept all cookies. The API checks the shapes (a `GTM-` id
- * id, an `https://` origin) and the page banner shows its refusal.
+ * additionally waits for the visitor to accept all cookies. The API checks the shapes (an `https://`
+ * script address, an `https://` origin) and the page banner shows its refusal.
  */
 import { computed, toRef } from 'vue'
 import { useI18n } from 'vue-i18n'
@@ -26,7 +26,7 @@ import { ContentLanguage } from '@/locales/contentLanguage'
 import { ChatProvider } from '@/types/chatprovider'
 import { SettingEnv, SettingKey } from '@/types/setting'
 import type { Setting } from '@/types/setting'
-import { ANALYTICS_ID_MAX_LENGTH, CHAT_SETTING_MAX_LENGTH } from '@/lib/limits'
+import { ANALYTICS_SCRIPT_URL_MAX_LENGTH, CHAT_SETTING_MAX_LENGTH } from '@/lib/limits'
 import { UiGap } from '@/utils/ui/layout'
 import { UiTextSize, UiTextTone } from '@/utils/ui/text'
 
@@ -41,8 +41,8 @@ const props = defineProps<{
 /** The settings list as a ref, which is what the draft composable watches. */
 const settings = toRef(props, 'settings')
 
-/** Draft of the tag-manager id. */
-const gtm = useSettingDraft(settings, SettingKey.AnalyticsGtmId)
+/** Draft of the analytics script address. */
+const analyticsScript = useSettingDraft(settings, SettingKey.AnalyticsScriptUrl)
 
 /** Draft of the chat provider. */
 const provider = useSettingDraft(settings, SettingKey.ChatProvider)
@@ -85,17 +85,17 @@ const tokenTestid = (locale: ContentLanguage): string =>
     :title="t('settings.trackingChat.title')"
     :description="t('settings.trackingChat.description')"
   >
-    <!-- Tag manager -->
-    <SettingsSubsection :title="t('settings.trackingChat.gtm.title')">
+    <!-- Analytics script -->
+    <SettingsSubsection :title="t('settings.trackingChat.analytics.title')">
       <SettingsTextField
-        :draft="gtm"
-        :setting-key="SettingKey.AnalyticsGtmId"
-        :env-name="SettingEnv[SettingKey.AnalyticsGtmId]"
-        :label="t('settings.trackingChat.gtm.label')"
-        :placeholder="t('shared.examples.tagManagerId')"
-        :maxlength="ANALYTICS_ID_MAX_LENGTH"
-        :hint="t('settings.trackingChat.gtm.hint')"
-        testid="tracking-gtm"
+        :draft="analyticsScript"
+        :setting-key="SettingKey.AnalyticsScriptUrl"
+        :env-name="SettingEnv[SettingKey.AnalyticsScriptUrl]"
+        :label="t('settings.trackingChat.analytics.label')"
+        :placeholder="t('shared.examples.analyticsScriptUrl')"
+        :maxlength="ANALYTICS_SCRIPT_URL_MAX_LENGTH"
+        :hint="t('settings.trackingChat.analytics.hint')"
+        testid="tracking-analytics"
       />
     </SettingsSubsection>
 

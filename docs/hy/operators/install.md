@@ -413,7 +413,6 @@ cd /opt/hostpanel && docker compose -f docker-compose.hub.yml logs hostpanel-api
 |---|---|
 | Գաղտնիքը դեռ `CHANGE_ME` է կամ չափազանց կարճ | `JWT_SECRET`-ը, `ENCRYPTION_KEY`-ը, `SESSION_ENCRYPTION_KEY`-ը կամ `HOSTPANEL_BACKCHANNEL_LOGOUT_KEY`-ը տեղապահ արժեք ունի։ Իրական արժեք ստեղծեք `openssl rand`-ով։ |
 | `SMTP_ENCRYPTION`-ը անվավեր է | Արժեքը սահմանված չէ, սխալ է գրված կամ `tls`, `ssl`, `none` արժեքներից մեկը չէ։ |
-| Կամընտիր զույգից սահմանված է միայն մեկը | օրինակ՝ `TELEGRAM_BOT_TOKEN`-ը սահմանված է, բայց `TELEGRAM_CHAT_ID`-ը դատարկ է։ Սահմանեք երկուսն էլ կամ մաքրեք երկուսն էլ։ |
 
 **Վկայականները չեն տրվում**
 

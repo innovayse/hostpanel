@@ -116,70 +116,32 @@ public sealed class UpdateServiceHostingAccountTests(IntegrationTestFactory fact
     }
 
     /// <summary>
-    /// On a cPanel server a Pending service takes only a username cPanel would create: a name that
-    /// breaks the rule is refused with 409 <c>CPANEL_USERNAME_INVALID</c> and nothing is stored.
+    /// The host has no username rule of a plugin panel to ask (the plugin contract offers none), so a name staff enter on a Pending or
+    /// Active service is stored as it is; the plugin that serves the server refuses one its panel would not take when it is called.
     /// </summary>
+    /// <param name="status">The service's status.</param>
     /// <param name="username">The username staff entered.</param>
     /// <returns>A task that completes when the assertions have run.</returns>
     [Theory]
-    [InlineData("User")]
-    [InlineData("1user")]
-    [InlineData("user_name")]
-    [InlineData("abcdefghijklmnopq")]
-    public async Task UpdateHostingAccount_PendingServiceOnCPanel_WithABadUsername_Returns409Async(string username)
+    [InlineData(ServiceStatus.Pending, "User")]
+    [InlineData(ServiceStatus.Pending, "user_name")]
+    [InlineData(ServiceStatus.Pending, "siteuser1")]
+    [InlineData(ServiceStatus.Active, "Old_User-1")]
+    public async Task UpdateHostingAccount_OnAPluginPanel_LeavesTheUsernameRuleToThePluginAsync(ServiceStatus status, string username)
     {
-        var serviceId = await ServicesTestSeeds.SeedServiceAsync(factory, ServiceStatus.Pending);
-        var serverId = await SshTestSeeds.SeedServerAsync(factory, $"{Guid.NewGuid():N}.example.test", 22, ServerModules.CPanel);
+        var serviceId = await ServicesTestSeeds.SeedServiceAsync(factory, status);
+        var serverId = await SshTestSeeds.SeedServerAsync(factory, $"{Guid.NewGuid():N}.example.test", 22, TestPanelModules.Primary);
         var client = await ServicesTestSeeds.AdminClientAsync(factory);
 
         var response = await client.PutAsJsonAsync(
             $"/api/services/{serviceId}/hosting-account", new { serverId, domain = "site.example", username });
 
-        response.StatusCode.Should().Be(HttpStatusCode.Conflict);
-        (await ServicesTestSeeds.CodeOfAsync(response)).Should().Be(HostpanelErrorCodes.CPANEL_USERNAME_INVALID);
+        response.StatusCode.Should().Be(HttpStatusCode.NoContent);
         using var scope = factory.Services.CreateScope();
         var context = scope.ServiceProvider.GetRequiredService<IHostpanelDbContext>();
         var stored = await context.ClientServices.AsNoTracking().SingleAsync(s => s.Id == serviceId);
-        stored.ServerId.Should().BeNull();
-        stored.Username.Should().NotBe(username);
-    }
-
-    /// <summary>A Pending service on a cPanel server accepts a username cPanel would create.</summary>
-    /// <returns>A task that completes when the assertions have run.</returns>
-    [Fact]
-    public async Task UpdateHostingAccount_PendingServiceOnCPanel_WithAGoodUsername_StoresItAsync()
-    {
-        var serviceId = await ServicesTestSeeds.SeedServiceAsync(factory, ServiceStatus.Pending);
-        var serverId = await SshTestSeeds.SeedServerAsync(factory, $"{Guid.NewGuid():N}.example.test", 22, ServerModules.CPanel);
-        var client = await ServicesTestSeeds.AdminClientAsync(factory);
-
-        var response = await client.PutAsJsonAsync(
-            $"/api/services/{serviceId}/hosting-account", new { serverId, domain = "site.example", username = "siteuser1" });
-
-        response.StatusCode.Should().Be(HttpStatusCode.NoContent);
-    }
-
-    /// <summary>
-    /// An account that already exists keeps working under the name it was made with: an Active
-    /// service on a cPanel server may carry an older name with an underscore, but never a blank or
-    /// separator laden one.
-    /// </summary>
-    /// <returns>A task that completes when the assertions have run.</returns>
-    [Fact]
-    public async Task UpdateHostingAccount_ActiveServiceOnCPanel_UsesTheLooserRuleForExistingAccountsAsync()
-    {
-        var serviceId = await ServicesTestSeeds.SeedServiceAsync(factory, ServiceStatus.Active);
-        var serverId = await SshTestSeeds.SeedServerAsync(factory, $"{Guid.NewGuid():N}.example.test", 22, ServerModules.CPanel);
-        var client = await ServicesTestSeeds.AdminClientAsync(factory);
-
-        var older = await client.PutAsJsonAsync(
-            $"/api/services/{serviceId}/hosting-account", new { serverId, domain = "site.example", username = "Old_User-1" });
-        var unsafeName = await client.PutAsJsonAsync(
-            $"/api/services/{serviceId}/hosting-account", new { serverId, domain = "site.example", username = "bad name;x" });
-
-        older.StatusCode.Should().Be(HttpStatusCode.NoContent);
-        unsafeName.StatusCode.Should().Be(HttpStatusCode.Conflict);
-        (await ServicesTestSeeds.CodeOfAsync(unsafeName)).Should().Be(HostpanelErrorCodes.CPANEL_USERNAME_INVALID);
+        stored.ServerId.Should().Be(serverId);
+        stored.Username.Should().Be(username);
     }
 
     /// <summary>A panel with no username rule of its own accepts any name staff enter, as before.</summary>

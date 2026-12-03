@@ -24,7 +24,7 @@ import { useSiteIdentity } from '~/composables/useSiteIdentity'
 import { PortalSettingKey } from '~/constants/portalSettingKey'
 import type { PortalProductGroup } from '~/types/portalproductgroup'
 import { waitUntil } from '~/tests/helpers/waitUntil'
-import { SITE_ABOUT_PATH, SITE_ACCEPTABLE_USE_PATH, SITE_COOKIE_POLICY_PATH, SITE_DOMAINS_PATH, SITE_DOMAINS_TRANSFER_PATH, SITE_FAQ_PATH, SITE_KNOWLEDGEBASE_PATH, SITE_PRIVACY_PATH, SITE_PRODUCTS_PATH, SITE_REFUND_POLICY_PATH, SITE_TERMS_PATH } from '~/constants/siteRoutes'
+import { SITE_ABOUT_PATH, SITE_ACCEPTABLE_USE_PATH, SITE_COOKIE_POLICY_PATH, SITE_DOMAINS_PATH, SITE_DOMAINS_TRANSFER_PATH, SITE_FAQ_PATH, SITE_KNOWLEDGEBASE_PATH, SITE_PRIVACY_PATH, SITE_PRODUCTS_PATH, SITE_REFUND_POLICY_PATH, SITE_STATUS_PATH, SITE_TERMS_PATH } from '~/constants/siteRoutes'
 
 /** What the stub answers, by route, and the accessor of the stub the hooks start and close around each test. */
 const { replies, stub } = usePortalSettingsServer({ useAppColorMode, useBrandLogo, useContactDetails, useLocalizedSetting, useSiteIdentity })
@@ -135,6 +135,7 @@ describe('LayoutFooter', () => {
     expect(href('footer-company-about')).toBe(localized(SITE_ABOUT_PATH))
     expect(href('footer-support-help')).toBe(localized(SITE_KNOWLEDGEBASE_PATH))
     expect(href('footer-support-faq')).toBe(localized(SITE_FAQ_PATH))
+    expect(href('footer-support-status')).toBe(localized(SITE_STATUS_PATH))
     expect(href('footer-legal-privacy')).toBe(localized(SITE_PRIVACY_PATH))
     expect(href('footer-legal-cookies')).toBe(localized(SITE_COOKIE_POLICY_PATH))
     expect(href('footer-legal-terms')).toBe(localized(SITE_TERMS_PATH))

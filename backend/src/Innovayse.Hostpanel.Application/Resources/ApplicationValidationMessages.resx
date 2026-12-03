@@ -135,6 +135,9 @@
 <data name="InvoiceIdInvalid" xml:space="preserve">
     <value>The invoice is not valid, its id must be a positive whole number. Pick the invoice from the list and try again.</value>
   </data>
+<data name="PendingRefundIdInvalid" xml:space="preserve">
+    <value>The pending refund is not valid, its id must be a positive whole number. Pick the refund from the list and try again.</value>
+  </data>
 <data name="FulfilmentRecordIdInvalid" xml:space="preserve">
     <value>The fulfilment record id must be a positive number. Select an existing fulfilment record.</value>
   </data>
@@ -567,6 +570,12 @@
   <data name="PlaceOrderItemsRequired" xml:space="preserve">
     <value>Add at least one item to the order.</value>
   </data>
+  <data name="PlaceOrderItemLocationInvalid" xml:space="preserve">
+    <value>Choose one of the locations offered for this product.</value>
+  </data>
+  <data name="PlaceOrderItemSshKeyInvalid" xml:space="preserve">
+    <value>A domain line has no server, so it cannot carry an SSH key.</value>
+  </data>
   <data name="PlaceOrderItemProductIdInvalid" xml:space="preserve">
     <value>An order item has no valid product. Pick a product for every item, or remove the empty item, and submit the order again.</value>
   </data>
@@ -674,6 +683,9 @@
   </data>
   <data name="ClientPhoneInvalid" xml:space="preserve">
     <value>Phone must not exceed 50 characters.</value>
+  </data>
+  <data name="PhoneNumberInvalid" xml:space="preserve">
+    <value>Enter a valid phone number: with the country code (for example +374 10 123456), or in the national format of the country in the address.</value>
   </data>
   <data name="ClientCountryInvalid" xml:space="preserve">
     <value>Country must be a 2-character ISO 3166-1 alpha-2 code.</value>
@@ -806,6 +818,9 @@
   </data>
   <data name="ServerActionInvalid" xml:space="preserve">
     <value>Choose a valid server action.</value>
+  </data>
+  <data name="ProductLocationIdsInvalid" xml:space="preserve">
+    <value>Choose locations from the list the platform offers.</value>
   </data>
   <data name="ServerImageIdInvalid" xml:space="preserve">
     <value>Choose an image to install.</value>
@@ -1833,6 +1848,9 @@
   <data name="PlaceOrderItemExtendedAttributesNotAllowed" xml:space="preserve">
     <value>Only a domain registration or transfer line takes registry details.</value>
   </data>
+  <data name="PlaceOrderItemOptionsInvalid" xml:space="preserve">
+    <value>Product options go on a product line only, at most 50 of them, each naming its group once, with a positive group and option id, a quantity of zero or more and a text of at most 255 characters.</value>
+  </data>
   <data name="StatusIncidentStateInvalid" xml:space="preserve">
     <value>The incident state is not valid. Choose investigating, identified, monitoring or resolved, and post the update again.</value>
   </data>
@@ -1850,5 +1868,56 @@
   </data>
   <data name="MigrationJobIdInvalid" xml:space="preserve">
     <value>The migration job id must be a positive number. Select an existing migration job.</value>
+  </data>
+  <data name="LicenceProductIdInvalid" xml:space="preserve">
+    <value>The licence product id is longer than a product keeps.</value>
+  </data>
+  <data name="CertificateServerIdInvalid" xml:space="preserve">
+    <value>Choose a valid certificate server.</value>
+  </data>
+  <data name="NotificationDeliveryIdInvalid" xml:space="preserve">
+    <value>Choose a notification delivery.</value>
+  </data>
+  <data name="NotificationDeliveryFilterInvalid" xml:space="preserve">
+    <value>The channel or status filter is not valid.</value>
+  </data>
+  <data name="NotificationAddressKindUnknown" xml:space="preserve">
+    <value>Choose phone or e-mail.</value>
+  </data>
+  <data name="NotificationKindUnknown" xml:space="preserve">
+    <value>Choose only events from the list.</value>
+  </data>
+  <data name="NotificationLocaleUnknown" xml:space="preserve">
+    <value>Choose a language from the list.</value>
+  </data>
+  <data name="LicenceBindingInvalid" xml:space="preserve">
+    <value>Enter a public IP address or a full host name such as server.example.com.</value>
+  </data>
+  <data name="CertificateCsrRequired" xml:space="preserve">
+    <value>Paste the certificate signing request (CSR).</value>
+  </data>
+  <data name="CertificateNamesInvalid" xml:space="preserve">
+    <value>List each additional name once, up to the product limit.</value>
+  </data>
+  <data name="CertificateDcvMethodInvalid" xml:space="preserve">
+    <value>Choose a validation method.</value>
+  </data>
+  <data name="CertificateApproverRequired" xml:space="preserve">
+    <value>Enter the approver e-mail address for e-mail validation.</value>
+  </data>
+  <data name="CertificateOrganizationInvalid" xml:space="preserve">
+    <value>Fill in every organization field; the country is a two-letter code and the contact needs an e-mail address.</value>
+  </data>
+  <data name="CertificateRevokeConfirmationRequired" xml:space="preserve">
+    <value>Confirm the revocation: it cannot be undone.</value>
+  </data>
+  <data name="AccountingEventIdInvalid" xml:space="preserve">
+    <value>The accounting delivery id must be a positive number. Select a delivery from the list.</value>
+  </data>
+  <data name="ExternalSignInProviderRequired" xml:space="preserve">
+    <value>A sign-in provider is required.</value>
+  </data>
+  <data name="ExternalSignInReturnPathInvalid" xml:space="preserve">
+    <value>The return address must be a path on this site.</value>
   </data>
 </root>

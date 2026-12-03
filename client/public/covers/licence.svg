@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 160" preserveAspectRatio="xMidYMid slice">
+  <g fill="#000">
+    <rect x="120" y="36" width="160" height="98" rx="12" fill-opacity=".85"/>
+    <circle cx="160" cy="76" r="16" fill-opacity=".25"/>
+    <rect x="188" y="62" width="70" height="8" rx="4" fill-opacity=".25"/>
+    <rect x="188" y="80" width="46" height="8" rx="4" fill-opacity=".25"/>
+    <rect x="140" y="104" width="120" height="6" rx="3" fill-opacity=".25"/>
+    <rect x="52" y="64" width="52" height="34" rx="8" fill-opacity=".45"/>
+    <rect x="62" y="76" width="32" height="6" rx="3" fill-opacity=".25"/>
+    <rect x="296" y="64" width="52" height="34" rx="8" fill-opacity=".45"/>
+    <circle cx="322" cy="81" r="7" fill-opacity=".25"/>
+    <circle cx="48" cy="120" r="10" fill-opacity=".25"/>
+    <circle cx="352" cy="120" r="10" fill-opacity=".25"/>
+  </g>
+</svg>

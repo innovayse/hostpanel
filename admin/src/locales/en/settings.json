@@ -53,13 +53,37 @@
       "label": "Contact phone",
       "hint": "+1 555 000 0000"
     },
-    "contactWhatsapp": {
-      "label": "WhatsApp number",
-      "hint": "+1 555 000 0000"
-    },
-    "contactTelegram": {
-      "label": "Telegram handle",
-      "hint": "{'@'}example"
+    "contactChannels": {
+      "description": "Ways for visitors to reach you: floating buttons, the contact page and the footer. Up to {max} entries. The address must start with https://, mailto: or tel:. Any text to prefill in a chat belongs inside the address your service gives you.",
+      "empty": "No channels yet. Add one to show it on the storefront.",
+      "label": "Label",
+      "labelHint": "Chat with us",
+      "icon": "Icon",
+      "icons": {
+        "chat": "Chat",
+        "phone": "Phone",
+        "mail": "Mail",
+        "message": "Message",
+        "send": "Send",
+        "globe": "Globe",
+        "map-pin": "Map pin",
+        "calendar": "Calendar"
+      },
+      "url": "Address",
+      "urlHint": "https://example.com/chat",
+      "hint": "Hint (optional)",
+      "hintHint": "Shown on hover and read out by screen readers",
+      "moveUp": "Move up",
+      "moveDown": "Move down",
+      "remove": "Remove channel",
+      "add": "Add channel",
+      "full": "The list holds at most {max} channels.",
+      "problems": {
+        "label": "Enter a label of at most 60 characters.",
+        "url": "Enter an address that starts with https://, mailto: or tel:, with no spaces.",
+        "urlTooLong": "The address is too long (500 characters at most).",
+        "hint": "The hint can be at most 200 characters."
+      }
     },
     "contactAddress": {
       "label": "Address",
@@ -89,7 +113,7 @@
     "groups": {
       "figures": "Figures",
       "contacts": "Contacts",
-      "messengers": "Messengers",
+      "channels": "Contact channels",
       "address": "Address and hours",
       "company": "Company"
     },
@@ -344,10 +368,10 @@
   "trackingChat": {
     "title": "Tracking & chat",
     "description": "Third-party services the storefront talks to. Nothing loads until it is configured here.",
-    "gtm": {
-      "title": "Tag manager",
-      "label": "Google Tag Manager container",
-      "hint": "Loads only after a visitor accepts all cookies. Empty loads no tag at all."
+    "analytics": {
+      "title": "Analytics script",
+      "label": "Analytics script address",
+      "hint": "https:// address of the script. Loads only after a visitor accepts all cookies, and its origin must be allowed by the edge CSP (EDGE_CLIENT_CSP_SOURCES). Empty loads nothing."
     },
     "chat": {
       "title": "Live chat",
@@ -441,6 +465,15 @@
     "maxActiveServicesPlaceholder": "Unlimited",
     "onePerClient": "One per client",
     "onePerClientHint": "A client who already has an active service of this product cannot order it again.",
+    "panelOptions": "Panel options",
+    "panelOptionsHint": "Choices handed to the control panel plugin with every new account, one key=value per line, with the keys the plugin documents (for example a template or limits).",
+    "panelOptionsPlaceholder": "template=5",
+    "clientMayReinstall": "Client may reinstall",
+    "clientMayReinstallHint": "Shows a reinstall action in the client area. A reinstall wipes the account's data.",
+    "allowClientForcePowerOff": "Client may force power off",
+    "allowClientForcePowerOffHint": "Shows a force power off action in the client area, when the platform supports it. It cuts the power without a guest shutdown, so unsaved data may be lost. Staff can always use it.",
+    "provisionAsReseller": "Provision as reseller",
+    "provisionAsResellerHint": "Creates a reseller account, which may own user accounts, instead of an ordinary account. Available only on panels that support resellers.",
     "trial": "Free trial",
     "trialHint": "Let clients start this product for free for a limited time, without paying.",
     "trialDays": "Trial length (days)",
@@ -474,7 +507,32 @@
     "imageHint": "The operating system image a new server is created from.",
     "noImage": "No image",
     "rebuildImages": "Images a client may rebuild from",
-    "rebuildImagesHint": "Tick the images a client may reinstall their server from. None ticked allows every image the platform offers."
+    "rebuildImagesHint": "Tick the images a client may reinstall their server from. None ticked allows every image the platform offers.",
+    "locations": "Locations",
+    "locationsHint": "Tick where a server may be created. None leaves it to the platform, one fixes it, and several let the client choose when ordering. A location that does not offer the chosen plan cannot be ticked.",
+    "certificate": "TLS certificate",
+    "certificateProduct": "Certificate product",
+    "certificateProductHint": "The authority product a client receives. The server group above holds the certificate authority accounts the certificates are bought with.",
+    "selectACertificateProduct": "Select a certificate product",
+    "certificateProductId": "Certificate product ID",
+    "certificateProductIdHint": "The authority product id. It is typed by hand because the products of the server group could not be listed.",
+    "certificateNeedsServerGroup": "Choose a server group of certificate authority accounts to pick the product from the authority list.",
+    "certificateServer": "Certificate server",
+    "certificateServerHint": "The certificate authority account this product orders its certificates on.",
+    "selectACertificateServer": "Select a certificate server",
+    "certificateServerMissing": "Server #{id} (no longer in this group)",
+    "certificateChooseServerFirst": "Choose the certificate server to pick the product from the authority list.",
+    "certificateMaxSans": "Up to {count} names",
+    "certificateTerms": "Terms in months: {terms}",
+    "certificateCost": "Cost: {amount}",
+    "licence": "Licence",
+    "licenceProduct": "Licence product",
+    "licenceProductHint": "The vendor product a client receives. The server group above holds the reseller accounts the licences are bought with.",
+    "selectALicenceProduct": "Select a licence product",
+    "licenceProductId": "Licence product ID",
+    "licenceProductIdHint": "The vendor product id. It is typed by hand because the products of the server group could not be listed.",
+    "licenceBindings": "Can be bound to: {kinds}",
+    "licenceNeedsServerGroup": "Choose a server group of licence reseller accounts to pick the product from the vendor list."
   },
   "currencies": {},
   "emailTemplates": {
@@ -516,10 +574,17 @@
       "email-campaign": "Email campaign",
       "gateway-payment-credited-admin": "Gateway payment credited (staff)",
       "gateway-payment-reversed-admin": "Gateway payment reversed (staff)",
+      "gateway-reversal-surplus-shortfall-admin": "Reversed payment not recovered from credit (staff)",
       "gateway-payment-stalled-admin": "Gateway payment stalled (staff)",
       "gateway-payment-without-reference-admin": "Gateway payment without reference (staff)",
+      "invoice-payment-reversed": "Invoice payment reversed",
       "invoice-renewal-reminder": "Invoice renewal reminder",
       "order-rejected": "Order rejected",
+      "pending-gateway-refund-attention-admin": "Refund needs attention (staff)",
+      "pending-gateway-refund-completed": "Refund paid out",
+      "pending-gateway-refund-created": "Refund on its way",
+      "pending-gateway-refund-failed": "Refund not paid out",
+      "pending-gateway-refund-overdue-admin": "Refund overdue (staff)",
       "plugin-change-ended-admin": "Plugin change finished (staff)",
       "service-termination-failed-admin": "Service termination failed (staff)",
       "user-email-change": "Email change confirmation",
@@ -550,7 +615,8 @@
     "typeDigital": "Digital",
     "typeOther": "Other",
     "typeVps": "VPS",
-    "typeSsl": "SSL"
+    "typeSsl": "SSL",
+    "typeLicence": "Licence"
   },
   "productBundles": {
     "subtitle": "Sell products together as one offer, with an optional domain registration and a discount.",
@@ -764,6 +830,10 @@
         "title": "Email templates",
         "description": "The messages the panel sends to clients and staff."
       },
+      "notificationChannels": {
+        "title": "Notification channels",
+        "description": "Which events reach staff channels, in which language."
+      },
       "fraud": {
         "title": "Fraud protection",
         "description": "Order screening, block lists and the fraud log."
@@ -801,5 +871,36 @@
   "saveBar": {
     "unsaved": "{count} unsaved change | {count} unsaved changes",
     "clean": "No unsaved changes"
+  },
+  "certificates": {
+    "title": "Certificates",
+    "description": "How the host treats the SSL certificates it sells when a certificate service is terminated. An order not issued yet is always cancelled.",
+    "revokeOnTermination": {
+      "label": "Issued certificate on termination",
+      "warning": "A revocation cannot be undone, and the certificate authority usually refunds nothing. Every change of this choice is written to the activity log.",
+      "options": {
+        "default": "Server default",
+        "revoke": "Revoke",
+        "keep": "Keep"
+      },
+      "optionDescriptions": {
+        "default": "Follows the server configuration (Certificates:RevokeOnTermination), which keeps the certificate unless set.",
+        "revoke": "The issued certificate is revoked at the authority.",
+        "keep": "The issued certificate stays valid until it expires."
+      }
+    }
+  },
+  "notSeededNoEnv": "The {key} setting has not been seeded yet, so it cannot be changed here.",
+  "externalSignIn": {
+    "title": "Sign-in with external providers",
+    "description": "How clients may sign in with an identity provider that a plugin supplies. Both options are off unless you turn them on.",
+    "registration": {
+      "label": "Create accounts on sign-in",
+      "hint": "Let a new visitor create an account by signing in with a provider, when the provider has verified the email address."
+    },
+    "emailLink": {
+      "label": "Link accounts by matching email",
+      "hint": "Let a sign-in link to the existing account with the same email, when the provider has verified the address. Turn on only for providers you trust to verify email."
+    }
   }
 }

@@ -83,7 +83,7 @@ public static class RateLimitingExtensions
             .BindConfiguration(RateLimitOptions.SectionName)
             .Validate(
                 o => IsPositive(o.Global) && IsPositive(o.Auth) && IsPositive(o.Upstream)
-                    && IsPositive(o.Strict) && IsPositive(o.SshKeys) && IsPositive(o.VirtualServer) && IsPositive(o.HostingResources)
+                    && IsPositive(o.Strict) && IsPositive(o.SshKeys) && IsPositive(o.VirtualServer) && IsPositive(o.LicenceRebind) && IsPositive(o.ServiceWipe) && IsPositive(o.HostingResources)
                     && IsPositive(o.PluginOrderRead)
                     && IsPositive(o.PluginDefault)
                     && IsPositive(o.PluginStrict) && IsPositive(o.PluginHeavy) && IsPositive(o.PluginCallback)
@@ -101,6 +101,8 @@ public static class RateLimitingExtensions
                     && o.Strict.PermitLimit <= o.Global.PermitLimit
                     && o.SshKeys.PermitLimit <= o.Global.PermitLimit
                     && o.VirtualServer.PermitLimit <= o.Global.PermitLimit
+                    && o.LicenceRebind.PermitLimit <= o.Global.PermitLimit
+                    && o.ServiceWipe.PermitLimit <= o.Global.PermitLimit
                     && o.HostingResources.PermitLimit <= o.Global.PermitLimit
                     && o.PluginOrderRead.PermitLimit <= o.Global.PermitLimit
                     && o.PluginDefault.PermitLimit <= o.Global.PermitLimit
@@ -230,6 +232,18 @@ public static class RateLimitingExtensions
                     : SlidingWindowPartition(context, RateLimitPolicies.VirtualServer, limits.VirtualServer));
 
             options.AddPolicy(
+                RateLimitPolicies.LicenceRebind,
+                context => limitingDisabled
+                    ? RateLimitPartition.GetNoLimiter(RateLimitPolicies.LicenceRebind)
+                    : SlidingWindowPartition(context, RateLimitPolicies.LicenceRebind, limits.LicenceRebind));
+
+            options.AddPolicy(
+                RateLimitPolicies.ServiceWipe,
+                context => limitingDisabled
+                    ? RateLimitPartition.GetNoLimiter(RateLimitPolicies.ServiceWipe)
+                    : SlidingWindowPartition(context, RateLimitPolicies.ServiceWipe, limits.ServiceWipe));
+
+            options.AddPolicy(
                 RateLimitPolicies.Concurrent,
                 context =>
                 {
@@ -261,6 +275,8 @@ public static class RateLimitingExtensions
         RateLimitPolicies.Strict => limits.Strict.PermitLimit,
         RateLimitPolicies.SshKeys => limits.SshKeys.PermitLimit,
         RateLimitPolicies.VirtualServer => limits.VirtualServer.PermitLimit,
+        RateLimitPolicies.LicenceRebind => limits.LicenceRebind.PermitLimit,
+        RateLimitPolicies.ServiceWipe => limits.ServiceWipe.PermitLimit,
         RateLimitPolicies.Concurrent => limits.ConcurrentPermitLimit,
         RateLimitPolicies.PluginDefault => limits.PluginDefault.PermitLimit,
         RateLimitPolicies.PluginStrict => limits.PluginStrict.PermitLimit,

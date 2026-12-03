@@ -35,7 +35,9 @@ namespace Innovayse.Hostpanel.Infrastructure.Plugins;
 /// (websites and databases on the client's hosting, #1294), <see cref="IPluginHostServiceConnectionApi"/> (the
 /// server connection of one of the client's services, #1357) and <see cref="IPluginHostPaymentApi"/> (a payment plugin's
 /// callback asks the host to read one gateway order, #1356), <see cref="IPluginHostSshSourceApi"/> (an SSH key limited to
-/// the addresses a plugin names) and <see cref="IPluginHostCatalogApi"/> (product names).
+/// the addresses a plugin names), <see cref="IPluginHostCatalogApi"/> (product names) and
+/// <see cref="IPluginHostBillingDocumentsApi"/> (every issued billing document, for an admin-area call of an enabled
+/// accounting sync plugin only; decided by <see cref="PluginBillingDocumentsService"/> before anything is read).
 /// </summary>
 /// <remarks>
 /// <list type="bullet">
@@ -56,7 +58,12 @@ namespace Innovayse.Hostpanel.Infrastructure.Plugins;
 /// is gone, gets no profile and empty lists.
 /// </remarks>
 internal sealed class PluginHostApi :
-    IPluginHostHostingApi, IPluginHostServiceConnectionApi, IPluginHostPaymentApi, IPluginHostSshSourceApi, IPluginHostCatalogApi
+    IPluginHostHostingApi,
+    IPluginHostServiceConnectionApi,
+    IPluginHostPaymentApi,
+    IPluginHostSshSourceApi,
+    IPluginHostCatalogApi,
+    IPluginHostBillingDocumentsApi
 {
     /// <summary>The call's client and the permissions its caller holds there.</summary>
     private readonly PluginCallBinding _binding;
@@ -82,6 +89,9 @@ internal sealed class PluginHostApi :
     /// <summary>Reads the gateway order a payment plugin's callback names.</summary>
     private readonly PluginOrderReadService _orders;
 
+    /// <summary>Reads the billing documents an enabled accounting sync plugin asks for, after checking it may.</summary>
+    private readonly PluginBillingDocumentsService _documents;
+
     /// <summary>Initializes the facts of one call.</summary>
     /// <param name="binding">The call's client and the permissions its caller holds there.</param>
     /// <param name="facts">Reads the client, service and invoice rows of the bound client.</param>
@@ -91,6 +101,7 @@ internal sealed class PluginHostApi :
     /// <param name="hosting">Reads what the hosting can do, and sets up and removes the plugin's websites and databases.</param>
     /// <param name="connections">Hands the plugin the server connection of one of the bound client's services.</param>
     /// <param name="orders">Reads the gateway order a payment plugin's callback names.</param>
+    /// <param name="documents">Reads the billing documents an enabled accounting sync plugin asks for, after checking it may.</param>
     public PluginHostApi(
         PluginCallBinding binding,
         IPluginHostFactsReader facts,
@@ -99,7 +110,8 @@ internal sealed class PluginHostApi :
         PluginSshAccessService ssh,
         PluginHostingService hosting,
         PluginServiceConnectionService connections,
-        PluginOrderReadService orders)
+        PluginOrderReadService orders,
+        PluginBillingDocumentsService documents)
     {
         _binding = binding;
         _facts = facts;
@@ -109,6 +121,7 @@ internal sealed class PluginHostApi :
         _hosting = hosting;
         _connections = connections;
         _orders = orders;
+        _documents = documents;
     }
 
     /// <inheritdoc/>
@@ -267,5 +280,12 @@ internal sealed class PluginHostApi :
     {
         ArgumentNullException.ThrowIfNull(gatewayOrderId);
         await _orders.RequestAsync(_binding, gatewayOrderId, ct);
+    }
+
+    /// <inheritdoc/>
+    public async Task<BillingDocumentPage> GetBillingDocumentsAsync(BillingDocumentQuery query, CancellationToken ct)
+    {
+        ArgumentNullException.ThrowIfNull(query);
+        return (await _documents.ReadPageAsync(_binding, query, ct)).GrantedOrThrow();
     }
 }

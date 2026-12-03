@@ -48,6 +48,9 @@ export const SITE_KNOWLEDGEBASE_PATH = '/knowledgebase'
 /** The frequently asked questions page. */
 export const SITE_FAQ_PATH = '/faq'
 
+/** The public status page: component states, uptime history and incidents. */
+export const SITE_STATUS_PATH = '/status'
+
 /** The privacy policy. */
 export const SITE_PRIVACY_PATH = '/privacy'
 

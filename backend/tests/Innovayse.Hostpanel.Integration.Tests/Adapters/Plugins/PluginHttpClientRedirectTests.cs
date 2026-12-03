@@ -2,7 +2,9 @@ using System.Net;
 using Hostpanel.Sdk.Plugins.Enums;
 using Innovayse.Hostpanel.Infrastructure.Plugins;
 using Innovayse.Hostpanel.Infrastructure.Resilience.Settings;
+using Innovayse.Hostpanel.Integration.Tests.Shared;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Logging;
 
 namespace Innovayse.Hostpanel.Integration.Tests.Adapters.Plugins;
 
@@ -57,6 +59,32 @@ public sealed class PluginHttpClientRedirectTests(IntegrationTestFactory factory
         await using var provider = services.BuildServiceProvider();
 
         await AssertRedirectIsNotFollowedAsync(provider.GetRequiredService<IHttpClientFactory>().CreateClient(plugin.Manifest.Id));
+    }
+
+    /// <summary>
+    /// The client of a loaded plugin writes no request address to the log: a vendor may put a credential in the address
+    /// path (a bot token, for example), and the factory's logging handlers would write the full address.
+    /// </summary>
+    /// <returns>A task that completes when the request is sent.</returns>
+    [Fact]
+    public async Task TheClientOfALoadedPlugin_DoesNotLogTheRequestAddress()
+    {
+        var logs = new RecordingLoggerProvider();
+        var services = new ServiceCollection();
+        services.AddLogging(builder => builder.SetMinimumLevel(LogLevel.Trace).AddProvider(logs));
+        services.AddOptions<HttpResilienceOptions>();
+        var plugin = PluginActivationTestSeeds.Plugin(PluginActivationTestSeeds.NewId("nolog"), PluginType.Payment, typeof(ConfigurationCapturingPaymentPlugin));
+        PluginLoader.RegisterHttpClient(services, plugin.Manifest.Id);
+        await using var provider = services.BuildServiceProvider();
+        await using var server = await StubHttpServer.StartAsync();
+        server.Enqueue("{}");
+        const string secretSegment = "bot123456:secret-path-token";
+
+        using var response = await provider.GetRequiredService<IHttpClientFactory>()
+            .CreateClient(plugin.Manifest.Id)
+            .PostAsync(new Uri(server.BaseAddress, secretSegment + "/send"), new StringContent("{}"));
+
+        logs.Entries.Should().NotContain(e => e.Message.Contains(secretSegment));
     }
 
     /// <summary>The unnamed client, which a plugin that names none receives, returns a redirect as it is, in the application's own registration.</summary>

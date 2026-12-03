@@ -42,8 +42,8 @@ export const LOOKUP_PAGE_SIZE = 100
 /** Longest a one-line text setting (a name, a tagline, a contact line) may be. */
 export const SHORT_TEXT_MAX_LENGTH = 200
 
-/** Longest a tag-manager container id may be. */
-export const ANALYTICS_ID_MAX_LENGTH = 20
+/** Longest an analytics script address may be; the API refuses longer ones. */
+export const ANALYTICS_SCRIPT_URL_MAX_LENGTH = 2048
 
 /** Longest a chat server token or address may be. */
 export const CHAT_SETTING_MAX_LENGTH = 300

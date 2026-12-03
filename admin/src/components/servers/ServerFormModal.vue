@@ -9,9 +9,10 @@
  */
 import { computed, reactive, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { ServerModule, moduleLabel, moduleOptionLabel } from '@/types/server'
+import { moduleLabel, moduleOptionLabel } from '@/types/server'
 import type { ServerDto, ServerModuleOptionDto, ServerPayload } from '@/types/server'
 import type { UiTabItem } from '@/utils/ui/tabs'
+import ServerPluginSettingsFields from '@/components/servers/ServerPluginSettingsFields.vue'
 import UiSecretField from '@/components/ui/UiSecretField.vue'
 import UiAlert from '@/components/ui/UiAlert.vue'
 import UiButton from '@/components/ui/UiButton.vue'
@@ -170,9 +171,10 @@ const nameserverRows = computed<{ index: number; label: string; hostKey: Nameser
  * Builds the form for a new server, or for an existing one with its secrets blanked.
  *
  * @param s - The server being edited, or null when creating.
+ * @param options - The module options the API declares; a new server starts on the first of them.
  * @returns The initial form state.
  */
-const initialForm = (s: ServerDto | null): ServerFormState => ({
+const initialForm = (s: ServerDto | null, options: readonly ServerModuleOptionDto[]): ServerFormState => ({
   name: s?.name ?? '',
   hostname: s?.endpoint.hostname ?? '',
   apiHost: s?.endpoint.apiHost ?? '',
@@ -184,7 +186,7 @@ const initialForm = (s: ServerDto | null): ServerFormState => ({
   serverStatusAddress: s?.hosting.serverStatusAddress ?? '',
   isDisabled: s?.limits.isDisabled ?? false,
   isDefault: s?.limits.isDefault ?? false,
-  module: s?.module ?? ServerModule.CPanel,
+  module: s?.module ?? options[0]?.id ?? '',
   username: s?.username ?? '',
   password: '',
   apiToken: '',
@@ -209,14 +211,27 @@ const initialForm = (s: ServerDto | null): ServerFormState => ({
 })
 
 /** The form the inputs are bound to. */
-const form = reactive<ServerFormState>(initialForm(props.server))
+const form = reactive<ServerFormState>(initialForm(props.server, props.moduleOptions))
+
+/** Values of the per-server fields of the module's plugin, by key; filled by ServerPluginSettingsFields. */
+const pluginSettings = ref<Record<string, string>>({})
+
+/** Keys of per-server plugin fields whose stored value is removed. */
+const clearedPluginSettings = ref<string[]>([])
 
 /** Active tab. */
 const tab = ref<ServerFormTab>(ServerFormTab.General)
 
 // Loads the edited server into the form, or resets it when creating.
 watch(() => props.server, (s) => {
-  Object.assign(form, initialForm(s))
+  Object.assign(form, initialForm(s, props.moduleOptions))
+})
+
+// A new server whose module options arrive after the form opened starts on the first declared module.
+watch(() => props.moduleOptions, (options) => {
+  if (form.module === '' && options.length > 0) {
+    form.module = options[0].id
+  }
 })
 
 // A refused save may concern a field on a hidden tab; show the tab of the first refused field.
@@ -283,6 +298,8 @@ const handleSubmit = (): void => {
       ns5Hostname: orNull(ns.ns5Hostname),
       ns5Ip: orNull(ns.ns5Ip),
     },
+    pluginSettings: { ...pluginSettings.value },
+    clearedPluginSettings: [...clearedPluginSettings.value],
   })
 }
 </script>
@@ -406,7 +423,7 @@ const handleSubmit = (): void => {
                   v-model="form.datacenter"
                   :type="UiInputType.Text"
                   :invalid="invalid"
-                  :placeholder="t('servers.serverForm.hetznerOvh')"
+                  :placeholder="t('servers.serverForm.providerPlaceholder')"
                   data-testid="server-form-datacenter"
                 />
               </template>
@@ -544,7 +561,7 @@ const handleSubmit = (): void => {
 
           <UiField
             :label="t('servers.serverForm.accessHashValue', { value: props.server ? t('servers.serverForm.blankKeep') : '' })"
-            :hint="t('servers.serverForm.usedByCpanelWhmAnd')"
+            :hint="t('servers.serverForm.accessHashHint')"
             :error="props.fieldErrors['credentials.accessHash']"
           >
             <template #default="{ id, invalid, describedby }">
@@ -577,6 +594,14 @@ const handleSubmit = (): void => {
             />
             {{ t('servers.serverForm.acceptSelfSignedCertificate') }}
           </UiLabel>
+
+          <ServerPluginSettingsFields
+            v-model:values="pluginSettings"
+            v-model:clears="clearedPluginSettings"
+            :module="form.module"
+            :server-id="props.server?.id ?? null"
+            :field-errors="props.fieldErrors"
+          />
         </template>
       </UiForm>
     </UiStack>

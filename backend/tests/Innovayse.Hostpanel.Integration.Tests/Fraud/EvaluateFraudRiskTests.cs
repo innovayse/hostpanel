@@ -181,7 +181,7 @@ public sealed class EvaluateFraudRiskTests(IntegrationTestFactory factory) : ICl
         verdict.Decision.Should().Be(FraudDecision.Review);
         verdict.Reasons.Should().BeEquivalentTo(
             [FraudReasonCode.CountryMismatch, FraudReasonCode.ProviderHighRisk, FraudReasonCode.AnonymousIp]);
-        provider.Asked.Should().ContainSingle().Which.Should().Be(new FraudProviderContext("198.51.100.40", "ada@example.com", "AM"));
+        provider.Asked.Should().ContainSingle().Which.Should().Be(new FraudProviderContext(FraudCheckKind.Order, "198.51.100.40", "ada@example.com", "AM"));
     }
 
     /// <summary>A service that cannot answer leaves the local score to decide, and the request is not failed.</summary>

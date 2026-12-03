@@ -42,6 +42,8 @@ export enum SettingsItem {
   VatRates = 'vatRates',
   /** Email templates. */
   EmailTemplates = 'emailTemplates',
+  /** Notification channels. */
+  NotificationChannels = 'notificationChannels',
   /** Fraud protection. */
   Fraud = 'fraud',
 }
@@ -87,7 +89,10 @@ export const SETTINGS_INDEX: SettingsIndexGroup[] = [
   },
   {
     group: SettingsGroup.Communication,
-    entries: [{ item: SettingsItem.EmailTemplates, to: AppRoute.SettingsEmailTemplates, icon: Icon.Mail }],
+    entries: [
+      { item: SettingsItem.EmailTemplates, to: AppRoute.SettingsEmailTemplates, icon: Icon.Mail },
+      { item: SettingsItem.NotificationChannels, to: AppRoute.SettingsNotificationChannels, icon: Icon.Bell },
+    ],
   },
   {
     group: SettingsGroup.Security,

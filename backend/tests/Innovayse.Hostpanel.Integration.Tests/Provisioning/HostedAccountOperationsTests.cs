@@ -1,3 +1,4 @@
+using Innovayse.Hostpanel.Application.Common;
 using Innovayse.Hostpanel.Application.Common.Errors;
 using Innovayse.Hostpanel.Application.Common.Interfaces;
 using Innovayse.Hostpanel.Application.Provisioning.Common;
@@ -81,11 +82,12 @@ public sealed class HostedAccountOperationsTests(IntegrationTestFactory factory)
             scope.ServiceProvider.GetRequiredService<IHostpanelDbContext>());
         var operations = scope.ServiceProvider.GetRequiredService<IHostedAccountOperations>();
 
-        var outcome = await operations.TerminateAsync(
+        var result = await operations.TerminateAsync(
             new HostedAccountTermination(new HostedAccountTarget(serviceId, serverId, "provisioning-ref-1"), "cancelled"),
             CancellationToken.None);
 
-        outcome.Should().Be(HostedAccountOutcome.Updated);
+        result.Outcome.Should().Be(HostedAccountOutcome.Updated);
+        result.RemovalScheduledAt.Should().BeNull();
         provider.Terminated.Should().ContainSingle().Which.Reason.Should().Be("cancelled");
     }
 
@@ -119,12 +121,47 @@ public sealed class HostedAccountOperationsTests(IntegrationTestFactory factory)
         using var scope = host.Services.CreateScope();
         var operations = scope.ServiceProvider.GetRequiredService<IHostedAccountOperations>();
 
-        var outcome = await operations.TerminateAsync(
+        var result = await operations.TerminateAsync(
             new HostedAccountTermination(new HostedAccountTarget(1, null, "provisioning-ref-1"), "cancelled"),
             CancellationToken.None);
 
-        outcome.Should().Be(HostedAccountOutcome.NoAccount);
+        result.Outcome.Should().Be(HostedAccountOutcome.NoAccount);
         provider.Terminated.Should().BeEmpty();
+    }
+
+    /// <summary>
+    /// While another lifecycle call holds the service, a terminate sends nothing and reports Busy, not Failed: the record is kept and the
+    /// caller retries, and the staff command answers the conflict rather than an upstream failure.
+    /// </summary>
+    /// <returns>A task that completes when the assertions have run.</returns>
+    [Fact]
+    public async Task Terminate_WhileTheServiceIsHeld_SendsNothingAndReportsBusyAsync()
+    {
+        var provider = new RecordingProvisioningProvider();
+        var host = ProvisioningTestSeeds.WithRecordingProvider(factory, provider);
+        using var scope = host.Services.CreateScope();
+        var (_, serverId, serviceId) = await ProvisioningTestSeeds.SeedActiveServiceAsync(
+            scope.ServiceProvider.GetRequiredService<IHostpanelDbContext>());
+        var operations = scope.ServiceProvider.GetRequiredService<IHostedAccountOperations>();
+        var lease = scope.ServiceProvider.GetRequiredService<IJobLease>();
+        var clock = scope.ServiceProvider.GetRequiredService<IClock>();
+        var key = ServiceLifecycleGuard.KeyOf(serviceId);
+
+        (await lease.TryAcquireAsync(new JobLeaseClaim(key, "other-instance", clock.UtcNow, ServiceLifecycleGuard.InFlight), CancellationToken.None))
+            .Acquired.Should().BeTrue();
+        try
+        {
+            var termination = await operations.TerminateAsync(
+                new HostedAccountTermination(new HostedAccountTarget(serviceId, serverId, "provisioning-ref-1"), "cancelled"),
+                CancellationToken.None);
+
+            termination.Outcome.Should().Be(HostedAccountOutcome.Busy);
+            provider.Terminated.Should().BeEmpty();
+        }
+        finally
+        {
+            await lease.CompleteAsync(new JobLeaseRelease(key, "other-instance", clock.UtcNow, false, TimeSpan.Zero), CancellationToken.None);
+        }
     }
 
     /// <summary>A panel that fails is reported as failed, not thrown at the caller.</summary>
@@ -175,7 +212,7 @@ public sealed class HostedAccountOperationsTests(IntegrationTestFactory factory)
         {
             HostedAccountOperation.Suspend => await operations.SuspendAsync(new HostedAccountSuspension(target, "non-payment"), CancellationToken.None),
             HostedAccountOperation.Unsuspend => await operations.UnsuspendAsync(new HostedAccountUnsuspension(target), CancellationToken.None),
-            _ => await operations.TerminateAsync(new HostedAccountTermination(target, "cancelled"), CancellationToken.None),
+            _ => (await operations.TerminateAsync(new HostedAccountTermination(target, "cancelled"), CancellationToken.None)).Outcome,
         };
 
         outcome.Should().Be(HostedAccountOutcome.Failed);

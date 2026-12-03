@@ -1,3 +1,4 @@
+using Innovayse.Hostpanel.Domain.Products.Enums;
 using Innovayse.Hostpanel.Domain.Services;
 using Innovayse.Hostpanel.Domain.Services.Enums;
 
@@ -231,5 +232,35 @@ public sealed class ServiceChangeRequestTests
         }
 
         return request;
+    }
+
+    /// <summary>The request keeps the carried and the dropped options, and hands the carried ones on as terms.</summary>
+    [Fact]
+    public void Create_WithOptions_RecordsCarriedAndDropped()
+    {
+        var service = ClientService.CreateOrdered(
+            1, 1, BillingCycle.Monthly, null, 15m, 15m, null, null, Now,
+            options: [new ServiceOptionTerms(2, 20, "Backups", "Daily", 1, null, 2m)]);
+        var carried = new ServiceOptionTerms(100, 1000, "Disk", "50 GB", 1, null, 5m);
+        var options = new ServiceOptionCarryOver([carried], service.Options);
+
+        var request = ServiceChangeRequest.Create(
+            7, 3, 1, 2, new ProratedPlanChange(ServiceChangeType.Upgrade, 4.5m), "usd", 25m, Now, options);
+
+        request.Options.Should().HaveCount(2);
+        request.Options.Single(o => !o.IsCarried).GroupName.Should().Be("Backups");
+        request.CarriedOptionTerms.Should().ContainSingle().Which.Should().Be(carried);
+    }
+
+    /// <summary>Carried options worth more than the new recurring amount are refused.</summary>
+    [Fact]
+    public void Create_WithOptionsAboveTheNewAmount_Throws()
+    {
+        var options = new ServiceOptionCarryOver([new ServiceOptionTerms(100, 1000, "Disk", "50 GB", 1, null, 5m)], []);
+
+        var act = () => ServiceChangeRequest.Create(
+            7, 3, 1, 2, new ProratedPlanChange(ServiceChangeType.Upgrade, 4.5m), "usd", 4m, Now, options);
+
+        act.Should().Throw<ArgumentOutOfRangeException>();
     }
 }

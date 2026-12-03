@@ -11,6 +11,18 @@
     "unknownBody": "We could not reach the bank to confirm your payment status right now. If it went through, your order or invoice will update automatically shortly. Please do not pay again until then. Check again below.",
     "missingTitle": "No payment to check",
     "missingBody": "This page didn't receive a payment reference, so there's nothing to verify here. If you were sent here after paying, check your invoices below.",
-    "viewInvoices": "View invoices"
+    "viewInvoices": "View invoices",
+    "failureReasons": {
+      "Declined": "The payment provider declined the payment without giving a specific reason. Please try again or use another payment method.",
+      "InsufficientFunds": "The payment method has insufficient funds. Please use another payment method or contact your bank.",
+      "ExpiredPaymentMethod": "The card or payment method has expired. Please use another payment method.",
+      "InvalidPaymentDetails": "The payment details were not accepted. Please check them and try again.",
+      "AuthenticationFailed": "The payment could not be authenticated with your bank. Please try again and complete the verification step.",
+      "FraudSuspected": "The payment was blocked by a security check. Please use another payment method or contact your bank.",
+      "LimitExceeded": "A spending or transaction limit was reached. Please contact your bank or use another payment method.",
+      "PaymentMethodNotSupported": "This payment method is not supported for this payment. Please use another payment method.",
+      "PaymentMethodBlocked": "The payment method is blocked. Please contact your bank or use another payment method.",
+      "ProcessingError": "A technical error occurred while processing the payment. Please try again in a few minutes."
+    }
   }
 }

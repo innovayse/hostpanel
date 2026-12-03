@@ -4,6 +4,7 @@ using Innovayse.Hostpanel.Application.Billing.Common;
 using Innovayse.Hostpanel.Application.Billing.Queries.ListClientInvoices;
 using Innovayse.Hostpanel.Application.Clients.Extensions;
 using Innovayse.Hostpanel.Application.Common.Errors;
+using Innovayse.Hostpanel.Application.Common.Extensions;
 using Innovayse.Hostpanel.Application.Common.Interfaces;
 using Innovayse.Hostpanel.Domain.Billing.Enums;
 using Innovayse.Hostpanel.Domain.Clients;
@@ -47,6 +48,9 @@ public sealed class UpdateClientHandler
     /// <summary>Records the activity log lines for this action, saved with the change they describe.</summary>
     private readonly IActivityLogger _activity;
 
+    /// <summary>Parses the phone number into the form it is stored in.</summary>
+    private readonly IPhoneNumberNormalizer _phones;
+
     /// <summary>Initializes the handler.</summary>
     /// <param name="context">The module's data context.</param>
     /// <param name="provisioning">Writes the account-side fields where this deployment owns the account.</param>
@@ -55,6 +59,7 @@ public sealed class UpdateClientHandler
     /// <param name="bus">Wolverine bus, used to ask the Billing module about the client's invoices and the offered currencies.</param>
     /// <param name="clock">The clock a status change is stamped with.</param>
     /// <param name="activity">Records the activity log lines for this action, saved with the change they describe.</param>
+    /// <param name="phones">Parses the phone number into the form it is stored in.</param>
     public UpdateClientHandler(
         IHostpanelDbContext context,
         IUserProvisioning provisioning,
@@ -62,8 +67,10 @@ public sealed class UpdateClientHandler
         IDemoAccountGuard demoAccounts,
         IMessageBus bus,
         IClock clock,
-        IActivityLogger activity)
+        IActivityLogger activity,
+        IPhoneNumberNormalizer phones)
     {
+        _phones = phones;
         _activity = activity;
         _demoAccounts = demoAccounts;
         _context = context;
@@ -86,6 +93,7 @@ public sealed class UpdateClientHandler
     /// this panel offers, <c>USER_PROVISIONING_NOT_ALLOWED_CHANGE_EMAIL</c> when the
     /// account's sign-in address is changed where an external sign-on provider owns the accounts, or
     /// <c>DEMO_ACTION_DISABLED</c> when the address of a published demo account is changed on a demo deployment, or
+    /// <c>PHONE_NUMBER_INVALID</c> when the phone number is changed to one that is not valid, or
     /// <c>EMAIL_ALREADY_IN_USE</c> when another account holds the new address (checked before
     /// anything is saved). The client is saved first and the account's address and language are
     /// written after it; a concurrent edit of the client answers 409 <c>CONFLICT</c> before the
@@ -122,7 +130,13 @@ public sealed class UpdateClientHandler
         var notesChanged = !string.Equals(client.AdminNotes, cmd.Preferences.AdminNotes, StringComparison.Ordinal);
         var statusBefore = client.Status;
 
-        client.Update(cmd.FirstName, cmd.LastName, cmd.CompanyName, cmd.Phone);
+        // The number is judged against the stored one: an unchanged legacy value stays saveable, a changed one must be valid.
+        if (!_phones.TryToStoredPhone(cmd.Phone, cmd.Address.Country, client.Phone, out var phone))
+        {
+            return Result.FailureCode(HostpanelErrorCodes.PHONE_NUMBER_INVALID);
+        }
+
+        client.Update(cmd.FirstName, cmd.LastName, cmd.CompanyName, phone);
         client.UpdateAddress(
             cmd.Address.Street, cmd.Address.Address2, cmd.Address.City, cmd.Address.State, cmd.Address.PostCode, cmd.Address.Country);
         client.UpdatePreferences(cmd.Preferences.PaymentMethod, cmd.Preferences.BillingContact, cmd.Preferences.AdminNotes);
@@ -222,6 +236,10 @@ public sealed class UpdateClientHandler
             {
                 return emailChanged;
             }
+
+            // Consent to be messaged at the old address does not carry over to the new one.
+            client.RecordEmailChanged();
+            await _context.SaveChangesAsync(ct);
         }
 
         // The account holder's chosen UI language, written through the same provisioner as the

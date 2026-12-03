@@ -141,6 +141,7 @@
       "domain": "Domain",
       "regDate": "Registrierungsdatum",
       "nextDueDate": "Nächstes Fälligkeitsdatum",
+      "location": "Standort",
       "billingAmount": "Rechnungsbetrag",
       "paymentMethod": "Zahlungsmethode",
       "serverInfo": "Server-Informationen",
@@ -164,6 +165,173 @@
       "tabOverview": "Übersicht",
       "tabChangePassword": "Passwort ändern",
       "tabSsh": "SSH-Schlüssel",
+      "licence": {
+        "title": "Lizenz",
+        "pendingNote": "Ihre Lizenz wird für {binding} ausgestellt.",
+        "binding": "Lizenzierte Adresse",
+        "kind": {
+          "label": "Adresstyp",
+          "IpAddress": "IP-Adresse",
+          "Hostname": "Hostname"
+        },
+        "status": {
+          "Active": "Aktiv",
+          "Pending": "Ausstehend",
+          "Suspended": "Gesperrt",
+          "Expired": "Abgelaufen",
+          "Cancelled": "Gekündigt"
+        },
+        "expires": "Läuft ab",
+        "changeTitle": "Adresse ändern",
+        "changeHint": "Binden Sie die Lizenz an einen anderen Server, indem Sie dessen öffentliche IP-Adresse oder Hostnamen eingeben.",
+        "changeUnavailable": "Die Adresse kann geändert werden, sobald der Dienst aktiv ist.",
+        "newBinding": "Neue Server-IP-Adresse oder neuer Hostname",
+        "newBindingPlaceholder": "203.0.113.10 oder server.example.com",
+        "changeButton": "Adresse ändern",
+        "changed": "Die Lizenz ist jetzt an die neue Adresse gebunden.",
+        "confirm": {
+          "title": "Lizenzierte Adresse ändern?",
+          "description": "Die Lizenz wird an {binding} gebunden. Auf der aktuellen Adresse funktioniert sie dann nicht mehr.",
+          "confirm": "Adresse ändern"
+        }
+      },
+      "certificate": {
+        "title": "TLS-Zertifikat",
+        "status": {
+          "AwaitingConfiguration": "Wartet auf Konfiguration",
+          "Submitting": "Wird gesendet",
+          "Pending": "Ausstehend",
+          "Validating": "Wird validiert",
+          "Issued": "Ausgestellt",
+          "Rejected": "Abgelehnt",
+          "Revoked": "Widerrufen",
+          "Expired": "Abgelaufen",
+          "Cancelled": "Storniert",
+          "Reissuing": "Wird neu ausgestellt"
+        },
+        "level": {
+          "Domain": "Domainvalidiert",
+          "Organization": "Organisationsvalidiert",
+          "Extended": "Erweiterte Validierung"
+        },
+        "coverage": {
+          "Single": "Ein Name",
+          "MultiDomain": "Mehrere Namen",
+          "Wildcard": "Wildcard"
+        },
+        "product": "Produkt",
+        "validation": "Validierung",
+        "coverageLabel": "Deckt ab",
+        "term": "Laufzeit",
+        "termMonths": "{count} Monate",
+        "commonName": "Hauptname",
+        "names": "Namen",
+        "organization": "Organisation",
+        "validFrom": "Gültig ab",
+        "validTo": "Gültig bis",
+        "serial": "Seriennummer",
+        "failure": "Die Bestellung konnte nicht abgeschlossen werden (Referenz {code}). Wenden Sie sich bei Bedarf an den Support.",
+        "failureCodes": {
+          "PANEL_CSR_INVALID": "Die Zertifizierungsstelle hat die CSR abgelehnt. Erstellen Sie auf Ihrem Server eine neue CSR und senden Sie sie erneut.",
+          "PANEL_DCV_METHOD_NOT_ALLOWED": "Die Zertifizierungsstelle erlaubt diese Validierungsmethode für diese Namen nicht. Wählen Sie eine andere Methode und senden Sie erneut.",
+          "PANEL_PRODUCT_UNKNOWN": "Die Zertifizierungsstelle bietet dieses Zertifikatsprodukt nicht an. Wenden Sie sich an den Support.",
+          "PANEL_PACKAGE_UNKNOWN": "Die Zertifizierungsstelle bietet dieses Zertifikatsprodukt nicht an. Wenden Sie sich an den Support.",
+          "PANEL_VALIDATION_FAILED": "Die Zertifizierungsstelle konnte die Anfrage nicht validieren. Prüfen Sie die Namen und die Validierungsangaben und senden Sie erneut.",
+          "PANEL_DOMAIN_INVALID": "Die Zertifizierungsstelle hat einen der Namen abgelehnt. Prüfen Sie, dass jeder Name eine Domain ist, die Sie kontrollieren, und senden Sie erneut.",
+          "PANEL_OPERATION_NOT_SUPPORTED": "Die Zertifizierungsstelle kann diese Anfrage für dieses Zertifikat nicht ausführen. Wenden Sie sich an den Support.",
+          "PANEL_REFUSED": "Die Zertifizierungsstelle hat die Anfrage abgelehnt. Prüfen Sie die CSR und die Angaben und senden Sie erneut, oder wenden Sie sich an den Support."
+        },
+        "failureReference": "Referenz: {code}",
+        "progress": {
+          "Submitting": "Die Bestellung wird an den Aussteller gesendet.",
+          "Pending": "Die Bestellung wurde gesendet und wartet auf die Validierung.",
+          "Validating": "Der Aussteller prüft, ob Sie die Namen kontrollieren. Führen Sie die folgenden Schritte aus und laden Sie dann neu.",
+          "Reissuing": "Die Neuausstellung wurde an den Aussteller gesendet. Ihr aktuelles Zertifikat bleibt gültig und herunterladbar, bis das neue ausgestellt ist."
+        },
+        "reload": "Neu laden",
+        "steps": {
+          "title": "Validierungsschritte",
+          "status": {
+            "Pending": "Wartet",
+            "Passed": "Bestätigt",
+            "Failed": "Fehlgeschlagen"
+          },
+          "email": "Eine Bestätigungs-E-Mail geht an {email}. Öffnen Sie sie und folgen Sie dem Link.",
+          "http": "Stellen Sie auf Ihrer Website unter dieser Adresse eine Datei mit genau diesem Inhalt bereit:",
+          "httpUrl": "Dateiadresse",
+          "httpContent": "Dateiinhalt",
+          "cname": "Fügen Sie diesen CNAME-Eintrag in der DNS-Zone des Namens hinzu:",
+          "cnameHost": "Hostname",
+          "cnameTarget": "Verweist auf",
+          "txt": "Fügen Sie diesen TXT-Eintrag zur DNS-Zone des Namens hinzu:",
+          "txtRecordName": "Name des Eintrags",
+          "txtRecordValue": "Wert des Eintrags"
+        },
+        "form": {
+          "orderTitle": "Zertifikat bestellen",
+          "orderHint": "Fügen Sie die auf Ihrem Server erstellte Zertifikatsanforderung (CSR) ein und wählen Sie, wie Sie die Kontrolle über die Namen nachweisen.",
+          "renewTitle": "Zertifikat verlängern",
+          "renewHint": "Ihre Verlängerung ist bezahlt. Fügen Sie eine neue Zertifikatsanforderung (CSR) für das verlängerte Zertifikat ein. Das aktuelle Zertifikat bleibt bis zum Ablauf gültig.",
+          "reissueTitle": "Zertifikat neu ausstellen",
+          "reissueHint": "Ersetzen Sie das Zertifikat durch ein neues für eine neue CSR. Das aktuelle bleibt gültig, bis das neue ausgestellt ist.",
+          "csr": "Zertifikatsanforderung (CSR)",
+          "csrPlaceholder": "-----BEGIN CERTIFICATE REQUEST-----\n...\n-----END CERTIFICATE REQUEST-----",
+          "csrHint": "Fügen Sie nur die CSR ein (der Block, der mit BEGIN CERTIFICATE REQUEST beginnt). Fügen Sie hier niemals einen privaten Schlüssel ein: Er muss auf Ihrem Server bleiben.",
+          "sans": "Weitere Namen (SANs)",
+          "sansPlaceholder": "www.example.com\nshop.example.com",
+          "sansHint": "Ein Name pro Zeile. Bis zu {max} weitere Namen.",
+          "sansHintNoLimit": "Ein Name pro Zeile.",
+          "dcv": "Kontrollnachweis",
+          "dcvHint": "Wählen Sie, wie Sie nachweisen, dass Sie jeden Namen kontrollieren.",
+          "dcvMethod": {
+            "Email": "E-Mail",
+            "Http": "Datei auf der Website (HTTP)",
+            "Cname": "DNS-Eintrag (CNAME)",
+            "DnsTxt": "DNS-Eintrag (TXT)"
+          },
+          "httpUnavailable": "Der Dateinachweis ist nicht verfügbar, wenn ein Name eine Wildcard ist.",
+          "approver": "E-Mail-Adresse des Genehmigers",
+          "approverPlaceholder": "admin@example.com",
+          "approverFor": "Genehmiger-E-Mail für {name}",
+          "approverPerNameHint": "Optional: eine Genehmiger-Adresse je zusätzlichem Namen. Ein leer gelassener Name verwendet die Adresse oben.",
+          "org": {
+            "legend": "Organisation",
+            "name": "Name der Organisation",
+            "address": "Adresse",
+            "city": "Stadt",
+            "region": "Bundesland oder Region",
+            "postalCode": "Postleitzahl",
+            "country": "Ländercode",
+            "countryHint": "Zwei Buchstaben, zum Beispiel DE",
+            "phone": "Telefon der Organisation",
+            "division": "Abteilung (optional)",
+            "givenName": "Vorname des Ansprechpartners",
+            "familyName": "Nachname des Ansprechpartners",
+            "contactEmail": "E-Mail des Ansprechpartners",
+            "contactPhone": "Telefon des Ansprechpartners"
+          },
+          "submitOrder": "Zertifikat bestellen",
+          "submitReissue": "Zertifikat neu ausstellen",
+          "ordered": "Die Bestellung wurde gesendet. Folgen Sie den Validierungsschritten unten.",
+          "reissued": "Die Neuausstellung wurde gesendet. Folgen Sie den Validierungsschritten unten."
+        },
+        "localError": {
+          "empty": "Fügen Sie Ihre CSR ein.",
+          "privateKey": "Das sieht nach einem privaten Schlüssel aus. Geben Sie ihn niemals weiter: Fügen Sie stattdessen die CSR ein. Es wurde nichts gesendet.",
+          "notCsr": "Das ist keine Zertifikatsanforderung. Sie muss mit BEGIN CERTIFICATE REQUEST beginnen.",
+          "tooManyNames": "Es sind mehr weitere Namen angegeben, als dieses Produkt erlaubt.",
+          "approverRequired": "Geben Sie die E-Mail-Adresse des Genehmigers ein.",
+          "organizationRequired": "Füllen Sie alle Pflichtfelder der Organisation aus.",
+          "countryInvalid": "Der Ländercode muss aus zwei Buchstaben bestehen."
+        },
+        "download": {
+          "title": "Herunterladen",
+          "hint": "Speichern Sie die Zertifikatsdateien zur Installation auf Ihrem Server.",
+          "leaf": "Zertifikat (certificate.crt)",
+          "chain": "CA-Bundle (ca-bundle.crt)",
+          "full": "Vollständige Kette (fullchain.pem)"
+        }
+      },
       "serverActions": {
         "title": "Serversteuerung",
         "powerTitle": "Betrieb",
@@ -176,6 +344,7 @@
           "start": "Starten",
           "stop": "Stoppen",
           "reboot": "Neu starten",
+          "forcePowerOff": "Ausschalten erzwingen",
           "rebuild": "Server neu aufsetzen",
           "resetRootPassword": "Neues Root-Passwort",
           "console": "Konsole öffnen"
@@ -196,6 +365,11 @@
             "title": "Diesen Server neu starten?",
             "description": "Der Server wird neu gestartet. Alles, was auf ihm läuft, ist kurz nicht erreichbar.",
             "confirm": "Neu starten"
+          },
+          "forcePowerOff": {
+            "title": "Diesen Server hart ausschalten?",
+            "description": "Der Strom wird sofort getrennt, als würde der Stecker gezogen. Das Betriebssystem kann nicht mehr herunterfahren, nicht gespeicherte Daten können verloren gehen. Nutzen Sie dies nur, wenn Stoppen nicht funktioniert.",
+            "confirm": "Ausschalten erzwingen"
           },
           "rebuild": {
             "title": "Diesen Server neu aufsetzen?",
@@ -223,6 +397,26 @@
             "memory": "Arbeitsspeicher",
             "disk": "Festplatte",
             "bandwidth": "Datenverkehr"
+          }
+        },
+        "sshKeyOnly": {
+          "title": "Zugriff nur per SSH-Schlüssel",
+          "notice": "Dieser Server hat kein Root-Passwort. Melden Sie sich als root mit dem SSH-Schlüssel an, den Sie bei der Bestellung angegeben haben."
+        },
+        "consoleEndpoint": {
+          "title": "Konsolenverbindung",
+          "notice": "Verbinden Sie sich mit Ihrem eigenen Client über diese Angaben. Das Passwort wird nur hier und jetzt angezeigt und nicht gespeichert.",
+          "protocol": "Typ",
+          "host": "Host",
+          "port": "Port",
+          "password": "Konsolenpasswort",
+          "show": "Passwort anzeigen",
+          "hide": "Passwort verbergen",
+          "dismiss": "Ich habe es gespeichert",
+          "protocols": {
+            "Vnc": "VNC",
+            "Serial": "Serielle Konsole",
+            "Web": "Web-Konsole"
           }
         }
       },
@@ -303,6 +497,14 @@
       "whatToday": "Was möchten Sie heute tun?",
       "quickViewInvoices": "Rechnungen ansehen",
       "passwordTitle": "Passwort ändern",
+      "reinstall": {
+        "title": "Neu installieren",
+        "hint": "Installiert den Dienst aus seinem Paket neu. Alles, was darauf gespeichert ist, wird gelöscht und kann nicht wiederhergestellt werden.",
+        "action": "Neu installieren",
+        "confirmTitle": "Diesen Dienst neu installieren?",
+        "confirmDescription": "Der Dienst wird aus seinem Paket neu installiert. Alles, was darauf gespeichert ist, wird gelöscht und kann nicht wiederhergestellt werden.",
+        "success": "Die Neuinstallation wurde gestartet. Sie kann einige Minuten dauern."
+      },
       "newPassword": "Neues Passwort",
       "newPasswordPlaceholder": "Neues Passwort eingeben",
       "confirmPassword": "Passwort bestätigen",
@@ -328,6 +530,8 @@
       "planChangeDesc": "Wählen Sie den Tarif, auf den dieser Service umgestellt werden soll. Der angezeigte Betrag wird für den Rest des aktuellen Abrechnungszeitraums anteilig berechnet.",
       "planChangeNone": "Es gibt keinen weiteren Tarif, auf den dieser Service umgestellt werden kann.",
       "planChangeUpgradeDesc": "Upgrade: {amount} werden jetzt für den Rest dieses Zeitraums berechnet, danach {price} pro Abrechnungszyklus.",
+      "planChangeOptionsKept": "Beibehaltene Optionen zu den Preisen des neuen Tarifs: {options}.",
+      "planChangeOptionsDropped": "Entfallende Optionen, die dieser Tarif nicht anbietet: {options}.",
       "planChangeDowngradeDesc": "Downgrade: {amount} werden Ihrem Guthaben für den Rest dieses Zeitraums gutgeschrieben, danach {price} pro Abrechnungszyklus.",
       "planChangeDone": "Ihr Tarif wurde geändert.",
       "planChangeInvoiced": "Ihr Upgrade wartet auf die Zahlung. Begleichen Sie die Rechnung über {amount}, dann wird der Tarif nach Zahlungseingang gewechselt.",
@@ -544,7 +748,14 @@
       "unpaidBanner": "Diese Rechnung ist fällig. Bitte bezahlen Sie sie, damit Ihre Services aktiv bleiben.",
       "reverseCharge": "Diese Rechnung wird im Reverse-Charge-Verfahren ausgestellt: Es wird keine USt. berechnet, die Steuerschuld geht auf Sie über. Ihre USt-IdNr.: {vatNumber}.",
       "taxWithRate": "Steuer ({rate} %)",
-      "lineTax": "Steuer {rate} %: {amount}"
+      "lineTax": "Steuer {rate} %: {amount}",
+      "pendingRefund": {
+        "heading": "Rückerstattung unterwegs",
+        "status": "Ausstehend",
+        "intro": "Das Zahlungsgateway hat Ihre Rückerstattung angenommen, aber noch nicht ausgezahlt. Sie wird auf der Rechnung vermerkt, sobald sie ausgezahlt wurde.",
+        "started": "Gestartet am {date}",
+        "claim": "Rückerstattung erhalten"
+      }
     },
     "tickets": {
       "title": "Support-Tickets",
@@ -761,6 +972,7 @@
       "phone": "Telefonnummer",
       "vatNumber": "USt-IdNr.",
       "vatNumberHint": "Hinterlegen Sie Ihre USt-IdNr., um ohne Umsatzsteuer abgerechnet zu werden, wenn Sie ein Unternehmen in einem anderen EU-Land oder im Vereinigten Königreich sind. Sie wird anhand des offiziellen Registers geprüft.",
+      "phoneNeedsUpdate": "Diese Telefonnummer hat kein gültiges internationales Format. Bitte aktualisieren Sie sie; Sie können weiterhin speichern, solange sie unverändert bleibt.",
       "vatStatus": {
         "Valid": "Gültig",
         "Invalid": "Ungültig",
@@ -778,10 +990,47 @@
       "prefDomainDesc": "Bestätigungen zu Registrierung/Transfer und Verlängerungshinweise",
       "prefAffiliate": "Partner-E-Mails",
       "prefAffiliateDesc": "Partner-Benachrichtigungen erhalten",
+      "consents": {
+        "title": "Benachrichtigungskanäle",
+        "intro": "Legen Sie fest, wohin wir Ihnen zusätzlich zu den E-Mail-Kategorien oben Benachrichtigungen senden dürfen. Jeder Schalter wird sofort beim Ändern gespeichert, und ein Widerruf gilt unverzüglich.",
+        "phone": "SMS an mein Telefon",
+        "phoneDesc": "Benachrichtigungen per SMS an die Telefonnummer in Ihrem Profil erlauben.",
+        "email": "Benachrichtigungen an meine E-Mail über andere Kanäle",
+        "emailDesc": "Benachrichtigungen an Ihre E-Mail-Adresse über andere Kanäle als normale E-Mails erlauben.",
+        "noPhone": "Hinterlegen Sie in Ihrem Profil eine Telefonnummer im internationalen Format (z. B. +37455123456), um dies zu aktivieren.",
+        "noEmail": "Hinterlegen Sie in Ihrem Profil eine E-Mail-Adresse, um dies zu aktivieren.",
+        "phoneChanged": "Ihre Telefonnummer wurde am {date} geändert, daher wurden SMS deaktiviert. Aktivieren Sie dies erneut, um Nachrichten an die neue Nummer zu erlauben.",
+        "emailChanged": "Ihre E-Mail-Adresse wurde am {date} geändert, daher wurden diese Benachrichtigungen deaktiviert. Aktivieren Sie dies erneut, um sie an die neue Adresse zu erlauben.",
+        "grantedOn": "Erlaubt am {date}",
+        "revokedOn": "Widerrufen am {date}",
+        "saved": "Gespeichert. Ihre Auswahl gilt sofort.",
+        "optOutNow": "Ein Widerruf gilt sofort: Wir senden über diesen Kanal nichts mehr, sobald Sie den Schalter ausschalten."
+      },
       "saved": "Ihr Profil wurde gespeichert.",
       "validation": {
         "emailRequired": "Geben Sie Ihre E-Mail-Adresse ein.",
         "emailInvalid": "Geben Sie eine gültige E-Mail-Adresse ein, zum Beispiel name{'@'}example.com."
+      }
+    },
+    "externalLogin": {
+      "or": "oder",
+      "continueWith": "Weiter mit {provider}",
+      "title": "Anmeldung mit anderen Konten",
+      "subtitle": "Melden Sie sich mit einem Identitätsanbieter statt mit einem Passwort an.",
+      "linkedOn": "Verknüpft am {date}",
+      "unlink": "Trennen",
+      "unlinkLabel": "{provider} trennen",
+      "lastMethodHint": "Dies ist Ihre einzige Anmeldemöglichkeit. Legen Sie ein Passwort fest oder verknüpfen Sie eine andere Anmeldung, bevor Sie sie trennen.",
+      "available": "Verfügbare Anmeldungen",
+      "link": "{provider} verknüpfen",
+      "linked": "Die Anmeldung wurde mit Ihrem Konto verknüpft.",
+      "unlinked": "Die Anmeldung wurde getrennt.",
+      "errors": {
+        "EXTERNAL_SIGN_IN_UNAUTHORIZED": "Die Anmeldung mit diesem Anbieter war nicht erfolgreich. Versuchen Sie es erneut.",
+        "EXTERNAL_SIGN_IN_ACCOUNT_NOT_FOUND": "Mit dieser Anmeldung ist kein Konto verknüpft. Melden Sie sich mit Ihrem Passwort an und verknüpfen Sie sie in Ihrem Profil.",
+        "EXTERNAL_LOGIN_ALREADY_LINKED": "Diese Anmeldung ist bereits mit einem anderen Konto verknüpft.",
+        "EXTERNAL_SIGN_IN_REGISTRATION_FAILED": "Mit dieser Anmeldung konnte kein Konto erstellt werden.",
+        "EXTERNAL_SIGN_IN_PROVIDER_NOT_FOUND": "Diese Anmeldemethode ist nicht verfügbar."
       }
     },
     "twoFactor": {
@@ -911,6 +1160,7 @@
         "TopUp": "Guthaben aufgeladen",
         "TopUpRefunded": "Aufladung erstattet",
         "PaymentSurplus": "Überzahlung gutgeschrieben",
+        "PaymentSurplusReversed": "Überzahlung zurückgebucht und vom Guthaben abgezogen",
         "TransactionReversed": "Buchung storniert",
         "CreditNoteIssued": "Gutschrift Ihrem Guthaben hinzugefügt",
         "CreditNoteVoided": "Gutschrift storniert, von Ihrem Guthaben abgezogen",

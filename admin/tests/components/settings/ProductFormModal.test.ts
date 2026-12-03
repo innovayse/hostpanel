@@ -7,6 +7,7 @@ import ProductFormModal from '@/components/settings/ProductFormModal.vue'
 import type { CurrencyDto } from '@/types/currency'
 import type { Product, ProductGroup } from '@/types/product'
 import { json } from '../../helpers/fetch'
+import { serverDto, serverGroupDto } from '../../helpers/serverFixtures'
 import { mountScreen } from '../../helpers/mount'
 import { stubRouteTable } from '../../helpers/routes'
 
@@ -46,9 +47,16 @@ const stored: Product = {
   isDigitalService: false,
   maxActiveServices: 50,
   onePerClient: true,
+  panelOptions: { template: '5' },
+  clientMayReinstall: true,
+  provisionAsReseller: false,
+  allowClientForcePowerOff: false,
   trial: { enabled: true, days: 30, autoConvert: false, reminderDays: [7, 2], gracePeriodDays: 5 },
   imageId: null,
   rebuildImageIds: [],
+  locationIds: [],
+  licenceProductId: null,
+  certificateServerId: null,
 }
 
 /** What the API answers for the trial defaults and limits. */
@@ -146,6 +154,7 @@ describe('ProductFormModal', () => {
       packageName: null,
       imageId: '',
       rebuildImageIds: [],
+      locationIds: [],
       type: 'Vps',
       prices: [{ currencyCode: 'USD', monthly: null, annual: null, quarterly: null, semiAnnual: null, biennial: null }],
       serverGroupId: null,
@@ -158,6 +167,10 @@ describe('ProductFormModal', () => {
       isDigitalService: false,
       maxActiveServices: 0,
       onePerClient: false,
+      panelOptions: {},
+      clientMayReinstall: false,
+      allowClientForcePowerOff: false,
+      provisionAsReseller: false,
       trial: { enabled: false, days: 14, autoConvert: true, reminderDays: [3, 1], gracePeriodDays: 3 },
     }]])
   })
@@ -643,5 +656,103 @@ describe('ProductFormModal', () => {
     expect(wrapper.findAll('[data-testid="ui-field-skeleton"]').length).toBeGreaterThan(0)
     expect(wrapper.text()).toContain('Product Name')
     expect(wrapper.find('[data-testid="product-form-name"]').exists()).toBe(false)
+  })
+
+  it('shows and saves the panel options and the client reinstall switch of a hosting product', async () => {
+    stubRouteTable(lists)
+    const { wrapper } = await mountScreen(ProductFormModal, { product: stored, groups, saving: false })
+
+    const options = wrapper.get('[data-testid="product-form-panel-options"]')
+    expect((options.element as HTMLTextAreaElement).value).toBe('template=5')
+    await options.setValue('template=7\nmemory = 2048\nnot a pair')
+    await wrapper.get('[data-testid="product-form"]').trigger('submit')
+
+    const payload = (wrapper.emitted('save')?.[0]?.[0] ?? {}) as Record<string, unknown>
+    expect(payload.panelOptions).toEqual({ template: '7', memory: '2048' })
+    expect(payload.clientMayReinstall).toBe(true)
+  })
+
+  describe('reseller accounts', () => {
+    /** The lists of a server group whose one server is on the module `module`, served by a plugin that does or does not support resellers. */
+    const listsWithPanel = (supportsReseller: boolean) => ({
+      ...lists,
+      'GET /admin/server-groups': () => json([serverGroupDto({ id: 1, servers: [serverDto({ module: 'examplepanel' })] })]),
+      'GET /admin/servers/modules': () => json([{ id: 'examplepanel', name: 'Example panel', source: 'Plugin', supportsReseller }]),
+    })
+
+    it('offers the choice only when the group's panel plugin supports resellers, and saves it', async () => {
+      stubRouteTable(listsWithPanel(true))
+      const { wrapper } = await mountScreen(ProductFormModal, { product: { ...stored, serverGroupId: 1 }, groups, saving: false })
+
+      await wrapper.get('[data-testid="product-form-provision-as-reseller"]').trigger('click')
+      await wrapper.get('[data-testid="product-form"]').trigger('submit')
+
+      const payload = (wrapper.emitted('save')?.[0]?.[0] ?? {}) as Record<string, unknown>
+      expect(payload.provisionAsReseller).toBe(true)
+    })
+
+    it('hides the choice and sends it off when the group's panel plugin has no reseller support', async () => {
+      stubRouteTable(listsWithPanel(false))
+      const { wrapper } = await mountScreen(ProductFormModal, { product: { ...stored, serverGroupId: 1, provisionAsReseller: true }, groups, saving: false })
+
+      expect(wrapper.find('[data-testid="product-form-provision-as-reseller"]').exists()).toBe(false)
+      await wrapper.get('[data-testid="product-form"]').trigger('submit')
+
+      const payload = (wrapper.emitted('save')?.[0]?.[0] ?? {}) as Record<string, unknown>
+      expect(payload.provisionAsReseller).toBe(false)
+    })
+  })
+
+  describe('certificate products', () => {
+    /** The lists of a server group with one server on a plain module and one certificate authority account served by a plugin. */
+    const listsWithAuthority = {
+      ...lists,
+      'GET /admin/server-groups': () => json([serverGroupDto({
+        id: 1,
+        servers: [serverDto({ id: 1, name: 'web', module: 'Linux' }), serverDto({ id: 2, name: 'ca-one', module: 'exampleca' })],
+      })]),
+      'GET /admin/servers/modules': () => json([{ id: 'exampleca', name: 'Example CA', source: 'Plugin', supportsReseller: false }]),
+      'GET /admin/servers/2/certificate/products': () => json([
+        { id: 'dv-1', name: 'Domain certificate', validationLevel: 'Domain', coverage: 'Single', maxSans: 1, termsMonths: [12], cost: null, currency: null },
+      ]),
+    }
+
+    /** A stored certificate product on the authority account 2. */
+    const certificate: Product = { ...stored, type: 'Ssl', packageName: 'dv-1', serverGroupId: 1, certificateServerId: 2, panelOptions: {} }
+
+    it('offers the certificate product type card', async () => {
+      stubRouteTable(lists)
+      const { wrapper } = await mountScreen(ProductFormModal, { product: null, groups, saving: false })
+
+      const ssl = wrapper.get('[data-testid="product-form-type-Ssl"]')
+      await ssl.trigger('click')
+
+      expect(ssl.attributes('aria-pressed')).toBe('true')
+    })
+
+    it('asks the operator for the certificate server and offers only the group plugin servers', async () => {
+      stubRouteTable(listsWithAuthority)
+      const { wrapper } = await mountScreen(ProductFormModal, { product: { ...certificate, certificateServerId: null }, groups, saving: false })
+
+      const picker = wrapper.get('[data-testid="product-form-certificate-server"]')
+      await picker.get('button').trigger('click')
+      const labels = picker.findAll('[data-testid="ui-select-option-label"]').map(option => option.text())
+
+      expect(labels).toEqual(['ca-one'])
+      expect(wrapper.find('[data-testid="product-form-certificate-product"]').exists()).toBe(false)
+    })
+
+    it('opens a certificate product with its server and product, and saves both without hosting fields', async () => {
+      stubRouteTable(listsWithAuthority)
+      const { wrapper } = await mountScreen(ProductFormModal, { product: certificate, groups, saving: false })
+
+      expect(wrapper.find('[data-testid="product-form-certificate-product"]').exists()).toBe(true)
+      await wrapper.get('[data-testid="product-form"]').trigger('submit')
+
+      const payload = (wrapper.emitted('save')?.[0]?.[0] ?? {}) as Record<string, unknown>
+      expect(payload).toMatchObject({ packageName: 'dv-1', certificateServerId: 2, serverGroupId: 1 })
+      expect(payload).not.toHaveProperty('imageId')
+      expect(payload).not.toHaveProperty('panelOptions')
+    })
   })
 })

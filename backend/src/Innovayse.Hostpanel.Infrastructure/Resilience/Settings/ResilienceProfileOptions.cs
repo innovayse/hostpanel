@@ -10,7 +10,7 @@ namespace Innovayse.Hostpanel.Infrastructure.Resilience.Settings;
 /// <remarks>
 /// <para>
 /// Every client gets its own instance of this rather than sharing one. A WHOIS lookup and a
-/// cPanel account creation are not the same call and must not answer to the same budget: the
+/// control panel account creation are not the same call and must not answer to the same budget: the
 /// first is a page a person is waiting on, the second is a provisioning step that legitimately
 /// takes the best part of a minute. The reason for each client's numbers is written on that
 /// client's property in <see cref="HttpResilienceOptions"/>, next to the number itself, so a

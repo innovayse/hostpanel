@@ -25,15 +25,24 @@ public sealed class GetMyServerCapabilitiesHandler
     /// <summary>Tells whether the plugin that serves the platform declares the console capability.</summary>
     private readonly ServiceProvisioningRouter _router;
 
+    /// <summary>Decides whether the client is offered the hard power cut: the plugin supports it and the product allows it.</summary>
+    private readonly ClientForcePowerOffPolicy _forcePowerOff;
+
     /// <summary>Initializes a new instance of <see cref="GetMyServerCapabilitiesHandler"/>.</summary>
     /// <param name="ownership">The rule that says a client may only reach their own services.</param>
     /// <param name="targets">Finds the virtual server of the service and refuses a service that has none to act on.</param>
     /// <param name="router">Tells whether the plugin that serves the platform declares the console capability.</param>
-    public GetMyServerCapabilitiesHandler(IServiceOwnership ownership, VirtualServerTargetResolver targets, ServiceProvisioningRouter router)
+    /// <param name="forcePowerOff">Decides whether the client is offered the hard power cut.</param>
+    public GetMyServerCapabilitiesHandler(
+        IServiceOwnership ownership,
+        VirtualServerTargetResolver targets,
+        ServiceProvisioningRouter router,
+        ClientForcePowerOffPolicy forcePowerOff)
     {
         _ownership = ownership;
         _targets = targets;
         _router = router;
+        _forcePowerOff = forcePowerOff;
     }
 
     /// <summary>Handles <see cref="GetMyServerCapabilitiesQuery"/>.</summary>
@@ -67,11 +76,23 @@ public sealed class GetMyServerCapabilitiesHandler
             VirtualServerAction.ResetRootPassword,
             VirtualServerAction.Usage,
         ];
+
+        // A server with no root password has none to reset, so the action is not offered.
+        if (target.Value!.SshKeyOnly)
+        {
+            actions.Remove(VirtualServerAction.ResetRootPassword);
+        }
+
         if (_router.SupportsConsole(target.Value!.Server))
         {
             actions.Add(VirtualServerAction.Console);
         }
 
-        return Result<VirtualServerCapabilitiesDto>.Success(new VirtualServerCapabilitiesDto(true, actions));
+        if (await _forcePowerOff.IsAllowedAsync(target.Value!, ct))
+        {
+            actions.Add(VirtualServerAction.ForcePowerOff);
+        }
+
+        return Result<VirtualServerCapabilitiesDto>.Success(new VirtualServerCapabilitiesDto(true, actions, target.Value!.SshKeyOnly));
     }
 }

@@ -87,5 +87,14 @@
     "notFound": "No se encontró la moneda {key}."
   },
   "releaseRate": "Liberar tasa manual",
-  "manualBadge": "Manual"
+  "manualBadge": "Manual",
+  "gatewayConversion": {
+    "title": "Conversión de moneda al pagar",
+    "description": "Una pasarela de pago que no puede cobrar la moneda de la factura puede cobrar otra moneda habilitada. El importe se convierte al tipo de cambio del momento en que empieza el pago, ese tipo queda fijado con el pago y el pago se registra en la moneda de la factura a ese tipo. Solo convierten las pasarelas marcadas aquí.",
+    "empty": "No hay ninguna pasarela de pago instalada.",
+    "hint": "Una pasarela no marcada no se ofrece para una moneda que no puede cobrar.",
+    "maxRateAge": "Tipo de cambio más antiguo (horas)",
+    "maxRateAgeHint": "Se rechaza la conversión cuando el tipo de la moneda de la factura o de la moneda de cobro se actualizó hace más tiempo que este; la pasarela no se ofrece entonces para esa factura. Los tipos fijados manualmente y la moneda base nunca caducan.",
+    "maxRateAgeInvalid": "Introduzca un número entero de horas entre 1 y 720."
+  }
 }

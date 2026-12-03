@@ -22,6 +22,15 @@ public sealed class FakeVirtualServerGateway : IVirtualServerGateway
     /// <summary>Gets or sets the root password a rebuild or a reset answers, when the platform generated one; otherwise the one sent is answered.</summary>
     public string? GeneratedPassword { get; set; }
 
+    /// <summary>Gets or sets whether a rebuild or a reset answers that root has no password and the server is reached only with its SSH key.</summary>
+    public bool SshKeyOnlyAnswer { get; set; }
+
+    /// <summary>Gets or sets what a create answers; by default a created server with the reference <c>vm-{service id}</c>.</summary>
+    public ProvisioningResult? ProvisionAnswer { get; set; }
+
+    /// <summary>Gets or sets what a terminate answers; by default the server is gone, with no removal date.</summary>
+    public AccountTermination TerminateAnswer { get; set; } = AccountTermination.Removed;
+
     /// <summary>Gets or sets the console a console session answers.</summary>
     public VirtualServerConsoleDto Console { get; set; } = new("https://console.example.test/session/abc", TestMoments.Present().AddMinutes(10));
 
@@ -37,6 +46,10 @@ public sealed class FakeVirtualServerGateway : IVirtualServerGateway
     public IReadOnlyList<VirtualServerPlanDto> Plans { get; set; } =
         [new VirtualServerPlanDto("Small", 1, 1024, 20480), new VirtualServerPlanDto("Large", null, null, null)];
 
+    /// <summary>Gets or sets the locations the platform lists.</summary>
+    public IReadOnlyList<VirtualServerLocationDto> Locations { get; set; } =
+        [new VirtualServerLocationDto("eu-1", "Frankfurt, DE", "DE", "Frankfurt", ["Small"]), new VirtualServerLocationDto("us-1", "Newark, US", "US", "Newark", null)];
+
     /// <summary>Gets or sets the servers the platform holds.</summary>
     public IReadOnlyList<VirtualServerRemoteDto> RemoteServers { get; set; } = [];
 
@@ -47,7 +60,7 @@ public sealed class FakeVirtualServerGateway : IVirtualServerGateway
     public Task<ProvisioningResult> ProvisionAsync(VirtualServerProvisionOrder req, CancellationToken ct)
     {
         Note(req);
-        return Task.FromResult(ProvisioningResult.Created($"vm-{req.ServiceId}"));
+        return Task.FromResult(ProvisionAnswer ?? ProvisioningResult.Created($"vm-{req.ServiceId}"));
     }
 
     /// <inheritdoc/>
@@ -63,9 +76,10 @@ public sealed class FakeVirtualServerGateway : IVirtualServerGateway
     }
 
     /// <inheritdoc/>
-    public Task TerminateAsync(TerminateAccountOrder req, CancellationToken ct)
+    public Task<AccountTermination> TerminateAsync(TerminateAccountOrder req, CancellationToken ct)
     {
-        throw new NotSupportedException("The client use cases never terminate.");
+        Note(req);
+        return Task.FromResult(TerminateAnswer);
     }
 
     /// <inheritdoc/>
@@ -82,17 +96,24 @@ public sealed class FakeVirtualServerGateway : IVirtualServerGateway
     }
 
     /// <inheritdoc/>
+    public Task PowerOffAsync(VirtualServerOrder req, CancellationToken ct)
+    {
+        Note(req);
+        return Task.CompletedTask;
+    }
+
+    /// <inheritdoc/>
     public Task<VirtualServerPasswordDto> RebuildAsync(VirtualServerRebuildOrder req, CancellationToken ct)
     {
         Note(req);
-        return Task.FromResult(new VirtualServerPasswordDto(GeneratedPassword ?? req.RootPassword));
+        return Task.FromResult(SshKeyOnlyAnswer ? VirtualServerPasswordDto.KeyOnly : new VirtualServerPasswordDto(GeneratedPassword ?? req.RootPassword));
     }
 
     /// <inheritdoc/>
     public Task<VirtualServerPasswordDto> ResetRootPasswordAsync(ChangeAccountPasswordOrder req, CancellationToken ct)
     {
         Note(req);
-        return Task.FromResult(new VirtualServerPasswordDto(GeneratedPassword ?? req.NewPassword));
+        return Task.FromResult(SshKeyOnlyAnswer ? VirtualServerPasswordDto.KeyOnly : new VirtualServerPasswordDto(GeneratedPassword ?? req.NewPassword));
     }
 
     /// <inheritdoc/>
@@ -121,6 +142,13 @@ public sealed class FakeVirtualServerGateway : IVirtualServerGateway
     {
         Note(nameof(ListPlansAsync));
         return Task.FromResult(Plans);
+    }
+
+    /// <inheritdoc/>
+    public Task<IReadOnlyList<VirtualServerLocationDto>> ListLocationsAsync(CancellationToken ct)
+    {
+        Note(nameof(ListLocationsAsync));
+        return Task.FromResult(Locations);
     }
 
     /// <inheritdoc/>

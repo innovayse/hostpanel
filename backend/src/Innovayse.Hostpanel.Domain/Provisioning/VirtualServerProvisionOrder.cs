@@ -30,6 +30,18 @@ public record VirtualServerProvisionOrder(
     /// <summary>The image id sent when the product does not name an image; the platform answers whether it can create a server without one.</summary>
     public const string NoImage = "";
 
+    /// <summary>
+    /// Gets the id of the location to create the server in, as the platform's location catalogue lists it, or
+    /// <see langword="null"/> when none is chosen and the plugin uses its own default.
+    /// </summary>
+    public string? LocationId { get; init; }
+
+    /// <summary>
+    /// Gets the canonical SSH public key to authorize for the root user, or <see langword="null"/> for none. Never
+    /// <see langword="null"/> for a platform whose plugin requires one. A public key is not a secret.
+    /// </summary>
+    public string? SshPublicKey { get; init; }
+
     /// <summary>Prints the record without its secret members; see <see cref="SecretMembers"/>.</summary>
     /// <param name="builder">The builder the generated <c>ToString</c> is assembling.</param>
     /// <returns><see langword="true"/> when at least one member was written.</returns>

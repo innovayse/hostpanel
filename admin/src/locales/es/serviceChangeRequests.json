@@ -12,6 +12,8 @@
   "proration": "Prorrateo",
   "invoice": "Factura n.º {id}",
   "note": "Nota",
+  "optionsKept": "Opciones conservadas: {options}",
+  "optionsDropped": "Opciones eliminadas: {options}",
   "empty": "No se encontraron solicitudes de cambio de plan",
   "approve": "Aprobar",
   "reject": "Rechazar",

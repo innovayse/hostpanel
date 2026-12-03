@@ -39,6 +39,8 @@ export enum ApiPath {
   AdminLocations = '/admin/locations',
   /** `/admin/migrations` collection and its members. */
   AdminMigrations = '/admin/migrations',
+  /** `/admin/notification-channels` collection and its members. */
+  AdminNotificationChannels = '/admin/notification-channels',
   /** `/admin/partners` collection and its members. */
   AdminPartners = '/admin/partners',
   /** `/admin/plugins` collection and its members. */
@@ -61,6 +63,8 @@ export enum ApiPath {
   AdminServerOptions = '/admin/servers/options',
   /** `/admin/servers/modules`: the control panel modules a server can use, the host's own and the ones installed plugins declare. */
   AdminServerModules = '/admin/servers/modules',
+  /** `/admin/servers/plugin-settings`: the per-server fields a module's plugin declares, with what a server has saved for them. */
+  AdminServerPluginSettings = '/admin/servers/plugin-settings',
   /** `/admin/release-status`: installed version and latest GitHub release. */
   AdminReleaseStatus = '/admin/release-status',
   /** `/admin/version`: installed version, readable by every staff role. */
@@ -87,6 +91,8 @@ export enum ApiPath {
   AuthLogout = '/auth/logout',
   /** `/billing` collection and its members. */
   Billing = '/billing',
+  /** `/billing/accounting-events` the failed accounting deliveries and their retry. */
+  BillingAccountingEvents = '/billing/accounting-events',
   /** `/billing/billable-items` collection and its members. */
   BillingBillableItems = '/billing/billable-items',
   /** `/billing/quotes` collection and its members. */

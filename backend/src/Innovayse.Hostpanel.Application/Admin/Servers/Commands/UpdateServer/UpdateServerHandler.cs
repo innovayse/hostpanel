@@ -1,3 +1,4 @@
+using Innovayse.Hostpanel.Application.Admin.Servers.Common;
 using Innovayse.Hostpanel.Application.Common.Errors;
 using Innovayse.Hostpanel.Application.Common.Interfaces;
 using Innovayse.Hostpanel.Domain.Servers;
@@ -17,11 +18,16 @@ public sealed class UpdateServerHandler
     /// <summary>The control panel modules a server can be given.</summary>
     private readonly IServerModuleCatalog _modules;
 
+    /// <summary>The per-server fields the module's plugin declares.</summary>
+    private readonly IServerPluginSettingsSchema _pluginSettings;
+
     /// <summary>Initializes the handler.</summary>
     /// <param name="context">The module's data context.</param>
     /// <param name="modules">The control panel modules a server can be given.</param>
-    public UpdateServerHandler(IHostpanelDbContext context, IServerModuleCatalog modules)
+    /// <param name="pluginSettings">The per-server fields the module's plugin declares.</param>
+    public UpdateServerHandler(IHostpanelDbContext context, IServerModuleCatalog modules, IServerPluginSettingsSchema pluginSettings)
     {
+        _pluginSettings = pluginSettings;
         _context = context;
         _modules = modules;
     }
@@ -46,6 +52,13 @@ public sealed class UpdateServerHandler
             return Result.FailureCode(HostpanelErrorCodes.SERVER_MODULE_UNKNOWN);
         }
 
+        // A changed module brings another plugin's fields: the stored values of keys it does not declare are dropped below.
+        var fields = _pluginSettings.For(module);
+        if (!ServerPluginSettingsRules.IsValid(fields, server.PluginSettings, cmd.PluginSettings, cmd.ClearedPluginSettings))
+        {
+            return Result.FailureCode(HostpanelErrorCodes.SERVER_PLUGIN_SETTING_INVALID);
+        }
+
         var details = new ServerDetails(
             cmd.Name, cmd.Endpoint.Hostname, cmd.Endpoint.IpAddress, cmd.Endpoint.AssignedIpAddresses,
             module, cmd.Username, cmd.Credentials, cmd.Endpoint.UseSSL,
@@ -54,6 +67,7 @@ public sealed class UpdateServerHandler
             cmd.NameServers, cmd.Endpoint.AcceptsSelfSignedCertificate, cmd.Endpoint.ApiHost);
 
         server.Reconfigure(details, cmd.Clears ?? ServerCredentialClears.None);
+        server.ConfigurePluginSettings([.. fields.Select(field => field.Key)], cmd.PluginSettings, cmd.ClearedPluginSettings);
         await _context.SaveChangesAsync(ct);
         return Result.Success();
     }

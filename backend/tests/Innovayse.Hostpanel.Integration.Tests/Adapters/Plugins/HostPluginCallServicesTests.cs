@@ -105,7 +105,8 @@ public sealed class HostPluginCallServicesTests(IntegrationTestFactory factory) 
             sp.GetRequiredService<PluginHostingService>(),
             sp.GetRequiredService<IClock>(),
             sp.GetRequiredService<PluginServiceConnectionService>(),
-            sp.GetRequiredService<PluginOrderReadService>());
+            sp.GetRequiredService<PluginOrderReadService>(),
+            sp.GetRequiredService<PluginBillingDocumentsService>());
 
         var over = callServices.Create(PluginCallBinding.WithoutClient(pluginId));
         var other = callServices.Create(PluginCallBinding.WithoutClient(pluginId));

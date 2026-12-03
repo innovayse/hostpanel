@@ -22,6 +22,8 @@ import type { PortalProduct } from '~/types/portalproduct'
 import type { PortalProductGroup } from '~/types/portalproductgroup'
 import type { PortalProductQuery } from '~/types/portalproductquery'
 import type { ProductFeature } from '~/types/productfeature'
+import type { ProductLocation } from '~/types/productlocation'
+import type { ProductOrderRequirements } from '~/types/productrequirements'
 import type { SlidePublic } from '~/types/slidepublic'
 import type { TldPricing } from '~/types/tldpricing'
 import { HttpMethod } from '~/types/httpmethod'
@@ -72,6 +74,29 @@ export const useCatalogApi = () => {
    */
   const fetchDomainProduct = (): Promise<DomainProduct> =>
     read<DomainProduct>('/api/portal/public/products/domain')
+
+  /**
+   * Reads the locations a client may choose when ordering a virtual server product.
+   *
+   * Empty when the product does not let the client choose: it allows no location, or one fixed by staff.
+   *
+   * @param productId - The product being ordered.
+   * @returns The locations, in the product's order.
+   * @throws Whatever `apiFetch` throws.
+   */
+  const fetchProductLocations = (productId: number): Promise<ProductLocation[]> =>
+    read<ProductLocation[]>(`/api/portal/public/products/${productId}/locations`)
+
+  /**
+   * Reads what an order for a product must carry beyond the product and its billing cycle, as its platform asks for it: today
+   * whether the platform creates a server only with an SSH public key.
+   *
+   * @param productId - The product being ordered.
+   * @returns The requirements.
+   * @throws Whatever `apiFetch` throws.
+   */
+  const fetchProductOrderRequirements = (productId: number): Promise<ProductOrderRequirements> =>
+    read<ProductOrderRequirements>(`/api/portal/public/products/${productId}/order-requirements`)
 
   /**
    * Reads the product groups the storefront shows as product families.
@@ -175,6 +200,8 @@ export const useCatalogApi = () => {
   return {
     fetchProducts,
     fetchDomainProduct,
+    fetchProductLocations,
+    fetchProductOrderRequirements,
     fetchProductGroups,
     fetchProductBundles,
     fetchProductFeatures,

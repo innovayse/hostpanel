@@ -162,15 +162,16 @@ const problemsOf = (entry: ContactChannelEntry): string[] =>
       :data-testid="`${testid}-${index}`"
     >
       <UiStack :direction="UiDirection.Row" :align="UiAlignItems.End" wrap>
-        <UiInput
-          :model-value="entry.label"
-          :label="t('settings.storefrontContent.contactChannels.label')"
-          :placeholder="t('settings.storefrontContent.contactChannels.labelHint')"
-          :maxlength="CONTACT_CHANNEL_LABEL_MAX_LENGTH"
-          class="min-w-48 flex-1"
-          :data-testid="`${testid}-${index}-label`"
-          @update:model-value="update(index, { label: textOf($event) })"
-        />
+        <div class="min-w-48 flex-1">
+          <UiInput
+            :model-value="entry.label"
+            :label="t('settings.storefrontContent.contactChannels.label')"
+            :placeholder="t('settings.storefrontContent.contactChannels.labelHint')"
+            :maxlength="CONTACT_CHANNEL_LABEL_MAX_LENGTH"
+            :data-testid="`${testid}-${index}-label`"
+            @update:model-value="update(index, { label: textOf($event) })"
+          />
+        </div>
         <UiStack :direction="UiDirection.Row" :align="UiAlignItems.Center" :gap="UiGap.Xs">
           <UiIcon :markup="CONTACT_CHANNEL_ICON_MARKUP[entry.icon]" :size="UiSize.Md" />
           <UiSelect

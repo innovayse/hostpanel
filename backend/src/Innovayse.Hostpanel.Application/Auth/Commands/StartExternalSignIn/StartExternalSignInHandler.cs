@@ -134,7 +134,8 @@ public sealed class StartExternalSignInHandler
 
         // Used and expired attempts are kept a day for diagnosis and then removed here, so no job is needed.
         var cutoff = now - Retention;
-        await _db.ExternalSignInAttempts.Where(a => a.ExpiresAt < cutoff).ExecuteDeleteAsync(ct);
+        var expired = await _db.ExternalSignInAttempts.Where(a => a.ExpiresAt < cutoff).ToListAsync(ct);
+        _db.ExternalSignInAttempts.RemoveRange(expired);
 
         _db.ExternalSignInAttempts.Add(ExternalSignInAttempt.Start(
             ExternalSignInSecrets.Hash(state),

@@ -468,7 +468,7 @@ public sealed class ReissueMyCertificateHandlerTests(IntegrationTestFactory fact
             Task.FromResult<IReadOnlyList<CertificateProductDto>>([DvProduct]);
 
         /// <inheritdoc />
-        public Task<CertificateOrderStateDto?> OrderAsync(CertificateOrderRequest req, CancellationToken ct) => throw new NotSupportedException();
+        public Task<CertificateOrderStateDto?> OrderAsync(CertificateOrderInstruction req, CancellationToken ct) => throw new NotSupportedException();
 
         /// <inheritdoc />
         public Task<CertificateOrderStateDto?> FindOrderAsync(string serviceReference, CancellationToken ct) =>
@@ -505,13 +505,13 @@ public sealed class ReissueMyCertificateHandlerTests(IntegrationTestFactory fact
         }
 
         /// <inheritdoc />
-        public Task<CertificateOrderStateDto?> RenewAsync(CertificateOrderRequest req, string previousProvisioningRef, CancellationToken ct) =>
+        public Task<CertificateOrderStateDto?> RenewAsync(CertificateOrderInstruction req, string previousProvisioningRef, CancellationToken ct) =>
             throw new NotSupportedException();
 
         /// <inheritdoc />
-        public Task CancelAsync(int serviceId, string provisioningRef, string reason, CancellationToken ct) => throw new NotSupportedException();
+        public Task CancelAsync(CertificateActionInstruction req, CancellationToken ct) => throw new NotSupportedException();
 
         /// <inheritdoc />
-        public Task RevokeAsync(int serviceId, string provisioningRef, string reason, CancellationToken ct) => throw new NotSupportedException();
+        public Task RevokeAsync(CertificateActionInstruction req, CancellationToken ct) => throw new NotSupportedException();
     }
 }

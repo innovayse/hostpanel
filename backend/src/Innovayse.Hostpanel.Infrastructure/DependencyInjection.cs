@@ -21,6 +21,7 @@ using Innovayse.Hostpanel.Infrastructure.Integrations.Migration;
 using Innovayse.Hostpanel.Infrastructure.Integrations.Migration.Settings;
 using Innovayse.Hostpanel.Infrastructure.Integrations.SshAgent;
 using Innovayse.Hostpanel.Infrastructure.Monitoring;
+using Innovayse.Hostpanel.Infrastructure.Notifications;
 using Innovayse.Hostpanel.Infrastructure.Pdf;
 using Innovayse.Hostpanel.Infrastructure.Pdf.Settings;
 using Innovayse.Hostpanel.Infrastructure.Persistence;
@@ -122,6 +123,7 @@ public static class DependencyInjection
         // Secret settings (gateway keys, registrar passwords, the setup token) are encrypted with
         // the same key.
         services.AddSingleton<ISecretSettingCipher, SecretSettingCipher>();
+        services.AddScoped<IExternalSignInSettings, ExternalSignInSettings>();
 
         // Outbound HTTP resilience.
         //
@@ -587,6 +589,7 @@ public static class DependencyInjection
             .ValidateDataAnnotations()
             .ValidateOnStart();
         services.AddScoped<IEmailSender, SmtpEmailSender>();
+        services.AddScoped<IContactNotifier, ChannelContactNotifier>();
         services.AddScoped<TemplateRenderer>();
         // The brand every mail is rendered with, read from the portal.* settings on each render
         // so an operator's change in the admin panel reaches the next mail without a restart.

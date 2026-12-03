@@ -21,7 +21,7 @@ namespace Innovayse.Hostpanel.Application.Certificates.Common;
 /// <param name="ApproverEmail">The approver address for e-mail validation.</param>
 /// <param name="Organization">The organization for an organization or extended validation product.</param>
 /// <param name="ApproverEmails">The approver address per name (the common name or a SAN) for e-mail validation; a name it does not list uses <paramref name="ApproverEmail"/>.</param>
-public sealed record CertificateOrderRequest(
+public sealed record CertificateOrderInstruction(
     int ServiceId,
     string ServiceReference,
     int ClientId,
@@ -37,10 +37,10 @@ public sealed record CertificateOrderRequest(
     CertificateOrganization? Organization,
     IReadOnlyDictionary<string, string>? ApproverEmails = null)
 {
-    /// <summary>Prints the request without the CSR, the client's contact, the approver and the organization.</summary>
+    /// <summary>Prints the instruction without the CSR, the client's contact, the approver and the organization.</summary>
     /// <returns>The printed form.</returns>
     public override string ToString() =>
-        $"{nameof(CertificateOrderRequest)} {{ {nameof(ServiceId)} = {ServiceId}, {nameof(ProductCode)} = {ProductCode}, {nameof(TermMonths)} = {TermMonths} }}";
+        $"{nameof(CertificateOrderInstruction)} {{ {nameof(ServiceId)} = {ServiceId}, {nameof(ProductCode)} = {ProductCode}, {nameof(TermMonths)} = {TermMonths} }}";
 
     /// <summary>Builds the request for a certificate's current order from what it holds.</summary>
     /// <param name="order">The certificate, with a submitted request.</param>
@@ -49,7 +49,7 @@ public sealed record CertificateOrderRequest(
     /// <param name="clientName">The client's name.</param>
     /// <returns>The request.</returns>
     /// <exception cref="InvalidOperationException">The certificate holds no request yet.</exception>
-    public static CertificateOrderRequest For(CertificateOrder order, int clientId, string? clientEmail, string? clientName)
+    public static CertificateOrderInstruction For(CertificateOrder order, int clientId, string? clientEmail, string? clientName)
     {
         ArgumentNullException.ThrowIfNull(order);
         if (order.CsrPem is null || order.CommonName is null || order.DcvMethod is null)
@@ -57,7 +57,7 @@ public sealed record CertificateOrderRequest(
             throw new InvalidOperationException("The certificate holds no submitted request.");
         }
 
-        return new CertificateOrderRequest(
+        return new CertificateOrderInstruction(
             order.ServiceId,
             order.ServiceReference,
             clientId,

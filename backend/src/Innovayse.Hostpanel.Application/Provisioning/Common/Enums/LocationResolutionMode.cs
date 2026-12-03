@@ -1,4 +1,4 @@
-namespace Innovayse.Hostpanel.Application.Provisioning.Common;
+namespace Innovayse.Hostpanel.Application.Provisioning.Common.Enums;
 
 /// <summary>Who a virtual server's location is being resolved for, which decides the checks <see cref="ProductLocationCatalog"/> runs.</summary>
 public enum LocationResolutionMode

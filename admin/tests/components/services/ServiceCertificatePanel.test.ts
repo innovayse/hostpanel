@@ -109,7 +109,7 @@ describe('ServiceCertificatePanel', () => {
   })
 
   it.each([
-    ['AwaitingConfiguration', ServiceStatus.Active, []],
+    ['AwaitingConfiguration', ServiceStatus.Active, ['cancel']],
     ['Submitting', ServiceStatus.Active, ['refresh', 'cancel']],
     ['Pending', ServiceStatus.Active, ['refresh', 'cancel']],
     ['Validating', ServiceStatus.Active, ['refresh', 'cancel']],

@@ -11,7 +11,6 @@ using Innovayse.Hostpanel.Application.IntegrationEvents.Contracts;
 using Innovayse.Hostpanel.Domain.Auth;
 using Innovayse.Hostpanel.Domain.Auth.Enums;
 using Innovayse.Hostpanel.Domain.Fraud.Enums;
-using Innovayse.Hostpanel.Domain.Settings;
 using Innovayse.Hostpanel.Shared.Infrastructure;
 using Innovayse.Hostpanel.Shared.Models;
 using Innovayse.Hostpanel.Shared.MultiTenancy;
@@ -55,6 +54,9 @@ public sealed class CompleteExternalSignInHandler
     /// <summary>Account reads and the passwordless create external sign-in needs.</summary>
     private readonly IExternalSignInAccounts _accounts;
 
+    /// <summary>The operator's external sign-in switches.</summary>
+    private readonly IExternalSignInSettings _settings;
+
     /// <summary>Issues the pending token for accounts with a second factor.</summary>
     private readonly ITwoFactorChallengeService _challenges;
 
@@ -85,6 +87,7 @@ public sealed class CompleteExternalSignInHandler
     /// <param name="cipher">Reveals the stored verifier.</param>
     /// <param name="users">The local accounts.</param>
     /// <param name="accounts">Account reads and the passwordless create.</param>
+    /// <param name="settings">The operator's external sign-in switches.</param>
     /// <param name="challenges">Issues the pending token for accounts with a second factor.</param>
     /// <param name="tokens">Signs the access token.</param>
     /// <param name="bus">The message bus.</param>
@@ -99,6 +102,7 @@ public sealed class CompleteExternalSignInHandler
         ISecretSettingCipher cipher,
         IUserService users,
         IExternalSignInAccounts accounts,
+        IExternalSignInSettings settings,
         ITwoFactorChallengeService challenges,
         IJwtService tokens,
         IMessageBus bus,
@@ -113,6 +117,7 @@ public sealed class CompleteExternalSignInHandler
         _cipher = cipher;
         _users = users;
         _accounts = accounts;
+        _settings = settings;
         _challenges = challenges;
         _tokens = tokens;
         _bus = bus;
@@ -350,12 +355,9 @@ public sealed class CompleteExternalSignInHandler
             return Refused(HostpanelErrorCodes.EXTERNAL_SIGN_IN_ACCOUNT_NOT_FOUND);
         }
 
-        var keys = new[] { SignInSettingKeys.AllowEmailLink, SignInSettingKeys.AllowRegistration };
-        var settings = await _db.Settings.AsNoTracking()
-            .Where(s => keys.Contains(s.Key))
-            .ToDictionaryAsync(s => s.Key, s => s.Value, ct);
-        var allowEmailLink = SignInSettingKeys.IsOn(settings.GetValueOrDefault(SignInSettingKeys.AllowEmailLink));
-        var allowRegistration = SignInSettingKeys.IsOn(settings.GetValueOrDefault(SignInSettingKeys.AllowRegistration));
+        var policy = await _settings.ReadAsync(ct);
+        var allowEmailLink = policy.AllowEmailLink;
+        var allowRegistration = policy.AllowRegistration;
 
         var local = await _accounts.FindByEmailAsync(identity.Email, ct);
         if (local is not null)

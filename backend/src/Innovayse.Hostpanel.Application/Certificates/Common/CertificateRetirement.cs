@@ -94,7 +94,7 @@ public sealed class CertificateRetirement
         if (reference is not null)
         {
             var cancelled = await PanelCall.RunAsync(
-                () => gateway.CancelAsync(order.ServiceId, reference, reason, ct),
+                () => gateway.CancelAsync(new CertificateActionInstruction(order.ServiceId, reference, reason), ct),
                 _logger, "Cancelling a certificate order", order.ServiceId, server.Id, ct,
                 HostpanelErrorCodes.SERVICE_CERTIFICATE_UPSTREAM_FAILED);
             if (cancelled.IsFailure)
@@ -132,7 +132,7 @@ public sealed class CertificateRetirement
         }
 
         var revoked = await PanelCall.RunAsync(
-            () => _gateways.CreateFor(server).RevokeAsync(order.ServiceId, reference, reason, ct),
+            () => _gateways.CreateFor(server).RevokeAsync(new CertificateActionInstruction(order.ServiceId, reference, reason), ct),
             _logger, "Revoking a certificate", order.ServiceId, server.Id, ct,
             HostpanelErrorCodes.SERVICE_CERTIFICATE_UPSTREAM_FAILED);
         if (revoked.IsFailure)

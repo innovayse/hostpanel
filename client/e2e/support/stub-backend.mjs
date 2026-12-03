@@ -643,6 +643,16 @@ const route = (method, path, body, res, query = new URLSearchParams(), language 
     send(res, 200, wanted)
     return true
   }
+  // What the configure page reads next to the product: a plain product lets the client choose no location and asks for
+  // nothing beyond the cycle.
+  if (isGet && /^\/api\/public\/products\/\d+\/locations$/.test(path)) {
+    send(res, 200, [])
+    return true
+  }
+  if (isGet && /^\/api\/public\/products\/\d+\/order-requirements$/.test(path)) {
+    send(res, 200, { sshKeyRequired: false })
+    return true
+  }
   if (isGet && path === '/api/public/product-bundles') {
     send(res, 200, [BUNDLE])
     return true

@@ -189,9 +189,9 @@ describe('ProductVirtualServerFields', () => {
     stubPlatformWithLocations()
     const wrapper = await mountFields([serverDto({ id: 2, module: 'hestiacp' })], { locationIds: ['loc-fra'] })
 
-    const plan = wrapper.get('[data-testid="product-form-plan"]').text()
-    expect(plan).toContain('Small')
-    expect(plan).not.toContain('Large')
+    const offered = (wrapper.findComponent({ name: 'UiSelect' }).props('options') as { value: string }[]).map(option => option.value)
+    expect(offered).toContain('Small')
+    expect(offered).not.toContain('Large')
   })
 
   it('keeps a location that does not offer the chosen plan from being ticked', async () => {

@@ -128,7 +128,7 @@ public sealed class CertificateOrderProcessor
         }
 
         var client = await _bus.GetRequiredClientBriefAsync(clientId, withEmail: true, ct);
-        var request = CertificateOrderRequest.For(order, clientId, client.Email, $"{client.FirstName} {client.LastName}".Trim());
+        var request = CertificateOrderInstruction.For(order, clientId, client.Email, $"{client.FirstName} {client.LastName}".Trim());
         var gateway = _gateways.CreateFor(server);
         var previous = order.PreviousProvisioningRef;
 

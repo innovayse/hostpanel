@@ -42,7 +42,8 @@ const fillOrganization = async (page: import('@playwright/test').Page): Promise<
   await page.getByTestId('service-certificate-org-city').fill('Berlin')
   await page.getByTestId('service-certificate-org-country').fill('de')
   await page.getByTestId('service-certificate-org-phone').fill('+4930123456')
-  await page.getByTestId('service-certificate-org-contact-name').fill('Ada Example')
+  await page.getByTestId('service-certificate-org-given-name').fill('Ada')
+  await page.getByTestId('service-certificate-org-family-name').fill('Example')
   await page.getByTestId('service-certificate-org-contact-email').fill('ada@example.com')
   await page.getByTestId('service-certificate-org-contact-phone').fill('+4930123457')
 }

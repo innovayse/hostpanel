@@ -390,8 +390,9 @@ public sealed class SdkContractTests
             .Select(m => m.GetParameters().Select(p => p.ParameterType).ToArray())
             .Should().ContainEquivalentOf(new[] { typeof(RefundInstruction), typeof(CancellationToken) });
         // SDK 3.11.0 added TransactionId, the id the plugin itself reported when the payment became paid.
+        // SDK 3.19.0 added Currency, the numeric ISO 4217 code of the currency the payment was taken in.
         typeof(RefundInstruction).GetProperties().Select(p => p.Name).Should().BeEquivalentTo(
-            "GatewayOrderId", "AmountMinor", "RefundId", "AlreadyRefundedMinor", "TransactionId");
+            "GatewayOrderId", "AmountMinor", "RefundId", "AlreadyRefundedMinor", "TransactionId", "Currency");
         typeof(IPaymentPlugin).IsAssignableFrom(typeof(IPaymentCancelPlugin)).Should().BeTrue();
         typeof(IPaymentCancelPlugin).GetMethods().Select(m => m.Name).Should().BeEquivalentTo("CancelPaymentAsync");
         typeof(PaymentCancelResult).GetProperties().Select(p => p.Name).Should().BeEquivalentTo("Outcome", "GatewayReference");
@@ -742,9 +743,10 @@ public sealed class SdkContractTests
     {
         // SDK 3.5.0 added PaymentInstruction.SavePaymentMethod and GatewayPaymentStatus.SavedMethod.
         // SDK 3.11.0 added the payer and invoice details, all optional init members.
+        // SDK 3.19.0 added Currency, the numeric ISO 4217 code the amount is in.
         typeof(PaymentInstruction).GetProperties().Select(p => p.Name).Should().BeEquivalentTo(
             "OrderNumber", "AmountMinor", "ReturnUrl", "Description", "Language", "SavePaymentMethod", "CustomerRef", "PayerEmail",
-            "BillingCountry", "PayerName", "PayerPhone", "ClientTaxId", "DueAt", "Lines", "CallbackBaseUrl");
+            "BillingCountry", "PayerName", "PayerPhone", "ClientTaxId", "DueAt", "Lines", "CallbackBaseUrl", "Currency");
         // SDK 3.7.0 added PaymentSession.FormPost and PaymentSession.Kind.
         typeof(PaymentSession).GetProperties().Select(p => p.Name).Should().BeEquivalentTo("GatewayOrderId", "RedirectUrl", "FormPost", "Kind");
         typeof(GatewayPaymentStatus).GetProperties().Select(p => p.Name).Should().BeEquivalentTo(

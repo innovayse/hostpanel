@@ -60,7 +60,6 @@ public static class DependencyInjection
         services.AddScoped<SignOnEmailChangeDetector>();
         services.AddScoped<MyNotificationConsentReader>();
         services.AddScoped<NotificationDispatcher>();
-        services.AddScoped<IContactNotifier, ChannelContactNotifier>();
 
         // The accounting sync: one pass of its dispatch, and the document reader the dispatch and the plugin host API share.
         services.AddScoped<BillingDocumentReader>();

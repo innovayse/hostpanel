@@ -18,7 +18,7 @@ public interface ICertificateGateway
     /// <param name="req">The order.</param>
     /// <param name="ct">Cancellation token.</param>
     /// <returns>The order, or <see langword="null"/> when the authority accepted it but has not named an order yet.</returns>
-    public Task<CertificateOrderStateDto?> OrderAsync(CertificateOrderRequest req, CancellationToken ct);
+    public Task<CertificateOrderStateDto?> OrderAsync(CertificateOrderInstruction req, CancellationToken ct);
 
     /// <summary>Finds the order placed under a host reference.</summary>
     /// <param name="serviceReference">The host's reference.</param>
@@ -51,21 +51,17 @@ public interface ICertificateGateway
     /// <param name="previousProvisioningRef">The authority's reference of the order it renews.</param>
     /// <param name="ct">Cancellation token.</param>
     /// <returns>The new order, or <see langword="null"/> when the authority has not named it yet.</returns>
-    public Task<CertificateOrderStateDto?> RenewAsync(CertificateOrderRequest req, string previousProvisioningRef, CancellationToken ct);
+    public Task<CertificateOrderStateDto?> RenewAsync(CertificateOrderInstruction req, string previousProvisioningRef, CancellationToken ct);
 
     /// <summary>Cancels an order that is not issued. An order already cancelled, or one the authority does not hold, is a success.</summary>
-    /// <param name="serviceId">The client service.</param>
-    /// <param name="provisioningRef">The authority's reference.</param>
-    /// <param name="reason">The host's reason.</param>
+    /// <param name="req">The order to cancel and why.</param>
     /// <param name="ct">Cancellation token.</param>
     /// <returns>A task that completes when it is cancelled.</returns>
-    public Task CancelAsync(int serviceId, string provisioningRef, string reason, CancellationToken ct);
+    public Task CancelAsync(CertificateActionInstruction req, CancellationToken ct);
 
     /// <summary>Revokes an issued certificate. Irreversible. A certificate already revoked is a success.</summary>
-    /// <param name="serviceId">The client service.</param>
-    /// <param name="provisioningRef">The authority's reference.</param>
-    /// <param name="reason">The host's reason.</param>
+    /// <param name="req">The certificate to revoke and why.</param>
     /// <param name="ct">Cancellation token.</param>
     /// <returns>A task that completes when it is revoked.</returns>
-    public Task RevokeAsync(int serviceId, string provisioningRef, string reason, CancellationToken ct);
+    public Task RevokeAsync(CertificateActionInstruction req, CancellationToken ct);
 }

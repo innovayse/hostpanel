@@ -14,6 +14,7 @@ What changed in each release, in short. The full list, with every fix, is in [CH
 
 **Changed**
 
+- On an invoice, the claim link of a pending gateway refund shows the host it opens.
 - Analytics is vendor-neutral: set an analytics script address instead of a Google Tag Manager id.
 - The shipped edges route `/api/portal/*` to the client portal.
 

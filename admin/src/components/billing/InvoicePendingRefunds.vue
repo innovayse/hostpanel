@@ -82,6 +82,17 @@ const claimHref = (refund: PendingGatewayRefund): string | null => {
 }
 
 /**
+ * The host the claim link leads to, shown as the link's text so the cell holds data, not a button-like label.
+ *
+ * @param refund - The refund.
+ * @returns The host of the link; empty when there is no link to show.
+ */
+const claimHost = (refund: PendingGatewayRefund): string => {
+  const href = claimHref(refund)
+  return href === null ? '' : new URL(href).host
+}
+
+/**
  * The row actions of a refund: Check now on a pending refund of an editable invoice, none otherwise.
  *
  * @param refund - The refund of the row.
@@ -173,8 +184,9 @@ const check = async (refund: PendingGatewayRefund): Promise<void> => {
             v-if="claimHref(refund) !== null"
             :href="claimHref(refund) ?? undefined"
             external
+            :aria-label="t('billing.invoicePendingRefunds.openClaimLink')"
             :data-testid="`billing-invoice-pending-refund-claim-${refund.id}`"
-          >{{ t('billing.invoicePendingRefunds.openClaimLink') }}</UiLink>
+          >{{ claimHost(refund) }}</UiLink>
           <template v-else>{{ EMPTY_VALUE }}</template>
         </UiTableCell>
         <UiTableCell actions>

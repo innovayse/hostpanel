@@ -35,6 +35,7 @@ Upgrade notes, read before upgrading:
 
 ### Changed
 
+- Admin invoice page: the link of a pending gateway refund that the client must claim now shows the host it opens, with the old wording as its accessible name, so staff see where it leads before following it.
 - Analytics is vendor-neutral. The Google Tag Manager id setting (`portal.analytics.gtm_id`, `NUXT_PUBLIC_PORTAL_GTM_ID`) is replaced by an analytics script address (`portal.analytics.script_url`, `NUXT_PUBLIC_PORTAL_ANALYTICS_SCRIPT_URL`, `https://` only) that loads after the visitor accepts all cookies; a migration converts a saved GTM id into the matching address. The edge CSP no longer names Google or Yandex hosts: add the script's origin (and any host it sends data to) to `EDGE_CLIENT_CSP_SOURCES`. The script is loaded as-is, so a tag that needs an initialisation snippet (GTM's `dataLayer` start event) no longer fires its page-load triggers until the operator serves a self-contained script.
 
 ### Removed

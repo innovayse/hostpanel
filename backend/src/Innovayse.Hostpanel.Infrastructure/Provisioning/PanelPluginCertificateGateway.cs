@@ -95,7 +95,7 @@ public sealed class PanelPluginCertificateGateway : ICertificateGateway
     }
 
     /// <inheritdoc/>
-    public async Task<CertificateOrderStateDto?> OrderAsync(CertificateOrderRequest req, CancellationToken ct)
+    public async Task<CertificateOrderStateDto?> OrderAsync(CertificateOrderInstruction req, CancellationToken ct)
     {
         ArgumentNullException.ThrowIfNull(req);
 
@@ -169,7 +169,7 @@ public sealed class PanelPluginCertificateGateway : ICertificateGateway
     }
 
     /// <inheritdoc/>
-    public async Task<CertificateOrderStateDto?> RenewAsync(CertificateOrderRequest req, string previousProvisioningRef, CancellationToken ct)
+    public async Task<CertificateOrderStateDto?> RenewAsync(CertificateOrderInstruction req, string previousProvisioningRef, CancellationToken ct)
     {
         ArgumentNullException.ThrowIfNull(req);
         ArgumentException.ThrowIfNullOrWhiteSpace(previousProvisioningRef);
@@ -182,11 +182,11 @@ public sealed class PanelPluginCertificateGateway : ICertificateGateway
     }
 
     /// <inheritdoc/>
-    public async Task CancelAsync(int serviceId, string provisioningRef, string reason, CancellationToken ct)
+    public async Task CancelAsync(CertificateActionInstruction req, CancellationToken ct)
     {
         var result = await RunAsync(
             nameof(IProvisioningCertificatePlugin.CancelAsync),
-            (plugin, server, token) => plugin.CancelAsync(new CertificateActionContext(server, new PanelService(serviceId, provisioningRef), reason), token),
+            (plugin, server, token) => plugin.CancelAsync(new CertificateActionContext(server, new PanelService(req.ServiceId, req.ProvisioningRef), req.Reason), token),
             ct);
 
         // An order the authority does not hold is not there to cancel, which is what was asked.
@@ -199,11 +199,11 @@ public sealed class PanelPluginCertificateGateway : ICertificateGateway
     }
 
     /// <inheritdoc/>
-    public async Task RevokeAsync(int serviceId, string provisioningRef, string reason, CancellationToken ct)
+    public async Task RevokeAsync(CertificateActionInstruction req, CancellationToken ct)
     {
         var result = await RunAsync(
             nameof(IProvisioningCertificatePlugin.RevokeAsync),
-            (plugin, server, token) => plugin.RevokeAsync(new CertificateActionContext(server, new PanelService(serviceId, provisioningRef), reason), token),
+            (plugin, server, token) => plugin.RevokeAsync(new CertificateActionContext(server, new PanelService(req.ServiceId, req.ProvisioningRef), req.Reason), token),
             ct);
         result.Outcome.EnsureDone(result.Reason);
     }
@@ -243,7 +243,7 @@ public sealed class PanelPluginCertificateGateway : ICertificateGateway
     /// <param name="req">The host's order.</param>
     /// <param name="server">The connection.</param>
     /// <returns>The context.</returns>
-    private CertificateOrderContext ToContext(CertificateOrderRequest req, PanelServerConnection server)
+    private CertificateOrderContext ToContext(CertificateOrderInstruction req, PanelServerConnection server)
     {
         return new CertificateOrderContext(
             server,

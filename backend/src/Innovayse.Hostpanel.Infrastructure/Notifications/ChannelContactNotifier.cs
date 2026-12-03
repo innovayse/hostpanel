@@ -1,9 +1,10 @@
 using Hostpanel.Sdk.Plugins.Notifications;
 using Innovayse.Hostpanel.Application.Common.Interfaces;
+using Innovayse.Hostpanel.Application.Notifications.Channels;
 using Innovayse.Hostpanel.Application.Support.Common;
 using Microsoft.Extensions.Logging;
 
-namespace Innovayse.Hostpanel.Application.Notifications.Channels;
+namespace Innovayse.Hostpanel.Infrastructure.Notifications;
 
 /// <summary>
 /// Announces a contact form enquiry on the notification channels that receive <c>contact.message</c>, through the

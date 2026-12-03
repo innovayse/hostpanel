@@ -202,6 +202,7 @@ public sealed class OrderItem : BaseEntity
     /// <paramref name="firstPaymentAmount"/> and <paramref name="recurringAmount"/> are the product's alone.
     /// </param>
     /// <param name="locationId">The location the line's virtual server is created in; <see langword="null"/> for the platform's default.</param>
+    /// <param name="licenceBinding">The IP address or host name a licence line's licence is bound to, already normalised; <see langword="null"/> for none.</param>
     /// <param name="sshPublicKey">The SSH public key the line's virtual server is created with, kept in its canonical form; <see langword="null"/> for none.</param>
     /// <returns>A new pending <see cref="OrderItem"/>.</returns>
     /// <exception cref="DomainRuleException">Options, a location or an SSH key were given on a domain line, or the key is not a valid public key.</exception>

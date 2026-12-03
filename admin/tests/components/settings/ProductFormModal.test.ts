@@ -691,7 +691,7 @@ describe('ProductFormModal', () => {
       expect(payload.provisionAsReseller).toBe(true)
     })
 
-    it('hides the choice and sends it off when the group's panel plugin has no reseller support', async () => {
+    it("hides the choice and sends it off when the group's panel plugin has no reseller support", async () => {
       stubRouteTable(listsWithPanel(false))
       const { wrapper } = await mountScreen(ProductFormModal, { product: { ...stored, serverGroupId: 1, provisionAsReseller: true }, groups, saving: false })
 

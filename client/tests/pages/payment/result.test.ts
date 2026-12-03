@@ -176,7 +176,7 @@ describe('payment result page', () => {
     expect(invoice.find('[data-testid="payment-try-again"]').attributes('href')).toBe(localized(clientInvoicePayPath(9)))
   })
 
-  it('tells a declined payer why, in the page's own words, from the gateway-neutral reason', async () => {
+  it("tells a declined payer why, in the page's own words, from the gateway-neutral reason", async () => {
     table[invoiceCheck(9)] = { body: { state: GatewayPaymentState.Declined, failureReason: GatewayFailureReason.InsufficientFunds } }
 
     const invoice = await mountResult(ResultTitle.Declined, { invoice: '9' })

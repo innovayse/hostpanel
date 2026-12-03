@@ -253,9 +253,9 @@ public sealed class PendingGatewayRefund : BaseEntity, IAggregateRoot
     }
 
     /// <summary>Checks a required text.</summary>
-    /// <param name="value">The text.</param>
+    /// <param name="value">The text to check.</param>
     /// <param name="max">The longest allowed length.</param>
-    /// <returns>The text.</returns>
+    /// <returns>The same text, once checked.</returns>
     private static string Required(string value, int max)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(value);

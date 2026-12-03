@@ -63,7 +63,6 @@ public sealed class ServiceChangeRequest : BaseEntity
     /// <summary>Gets a value indicating whether the request still blocks another one for the same service.</summary>
     public bool IsOpen => Status is ServiceChangeStatus.Pending or ServiceChangeStatus.Approved;
 
-    /// <summary>EF Core parameterless constructor: do not call directly.</summary>
     /// <summary>
     /// Gets the service's configurable options as the request treats them: carried over to the new plan at its prices,
     /// or dropped. <see cref="NewRecurringAmount"/> already includes the carried ones.
@@ -74,6 +73,7 @@ public sealed class ServiceChangeRequest : BaseEntity
     public IReadOnlyList<ServiceOptionTerms> CarriedOptionTerms =>
         _options.Where(o => o.IsCarried).Select(o => o.ToTerms()).ToList();
 
+    /// <summary>EF Core parameterless constructor: do not call directly.</summary>
     private ServiceChangeRequest() { }
 
     /// <summary>Creates a pending request.</summary>

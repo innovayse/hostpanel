@@ -456,6 +456,8 @@ if (call.Host is IPluginHostPaymentApi payment)
 (`storedCredentials`՝ `Payment`-ից տարբեր տեսակի վրա, `virtualServer`՝ `Registrar`-ի վրա) կամ capability-ն առանց այն capability-ի, որ նա
 պահանջում է (`virtualServerSnapshots` առանց `virtualServer`-ի), մերժվում է նույն կերպ (`PLUGIN_CAPABILITY_NOT_ALLOWED`)։
 
+`serverSettings` հայտարարող մանիֆեստը առանց `provisioningPanel`-ի կամ `virtualServer`-ի մերժվում է `PLUGIN_MANIFEST_SERVER_SETTINGS_NOT_ALLOWED`-ով, իսկ սերվերի կարգավորման սխալ կամ կրկնվող բանալին կամ `connectionRole` նշող կարգավորումը՝ `PLUGIN_MANIFEST_SERVER_SETTING_KEY_INVALID`-ով։
+
 Հայտարարված capability-ն ստուգվում է դասի դեմ պլագինը ակտիվացնելիս։ Եթե դասը չի իրականացնում
 capability-ի խոստացած ինտերֆեյսը, պլագինը ոչ մի բանի համար չի ակտիվանում, ներառյալ իր սեփական տեսակի կանչերը. վճարային
 պլագինը, որը հայտարարում է `storedCredentials`՝ առանց `IStoredCredentialPlugin`-ը իրականացնելու, վճարումներ չի ընդունում, իսկ
@@ -766,6 +768,21 @@ id-ն պատասխանում չի լինում։ Արտադրանքն ունի �
 ## Բլոկների դասավորությունը {#layout-of-blocks}
 
 Պանելը բլոկները դասավորում է ըստ տեսակի, view-ում ոչինչ սահմանել պետք չէ։ Իրար հաջորդող `stat` բլոկները կազմում են սալիկների մեկ ցանց, իսկ `format: "badge"` ունեցող `stat`-ը արժեքը ցույց է տալիս որպես բեյջ։ Իրար հաջորդող `link` բլոկները կազմում են եզրագծով կոճակների մեկ փաթաթվող շարք, իսկ պանելից դուրս տանող հղումը նշվում է արտաքին հղման պատկերակով։ `header` բլոկը պլագինի էջում էջի վերնագիրն է, իսկ հոսթ էջի վիջեթի ներսում դառնում է բաժնի կոմպակտ վերնագիր։ `tabs` բլոկի ներդիրների շարքը ոլորվում է կողքերով, եթե ներդիրները չեն տեղավորվում։
+
+`source` կարդացող բեյջ `stat`-ը կարող է բեյջը գունավորել ըստ պատասխանի՝ `toneWhen`-ով (SDK 3.20.0, հոսթ 0.12.0)․ 1-ից 20 կանոնների ցուցակ, յուրաքանչյուրը ճիշտ `{ "field", "equals", "tone" }`։ `field`-ը կետերով ուղի է բլոկի սեփական `source` երթուղու պատասխանում (ցուցադրվող դաշտը կամ ցանկացած այլ դաշտ), `equals`-ը մեկ արժեք է կամ արժեքների ցուցակ, որոնք համեմատվում են ճիշտ այնպես, ինչպես `visibleWhen`-ում, իսկ `tone`-ը `neutral`, `info`, `success`, `warning`, `danger` կամ `primary` է։ Տոնը տալիս է առաջին կատարված կանոնը, իսկ եթե ոչ մեկը չի կատարվում, բեյջը մնում է չեզոք։ Կանոնները կարդում են նույն պատասխանը, ինչ արժեքը, ուստի լրացուցիչ հարցում չկա։ `toneWhen`-ը ցանկացած այլ տեղում կամ առանց `source`-ի կամ առանց `badge` ձևաչափի `stat`-ի վրա մերժվում է տեղադրման ժամանակ՝ `PLUGIN_VIEW_CONDITION_INVALID`-ով։
+
+```json
+{
+  "kind": "stat",
+  "label": "admin.status",
+  "format": "badge",
+  "source": { "route": { "method": "get", "path": "/overview" }, "field": "status" },
+  "toneWhen": [
+    { "field": "connected", "equals": true, "tone": "success" },
+    { "field": "connected", "equals": false, "tone": "danger" }
+  ]
+}
+```
 
 ## Տեսքի վիճակ {#view-state}
 

@@ -1,3 +1,4 @@
+using Hostpanel.Sdk.Plugins.Enums;
 using Hostpanel.Sdk.Plugins.VirtualServers;
 using Innovayse.Hostpanel.Application.Provisioning.Common;
 using AppProtocol = Innovayse.Hostpanel.Application.Provisioning.Common.Enums.VirtualServerConsoleProtocol;

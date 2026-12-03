@@ -764,7 +764,7 @@ public sealed class SdkContractTests
 
     /// <summary>
     /// <see cref="GatewayPaymentState"/> was released with implicit numbers, so 0, 1 and 2 are a contract a
-    /// stored or serialised value depends on and must never be renumbered.
+    /// stored or serialised value depends on and must never be renumbered. SDK 3.19.0 appended <c>Reversed</c> as 3.
     /// </summary>
     [Fact]
     public void GatewayPaymentState_KeepsItsReleasedValues()

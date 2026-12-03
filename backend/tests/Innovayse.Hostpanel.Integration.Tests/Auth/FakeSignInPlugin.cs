@@ -1,3 +1,4 @@
+using Hostpanel.Sdk.Plugins.Enums;
 using Hostpanel.Sdk.Plugins.SignIn;
 
 namespace Innovayse.Hostpanel.Integration.Tests.Auth;

@@ -27,7 +27,7 @@ Development և Testing միջավայրերից բացի մնացած բոլոր
 
 ### Վստահելի բանալիներ {#trusted-keys}
 
-Սերվերը վստահում է երկու տեղում թվարկված հանրային բանալիներին։ Պահպանողների բանալիները սերվերի հետ գալիս են `PluginSigning:MaintainerKeys` բաժնում (բանալու id՝ `official-innovayse-2026`, որը ստորագրում է Innovayse-ի պլագինները)։ Ձերը ավելացնում եք `PluginSigning:OperatorKeys` բաժնում, օրինակ՝ միջավայրի փոփոխականներով.
+Սերվերը վստահում է երկու տեղում թվարկված հանրային բանալիներին։ Պահպանողների բանալիները սերվերի հետ գալիս են `PluginSigning:MaintainerKeys` բաժնում (բանալիների id-ներ՝ `official-innovayse-2026c`, որը ստորագրում է Innovayse-ի պլագինները 2026 թ. նոյեմբերից, և `official-innovayse-2026`, որը ստորագրել է ավելի վաղ թողարկումները)։ Ձերը ավելացնում եք `PluginSigning:OperatorKeys` բաժնում, օրինակ՝ միջավայրի փոփոխականներով.
 
 ```text
 PluginSigning__OperatorKeys__0__KeyId=my-company-2026

@@ -27,6 +27,7 @@ What changed in each release, in short. The full list, with every fix, is in [CH
 
 - Every alternative name of a pasted certificate signing request is read and ordered, not only the common name.
 - The client data export lists consents in a fixed order.
+- A gateway order read no longer mistakes another payment on the invoice for the payment of its own gateway session.
 
 ## 0.11.1 (2026-12-03) {#v0-11-1}
 

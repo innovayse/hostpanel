@@ -185,7 +185,7 @@ public sealed class ReadGatewayOrderHandler
 
         // Only the payment of the session whose status was read is reversed: other sessions of the same gateway that paid
         // part of the invoice keep theirs. Its payments are recorded under its order id or a transaction id of its own.
-        var sessionReferences = SessionReferences(orderId, status, invoice.GatewayTransactionId);
+        var sessionReferences = SessionReferences(orderId, status, invoice.GatewaySessionPaymentReference);
 
         // The session holds nothing on the invoice any more (its payment was already reversed, or it never paid): whatever
         // the gateway now says of it takes no money from the invoice, so there is nothing to reverse and nothing to tell.
@@ -309,8 +309,8 @@ public sealed class ReadGatewayOrderHandler
 
     /// <summary>
     /// The references the payments of one gateway session can be recorded under: the session's order id, the transaction id
-    /// the gateway reports for it now, and the reference of the payment that settled the invoice. The invoice keeps the
-    /// session that settled it, so that reference is this session's own payment; a gateway that reports no transaction id
+    /// the gateway reports for it now, and the reference of the payment this session's own completion settled the invoice
+    /// under (never one taken by another path or session), so that reference is this session's own payment; a gateway that reports no transaction id
     /// with a reversal is still matched to the payment it took. Payments of other sessions are recorded under their own
     /// references and never match.
     /// </summary>

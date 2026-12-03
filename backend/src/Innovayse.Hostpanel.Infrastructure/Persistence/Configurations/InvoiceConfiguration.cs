@@ -40,6 +40,7 @@ public sealed class InvoiceConfiguration : IEntityTypeConfiguration<Invoice>
 
         builder.Property(x => x.Total).HasColumnType("numeric(18,4)").IsRequired();
         builder.Property(x => x.GatewayTransactionId).HasMaxLength(255);
+        builder.Property(x => x.GatewaySessionPaymentReference).HasMaxLength(255);
         builder.Property(x => x.Notes).HasMaxLength(2000);
         builder.Property(x => x.InvoiceDate).IsRequired();
         builder.Property(x => x.PaymentMethod).HasMaxLength(100);

@@ -228,22 +228,22 @@ public sealed class AccountingEventDispatcher
             .Where(AccountingEventRecord.DueFilter(now))
             .Where(r => pluginIds.Contains(r.PluginId))
             .Where(r => !unfinished.Any(e => e.PluginId == r.PluginId
-                && (((e.DocumentVersion == r.DocumentVersion && r.DocumentVersion != 0)
+                && ((((e.DocumentVersion == r.DocumentVersion && r.DocumentVersion != 0)
                         ? (e.Kind == AccountingEventKind.InvoiceIssued || e.Kind == AccountingEventKind.CreditNoteIssued ? 0
                             : e.Kind == AccountingEventKind.InvoiceUpdated ? 1
                             : e.Kind == AccountingEventKind.PaymentRecorded || e.Kind == AccountingEventKind.PaymentReversed ? 2
                             : e.Kind == AccountingEventKind.InvoicePaid || e.Kind == AccountingEventKind.CreditNoteApplied ? 3
                             : e.Kind == AccountingEventKind.Refunded ? 4
                             : 5)
-                        : 0) * RankStride + e.Id)
-                    < (((e.DocumentVersion == r.DocumentVersion && r.DocumentVersion != 0)
+                        : 0) * RankStride) + e.Id)
+                    < ((((e.DocumentVersion == r.DocumentVersion && r.DocumentVersion != 0)
                         ? (r.Kind == AccountingEventKind.InvoiceIssued || r.Kind == AccountingEventKind.CreditNoteIssued ? 0
                             : r.Kind == AccountingEventKind.InvoiceUpdated ? 1
                             : r.Kind == AccountingEventKind.PaymentRecorded || r.Kind == AccountingEventKind.PaymentReversed ? 2
                             : r.Kind == AccountingEventKind.InvoicePaid || r.Kind == AccountingEventKind.CreditNoteApplied ? 3
                             : r.Kind == AccountingEventKind.Refunded ? 4
                             : 5)
-                        : 0) * RankStride + r.Id)
+                        : 0) * RankStride) + r.Id)
                 && (e.InvoiceId ?? e.DeletedInvoiceId) == (r.InvoiceId ?? r.DeletedInvoiceId)
                 && (e.CreditNoteId ?? e.DeletedCreditNoteId) == (r.CreditNoteId ?? r.DeletedCreditNoteId)))
             .OrderBy(r => r.NextAttemptAt)

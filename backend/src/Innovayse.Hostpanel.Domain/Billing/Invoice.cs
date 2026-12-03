@@ -130,6 +130,13 @@ public sealed class Invoice : BaseEntity, IAggregateRoot
     /// <summary>Gets the payment gateway transaction reference; null until paid.</summary>
     public string? GatewayTransactionId { get; private set; }
 
+    /// <summary>
+    /// Gets the reference the stored gateway session's own payment settled the invoice under; null when the invoice was
+    /// settled any other way (stored charge, manual payment, credit) or is not settled. Unlike
+    /// <see cref="GatewayTransactionId"/>, which any payment path sets, it names the payment of the session that is read.
+    /// </summary>
+    public string? GatewaySessionPaymentReference { get; private set; }
+
     /// <summary>Gets the external system ID (e.g. source system invoice ID) used for migration deduplication.</summary>
     public string? ExternalId { get; private set; }
 
@@ -1089,6 +1096,7 @@ public sealed class Invoice : BaseEntity, IAggregateRoot
     /// <param name="reference">Reference of the payment.</param>
     /// <param name="paidAt">When the payment was received (UTC).</param>
     /// <param name="source">Where the payment came from: <see cref="TransactionSource.Manual"/> (staff settled it) or <see cref="TransactionSource.GatewayPayment"/> for money a gateway took.</param>
+    /// <param name="throughGatewaySession">True only when the stored gateway session's own completion takes the payment; it is then remembered in <see cref="GatewaySessionPaymentReference"/>.</param>
     /// <remarks>
     /// A stored hosted-gateway session is kept whichever path settles the invoice. When the session
     /// took the money, refunds find that gateway through it; when another path paid first, a payment
@@ -1099,7 +1107,11 @@ public sealed class Invoice : BaseEntity, IAggregateRoot
     /// <returns>The ledger row, or <see langword="null"/> when nothing was due (a zero total).</returns>
     /// <exception cref="DomainRuleException">The invoice is not Unpaid or Overdue.</exception>
     public Transaction? Settle(
-        string paymentMethod, string reference, DateTimeOffset paidAt, TransactionSource source)
+        string paymentMethod,
+        string reference,
+        DateTimeOffset paidAt,
+        TransactionSource source,
+        bool throughGatewaySession = false)
     {
         EnsurePayable();
 
@@ -1107,6 +1119,7 @@ public sealed class Invoice : BaseEntity, IAggregateRoot
         if (taken <= 0)
         {
             ApplyPaid(reference, paidAt);
+            RecordSessionPayment(reference, throughGatewaySession);
             return null;
         }
 
@@ -1116,7 +1129,22 @@ public sealed class Invoice : BaseEntity, IAggregateRoot
             Id, paidAt, paymentMethod, reference, taken, InvoiceTransactionType.Payment, 0m, null));
         PaymentMethod ??= paymentMethod;
         ApplyPaid(reference, paidAt);
+        RecordSessionPayment(reference, throughGatewaySession);
         return Transaction.CreateInvoicePayment(this, paidAt, paymentMethod, reference, taken, 0m, source);
+    }
+
+    /// <summary>
+    /// Remembers the reference the stored gateway session's own payment settled the invoice under, so a later read of that
+    /// session finds its payment and never another one taken through the same gateway.
+    /// </summary>
+    /// <param name="reference">Reference of the payment that settled the invoice.</param>
+    /// <param name="throughGatewaySession">Whether the payment came through the stored gateway session's completion.</param>
+    private void RecordSessionPayment(string reference, bool throughGatewaySession)
+    {
+        if (throughGatewaySession)
+        {
+            GatewaySessionPaymentReference = reference;
+        }
     }
 
     /// <summary>
@@ -1232,6 +1260,7 @@ public sealed class Invoice : BaseEntity, IAggregateRoot
     /// <summary>Clears the stored hosted-gateway session fields and the reconciliation bookkeeping of that session.</summary>
     private void ClearGatewaySession()
     {
+        GatewaySessionPaymentReference = null;
         GatewayModule = null;
         GatewayOrderId = null;
         GatewayStartedAt = null;
@@ -1816,6 +1845,7 @@ public sealed class Invoice : BaseEntity, IAggregateRoot
 
         Status = InvoiceStatus.Refunded;
         GatewayTransactionId = null;
+        GatewaySessionPaymentReference = null;
     }
 
     /// <summary>

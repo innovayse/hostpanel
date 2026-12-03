@@ -16,6 +16,13 @@ namespace Innovayse.Hostpanel.Infrastructure.Migrations
                 type: "character varying(40)",
                 maxLength: 40,
                 nullable: true);
+
+            migrationBuilder.AddColumn<string>(
+                name: "GatewaySessionPaymentReference",
+                table: "Invoices",
+                type: "character varying(255)",
+                maxLength: 255,
+                nullable: true);
         }
 
         /// <inheritdoc />
@@ -23,6 +30,10 @@ namespace Innovayse.Hostpanel.Infrastructure.Migrations
         {
             migrationBuilder.DropColumn(
                 name: "GatewayFailureReason",
+                table: "Invoices");
+
+            migrationBuilder.DropColumn(
+                name: "GatewaySessionPaymentReference",
                 table: "Invoices");
         }
     }

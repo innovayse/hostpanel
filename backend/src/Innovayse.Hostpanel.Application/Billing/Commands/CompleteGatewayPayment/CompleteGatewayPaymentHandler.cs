@@ -233,7 +233,7 @@ public sealed class CompleteGatewayPaymentHandler
         }
 
         var ledgerRow = invoice.Settle(
-            module, gatewayTransactionId, _clock.UtcNow, TransactionSource.GatewayPayment);
+            module, gatewayTransactionId, _clock.UtcNow, TransactionSource.GatewayPayment, throughGatewaySession: true);
         if (ledgerRow is not null)
         {
             _context.Transactions.Add(ledgerRow);

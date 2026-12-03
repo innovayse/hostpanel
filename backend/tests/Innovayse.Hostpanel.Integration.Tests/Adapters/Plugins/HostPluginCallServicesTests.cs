@@ -180,7 +180,8 @@ public sealed class HostPluginCallServicesTests(IntegrationTestFactory factory) 
                     .Concat(InterfaceMethodNames(typeof(IPluginHostServiceConnectionApi)))
                     .Concat(InterfaceMethodNames(typeof(IPluginHostPaymentApi)))
                     .Concat(InterfaceMethodNames(typeof(IPluginHostSshSourceApi)))
-                    .Concat(InterfaceMethodNames(typeof(IPluginHostCatalogApi))));
+                    .Concat(InterfaceMethodNames(typeof(IPluginHostCatalogApi)))
+                    .Concat(InterfaceMethodNames(typeof(IPluginHostBillingDocumentsApi))));
         PublicMethodNames(typeof(PluginStore)).Should()
             .BeEquivalentTo(InterfaceMethodNames(typeof(IPluginStore)).Concat(InterfaceMethodNames(typeof(IPluginStoreAdvanced))));
 

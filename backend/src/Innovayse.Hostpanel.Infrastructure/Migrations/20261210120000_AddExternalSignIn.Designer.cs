@@ -857,6 +857,10 @@ namespace Innovayse.Hostpanel.Infrastructure.Migrations
                     b.Property<DateTimeOffset?>("GatewayReversalNotifiedAt")
                         .HasColumnType("timestamp with time zone");
 
+                    b.Property<string>("GatewaySessionPaymentReference")
+                        .HasMaxLength(255)
+                        .HasColumnType("character varying(255)");
+
                     b.Property<DateTimeOffset?>("GatewayStalledNotifiedAt")
                         .HasColumnType("timestamp with time zone");
 

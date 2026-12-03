@@ -2,6 +2,7 @@ using Hostpanel.Sdk.Plugins.Enums;
 using Hostpanel.Sdk.Plugins.Manifest;
 using Hostpanel.Sdk.Plugins.Provisioning;
 using Innovayse.Hostpanel.Application.Common.Errors;
+using Innovayse.Hostpanel.Application.Common.Interfaces;
 using Innovayse.Hostpanel.Infrastructure.Provisioning;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Logging.Abstractions;
@@ -32,7 +33,7 @@ public sealed class PanelAccountRulesTests(IntegrationTestFactory factory) : ICl
         using var harness = await PanelPluginHarness.CreateAsync(
             factory, typeof(RulesPanelPlugin), extraCapabilities: [PluginCapabilities.ProvisioningPanelAccountRules]);
 
-        var refusal = await Rules(harness).RefusalAsync(harness.Module, username, domain, isNewAccount, CancellationToken.None);
+        var refusal = await Rules(harness).RefusalAsync(new PanelAccountNamesToCheck(harness.Module, username, domain, isNewAccount), CancellationToken.None);
 
         refusal.Should().Be(code);
     }
@@ -44,7 +45,7 @@ public sealed class PanelAccountRulesTests(IntegrationTestFactory factory) : ICl
     {
         using var harness = await PanelPluginHarness.CreateAsync(factory, typeof(FakePanelPlugin));
 
-        var refusal = await Rules(harness).RefusalAsync(harness.Module, "Any_Name!", "not a domain", true, CancellationToken.None);
+        var refusal = await Rules(harness).RefusalAsync(new PanelAccountNamesToCheck(harness.Module, "Any_Name!", "not a domain", true), CancellationToken.None);
 
         refusal.Should().BeNull();
     }
@@ -57,7 +58,7 @@ public sealed class PanelAccountRulesTests(IntegrationTestFactory factory) : ICl
         using var harness = await PanelPluginHarness.CreateAsync(
             factory, typeof(RulesPanelPlugin), extraCapabilities: [PluginCapabilities.ProvisioningPanelAccountRules]);
 
-        var refusal = await Rules(harness).RefusalAsync("unknown-panel", RulesPanelPlugin.RefusedName, null, true, CancellationToken.None);
+        var refusal = await Rules(harness).RefusalAsync(new PanelAccountNamesToCheck("unknown-panel", RulesPanelPlugin.RefusedName, null, true), CancellationToken.None);
 
         refusal.Should().BeNull();
     }
@@ -72,8 +73,8 @@ public sealed class PanelAccountRulesTests(IntegrationTestFactory factory) : ICl
         using var throwing = await PanelPluginHarness.CreateAsync(
             factory, typeof(RulesPanelPlugin), extraCapabilities: [PluginCapabilities.ProvisioningPanelAccountRules]);
 
-        (await Rules(off).RefusalAsync(off.Module, RulesPanelPlugin.RefusedName, null, true, CancellationToken.None)).Should().BeNull();
-        (await Rules(throwing).RefusalAsync(throwing.Module, RulesPanelPlugin.ThrowingName, null, true, CancellationToken.None)).Should().BeNull();
+        (await Rules(off).RefusalAsync(new PanelAccountNamesToCheck(off.Module, RulesPanelPlugin.RefusedName, null, true), CancellationToken.None)).Should().BeNull();
+        (await Rules(throwing).RefusalAsync(new PanelAccountNamesToCheck(throwing.Module, RulesPanelPlugin.ThrowingName, null, true), CancellationToken.None)).Should().BeNull();
     }
 
     /// <summary>Nothing to check is accepted without asking.</summary>
@@ -84,7 +85,7 @@ public sealed class PanelAccountRulesTests(IntegrationTestFactory factory) : ICl
         using var harness = await PanelPluginHarness.CreateAsync(
             factory, typeof(RulesPanelPlugin), extraCapabilities: [PluginCapabilities.ProvisioningPanelAccountRules]);
 
-        (await Rules(harness).RefusalAsync(harness.Module, " ", null, true, CancellationToken.None)).Should().BeNull();
+        (await Rules(harness).RefusalAsync(new PanelAccountNamesToCheck(harness.Module, " ", null, true), CancellationToken.None)).Should().BeNull();
     }
 
     /// <summary>Builds the rules on the harness's resolver and caller.</summary>

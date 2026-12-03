@@ -2,6 +2,7 @@ using Innovayse.Hostpanel.Application.Admin.Servers.Common;
 using Innovayse.Hostpanel.Application.Admin.Servers.Common.Enums;
 using Innovayse.Hostpanel.Application.Common.Interfaces;
 using Innovayse.Hostpanel.Domain.Servers;
+using Innovayse.Hostpanel.Infrastructure.Plugins;
 
 namespace Innovayse.Hostpanel.Integration.Tests.Fixtures;
 
@@ -19,10 +20,10 @@ internal sealed class TestServerModuleCatalog : IServerModuleCatalog
     private readonly IServerModuleCatalog _inner;
 
     /// <summary>Initializes a new instance of the <see cref="TestServerModuleCatalog"/> class.</summary>
-    /// <param name="inner">The real catalog, read for the host's own modules and those of any loaded plugin.</param>
-    public TestServerModuleCatalog(IServerModuleCatalog inner)
+    /// <param name="registry">The loaded plugins, which the real catalog reads for the host's own modules and theirs.</param>
+    public TestServerModuleCatalog(PluginRegistry registry)
     {
-        _inner = inner;
+        _inner = new ServerModuleCatalog(registry);
     }
 
     /// <inheritdoc/>

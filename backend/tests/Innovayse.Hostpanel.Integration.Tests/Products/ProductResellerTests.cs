@@ -103,7 +103,7 @@ public sealed class ProductResellerTests(IntegrationTestFactory factory) : IClas
     private WebApplicationFactory<Program> Host(bool supported)
     {
         return factory.WithWebHostBuilder(builder =>
-            builder.ConfigureTestServices(services => services.AddScoped<IProductResellerSupport>(_ => new StubSupport(supported))));
+            builder.ConfigureTestServices(services => services.AddSingleton<IProductResellerSupport>(new StubSupport(supported))));
     }
 
     /// <summary>Runs a call on the bus of a fresh scope of the host.</summary>

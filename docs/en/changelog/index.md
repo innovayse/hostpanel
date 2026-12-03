@@ -23,6 +23,11 @@ What changed in each release, in short. The full list, with every fix, is in [CH
 
 - The built-in cPanel/WHM and MaxMind integrations; install the `cpanel` and `maxmind-minfraud` plugins before upgrading.
 
+**Fixed**
+
+- Every alternative name of a pasted certificate signing request is read and ordered, not only the common name.
+- The client data export lists consents in a fixed order.
+
 ## 0.11.1 (2026-12-03) {#v0-11-1}
 
 **Fixed**

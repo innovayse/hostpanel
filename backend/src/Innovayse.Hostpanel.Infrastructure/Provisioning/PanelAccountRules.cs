@@ -44,16 +44,16 @@ public sealed class PanelAccountRules : IPanelAccountRules
     }
 
     /// <inheritdoc/>
-    public async Task<string?> RefusalAsync(string module, string? username, string? domain, bool isNewAccount, CancellationToken ct)
+    public async Task<string?> RefusalAsync(PanelAccountNamesToCheck names, CancellationToken ct)
     {
-        var user = string.IsNullOrWhiteSpace(username) ? null : username;
-        var primaryDomain = string.IsNullOrWhiteSpace(domain) ? null : domain;
+        var user = string.IsNullOrWhiteSpace(names.Username) ? null : names.Username;
+        var primaryDomain = string.IsNullOrWhiteSpace(names.Domain) ? null : names.Domain;
         if (user is null && primaryDomain is null)
         {
             return null;
         }
 
-        var panel = _resolver.Find(module, PluginCapabilities.ProvisioningPanel);
+        var panel = _resolver.Find(names.Module, PluginCapabilities.ProvisioningPanel);
         if (panel.Outcome is not ServerModulePluginOutcome.Served
             || !_caller.Declares(panel.PluginId!, PluginCapabilities.ProvisioningPanelAccountRules))
         {
@@ -61,7 +61,7 @@ public sealed class PanelAccountRules : IPanelAccountRules
         }
 
         var context = new PanelAccountNamesContext(
-            user, primaryDomain, isNewAccount ? PanelAccountNameUse.NewAccount : PanelAccountNameUse.ExistingAccount);
+            user, primaryDomain, names.IsNewAccount ? PanelAccountNameUse.NewAccount : PanelAccountNameUse.ExistingAccount);
         PanelAccountNamesCheck check;
         try
         {
@@ -75,7 +75,7 @@ public sealed class PanelAccountRules : IPanelAccountRules
             || (ex is DomainRuleException rule && rule.Code is HostpanelErrorCodes.PANEL_PLUGIN_UNAVAILABLE))
         {
             // The caller logged the plugin and the failure; the provisioning call still applies the panel's rules.
-            _logger.LogInformation("The account name rules of module {Module} could not be asked, so the names are accepted.", module);
+            _logger.LogInformation("The account name rules of module {Module} could not be asked, so the names are accepted.", names.Module);
             return null;
         }
 

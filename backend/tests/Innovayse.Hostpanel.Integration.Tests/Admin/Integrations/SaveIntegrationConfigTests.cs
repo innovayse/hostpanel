@@ -196,11 +196,14 @@ public sealed class SaveIntegrationConfigTests(IntegrationTestFactory factory) :
     {
         var client = await IntegrationsTestSeeds.AdminClientAsync(factory);
 
+        // The other tests of this class save smtp, so its switch may already be stored; a refusal must leave every row as it was.
+        var before = await SnapshotAsync("smtp", "not_a_field");
+
         var response = await SaveAsync(client, "smtp", new() { ["not_a_field"] = "value" });
 
         response.StatusCode.Should().Be(HttpStatusCode.BadRequest);
         await AdminTestSeeds.AssertCodeAsync(response, HostpanelErrorCodes.INTEGRATION_FIELD_UNKNOWN);
-        await AssertNothingStoredAsync("smtp", "not_a_field");
+        (await SnapshotAsync("smtp", "not_a_field")).Should().Equal(before, "a refused save writes nothing");
     }
 
     /// <summary>The reserved switch key cannot be written as a field.</summary>

@@ -39,7 +39,7 @@ public sealed class CertificateRenewalPaidHandlerTests(IntegrationTestFactory fa
     {
         var gateway = new RecordingCertificateGateway();
         var host = Host(gateway);
-        var (serviceId, clientId) = await SeedIssuedAsync(host, Csr(HashAlgorithmName.SHA256));
+        var (serviceId, clientId) = await SeedIssuedAsync(host, Csr());
 
         await PublishAsync(host, serviceId, clientId);
         await PublishAsync(host, serviceId, clientId);
@@ -59,7 +59,7 @@ public sealed class CertificateRenewalPaidHandlerTests(IntegrationTestFactory fa
     {
         var gateway = new RecordingCertificateGateway();
         var host = Host(gateway);
-        var (serviceId, clientId) = await SeedIssuedAsync(host, Csr(HashAlgorithmName.SHA1));
+        var (serviceId, clientId) = await SeedIssuedAsync(host, WeakCsrFixtures.RsaSha1Csr);
 
         await PublishAsync(host, serviceId, clientId);
 
@@ -77,7 +77,7 @@ public sealed class CertificateRenewalPaidHandlerTests(IntegrationTestFactory fa
     {
         var gateway = new RecordingCertificateGateway { RefuseWith = HostpanelErrorCodes.PANEL_CSR_INVALID };
         var host = Host(gateway);
-        var (serviceId, clientId) = await SeedIssuedAsync(host, Csr(HashAlgorithmName.SHA256));
+        var (serviceId, clientId) = await SeedIssuedAsync(host, Csr());
 
         await PublishAsync(host, serviceId, clientId);
 
@@ -100,7 +100,7 @@ public sealed class CertificateRenewalPaidHandlerTests(IntegrationTestFactory fa
     {
         var gateway = new RecordingCertificateGateway { RefuseWith = HostpanelErrorCodes.PANEL_CSR_INVALID };
         var host = Host(gateway);
-        var (serviceId, clientId) = await SeedIssuedAsync(host, Csr(HashAlgorithmName.SHA256));
+        var (serviceId, clientId) = await SeedIssuedAsync(host, Csr());
         await PublishAsync(host, serviceId, clientId);
 
         var refusedAgain = await SubmitAndPlaceAsync(host, serviceId, clientId);
@@ -135,7 +135,7 @@ public sealed class CertificateRenewalPaidHandlerTests(IntegrationTestFactory fa
     {
         var gateway = new RecordingCertificateGateway();
         var host = Host(gateway);
-        var (serviceId, clientId) = await SeedIssuedAsync(host, Csr(HashAlgorithmName.SHA256));
+        var (serviceId, clientId) = await SeedIssuedAsync(host, Csr());
 
         using var first = host.Services.CreateScope();
         using var second = host.Services.CreateScope();
@@ -163,7 +163,7 @@ public sealed class CertificateRenewalPaidHandlerTests(IntegrationTestFactory fa
     {
         var gateway = new RecordingCertificateGateway();
         var host = Host(gateway);
-        var (serviceId, clientId) = await SeedIssuedAsync(host, Csr(HashAlgorithmName.SHA256));
+        var (serviceId, clientId) = await SeedIssuedAsync(host, Csr());
         await PublishAsync(host, serviceId, clientId);
         await ChangeAsync(host, serviceId, order =>
             order.RecordIssued("-----BEGIN CERTIFICATE-----", string.Empty, "02", TestMoments.Seeded, TestMoments.Seeded.AddYears(2), TestMoments.Seeded));
@@ -186,7 +186,7 @@ public sealed class CertificateRenewalPaidHandlerTests(IntegrationTestFactory fa
     {
         var gateway = new RecordingCertificateGateway();
         var host = Host(gateway);
-        var (serviceId, clientId) = await SeedIssuedAsync(host, Csr(HashAlgorithmName.SHA256));
+        var (serviceId, clientId) = await SeedIssuedAsync(host, Csr());
         await ChangeAsync(host, serviceId, ClaimReissue);
 
         await PublishAsync(host, serviceId, clientId);
@@ -209,7 +209,7 @@ public sealed class CertificateRenewalPaidHandlerTests(IntegrationTestFactory fa
     {
         var gateway = new RecordingCertificateGateway();
         var host = Host(gateway);
-        var (serviceId, clientId) = await SeedIssuedAsync(host, Csr(HashAlgorithmName.SHA256));
+        var (serviceId, clientId) = await SeedIssuedAsync(host, Csr());
         await ChangeAsync(host, serviceId, ClaimReissue);
         await PublishAsync(host, serviceId, clientId);
         await ChangeAsync(host, serviceId, order => order.RecordReissueRefused(DateTimeOffset.UtcNow));
@@ -285,7 +285,7 @@ public sealed class CertificateRenewalPaidHandlerTests(IntegrationTestFactory fa
     {
         using var scope = host.Services.CreateScope();
         var order = await TrackedAsync(scope, serviceId);
-        order.Submit(Csr(HashAlgorithmName.SHA256), "example.com", [], CertificateDcvMethod.Cname, null, null, TestMoments.Seeded);
+        order.Submit(Csr(), "example.com", [], CertificateDcvMethod.Cname, null, null, TestMoments.Seeded);
         return await scope.ServiceProvider.GetRequiredService<CertificateOrderProcessor>()
             .PlaceAsync(order, clientId, AuthorityAccount(order.ServerId), CancellationToken.None);
     }
@@ -294,7 +294,7 @@ public sealed class CertificateRenewalPaidHandlerTests(IntegrationTestFactory fa
     /// <param name="order">The certificate.</param>
     private static void ClaimReissue(CertificateOrder order) =>
         order.ClaimReissue(
-            new CertificateRequestDetails(Csr(HashAlgorithmName.SHA256), "example.com", [], CertificateDcvMethod.Cname, null, null),
+            new CertificateRequestDetails(Csr(), "example.com", [], CertificateDcvMethod.Cname, null, null),
             DateTimeOffset.UtcNow.AddMinutes(10),
             DateTimeOffset.UtcNow);
 
@@ -386,13 +386,12 @@ public sealed class CertificateRenewalPaidHandlerTests(IntegrationTestFactory fa
         return (service.Id, client.Id);
     }
 
-    /// <summary>Generates a real CSR for example.com signed with a given digest.</summary>
-    /// <param name="hash">The digest of the signature.</param>
+    /// <summary>Generates a real CSR for example.com signed with SHA-256.</summary>
     /// <returns>The PEM text.</returns>
-    private static string Csr(HashAlgorithmName hash)
+    private static string Csr()
     {
         using var rsa = RSA.Create(2048);
-        return new CertificateRequest("CN=example.com", rsa, hash, RSASignaturePadding.Pkcs1).CreateSigningRequestPem();
+        return new CertificateRequest("CN=example.com", rsa, HashAlgorithmName.SHA256, RSASignaturePadding.Pkcs1).CreateSigningRequestPem();
     }
 
     /// <summary>Serves every server with the recording gateway.</summary>

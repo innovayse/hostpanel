@@ -139,11 +139,35 @@ internal sealed class AccountingSyncScenario : IDisposable
     public async Task<List<AccountingEventRecord>> InvoiceRecordsAsync(int invoiceId)
     {
         using var scope = Services.CreateScope();
-        return await scope.ServiceProvider.GetRequiredService<AppDbContext>().AccountingEventRecords
+        var records = await scope.ServiceProvider.GetRequiredService<AppDbContext>().AccountingEventRecords
             .AsNoTracking()
             .Where(r => r.InvoiceId == invoiceId)
             .OrderBy(r => r.Id)
             .ToListAsync(CancellationToken.None);
+        return InRecordedOrder(records);
+    }
+
+    /// <summary>
+    /// Puts the records in the order the changes happened in. The database inserts a record bound to a transaction after the
+    /// records of the same save that are not, so inside one save (one plugin, the same non-zero document version) the records
+    /// take the ids they hold in the order of <see cref="AccountingEventRecord.DeliveryRank"/>, as the dispatcher delivers them.
+    /// </summary>
+    /// <param name="records">The records in id order.</param>
+    /// <returns>The records in the order of the changes.</returns>
+    private static List<AccountingEventRecord> InRecordedOrder(List<AccountingEventRecord> records)
+    {
+        var position = records.ToDictionary(r => r.Id, r => r.Id);
+        foreach (var save in records.Where(r => r.DocumentVersion != 0).GroupBy(r => (r.PluginId, r.DocumentVersion)))
+        {
+            var slots = save.Select(r => r.Id).Order().ToList();
+            var inOrder = save.OrderBy(r => r.DeliveryRank).ThenBy(r => r.Id).ToList();
+            for (var i = 0; i < inOrder.Count; i++)
+            {
+                position[inOrder[i].Id] = slots[i];
+            }
+        }
+
+        return records.OrderBy(r => position[r.Id]).ToList();
     }
 
     /// <summary>Reads the records of a credit note as the database holds them, in recorded order.</summary>

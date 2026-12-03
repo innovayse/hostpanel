@@ -45,6 +45,11 @@ Upgrade notes, read before upgrading:
 - The built in cPanel/WHM provider is gone (#997): cPanel is the installable plugin `innovayse/hostpanel-cpanel` (plugin id `cpanel`), like every other hosting panel. Install and switch on the plugin before you upgrade a deployment that has cPanel servers; until then those servers answer `PANEL_PLUGIN_UNAVAILABLE`. The upgrade renames stored `CPanel` servers to the plugin's module `cpanel`, switches the plugin on where such servers exist (an operator's own switch is kept), and moves the old integration settings to the plugin: `integration:cpanel:port` becomes `whm_port`, `username` becomes `api_username`, the API token stays as stored and `host` is removed. A value already saved for the plugin wins. The `Provisioning__CPanelWhmPort` and `Provisioning__CPanelUserPort` settings, the `CPANEL_USERNAME_INVALID` and `CPANEL_DOMAIN_INVALID` codes and the host's WHM HTTP client are gone; the plugin's `whm_port` and `cpanel_port` settings replace the ports.
 - The built in MaxMind minFraud integration is gone: fraud scoring by MaxMind is the `maxmind-minfraud` plugin. The upgrade moves the saved account id, licence key (still protected) and switch to the plugin's settings and removes the old `integration:maxmind:*` rows; a value already saved for the plugin wins.
 
+### Fixed
+
+- Certificates: the alternative names of a pasted CSR were dropped, because a CSR read from PEM keeps its extensions in raw form; they are now read by their OID, so every name the CSR carries is checked and ordered.
+- The client data export lists notification consents in a fixed order (phone, then e-mail) instead of the alphabetical order of their stored kind.
+
 ## [0.11.1] - 2026-12-03
 
 ### Fixed

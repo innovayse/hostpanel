@@ -59,6 +59,11 @@ internal static class PluginCapabilityRules
                 typeof(IProvisioningPanelReinstallPlugin), PluginType.Provisioning, PluginCapabilities.ProvisioningPanel),
             [PluginCapabilities.VirtualServer] = new(typeof(IVirtualServerPlugin), PluginType.Provisioning, null),
             [PluginCapabilities.Certificate] = new(typeof(IProvisioningCertificatePlugin), PluginType.Provisioning, null),
+
+            // A promise about one member of IProvisioningCertificatePlugin (RevokeAsync), so the class is held to that interface and nothing more.
+            [PluginCapabilities.CertificateRevoke] = new(
+                typeof(IProvisioningCertificatePlugin), PluginType.Provisioning, PluginCapabilities.Certificate),
+
             [PluginCapabilities.Licence] = new(typeof(ILicenceProviderPlugin), PluginType.Provisioning, null),
             [PluginCapabilities.VirtualServerList] = new(typeof(IVirtualServerListPlugin), PluginType.Provisioning, null),
             [PluginCapabilities.VirtualServerLocations] = new(

@@ -118,7 +118,7 @@ public sealed class AddExistingServiceHandler
 
         // The account already exists, so the looser rule applies: the name only has to be one the panel can be asked about.
         var username = cmd.Username.Trim();
-        if (await _panelRules.RefusalAsync(server.Value!.Module, username, cmd.Domain, isNewAccount: false, ct) is { } nameRefusal)
+        if (await _panelRules.RefusalAsync(new PanelAccountNamesToCheck(server.Value!.Module, username, cmd.Domain, IsNewAccount: false), ct) is { } nameRefusal)
         {
             return Result<int>.FailureCode(nameRefusal);
         }

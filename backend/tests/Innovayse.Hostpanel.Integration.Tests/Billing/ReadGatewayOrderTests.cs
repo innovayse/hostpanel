@@ -553,7 +553,8 @@ public sealed class ReadGatewayOrderTests(IntegrationTestFactory factory) : ICla
 
         return (
             result!,
-            session.Executed.MessagesOf<GatewayPaymentReversedEvent>().ToList(),
+            // Several handlers listen to a reversal event too (the staff mail and the client mail), so it is folded the same way.
+            session.Executed.MessagesOf<GatewayPaymentReversedEvent>().Distinct().ToList(),
             // Several handlers listen to a payment event and each runs as its own execution (separated handlers), so the
             // session lists one event once per handler. The event is a record, so Distinct folds them back to what was published.
             session.Executed.MessagesOf<PaymentReceivedEvent>().Distinct().ToList(),

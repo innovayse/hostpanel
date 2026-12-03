@@ -22,8 +22,8 @@ namespace Innovayse.Hostpanel.Domain.Billing;
 /// Plugins are idempotent on <see cref="IdempotencyKey"/>, which is built from the ids alone and so never changes.
 /// </para>
 /// <para>
-/// The id is the order of the changes: for one plugin, a record waits while an earlier record of the same document is not
-/// done, so the events of one document arrive in the order they happened. A record that failed for good holds the later
+/// The id is the order of the changes (inside one save, <see cref="DeliveryRank"/> first): for one plugin, a record waits
+/// while an earlier record of the same document is not done, so the events of one document arrive in the order they happened. A record that failed for good holds the later
 /// ones back until an administrator <see cref="Retry"/>s it.
 /// </para>
 /// <para>
@@ -127,6 +127,23 @@ public sealed class AccountingEventRecord : BaseEntity, IAggregateRoot
 
     /// <summary>Gets the transaction the event names, whether its document still exists or was deleted.</summary>
     public int? SubjectTransactionId => InvoiceTransactionId ?? DeletedInvoiceTransactionId;
+
+    /// <summary>
+    /// Gets where the event stands among the events one save wrote for one document: issue, update, payment or reversal,
+    /// paid, refund, then void. The order the changes happened in. The database inserts a record bound to a transaction of
+    /// the save after the records that are not, so the id alone does not keep this order inside one save, and the dispatcher
+    /// holds a record back by this rank first (and then the id) among the records of one save (the same non-zero
+    /// <see cref="DocumentVersion"/>). The dispatcher's query spells the same ranks out, since a query cannot call this.
+    /// </summary>
+    public int DeliveryRank => Kind switch
+    {
+        AccountingEventKind.InvoiceIssued or AccountingEventKind.CreditNoteIssued => 0,
+        AccountingEventKind.InvoiceUpdated => 1,
+        AccountingEventKind.PaymentRecorded or AccountingEventKind.PaymentReversed => 2,
+        AccountingEventKind.InvoicePaid or AccountingEventKind.CreditNoteApplied => 3,
+        AccountingEventKind.Refunded => 4,
+        _ => 5,
+    };
 
     /// <summary>Gets whether the event is about a credit note rather than an invoice.</summary>
     public bool IsCreditNoteEvent => SubjectCreditNoteId is not null;

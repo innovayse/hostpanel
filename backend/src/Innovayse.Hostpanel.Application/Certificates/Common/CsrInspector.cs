@@ -28,6 +28,9 @@ public static class CsrInspector
     /// <summary>The object identifier of the common name attribute.</summary>
     private const string CommonNameOid = "2.5.4.3";
 
+    /// <summary>The object identifier of the subject alternative name extension.</summary>
+    private const string SubjectAlternativeNameOid = "2.5.29.17";
+
     /// <summary>The object identifier of RSASSA-PSS, whose digest is named in its parameters.</summary>
     private const string RsaPssOid = "1.2.840.113549.1.1.10";
 
@@ -105,9 +108,11 @@ public static class CsrInspector
             return Result<CsrInfo>.FailureCode(HostpanelErrorCodes.CERTIFICATE_CSR_KEY_WEAK);
         }
 
+        // A request loaded from PEM keeps its extensions as plain X509Extension objects, whatever they are, so the subject
+        // alternative name extension is found by its object identifier and its bytes are read as one.
         var names = request.CertificateExtensions
-            .OfType<X509SubjectAlternativeNameExtension>()
-            .SelectMany(extension => extension.EnumerateDnsNames())
+            .Where(extension => extension.Oid?.Value == SubjectAlternativeNameOid)
+            .SelectMany(extension => new X509SubjectAlternativeNameExtension(extension.RawData, extension.Critical).EnumerateDnsNames())
             .Select(CertificateNameRules.Normalize)
             .Where(name => !string.Equals(name, commonName, StringComparison.Ordinal))
             .Distinct(StringComparer.Ordinal)

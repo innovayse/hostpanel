@@ -78,11 +78,12 @@ public sealed class PluginHttpClientRedirectTests(IntegrationTestFactory factory
         await using var provider = services.BuildServiceProvider();
         await using var server = await StubHttpServer.StartAsync();
         server.Enqueue("{}");
+        // The leading slash below keeps the colon out of the first segment, which a relative reference would read as a scheme.
         const string secretSegment = "bot123456:secret-path-token";
 
         using var response = await provider.GetRequiredService<IHttpClientFactory>()
             .CreateClient(plugin.Manifest.Id)
-            .PostAsync(new Uri(server.BaseAddress, secretSegment + "/send"), new StringContent("{}"));
+            .PostAsync(new Uri(server.BaseAddress, "/" + secretSegment + "/send"), new StringContent("{}"));
 
         logs.Entries.Should().NotContain(e => e.Message.Contains(secretSegment));
     }

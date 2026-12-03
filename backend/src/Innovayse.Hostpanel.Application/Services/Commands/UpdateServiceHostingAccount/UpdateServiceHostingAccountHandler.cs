@@ -62,7 +62,7 @@ public sealed class UpdateServiceHostingAccountHandler
             // only the server record knows. A name the panel would refuse fails now, not at provisioning.
             // A Pending service's account is still to be created, so the panel's rules for a new account apply.
             var refusal = await _panelRules.RefusalAsync(
-                server.Value!.Module, cmd.Username, cmd.Domain, service.Status is ServiceStatus.Pending, ct);
+                new PanelAccountNamesToCheck(server.Value!.Module, cmd.Username, cmd.Domain, service.Status is ServiceStatus.Pending), ct);
             if (refusal is not null)
             {
                 return Result.FailureCode(refusal);

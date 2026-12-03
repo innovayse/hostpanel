@@ -29,7 +29,7 @@ public static class CertificateRequestChecker
     /// <c>CERTIFICATE_NAME_INVALID</c>, <c>CERTIFICATE_TOO_MANY_NAMES</c>, <c>CERTIFICATE_DCV_METHOD_NOT_ALLOWED</c>,
     /// <c>CERTIFICATE_DCV_APPROVER_INVALID</c> or <c>CERTIFICATE_ORGANIZATION_REQUIRED</c>.
     /// </returns>
-    public static Result<CheckedCertificateRequest> Check(
+    public static Result<CheckedCertificateSpec> Check(
         CertificateProductDto product,
         CsrInfo csr,
         IReadOnlyList<string> requestedSans,
@@ -98,7 +98,7 @@ public static class CertificateRequestChecker
             return Fail(HostpanelErrorCodes.CERTIFICATE_ORGANIZATION_REQUIRED);
         }
 
-        return Result<CheckedCertificateRequest>.Success(new CheckedCertificateRequest(
+        return Result<CheckedCertificateSpec>.Success(new CheckedCertificateSpec(
             csr.CommonName, csr.Sans, dcvMethod, approver, needsOrganization ? organization : null, approvers));
     }
 
@@ -174,5 +174,5 @@ public static class CertificateRequestChecker
     /// <summary>Builds a failure.</summary>
     /// <param name="code">The error code.</param>
     /// <returns>The failure.</returns>
-    private static Result<CheckedCertificateRequest> Fail(string code) => Result<CheckedCertificateRequest>.FailureCode(code);
+    private static Result<CheckedCertificateSpec> Fail(string code) => Result<CheckedCertificateSpec>.FailureCode(code);
 }

@@ -165,10 +165,11 @@ public sealed class ExportClientDataHandler
     {
         var channels = await _context.ClientNotificationConsents.AsNoTracking()
             .Where(c => c.ClientId == client.Id)
-            .OrderBy(c => c.AddressKind)
             .ToListAsync(ct);
 
+        // Ordered by the enum's value here, not by the database: the column holds the kind's name, which would sort Email before Phone.
         return channels
+            .OrderBy(c => c.AddressKind)
             .Select(c => new ClientExportConsentDto(
                 c.AddressKind == NotificationAddressKind.Phone
                     ? ConsentPurpose.NotificationChannelsPhone

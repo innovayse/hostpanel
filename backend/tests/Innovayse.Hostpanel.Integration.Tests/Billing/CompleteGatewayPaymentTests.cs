@@ -408,7 +408,8 @@ public sealed class CompleteGatewayPaymentTests(IntegrationTestFactory factory) 
         using var checkScope = factory.Services.CreateScope();
         var check = checkScope.ServiceProvider.GetRequiredService<IHostpanelDbContext>();
         (await check.Invoices.AsNoTracking().SingleAsync(i => i.Id == invoiceId)).Status.Should().Be(InvoiceStatus.Paid);
-        (await check.Transactions.AsNoTracking().SingleAsync(t => t.TransactionId == gatewayReference)).AmountIn.Should().Be(6m);
+        // The credit line of the 4.00 surplus carries the payment's reference too (a reversal finds it by it), so the cash row is the one that moved money.
+        (await check.Transactions.AsNoTracking().SingleAsync(t => t.TransactionId == gatewayReference && t.AmountIn > 0)).AmountIn.Should().Be(6m);
         (await BillingTestSeeds.CreditBalanceOfAsync(factory, clientId)).Should().Be(4m);
     }
 

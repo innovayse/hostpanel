@@ -203,6 +203,9 @@ public sealed class AccountingEventDispatcher
         };
     }
 
+    /// <summary>Spaces the delivery ranks of one save's records apart in the ordering key, wider than any record id.</summary>
+    private const long RankStride = 1L << 40;
+
     /// <summary>
     /// Reads the record to deliver next: the one longest due among those whose plugin is enabled and that no earlier
     /// unfinished record of the same plugin and document holds back. Read again before every delivery, so a record
@@ -216,13 +219,31 @@ public sealed class AccountingEventDispatcher
     {
         var unfinished = _context.AccountingEventRecords.Where(e => e.Status != AccountingEventStatus.Done);
 
-        // The id is the order the changes were recorded in; null equals null here, as EF compares nullable columns. A
-        // document is matched existing or deleted, so the records of a deleted document keep their order.
+        // The id is the order the changes were recorded in, except among the records one save wrote for one document (the
+        // same non-zero document version): the database inserts a record bound to a transaction of that save after the
+        // records that are not, so those go by their delivery rank (issue, update, payment or reversal, paid, refund, void)
+        // and then by id. The ranks are the ones of AccountingEventRecord.DeliveryRank. Null equals null here, as EF compares
+        // nullable columns. A document is matched existing or deleted, so the records of a deleted document keep their order.
         return _context.AccountingEventRecords
             .Where(AccountingEventRecord.DueFilter(now))
             .Where(r => pluginIds.Contains(r.PluginId))
             .Where(r => !unfinished.Any(e => e.PluginId == r.PluginId
-                && e.Id < r.Id
+                && (((e.DocumentVersion == r.DocumentVersion && r.DocumentVersion != 0)
+                        ? (e.Kind == AccountingEventKind.InvoiceIssued || e.Kind == AccountingEventKind.CreditNoteIssued ? 0
+                            : e.Kind == AccountingEventKind.InvoiceUpdated ? 1
+                            : e.Kind == AccountingEventKind.PaymentRecorded || e.Kind == AccountingEventKind.PaymentReversed ? 2
+                            : e.Kind == AccountingEventKind.InvoicePaid || e.Kind == AccountingEventKind.CreditNoteApplied ? 3
+                            : e.Kind == AccountingEventKind.Refunded ? 4
+                            : 5)
+                        : 0) * RankStride + e.Id)
+                    < (((e.DocumentVersion == r.DocumentVersion && r.DocumentVersion != 0)
+                        ? (r.Kind == AccountingEventKind.InvoiceIssued || r.Kind == AccountingEventKind.CreditNoteIssued ? 0
+                            : r.Kind == AccountingEventKind.InvoiceUpdated ? 1
+                            : r.Kind == AccountingEventKind.PaymentRecorded || r.Kind == AccountingEventKind.PaymentReversed ? 2
+                            : r.Kind == AccountingEventKind.InvoicePaid || r.Kind == AccountingEventKind.CreditNoteApplied ? 3
+                            : r.Kind == AccountingEventKind.Refunded ? 4
+                            : 5)
+                        : 0) * RankStride + r.Id)
                 && (e.InvoiceId ?? e.DeletedInvoiceId) == (r.InvoiceId ?? r.DeletedInvoiceId)
                 && (e.CreditNoteId ?? e.DeletedCreditNoteId) == (r.CreditNoteId ?? r.DeletedCreditNoteId)))
             .OrderBy(r => r.NextAttemptAt)

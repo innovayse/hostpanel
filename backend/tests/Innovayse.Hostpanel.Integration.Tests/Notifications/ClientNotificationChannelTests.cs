@@ -333,7 +333,7 @@ public sealed class ClientNotificationChannelTests(IntegrationTestFactory factor
     {
         var clientId = await SeedClientAsync(Phone);
         await SeedConsentAsync(clientId, NotificationAddressKind.Phone, granted: true);
-        await SeedConsentAsync(clientId, NotificationAddressKind.Email, granted: true);
+        await SeedConsentAsync(clientId, NotificationAddressKind.Email, granted: true, "ada@example.test");
         await ChangePhoneWithoutEventAsync(clientId, OtherPhone);
 
         using (var scope = factory.Services.CreateScope())
@@ -439,13 +439,17 @@ public sealed class ClientNotificationChannelTests(IntegrationTestFactory factor
     /// <param name="clientId">The client.</param>
     /// <param name="kind">The kind of address.</param>
     /// <param name="granted">The answer.</param>
+    /// <param name="address">The address agreed for, when the client's address lives outside the client record (the sign-in e-mail
+    /// is the identity account's, which a directly seeded client has none of); otherwise it is read from the client.</param>
     /// <returns>A task that completes when the consent is saved.</returns>
-    private async Task SeedConsentAsync(int clientId, NotificationAddressKind kind, bool granted)
+    private async Task SeedConsentAsync(int clientId, NotificationAddressKind kind, bool granted, string? address = null)
     {
         using var scope = factory.Services.CreateScope();
         var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
-        var fingerprint = await scope.ServiceProvider.GetRequiredService<ClientNotificationAddresses>()
-            .ReadFingerprintAsync(clientId, kind, CancellationToken.None);
+        var fingerprint = address is null
+            ? await scope.ServiceProvider.GetRequiredService<ClientNotificationAddresses>()
+                .ReadFingerprintAsync(clientId, kind, CancellationToken.None)
+            : Fingerprint(kind, address);
         var consent = await db.ClientNotificationConsents.FirstOrDefaultAsync(c => c.ClientId == clientId && c.AddressKind == kind);
         if (consent is null)
         {

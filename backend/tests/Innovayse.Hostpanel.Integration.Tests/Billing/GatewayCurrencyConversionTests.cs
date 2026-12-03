@@ -286,7 +286,7 @@ public sealed class GatewayCurrencyConversionTests(IntegrationTestFactory factor
         var db = check.ServiceProvider.GetRequiredService<IHostpanelDbContext>();
         var invoiceRow = await db.Invoices.AsNoTracking().SingleAsync(i => i.Id == invoiceId);
         invoiceRow.Status.Should().Be(InvoiceStatus.Unpaid);
-        (await db.Transactions.AsNoTracking().Where(t => t.InvoiceId == invoiceId && t.MovesMoney).ToListAsync()).Should().BeEmpty();
+        (await db.Transactions.AsNoTracking().Where(t => t.InvoiceId == invoiceId).Where(Transaction.MovedMoneyFilter).ToListAsync()).Should().BeEmpty();
         var kept = (await db.Transactions.AsNoTracking()
                 .Where(t => t.TransactionId == reference && t.PaymentMethod == Module).ToListAsync())
             .Should().ContainSingle().Subject;
@@ -354,6 +354,9 @@ public sealed class GatewayCurrencyConversionTests(IntegrationTestFactory factor
         await ConfigureAsync(host, Module);
         await SeedChargeCurrencyAsync(host, "HRK", "191", TimeSpan.FromHours(1));
         var (client, invoiceId) = await StartConvertedSessionAsync(host, plugin, "conv-retry-same");
+
+        // A retry is only possible once the first session is over: while the gateway still reports it live, the start is refused.
+        plugin.StatusResult = new(GatewayPaymentState.Declined, null, "orderStatus:4");
 
         var again = await StartAsync(client, invoiceId);
 

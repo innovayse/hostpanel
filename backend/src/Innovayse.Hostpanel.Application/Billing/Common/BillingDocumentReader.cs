@@ -24,6 +24,9 @@ public sealed class BillingDocumentReader
     /// <summary>The data context the documents and clients are read from.</summary>
     private readonly IHostpanelDbContext _context;
 
+    /// <summary>Reads the clients the documents name.</summary>
+    private readonly IBillingClientReader _clients;
+
     /// <summary>Reads the e-mail address of each client's owner.</summary>
     private readonly IIdentityProvider _identity;
 
@@ -32,11 +35,14 @@ public sealed class BillingDocumentReader
 
     /// <summary>Initializes a new instance of the <see cref="BillingDocumentReader"/> class.</summary>
     /// <param name="context">The data context the documents and clients are read from.</param>
+    /// <param name="clients">Reads the clients the documents name.</param>
     /// <param name="identity">Reads the e-mail address of each client's owner.</param>
     /// <param name="references">Computes the receiving plugin's own reference to a client.</param>
-    public BillingDocumentReader(IHostpanelDbContext context, IIdentityProvider identity, IPluginReferences references)
+    public BillingDocumentReader(
+        IHostpanelDbContext context, IBillingClientReader clients, IIdentityProvider identity, IPluginReferences references)
     {
         _context = context;
+        _clients = clients;
         _identity = identity;
         _references = references;
     }
@@ -231,10 +237,7 @@ public sealed class BillingDocumentReader
         string pluginId, IEnumerable<int> clientIds, CancellationToken ct)
     {
         var ids = clientIds.Distinct().ToList();
-        var clients = await _context.Clients
-            .AsNoTracking()
-            .Where(c => ids.Contains(c.Id))
-            .ToListAsync(ct);
+        var clients = await _clients.FindAsync(ids, ct);
         var accounts = await _identity.GetAccountsBySubjectsAsync(
             clients.Select(c => c.UserId).Where(u => !string.IsNullOrEmpty(u)).Distinct().ToList(), ct);
 

@@ -52,6 +52,13 @@ internal sealed class DemoSalesSeeder
     /// </summary>
     private const int PendingOrderMaxAgeDays = 3;
 
+    /// <summary>
+    /// The most orders left pending in the whole seed: a handful, one in twenty, whatever dates the orders fall on. The table
+    /// and the order dates are fixed, but how many orders land within the fresh days depends on the customers' sign-up dates, so the
+    /// count is capped here instead of left to fall out of them.
+    /// </summary>
+    private const int MaxPendingOrders = OrderCount / 20;
+
     /// <summary>The quote stages handed out in turn; every stage the entity can reach appears.</summary>
     private static readonly QuoteStage[] QuoteStages =
     [
@@ -92,6 +99,9 @@ internal sealed class DemoSalesSeeder
 
     /// <summary>The data context the rows are added to and saved through.</summary>
     private readonly AppDbContext _db;
+
+    /// <summary>How many orders have been seeded as pending so far.</summary>
+    private int _pendingOrders;
 
     /// <summary>The anchor dates are measured from.</summary>
     private readonly DateTimeOffset _today;
@@ -138,7 +148,8 @@ internal sealed class DemoSalesSeeder
 
     /// <summary>
     /// The state an order is seeded in: the one the table hands out in turn, except that only a fresh order still waits
-    /// for review; an older one the table marks pending was accepted long ago.
+    /// for review, and only up to <see cref="MaxPendingOrders"/> of them; an older one, or one past the cap, that the table marks
+    /// pending was accepted long ago.
     /// </summary>
     /// <param name="n">The order's position in the seed.</param>
     /// <param name="placedAt">When the order was placed.</param>
@@ -146,7 +157,18 @@ internal sealed class DemoSalesSeeder
     private OrderStatus StatusFor(int n, DateTimeOffset placedAt)
     {
         var status = OrderStatuses[n % OrderStatuses.Length];
-        return status == OrderStatus.Pending && (_today - placedAt).TotalDays > PendingOrderMaxAgeDays ? OrderStatus.Active : status;
+        if (status != OrderStatus.Pending)
+        {
+            return status;
+        }
+
+        if ((_today - placedAt).TotalDays > PendingOrderMaxAgeDays || _pendingOrders >= MaxPendingOrders)
+        {
+            return OrderStatus.Active;
+        }
+
+        _pendingOrders++;
+        return OrderStatus.Pending;
     }
 
     /// <summary>Converts a dollar figure to the customer's currency.</summary>

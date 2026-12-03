@@ -7,7 +7,7 @@ namespace Innovayse.Hostpanel.Application.Provisioning.Common;
 /// A web console session on a virtual server. Whoever opens the address controls the server, so it is a credential: it is answered once,
 /// never stored or logged.
 /// </summary>
-/// <param name="Url">The https address of the console, already checked by the host; empty when only <paramref name="Endpoint"/> is set.</param>
+/// <param name="Url">The https address of the console, already checked by the host; empty when only <see cref="Endpoint"/> is set.</param>
 /// <param name="ExpiresAt">When the address or the endpoint stops working; always present and within the host's cap.</param>
 public sealed record VirtualServerConsoleDto([property: SecretMember] string Url, DateTimeOffset ExpiresAt)
 {

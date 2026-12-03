@@ -49,6 +49,8 @@ public sealed class ServiceOptionCarryOverTests
     }
 
     /// <summary>A quantity is carried when the new range allows it, priced per unit; outside the range it is dropped.</summary>
+    /// <param name="max">The maximum quantity of the new option range.</param>
+    /// <param name="carried">Whether the quantity is expected to be carried over.</param>
     [Theory]
     [InlineData(10, true)]
     [InlineData(2, false)]

@@ -197,6 +197,8 @@ public sealed class BillingSettingKeysTests
     }
 
     /// <summary>No gateway converts currencies until the operator lists it; the list is cleaned to distinct trimmed ids.</summary>
+    /// <param name="value">The setting value to validate.</param>
+    /// <param name="ok">Whether the value is expected to be accepted.</param>
     [Theory]
     [InlineData("", true)]
     [InlineData("hosted_gateway", true)]
@@ -217,6 +219,8 @@ public sealed class BillingSettingKeysTests
     }
 
     /// <summary>The oldest rate a conversion accepts seeds at the default and takes whole hours from 1 to 720 only.</summary>
+    /// <param name="value">The setting value to validate.</param>
+    /// <param name="ok">Whether the value is expected to be accepted.</param>
     [Theory]
     [InlineData("1", true)]
     [InlineData("48", true)]

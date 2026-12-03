@@ -25,7 +25,7 @@ namespace Innovayse.Hostpanel.Application.Billing.Commands.ReadGatewayOrder;
 /// <remarks>
 /// The callback is only a hint: what is recorded comes from the plugin's own status read. When that read answers
 /// <see cref="GatewayPaymentState.Reversed"/> (the payment failed after confirmation or was charged back) and the invoice is
-/// plainly Paid (<see cref="Invoice.CanReverseGatewayPayment"/>), the reversal is recorded on the invoice and the ledger and
+/// plainly Paid (<see cref="Invoice.CanReverseGatewayPayment(string, IReadOnlyCollection{string}, DateTimeOffset, bool)"/>), the reversal is recorded on the invoice and the ledger and
 /// the invoice is reopened, once: the same save clears the gateway session, so a repeated callback finds no invoice and the
 /// reconciler no session. Any other "no longer paid" answer (<see cref="GatewayPaymentState.Declined"/>, which the contract
 /// also uses for a refund, or a reversal of an invoice already refunded or credited in part) changes nothing, because the

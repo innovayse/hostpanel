@@ -1,4 +1,3 @@
-using Innovayse.Hostpanel.Domain;
 using Innovayse.Hostpanel.Domain.Certificates;
 using Innovayse.Hostpanel.Domain.Certificates.Enums;
 
@@ -346,7 +345,8 @@ public sealed class CertificateOrderTests
         order.Status.Should().Be(CertificateOrderStatus.Validating);
         order.ProvisioningRef.Should().Be("ord-2");
         order.CsrPem.Should().Be("csr-2");
-        order.CommonName.Should().Be("new.example.com");        order.PendingReissueRequest.Should().BeNull();
+        order.CommonName.Should().Be("new.example.com");
+        order.PendingReissueRequest.Should().BeNull();
     }
 
     /// <summary>A reissue is recorded only under its claim.</summary>

@@ -66,11 +66,25 @@ const MAILTO_PATTERN = /^mailto:[^\s@/?#]+@[^\s@/?#]+\.[^\s@/?#]+(\?\S*)?$/i
 /** A `tel:` number: an optional plus, then digits with the usual separators. Mirrors the backend pattern. */
 const TEL_PATTERN = /^tel:\+?[0-9][0-9().-]{2,29}$/i
 
-/** Whitespace or a control character anywhere in a text. */
-const WHITESPACE_OR_CONTROL = /[\s\u0000-\u001f\u007f]/
+/**
+ * Whether a text holds a control character (U+0000 to U+001F, or U+007F).
+ *
+ * @param text - The text to scan.
+ * @returns True when any character is a control character.
+ */
+const hasControl = (text: string): boolean =>
+  Array.from(text).some((ch) => {
+    const code = ch.charCodeAt(0)
+    return code <= 0x1f || code === 0x7f
+  })
 
-/** A control character anywhere in a text. */
-const CONTROL = /[\u0000-\u001f\u007f]/
+/**
+ * Whether a text holds whitespace or a control character anywhere.
+ *
+ * @param text - The text to scan.
+ * @returns True when any character is whitespace or a control character.
+ */
+const hasWhitespaceOrControl = (text: string): boolean => /\s/.test(text) || hasControl(text)
 
 /**
  * Whether an address is one the storefront may link: `https`, `mailto` or `tel`.
@@ -79,7 +93,7 @@ const CONTROL = /[\u0000-\u001f\u007f]/
  * @returns True for an allowed address.
  */
 export const isAllowedContactChannelUrl = (url: string): boolean => {
-  if (WHITESPACE_OR_CONTROL.test(url)) {
+  if (hasWhitespaceOrControl(url)) {
     return false
   }
   if (/^https:\/\//i.test(url)) {
@@ -101,7 +115,7 @@ export const contactChannelProblems = (entry: ContactChannelEntry): ContactChann
   const label = entry.label.trim()
   const url = entry.url.trim()
   const hint = entry.hint.trim()
-  if (label.length === 0 || label.length > CONTACT_CHANNEL_LABEL_MAX_LENGTH || CONTROL.test(label)) {
+  if (label.length === 0 || label.length > CONTACT_CHANNEL_LABEL_MAX_LENGTH || hasControl(label)) {
     problems.push(ContactChannelProblem.Label)
   }
   if (url.length > CONTACT_CHANNEL_URL_MAX_LENGTH) {
@@ -109,7 +123,7 @@ export const contactChannelProblems = (entry: ContactChannelEntry): ContactChann
   } else if (!isAllowedContactChannelUrl(url)) {
     problems.push(ContactChannelProblem.Url)
   }
-  if (hint.length > CONTACT_CHANNEL_HINT_MAX_LENGTH || CONTROL.test(hint)) {
+  if (hint.length > CONTACT_CHANNEL_HINT_MAX_LENGTH || hasControl(hint)) {
     problems.push(ContactChannelProblem.Hint)
   }
   return problems

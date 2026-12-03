@@ -107,6 +107,7 @@ public sealed class ClientServiceSshKeyOnlyTests
     }
 
     /// <summary>A blank key is no key.</summary>
+    /// <param name="key">The blank or missing SSH public key.</param>
     [Theory]
     [InlineData(null)]
     [InlineData("")]
@@ -121,6 +122,7 @@ public sealed class ClientServiceSshKeyOnlyTests
     }
 
     /// <summary>Something that is not an ED25519 public key, and above all a private key, is refused and never stored.</summary>
+    /// <param name="key">The invalid SSH key text.</param>
     [Theory]
     [InlineData("ssh-rsa AAAAB3NzaC1yc2EAAAADAQABAAABAQ user")]
     [InlineData("not a key")]

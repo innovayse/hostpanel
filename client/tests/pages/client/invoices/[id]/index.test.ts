@@ -105,9 +105,9 @@ describe('invoice page', () => {
     const links = wrapper.findAll('[data-testid="pending-refund-claim"]')
     expect(wrapper.findAll('[data-testid="pending-refund-row"]')).toHaveLength(2)
     expect(links).toHaveLength(1)
-    expect(links[0].attributes('href')).toBe('https://pay.example.com/claim/1')
-    expect(links[0].attributes('target')).toBe('_blank')
-    expect(links[0].attributes('rel')).toContain('noopener')
+    expect(links[0]?.attributes('href')).toBe('https://pay.example.com/claim/1')
+    expect(links[0]?.attributes('target')).toBe('_blank')
+    expect(links[0]?.attributes('rel')).toContain('noopener')
   })
 
   it('shows no pending refund card on an invoice without one', async () => {

@@ -17,6 +17,11 @@ public sealed class GatewayChargeQuoteTests
         GatewayChargeQuote.Lock(7, "hosted_gateway", "ORD-1", "usd", 2.99m, "amd", "051", 390.5m, Now);
 
     /// <summary>The charge is converted and rounded up, never down, to the charge currency's minor unit.</summary>
+    /// <param name="amount">The amount in the source currency.</param>
+    /// <param name="from">The source currency code.</param>
+    /// <param name="to">The charge currency code.</param>
+    /// <param name="rate">The conversion rate from the source to the charge currency.</param>
+    /// <param name="expected">The expected charge in minor units.</param>
     [Theory]
     [InlineData(2.99, "USD", "AMD", 390.5, 116760)] // 1167.595 AMD -> 1167.60 (AMD has two ISO decimals)
     [InlineData(1000, "AMD", "USD", 0.002561, 257)] // 2.561 USD -> 2.57
@@ -54,6 +59,8 @@ public sealed class GatewayChargeQuoteTests
     }
 
     /// <summary>A rate or amount that is not positive cannot be quoted.</summary>
+    /// <param name="amount">The amount to quote.</param>
+    /// <param name="rate">The conversion rate to quote.</param>
     [Theory]
     [InlineData(0, 1)]
     [InlineData(1, 0)]
@@ -82,6 +89,7 @@ public sealed class GatewayChargeQuoteTests
     }
 
     /// <summary>Anything short of the quote is worth less than the quoted invoice amount, so it can never settle it.</summary>
+    /// <param name="paid">The paid charge amount in minor units.</param>
     [Theory]
     [InlineData(116759)]
     [InlineData(116700)]
@@ -92,6 +100,8 @@ public sealed class GatewayChargeQuoteTests
     }
 
     /// <summary>The reported currency is compared as a number, so leading zeros do not matter.</summary>
+    /// <param name="reported">The currency code reported by the gateway.</param>
+    /// <param name="expected">Whether the reported code is the charge currency.</param>
     [Theory]
     [InlineData("051", true)]
     [InlineData("51", true)]
@@ -127,6 +137,8 @@ public sealed class GatewayChargeQuoteTests
     }
 
     /// <summary>A refund's share of the charge is proportional to the quote, rounded down, and capped at the whole charge.</summary>
+    /// <param name="invoiceMinor">The invoice amount in minor units.</param>
+    /// <param name="expected">The expected charge share in minor units.</param>
     [Theory]
     [InlineData(0, 0)]
     [InlineData(100, 39050)] // 100 * 116760 / 299 = 39050.17

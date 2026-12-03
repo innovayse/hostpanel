@@ -37,6 +37,7 @@ namespace Innovayse.Hostpanel.Application.Products.Common;
 /// The ids of the locations a virtual server of the product may be created in: empty for the platform's default, one fixed, or more
 /// for the client to choose from.
 /// </param>
+/// <param name="LicenceProductId">The vendor product a <c>Licence</c> product sells through its licence provider plugin, or null for any other type.</param>
 /// <param name="CertificateServerId">The certificate authority account an <c>Ssl</c> product orders on, or null when none is chosen.</param>
 public sealed record ProductDto(
     int Id,

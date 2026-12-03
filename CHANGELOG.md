@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.11.1] - 2026-12-03
+
 ### Fixed
 
 - Plugins: the server also trusts the official key `official-innovayse-2026c`, which signs the Innovayse plugins released since November 2026, so updating an official plugin from the registry no longer fails with "signed with a key that this server does not trust". The earlier key `official-innovayse-2026` stays trusted for plugins already installed.

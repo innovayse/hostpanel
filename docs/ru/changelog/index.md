@@ -2,6 +2,12 @@
 
 Кратко о том, что изменилось в каждом выпуске. Полный список со всеми исправлениями — в [CHANGELOG.md](https://github.com/innovayse/hostpanel/blob/main/CHANGELOG.md) и в [релизах на GitHub](https://github.com/innovayse/hostpanel/releases).
 
+## 0.11.1 (2026-12-03) {#v0-11-1}
+
+**Исправлено**
+
+- Обновление официального плагина из каталога больше не завершается ошибкой «signed with a key that this server does not trust». Сервер теперь доверяет и ключу `official-innovayse-2026c`, которым официальные плагины подписываются с ноября 2026 года.
+
 ## 0.11.0 (2026-12-02) {#v0-11-0}
 
 **Новое**

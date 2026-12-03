@@ -10,11 +10,11 @@
 
       <UiText size="sm" tone="muted">{{ $t('client.services.reinstall.hint') }}</UiText>
 
-      <div>
+      <UiStack direction="row" gap="none">
         <UiButton variant="danger" :loading="reinstalling" data-testid="service-reinstall-open" @click="confirming = true">
           {{ $t('client.services.reinstall.action') }}
         </UiButton>
-      </div>
+      </UiStack>
     </UiStack>
 
     <UiConfirmDialog

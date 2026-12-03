@@ -48,14 +48,16 @@
             :data-testid="`external-login-link-${provider.providerKey}`"
             @click="onLink(provider.providerKey)"
           >
-            <img
+            <UiImage
               v-if="provider.iconUrl"
               :src="iconSrc(provider.providerKey)"
               alt=""
-              width="16"
-              height="16"
-              class="mr-2 h-4 w-4 object-contain"
-            >
+              :width="16"
+              :height="16"
+              fit="contain"
+              unoptimised
+              class="mr-2 h-4 w-4"
+            />
             {{ $t('client.externalLogin.link', { provider: provider.displayName }) }}
           </UiButton>
         </UiStack>

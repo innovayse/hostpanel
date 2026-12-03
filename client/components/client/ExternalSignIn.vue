@@ -16,14 +16,16 @@
       :data-testid="`external-sign-in-${provider.providerKey}`"
       @click="onSignIn(provider.providerKey)"
     >
-      <img
+      <UiImage
         v-if="provider.iconUrl"
         :src="iconSrc(provider.providerKey)"
         alt=""
-        width="20"
-        height="20"
-        class="mr-3 h-5 w-5 object-contain"
-      >
+        :width="20"
+        :height="20"
+        fit="contain"
+        unoptimised
+        class="mr-3 h-5 w-5"
+      />
       {{ $t('client.externalLogin.continueWith', { provider: provider.displayName }) }}
     </UiButton>
   </UiStack>

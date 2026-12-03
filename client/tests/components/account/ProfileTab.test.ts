@@ -32,11 +32,11 @@ vi.mock('qrcode', () => ({
 /** The consents path on the BFF. */
 const CONSENTS_PATH = '/api/portal/client/notification-consents'
 
-/** The stub playing the BFF; it answers the consents read with an empty list and anything else with `{}`. */
+/** The stub playing the BFF; it answers the consents read with an empty list and any other read with a refusal, which the stores that make them take as "nothing to show". */
 let stub: StubServer
 
 beforeEach(async () => {
-  stub = await startTransport(request => ({ body: request.url === CONSENTS_PATH ? [] : {} }))
+  stub = await startTransport(request => (request.url === CONSENTS_PATH ? { body: [] } : { status: 404 }))
   // Nuxt auto-imports the composable; the unit environment registers the real one under that name.
   vi.stubGlobal('useAuthMode', useAuthMode)
   vi.stubGlobal('useRuntimeConfig', () => ({ public: { authMode: AuthMode.Local } }))

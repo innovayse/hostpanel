@@ -119,7 +119,7 @@ describe('pages/status', () => {
 
     expect(wrapper.find('[data-testid="status-component-3"]').text()).toContain('Web server')
     expect(wrapper.find('[data-testid="status-component-3-state"]').text()).toBe('status.componentState.Degraded')
-    const bars = wrapper.find('[data-testid="status-component-3-bars"]').findAll('span')
+    const bars = wrapper.find('[data-testid="status-component-3-bars"]').findAll('[data-testid="status-component-3-bar"]')
     expect(bars).toHaveLength(90)
     expect(bars[0]?.classes()).toContain('bg-status-red')
     expect(bars[1]?.classes()).toContain('bg-status-green')
@@ -131,7 +131,7 @@ describe('pages/status', () => {
 
     await wrapper.find('[data-testid="status-window-30"]').trigger('click')
 
-    await waitUntil(() => expect(wrapper.find('[data-testid="status-component-3-bars"]').findAll('span')).toHaveLength(30))
+    await waitUntil(() => expect(wrapper.find('[data-testid="status-component-3-bars"]').findAll('[data-testid="status-component-3-bar"]')).toHaveLength(30))
     expect(queryOf(requestsTo(stub.requests, UPTIME).at(-1)!).days).toBe('30')
   })
 

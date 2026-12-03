@@ -20,7 +20,7 @@
           :data-testid="`status-incident-update-${update.id}`"
         >
           <UiText size="sm">
-            <strong>{{ t(`status.incidentState.${update.state}`) }}</strong>
+            <UiText :as="UiTextTag.Span" size="sm" weight="semibold">{{ t(`status.incidentState.${update.state}`) }}</UiText>
             — {{ update.message }}
           </UiText>
           <UiText size="xs" tone="muted">
@@ -41,6 +41,7 @@
 import type { StatusIncident } from '~/types/statuspage'
 import { formatDateTime } from '~/utils/formatDate'
 import { incidentStateTone } from '~/utils/statusPage'
+import { UiTextTag } from '~/utils/ui/enums'
 
 /** Props of StatusIncidentCard. */
 const props = defineProps<{

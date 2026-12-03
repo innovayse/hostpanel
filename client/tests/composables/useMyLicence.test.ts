@@ -120,6 +120,7 @@ describe('useMyLicence', () => {
 
     const first = licence.rebind('198.51.100.4')
     await waitUntil(() => expect(licence.rebinding.value).toBe(true))
+    await waitUntil(() => expect(held.waiting()).toBe(1))
     const second = await licence.rebind('198.51.100.5')
     held.release({ body: { ...LICENCE, binding: '198.51.100.4' } })
 
@@ -136,6 +137,7 @@ describe('useMyLicence', () => {
 
     const reading = licence.load()
     await waitUntil(() => expect(licence.loading.value).toBe(true))
+    await waitUntil(() => expect(held.waiting()).toBe(1))
     scope.stop()
     held.release({ body: LICENCE })
     await reading

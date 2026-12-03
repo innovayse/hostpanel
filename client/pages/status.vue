@@ -95,20 +95,21 @@
                   </UiStack>
 
                   <template v-if="uptimeById.get(component.id)">
-                    <div
+                    <UiBlock
                       class="flex h-8 w-full items-stretch gap-px"
                       role="img"
                       :aria-label="uptimeAria(component.id)"
                       :data-testid="`status-component-${component.id}-bars`"
                     >
-                      <span
+                      <UiBlock
                         v-for="day in uptimeById.get(component.id)?.daily"
                         :key="day.date"
                         class="min-w-0 flex-1 rounded-sm"
                         :class="uptimeBarClass(day.uptimePercent)"
                         :title="dayTitle(day)"
+                        :data-testid="`status-component-${component.id}-bar`"
                       />
-                    </div>
+                    </UiBlock>
                     <UiStack direction="row" justify="between" gap="sm">
                       <UiText :as="UiTextTag.Span" size="xs" tone="muted">
                         {{ t('status.daysAgo', { days: uptimeWindow }) }}

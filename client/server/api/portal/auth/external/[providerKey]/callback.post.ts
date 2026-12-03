@@ -9,11 +9,19 @@
  * @module server/api/portal/auth/external/[providerKey]/callback.post
  */
 
+import type { ExternalCallbackResult } from '~/types/externalcallbackresult'
+import { HttpMethod } from '~/types/httpmethod'
 import { RouteParamKind } from '~/types/routeparamkind'
 import { completeExternalCallback, toParameterMap } from '~/server/utils/externalCallback'
 
 export default defineEventHandler(async (event) => {
   const providerKey = requireRouteParam(event, 'providerKey', RouteParamKind.Identifier)
   const form: unknown = await readBody(event)
-  return await completeExternalCallback(event, providerKey, toParameterMap(form))
+  const parameters = toParameterMap(form)
+  return await completeExternalCallback(event, providerKey, bindingToken =>
+    internalApiCall<ExternalCallbackResult>(event, `/auth/external/${providerKey}/complete`, {
+      method: HttpMethod.Post,
+      body: { parameters, bindingToken },
+      anonymous: true
+    }))
 })

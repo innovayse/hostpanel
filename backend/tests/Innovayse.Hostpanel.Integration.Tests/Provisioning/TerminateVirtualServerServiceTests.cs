@@ -94,7 +94,7 @@ public sealed class TerminateVirtualServerServiceTests(IntegrationTestFactory fa
 
     /// <summary>Reads the service as stored.</summary>
     /// <param name="serviceId">The service.</param>
-    /// <returns>The service.</returns>
+    /// <returns>The stored service row, read without tracking.</returns>
     private async Task<Domain.Services.ClientService> ReadServiceAsync(int serviceId)
     {
         using var scope = factory.Services.CreateScope();

@@ -70,7 +70,7 @@ public sealed class CompleteServiceChangeTests(IntegrationTestFactory factory) :
     /// The service runs on the new plan with exactly the options the request carried, at their quoted amounts; the dropped
     /// ones are gone and the recurring amount is the plan plus the carried options.
     /// </summary>
-    /// <returns>A task that completes when the test has run.</returns>
+    /// <returns>A task that completes once the option assertions have run.</returns>
     [Fact]
     public async Task ApplyingTheRequest_KeepsTheCarriedOptions_AndDropsTheOthers()
     {
@@ -97,6 +97,8 @@ public sealed class CompleteServiceChangeTests(IntegrationTestFactory factory) :
         option.RecurringAmount.Should().Be(4m);
     }
 
+    /// <summary>A service with no hosting account has no panel to ask; only its record changes.</summary>
+    /// <returns>A task that completes once the record assertions have run.</returns>
     [Fact]
     public async Task AServiceWithoutAHostingAccount_DoesNotAskThePanel()
     {

@@ -35,7 +35,14 @@ public sealed class ServiceLifecycleGuardTests(IntegrationTestFactory factory) :
             {
                 using var inner = factory.Services.CreateScope();
                 return await inner.ServiceProvider.GetRequiredService<ServiceLifecycleGuard>().RunAsync(
-                    serviceId, () => { secondRan = true; return Task.FromResult(Result.Success()); }, Busy, CancellationToken.None);
+                    serviceId,
+                    () =>
+                    {
+                        secondRan = true;
+                        return Task.FromResult(Result.Success());
+                    },
+                    Busy,
+                    CancellationToken.None);
             },
             Busy,
             CancellationToken.None);
@@ -168,7 +175,15 @@ public sealed class ServiceLifecycleGuardTests(IntegrationTestFactory factory) :
         await cancelled.CancelAsync();
         var ran = false;
 
-        var call = () => guard.RunAsync(serviceId, () => { ran = true; return Task.FromResult(Result.Success()); }, Busy, cancelled.Token);
+        var call = () => guard.RunAsync(
+            serviceId,
+            () =>
+            {
+                ran = true;
+                return Task.FromResult(Result.Success());
+            },
+            Busy,
+            cancelled.Token);
 
         await call.Should().ThrowAsync<OperationCanceledException>();
         ran.Should().BeFalse();

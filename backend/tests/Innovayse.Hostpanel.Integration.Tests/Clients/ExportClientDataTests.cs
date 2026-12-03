@@ -288,7 +288,7 @@ public sealed class ExportClientDataTests(IntegrationTestFactory factory) : ICla
         emailRow.GetProperty("granted").GetBoolean().Should().BeTrue();
         emailRow.GetProperty("grantedAt").GetDateTimeOffset().Should().Be(SeededAt.AddHours(2));
 
-        rows.Should().OnlyContain(r => !r.TryGetProperty("addressFingerprint", out _), "the fingerprint is the host's, not the client's data");
+        rows.Should().OnlyContain(r => !r.EnumerateObject().Any(p => p.Name == "addressFingerprint"), "the fingerprint is the host's, not the client's data");
         (await response.Content.ReadAsStringAsync()).Should().NotContain("fingerprint-of-");
     }
 

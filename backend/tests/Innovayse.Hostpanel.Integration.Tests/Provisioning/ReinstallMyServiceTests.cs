@@ -46,6 +46,7 @@ public sealed class ReinstallMyServiceTests(IntegrationTestFactory factory) : IC
 
         response.StatusCode.Should().Be(HttpStatusCode.Unauthorized);
     }
+
     /// <summary>A suspended (unpaid) service is never wiped: the reinstall is refused with <c>SERVICE_NOT_ACTIVE</c>.</summary>
     /// <returns>A task that completes when the test has run.</returns>
     [Fact]
@@ -84,7 +85,14 @@ public sealed class ReinstallMyServiceTests(IntegrationTestFactory factory) : IC
             {
                 using var inner = factory.Services.CreateScope();
                 var second = await inner.ServiceProvider.GetRequiredService<ServiceWipeGuard>().RunAsync(
-                    serviceId, () => { secondRan = true; return Task.FromResult(Result.Success()); }, busy, CancellationToken.None);
+                    serviceId,
+                    () =>
+                    {
+                        secondRan = true;
+                        return Task.FromResult(Result.Success());
+                    },
+                    busy,
+                    CancellationToken.None);
                 return second;
             },
             busy,

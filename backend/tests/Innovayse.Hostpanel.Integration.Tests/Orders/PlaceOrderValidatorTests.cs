@@ -72,7 +72,7 @@ public sealed class PlaceOrderValidatorTests
         var command = WithItem(new PlaceOrderItemDto(1, BillingCycle.Monthly, null, null,
             Options: [new PlaceOrderOptionDto(groupId, optionId, quantity)]));
 
-        _validator.TestValidate(command).ShouldHaveAnyValidationError().WithErrorMessage("text:PlaceOrderItemOptionsInvalid");
+        _validator.TestValidate(command).Errors.Should().Contain(e => e.ErrorMessage == "text:PlaceOrderItemOptionsInvalid");
     }
 
     /// <summary>A group answered twice, or a text longer than an option holds, is refused.</summary>
@@ -84,8 +84,8 @@ public sealed class PlaceOrderValidatorTests
         var tooLong = WithItem(new PlaceOrderItemDto(1, BillingCycle.Monthly, null, null,
             Options: [new PlaceOrderOptionDto(3, Text: new string('a', 256))]));
 
-        _validator.TestValidate(duplicated).ShouldHaveAnyValidationError().WithErrorMessage("text:PlaceOrderItemOptionsInvalid");
-        _validator.TestValidate(tooLong).ShouldHaveAnyValidationError().WithErrorMessage("text:PlaceOrderItemOptionsInvalid");
+        _validator.TestValidate(duplicated).Errors.Should().Contain(e => e.ErrorMessage == "text:PlaceOrderItemOptionsInvalid");
+        _validator.TestValidate(tooLong).Errors.Should().Contain(e => e.ErrorMessage == "text:PlaceOrderItemOptionsInvalid");
     }
 
     /// <summary>A domain line takes no product options.</summary>
@@ -95,7 +95,7 @@ public sealed class PlaceOrderValidatorTests
         var command = WithItem(new PlaceOrderItemDto(1, BillingCycle.Annual, "example.com", null, DomainAction.Register, Years: 1,
             Options: [new PlaceOrderOptionDto(1, OptionId: 11)]));
 
-        _validator.TestValidate(command).ShouldHaveAnyValidationError().WithErrorMessage("text:PlaceOrderItemOptionsInvalid");
+        _validator.TestValidate(command).Errors.Should().Contain(e => e.ErrorMessage == "text:PlaceOrderItemOptionsInvalid");
     }
 
     /// <summary>Builds a valid signed-in order of one line.</summary>

@@ -1,6 +1,5 @@
 using FluentValidation.TestHelper;
 using Innovayse.Hostpanel.Application.Clients.Commands.AddContact;
-using Innovayse.Hostpanel.Application.Clients.Common;
 using Innovayse.Hostpanel.Application.Common.Extensions;
 using Innovayse.Hostpanel.Application.Domains.Commands.ModifyDomainContact;
 using Innovayse.Hostpanel.Application.Resources;

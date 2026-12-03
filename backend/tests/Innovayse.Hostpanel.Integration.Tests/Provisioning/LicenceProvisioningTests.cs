@@ -485,7 +485,7 @@ public sealed class LicenceProvisioningTests(IntegrationTestFactory factory) : I
 
     /// <summary>Reads a service as stored.</summary>
     /// <param name="serviceId">The service.</param>
-    /// <returns>The service.</returns>
+    /// <returns>The stored service row, read without tracking.</returns>
     private async Task<ClientService> ReadServiceAsync(int serviceId)
     {
         using var scope = factory.Services.CreateScope();

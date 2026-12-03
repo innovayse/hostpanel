@@ -149,7 +149,7 @@ public sealed class GetMyInvoiceTests(IntegrationTestFactory factory) : IClassFi
         using var scope = factory.Services.CreateScope();
         var db = scope.ServiceProvider.GetRequiredService<IHostpanelDbContext>();
         db.PendingGatewayRefunds.Add(refund);
-        await db.SaveChangesAsync();
+        await db.SaveChangesAsync(CancellationToken.None);
     }
 
     /// <summary>Reading a stranger's invoice is refused with <c>INVOICE_NOT_FOUND</c>.</summary>

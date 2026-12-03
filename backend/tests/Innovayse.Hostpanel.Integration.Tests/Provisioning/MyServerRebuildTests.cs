@@ -178,6 +178,7 @@ public sealed class MyServerRebuildTests(IntegrationTestFactory factory) : IClas
         service.SshKeyOnly.Should().BeTrue();
         service.Password.Should().BeNull();
     }
+
     /// <summary>
     /// A key-only server rebuilt by a platform that answers with a root password becomes an ordinary server: the key-only flag is
     /// cleared and the client is shown the new root password, as on any rebuild.

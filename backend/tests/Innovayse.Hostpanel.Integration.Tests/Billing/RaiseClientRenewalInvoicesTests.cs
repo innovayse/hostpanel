@@ -62,6 +62,7 @@ public sealed class RaiseClientRenewalInvoicesTests(IntegrationTestFactory facto
     /// <param name="recurringAmount">The service's recurring price.</param>
     /// <param name="type">The product's type.</param>
     /// <param name="sku">The product's SKU, which is unique across products, or <see langword="null"/> for none.</param>
+    /// <param name="options">The priced options chosen on the service, or <see langword="null"/> for none.</param>
     /// <returns>
     /// The client id, the seeded service, and the renewal date as Postgres actually stored it,
     /// truncated to microseconds, so comparisons after a reload never fail on a dropped tick.

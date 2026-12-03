@@ -1,5 +1,4 @@
 using Hostpanel.Sdk.Plugins.Provisioning;
-using Hostpanel.Sdk.Plugins.Results;
 using Hostpanel.Sdk.Plugins.VirtualServers;
 using Microsoft.Extensions.Configuration;
 

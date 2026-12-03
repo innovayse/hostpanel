@@ -79,7 +79,7 @@ repositories. What is specific to this project is short:
 - **Recurring jobs and background handlers return `Task`, not `Result`.** The crons
   (`CheckOverdueInvoicesCron`, `ProcessBillableItemsCron`, `ProcessRenewalsCron`,
   `ReconcileGatewayPaymentsCron`, `SendRenewalRemindersCron`, `SuspendOverdueServicesCron`,
-  `AutoTerminateSuspendedCron`, `SyncServerAccountCountsCron`, `DispatchFulfilmentCron`, `DispatchEmailCampaignsCron`, `CheckStatusComponentsCron`, `UpdateExchangeRatesCron`, `RecheckVatNumbersCron`) and `ResetDemoData`,
+  `AutoTerminateSuspendedCron`, `SyncServerAccountCountsCron`, `DispatchFulfilmentCron`, `DispatchEmailCampaignsCron`, `CheckStatusComponentsCron`, `UpdateExchangeRatesCron`, `RecheckVatNumbersCron`, `ProcessTrialsCron`) and `ResetDemoData`,
   `CheckDomainExpiries` and `SyncPendingDomainStatuses` are scheduled messages, not dispatched by a
   caller, so nothing would receive a `Result`. So are `RunMigrationPull` (published by
   `MigrationPullQueue` once a job's queued state is saved; the job row records how the pull ended; when two
@@ -89,6 +89,18 @@ repositories. What is specific to this project is short:
   `Application/Common/RecurringJobs.RunAsync`, which takes the job's lease, logs a failed pass and schedules
   the next one from the end of the pass; the log line is the record of the failure. Wrapping them in a
   `Result` nobody reads would add nothing. Every handler a controller dispatches still returns `Result`.
+- **Free trial lifecycle (#81).** `ProcessTrialsCron` (daily, `ScheduledJobs:ProcessTrialsHour`, 06:00 UTC by default) invokes
+  one `ProcessTrialCommand` per running trial inline. `ClientService.TrialStatus` is `Active`, `AwaitingPayment`,
+  `ConvertedToPaid` or `Terminated`; `TrialPaymentDueAt` is the due date of the conversion invoice. A reminder is a
+  `TrialReminders` row, unique per service and day, saved with the mail its event queues. Routes:
+  `POST api/me/services/{id}/upgrade-trial` (client), `POST api/services/{id}/convert-trial` and `.../terminate-trial`
+  (staff). Codes: `SERVICE_NOT_IN_TRIAL`, `SERVICE_TRIAL_DUE_DATE_FIXED` (both 409). Renewal, reminder, suspension and
+  termination sweeps leave running trials out (`NotInTrial`). `CancelInvoice` and `TerminateService` answer a refusal and
+  a lost race as a `Result`, never as an exception; `TerminateService` re-applies a termination that lost a race after the
+  panel removed the account, and logs an error when that fails too. `BeginTrialConversion` raises no event: the
+  `ConvertTrial` call whose `RaiseClientRenewalInvoices` raised the invoice calls `AnnounceTrialConversion`, so the
+  `trial-converted` mail follows the invoice, once. An early upgrade is due no earlier than the original trial end; a
+  converted trial renews on the day its paid period started; `ProcessTrial` skips a terminated service.
 - **Recurring jobs run on one instance at a time and are caught up after downtime.** The `JobRuns` table
   (`JobRun` in Domain, `IJobLease` in Application, `Infrastructure/Scheduling/JobLease`) holds a lease per job:
   a pass takes it first, an instance that does not get it skips the pass and keeps its own chain, and a lease

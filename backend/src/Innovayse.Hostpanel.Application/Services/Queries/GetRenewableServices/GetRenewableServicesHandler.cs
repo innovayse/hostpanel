@@ -37,19 +37,37 @@ public sealed class GetRenewableServicesHandler
             services = services.Where(s => s.ClientId == clientId);
         }
 
-        var due = await services
+        var rows = await services
             .OrderBy(s => s.Id)
+            .Select(s => new
+            {
+                s.Id,
+                s.ClientId,
+                s.ProductId,
+                s.BillingCycle,
+                CreatedDay = s.CreatedAt.Day,
+                PaidSince = s.TrialStatus == TrialStatus.ConvertedToPaid ? s.TrialEndsAt : (DateTimeOffset?)null,
+                NextRenewalAt = s.NextRenewalAt!.Value,
+                s.RecurringAmount,
+                s.AutoTerminateEndOfCycle,
+                HasOpenCancellation = _context.CancellationRequests.Any(r => r.ServiceId == s.Id && r.Status == CancellationStatus.Open),
+            })
+            .ToListAsync(ct);
+
+        // A converted trial keeps the day its first paid period started (the trial end), as its conversion invoice was
+        // dated, not the day it was ordered; read in .NET as the UTC day, the same as GetTrialConversionService.
+        var due = rows
             .Select(s => new RenewableServiceDto(
                 s.Id,
                 s.ClientId,
                 s.ProductId,
                 s.BillingCycle,
-                s.CreatedAt.Day,
-                s.NextRenewalAt!.Value,
+                s.PaidSince is { } paidSince ? paidSince.UtcDateTime.Day : s.CreatedDay,
+                s.NextRenewalAt,
                 s.RecurringAmount,
                 s.AutoTerminateEndOfCycle,
-                _context.CancellationRequests.Any(r => r.ServiceId == s.Id && r.Status == CancellationStatus.Open)))
-            .ToListAsync(ct);
+                s.HasOpenCancellation))
+            .ToList();
 
         return Result<IReadOnlyList<RenewableServiceDto>>.Success(due);
     }

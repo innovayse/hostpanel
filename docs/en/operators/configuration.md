@@ -327,6 +327,16 @@ Order numbering, invoice and retry settings are not in <code>.env</code>. Set th
 | `InvoicePdf__MaxConcurrentRenders` | `4` | Concurrent PDF renders |
 | `InvoicePdf__MaxRenderWaitSeconds` | `10` | Seconds a download waits for a free render slot before answering 503 with Retry-After. |
 
+### Scheduled job hours (compose override only)
+
+<Callout type="note">
+The hour of the daily free trial run is not in <code>.env</code>. To change it, set it directly on the API service in a compose override.
+</Callout>
+
+| Setting | Default | Description |
+|---|---|---|
+| `ScheduledJobs__ProcessTrialsHour` | `6` | UTC hour (0-23) of the daily Process Trials job, which sends trial reminders and converts or terminates ended trials. A value outside this range stops the API at startup. |
+
 ### Instance limits (compose override or `.env`) {#instance-limits}
 
 Optional caps for an operator who runs Hostpanel for others. Both are empty by default, which means no limit: an installation that sets nothing behaves as it always did. In the compose files they come from `LIMITS_MAX_CLIENTS` and `LIMITS_MAX_PRODUCTS` in `.env`.

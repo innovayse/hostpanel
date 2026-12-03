@@ -28,4 +28,10 @@ public sealed class ClientPortalOptions
     /// <returns>An absolute address: <see cref="BaseUrl"/> without a trailing slash, then <c>/client/invoices/{id}</c>.</returns>
     public string InvoiceUrl(int invoiceId) =>
         string.Create(CultureInfo.InvariantCulture, $"{BaseUrl.TrimEnd('/')}/client/invoices/{invoiceId}");
+
+    /// <summary>The absolute link to a service in the client area.</summary>
+    /// <param name="serviceId">The client service.</param>
+    /// <returns>The link.</returns>
+    public string ServiceUrl(int serviceId) =>
+        string.Create(CultureInfo.InvariantCulture, $"{BaseUrl.TrimEnd('/')}/client/services/{serviceId}");
 }

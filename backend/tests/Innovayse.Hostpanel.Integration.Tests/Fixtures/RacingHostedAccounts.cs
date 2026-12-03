@@ -26,13 +26,13 @@ public sealed class RacingHostedAccounts : IHostedAccountOperations
         Task.FromResult(HostedAccountOutcome.Updated);
 
     /// <inheritdoc/>
-    public async Task<HostedAccountOutcome> TerminateAsync(HostedAccountTermination input, CancellationToken ct)
+    public async Task<HostedAccountTerminationResult> TerminateAsync(HostedAccountTermination input, CancellationToken ct)
     {
         ArgumentNullException.ThrowIfNull(input);
         using var scope = (Scopes ?? throw new InvalidOperationException("Scopes is not set.")).CreateScope();
         var context = scope.ServiceProvider.GetRequiredService<IHostpanelDbContext>();
         await context.ClientServices.Where(s => s.Id == input.Account.ServiceId)
             .ExecuteUpdateAsync(u => u.SetProperty(s => s.AutoRenew, false), ct);
-        return HostedAccountOutcome.Updated;
+        return new HostedAccountTerminationResult(HostedAccountOutcome.Updated);
     }
 }

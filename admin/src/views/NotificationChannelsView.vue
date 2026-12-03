@@ -37,6 +37,7 @@ import UiText from '@/components/ui/UiText.vue'
 import { useOutcomeToast } from '@/composables/useOutcomeToast'
 import { EMPTY_VALUE, formatDateTime } from '@/lib/format'
 import { deliveryTone, isChannelDirty, outcomeTone, withKind } from '@/lib/notificationChannels'
+import { ownValue } from '@/lib/ownLookup'
 import { AppRoute } from '@/lib/routes'
 import { schemaHeader } from '@/lib/schemaHeader'
 import { useNotificationChannelsStore } from '@/stores/notificationChannels'
@@ -157,7 +158,7 @@ const CLIENT_KIND_LABEL_KEYS: Readonly<Record<string, string>> = {
  * @returns The localized name, or the code itself when no name is shipped for it.
  */
 const languageName = (locale: string): string => {
-  const key = LANGUAGE_NAME_KEYS[locale]
+  const key = ownValue(LANGUAGE_NAME_KEYS, locale)
   return key === undefined ? locale : t(key)
 }
 
@@ -168,7 +169,7 @@ const languageName = (locale: string): string => {
  * @returns The localized label, or the kind itself when none is shipped for it.
  */
 const kindLabel = (kind: string): string => {
-  const key = KIND_LABEL_KEYS[kind]
+  const key = ownValue(KIND_LABEL_KEYS, kind)
   return key === undefined ? kind : t(key)
 }
 
@@ -179,7 +180,7 @@ const kindLabel = (kind: string): string => {
  * @returns The localized client-facing label, or the kind itself when none is shipped for it.
  */
 const clientKindLabel = (kind: string): string => {
-  const key = CLIENT_KIND_LABEL_KEYS[kind]
+  const key = ownValue(CLIENT_KIND_LABEL_KEYS, kind)
   return key === undefined ? kind : t(key)
 }
 
@@ -190,7 +191,7 @@ const clientKindLabel = (kind: string): string => {
  * @returns The localized help, or an empty string when none is shipped for it.
  */
 const kindHint = (kind: string): string => {
-  const key = KIND_HINT_KEYS[kind]
+  const key = ownValue(KIND_HINT_KEYS, kind)
   return key === undefined ? '' : t(key)
 }
 
@@ -292,6 +293,17 @@ const save = async (channel: NotificationChannel): Promise<void> => {
   } else if (store.actionError) {
     toast.show(store.actionError, true)
   }
+}
+
+/**
+ * The outcome of the last test message of a channel, as a list the template can loop over.
+ *
+ * @param pluginId - Id of the channel's plugin.
+ * @returns The outcome, or an empty list when no test has been sent since the page opened.
+ */
+const testResults = (pluginId: string): NotificationTestResult[] => {
+  const result = ownValue(results, pluginId)
+  return result === undefined ? [] : [result]
 }
 
 /**
@@ -516,12 +528,13 @@ onMounted(() => {
           </UiText>
 
           <UiAlert
-            v-if="results[channel.pluginId]"
-            :variant="outcomeTone(results[channel.pluginId].outcome)"
+            v-for="result in testResults(channel.pluginId)"
+            :key="channel.pluginId"
+            :variant="outcomeTone(result.outcome)"
             :data-testid="`notification-channel-${channel.pluginId}-result`"
           >
-            {{ t(`notificationChannels.outcomes.${results[channel.pluginId].outcome}`) }}
-            <code v-if="results[channel.pluginId].reason" class="ml-1 break-all font-mono text-xs">{{ results[channel.pluginId].reason }}</code>
+            {{ t(`notificationChannels.outcomes.${result.outcome}`) }}
+            <code v-if="result.reason" class="ml-1 break-all font-mono text-xs">{{ result.reason }}</code>
           </UiAlert>
         </UiStack>
       </UiCard>

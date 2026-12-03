@@ -110,7 +110,7 @@ describe('ProductCertificateFields', () => {
     const mock = stubRouteTable({ 'GET /admin/servers/2/certificate/products': () => json(products) })
     const wrapper = await mountFields([serverDto({ id: 1, module: 'Linux' }), serverDto({ id: 2, name: 'ca-one', module: 'hestiacp' })])
 
-    const picker = wrapper.get('[data-testid="product-form-certificate-server"]')
+    const picker = wrapper.find('[data-testid="product-form-certificate-server"]')
     expect(picker.exists()).toBe(true)
     expect(mock).not.toHaveBeenCalled()
     expect(wrapper.find('[data-testid="product-form-certificate-product-id"]').exists()).toBe(true)

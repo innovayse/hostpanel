@@ -246,7 +246,6 @@ export const useServersStore = defineStore('servers', () => {
       async () => ({ plans: await api.listVirtualServerPlans(id), images: await api.listVirtualServerImages(id) }),
       undefined,
       virtualServerCode,
-    virtualServerLocationsError,
     )
     virtualServerLoading.value = false
     return result.ok ? result.value : null
@@ -325,6 +324,7 @@ export const useServersStore = defineStore('servers', () => {
     virtualServerLoading,
     virtualServerError,
     virtualServerCode,
+    virtualServerLocationsError,
     licenceProductsError,
     licenceProductsCode,
     certificateProductsError,

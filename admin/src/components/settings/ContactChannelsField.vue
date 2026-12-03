@@ -124,6 +124,9 @@ const move = (index: number, step: -1 | 1): void => {
   }
   const next = [...entries.value]
   const [moved] = next.splice(index, 1)
+  if (moved === undefined) {
+    return
+  }
   next.splice(target, 0, moved)
   write(next)
 }

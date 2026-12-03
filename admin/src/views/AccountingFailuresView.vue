@@ -27,6 +27,7 @@ import { useListQuery } from '@/composables/useListQuery'
 import { useOutcomeToast } from '@/composables/useOutcomeToast'
 import { EMPTY_VALUE, formatDateTime } from '@/lib/format'
 import { Icon } from '@/lib/icons'
+import { ownValue } from '@/lib/ownLookup'
 import { creditNotePath, invoicePath } from '@/lib/routes'
 import { schemaHeader } from '@/lib/schemaHeader'
 import { useAccountingEventsStore } from '@/stores/accountingEvents'
@@ -100,7 +101,7 @@ const errorLabel = (code: string | null): string => {
   if (code === null) {
     return EMPTY_VALUE
   }
-  const key = ERROR_LABEL_KEYS[code]
+  const key = ownValue(ERROR_LABEL_KEYS, code)
   return key === undefined ? code : t(key)
 }
 
@@ -111,7 +112,7 @@ const errorLabel = (code: string | null): string => {
  * @returns The localized name, the bare kind for one this panel does not know.
  */
 const kindLabel = (kind: string): string => {
-  const key = KIND_LABEL_KEYS[kind]
+  const key = ownValue(KIND_LABEL_KEYS, kind)
   return key === undefined ? kind : t(key)
 }
 

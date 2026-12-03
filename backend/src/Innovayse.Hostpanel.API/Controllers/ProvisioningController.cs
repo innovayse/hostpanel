@@ -1,9 +1,9 @@
 using Innovayse.Hostpanel.Application.Provisioning.Commands.ChangePackage;
 using Innovayse.Hostpanel.Application.Provisioning.Commands.ChangePassword;
 using Innovayse.Hostpanel.Application.Provisioning.Commands.ForcePowerOffService;
-using Innovayse.Hostpanel.Application.Provisioning.Commands.ReinstallService;
 using Innovayse.Hostpanel.Application.Provisioning.Commands.ProvisionService;
 using Innovayse.Hostpanel.Application.Provisioning.Commands.RebindLicence;
+using Innovayse.Hostpanel.Application.Provisioning.Commands.ReinstallService;
 using Innovayse.Hostpanel.Application.Provisioning.Commands.SyncServiceWithPanel;
 using Innovayse.Hostpanel.Application.Provisioning.Common;
 using Innovayse.Hostpanel.Application.Provisioning.Queries.GetLicence;

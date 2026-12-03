@@ -2,6 +2,7 @@
  * Unit tests for ServiceDetailsCard: the description list and its fallbacks.
  */
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
+import { FAILED_READ_REQUESTS } from '~/tests/helpers/failedRead'
 import { requestsTo, routeTable } from '~/tests/helpers/stubRoutes'
 import type { StubRouteTable } from '~/tests/helpers/stubRoutes'
 import type { StubServer } from '~/tests/helpers/stubServer'
@@ -78,7 +79,7 @@ describe('ServiceDetailsCard', () => {
     table[`GET ${LOCATIONS_PATH}`] = { status: 500 }
     const wrapper = mountClient(ServiceDetailsCard, { props: { service: service({ locationId: 'loc-old' }), currency: {} } })
 
-    await waitUntil(() => expect(requestsTo(stub.requests, LOCATIONS_PATH)).toHaveLength(1))
+    await waitUntil(() => expect(requestsTo(stub.requests, LOCATIONS_PATH)).toHaveLength(FAILED_READ_REQUESTS))
     await waitUntil(() => expect(wrapper.get('[data-testid="service-location"]').text()).toContain('loc-old'))
   })
 

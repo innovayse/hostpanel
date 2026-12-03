@@ -229,8 +229,9 @@ watch(() => props.server, (s) => {
 
 // A new server whose module options arrive after the form opened starts on the first declared module.
 watch(() => props.moduleOptions, (options) => {
-  if (form.module === '' && options.length > 0) {
-    form.module = options[0].id
+  const first = options[0]
+  if (form.module === '' && first !== undefined) {
+    form.module = first.id
   }
 })
 

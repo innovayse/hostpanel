@@ -528,8 +528,8 @@ onMounted(() => {
           </UiText>
 
           <UiAlert
-            v-for="result in testResults(channel.pluginId)"
-            :key="channel.pluginId"
+            v-for="(result, index) in testResults(channel.pluginId)"
+            :key="index"
             :variant="outcomeTone(result.outcome)"
             :data-testid="`notification-channel-${channel.pluginId}-result`"
           >

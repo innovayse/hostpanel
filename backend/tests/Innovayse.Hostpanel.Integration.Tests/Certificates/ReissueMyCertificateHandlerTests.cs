@@ -405,6 +405,11 @@ public sealed class ReissueMyCertificateHandlerTests(IntegrationTestFactory fact
     {
         /// <inheritdoc />
         public Task<Result> RequireOwnedByCallerAsync(int serviceId, CancellationToken ct) => Task.FromResult(Result.Success());
+
+        /// <inheritdoc />
+        /// <remarks>The reissue reads ownership only; a call here means the handler changed and this fake must follow.</remarks>
+        public Task<Result<int>> GetOwnedProductIdAsync(int serviceId, CancellationToken ct) =>
+            throw new NotSupportedException("The reissue handler does not read the owned product.");
     }
 
     /// <summary>Serves every server with the scripted gateway.</summary>

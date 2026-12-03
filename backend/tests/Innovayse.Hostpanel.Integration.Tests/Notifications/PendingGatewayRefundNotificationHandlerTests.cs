@@ -1,11 +1,12 @@
 using Innovayse.Hostpanel.Application.Common.Interfaces;
 using Innovayse.Hostpanel.Application.Notifications.Seeding;
 using Innovayse.Hostpanel.Domain.Billing.Events;
+using Innovayse.Hostpanel.Domain.Notifications;
+using Innovayse.Hostpanel.SharedKernel.Domain.Interfaces;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
-using Innovayse.Hostpanel.SharedKernel.Domain.Interfaces;
 using Wolverine;
 using Wolverine.Tracking;
 

@@ -1181,6 +1181,12 @@ public static class HostpanelErrorCodes
     /// <summary>A domain field has a negative length bound or a minimum length above its maximum. (400).</summary>
     public const string PLUGIN_MANIFEST_DOMAIN_FIELD_LENGTH_INVALID = "PLUGIN_MANIFEST_DOMAIN_FIELD_LENGTH_INVALID";
 
+    /// <summary>A plugin that declares neither the provisioningPanel nor the virtualServer capability declares serverSettings (400).</summary>
+    public const string PLUGIN_MANIFEST_SERVER_SETTINGS_NOT_ALLOWED = "PLUGIN_MANIFEST_SERVER_SETTINGS_NOT_ALLOWED";
+
+    /// <summary>A server setting key is not well formed, two server settings share a key, or a server setting names a connectionRole (400).</summary>
+    public const string PLUGIN_MANIFEST_SERVER_SETTING_KEY_INVALID = "PLUGIN_MANIFEST_SERVER_SETTING_KEY_INVALID";
+
     /// <summary>The manifest names an sshAgentProfile but the package has no profile file (400).</summary>
     public const string PLUGIN_SSH_AGENT_PROFILE_MISSING = "PLUGIN_SSH_AGENT_PROFILE_MISSING";
 

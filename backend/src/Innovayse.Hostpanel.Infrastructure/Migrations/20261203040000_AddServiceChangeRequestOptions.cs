@@ -36,7 +36,7 @@ namespace Innovayse.Hostpanel.Infrastructure.Migrations
                     table.CheckConstraint("CK_ServiceChangeRequestOptions_QuantityPositive", "\"Quantity\" >= 1");
                     table.CheckConstraint("CK_ServiceChangeRequestOptions_RecurringAmountNotNegative", "\"RecurringAmount\" >= 0");
                     table.ForeignKey(
-                        name: "FK_ServiceChangeRequestOptions_ServiceChangeRequests_ServiceChangeRequestId",
+                        name: "FK_ServiceChangeRequestOptions_ServiceChangeRequestId",
                         column: x => x.ServiceChangeRequestId,
                         principalTable: "ServiceChangeRequests",
                         principalColumn: "Id",

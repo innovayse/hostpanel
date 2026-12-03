@@ -23,7 +23,7 @@ public sealed class ServiceChangeRequestOptionConfiguration : IEntityTypeConfigu
         builder.Property(x => x.TextValue).HasMaxLength(ServiceOption.TextMaxLength);
         builder.Property(x => x.RecurringAmount).HasColumnType("numeric(18,4)").IsRequired();
 
-        builder.ToTable(table =>
+        builder.ToTable("ServiceChangeRequestOptions", table =>
         {
             table.HasCheckConstraint("CK_ServiceChangeRequestOptions_QuantityPositive", "\"Quantity\" >= 1");
             table.HasCheckConstraint("CK_ServiceChangeRequestOptions_RecurringAmountNotNegative", "\"RecurringAmount\" >= 0");

@@ -23,7 +23,7 @@ public sealed class ServiceOptionConfiguration : IEntityTypeConfiguration<Servic
         builder.Property(x => x.RecurringAmount).HasColumnType("numeric(18,4)").IsRequired();
 
         // The database backs up what the entity already refuses: no unit count below one, no negative amount.
-        builder.ToTable(table =>
+        builder.ToTable("ServiceOptions", table =>
         {
             table.HasCheckConstraint("CK_ServiceOptions_QuantityPositive", "\"Quantity\" >= 1");
             table.HasCheckConstraint("CK_ServiceOptions_RecurringAmountNotNegative", "\"RecurringAmount\" >= 0");

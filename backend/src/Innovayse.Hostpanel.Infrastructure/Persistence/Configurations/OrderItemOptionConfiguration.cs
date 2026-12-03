@@ -25,7 +25,7 @@ public sealed class OrderItemOptionConfiguration : IEntityTypeConfiguration<Orde
         builder.Property(x => x.SetupAmount).HasColumnType("numeric(18,4)").IsRequired();
 
         // The database backs up what the entity already refuses: no unit count below one, no negative amount.
-        builder.ToTable(table =>
+        builder.ToTable("OrderItemOptions", table =>
         {
             table.HasCheckConstraint("CK_OrderItemOptions_QuantityPositive", "\"Quantity\" >= 1");
             table.HasCheckConstraint(

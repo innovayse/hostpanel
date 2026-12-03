@@ -1812,6 +1812,12 @@
   <data name="PLUGIN_MANIFEST_DOMAIN_FIELD_LENGTH_INVALID" xml:space="preserve">
     <value>A domain field has a negative length bound, or a minimum length above its maximum.</value>
   </data>
+  <data name="PLUGIN_MANIFEST_SERVER_SETTINGS_NOT_ALLOWED" xml:space="preserve">
+    <value>A plugin that declares neither the provisioning panel nor the virtual server capability declares server settings.</value>
+  </data>
+  <data name="PLUGIN_MANIFEST_SERVER_SETTING_KEY_INVALID" xml:space="preserve">
+    <value>A server setting key is not well formed, two server settings share a key, or a server setting names a connection role.</value>
+  </data>
   <data name="INTEGRATION_TEST_CONFIGURED" xml:space="preserve">
     <value>All required fields are filled in. This check does not contact the provider, so confirm the credentials with a real action before you rely on them.</value>
   </data>

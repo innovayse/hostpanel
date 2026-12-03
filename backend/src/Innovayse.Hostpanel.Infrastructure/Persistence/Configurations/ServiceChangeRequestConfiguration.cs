@@ -30,6 +30,7 @@ public sealed class ServiceChangeRequestConfiguration : IEntityTypeConfiguration
         builder.HasMany(x => x.Options)
             .WithOne()
             .HasForeignKey(x => x.ServiceChangeRequestId)
+            .HasConstraintName("FK_ServiceChangeRequestOptions_ServiceChangeRequestId")
             .OnDelete(DeleteBehavior.Cascade);
         builder.Navigation(x => x.Options)
             .HasField("_options")

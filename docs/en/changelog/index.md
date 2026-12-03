@@ -6,6 +6,7 @@ What changed in each release, in short. The full list, with every fix, is in [CH
 
 **Added**
 
+- Installing a plugin whose per-server settings are declared wrongly is refused with a clear reason.
 - Licence and TLS certificate products, sold through licence and certificate plugins.
 - Notification channel plugins and accounting sync plugins, each fed by its own outbox.
 - External sign-in through sign-in plugins, with linking from the profile page.

@@ -1812,6 +1812,12 @@
   <data name="PLUGIN_MANIFEST_DOMAIN_FIELD_LENGTH_INVALID" xml:space="preserve">
     <value>У поля домена отрицательная граница длины или минимальная длина больше максимальной.</value>
   </data>
+  <data name="PLUGIN_MANIFEST_SERVER_SETTINGS_NOT_ALLOWED" xml:space="preserve">
+    <value>Плагин, который не объявляет ни возможность панели провижининга, ни возможность виртуального сервера, объявляет настройки сервера.</value>
+  </data>
+  <data name="PLUGIN_MANIFEST_SERVER_SETTING_KEY_INVALID" xml:space="preserve">
+    <value>Ключ настройки сервера сформирован неверно, две настройки сервера используют один ключ или настройка сервера указывает роль подключения.</value>
+  </data>
   <data name="INTEGRATION_TEST_CONFIGURED" xml:space="preserve">
     <value>Все обязательные поля заполнены. Эта проверка не обращается к провайдеру, поэтому убедитесь, что данные доступа верны, выполнив реальное действие, прежде чем на них полагаться.</value>
   </data>

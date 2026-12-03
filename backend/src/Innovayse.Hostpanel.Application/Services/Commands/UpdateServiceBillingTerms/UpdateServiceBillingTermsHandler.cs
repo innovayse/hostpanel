@@ -34,7 +34,8 @@ public sealed class UpdateServiceBillingTermsHandler
     /// <param name="ct">Cancellation token.</param>
     /// <returns>
     /// Success, or <c>SERVICE_NOT_FOUND</c> when the id names no service, or <c>PRODUCT_NOT_FOUND</c>
-    /// when the service is moved to a product that does not exist.
+    /// when the service is moved to a product that does not exist, or <c>SERVICE_TRIAL_DUE_DATE_FIXED</c> when its free
+    /// trial is running and a next renewal date on another day is given (nothing is saved).
     /// </returns>
     public async Task<Result> HandleAsync(UpdateServiceBillingTermsCommand cmd, CancellationToken ct)
     {
@@ -54,6 +55,13 @@ public sealed class UpdateServiceBillingTermsHandler
             }
 
             service.ChangeProduct(cmd.ProductId);
+        }
+
+        // A running trial keeps its due date: its conversion invoice is found by it. The same day is accepted, since the
+        // form sends the date without the time of day.
+        if (!service.MayTakeNextRenewalAt(cmd.NextRenewalAt))
+        {
+            return Result.FailureCode(HostpanelErrorCodes.SERVICE_TRIAL_DUE_DATE_FIXED);
         }
 
         service.ChangeBillingTerms(new ServiceBillingTerms(

@@ -5220,6 +5220,9 @@ namespace Innovayse.Hostpanel.Infrastructure.Migrations
                         .HasColumnType("integer")
                         .HasDefaultValue(0);
 
+                    b.Property<DateTimeOffset?>("TrialPaymentDueAt")
+                        .HasColumnType("timestamp with time zone");
+
                     b.Property<string>("TrialReminderDays")
                         .HasColumnType("text");
 
@@ -5479,6 +5482,32 @@ namespace Innovayse.Hostpanel.Infrastructure.Migrations
 
                             t.HasCheckConstraint("CK_ServiceOptions_RecurringAmountNotNegative", "\"RecurringAmount\" >= 0");
                         });
+                });
+
+            modelBuilder.Entity("Innovayse.Hostpanel.Domain.Services.TrialReminder", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("DaysBefore")
+                        .HasColumnType("integer");
+
+                    b.Property<DateTimeOffset>("SentAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<int>("ServiceId")
+                        .HasColumnType("integer");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ServiceId", "DaysBefore")
+                        .IsUnique()
+                        .HasDatabaseName("IX_TrialReminders_ServiceId_DaysBefore");
+
+                    b.ToTable("TrialReminders");
                 });
 
             modelBuilder.Entity("Innovayse.Hostpanel.Domain.Settings.Setting", b =>
@@ -7475,6 +7504,15 @@ namespace Innovayse.Hostpanel.Infrastructure.Migrations
                     b.HasOne("Innovayse.Hostpanel.Domain.Services.ClientService", null)
                         .WithMany("Options")
                         .HasForeignKey("ClientServiceId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Innovayse.Hostpanel.Domain.Services.TrialReminder", b =>
+                {
+                    b.HasOne("Innovayse.Hostpanel.Domain.Services.ClientService", null)
+                        .WithMany()
+                        .HasForeignKey("ServiceId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
                 });

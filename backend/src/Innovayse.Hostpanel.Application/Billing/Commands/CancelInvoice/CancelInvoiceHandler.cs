@@ -3,6 +3,8 @@ using Innovayse.Hostpanel.Application.Billing.Common;
 using Innovayse.Hostpanel.Application.Billing.Extensions;
 using Innovayse.Hostpanel.Application.Common.Errors;
 using Innovayse.Hostpanel.Application.Common.Interfaces;
+using Innovayse.Hostpanel.Shared.Constants;
+using Innovayse.Hostpanel.Shared.Infrastructure;
 using Innovayse.Hostpanel.Shared.Models;
 using Microsoft.EntityFrameworkCore;
 
@@ -84,7 +86,10 @@ public sealed class CancelInvoiceHandler
             return Result.FailureCode(HostpanelErrorCodes.INVOICE_STORED_CHARGE_UNRESOLVED);
         }
 
-        invoice.EnsureCancellable();
+        if (invoice.CancelRefusalCode is { } refusal)
+        {
+            return Result.FailureCode(refusal);
+        }
 
         if (invoice.Credit > 0)
         {
@@ -99,7 +104,16 @@ public sealed class CancelInvoiceHandler
         await _consents.RevokeOfAsync(invoice, ct);
         await _activity.RecordAsync(
             new ActivityLogEntry(invoice.ClientId, $"Cancelled Invoice - Invoice ID: {invoice.Id}"), ct);
-        await _context.SaveChangesAsync(ct);
+        try
+        {
+            await _context.SaveChangesAsync(ct);
+        }
+        catch (ConcurrencyConflictException)
+        {
+            // The invoice changed meanwhile: nothing of this cancel is kept, and the caller is told so.
+            _context.DetachAll();
+            return Result.FailureCode(SharedErrorCodes.Conflict);
+        }
 
         // A hosted session the payer could still complete is voided once the cancel is saved; a plugin that cannot is skipped.
         await _canceller.CancelSessionOfAsync(invoice, ct);

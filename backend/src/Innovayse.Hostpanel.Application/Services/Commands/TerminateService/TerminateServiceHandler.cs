@@ -3,8 +3,11 @@ using Innovayse.Hostpanel.Application.Common.Interfaces;
 using Innovayse.Hostpanel.Application.Provisioning.Common;
 using Innovayse.Hostpanel.Application.Provisioning.Common.Enums;
 using Innovayse.Hostpanel.Application.Services.Commands.RemoveTerminatedAccountJail;
+using Innovayse.Hostpanel.Shared.Constants;
+using Innovayse.Hostpanel.Shared.Infrastructure;
 using Innovayse.Hostpanel.Shared.Models;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Logging;
 using Wolverine;
 
 namespace Innovayse.Hostpanel.Application.Services.Commands.TerminateService;
@@ -18,7 +21,9 @@ namespace Innovayse.Hostpanel.Application.Services.Commands.TerminateService;
 /// record only changes when the panel agreed; a service with no account or no usable server is still
 /// moved, because there is nowhere upstream to tell. A virtual server platform that removes the server later answers
 /// the date, which is stored on the service: the service is terminated for billing now, and the terminate is never sent again,
-/// because the guard above refuses a terminated service before the platform is asked.
+/// because the guard above refuses a terminated service before the platform is asked. Once the panel has removed the account, a
+/// save that loses a concurrency conflict is applied once more to the service as the other change left it, so the record does
+/// not stay Active over a deleted account; if that also fails it is logged as an error for staff to reconcile.
 /// </remarks>
 public sealed class TerminateServiceHandler
 {
@@ -34,14 +39,20 @@ public sealed class TerminateServiceHandler
     /// <summary>Queues the removal of the deleted account's SSH jail.</summary>
     private readonly IMessageBus _bus;
 
+    /// <summary>Logs a termination the platform could not record after the panel removed the account.</summary>
+    private readonly ILogger<TerminateServiceHandler> _logger;
+
     /// <summary>Initializes the handler.</summary>
     /// <param name="context">The module's data context.</param>
     /// <param name="hostedAccounts">Sends the operation to the panel the account lives on.</param>
     /// <param name="clock">Reads the current moment.</param>
     /// <param name="bus">Queues the removal of the deleted account's SSH jail.</param>
-    public TerminateServiceHandler(IHostpanelDbContext context, IHostedAccountOperations hostedAccounts, IClock clock, IMessageBus bus)
+    /// <param name="logger">Logs a termination the platform could not record after the panel removed the account.</param>
+    public TerminateServiceHandler(
+        IHostpanelDbContext context, IHostedAccountOperations hostedAccounts, IClock clock, IMessageBus bus, ILogger<TerminateServiceHandler> logger)
     {
         _bus = bus;
+        _logger = logger;
         _context = context;
         _hostedAccounts = hostedAccounts;
         _clock = clock;
@@ -86,7 +97,11 @@ public sealed class TerminateServiceHandler
         service.Terminate(
             _clock.UtcNow, cmd.Reason, hostingAlreadyUpdated: true, platformRemovalScheduledAt: termination.RemovalScheduledAt);
 
-        await _context.SaveChangesAsync(ct);
+        if (!await TrySaveAsync(ct) && !await ReapplyAsync(service.Id, cmd.Reason, ct))
+        {
+            return Result.FailureCode(SharedErrorCodes.Conflict);
+        }
+
         if (outcome is HostedAccountOutcome.Updated)
         {
             // The panel deleted the account: its SSH jail on the server (kept for re-enrolment) can go too.
@@ -94,5 +109,54 @@ public sealed class TerminateServiceHandler
         }
 
         return Result.Success();
+    }
+
+    /// <summary>Saves the termination, dropping everything tracked when another change of the service was saved first.</summary>
+    /// <param name="ct">Cancellation token.</param>
+    /// <returns><see langword="true"/> when saved; <see langword="false"/> after a lost concurrency conflict.</returns>
+    private async Task<bool> TrySaveAsync(CancellationToken ct)
+    {
+        try
+        {
+            await _context.SaveChangesAsync(ct);
+            return true;
+        }
+        catch (ConcurrencyConflictException)
+        {
+            _context.DetachAll();
+            return false;
+        }
+    }
+
+    /// <summary>
+    /// Applies the termination once more to the service as the winning change left it: the panel already removed the
+    /// account, so the record must follow. A service the other change already terminated needs nothing (the race is still
+    /// answered as lost); one that still cannot be saved is logged as an error for staff to reconcile.
+    /// </summary>
+    /// <param name="serviceId">The service whose account the panel removed.</param>
+    /// <param name="reason">The reason passed to the panel.</param>
+    /// <param name="ct">Cancellation token.</param>
+    /// <returns><see langword="true"/> when this call recorded the termination.</returns>
+    private async Task<bool> ReapplyAsync(int serviceId, string? reason, CancellationToken ct)
+    {
+        var current = await _context.ClientServices.FirstOrDefaultAsync(s => s.Id == serviceId, ct);
+        if (current is { CanTerminate: false })
+        {
+            // The other change terminated it: the record already matches the panel, and the caller is told it lost the race.
+            return false;
+        }
+
+        if (current is not null)
+        {
+            current.Terminate(_clock.UtcNow, reason, hostingAlreadyUpdated: true);
+            if (await TrySaveAsync(ct))
+            {
+                return true;
+            }
+        }
+
+        _logger.LogError(
+            "Service {ServiceId} was removed from its panel but could not be recorded as terminated; reconcile it by hand.", serviceId);
+        return false;
     }
 }

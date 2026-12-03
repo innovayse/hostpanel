@@ -1038,6 +1038,12 @@
   <data name="SERVICE_NOT_ACTIVE" xml:space="preserve">
     <value>Ծառայությունը չկասեցվեց, քանի որ այն ակտիվ չէ։ Կասեցնել կարելի է միայն ակտիվ ծառայությունը։ Ստուգեք ծառայության կարգավիճակը, հնարավոր է՝ այն արդեն կասեցված կամ դադարեցված է։</value>
   </data>
+  <data name="SERVICE_NOT_IN_TRIAL" xml:space="preserve">
+    <value>Այս ծառայությունը ընթացիկ անվճար փորձաշրջանում չէ։</value>
+  </data>
+  <data name="SERVICE_TRIAL_DUE_DATE_FIXED" xml:space="preserve">
+    <value>Ընթացիկ անվճար փորձաշրջանում գտնվող ծառայության հաջորդ վճարման ամսաթիվը հնարավոր չէ փոխել։</value>
+  </data>
   <data name="SERVICE_TERMINATE_NOT_ALLOWED" xml:space="preserve">
     <value>Այս ծառայությունն արդեն դադարեցված է, դադարեցնելու այլևս ոչինչ չկա։</value>
   </data>

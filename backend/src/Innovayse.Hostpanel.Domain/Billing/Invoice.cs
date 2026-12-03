@@ -1421,6 +1421,15 @@ public sealed class Invoice : BaseEntity, IAggregateRoot
     }
 
     /// <summary>
+    /// The code a cancel of this invoice is refused with, or <see langword="null"/> when it may be cancelled:
+    /// only a draft, unpaid or overdue invoice that took no payment.
+    /// </summary>
+    public string? CancelRefusalCode =>
+        Status is not (InvoiceStatus.Draft or InvoiceStatus.Unpaid or InvoiceStatus.Overdue)
+            ? BillingErrors.InvoiceCancelNotAllowed
+            : PaymentsRecorded > 0 ? BillingErrors.InvoiceHasPayments : null;
+
+    /// <summary>
     /// Refuses a cancel that <see cref="CanCancel"/> does not allow, naming why. A caller that must
     /// return credit before cancelling asks here first, so the refusal comes before anything moves.
     /// </summary>
@@ -1430,7 +1439,7 @@ public sealed class Invoice : BaseEntity, IAggregateRoot
     /// </exception>
     public void EnsureCancellable()
     {
-        if (Status is not (InvoiceStatus.Draft or InvoiceStatus.Unpaid or InvoiceStatus.Overdue))
+        if (CancelRefusalCode == BillingErrors.InvoiceCancelNotAllowed)
         {
             throw new DomainRuleException(
                 BillingErrors.InvoiceCancelNotAllowed, $"Cannot cancel an invoice with status {Status}.");

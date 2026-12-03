@@ -2,6 +2,12 @@
 
 Ամեն թողարկման փոփոխությունները՝ համառոտ։ Ամբողջական ցանկը՝ բոլոր ուղղումներով, [CHANGELOG.md](https://github.com/innovayse/hostpanel/blob/main/CHANGELOG.md)-ում և [GitHub-ի թողարկումներում](https://github.com/innovayse/hostpanel/releases) է։
 
+## 0.11.1 (2026-12-03) {#v0-11-1}
+
+**Ուղղված**
+
+- Պաշտոնական պլագինի թարմացումը կատալոգից այլևս չի ձախողվում «signed with a key that this server does not trust» սխալով։ Սերվերն այժմ վստահում է նաև `official-innovayse-2026c` բանալուն, որով պաշտոնական պլագինները ստորագրվում են 2026 թ. նոյեմբերից։
+
 ## 0.11.0 (2026-12-02) {#v0-11-0}
 
 **Նոր**

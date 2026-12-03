@@ -1,6 +1,6 @@
-using Innovayse.Hostpanel.Application.Common.Extensions;
 using System.Security.Cryptography;
 using Innovayse.Hostpanel.Application.Auth.Common;
+using Innovayse.Hostpanel.Application.Common.Extensions;
 using Innovayse.Hostpanel.Application.Common.Interfaces;
 using Innovayse.Hostpanel.Application.Common.Limits;
 using Innovayse.Hostpanel.Application.Migration.Importers.Records;
@@ -170,7 +170,7 @@ public sealed class ClientsImporter : IMigrationEntityImporter
 
         var clientEntity = Client.Create(userId, firstName, rec.LastName, rec.Email, _clock.UtcNow, rec.Company);
 
-        clientEntity.Update(firstName, rec.LastName, rec.Company, _phones.ToStoredPhone(rec.Phone, rec.Address.Country));
+        clientEntity.Update(firstName, rec.LastName, rec.Company, _phones.ToStoredPhone(rec.Phone, rec.Address.Country), _clock.UtcNow);
 
         if (rec.SignupDate is { } signupDate)
         {

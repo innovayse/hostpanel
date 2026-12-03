@@ -59,6 +59,12 @@ export const useProductLocations = (productId: Ref<number | null>): ProductLocat
     }
   }, { immediate: true })
 
+  /**
+   * Names a location.
+   *
+   * @param locationId - The location's id.
+   * @returns The location's name, or the id itself when the list does not carry it.
+   */
   const nameOf = (locationId: string): string =>
     locations.value.find(location => location.id === locationId)?.name ?? locationId
 

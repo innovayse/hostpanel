@@ -1,7 +1,8 @@
+using FluentValidation;
+using Hostpanel.Sdk.Plugins.Licences;
 using Innovayse.Hostpanel.Application.Common.Errors;
 using Innovayse.Hostpanel.Application.Common.Validators;
 using Innovayse.Hostpanel.Application.Resources;
-using Hostpanel.Sdk.Plugins.Licences;
 using Microsoft.Extensions.Localization;
 
 namespace Innovayse.Hostpanel.Application.Provisioning.Commands.RebindMyLicence;

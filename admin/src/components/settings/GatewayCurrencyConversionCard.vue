@@ -155,6 +155,7 @@ const toggle = (module: string, on: boolean): void => {
             v-model="maxAgeModel"
             :type="UiInputType.Number"
             :label="t('currencies.gatewayConversion.maxRateAge')"
+            :placeholder="t('currencies.gatewayConversion.maxRateAge')"
             min="1"
             max="720"
             step="1"

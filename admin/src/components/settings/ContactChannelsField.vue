@@ -55,8 +55,11 @@ const props = defineProps<{
   testid: string
 }>()
 
+/** The draft's text, which the field edits in place; read through a computed so a replaced draft is followed. */
+const text = computed(() => props.draft.value)
+
 /** The entries the draft holds, in order. */
-const entries = computed<ContactChannelEntry[]>(() => parseContactChannels(props.draft.value.value))
+const entries = computed<ContactChannelEntry[]>(() => parseContactChannels(text.value.value))
 
 /** The options of the icon picker. */
 const iconOptions = computed(() => CONTACT_CHANNEL_ICONS.map((icon) => ({
@@ -73,7 +76,7 @@ const canAdd = computed<boolean>(() => entries.value.length < CONTACT_CHANNEL_MA
  * @param next - The entries in their new order.
  */
 const write = (next: ContactChannelEntry[]): void => {
-  props.draft.value.value = serializeContactChannels(next)
+  text.value.value = serializeContactChannels(next)
 }
 
 /**
@@ -171,6 +174,7 @@ const problemsOf = (entry: ContactChannelEntry): string[] =>
             :model-value="entry.icon"
             :options="iconOptions"
             :aria-label="t('settings.storefrontContent.contactChannels.icon')"
+            :placeholder="t('settings.storefrontContent.contactChannels.icon')"
             class="min-w-40"
             :data-testid="`${testid}-${index}-icon`"
             @update:model-value="update(index, { icon: $event })"

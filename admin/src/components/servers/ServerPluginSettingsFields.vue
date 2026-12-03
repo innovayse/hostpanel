@@ -8,7 +8,7 @@
  */
 import { ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { useServersApi } from '@/composables/apis/useServersApi'
+import { useServersStore } from '@/stores/servers'
 import { ServerPluginSettingKind } from '@/types/server'
 import type { ServerPluginSettingDto } from '@/types/server'
 import UiAlert from '@/components/ui/UiAlert.vue'
@@ -29,8 +29,8 @@ import { UiTone } from '@/utils/ui/tone'
 /** Translation function. */
 const { t } = useI18n()
 
-/** The server API. */
-const { getServerPluginSettings } = useServersApi()
+/** The servers store. */
+const store = useServersStore()
 
 /** Props for ServerPluginSettingsFields. */
 const props = defineProps<{
@@ -68,16 +68,16 @@ const load = async (module: string): Promise<void> => {
     return
   }
 
-  try {
-    const loaded = await getServerPluginSettings(module, props.serverId ?? undefined)
-    settings.value = loaded
-    values.value = Object.fromEntries(loaded.map(setting => [
-      setting.field.key,
-      setting.field.kind === ServerPluginSettingKind.Secret ? '' : (setting.value ?? ''),
-    ]))
-  } catch {
+  const loaded = await store.fetchPluginSettings(module, props.serverId ?? undefined)
+  if (loaded === null) {
     loadFailed.value = true
+    return
   }
+  settings.value = loaded
+  values.value = Object.fromEntries(loaded.map(setting => [
+    setting.field.key,
+    setting.field.kind === ServerPluginSettingKind.Secret ? '' : (setting.value ?? ''),
+  ]))
 }
 
 watch(() => props.module, module => { void load(module) }, { immediate: true })

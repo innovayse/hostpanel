@@ -87,6 +87,7 @@ const bindingsText = computed<string>(() => {
         v-model="licenceProductId"
         :type="UiInputType.Text"
         :aria-describedby="describedby"
+        :placeholder="t('settings.productForm.licenceProductId')"
         :disabled="loading"
         maxlength="200"
         data-testid="product-form-licence-product-id"

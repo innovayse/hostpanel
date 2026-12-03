@@ -235,7 +235,7 @@ const allowClientForcePowerOff = ref(false)
  * @param options - The options by key, or null for none.
  * @returns The textarea text.
  */
-function formatPanelOptions(options: Record<string, string> | null): string {
+const formatPanelOptions = (options: Record<string, string> | null): string => {
   return Object.entries(options ?? {})
     .sort(([left], [right]) => (left < right ? -1 : left > right ? 1 : 0))
     .map(([key, value]) => `${key}=${value}`)
@@ -248,7 +248,7 @@ function formatPanelOptions(options: Record<string, string> | null): string {
  * @param text - The textarea text.
  * @returns The options by key.
  */
-function parsePanelOptions(text: string): Record<string, string> {
+const parsePanelOptions = (text: string): Record<string, string> => {
   const options: Record<string, string> = {}
   for (const line of text.split('\n')) {
     const at = line.indexOf('=')

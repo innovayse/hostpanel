@@ -21,6 +21,7 @@ import type {
   ServerModuleOptionDto,
   ServerOptionDto,
   ServerPayload,
+  ServerPluginSettingDto,
   TestConnectionResultDto,
   VirtualServerImageDto,
   VirtualServerLocationDto,
@@ -91,6 +92,9 @@ export const useServersStore = defineStore('servers', () => {
 
   /** Sentence for the last refused read of a certificate authority account's products, null when none. */
   const certificateProductsError = ref<string | null>(null)
+
+  /** Sentence for the last refused read of a module's per-server plugin fields, null when none. */
+  const pluginSettingsError = ref<string | null>(null)
 
   /**
    * Loads one page of the server list. The page, the search and the filters come from the list's address, so the store
@@ -294,6 +298,18 @@ export const useServersStore = defineStore('servers', () => {
     return result.ok ? result.value : null
   }
 
+  /**
+   * Reads the per-server fields a module's plugin declares, with what a server has saved for them.
+   *
+   * @param module - The module chosen on the form.
+   * @param serverId - The server being edited; omitted for a new one.
+   * @returns The fields in declared order, or null when refused (see `pluginSettingsError`).
+   */
+  const fetchPluginSettings = async (module: string, serverId?: number): Promise<ServerPluginSettingDto[] | null> => {
+    const result = await runAction(pluginSettingsError, () => api.getServerPluginSettings(module, serverId))
+    return result.ok ? result.value : null
+  }
+
   return {
     servers,
     pageSize,
@@ -313,6 +329,7 @@ export const useServersStore = defineStore('servers', () => {
     licenceProductsCode,
     certificateProductsError,
     certificateProductsCode,
+    pluginSettingsError,
     fetchServers,
     fetchServerOptions,
     fetchModuleOptions,
@@ -329,5 +346,6 @@ export const useServersStore = defineStore('servers', () => {
     fetchVirtualServerRemoteServers,
     fetchLicenceProducts,
     fetchCertificateProducts,
+    fetchPluginSettings,
   }
 })

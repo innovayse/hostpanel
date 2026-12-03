@@ -384,8 +384,7 @@ public class PortalSettingKeysTests
     [InlineData("https://user:pw@analytics.example.com/s.js", false)]
     [InlineData("https://analytics.example.com/s.js#frag", false)]
     [InlineData("https://analytics.example.com/a b.js", false)]
-    [InlineData("https://analytics.example.com/s.js
-", false)]
+    [InlineData("https://analytics.example.com/s.js\n", false)]
     [InlineData("https://", false)]
     [InlineData("GTM-ABC1234", false)]
     public void AnalyticsScriptUrl_PatternAcceptsOnlyPlainHttps(string value, bool valid)

@@ -113,7 +113,7 @@ const statusFilterOptions = computed<UiSelectOption<string>[]>(() => [
  * @param locale - Language code the API sent.
  * @returns The localized name, or the code itself when no name is shipped for it.
  */
-function languageName(locale: string): string {
+const languageName = (locale: string): string => {
   const key = `notificationChannels.languages.${locale}`
   return te(key) ? t(key) : locale
 }
@@ -375,6 +375,7 @@ onMounted(() => {
                 :id="id"
                 :model-value="draftOf(channel).locale"
                 :options="localeOptions"
+                :placeholder="t('notificationChannels.language')"
                 :data-testid="`notification-channel-${channel.pluginId}-locale`"
                 @update:model-value="setLocale(channel, $event)"
               />
@@ -415,6 +416,7 @@ onMounted(() => {
                   :id="id"
                   :model-value="draftOf(channel).clientAddressKind ?? NONE"
                   :options="clientAddressOptions"
+                  :placeholder="t('notificationChannels.clients.reachBy')"
                   :data-testid="`notification-channel-${channel.pluginId}-client-address`"
                   @update:model-value="setClientAddressKind(channel, $event)"
                 />
@@ -498,6 +500,7 @@ onMounted(() => {
               :id="id"
               :model-value="channelFilter"
               :options="channelFilterOptions"
+              :placeholder="t('notificationChannels.history.channel')"
               data-testid="notification-history-filter-channel"
               @update:model-value="filterChannel"
             />
@@ -509,6 +512,7 @@ onMounted(() => {
               :id="id"
               :model-value="statusFilter"
               :options="statusFilterOptions"
+              :placeholder="t('shared.status')"
               data-testid="notification-history-filter-status"
               @update:model-value="filterStatus"
             />

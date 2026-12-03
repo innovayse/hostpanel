@@ -1023,7 +1023,6 @@ public static class HostpanelErrorCodes
     /// <summary>The certificate authority has not issued the certificate yet (409).</summary>
     public const string PANEL_NOT_ISSUED_YET = "PANEL_NOT_ISSUED_YET";
 
-
     /// <summary>The service is not a certificate service, so a certificate action does not apply to it (409).</summary>
     public const string SERVICE_NOT_CERTIFICATE = "SERVICE_NOT_CERTIFICATE";
 

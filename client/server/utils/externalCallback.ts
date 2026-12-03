@@ -9,15 +9,16 @@
  */
 
 import type { H3Event } from 'h3'
-import { CLIENT_DASHBOARD_PATH, CLIENT_LOGIN_PATH } from '~/constants/clientRoutes'
+import { CLIENT_DASHBOARD_PATH, CLIENT_LOGIN_PATH, clientAccountTabPath } from '~/constants/clientRoutes'
 import { EXTERNAL_ERROR_QUERY, EXTERNAL_LINKED_QUERY, EXTERNAL_TWO_FACTOR_FRAGMENT_KEY } from '~/constants/externalSignIn'
 import { clearBindingCookie, readBindingCookie } from '~/server/utils/externalBinding'
 import { startSession } from '~/server/utils/portal-session'
+import { AccountTab } from '~/types/accounttab'
 import { HttpMethod } from '~/types/httpmethod'
 import { isInternalPath } from '~/utils/returnPath'
 
-/** Where a completed link lands when the backend names no page. */
-const DEFAULT_LINK_RETURN_PATH = '/client/profile'
+/** Where a completed link lands when the backend names no page: the account's details tab, where the linked sign-ins are listed. */
+const DEFAULT_LINK_RETURN_PATH = clientAccountTabPath(AccountTab.Details)
 
 /** The code shown when the failure carries none the portal can use. */
 const GENERIC_ERROR_CODE = 'EXTERNAL_SIGN_IN_UNAUTHORIZED'
@@ -69,6 +70,7 @@ const withParam = (path: string, key: string, value: string): string => {
  * @returns The code, or the generic one.
  */
 const errorCode = (error: unknown): string => {
+  // legacy-gate: allow: `data.code` is the BFF's own field (server/utils/api.ts), not the backend's old pair
   const code = (error as { data?: { code?: unknown } } | null)?.data?.code
   return typeof code === 'string' && /^[A-Z][A-Z0-9_]{0,63}$/.test(code) ? code : GENERIC_ERROR_CODE
 }

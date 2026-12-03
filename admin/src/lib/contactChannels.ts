@@ -67,11 +67,9 @@ const MAILTO_PATTERN = /^mailto:[^\s@/?#]+@[^\s@/?#]+\.[^\s@/?#]+(\?\S*)?$/i
 const TEL_PATTERN = /^tel:\+?[0-9][0-9().-]{2,29}$/i
 
 /** Whitespace or a control character anywhere in a text. */
-// eslint-disable-next-line no-control-regex
 const WHITESPACE_OR_CONTROL = /[\s\u0000-\u001f\u007f]/
 
 /** A control character anywhere in a text. */
-// eslint-disable-next-line no-control-regex
 const CONTROL = /[\u0000-\u001f\u007f]/
 
 /**

@@ -166,6 +166,7 @@ const factsText = computed<string>(() => {
         v-model="packageName"
         :type="UiInputType.Text"
         :aria-describedby="describedby"
+        :placeholder="t('settings.productForm.certificateProductId')"
         :disabled="loading"
         maxlength="200"
         data-testid="product-form-certificate-product-id"

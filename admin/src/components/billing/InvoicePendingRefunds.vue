@@ -14,6 +14,7 @@ import UiButton from '@/components/ui/UiButton.vue'
 import UiCard from '@/components/ui/UiCard.vue'
 import UiDataTable from '@/components/ui/UiDataTable.vue'
 import UiHeading from '@/components/ui/UiHeading.vue'
+import UiLink from '@/components/ui/UiLink.vue'
 import UiStack from '@/components/ui/UiStack.vue'
 import UiTableBody from '@/components/ui/UiTableBody.vue'
 import UiTableCell from '@/components/ui/UiTableCell.vue'
@@ -142,14 +143,12 @@ const check = async (refund: PendingGatewayRefund): Promise<void> => {
             <UiTableCell muted>{{ formatDateTime(refund.checkedAt) }}</UiTableCell>
             <UiTableCell muted>{{ formatDateTime(refund.resolvedAt) }}</UiTableCell>
             <UiTableCell>
-              <a
+              <UiLink
                 v-if="claimHref(refund) !== null"
                 :href="claimHref(refund) ?? undefined"
-                target="_blank"
-                rel="noopener noreferrer"
-                class="text-text-accent underline underline-offset-2 hover:text-text-primary"
+                external
                 :data-testid="`billing-invoice-pending-refund-claim-${refund.id}`"
-              >{{ t('billing.invoicePendingRefunds.openClaimLink') }}</a>
+              >{{ t('billing.invoicePendingRefunds.openClaimLink') }}</UiLink>
               <template v-else>{{ EMPTY_VALUE }}</template>
             </UiTableCell>
             <UiTableCell actions>

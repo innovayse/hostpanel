@@ -2,6 +2,12 @@
 
 What changed in each release, in short. The full list, with every fix, is in [CHANGELOG.md](https://github.com/innovayse/hostpanel/blob/main/CHANGELOG.md) and the [GitHub releases](https://github.com/innovayse/hostpanel/releases).
 
+## 0.11.1 (2026-12-03) {#v0-11-1}
+
+**Fixed**
+
+- Updating an official plugin from the registry no longer fails with "signed with a key that this server does not trust". The server now also trusts `official-innovayse-2026c`, the key official plugins are signed with since November 2026.
+
 ## 0.11.0 (2026-12-02) {#v0-11-0}
 
 **New**

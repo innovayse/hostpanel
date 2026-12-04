@@ -7,6 +7,7 @@
 
 import { buildQuery, useApi } from '@/composables/useApi'
 import type { CertificateDetailsDto, CertificateRevokePayload } from '@/types/certificate'
+import type { ExpiringTrial } from '@/types/expiringtrial'
 import type { LicenceInfoDto, LicenceRebindPayload } from '@/types/licence'
 import type { PaginatedList } from '@/types/paginatedlist'
 import {
@@ -41,7 +42,7 @@ export const useServicesApi = () => {
   /**
    * Lists services, one page.
    *
-   * @param filter - Page, page size, owning client, search text, status, product and billing cycle.
+   * @param filter - Page, page size, owning client, search text, status, product and billing cycle and trial state.
    * @returns The page and the total count.
    */
   const listServices = (filter: ServiceFilter): Promise<PaginatedList<ServiceListItem>> =>
@@ -54,8 +55,37 @@ export const useServicesApi = () => {
         status: filter.status,
         productId: filter.productId,
         billingCycle: filter.billingCycle,
+        trialStatus: filter.trialStatus,
       })}`,
     )
+
+  /**
+   * Lists the running trials that end within a week, soonest first.
+   *
+   * @param page - Page, 1-based.
+   * @param pageSize - Items per page.
+   * @returns The page and the total count.
+   */
+  const listExpiringTrials = (page: number, pageSize: number): Promise<PaginatedList<ExpiringTrial>> =>
+    request<PaginatedList<ExpiringTrial>>(`${ApiPath.Services}/trials/expiring${buildQuery({ page, pageSize })}`)
+
+  /**
+   * Ends a running free trial now and moves the service to paid billing.
+   *
+   * @param id - Service id.
+   * @returns Nothing.
+   */
+  const convertTrial = (id: number | string): Promise<void> =>
+    request<void>(`${ApiPath.Services}/${id}/convert-trial`, { method: HttpMethod.Post })
+
+  /**
+   * Ends a free trial without turning it into a paid service, terminating the service.
+   *
+   * @param id - Service id.
+   * @returns Nothing.
+   */
+  const terminateTrial = (id: number | string): Promise<void> =>
+    request<void>(`${ApiPath.Services}/${id}/terminate-trial`, { method: HttpMethod.Post })
 
   /**
    * Reads one service.
@@ -329,7 +359,7 @@ export const useServicesApi = () => {
     request<CertificateDetailsDto>(`${ApiPath.AdminServices}/${id}/certificate/revoke`, { method: HttpMethod.Post, body: JSON.stringify(payload) })
 
   return {
-    addExistingService, listServices, getService, updateBillingTerms, updateHostingAccount, updateAutomation, updateNotes,
+    addExistingService, listServices, listExpiringTrials, convertTrial, terminateTrial, getService, updateBillingTerms, updateHostingAccount, updateAutomation, updateNotes,
     changeStatus, correctTerminationDate, getPanelLoginUrl, getPanelLoginDetails,
     provisionService, changePassword, changePackage, reinstallService, listPackages, syncServiceWithPanel, suspendService, forcePowerOffService, unsuspendService, terminateService,
     getLicence, rebindLicence,

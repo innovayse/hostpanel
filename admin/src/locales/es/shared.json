@@ -240,5 +240,6 @@
   "entryNotFound": "Entrada #{key} no encontrada.",
   "unsavedChanges": "Cambios sin guardar",
   "unsavedChangesMessage": "Tienes cambios sin guardar. ¿Estás seguro de que quieres irte?",
-  "leave": "Ir"
+  "leave": "Ir",
+  "freeTrial": "Prueba gratuita"
 }

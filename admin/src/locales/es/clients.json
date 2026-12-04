@@ -487,7 +487,16 @@
     "sshKeyOnly": {
       "title": "Acceso solo con clave SSH",
       "notice": "Este servidor no tiene contraseña de root. Solo se accede con la clave SSH con la que se pidió, por lo que no hay contraseña que mostrar ni cambiar."
-    }
+    },
+    "convertTrial": "Convertir en pago",
+    "convertTrialTitle": "¿Convertir la prueba en pago?",
+    "convertTrialWarning": "La prueba gratuita termina ahora y el servicio pasa a facturación de pago.",
+    "trialConverted": "La prueba se ha convertido.",
+    "terminateTrial": "Finalizar prueba",
+    "terminateTrialTitle": "¿Finalizar la prueba gratuita?",
+    "terminateTrialWarning": "La prueba termina ahora y el servicio se da de baja. Esta acción no se puede deshacer.",
+    "trialTerminated": "La prueba ha finalizado.",
+    "trialEnds": "La prueba termina"
   },
   "clientServicesList": {
     "nextDue": "Próximo vencimiento",

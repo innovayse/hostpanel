@@ -1,3 +1,4 @@
+import type { ExpiringTrial } from '@/types/expiringtrial'
 import type { Invoice } from '@/types/invoice'
 import type { ServerOptionDto } from '@/types/server'
 import type { TicketListItem } from '@/types/ticket'
@@ -14,6 +15,8 @@ export interface DashboardOverview {
   expiringDomains: number | null
   /** Open tickets of high priority. */
   urgentTickets: TicketListItem[]
+  /** The soonest of the trials ending within a week, and how many there are in all. */
+  expiringTrials: { items: ExpiringTrial[], total: number }
   /** Servers with their capacity and last test result. */
   servers: ServerOptionDto[]
 }

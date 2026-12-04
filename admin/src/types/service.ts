@@ -2,6 +2,7 @@
  * A provisioned service as the list and the detail page read it, plus a pending cancellation against one.
  */
 
+import type { TrialStatus } from '@/types/trialstatus'
 
 /** Enriched service DTO for admin service list views. */
 export interface ServiceListItem {
@@ -25,6 +26,12 @@ export interface ServiceListItem {
   status: ServiceStatus
   /** ISO 8601 next renewal date, or null if not yet active. */
   nextDueDate: string | null
+  /** Where the service's free trial stands, or null for a service that never had one. */
+  trialStatus: TrialStatus | null
+  /** ISO 8601 end of the free trial, or null when there is none. */
+  trialEndsAt: string | null
+  /** Whole days left of a running trial, rounded up; null when none is running. */
+  trialDaysLeft: number | null
 }
 
 /** The panel plugin that serves a service's server: the Open panel button shows its icon and names it. */
@@ -119,6 +126,12 @@ export interface ServiceDetail {
   status: ServiceStatus
   /** The statuses the service may be moved to, its own included; the domain's status table. A lone entry means the status is final. */
   allowedStatuses: ServiceStatus[]
+  /** Where the service's free trial stands, or null for a service that never had one. */
+  trialStatus: TrialStatus | null
+  /** ISO 8601 end of the free trial, or null when there is none. */
+  trialEndsAt: string | null
+  /** Whole days left of a running trial, rounded up; null when none is running. */
+  trialDaysLeft: number | null
   /** ISO 8601 creation timestamp. */
   createdAt: string
   /** ISO 8601 termination timestamp, if terminated. */
@@ -185,6 +198,8 @@ export interface ServiceListFilters {
   productId?: number
   /** Keep only the services billed on this cycle. */
   billingCycle?: BillingCycle
+  /** Keep only the services whose free trial stands here. */
+  trialStatus?: TrialStatus
 }
 
 /** Filter and paging of the service list. */

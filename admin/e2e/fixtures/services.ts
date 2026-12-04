@@ -36,6 +36,9 @@ export const activeServiceDetail: ServiceDetail = {
   automation: { overrideAutoSuspend: false, suspendUntil: null, autoTerminateEndOfCycle: false, autoTerminateReason: null },
   locationId: null,
   licenceBinding: null,
+  trialStatus: null,
+  trialEndsAt: null,
+  trialDaysLeft: null,
 }
 
 /** The same service after it was terminated, so the termination date can be corrected. */

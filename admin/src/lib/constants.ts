@@ -7,6 +7,7 @@
  * dropdown reads them, rather than freezing the language that was active at import time.
  */
 
+import { TrialStatus } from '@/types/trialstatus'
 import { translate } from '@/lib/translate'
 import { STOREFRONT_LOCALES } from '@/lib/storefrontTranslations'
 import { ClientStatus } from '@/types/client'
@@ -140,6 +141,14 @@ export const BILLING_CYCLE_OPTIONS: SelectOption[] = [
   { value: BillingCycle.SemiAnnual, get label() { return translate('settings.productForm.semiAnnual') } },
   { value: BillingCycle.Annual, get label() { return translate('settings.productForm.annual') } },
   { value: BillingCycle.Biennial, get label() { return translate('settings.productForm.biennial') } },
+]
+
+/** Free trial state options for the service list filter. */
+export const TRIAL_STATUS_OPTIONS: SelectOption[] = [
+  { value: TrialStatus.Active, get label() { return translate('services.trial.status.Active') } },
+  { value: TrialStatus.AwaitingPayment, get label() { return translate('services.trial.status.AwaitingPayment') } },
+  { value: TrialStatus.ConvertedToPaid, get label() { return translate('services.trial.status.ConvertedToPaid') } },
+  { value: TrialStatus.Terminated, get label() { return translate('services.trial.status.Terminated') } },
 ]
 
 /** Billable item type options: a one time charge or a recurring one. */

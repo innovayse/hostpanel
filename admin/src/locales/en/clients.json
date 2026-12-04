@@ -487,7 +487,16 @@
     "sshKeyOnly": {
       "title": "SSH key access only",
       "notice": "This server has no root password. It is reached only with the SSH key it was ordered with, so there is no password to show or change."
-    }
+    },
+    "convertTrial": "Convert to paid",
+    "convertTrialTitle": "Convert the trial to paid?",
+    "convertTrialWarning": "The free trial ends now and the service moves to paid billing.",
+    "trialConverted": "The trial has been converted.",
+    "terminateTrial": "End trial",
+    "terminateTrialTitle": "End the free trial?",
+    "terminateTrialWarning": "The trial ends now and the service is terminated. This action cannot be undone.",
+    "trialTerminated": "The trial has been ended.",
+    "trialEnds": "Free trial ends"
   },
   "clientServicesList": {
     "nextDue": "Next Due",

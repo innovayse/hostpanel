@@ -44,7 +44,7 @@ const PLACEHOLDER_ROWS = 5
 const ROW_CLASSES = 'border-t border-border-subtle text-sm max-sm:flex-wrap max-sm:gap-x-3 max-sm:gap-y-1 max-sm:py-2.5 sm:h-12'
 
 /** Classes of the number cell: its own width on a phone, the first column from `sm` up. */
-const NUMBER_CLASSES = 'min-w-0 max-sm:shrink-0 sm:flex-[1.2_1_0%]'
+const NUMBER_CLASSES = 'min-w-0 max-sm:shrink-0 sm:flex-[0.7_1_0%]'
 
 /** Classes of the client name cell: it takes the whole first line on a phone, the second column from `sm` up. */
 const NAME_CLASSES = 'min-w-0 max-sm:order-first max-sm:basis-full sm:flex-[1.6_1_0%]'
@@ -93,7 +93,7 @@ const rows = computed(() => placeholderRows(props.invoices, initialLoading.value
         </UiStack>
         <UiStack :align="UiAlignItems.Start" :gap="UiGap.None" :class="TOTAL_CLASSES">
           <UiSkeletonBar v-if="invoice === null" class="h-3.5 w-16 rounded-md" aria-hidden="true" />
-          <UiText v-else :as="UiTextTag.Span" :tone="UiTextTone.Plain" class="tabular-nums">{{ formatPlainAmount(invoice.total, invoice.currency) }}</UiText>
+          <UiText v-else :as="UiTextTag.Span" :tone="UiTextTone.Plain" class="whitespace-nowrap tabular-nums">{{ formatPlainAmount(invoice.total, invoice.currency) }}</UiText>
         </UiStack>
         <UiStack :align="UiAlignItems.Start" :gap="UiGap.None" :class="STATUS_CLASSES">
           <UiSkeletonBar v-if="invoice === null" class="h-5 w-16 rounded-full" aria-hidden="true" />

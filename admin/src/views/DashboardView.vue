@@ -2,8 +2,8 @@
 /**
  * Admin dashboard: a greeting with the period toggle, four KPI tiles (the revenue one covers the chosen period and
  * shows its change against the period before), the daily revenue chart with its target line beside the "needs a
- * person" list, the new orders and clients, invoice status and open ticket charts, and the server capacity beside
- * the latest invoices.
+ * person" list, the new orders and clients, invoice status and open ticket charts, and the server capacity, the trials
+ * about to end and the latest invoices.
  *
  * Reads `stores/dashboard`. The period toggle and the currency filter reload the chart series, and with them the charts and the revenue
  * tile. A refusal of the statistics shows the store's sentence in an error state; a refusal of the chart series or
@@ -13,6 +13,7 @@
 import { computed, onMounted } from 'vue'
 import { useI18n } from 'vue-i18n'
 import DashboardAttentionList from '@/components/dashboard/DashboardAttentionList.vue'
+import DashboardExpiringTrials from '@/components/dashboard/DashboardExpiringTrials.vue'
 import DashboardGrowthCard from '@/components/dashboard/DashboardGrowthCard.vue'
 import DashboardInvoiceStatusCard from '@/components/dashboard/DashboardInvoiceStatusCard.vue'
 import DashboardRecentInvoices from '@/components/dashboard/DashboardRecentInvoices.vue'
@@ -199,10 +200,15 @@ onMounted(() => {
         <DashboardTicketPriorityCard :priorities="store.charts?.openTickets ?? null" :loading="store.chartsLoading" />
       </UiGrid>
 
-      <UiSplit :ratio="DASHBOARD_PANELS_ROW.ratio" :gap="UiGap.Md" data-testid="dashboard-panels">
+      <UiGrid :columns="gridColumnsOf(DASHBOARD_PANELS_ROW.columns.length)" :gap="UiGap.Md" data-testid="dashboard-panels">
         <DashboardServerLoad :servers="store.overview.servers" :loading="store.overviewLoading" />
+        <DashboardExpiringTrials
+          :trials="store.overview.expiringTrials.items"
+          :total="store.overview.expiringTrials.total"
+          :loading="store.overviewLoading"
+        />
         <DashboardRecentInvoices :invoices="store.overview.recentInvoices" :loading="store.overviewLoading" />
-      </UiSplit>
+      </UiGrid>
     </UiStack>
   </UiStack>
 </template>

@@ -97,6 +97,7 @@ keywords: "նամակների ձևանմուշներ, փոփոխականներ, 
   { name: 'gateway-payment-credited-admin', type: 'string', default: '', description: 'Ուղարկվում է աշխատակիցներին, երբ վճարային համակարգի վճարման միջոցով ստացվել է գումար, որը հաշիվ-ապրանքագիրը չի կարողացել գրանցել, և գումարը ավելացվել է հաճախորդի հաշվեկշռին կամ պահվել է ձեռքով լուծման համար։ Փոփոխականներ՝ invoice.id, client.id, module, reference, amount, currency, credited' },
   { name: 'gateway-payment-without-reference-admin', type: 'string', default: '', description: 'Ուղարկվում է աշխատակիցներին, երբ վճարային համակարգը վճարումը նշում է որպես վճարված, բայց վճարման հղում չի ուղարկում։ Ոչինչ չի գրանցվում․ օպերատորը պետք է գտնի և գրանցի այն ձեռքով։ Փոփոխականներ՝ invoice.id, client.id, module, amount, currency' },
   { name: 'gateway-payment-reversed-admin', type: 'string', default: '', description: 'Ուղարկվում է աշխատակիցներին, երբ վճարային համակարգը հայտնում է, որ հաշիվը փակած վճարումն այլևս վճարված չէ (վերադարձ, չեղարկում կամ վիճարկում համակարգում)։ Հաշիվը և վճարումների հաշվառումը չեն փոխվում․ օպերատորը ստուգում է վճարումը համակարգում։ Փոփոխականներ՝ invoice.id, client.id, module' },
+  { name: 'gateway-reversal-surplus-shortfall-admin', type: 'string', default: '', description: 'Ուղարկվում է աշխատակիցներին մեկ անգամ, երբ վճարային համակարգը չեղարկում է հաշվից ավել վճարումը, իսկ հաճախորդի մնացորդում այլևս չկա ամբողջ հաշվեգրված ավելցուկը․ առկա մասը հանվել է, մնացածը օպերատորը կարգավորում է հաճախորդի հետ։ Փոփոխականներ՝ invoice.id, client.id, module, currency, taken_from_credit, shortfall' },
 ]" />
 
 ### Ծառայություններ {#services}
@@ -104,12 +105,19 @@ keywords: "նամակների ձևանմուշներ, փոփոխականներ, 
 <SettingTable :settings="[
   { name: 'service-provisioned', type: 'string', default: '', description: 'Ուղարկվում է հաճախորդին ծառայությունը ակտիվացվելիս։ Փոփոխականներ՝ service.id, service.provisioning_ref, service.domain, service.username' },
   { name: 'service-termination-failed-admin', type: 'string', default: '', description: 'Ուղարկվում է աշխատակիցներին, երբ ծառայության դադարեցումը ձախողվում է։ Փոփոխականներ՝ service.id, reason' },
+  { name: 'trial-ending', type: 'string', default: '', description: 'Ուղարկվում է հաճախորդին փորձաշրջանի ավարտից առաջ՝ ապրանքի յուրաքանչյուր հիշեցման օրը։ Փոփոխականներ՝ trial.service_id, trial.product_name, trial.end_date, trial.service_url, days_left' },
+  { name: 'trial-converted', type: 'string', default: '', description: 'Ուղարկվում է հաճախորդին, երբ փորձաշրջանը վերածվում է վճարովի ծառայության և հաշիվ է դուրս գրվում։ Փոփոխականներ՝ trial.service_id, trial.product_name, trial.end_date, trial.service_url, payment_due_date' },
+  { name: 'trial-ended', type: 'string', default: '', description: 'Ուղարկվում է հաճախորդին, երբ փորձաշրջանը դադարեցվում է։ Փոփոխականներ՝ trial.service_id, trial.product_name, trial.end_date, trial.service_url' },
 ]" />
+
+Փորձաշրջանի երեք ձևանմուշները (`trial-ending`, `trial-converted`, `trial-ended`) ստեղծվում են անգլերեն, ռուսերեն, հայերեն, գերմաներեն և իսպաներեն, ինչպես մյուս ձևանմուշները։ Ֆրանսերեն տարբերակ չկա, ուստի ֆրանսերեն լեզվով հաճախորդը ստանում է անգլերեն տեքստը։
 
 ### Պլագիններ {#plugins}
 
 <SettingTable :settings="[
   { name: 'plugin-change-ended-admin', type: 'string', default: '', description: 'Ուղարկվում է աշխատակիցներին, երբ վահանակի՝ ֆոնում կիրառած պլագինի փոփոխությունն ավարտվում է. նոր տարբերակը բեռնված է և աշխատում է, կամ այն չհաջողվեց բեռնել, և նախորդ տարբերակը վերականգնվեց կամ պլագինը մնաց չտեղադրված։ Փոփոխականներ՝ plugin_id, from_version, to_version, applied, error, restored_version' },
+  { name: 'pending-gateway-refund-attention-admin', type: 'string', default: '', description: 'Ուղարկվում է աշխատակիցներին, երբ վճարային համակարգը վճարել է վերադարձ, որը հաշիվը չկարողացավ գրանցել․ գումարը մնում է ամրագրված, մինչև աշխատակիցները լուծեն։ Փոփոխականներ՝ invoice.id, module, amount, reason' },
+  { name: 'pending-gateway-refund-overdue-admin', type: 'string', default: '', description: 'Ուղարկվում է աշխատակիցներին մեկ անգամ յուրաքանչյուր վերադարձի համար, երբ այն վճարման է սպասում ScheduledJobs.PendingRefundAlertAfterHours-ից (լռելյայն՝ 72) ավելի։ Փոփոխականներ՝ invoice.id, module, amount, pending_hours' },
 ]" />
 
 ### Աջակցության հայտեր {#support-tickets}

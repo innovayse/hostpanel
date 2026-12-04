@@ -120,6 +120,7 @@
             :label="$t('client.profile.phone')"
             :placeholder="$t('client.account.placeholders.phone')"
             :error="errors.phone"
+            :hint="phoneNeedsUpdate ? $t('client.profile.phoneNeedsUpdate') : undefined"
             size="sm"
             class="sm:col-span-2"
           />
@@ -175,6 +176,7 @@ import { ActionOutcome } from '~/types/actionoutcome'
 import { EmailPreference } from '~/types/emailpreference'
 import type { ProfileUpdate } from '~/types/profileupdate'
 import { decodeEmailPrefs } from '~/utils/emailPreferences'
+import { needsPhoneUpdate } from '~/utils/storedPhone'
 
 /** The draft of the profile: a {@link ProfileUpdate} whose address is always present, so its inputs bind to it. */
 type ProfileDraft = ProfileUpdate & { address: Required<NonNullable<ProfileUpdate['address']>> }
@@ -228,6 +230,9 @@ const errors = computed<Record<string, string>>(() => fieldErrors.value)
 
 /** The confirmation shown after a successful save; empty otherwise. */
 const success = ref('')
+
+/** Whether the stored phone is a legacy value the server could not read, so the field asks to update it; saving is not blocked. */
+const phoneNeedsUpdate = computed<boolean>(() => needsPhoneUpdate(props.user.phone))
 
 /**
  * The draft of the editable fields, seeded from the profile and keyed by the backend's names, so

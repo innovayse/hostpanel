@@ -62,6 +62,7 @@ public sealed class RaiseClientRenewalInvoicesTests(IntegrationTestFactory facto
     /// <param name="recurringAmount">The service's recurring price.</param>
     /// <param name="type">The product's type.</param>
     /// <param name="sku">The product's SKU, which is unique across products, or <see langword="null"/> for none.</param>
+    /// <param name="options">The priced options chosen on the service, or <see langword="null"/> for none.</param>
     /// <returns>
     /// The client id, the seeded service, and the renewal date as Postgres actually stored it,
     /// truncated to microseconds, so comparisons after a reload never fail on a dropped tick.
@@ -69,7 +70,7 @@ public sealed class RaiseClientRenewalInvoicesTests(IntegrationTestFactory facto
     private static async Task<SeededRenewalService> SeedServiceAsync(
         IHostpanelDbContext context, DateTimeOffset nextRenewalAt, BillingCycle cycle = BillingCycle.Monthly,
         bool autoRenew = true, int? clientId = null, decimal recurringAmount = 5m, ProductType type = ProductType.SharedHosting,
-        string? sku = null)
+        string? sku = null, IReadOnlyList<ServiceOptionTerms>? options = null)
     {
         var ownerId = clientId ?? (await SeedClientAsync(context)).Id;
 
@@ -83,7 +84,10 @@ public sealed class RaiseClientRenewalInvoicesTests(IntegrationTestFactory facto
         context.Products.Add(product);
         await context.SaveChangesAsync(CancellationToken.None);
 
-        var service = ClientService.Create(ownerId, product.Id, cycle, TestMoments.Seeded);
+        var service = options is null
+            ? ClientService.Create(ownerId, product.Id, cycle, TestMoments.Seeded)
+            : ClientService.CreateOrdered(
+                ownerId, product.Id, cycle, null, 5m, recurringAmount, null, null, TestMoments.Seeded, options: options);
         await ServicesTestSeeds.AddActivatedAsync(context, service, "panel-ref", TestMoments.Seeded);
         service.ChangeBillingTerms(new ServiceBillingTerms(
             BillingCycle: cycle, Quantity: 1, FirstPaymentAmount: 5m,
@@ -210,6 +214,69 @@ public sealed class RaiseClientRenewalInvoicesTests(IntegrationTestFactory facto
         again.IsSuccess.Should().BeTrue();
         again.Value.Should().Be(0);
         (await InvoicesOfAsync(context, clientId)).Should().ContainSingle();
+    }
+
+    /// <summary>
+    /// A service with configurable options is invoiced on a base line (the recurring amount less the options) plus one
+    /// plain line per costing option, so the total is the service's recurring amount; only the base line is a renewal
+    /// line, so the period is applied once. An option that costs nothing gets no line.
+    /// </summary>
+    /// <returns>A task that completes when the test has run.</returns>
+    [Fact]
+    public async Task ServiceWithOptions_IsInvoicedOnABaseLineAndOneLinePerOption()
+    {
+        using var host = Host(new FakeEmailSender());
+        using var scope = host.Services.CreateScope();
+        var context = scope.ServiceProvider.GetRequiredService<IHostpanelDbContext>();
+        var bus = scope.ServiceProvider.GetRequiredService<IMessageBus>();
+        ServiceOptionTerms[] options =
+        [
+            new(1, 11, "Disk", "10 GB", 1, null, 3m),
+            new(2, null, "IPs", null, 2, null, 4m),
+            new(3, null, "Hostname", null, 1, "web.example.test", 0.5m),
+            new(4, 44, "Backups", "None", 1, null, 0m),
+        ];
+        var (clientId, service, start) = await SeedServiceAsync(
+            context, TestMoments.Seeded.AddDays(10), recurringAmount: 20m, options: options);
+
+        var result = await RaiseAsync(bus, clientId);
+
+        result.IsSuccess.Should().BeTrue();
+        var invoice = (await InvoicesOfAsync(context, clientId)).Should().ContainSingle().Subject;
+        invoice.Items.Select(l => (l.Description, l.Amount)).Should().Equal(
+            ("Renewal: Starter", 12.5m),
+            ("Renewal: Starter - Disk: 10 GB", 3m),
+            ("Renewal: Starter - IPs x 2", 4m),
+            ("Renewal: Starter - Hostname: web.example.test", 0.5m));
+        invoice.SubTotal.Should().Be(20m);
+        invoice.Items.Should().OnlyContain(l => l.ClientServiceId == service.Id);
+        invoice.Items.Where(l => l.RenewalPeriodStart != null).Should().ContainSingle()
+            .Which.RenewalPeriodStart.Should().Be(start);
+    }
+
+    /// <summary>Options that add up to more than the recurring amount (an amount edited below them) are not itemised: one line, the same total.</summary>
+    /// <returns>A task that completes when the test has run.</returns>
+    [Fact]
+    public async Task ServiceWhoseOptionsExceedItsAmount_IsInvoicedOnOneLine()
+    {
+        using var host = Host(new FakeEmailSender());
+        using var scope = host.Services.CreateScope();
+        var context = scope.ServiceProvider.GetRequiredService<IHostpanelDbContext>();
+        var bus = scope.ServiceProvider.GetRequiredService<IMessageBus>();
+        var (clientId, service, _) = await SeedServiceAsync(
+            context, TestMoments.Seeded.AddDays(10), recurringAmount: 10m, options: [new(1, 11, "Disk", "10 GB", 1, null, 6m)]);
+        service.ChangeBillingTerms(new ServiceBillingTerms(
+            BillingCycle: BillingCycle.Monthly, Quantity: 1, FirstPaymentAmount: 5m,
+            RecurringAmount: 4m, NextRenewalAt: service.NextRenewalAt, PaymentMethod: null,
+            PromotionCode: null, SubscriptionId: null));
+        await context.SaveChangesAsync(CancellationToken.None);
+
+        var result = await RaiseAsync(bus, clientId);
+
+        result.IsSuccess.Should().BeTrue();
+        var line = (await InvoicesOfAsync(context, clientId)).Should().ContainSingle().Subject.Items.Should().ContainSingle().Subject;
+        line.Description.Should().Be("Renewal: Starter");
+        line.Amount.Should().Be(4m);
     }
 
     /// <summary>
@@ -1062,4 +1129,149 @@ public sealed class RaiseClientRenewalInvoicesTests(IntegrationTestFactory facto
 
         (await RaiseAsync(bus, client.Id)).Value.Should().Be(1);
     }
+
+    /// <summary>
+    /// The conversion of a trial raises one invoice holding only the trial's line, for one month from the end of the
+    /// trial and due on the date given, even while the client has another service and a domain due.
+    /// </summary>
+    /// <returns>A task that completes when the test has run.</returns>
+    [Fact]
+    public async Task TrialConversion_RaisesOneInvoiceWithTheServiceLineDueAtTheGivenDate()
+    {
+        using var host = Host(new FakeEmailSender());
+        var (clientId, trialId, _) = await TrialTestSeeds.SeedTrialAsync(host.Services, new TrialSeed(EndsAt: TestMoments.Seeded.AddDays(-1)));
+        var (start, dueAt) = await TrialTestSeeds.BeginConversionAsync(host.Services, trialId, TestMoments.Seeded);
+        using var scope = host.Services.CreateScope();
+        var context = scope.ServiceProvider.GetRequiredService<IHostpanelDbContext>();
+        var bus = scope.ServiceProvider.GetRequiredService<IMessageBus>();
+        var (_, other, _) = await SeedServiceAsync(context, TestMoments.Seeded.AddDays(10), clientId: clientId);
+        var (domain, _) = await SeedDomainAsync(context, clientId, TestMoments.Seeded.AddDays(10), new() { [1] = 12m });
+
+        var result = await RaiseConversionAsync(bus, clientId, trialId, dueAt);
+
+        result.IsSuccess.Should().BeTrue();
+        result.Value.Should().Be(1);
+        var trialEndsAt = (await ReloadServiceAsync(context, trialId)).TrialEndsAt;
+        trialEndsAt.Should().Be(start);
+        var invoice = (await InvoicesOfAsync(context, clientId)).Should().ContainSingle().Subject;
+        invoice.Status.Should().Be(InvoiceStatus.Unpaid);
+        invoice.DueDate.Should().Be(dueAt);
+        invoice.Total.Should().Be(10m);
+        invoice.Currency.Should().Be("USD");
+        dueAt.Should().Be(start.AddDays(3));
+        var line = invoice.Items.Should().ContainSingle().Subject;
+        line.ClientServiceId.Should().Be(trialId);
+        line.RegisteredDomainId.Should().BeNull();
+        line.Description.Should().Be("Renewal: Trial Starter");
+        line.Amount.Should().Be(10m);
+        line.RenewalPeriodStart.Should().Be(trialEndsAt);
+        line.RenewalPeriodEnd.Should().Be(start.AddMonths(1));
+        invoice.Items.Should().NotContain(l => l.ClientServiceId == other.Id || l.RegisteredDomainId == domain.Id);
+    }
+
+    /// <summary>Raising the conversion invoice twice raises it once.</summary>
+    /// <returns>A task that completes when the test has run.</returns>
+    [Fact]
+    public async Task TrialConversion_Twice_RaisesOnce()
+    {
+        using var host = Host(new FakeEmailSender());
+        var (clientId, trialId, _) = await TrialTestSeeds.SeedTrialAsync(host.Services, new TrialSeed(EndsAt: TestMoments.Seeded.AddDays(-1)));
+        var (_, dueAt) = await TrialTestSeeds.BeginConversionAsync(host.Services, trialId, TestMoments.Seeded);
+        using var scope = host.Services.CreateScope();
+        var context = scope.ServiceProvider.GetRequiredService<IHostpanelDbContext>();
+        var bus = scope.ServiceProvider.GetRequiredService<IMessageBus>();
+
+        (await RaiseConversionAsync(bus, clientId, trialId, dueAt)).Value.Should().Be(1);
+        var again = await RaiseConversionAsync(bus, clientId, trialId, dueAt);
+
+        again.IsSuccess.Should().BeTrue();
+        again.Value.Should().Be(0);
+        (await InvoicesOfAsync(context, clientId)).Should().ContainSingle();
+    }
+
+    /// <summary>A trial that is still running (not converted) raises nothing.</summary>
+    /// <returns>A task that completes when the test has run.</returns>
+    [Fact]
+    public async Task TrialConversion_OfAnActiveTrial_RaisesNothing()
+    {
+        using var host = Host(new FakeEmailSender());
+        var (clientId, trialId, _) = await TrialTestSeeds.SeedTrialAsync(host.Services, new TrialSeed(EndsAt: TestMoments.Seeded.AddDays(-1)));
+        using var scope = host.Services.CreateScope();
+        var context = scope.ServiceProvider.GetRequiredService<IHostpanelDbContext>();
+        var bus = scope.ServiceProvider.GetRequiredService<IMessageBus>();
+
+        var result = await RaiseConversionAsync(bus, clientId, trialId, TestMoments.Seeded.AddDays(3));
+
+        result.IsSuccess.Should().BeTrue();
+        result.Value.Should().Be(0);
+        (await InvoicesOfAsync(context, clientId)).Should().BeEmpty();
+    }
+
+    /// <summary>A converted trial named under another client raises nothing.</summary>
+    /// <returns>A task that completes when the test has run.</returns>
+    [Fact]
+    public async Task TrialConversion_OfAnotherClientsService_RaisesNothing()
+    {
+        using var host = Host(new FakeEmailSender());
+        var (ownerId, trialId, _) = await TrialTestSeeds.SeedTrialAsync(host.Services, new TrialSeed(EndsAt: TestMoments.Seeded.AddDays(-1)));
+        var (_, dueAt) = await TrialTestSeeds.BeginConversionAsync(host.Services, trialId, TestMoments.Seeded);
+        using var scope = host.Services.CreateScope();
+        var context = scope.ServiceProvider.GetRequiredService<IHostpanelDbContext>();
+        var bus = scope.ServiceProvider.GetRequiredService<IMessageBus>();
+        var stranger = await SeedClientAsync(context);
+
+        var result = await RaiseConversionAsync(bus, stranger.Id, trialId, dueAt);
+
+        result.IsSuccess.Should().BeTrue();
+        result.Value.Should().Be(0);
+        (await InvoicesOfAsync(context, stranger.Id)).Should().BeEmpty();
+        (await InvoicesOfAsync(context, ownerId)).Should().BeEmpty();
+    }
+
+    /// <summary>The daily sweep still leaves a converted trial awaiting payment out, while it bills the client's other service.</summary>
+    /// <returns>A task that completes when the test has run.</returns>
+    [Fact]
+    public async Task DailySweep_StillSkipsTheConversionService()
+    {
+        using var host = Host(new FakeEmailSender());
+        var (clientId, trialId, _) = await TrialTestSeeds.SeedTrialAsync(host.Services, new TrialSeed(EndsAt: TestMoments.Seeded.AddDays(-1)));
+        await TrialTestSeeds.BeginConversionAsync(host.Services, trialId, TestMoments.Seeded);
+        using var scope = host.Services.CreateScope();
+        var context = scope.ServiceProvider.GetRequiredService<IHostpanelDbContext>();
+        var bus = scope.ServiceProvider.GetRequiredService<IMessageBus>();
+        var (_, other, _) = await SeedServiceAsync(context, TestMoments.Seeded.AddDays(10), clientId: clientId);
+
+        var result = await RaiseAsync(bus, clientId);
+
+        result.Value.Should().Be(1);
+        var invoice = (await InvoicesOfAsync(context, clientId)).Should().ContainSingle().Subject;
+        invoice.Items.Should().ContainSingle().Which.ClientServiceId.Should().Be(other.Id);
+    }
+
+    /// <summary>A due date without a trial service is refused by the validator.</summary>
+    /// <returns>A task that completes when the test has run.</returns>
+    [Fact]
+    public async Task DueAtWithoutATrialService_IsRefused()
+    {
+        using var host = Host(new FakeEmailSender());
+        using var scope = host.Services.CreateScope();
+        var context = scope.ServiceProvider.GetRequiredService<IHostpanelDbContext>();
+        var bus = scope.ServiceProvider.GetRequiredService<IMessageBus>();
+        var client = await SeedClientAsync(context);
+
+        var act = () => bus.InvokeAsync<Result<int>>(
+            new RaiseClientRenewalInvoicesCommand(client.Id, DueAt: TestMoments.Seeded.AddDays(3)), CancellationToken.None);
+
+        await act.Should().ThrowAsync<FluentValidation.ValidationException>();
+    }
+
+    /// <summary>Raises the conversion invoice of a trial.</summary>
+    /// <param name="bus">The message bus.</param>
+    /// <param name="clientId">The client.</param>
+    /// <param name="serviceId">The trial service.</param>
+    /// <param name="dueAt">The invoice's due date.</param>
+    /// <returns>The command's result.</returns>
+    private static Task<Result<int>> RaiseConversionAsync(IMessageBus bus, int clientId, int serviceId, DateTimeOffset dueAt) =>
+        bus.InvokeAsync<Result<int>>(
+            new RaiseClientRenewalInvoicesCommand(clientId, TrialServiceId: serviceId, DueAt: dueAt), CancellationToken.None);
 }

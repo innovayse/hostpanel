@@ -2,7 +2,9 @@ using System.Net;
 using System.Net.Http.Json;
 using System.Text.Json;
 using Innovayse.Hostpanel.Application.Common.Errors;
+using Innovayse.Hostpanel.Application.Common.Interfaces;
 using Innovayse.Hostpanel.Domain.Billing;
+using Microsoft.Extensions.DependencyInjection;
 
 namespace Innovayse.Hostpanel.Integration.Tests.Billing;
 
@@ -96,6 +98,58 @@ public sealed class GetMyInvoiceTests(IntegrationTestFactory factory) : IClassFi
         single.GetProperty("total").GetDecimal().Should().Be(10m);
         list.EnumerateArray().Single(i => i.GetProperty("id").GetInt32() == invoiceId)
             .GetProperty("amountDue").GetDecimal().Should().Be(6m);
+    }
+
+    /// <summary>
+    /// The owner sees a pending gateway refund of their invoice with its claim link, and an unsafe stored link is
+    /// served as null; a settled refund is not listed and another client's refund does not leak in.
+    /// </summary>
+    /// <returns>A task that completes when the test has run.</returns>
+    [Fact]
+    public async Task GetById_ShowsOnlyOwnPendingRefundsAndOnlyAcceptableClaimLinks()
+    {
+        var (owner, ownerClientId) = await BillingTestSeeds.RegisterClientAsync(factory, null, "owner-pending-refund");
+        var (_, otherClientId) = await BillingTestSeeds.RegisterClientAsync(factory, null, "other-pending-refund");
+        var admin = await BillingTestSeeds.AdminClientAsync(factory);
+        var invoiceId = await BillingTestSeeds.CreateInvoiceAsync(admin, ownerClientId, 10m);
+        var otherInvoiceId = await BillingTestSeeds.CreateInvoiceAsync(admin, otherClientId, 10m);
+        await SeedPendingRefundAsync(invoiceId, 3m, "https://pay.example.com/claim/own", settle: false);
+        await SeedPendingRefundAsync(invoiceId, 2m, "http://pay.example.com/claim/plain", settle: false);
+        await SeedPendingRefundAsync(invoiceId, 1m, "https://pay.example.com/claim/done", settle: true);
+        await SeedPendingRefundAsync(otherInvoiceId, 4m, "https://pay.example.com/claim/other", settle: false);
+
+        var body = await (await owner.GetAsync($"/api/me/invoices/{invoiceId}")).Content.ReadFromJsonAsync<JsonElement>();
+
+        var refunds = body.GetProperty("pendingRefunds").EnumerateArray().ToList();
+        refunds.Should().HaveCount(2);
+        refunds[0].GetProperty("amount").GetDecimal().Should().Be(3m);
+        refunds[0].GetProperty("claimUrl").GetString().Should().Be("https://pay.example.com/claim/own");
+        refunds[1].GetProperty("claimUrl").ValueKind.Should().Be(JsonValueKind.Null);
+        body.ToString().Should().NotContain("claim/other").And.NotContain("claim/done");
+        (await owner.GetAsync($"/api/me/invoices/{otherInvoiceId}")).StatusCode.Should().Be(HttpStatusCode.NotFound);
+    }
+
+    /// <summary>Stores a gateway refund of an invoice, optionally already completed.</summary>
+    /// <param name="invoiceId">The invoice.</param>
+    /// <param name="amount">The amount.</param>
+    /// <param name="claimUrl">The stored claim link, kept as given.</param>
+    /// <param name="settle">Whether to complete it.</param>
+    /// <returns>A task that completes when it is saved.</returns>
+    private async Task SeedPendingRefundAsync(int invoiceId, decimal amount, string claimUrl, bool settle)
+    {
+        var now = DateTimeOffset.UtcNow;
+        var id = Guid.NewGuid().ToString("N");
+        var refund = PendingGatewayRefund.Create(
+            invoiceId, "test-gateway", $"order-{id}", id, amount, (long)(amount * 100), 0, null, $"ref-{id}", claimUrl, null, now);
+        if (settle)
+        {
+            refund.Complete(now);
+        }
+
+        using var scope = factory.Services.CreateScope();
+        var db = scope.ServiceProvider.GetRequiredService<IHostpanelDbContext>();
+        db.PendingGatewayRefunds.Add(refund);
+        await db.SaveChangesAsync(CancellationToken.None);
     }
 
     /// <summary>Reading a stranger's invoice is refused with <c>INVOICE_NOT_FOUND</c>.</summary>

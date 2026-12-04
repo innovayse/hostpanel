@@ -5,12 +5,8 @@ using Hostpanel.Sdk.Plugins.Provisioning;
 using Innovayse.Hostpanel.Application.Common.Errors;
 using Innovayse.Hostpanel.Infrastructure.Plugins;
 using Innovayse.Hostpanel.Infrastructure.Provisioning;
-using Innovayse.Hostpanel.Infrastructure.Provisioning.Settings;
 using Innovayse.Hostpanel.Integration.Tests.Adapters.Plugins;
-using Microsoft.Extensions.DependencyInjection;
-using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Abstractions;
-using Microsoft.Extensions.Options;
 
 namespace Innovayse.Hostpanel.Integration.Tests.Provisioning;
 
@@ -151,16 +147,6 @@ public sealed class ServerConnectionTesterVirtualServerTests(IntegrationTestFact
     /// <returns>The tester.</returns>
     private static ServerConnectionTester Tester(PanelPluginHarness harness, ServerModulePluginResolver? resolver = null)
     {
-        var services = new ServiceCollection();
-        services.AddLogging();
-        services.AddHttpClient();
-        var provider = services.BuildServiceProvider();
-        return new ServerConnectionTester(
-            provider.GetRequiredService<IHttpClientFactory>(),
-            provider.GetRequiredService<ILoggerFactory>(),
-            Options.Create(new ProvisioningOptions()),
-            NullLogger<ServerConnectionTester>.Instance,
-            resolver ?? harness.Resolver,
-            harness.Caller);
+        return new ServerConnectionTester(resolver ?? harness.Resolver, harness.Caller);
     }
 }

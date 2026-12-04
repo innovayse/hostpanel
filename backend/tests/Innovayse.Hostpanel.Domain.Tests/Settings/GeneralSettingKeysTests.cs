@@ -8,15 +8,17 @@ namespace Innovayse.Hostpanel.Domain.Tests.Settings;
 /// </summary>
 public class GeneralSettingKeysTests
 {
-    /// <summary>The catalogue is the union of the five default lists, nothing more and nothing less.</summary>
+    /// <summary>The catalogue is the union of the seven default lists, nothing more and nothing less.</summary>
     [Fact]
-    public void All_IsTheUnionOfThePortalBillingPluginCampaignAndFraudDefaults()
+    public void All_IsTheUnionOfThePortalBillingPluginCampaignFraudCertificateAndSignInDefaults()
     {
         var union = PortalSettingKeys.Defaults
             .Concat(BillingSettingKeys.Defaults)
             .Concat(PluginSettingKeys.Defaults)
             .Concat(CampaignSettingKeys.Defaults)
             .Concat(FraudSettingKeys.Defaults)
+            .Concat(CertificateSettingKeys.Defaults)
+            .Concat(SignInSettingKeys.Defaults)
             .Select(d => d.Key)
             .ToHashSet(StringComparer.Ordinal);
 
@@ -51,6 +53,7 @@ public class GeneralSettingKeysTests
     [InlineData(BillingSettingKeys.InvoiceDaysBefore)]
     [InlineData(PluginSettingKeys.AllowUnsigned)]
     [InlineData(CampaignSettingKeys.SendRatePerMinute)]
+    [InlineData(CertificateSettingKeys.RevokeOnTermination)]
     public void Contains_CatalogueKey_IsTrue(string key)
     {
         Assert.True(GeneralSettingKeys.Contains(key));
@@ -76,6 +79,7 @@ public class GeneralSettingKeysTests
     [InlineData(BillingSettingKeys.ReminderDays, true)]
     [InlineData(BillingSettingKeys.InvoiceDaysBefore, false)]
     [InlineData(CampaignSettingKeys.SendRatePerMinute, false)]
+    [InlineData(CertificateSettingKeys.RevokeOnTermination, true)]
     public void AllowsEmpty_CoversEveryGroup(string key, bool allowed)
     {
         Assert.Equal(allowed, GeneralSettingKeys.AllowsEmpty(key));

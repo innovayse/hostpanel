@@ -106,7 +106,7 @@ public sealed class RateLimitOptions
 
     /// <summary>
     /// Gets or sets the tier for <see cref="Constants.RateLimitPolicies.VirtualServer"/>: what a client does with their virtual
-    /// server (power, rebuild, root password, console, usage, images). 30 a minute.
+    /// server (power, root password, console, usage, images). 30 a minute.
     /// </summary>
     /// <remarks>
     /// Every permit is a call to the virtual server platform's API, which some platforms bill or cap per account. Thirty a minute
@@ -114,6 +114,26 @@ public sealed class RateLimitOptions
     /// what would let one account keep the platform's API busy.
     /// </remarks>
     public RateLimitTierOptions VirtualServer { get; set; } = new() { PermitLimit = 30, WindowSeconds = 60 };
+
+    /// <summary>
+    /// Gets or sets the tier for <see cref="Constants.RateLimitPolicies.LicenceRebind"/>: a client moving a licence to another
+    /// address. 5 an hour.
+    /// </summary>
+    /// <remarks>
+    /// A person moves a licence after a server change, which is a handful of attempts at most; vendors may charge or cap address
+    /// changes, so a loop must stop long before it costs the reseller account anything.
+    /// </remarks>
+    public RateLimitTierOptions LicenceRebind { get; set; } = new() { PermitLimit = 5, WindowSeconds = 3600 };
+
+    /// <summary>
+    /// Gets or sets the tier for <see cref="Constants.RateLimitPolicies.ServiceWipe"/>: a client reinstalling a hosting account or
+    /// rebuilding a virtual server. 5 an hour.
+    /// </summary>
+    /// <remarks>
+    /// A person reinstalls a service a handful of times at most, after a mistake or to change its image; every permit erases the
+    /// service's data and keeps the platform busy for minutes, so a loop or a script must stop long before it does any harm.
+    /// </remarks>
+    public RateLimitTierOptions ServiceWipe { get; set; } = new() { PermitLimit = 5, WindowSeconds = 3600 };
 
     /// <summary>
     /// Gets or sets the tier for <see cref="Constants.RateLimitPolicies.HostingResources"/>: what a plugin changes on a

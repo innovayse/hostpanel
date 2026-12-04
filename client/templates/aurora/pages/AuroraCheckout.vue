@@ -197,6 +197,8 @@
                     :key="method.module"
                     v-model="selectedMethod"
                     :method="method"
+                    :amount="cart.items.length ? cart.total(currencyStore.payerCode) : 0"
+                    :currency="currencyStore.payerCode"
                     :disabled="!mayPlaceOrders"
                     name="aurora-payment-method"
                     :testid="`checkout-method-${method.module}`"

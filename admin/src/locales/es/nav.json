@@ -23,7 +23,8 @@
     "paymentClaims": "Reclamaciones de pago",
     "bankTransfers": "Transferencias bancarias pendientes",
     "creditNotes": "Notas de crédito",
-    "renewals": "Renovaciones próximas"
+    "renewals": "Renovaciones próximas",
+    "accountingFailures": "Fallos de contabilidad"
   },
   "reports": "Informes",
   "orders": "Pedidos",
@@ -58,6 +59,7 @@
     "tldPricing": "Precios de TLD",
     "slides": "Diapositivas",
     "emailTemplates": "Plantillas de correo",
+    "notificationChannels": "Canales de notificación",
     "gateways": "Pasarelas de pago",
     "currencies": "Monedas",
     "taxRules": "Reglas fiscales",

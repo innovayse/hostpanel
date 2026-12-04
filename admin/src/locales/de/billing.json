@@ -46,6 +46,20 @@
     "refunded": "Erstattung gesendet.",
     "topUpRefund": "Dies ist eine Rechnung für eine Guthabenaufladung. Sie kann nur manuell erstattet werden, und der erstattete Betrag wird im selben Schritt vom Guthaben des Kunden abgezogen. Hat der Kunde das Guthaben bereits verbraucht, reicht das Guthaben nicht aus, und die Erstattung wird abgelehnt."
   },
+  "invoicePendingRefunds": {
+    "title": "Noch nicht ausgezahlte Gateway-Rückerstattungen",
+    "started": "Gestartet",
+    "lastChecked": "Zuletzt geprüft",
+    "resolved": "Abgeschlossen",
+    "claimLink": "Abruf-Link",
+    "openClaimLink": "Abruf-Link öffnen",
+    "checkNow": "Jetzt prüfen",
+    "statusPending": "Ausstehend",
+    "statusCompleted": "Abgeschlossen",
+    "statusFailed": "Fehlgeschlagen",
+    "statusNeedsAttention": "Erfordert Aufmerksamkeit",
+    "checked": "Rückerstattung geprüft."
+  },
   "invoiceSummaryTab": {
     "thisIsADraftInvoice": "Dies ist ein Rechnungsentwurf. Der Kunde kann diese Rechnung erst sehen oder darauf zugreifen, wenn sie veröffentlicht ist.",
     "viewInvoices": "Rechnungen anzeigen",
@@ -131,7 +145,42 @@
     "refund": "Erstattung",
     "credit": "Guthaben",
     "pending": "Ausstehend",
+    "reversal": "Rückbuchung",
     "searchPlaceholder": "Gateway oder Debug-Daten durchsuchen"
+  },
+  "accountingFailures": {
+    "heading": "Fehlgeschlagene Buchhaltungsübertragungen",
+    "subtitle": "Abrechnungsereignisse, die das Buchhaltungs-Plugin nicht übernehmen konnte. Beheben Sie die Ursache und wiederholen Sie dann die Übertragung.",
+    "searchPlaceholder": "Nach Plugin-ID suchen",
+    "empty": "Keine fehlgeschlagenen Buchhaltungsübertragungen.",
+    "plugin": "Plugin",
+    "kind": "Ereignis",
+    "document": "Dokument",
+    "attempts": "Versuche",
+    "lastError": "Letzter Fehler",
+    "documentDeleted": "#{id} (gelöscht)",
+    "creditNoteId": "Gutschrift #{id}",
+    "confirmRetryTitle": "Übertragung wiederholen",
+    "confirmRetryMessage": "Dieses Ereignis erneut an das Plugin {plugin} übergeben?",
+    "retried": "Wiederholung angefordert.",
+    "kindLabel": {
+      "InvoiceIssued": "Rechnung ausgestellt",
+      "InvoiceUpdated": "Rechnung aktualisiert",
+      "InvoicePaid": "Rechnung bezahlt",
+      "InvoiceVoided": "Rechnung storniert",
+      "PaymentRecorded": "Zahlung erfasst",
+      "PaymentReversed": "Zahlung zurückgebucht",
+      "Refunded": "Erstattet",
+      "CreditNoteIssued": "Gutschrift ausgestellt",
+      "CreditNoteVoided": "Gutschrift storniert",
+      "CreditNoteApplied": "Gutschrift angewendet"
+    },
+    "error": {
+      "ACCOUNTING_PLUGIN_FAILED": "Das Buchhaltungs-Plugin hat einen Fehler gemeldet.",
+      "ACCOUNTING_PLUGIN_TIMED_OUT": "Das Buchhaltungs-Plugin hat nicht rechtzeitig geantwortet.",
+      "ACCOUNTING_ATTEMPT_ABANDONED": "Ein früherer Versuch wurde vor dem Abschluss unterbrochen.",
+      "ACCOUNTING_DOCUMENT_UNAVAILABLE": "Das Dokument ist nicht mehr verfügbar."
+    }
   },
   "renewals": {
     "heading": "Anstehende Verlängerungen",
@@ -385,5 +434,8 @@
     "markUnpaid": "Als unbezahlt markieren",
     "markCancelled": "Als storniert markieren",
     "downloadPdf": "PDF herunterladen"
+  },
+  "invoiceTransactions": {
+    "reversed": "Rückgebucht"
   }
 }

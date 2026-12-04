@@ -125,6 +125,23 @@ describe('ProfileForm', () => {
     })
   })
 
+  it('asks to update a legacy phone and still saves it back unchanged', async () => {
+    const wrapper = mountForm(true, makeClientUser({ ...user, phone: 'ask reception' }))
+
+    expect(wrapper.text()).toContain('client.profile.phoneNeedsUpdate')
+    await wrapper.find('[data-testid="account-firstname"]').setValue('Janet')
+    await wrapper.find('form').trigger('submit')
+
+    await waitUntil(() => expect(wrapper.find('[data-testid="ui-form-success"]').text()).toBe('client.profile.saved'))
+    expect(bodyOf(savedRequest())).toMatchObject({ firstName: 'Janet', phone: 'ask reception' })
+  })
+
+  it('does not ask to update a phone stored in E.164', () => {
+    const wrapper = mountForm(true, makeClientUser({ ...user, phone: '+37410123456' }))
+
+    expect(wrapper.text()).not.toContain('client.profile.phoneNeedsUpdate')
+  })
+
   it('seeds the VAT number from the profile and sends what was typed with the save', async () => {
     const wrapper = mountForm(true, makeClientUser({ ...user, vatNumber: 'DE123456789' }))
     const input = wrapper.find('[data-testid="profile-vat-number"]')

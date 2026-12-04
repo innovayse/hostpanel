@@ -1,0 +1,37 @@
+{
+  "status": {
+    "badge": "System Status",
+    "title": "Service Status",
+    "seoTitle": "Service Status | {site}",
+    "subtitle": "Live state of our servers and services, uptime history and incidents.",
+    "errorDesc": "The status could not be loaded. Please try again shortly.",
+    "allOperational": "All systems operational",
+    "someAffected": "Some systems are affected",
+    "activeIncidents": "Active incidents",
+    "components": "Components",
+    "windowLabel": "Uptime period",
+    "windowDays": "{days} days",
+    "noComponents": "No components are listed yet.",
+    "daysAgo": "{days} days ago",
+    "today": "Today",
+    "uptime": "{percent} uptime",
+    "noData": "No data",
+    "uptimeAria": "Uptime over the last {days} days: {summary}",
+    "history": "Past incidents",
+    "noIncidents": "No incidents in the last {days} days.",
+    "period": "{start} – {end}",
+    "since": "Since {start}",
+    "componentState": {
+      "Operational": "Operational",
+      "Maintenance": "Maintenance",
+      "Degraded": "Degraded",
+      "Outage": "Outage"
+    },
+    "incidentState": {
+      "Investigating": "Investigating",
+      "Identified": "Identified",
+      "Monitoring": "Monitoring",
+      "Resolved": "Resolved"
+    }
+  }
+}

@@ -8,7 +8,6 @@ using Innovayse.Hostpanel.Application.Reports.Common;
 using Innovayse.Hostpanel.Application.Reports.Common.Enums;
 using Innovayse.Hostpanel.Domain;
 using Innovayse.Hostpanel.Domain.Servers;
-using Innovayse.Hostpanel.Infrastructure.Integrations.CPanel;
 using Innovayse.Hostpanel.Infrastructure.Persistence;
 using Innovayse.Hostpanel.Infrastructure.Provisioning;
 using Microsoft.EntityFrameworkCore;
@@ -18,16 +17,14 @@ namespace Innovayse.Hostpanel.Infrastructure.Monitoring;
 
 /// <summary>
 /// Disk usage service. Returns cached stats from the database.
-/// UpdateNowAsync polls every cPanel server and every server a panel plugin serves, and upserts the cache; a server that
-/// cannot be polled is answered as a failure instead of being left out silently. A server whose module no plugin serves, and that is not cPanel, is answered as an unsupported module.
+/// UpdateNowAsync polls every server a panel plugin serves, through the plugin, and upserts the cache; a server that cannot be
+/// polled is answered as a failure instead of being left out silently. A server whose module no plugin serves is answered as an
+/// unsupported module.
 /// </summary>
 public sealed class DiskUsageService : IDiskUsageService
 {
     /// <summary>The database the servers are read from and the cached figures are written to.</summary>
     private readonly AppDbContext _db;
-
-    /// <summary>Creates the clients that query each hosting server.</summary>
-    private readonly IHttpClientFactory _httpFactory;
 
     /// <summary>Records a server that could not be polled.</summary>
     private readonly ILogger<DiskUsageService> _logger;
@@ -43,21 +40,18 @@ public sealed class DiskUsageService : IDiskUsageService
 
     /// <summary>Initializes a new instance of the <see cref="DiskUsageService"/> class.</summary>
     /// <param name="db">The database the servers are read from and the cached figures are written to.</param>
-    /// <param name="httpFactory">Creates the clients that query each hosting server.</param>
     /// <param name="logger">Records a server that could not be polled.</param>
     /// <param name="clock">The source of the current moment.</param>
     /// <param name="resolver">Finds the installed plugin that serves a server module.</param>
     /// <param name="pluginReader">Reads the accounts of a server a panel plugin serves.</param>
     public DiskUsageService(
         AppDbContext db,
-        IHttpClientFactory httpFactory,
         ILogger<DiskUsageService> logger,
         IClock clock,
         IServerModulePluginResolver resolver,
         PanelPluginAccountReader pluginReader)
     {
         _db = db;
-        _httpFactory = httpFactory;
         _logger = logger;
         _clock = clock;
         _resolver = resolver;
@@ -79,7 +73,7 @@ public sealed class DiskUsageService : IDiskUsageService
         var servers = await _db.Servers.Where(s => !s.IsDisabled).ToListAsync(ct);
         var failures = new List<DiskUsageFailureDto>();
 
-        // Load all client services with client info (to map cPanel domain → client name)
+        // Load all client services with client info (to map an account's domain → client name)
         var serviceRows = await (
             from svc in _db.ClientServices
             join client in _db.Clients on svc.ClientId equals client.Id
@@ -104,13 +98,6 @@ public sealed class DiskUsageService : IDiskUsageService
             try
             {
                 var accounts = await ReadAccountsAsync(server, match, ct);
-                if (accounts is null)
-                {
-                    _logger.LogWarning("Server {Name} has no ApiToken or AccessHash, so the disk usage poll is skipped.", server.Name);
-                    failures.Add(new DiskUsageFailureDto(server.Name, DiskUsageFailureReason.MissingCredentials));
-                    continue;
-                }
-
                 Upsert(server, accounts, domainToClient, cache);
             }
             catch (DomainRuleException ex) when (ex.Code is HostpanelErrorCodes.PANEL_OPERATION_NOT_SUPPORTED)
@@ -130,13 +117,13 @@ public sealed class DiskUsageService : IDiskUsageService
         return BuildReport(allStats, failures);
     }
 
-    /// <summary>Reads the accounts of one server from the plugin that serves its module, or from WHM when no plugin does.</summary>
+    /// <summary>Reads the accounts of one server from the plugin that serves its module.</summary>
     /// <param name="server">The server.</param>
     /// <param name="match">The plugin that serves the server's module, if any.</param>
     /// <param name="ct">Cancellation token.</param>
-    /// <returns>The accounts, or <see langword="null"/> when a cPanel server stores neither an API token nor an access hash.</returns>
-    /// <exception cref="DomainRuleException">Thrown with <c>PANEL_PLUGIN_CONFLICT</c> when two plugins serve the module, and with <c>PANEL_OPERATION_NOT_SUPPORTED</c> when no plugin serves a module other than cPanel, and with a panel code when the plugin refuses.</exception>
-    private async Task<IReadOnlyList<HostedAccountUsage>?> ReadAccountsAsync(Server server, ServerModulePluginMatch match, CancellationToken ct)
+    /// <returns>The accounts the plugin reported.</returns>
+    /// <exception cref="DomainRuleException">Thrown with <c>PANEL_PLUGIN_CONFLICT</c> when two plugins serve the module, and with <c>PANEL_OPERATION_NOT_SUPPORTED</c> when no plugin serves it, and with a panel code when the plugin refuses.</exception>
+    private async Task<IReadOnlyList<HostedAccountUsage>> ReadAccountsAsync(Server server, ServerModulePluginMatch match, CancellationToken ct)
     {
         switch (match.Outcome)
         {
@@ -146,32 +133,10 @@ public sealed class DiskUsageService : IDiskUsageService
                 throw new DomainRuleException(HostpanelErrorCodes.PANEL_PLUGIN_CONFLICT, "More than one plugin serves the server's module.");
         }
 
-        if (!ServerModules.Same(server.Module, ServerModules.CPanel))
-        {
-            throw new DomainRuleException(HostpanelErrorCodes.PANEL_OPERATION_NOT_SUPPORTED, "No plugin serves the server's module.");
-        }
-
-        CpanelWhmApi api;
-        if (!string.IsNullOrEmpty(server.ApiToken))
-        {
-            api = CpanelWhmApi.Create(server.ApiEndpointHost, server.Username, server.ApiToken, _httpFactory);
-        }
-        else if (!string.IsNullOrEmpty(server.AccessHash))
-        {
-            api = CpanelWhmApi.CreateWithHash(server.ApiEndpointHost, server.Username, server.AccessHash, _httpFactory);
-        }
-        else
-        {
-            return null;
-        }
-
-        var accounts = await api.ListAccountsAsync(ct);
-        return accounts
-            .Select(acct => new HostedAccountUsage(acct.Username, acct.Domain, acct.DiskUsedMb, acct.DiskLimitMb, acct.BwUsedMb, acct.BwLimitMb))
-            .ToList();
+        throw new DomainRuleException(HostpanelErrorCodes.PANEL_OPERATION_NOT_SUPPORTED, "No plugin serves the server's module.");
     }
 
-    /// <summary>Writes one server's account usage into the cache, the one place both the cPanel and the plugin path store it.</summary>
+    /// <summary>Writes one server's account usage into the cache, the one place the poll stores it.</summary>
     /// <param name="server">The server the accounts live on.</param>
     /// <param name="accounts">The usage the panel reported.</param>
     /// <param name="domainToClient">Client name per lower cased domain, to label each row.</param>

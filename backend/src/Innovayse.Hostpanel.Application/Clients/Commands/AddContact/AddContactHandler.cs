@@ -16,13 +16,18 @@ public sealed class AddContactHandler
     /// <summary>Records the activity log line for this action, saved with the change it describes.</summary>
     private readonly IActivityLogger _activity;
 
+    /// <summary>Parses the phone number into the form it is stored in.</summary>
+    private readonly IPhoneNumberNormalizer _phones;
+
     /// <summary>Initializes the handler.</summary>
     /// <param name="context">The module's data context.</param>
     /// <param name="activity">Records the activity log line for this action, saved with the change it describes.</param>
-    public AddContactHandler(IHostpanelDbContext context, IActivityLogger activity)
+    /// <param name="phones">Parses the phone number into the form it is stored in.</param>
+    public AddContactHandler(IHostpanelDbContext context, IActivityLogger activity, IPhoneNumberNormalizer phones)
     {
         _context = context;
         _activity = activity;
+        _phones = phones;
     }
 
     /// <summary>Adds a contact to the specified client and saves.</summary>
@@ -45,7 +50,7 @@ public sealed class AddContactHandler
             return Result<int>.FailureCode(HostpanelErrorCodes.CLIENT_NOT_FOUND);
         }
 
-        var contact = client.AddContact(cmd.ToDetails());
+        var contact = client.AddContact(cmd.ToDetails(_phones));
 
         // The line names the client only: a contact's name and address are personal data that do not
         // belong in a log kept for years.

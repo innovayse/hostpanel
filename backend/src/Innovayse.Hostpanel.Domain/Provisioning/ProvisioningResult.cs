@@ -32,6 +32,12 @@ public sealed record ProvisioningResult(
     [SecretMember]
     public string? AssignedPassword { get; init; }
 
+    /// <summary>
+    /// Gets whether the virtual server has no root password at all and is reached only with the SSH key it was created with. When it
+    /// is set, <see cref="AssignedPassword"/> is <see langword="null"/> and the host stores and shows no password for the service.
+    /// </summary>
+    public bool SshKeyOnly { get; init; }
+
     /// <summary>Builds the answer for an account the provider created.</summary>
     /// <param name="provisioningRef">Provider-assigned reference of the new account.</param>
     /// <returns>A <see cref="ProvisioningOutcome.Created"/> result.</returns>

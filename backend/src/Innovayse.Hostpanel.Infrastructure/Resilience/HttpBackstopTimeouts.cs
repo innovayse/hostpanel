@@ -11,17 +11,8 @@ public static class HttpBackstopTimeouts
     /// <summary>The named client of every loaded plugin, keyed by its plugin id.</summary>
     public static readonly TimeSpan Plugin = TimeSpan.FromSeconds(60);
 
-    /// <summary>Telegram enquiry notifier; short because it sits between an enquiry and the visitor's answer.</summary>
-    public static readonly TimeSpan Telegram = TimeSpan.FromSeconds(10);
-
     /// <summary>The status page's component checks; above the profile's 12 seconds in total.</summary>
     public static readonly TimeSpan StatusProbe = TimeSpan.FromSeconds(15);
-
-    /// <summary>Fraud scoring service; short because it sits between a checkout and its answer, and its failure falls back to local scoring.</summary>
-    public static readonly TimeSpan MaxMind = TimeSpan.FromSeconds(10);
-
-    /// <summary>WHM API client, resolved by name per cPanel server.</summary>
-    public static readonly TimeSpan CPanelWhm = TimeSpan.FromSeconds(120);
 
     /// <summary>
     /// The client the host hands a panel, virtual server or registrar plugin through <c>IPanelTransport</c>. It has no

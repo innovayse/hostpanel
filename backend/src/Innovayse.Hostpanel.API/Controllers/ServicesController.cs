@@ -1,9 +1,11 @@
 using Innovayse.Hostpanel.Application.Services.Commands.AddExistingService;
 using Innovayse.Hostpanel.Application.Services.Commands.ChangeServiceStatus;
+using Innovayse.Hostpanel.Application.Services.Commands.ConvertTrial;
 using Innovayse.Hostpanel.Application.Services.Commands.CorrectServiceTerminationDate;
 using Innovayse.Hostpanel.Application.Services.Commands.SetServiceAutoRenew;
 using Innovayse.Hostpanel.Application.Services.Commands.SuspendService;
 using Innovayse.Hostpanel.Application.Services.Commands.TerminateService;
+using Innovayse.Hostpanel.Application.Services.Commands.TerminateTrial;
 using Innovayse.Hostpanel.Application.Services.Commands.UnsuspendService;
 using Innovayse.Hostpanel.Application.Services.Commands.UpdateServiceAutomation;
 using Innovayse.Hostpanel.Application.Services.Commands.UpdateServiceBillingTerms;
@@ -11,6 +13,7 @@ using Innovayse.Hostpanel.Application.Services.Commands.UpdateServiceHostingAcco
 using Innovayse.Hostpanel.Application.Services.Commands.UpdateServiceNotes;
 using Innovayse.Hostpanel.Application.Services.Common;
 using Innovayse.Hostpanel.Application.Services.Queries.GetService;
+using Innovayse.Hostpanel.Application.Services.Queries.GetServiceOptions;
 using Innovayse.Hostpanel.Application.Services.Queries.GetServices;
 using Innovayse.Hostpanel.Application.Services.Queries.ListUpcomingServiceRenewals;
 using Innovayse.Hostpanel.Shared.Authorization;
@@ -62,7 +65,7 @@ public sealed class ServicesController : BaseApiController
     /// <param name="ct">Cancellation token.</param>
     /// <returns>
     /// 200 with the detail; 400 when a value is refused; 404 when the id names no service;
-    /// 409 with <c>CPANEL_USERNAME_INVALID</c> when the username breaks the cPanel account rules for the
+    /// 409 with <c>PANEL_USERNAME_INVALID</c> when the server's panel would not accept the username for the
     /// service's state; 401 when the caller is not signed in; 403 when the caller's role is not allowed;
     /// 429 when the rate limit is hit.
     /// </returns>
@@ -79,12 +82,34 @@ public sealed class ServicesController : BaseApiController
         return HandleResult(outcome);
     }
 
+    /// <summary>Returns the configurable options a client service runs with, as its order sold them.</summary>
+    /// <param name="id">Service primary key.</param>
+    /// <param name="ct">Cancellation token.</param>
+    /// <returns>
+    /// 200 with the options, empty when the service has none; 400 with <c>VALIDATION_ERROR</c> for a non-positive id;
+    /// 401 when the caller is not signed in; 403 when the caller's role is not allowed; 404 with <c>SERVICE_NOT_FOUND</c>
+    /// when the id names no service; 429 when the rate limit is hit.
+    /// </returns>
+    [HttpGet("{id:int}/options")]
+    [Authorize(Policy = Policies.Admin)]
+    [ProducesResponseType(typeof(IReadOnlyList<ServiceOptionDto>), StatusCodes.Status200OK)]
+    [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status403Forbidden)]
+    [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status404NotFound)]
+    public async Task<IActionResult> GetOptionsAsync(int id, CancellationToken ct)
+    {
+        var outcome = await _bus.InvokeAsync<Result<IReadOnlyList<ServiceOptionDto>>>(new GetServiceOptionsQuery(id), ct);
+        return HandleResult(outcome);
+    }
+
     /// <summary>Changes what a client service is billed: product, quantity, cycle, amounts, next renewal date and payment references.</summary>
     /// <param name="id">Service primary key; wins over any id in the body.</param>
     /// <param name="command">The new billing terms.</param>
     /// <param name="ct">Cancellation token.</param>
     /// <returns>
     /// 204 when written; 400 when a field is refused; 404 when the id names no service or the product does not exist;
+    /// 409 <c>SERVICE_TRIAL_DUE_DATE_FIXED</c> when the service's free trial is running and the next renewal date is changed;
     /// 401 when the caller is not signed in; 403 when the caller's role is not allowed;
     /// 429 when the rate limit is hit.
     /// </returns>
@@ -92,6 +117,7 @@ public sealed class ServicesController : BaseApiController
     [Authorize(Policy = Policies.Admin)]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
     [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status404NotFound)]
+    [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status409Conflict)]
     [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status400BadRequest)]
     [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status401Unauthorized)]
     [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status403Forbidden)]
@@ -113,7 +139,8 @@ public sealed class ServicesController : BaseApiController
     /// when a live service already holds that username on that server, <c>SERVICE_DOMAIN_ALREADY_SERVED</c> when another live
     /// service holds the domain and <c>confirmSharedDomain</c> is not set, <c>SERVICE_HOSTING_ACCOUNT_NOT_ON_SERVER</c> when the panel
     /// has no such account, <c>SERVICE_HOSTING_ACCOUNT_UNVERIFIED</c> when the panel cannot read accounts and <c>confirmUnverified</c>
-    /// is not set, or <c>CPANEL_USERNAME_INVALID</c> when the username breaks the cPanel account rules; 502 with
+    /// is not set, or <c>PANEL_USERNAME_INVALID</c> when the server's panel would not accept the username; 400 with
+    /// <c>PRODUCT_LOCATION_INVALID</c> when the location is not one the product allows; 502 with
     /// <c>SERVICE_PANEL_SYNC_UPSTREAM_FAILED</c> when the panel cannot be read; 503 with <c>PANEL_PLUGIN_UNAVAILABLE</c> when the
     /// plugin that serves the panel is off; 401 when the caller is not signed in; 403 when the caller's role is not allowed; 429 when
     /// the rate limit is hit.
@@ -292,6 +319,58 @@ public sealed class ServicesController : BaseApiController
     public async Task<IActionResult> TerminateAsync(int id, CancellationToken ct)
     {
         var outcome = await _bus.InvokeAsync<Result>(new TerminateServiceCommand(id), ct);
+        return HandleResult(outcome);
+    }
+
+    /// <summary>Converts a running free trial into a paid service now: raises the invoice of its first paid period.</summary>
+    /// <param name="id">Service primary key.</param>
+    /// <param name="ct">Cancellation token.</param>
+    /// <returns>
+    /// 204 when converted, or already awaiting payment; 400 when a value is refused, or with <c>SERVICE_NOT_ACTIVE</c> when the trial service is not Active;
+    /// 404 when the id names no service; 409 with <c>SERVICE_NOT_IN_TRIAL</c> when the service is not in a running free trial, or with <c>CANCELLATION_ALREADY_PENDING</c> when a cancellation of the service is pending;
+    /// 401 when the caller is not signed in; 403 when the caller's role is not allowed;
+    /// 429 when the rate limit is hit.
+    /// </returns>
+    [HttpPost("{id:int}/convert-trial")]
+    [Authorize(Policy = Policies.Admin)]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
+    [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status403Forbidden)]
+    [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status404NotFound)]
+    [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status409Conflict)]
+    public async Task<IActionResult> ConvertTrialAsync(int id, CancellationToken ct)
+    {
+        var outcome = await _bus.InvokeAsync<Result>(new ConvertTrialCommand(id), ct);
+        return HandleResult(outcome);
+    }
+
+    /// <summary>
+    /// Ends a running free trial without converting it: cancels the unpaid conversion invoice (one that already took part of
+    /// its payment is left open for staff to settle), then terminates the service.
+    /// </summary>
+    /// <param name="id">Service primary key.</param>
+    /// <param name="ct">Cancellation token.</param>
+    /// <returns>
+    /// 204 when terminated; 400 when a value is refused, or with <c>INVOICE_CANCEL_NOT_ALLOWED</c> when the conversion invoice is
+    /// paid or its payment is pending (the payment completes the conversion); 404 when the id names no service;
+    /// 409 with <c>SERVICE_NOT_IN_TRIAL</c> when the service is not in a running free trial;
+    /// 502 with <c>SERVICE_TERMINATE_UPSTREAM_FAILED</c> when the panel refuses;
+    /// 401 when the caller is not signed in; 403 when the caller's role is not allowed;
+    /// 429 when the rate limit is hit.
+    /// </returns>
+    [HttpPost("{id:int}/terminate-trial")]
+    [Authorize(Policy = Policies.Admin)]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
+    [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status403Forbidden)]
+    [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status404NotFound)]
+    [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status409Conflict)]
+    [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status502BadGateway)]
+    public async Task<IActionResult> TerminateTrialAsync(int id, CancellationToken ct)
+    {
+        var outcome = await _bus.InvokeAsync<Result>(new TerminateTrialCommand(id), ct);
         return HandleResult(outcome);
     }
 

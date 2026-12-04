@@ -21,7 +21,6 @@ export interface ReportDiskUsageRow {
 /** Closed set of reasons a server gave no figures to a refresh; the values are the API's names. */
 export const DiskUsageFailureReason = {
   UnsupportedModule: 'UnsupportedModule',
-  MissingCredentials: 'MissingCredentials',
   Unreachable: 'Unreachable',
 } as const
 

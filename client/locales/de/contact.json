@@ -52,8 +52,6 @@
       },
       "quickConnect": {
         "title": "Schnellkontakt",
-        "telegram": "Telegram",
-        "whatsapp": "WhatsApp",
         "liveChat": "Live-Chat",
         "toggle": "Kontakt aufnehmen"
       }

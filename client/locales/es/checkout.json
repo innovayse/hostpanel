@@ -54,6 +54,10 @@
     },
     "totalChangedConfirm": "El total cambió de {shown} a {charged}. ¿Desea pagar el nuevo total?",
     "saveForRenewals": "Guardar este método de pago para renovaciones automáticas",
-    "saveForRenewalsAgreement": "Acepto que el método de pago que introduzco para este pago se guarde con el proveedor de pagos y se cargue automáticamente en mis facturas de renovación hasta que retire este permiso. Lo introduzco una sola vez, ahora. Puedo eliminarlo en cualquier momento en Métodos de pago guardados, dentro de mi cuenta."
+    "saveForRenewalsAgreement": "Acepto que el método de pago que introduzco para este pago se guarde con el proveedor de pagos y se cargue automáticamente en mis facturas de renovación hasta que retire este permiso. Lo introduzco una sola vez, ahora. Puedo eliminarlo en cualquier momento en Métodos de pago guardados, dentro de mi cuenta.",
+    "conversion": {
+      "chargedIn": "Cobro en {currency} al tipo de cambio actual",
+      "charged": "Se cobrará ≈ {charged} (= {original}); el tipo se fija al pagar"
+    }
   }
 }

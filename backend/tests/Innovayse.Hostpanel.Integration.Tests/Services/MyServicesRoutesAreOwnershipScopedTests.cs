@@ -47,13 +47,17 @@ public sealed class MyServicesRoutesAreOwnershipScopedTests(IntegrationTestFacto
         { "GET", "invoices", "invoices", null },
         { "GET", "cancellation-status", "cancellation-status", null },
         { "GET", "hosting-info", "hosting-info", null },
+        { "GET", "locations", "locations", null },
+        { "GET", "options", "options", null },
         { "POST", "change-password", "change-password", new { newPassword = "Passw0rd!x" } },
+        { "POST", "reinstall", "reinstall", null },
         { "GET", "ssh", "ssh", null },
         { "GET", "ssh/keys", "ssh/keys", null },
         { "POST", "ssh/keys", "ssh/keys", new { label = "laptop", publicKey = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIexample laptop" } },
         { "DELETE", "ssh/keys/{keyId:guid}", $"ssh/keys/{FixedKeyId}", null },
         { "GET", "plan-change-options", "plan-change-options", null },
         { "POST", "plan-change", "plan-change", new { toProductId = 1 } },
+        { "POST", "upgrade-trial", "upgrade-trial", null },
     };
 
     /// <summary>A request for another client's service id answers 404 <c>SERVICE_NOT_FOUND</c>.</summary>

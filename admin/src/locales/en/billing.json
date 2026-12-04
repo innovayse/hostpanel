@@ -46,6 +46,20 @@
     "refunded": "Refund sent.",
     "topUpRefund": "This is a credit top-up invoice. It can be refunded by hand only, and the refunded amount is taken off the client's credit balance in the same step. A client who has already spent the credit leaves the balance short, and the refund is refused."
   },
+  "invoicePendingRefunds": {
+    "title": "Gateway refunds not paid out yet",
+    "started": "Started",
+    "lastChecked": "Last checked",
+    "resolved": "Resolved",
+    "claimLink": "Claim link",
+    "openClaimLink": "Open claim link",
+    "checkNow": "Check now",
+    "statusPending": "Pending",
+    "statusCompleted": "Completed",
+    "statusFailed": "Failed",
+    "statusNeedsAttention": "Needs attention",
+    "checked": "Refund checked."
+  },
   "invoiceSummaryTab": {
     "thisIsADraftInvoice": "This is a Draft Invoice. The client is not able to see or access this invoice until it is published.",
     "viewInvoices": "View invoices",
@@ -131,7 +145,42 @@
     "refund": "Refund",
     "credit": "Credit",
     "pending": "Pending",
+    "reversal": "Reversal",
     "searchPlaceholder": "Search gateway or debug data"
+  },
+  "accountingFailures": {
+    "heading": "Accounting failures",
+    "subtitle": "Billing events the accounting plugin could not take over. Fix the cause, then retry the delivery.",
+    "searchPlaceholder": "Search by plugin id",
+    "empty": "No failed accounting deliveries.",
+    "plugin": "Plugin",
+    "kind": "Event",
+    "document": "Document",
+    "attempts": "Attempts",
+    "lastError": "Last error",
+    "documentDeleted": "#{id} (deleted)",
+    "creditNoteId": "Credit note #{id}",
+    "confirmRetryTitle": "Retry delivery",
+    "confirmRetryMessage": "Deliver this event to the {plugin} plugin again?",
+    "retried": "Retry requested.",
+    "kindLabel": {
+      "InvoiceIssued": "Invoice issued",
+      "InvoiceUpdated": "Invoice updated",
+      "InvoicePaid": "Invoice paid",
+      "InvoiceVoided": "Invoice voided",
+      "PaymentRecorded": "Payment recorded",
+      "PaymentReversed": "Payment reversed",
+      "Refunded": "Refunded",
+      "CreditNoteIssued": "Credit note issued",
+      "CreditNoteVoided": "Credit note voided",
+      "CreditNoteApplied": "Credit note applied"
+    },
+    "error": {
+      "ACCOUNTING_PLUGIN_FAILED": "The accounting plugin reported an error.",
+      "ACCOUNTING_PLUGIN_TIMED_OUT": "The accounting plugin did not answer in time.",
+      "ACCOUNTING_ATTEMPT_ABANDONED": "An earlier attempt was interrupted before it finished.",
+      "ACCOUNTING_DOCUMENT_UNAVAILABLE": "The document is no longer available."
+    }
   },
   "renewals": {
     "heading": "Upcoming Renewals",
@@ -385,5 +434,8 @@
     "markUnpaid": "Mark unpaid",
     "markCancelled": "Mark cancelled",
     "downloadPdf": "Download PDF"
+  },
+  "invoiceTransactions": {
+    "reversed": "Reversed"
   }
 }

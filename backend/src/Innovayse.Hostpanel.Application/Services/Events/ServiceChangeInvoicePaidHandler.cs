@@ -1,5 +1,6 @@
 using Innovayse.Hostpanel.Application.Common.Errors;
 using Innovayse.Hostpanel.Application.Common.Interfaces;
+using Innovayse.Hostpanel.Application.Provisioning.Common;
 using Innovayse.Hostpanel.Application.Services.Commands.CompleteServiceChange;
 using Innovayse.Hostpanel.Domain.Billing.Events;
 using Innovayse.Hostpanel.Domain.Services.Enums;
@@ -59,6 +60,13 @@ public sealed class ServiceChangeInvoicePaidHandler
 
             var outcome = await _bus.InvokeAsync<Result>(new CompleteServiceChangeCommand(requestId.Value), ct);
 
+            // Another lifecycle call of the service held it, so nothing was changed and the request is still Approved: the bus retries
+            // the delivery, and the paid change is applied once the service is free instead of waiting for staff.
+            if (outcome.ErrorCode == HostpanelErrorCodes.SERVICE_LIFECYCLE_ALREADY_RUNNING)
+            {
+                throw new ServiceLifecycleBusyException($"The service of plan change request {requestId.Value} is held by another lifecycle call.");
+            }
+
             // A part payment is expected: the request keeps waiting, and the payment that settles the invoice applies it.
             if (outcome.IsFailure && outcome.ErrorCode != HostpanelErrorCodes.SERVICE_CHANGE_INVOICE_UNPAID)
             {
@@ -67,7 +75,7 @@ public sealed class ServiceChangeInvoicePaidHandler
                     evt.InvoiceId, outcome.ErrorCode);
             }
         }
-        catch (Exception ex) when (ex is not OperationCanceledException)
+        catch (Exception ex) when (ex is not OperationCanceledException and not ServiceLifecycleBusyException)
         {
             // Handlers of one event run on separate queues, so a throw here would not stop the client's payment-confirmation
             // mail, but it would only repeat the same failure through the retry cycle. The request stays Approved, which is

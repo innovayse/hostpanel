@@ -2,6 +2,10 @@ using System.Net;
 using System.Net.Http.Headers;
 using System.Net.Http.Json;
 using Innovayse.Hostpanel.Application.Common.Errors;
+using Innovayse.Hostpanel.Application.Common.Interfaces;
+using Innovayse.Hostpanel.Domain.Products;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.DependencyInjection;
 
 namespace Innovayse.Hostpanel.Integration.Tests.Provisioning;
 
@@ -25,6 +29,35 @@ public sealed class ChangePackageTests(IntegrationTestFactory factory) : IClassF
             $"/api/provisioning/{serviceId}/change-package", new { newPackage = "premium" });
 
         response.StatusCode.Should().Be(HttpStatusCode.NoContent);
+    }
+
+    /// <summary>The panel options stored on the service's product reach the provider with the change, as they do on a create.</summary>
+    /// <returns>A task that completes when the test has run.</returns>
+    [Fact]
+    public async Task ChangePackage_ProductHasPanelOptions_ProviderReceivesThem()
+    {
+        var setupHttp = factory.CreateClient();
+        var adminToken = await factory.GetAdminTokenAsync();
+        var serviceId = await ProvisioningTestSeeds.SeedServiceAsync(factory, setupHttp, adminToken);
+        (await setupHttp.PostAsync($"/api/provisioning/{serviceId}/provision", null)).EnsureSuccessStatusCode();
+        var options = new Dictionary<string, string> { ["template"] = "5" };
+        using (var scope = factory.Services.CreateScope())
+        {
+            var context = scope.ServiceProvider.GetRequiredService<IHostpanelDbContext>();
+            var productId = await context.ClientServices.Where(s => s.Id == serviceId).Select(s => s.ProductId).SingleAsync();
+            var product = await context.Products.SingleAsync(p => p.Id == productId);
+            product.SetPanelOptions(ProductPanelOptions.From(options));
+            await context.SaveChangesAsync(CancellationToken.None);
+        }
+
+        var recording = new FakeProvisioningProvider();
+        var http = await ProvisioningTestSeeds.AdminClientWithFakeProviderAsync(factory, recording);
+
+        var response = await http.PostAsJsonAsync(
+            $"/api/provisioning/{serviceId}/change-package", new { newPackage = "premium" });
+
+        response.StatusCode.Should().Be(HttpStatusCode.NoContent);
+        recording.LastChangeProductOptions.Should().BeEquivalentTo(options);
     }
 
     /// <summary>Changing the package of a service with no assigned server answers 400 with <c>SERVICE_NO_SERVER_ASSIGNED</c>.</summary>

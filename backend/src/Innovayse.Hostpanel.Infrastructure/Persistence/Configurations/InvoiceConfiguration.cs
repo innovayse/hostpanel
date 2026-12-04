@@ -28,6 +28,9 @@ public sealed class InvoiceConfiguration : IEntityTypeConfiguration<Invoice>
         builder.Property(x => x.Status).HasConversion<string>().HasMaxLength(20).IsRequired();
         builder.Property(x => x.DueDate).IsRequired();
         builder.Property(x => x.CreatedAt).IsRequired();
+
+        // Stamped by BillingDocumentVersionInterceptor; the accounting sync reads its ticks as the document version.
+        builder.Property(x => x.UpdatedAt).IsRequired();
         builder.Property(x => x.PaidAt);
         builder.Property(x => x.LapsedAt);
 
@@ -37,6 +40,7 @@ public sealed class InvoiceConfiguration : IEntityTypeConfiguration<Invoice>
 
         builder.Property(x => x.Total).HasColumnType("numeric(18,4)").IsRequired();
         builder.Property(x => x.GatewayTransactionId).HasMaxLength(255);
+        builder.Property(x => x.GatewaySessionPaymentReference).HasMaxLength(255);
         builder.Property(x => x.Notes).HasMaxLength(2000);
         builder.Property(x => x.InvoiceDate).IsRequired();
         builder.Property(x => x.PaymentMethod).HasMaxLength(100);
@@ -49,6 +53,9 @@ public sealed class InvoiceConfiguration : IEntityTypeConfiguration<Invoice>
         builder.Property(x => x.GatewayStalledNotifiedAt);
         builder.Property(x => x.GatewayUnreferencedNotifiedAt);
         builder.Property(x => x.GatewayReversalNotifiedAt);
+
+        // Stored by name, so a reason appended later never shifts the meaning of a stored row.
+        builder.Property(x => x.GatewayFailureReason).HasConversion<string>().HasMaxLength(40);
 
         // A credit top-up invoice: one fixed line that puts its amount on the client's balance when paid. Existing rows are not.
         builder.Property(x => x.IsCreditTopUp).IsRequired().HasDefaultValue(false);

@@ -45,4 +45,10 @@ public enum CreditMovementType
 
     /// <summary>The prorated difference of a downgrade, for the rest of the billing cycle, was put on the balance.</summary>
     PlanChangeCredit = 12,
+
+    /// <summary>
+    /// The gateway took back a payment whose part beyond the invoice had gone to the balance as a <see cref="PaymentSurplus"/>,
+    /// so that credited part came off the balance again.
+    /// </summary>
+    PaymentSurplusReversed = 13,
 }

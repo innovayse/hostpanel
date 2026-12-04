@@ -84,6 +84,9 @@
 <data name="INVOICE_NOT_FOUND" xml:space="preserve">
     <value>No such invoice.</value>
   </data>
+<data name="PENDING_GATEWAY_REFUND_NOT_FOUND" xml:space="preserve">
+    <value>No such pending refund on this invoice.</value>
+  </data>
 <data name="INVOICE_PDF_EXCEEDS_LIMIT" xml:space="preserve">
     <value>This document has more lines than the PDF limit allows, so it cannot be downloaded as a PDF. View it on screen instead, or ask the administrator to raise the PDF line limit.</value>
   </data>
@@ -396,6 +399,9 @@
 <data name="NO_ELIGIBLE_SERVER" xml:space="preserve">
     <value>No server for this product has room for the service right now. Try again after freeing up space or adding a server for this product.</value>
   </data>
+<data name="PROVISIONING_PINNED_SERVER_MISSING" xml:space="preserve">
+    <value>The server this service was assigned to no longer exists, so it cannot be set up automatically. Our staff need to restore the server or move the service to another one.</value>
+  </data>
 <data name="PROVISIONING_UPSTREAM_FAILED" xml:space="preserve">
     <value>The hosting server did not complete the account setup, so the service is still pending. Try again in a few minutes, and contact support if it keeps failing.</value>
   </data>
@@ -471,6 +477,11 @@
   <data name="PRODUCT_BUNDLE_DOMAIN_PRODUCT_NOT_ALLOWED" xml:space="preserve">
     <value>A domain product cannot be part of a bundle. Turn on the included domain instead.</value>
   </data>
+  <data name="PRODUCT_LOCATION_INVALID" xml:space="preserve"><value>The location is not one this product offers. Choose one of the listed locations.</value></data>
+  <data name="PRODUCT_SSH_KEY_REQUIRED" xml:space="preserve"><value>This product needs an SSH public key to create the server. Add one to continue.</value></data>
+  <data name="PRODUCT_SSH_KEY_INVALID" xml:space="preserve"><value>The SSH public key is not valid. Paste the public key line (ssh-ed25519 ...), never the private key.</value></data>
+  <data name="PRODUCT_RESELLER_NOT_SUPPORTED" xml:space="preserve"><value>This product cannot provision reseller accounts: the panel behind its server group has no plugin that supports them.</value></data>
+  <data name="SERVICE_SSH_KEY_ONLY" xml:space="preserve"><value>This server has no root password: it is reached only with the SSH key it was created with.</value></data>
   <data name="PRODUCT_DOMAIN_SHAPE_INVALID" xml:space="preserve">
     <value>A domain product has no hosting package, server group or trial: nothing is provisioned on it, and the domain price list sets what a domain costs.</value>
   </data>
@@ -495,6 +506,9 @@
 <data name="PRODUCT_OPTION_COUNT_NOT_ALLOWED" xml:space="preserve">
     <value>This option group holds one option and already has it.</value>
   </data>
+<data name="PRODUCT_OPTION_REQUIRED_NEEDS_OPTION" xml:space="preserve">
+    <value>A required option group must keep at least one option. Make the group optional first, or delete it.</value>
+  </data>
 <data name="PRODUCT_OPTION_PRICE_NOT_ALLOWED" xml:space="preserve">
     <value>A text option is a free value and cannot carry a price.</value>
   </data>
@@ -509,6 +523,9 @@
   </data>
 <data name="PRODUCT_OPTION_GROUP_ORDER_MISMATCH" xml:space="preserve">
     <value>The new order does not list every option group of this product exactly once, so the groups may have changed. Reload the product and sort the groups again.</value>
+  </data>
+<data name="PRODUCT_OPTION_ANSWER_INVALID" xml:space="preserve">
+    <value>The options chosen for this product do not match what it offers now. Reload the product, check every required option and the allowed amounts, and order again.</value>
   </data>
 <data name="SLIDE_NOT_FOUND" xml:space="preserve">
     <value>This slide no longer exists, it may have been deleted. Reload the list and try again.</value>
@@ -577,7 +594,7 @@
     <value>This server has no access hash saved, so the connection cannot be tested. Add the access hash in the server settings and test again.</value>
   </data>
 <data name="SERVER_CONNECTION_NO_API_KEY" xml:space="preserve">
-    <value>This server has no API key or access hash saved, so the connection cannot be tested. Add one in the server settings and test again.</value>
+    <value>The server has no API credentials</value>
   </data>
 <data name="SERVER_GROUP_NOT_FOUND" xml:space="preserve">
     <value>This server group no longer exists, it may have been deleted. Reload the server group list and try again.</value>
@@ -1021,6 +1038,12 @@
   <data name="SERVICE_NOT_ACTIVE" xml:space="preserve">
     <value>The service was not suspended because it is not active. Only an active service can be suspended. Check the service status, it may already be suspended or terminated.</value>
   </data>
+  <data name="SERVICE_NOT_IN_TRIAL" xml:space="preserve">
+    <value>This service is not in a running free trial.</value>
+  </data>
+  <data name="SERVICE_TRIAL_DUE_DATE_FIXED" xml:space="preserve">
+    <value>The next due date of a service in a running free trial cannot be changed.</value>
+  </data>
   <data name="SERVICE_TERMINATE_NOT_ALLOWED" xml:space="preserve">
     <value>This service is already terminated, so there is nothing more to terminate.</value>
   </data>
@@ -1198,6 +1221,9 @@
   <data name="GATEWAY_REFUND_REFUSED" xml:space="preserve">
     <value>The payment gateway refused or failed the refund. Nothing was returned through it.</value>
   </data>
+  <data name="GATEWAY_REFUND_CONVERSION_AMBIGUOUS" xml:space="preserve">
+    <value>The payment was charged in another currency and this refund cannot be converted into it unambiguously. Nothing was refunded; refund it manually.</value>
+  </data>
   <data name="REFUND_ADVICE_UNAVAILABLE" xml:space="preserve">
     <value>A fulfilment plugin could not say how much of this invoice may be refunded, so nothing was refunded. Try again later.</value>
   </data>
@@ -1206,6 +1232,12 @@
   </data>
   <data name="GATEWAY_PAYMENT_MISMATCH" xml:space="preserve">
     <value>The payment gateway reported an amount or currency that does not match the invoice, so the invoice stays unpaid. Check the payment in the gateway account.</value>
+  </data>
+  <data name="GATEWAY_ORDER_ID_REUSED" xml:space="preserve">
+    <value>The payment gateway answered with a payment that already belongs to another charge, so no payment was started. Please try again in a moment or choose another payment method.</value>
+  </data>
+  <data name="GATEWAY_PAYMENT_DUE_CHANGED" xml:space="preserve">
+    <value>The amount due on this invoice went up after your payment was started, so the payment could not be applied to it. The money taken is kept on your account (added to your credit balance, or held for our staff to review) and our staff have been told. Please contact us to settle the rest of the invoice.</value>
   </data>
   <data name="INVOICE_NOT_DELETABLE" xml:space="preserve">
     <value>Only a draft or cancelled invoice can be deleted, and this invoice has another status, so nothing was deleted.</value>
@@ -1227,12 +1259,6 @@
   </data>
   <data name="SERVICE_PANEL_SSO_URL_UPSTREAM_FAILED" xml:space="preserve">
     <value>A control panel session could not be started, because the panel returned an address that is not on its own server, so it was not used. Try again, and if it repeats check the server's panel settings.</value>
-  </data>
-  <data name="CPANEL_USERNAME_INVALID" xml:space="preserve">
-    <value>The hosting account username is not valid for cPanel. Use lowercase letters and digits, start with a letter, at most 16 characters.</value>
-  </data>
-  <data name="CPANEL_DOMAIN_INVALID" xml:space="preserve">
-    <value>The domain is not a valid domain name. Check it and try again.</value>
   </data>
   <data name="SERVICE_HOSTING_DETAILS_MISSING" xml:space="preserve">
     <value>This service has no domain or username yet. Set up the hosting account first.</value>
@@ -1308,6 +1334,21 @@
   </data>
   <data name="PRODUCT_METADATA_INVALID" xml:space="preserve">
     <value>Product metadata must be a JSON object of at most 16 KB.</value>
+  </data>
+  <data name="PRODUCT_PANEL_OPTIONS_INVALID" xml:space="preserve">
+    <value>A panel option of the product has a key or value that is not allowed, or there are too many. Keys use letters, digits, dots, dashes, colons or underscores.</value>
+  </data>
+  <data name="SERVICE_REINSTALL_UPSTREAM_FAILED" xml:space="preserve">
+    <value>The control panel could not reinstall the account. Try again later.</value>
+  </data>
+  <data name="SERVICE_REINSTALL_FORBIDDEN" xml:space="preserve">
+    <value>This service cannot be reinstalled from the client area. Contact support.</value>
+  </data>
+  <data name="SERVICE_WIPE_ALREADY_RUNNING" xml:space="preserve">
+    <value>A reinstall or rebuild of this service is already running or has just finished. Wait a few minutes and try again.</value>
+  </data>
+  <data name="SERVICE_LIFECYCLE_ALREADY_RUNNING" xml:space="preserve">
+    <value>Another operation on this service (setup, package change, reinstall, suspension or termination) is in progress. Wait until it finishes and try again.</value>
   </data>
   <data name="PRODUCT_GRACE_PERIOD_OUT_OF_RANGE" xml:space="preserve">
     <value>The grace period must be from 0 to 365 days.</value>
@@ -1663,6 +1704,12 @@
   <data name="SERVER_SELF_SIGNED_REQUIRES_SSL" xml:space="preserve">
     <value>A server without SSL cannot accept a self signed certificate. Turn SSL on or clear the self signed certificate option.</value>
   </data>
+  <data name="SERVER_PLUGIN_SETTINGS_TOO_LONG" xml:space="preserve">
+    <value>The server settings of its plugin are too long to store. Shorten the values and save again.</value>
+  </data>
+  <data name="SERVER_PLUGIN_SETTING_INVALID" xml:space="preserve">
+    <value>A server setting of its plugin is unknown, missing or has a value it does not allow. Check the plugin fields of the server and save again.</value>
+  </data>
   <data name="SERVER_MODULE_UNKNOWN" xml:space="preserve">
     <value>This control panel type is not available. Install its plugin first, or pick another type.</value>
   </data>
@@ -1771,6 +1818,12 @@
   <data name="PLUGIN_MANIFEST_DOMAIN_FIELD_LENGTH_INVALID" xml:space="preserve">
     <value>A domain field has a negative length bound, or a minimum length above its maximum.</value>
   </data>
+  <data name="PLUGIN_MANIFEST_SERVER_SETTINGS_NOT_ALLOWED" xml:space="preserve">
+    <value>A plugin that declares neither the provisioning panel nor the virtual server capability declares server settings.</value>
+  </data>
+  <data name="PLUGIN_MANIFEST_SERVER_SETTING_KEY_INVALID" xml:space="preserve">
+    <value>A server setting key is not well formed, two server settings share a key, or a server setting names a connection role.</value>
+  </data>
   <data name="INTEGRATION_TEST_CONFIGURED" xml:space="preserve">
     <value>All required fields are filled in. This check does not contact the provider, so confirm the credentials with a real action before you rely on them.</value>
   </data>
@@ -1833,5 +1886,143 @@
   </data>
   <data name="INVOICE_CREDIT_NOTED_EXCEEDED" xml:space="preserve">
     <value>The invoice holds less credit note value than the amount to be released, so the credit note could not be voided. Reload the invoice to see its credit notes, and contact support if the totals look wrong.</value>
+  </data>
+  <data name="PHONE_NUMBER_INVALID" xml:space="preserve">
+    <value>Enter a valid phone number: with the country code (for example +374 10 123456), or in the national format of the country in the address.</value>
+  </data>
+  <data name="LICENCE_BINDING_INVALID" xml:space="preserve">
+    <value>Enter a public IP address or a full host name such as server.example.com. Private, local and reserved addresses cannot hold a licence.</value>
+  </data>
+  <data name="LICENCE_PRODUCT_MISSING" xml:space="preserve">
+    <value>This licence product has no vendor product chosen yet. Choose one in the product settings.</value>
+  </data>
+  <data name="SERVICE_LICENCE_NO_SETUP" xml:space="preserve">
+    <value>A licence has no hosting details to set up. It is issued automatically once the order is paid.</value>
+  </data>
+  <data name="SERVICE_NOT_LICENCE" xml:space="preserve">
+    <value>This service is not a licence, so the action does not apply to it.</value>
+  </data>
+  <data name="SERVER_NOT_LICENCE" xml:space="preserve">
+    <value>This server is not a licence reseller account, so its licence products do not apply.</value>
+  </data>
+  <data name="SERVICE_LICENCE_UPSTREAM_FAILED" xml:space="preserve">
+    <value>The licence vendor did not complete the action. Try again in a few minutes, and contact support if it keeps failing.</value>
+  </data>
+  <data name="PANEL_ADDRESS_INVALID" xml:space="preserve">
+    <value>The licence vendor does not accept this address. Check the IP address or host name.</value>
+  </data>
+  <data name="PANEL_ADDRESS_TAKEN" xml:space="preserve">
+    <value>The licence vendor already holds a licence for this address. Use another address or contact support.</value>
+  </data>
+  <data name="NOTIFICATION_CONSENT_ADDRESS_MISSING" xml:space="preserve">
+    <value>There is no address of this kind on your profile to send notifications to. Add one to your profile first.</value>
+  </data>
+  <data name="NOTIFICATION_CHANNEL_NOT_FOUND" xml:space="preserve">
+    <value>No notification channel plugin with that id is installed.</value>
+  </data>
+  <data name="NOTIFICATION_DELIVERY_NOT_FOUND" xml:space="preserve">
+    <value>No notification delivery has that id.</value>
+  </data>
+  <data name="NOTIFICATION_DELIVERY_RETRY_CONFLICT" xml:space="preserve">
+    <value>Only a failed notification delivery can be retried. This one is pending, sending, delivered or skipped.</value>
+  </data>
+  <data name="PANEL_CSR_INVALID" xml:space="preserve">
+    <value>The certificate authority refused the certificate signing request. Generate a new CSR and submit it again.</value>
+  </data>
+  <data name="PANEL_DCV_METHOD_NOT_ALLOWED" xml:space="preserve">
+    <value>The certificate authority does not allow this validation method or approver address. Choose another one.</value>
+  </data>
+  <data name="PANEL_PRODUCT_UNKNOWN" xml:space="preserve">
+    <value>The certificate authority does not sell this certificate product or term. Contact support.</value>
+  </data>
+  <data name="PANEL_VALIDATION_FAILED" xml:space="preserve">
+    <value>The certificate authority could not validate the order. Check the validation steps and submit again.</value>
+  </data>
+  <data name="PANEL_NOT_ISSUED_YET" xml:space="preserve">
+    <value>The certificate is not issued yet. Try again once validation is complete.</value>
+  </data>
+  <data name="SERVICE_NOT_CERTIFICATE" xml:space="preserve">
+    <value>This service is not a certificate.</value>
+  </data>
+  <data name="SERVER_NOT_CERTIFICATE" xml:space="preserve">
+    <value>No installed certificate plugin serves this server. Install or enable the plugin for its module.</value>
+  </data>
+  <data name="SERVICE_CERTIFICATE_UPSTREAM_FAILED" xml:space="preserve">
+    <value>The certificate authority could not be reached. Nothing was bought twice; try again in a few minutes.</value>
+  </data>
+  <data name="CERTIFICATE_CSR_INVALID" xml:space="preserve">
+    <value>The text is not a valid certificate signing request. Paste exactly one CSR, including its BEGIN and END lines.</value>
+  </data>
+  <data name="CERTIFICATE_CSR_KEY_WEAK" xml:space="preserve">
+    <value>The key of the CSR is too weak. Use an RSA key of at least 2048 bits or an ECDSA key of at least 256 bits.</value>
+  </data>
+  <data name="CERTIFICATE_CSR_SIGNATURE_WEAK" xml:space="preserve">
+    <value>The CSR is signed with SHA-1 or a weaker digest. Create a new CSR signed with SHA-256 or stronger.</value>
+  </data>
+  <data name="CERTIFICATE_PRIVATE_KEY_REFUSED" xml:space="preserve">
+    <value>The text contains a private key. Never share your private key: paste only the certificate signing request. The text was not saved.</value>
+  </data>
+  <data name="CERTIFICATE_CSR_SANS_MISMATCH" xml:space="preserve">
+    <value>The additional names you listed differ from the names in the CSR. List exactly the names the CSR contains.</value>
+  </data>
+  <data name="CERTIFICATE_NAME_INVALID" xml:space="preserve">
+    <value>A name of the certificate is not a valid domain name, or a wildcard name does not fit this product.</value>
+  </data>
+  <data name="CERTIFICATE_TOO_MANY_NAMES" xml:space="preserve">
+    <value>The certificate has more names than this product allows.</value>
+  </data>
+  <data name="CERTIFICATE_DCV_METHOD_NOT_ALLOWED" xml:space="preserve">
+    <value>This validation method cannot prove control of these names. Wildcard names need e-mail or DNS (CNAME) validation.</value>
+  </data>
+  <data name="CERTIFICATE_DCV_APPROVER_INVALID" xml:space="preserve">
+    <value>The approver address must be an e-mail address at the certificate domain, for example admin@ your domain.</value>
+  </data>
+  <data name="CERTIFICATE_ORGANIZATION_REQUIRED" xml:space="preserve">
+    <value>This certificate validates your organization. Fill in the organization and its contact.</value>
+  </data>
+  <data name="CERTIFICATE_REQUEST_INVALID" xml:space="preserve">
+    <value>The certificate request is incomplete. Check the form and submit again.</value>
+  </data>
+  <data name="CERTIFICATE_ORDER_STATE_INVALID" xml:space="preserve">
+    <value>The certificate is not in a state that allows this action. Reload the page to see where it stands.</value>
+  </data>
+  <data name="CERTIFICATE_ORDER_INVALID" xml:space="preserve">
+    <value>The certificate product is not set up: it names no certificate product or term. Contact support.</value>
+  </data>
+  <data name="CERTIFICATE_NOT_ISSUED" xml:space="preserve">
+    <value>No issued certificate is available for this service yet.</value>
+  </data>
+  <data name="CERTIFICATE_PRODUCT_UNKNOWN" xml:space="preserve">
+    <value>The certificate authority does not list the product this service was ordered as. Check the product setup.</value>
+  </data>
+  <data name="CERTIFICATE_ISSUED_INVALID" xml:space="preserve">
+    <value>The certificate plugin returned a certificate that cannot be stored. It will be fetched again.</value>
+  </data>
+  <data name="ACCOUNTING_EVENT_NOT_FOUND" xml:space="preserve">
+    <value>The accounting delivery was not found. Reload the list and try again.</value>
+  </data>
+  <data name="ACCOUNTING_EVENT_NOT_RETRYABLE" xml:space="preserve">
+    <value>Only a failed accounting delivery can be retried, and this one has not failed, so nothing was retried.</value>
+  </data>
+  <data name="EXTERNAL_SIGN_IN_UNAUTHORIZED" xml:space="preserve">
+    <value>Sign-in with this provider did not succeed. Try again.</value>
+  </data>
+  <data name="EXTERNAL_SIGN_IN_ACCOUNT_NOT_FOUND" xml:space="preserve">
+    <value>No account is linked to this sign-in. Sign in with your password and link it from your profile.</value>
+  </data>
+  <data name="EXTERNAL_LOGIN_ALREADY_LINKED" xml:space="preserve">
+    <value>This sign-in is already linked to another account.</value>
+  </data>
+  <data name="EXTERNAL_SIGN_IN_REGISTRATION_FAILED" xml:space="preserve">
+    <value>An account could not be created with this sign-in.</value>
+  </data>
+  <data name="EXTERNAL_SIGN_IN_PROVIDER_NOT_FOUND" xml:space="preserve">
+    <value>This sign-in method is not available.</value>
+  </data>
+  <data name="EXTERNAL_LOGIN_NOT_FOUND" xml:space="preserve">
+    <value>No sign-in of this provider is linked to your account.</value>
+  </data>
+  <data name="EXTERNAL_LOGIN_LAST_METHOD_CONFLICT" xml:space="preserve">
+    <value>This is your only way to sign in. Set a password or link another sign-in first.</value>
   </data>
 </root>

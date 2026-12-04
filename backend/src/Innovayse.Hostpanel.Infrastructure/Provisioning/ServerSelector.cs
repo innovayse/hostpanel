@@ -61,7 +61,7 @@ public sealed class ServerSelector : IServerSelector
             .Distinct()
             .ToListAsync(ct);
 
-        // Answered in the spelling the caller asked in: a server stored as DirectAdmin and one stored as directadmin are one module.
+        // Answered in the spelling the caller asked in: a server stored as ExamplePanel and one stored as examplepanel are one module.
         return modules.Where(module => inUse.Contains(module.ToLowerInvariant())).ToList();
     }
 

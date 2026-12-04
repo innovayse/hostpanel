@@ -13,4 +13,7 @@ public static class ServerErrors
 {
     /// <summary>A server without SSL cannot accept a self signed certificate (400): <see cref="Server.Create"/> and <see cref="Server.Reconfigure"/>.</summary>
     public const string SelfSignedRequiresSsl = "SERVER_SELF_SIGNED_REQUIRES_SSL";
+
+    /// <summary>The per-server plugin settings of a server would be longer than they may be stored (400): <see cref="Server.ConfigurePluginSettings"/>.</summary>
+    public const string PluginSettingsTooLong = "SERVER_PLUGIN_SETTINGS_TOO_LONG";
 }

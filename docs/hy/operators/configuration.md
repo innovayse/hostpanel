@@ -196,8 +196,6 @@ SMTP_ENCRYPTION-ի բացակայությունը կամ սխալ գրված լ�
   { name: 'DEPARTMENT_BILLING_EMAIL', type: 'string', default: 'billing@example.com', description: 'Վճարումների բաժնի էլ. փոստը առաջին տեղադրման ժամանակ։ Մակարդակներ՝ բոլորը։' },
   { name: 'DEPARTMENT_SALES_EMAIL', type: 'string', default: 'sales@example.com', description: 'Վաճառքի բաժնի էլ. փոստը առաջին տեղադրման ժամանակ։ Մակարդակներ՝ բոլորը։' },
   { name: 'DEPARTMENT_GENERAL_EMAIL', type: 'string', default: 'hello@example.com', description: 'Ընդհանուր բաժնի էլ. փոստը առաջին տեղադրման ժամանակ։ Մակարդակներ՝ բոլորը։' },
-  { name: 'TELEGRAM_BOT_TOKEN', type: 'secret', default: '', description: 'Telegram բոտի թոքենը կապի ձևի ծանուցումների համար։ Կամ երկուսը, կամ ոչ մեկը. զույգի կեսը մերժում է գործարկումը։ Մակարդակներ՝ բոլորը։' },
-  { name: 'TELEGRAM_CHAT_ID', type: 'string', default: '', description: 'Telegram չատի ID-ն, կամընտիր զույգ։ Սահմանեք երկուսը կամ ոչ մեկը։ Մակարդակներ՝ բոլորը։' },
   { name: 'HMRC_VAT_CLIENT_ID', type: 'string', default: '', description: 'Մեծ Բրիտանիայի հարկային ծառայությունում գրանցված հավելվածի հաճախորդի ID-ն՝ բրիտանական ԱԱՀ համարները ստուգելու համար (ԵՄ համարները ստուգվում են առանց կարգավորման)։ Սահմանեք այն գաղտնիքի հետ միասին կամ թողեք երկուսն էլ դատարկ. զույգի կեսը կասեցնում է գործարկումը։ Մակարդակներ՝ բոլորը։' },
   { name: 'HMRC_VAT_CLIENT_SECRET', type: 'secret', default: '', description: 'Այդ հավելվածի գաղտնիքը։ Մակարդակներ՝ բոլորը։' },
 ]" />
@@ -243,8 +241,12 @@ visitor → [extra proxy] → edge (Caddy/nginx) → client portal → API
 | `RateLimit__Strict__WindowSeconds` | `60` | Խիստ պատուհանի երկարությունը վայրկյաններով |
 | `RateLimit__SshKeys__PermitLimit` | `20` | SSH բանալիների endpoint-ների սահմանաչափը պատուհանում |
 | `RateLimit__SshKeys__WindowSeconds` | `60` | SSH բանալիների պատուհանի երկարությունը վայրկյաններով |
-| `RateLimit__VirtualServer__PermitLimit` | `30` | Վիրտուալ սերվերի գործողությունների սահմանաչափը պատուհանում (սնուցում, վերակառուցում, root գաղտնաբառ, կոնսոլ, օգտագործում, պատկերներ) |
+| `RateLimit__VirtualServer__PermitLimit` | `30` | Վիրտուալ սերվերի գործողությունների սահմանաչափը պատուհանում (սնուցում, root գաղտնաբառ, կոնսոլ, օգտագործում, պատկերներ) |
 | `RateLimit__VirtualServer__WindowSeconds` | `60` | Վիրտուալ սերվերի պատուհանի երկարությունը վայրկյաններով |
+| `RateLimit__LicenceRebind__PermitLimit` | `5` | Հաճախորդի կողմից լիցենզիայի հասցեի փոփոխությունների սահմանաչափը պատուհանում |
+| `RateLimit__LicenceRebind__WindowSeconds` | `3600` | Լիցենզիայի հասցեի փոփոխության պատուհանի երկարությունը վայրկյաններով |
+| `RateLimit__ServiceWipe__PermitLimit` | `5` | Հաճախորդի կողմից սկսվող վերատեղադրումների և վերակառուցումների սահմանաչափը պատուհանում |
+| `RateLimit__ServiceWipe__WindowSeconds` | `3600` | Վերատեղադրման և վերակառուցման պատուհանի երկարությունը վայրկյաններով |
 | `RateLimit__HostingResources__PermitLimit` | `10` | Սահմանաչափը պատուհանում այն բանի համար, ինչ պլագինը փոխում է հաճախորդի հոսթինգում (կայքեր և տվյալների բազաներ)։ Հաշվվում է յուրաքանչյուր պլագինի և հաճախորդի հաշվի համար |
 | `RateLimit__HostingResources__WindowSeconds` | `60` | Հոսթինգի փոփոխությունների պատուհանի երկարությունը վայրկյաններով |
 | `RateLimit__PluginOrderRead__PermitLimit` | `6` | Սահմանաչափը պատուհանում այն ընթերցումների համար, որոնք վճարային պլագինի հետկանչը կարող է խնդրել հոսթից։ Հաշվվում է յուրաքանչյուր պլագինի և դարպասի պատվերի համար |
@@ -326,6 +328,16 @@ MaxFailedAttempts-ը ընդունում է 1-100, LockoutMinutes-ը՝ 1-1440։ �
 | `InvoicePdf__MaxConcurrentRenders` | `4` | PDF-ի միաժամանակյա ռենդերներ |
 | `InvoicePdf__MaxRenderWaitSeconds` | `10` | Վայրկյաններ, որոնք ներբեռնումը սպասում է ռենդերի ազատ տեղի՝ նախքան 503-ով և Retry-After-ով պատասխանելը։ |
 
+### Պլանավորված առաջադրանքների ժամերը (միայն compose override-ում) {#scheduled-job-hours-compose-override-only}
+
+<Callout type="note">
+Փորձաշրջանների օրական մշակման ժամը <code>.env</code>-ում չկա։ Այն փոխելու համար արժեքը սահմանեք անմիջապես API ծառայության վրա՝ compose override-ում։
+</Callout>
+
+| Կարգավորում | Լռելյայն | Նկարագրություն |
+|---|---|---|
+| `ScheduledJobs__ProcessTrialsHour` | `6` | Process Trials օրական առաջադրանքի ժամը UTC-ով (0-23)։ Այն ուղարկում է փորձաշրջանի հիշեցումներ և ավարտված փորձաշրջանները փոխարկում է վճարովիի կամ դադարեցնում։ Այս միջակայքից դուրս արժեքի դեպքում API-ն չի գործարկվում։ |
+
 ### Տեղադրման սահմանաչափեր (compose override կամ `.env`) {#instance-limits}
 
 Կամընտիր սահմանափակումներ օպերատորի համար, ով գործարկում է Hostpanel-ը ուրիշների համար։ Երկուսն էլ լռելյայն դատարկ են, այսինքն՝ սահմանաչափ չկա. առանց կարգավորումների տեղադրումն աշխատում է ինչպես միշտ։ Compose ֆայլերում դրանք վերցվում են `.env`-ի `LIMITS_MAX_CLIENTS` և `LIMITS_MAX_PRODUCTS` արժեքներից։
@@ -366,7 +378,7 @@ MaxFailedAttempts-ը ընդունում է 1-100, LockoutMinutes-ը՝ 1-1440։ �
   { name: 'NUXT_PUBLIC_PORTAL_BRAND_ACCENT', type: 'string', default: '', description: 'Բրենդի շեշտադրման գույնը (#rrggbb)։ Մակարդակներ՝ բոլորը։' },
   { name: 'NUXT_PUBLIC_PORTAL_BRAND_FONT_HEADING', type: 'string', default: '', description: 'Վերնագրերի տառատեսակը՝ inter, noto-sans-armenian, noto-serif-armenian կամ system։ Մակարդակներ՝ բոլորը։' },
   { name: 'NUXT_PUBLIC_PORTAL_BRAND_FONT_BODY', type: 'string', default: '', description: 'Հիմնական տեքստի տառատեսակը։ Մակարդակներ՝ բոլորը։' },
-  { name: 'NUXT_PUBLIC_PORTAL_GTM_ID', type: 'string', default: '', description: 'Google Tag Manager կոնտեյների ID-ն։ Սպասում է cookie-ների համաձայնությանը։ Ադմինի Settings-ը գերակայում է։ Մակարդակներ՝ բոլորը։' },
+  { name: 'NUXT_PUBLIC_PORTAL_ANALYTICS_SCRIPT_URL', type: 'string', default: '', description: 'Վերլուծության սկրիպտի https:// հասցեն։ Նրա origin-ը պետք է լինի EDGE_CLIENT_CSP_SOURCES-ում։ Սպասում է cookie-ների համաձայնությանը։ Ադմինի Settings-ը գերակայում է։ Մակարդակներ՝ բոլորը։' },
   { name: 'NUXT_PUBLIC_PORTAL_CHAT_BASE_URL', type: 'string', default: '', description: 'Կենդանի չատի սերվերի URL։ Նաև build-ի ժամանակվա ARG է (ներառվում է պատկերի մեջ)։ Մակարդակներ՝ բոլորը։' },
   { name: 'NUXT_PUBLIC_PORTAL_CHAT_WEBSITE_TOKEN', type: 'string', default: '', description: 'Չատի վիջեթի թոքենը (լռելյայն լեզու)։ Մակարդակներ՝ բոլորը։' },
   { name: 'NUXT_PUBLIC_PORTAL_CHAT_WEBSITE_TOKEN_RU', type: 'string', default: '', description: 'Չատի վիջեթի թոքենը (ռուսերեն)։ Մակարդակներ՝ բոլորը։' },
@@ -493,7 +505,6 @@ API-ն ստուգում է գաղտնիքները և հիմնական կարգա
 |---|---|---|
 | Secret still CHANGE_ME or too short | JWT_SECRET-ը, ENCRYPTION_KEY-ը, POSTGRES_PASSWORD-ը, RABBITMQ_PASSWORD-ը կամ սահմանված HOSTPANEL_BACKCHANNEL_LOGOUT_KEY-ը տեղապահ է պարունակում կամ չափազանց կարճ է։ | Ստեղծեք իրական արժեք openssl rand-ով։ |
 | SMTP_ENCRYPTION invalid | Արժեքը սահմանված չէ, սխալ է գրված կամ tls, ssl, none արժեքներից մեկը չէ։ | Սահմանեք ճիշտ արժեքը։ |
-| Only one of an optional pair is set | TELEGRAM_BOT_TOKEN-ը սահմանված է, բայց TELEGRAM_CHAT_ID-ը դատարկ է, կամ հակառակը։ | Սահմանեք երկուսն էլ կամ մաքրեք երկուսն էլ։ |
 | CLIENT_HOSTPANEL_SECRET missing | AUTH_MODE=sso է, բայց CLIENT_HOSTPANEL_SECRET-ը դատարկ է։ | Սահմանեք գաղտնիքը կամ անցեք AUTH_MODE=local։ |
 | HOSTPANEL_BACKCHANNEL_LOGOUT_KEY too short | Արժեքը տեղակայված հոսթում 16 նիշից կարճ է։ | Ստեղծեք openssl rand -hex 24-ով։ |
 | Order setting invalid | Orders__NumberPrefix-ը և Orders__NumberDigits-ը չեն կարող ստեղծել վավեր պատվերի համար, Orders__InvoicePaymentTermDays-ը տիրույթից դուրս է (0-365), կամ Orders__RetryLeaseMinutes-ը տիրույթից դուրս է (1-ից 1440)։ | Ուղղեք արժեքները compose override-ում։ |

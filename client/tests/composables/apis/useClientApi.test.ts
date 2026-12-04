@@ -15,6 +15,7 @@ import { useClientApi } from '~/composables/apis/useClientApi'
 import { makeContactInput } from '~/tests/helpers/accountContact'
 import { CancellationType } from '~/types/cancellationtype'
 import { HttpMethod } from '~/types/httpmethod'
+import { NotificationAddressKind } from '~/types/notificationaddresskind'
 import { InvitePermissionMode } from '~/types/invitepermissionmode'
 import { VirtualServerAction } from '~/types/virtualserver'
 
@@ -34,6 +35,8 @@ const rows: ExpectedRequest[] = [
   { name: 'fetchMe reads the profile', call: () => api.fetchMe(), method: HttpMethod.Get, url: '/api/portal/client/me' },
   { name: 'fetchMeOnce reads the profile as a plain record', call: () => api.fetchMeOnce(), method: HttpMethod.Get, url: '/api/portal/client/me' },
   { name: 'updateMe patches the profile', call: () => api.updateMe({ firstName: 'Ada' }), method: HttpMethod.Patch, url: '/api/portal/client/me', body: { firstName: 'Ada' } },
+  { name: 'fetchNotificationConsents reads the consents', call: () => api.fetchNotificationConsents(), method: HttpMethod.Get, url: '/api/portal/client/notification-consents' },
+  { name: 'updateNotificationConsent puts the kind and the choice', call: () => api.updateNotificationConsent({ addressKind: NotificationAddressKind.Phone, granted: true }), method: HttpMethod.Put, url: '/api/portal/client/notification-consents', body: { addressKind: 'Phone', granted: true } },
   { name: 'startEmailChange posts the new address and the password', call: () => api.startEmailChange({ newEmail: 'n@b.c', currentPassword: 'pw' }), method: HttpMethod.Post, url: '/api/portal/client/email-change', body: { newEmail: 'n@b.c', currentPassword: 'pw' } },
   { name: 'confirmEmailChange posts the address and the token', call: () => api.confirmEmailChange('n@b.c', 'tok'), method: HttpMethod.Post, url: '/api/portal/client/email-change/confirm', body: { email: 'n@b.c', token: 'tok' } },
   { name: 'fetchServices reads the list', call: () => api.fetchServices(), method: HttpMethod.Get, url: '/api/portal/client/services' },
@@ -56,6 +59,7 @@ const rows: ExpectedRequest[] = [
   { name: 'changeServicePassword posts the password', call: () => api.changeServicePassword('9', 'longenough'), method: HttpMethod.Post, url: '/api/portal/client/services/9/change-password', body: { password: 'longenough' } },
   { name: 'cancelService posts the type as a member name', call: () => api.cancelService('9', { type: CancellationType.EndOfBillingPeriod, reason: 'moving' }), method: HttpMethod.Post, url: '/api/portal/client/services/9/cancel', body: { type: 'EndOfBillingPeriod', reason: 'moving' } },
   { name: 'fetchPlanChangeOptions reads the sub-resource', call: () => api.fetchPlanChangeOptions('9'), method: HttpMethod.Get, url: '/api/portal/client/services/9/plan-change-options' },
+  { name: 'fetchServiceLocations reads the sub-resource', call: () => api.fetchServiceLocations('9'), method: HttpMethod.Get, url: '/api/portal/client/services/9/locations' },
   { name: 'requestPlanChange posts the target product', call: () => api.requestPlanChange('9', 12), method: HttpMethod.Post, url: '/api/portal/client/services/9/plan-change', body: { toProductId: 12 } },
   { name: 'fetchPanelSsoUrl reads the sign-in address', call: () => api.fetchPanelSsoUrl('9'), method: HttpMethod.Get, url: '/api/portal/client/services/9/panel-sso' },
   { name: 'fetchPanelLoginDetails reads how to sign in by hand', call: () => api.fetchPanelLoginDetails('9'), method: HttpMethod.Get, url: '/api/portal/client/services/9/panel-login' },
@@ -66,6 +70,7 @@ const rows: ExpectedRequest[] = [
   { name: 'runServerPowerAction posts a start with no body', call: () => api.runServerPowerAction('9', VirtualServerAction.Start), method: HttpMethod.Post, url: '/api/portal/client/services/9/server/start' },
   { name: 'runServerPowerAction posts a stop with no body', call: () => api.runServerPowerAction('9', VirtualServerAction.Stop), method: HttpMethod.Post, url: '/api/portal/client/services/9/server/stop' },
   { name: 'runServerPowerAction posts a reboot with no body', call: () => api.runServerPowerAction('9', VirtualServerAction.Reboot), method: HttpMethod.Post, url: '/api/portal/client/services/9/server/reboot' },
+  { name: 'runServerPowerAction posts a force power off with no body', call: () => api.runServerPowerAction('9', VirtualServerAction.ForcePowerOff), method: HttpMethod.Post, url: '/api/portal/client/services/9/server/force-power-off' },
   { name: 'rebuildServer posts the image id', call: () => api.rebuildServer('9', 'img-1'), method: HttpMethod.Post, url: '/api/portal/client/services/9/server/rebuild', body: { imageId: 'img-1' } },
   { name: 'resetServerRootPassword posts with no body', call: () => api.resetServerRootPassword('9'), method: HttpMethod.Post, url: '/api/portal/client/services/9/server/root-password' },
   { name: 'openServerConsole posts with no body', call: () => api.openServerConsole('9'), method: HttpMethod.Post, url: '/api/portal/client/services/9/server/console' },

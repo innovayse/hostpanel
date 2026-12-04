@@ -41,6 +41,22 @@ public sealed class GatewayPaymentReversedAdminHandlerTests(IntegrationTestFacto
             .Should().BeTrue();
     }
 
+    /// <summary>A reversal the host recorded tells staff the invoice was reopened, not that nothing changed.</summary>
+    /// <returns>A task that completes when the test has run.</returns>
+    [Fact]
+    public async Task PaymentReversed_WhenInvoiceReopened_SaysSo()
+    {
+        var sender = new FakeEmailSender();
+        var host = EventHandlerTestHost.WithFakeRelay(factory, sender, adminEmail: AdminEmail);
+
+        await PublishAndWaitAsync(
+            host,
+            new GatewayPaymentReversedEvent(818182, 7, "bank-gateway") { OccurredAt = TestMoments.Seeded, InvoiceReopened = true });
+
+        var mail = sender.Sent.Should().ContainSingle(m => m.To == AdminEmail && m.Subject.Contains("#818182")).Which;
+        mail.Body.Should().Contain("reopened").And.NotContain("not changed");
+    }
+
     /// <summary>With neither address configured nothing is sent (the handler logs an error naming the setting instead).</summary>
     /// <returns>A task that completes when the test has run.</returns>
     [Fact]
@@ -60,20 +76,26 @@ public sealed class GatewayPaymentReversedAdminHandlerTests(IntegrationTestFacto
     /// </summary>
     /// <param name="language">The language under test.</param>
     /// <returns>A task that completes when the test has run.</returns>
+    /// <param name="invoiceReopened">Whether the host reopened the invoice.</param>
     [Theory]
-    [InlineData("en")]
-    [InlineData("ru")]
-    [InlineData("hy")]
-    [InlineData("de")]
-    [InlineData("es")]
-    public async Task SeededTemplate_InEveryLanguage_PrintsTheModelAsync(string language)
+    [InlineData("en", false)]
+    [InlineData("ru", false)]
+    [InlineData("hy", false)]
+    [InlineData("de", false)]
+    [InlineData("es", false)]
+    [InlineData("en", true)]
+    [InlineData("ru", true)]
+    [InlineData("hy", true)]
+    [InlineData("de", true)]
+    [InlineData("es", true)]
+    public async Task SeededTemplate_InEveryLanguage_PrintsTheModelAsync(string language, bool invoiceReopened)
     {
         using var scope = factory.Services.CreateScope();
         var context = scope.ServiceProvider.GetRequiredService<IHostpanelDbContext>();
         await StaffAlertTemplatesSeeder.EnsureSeededAsync(context, CancellationToken.None);
         var renderer = new TemplateRenderer(new FakeEmailBrandingProvider());
 
-        var rendered = await RenderAsync(context, renderer, language);
+        var rendered = await RenderAsync(context, renderer, language, invoiceReopened);
 
         rendered.Should().Contain("616161").And.Contain("770077").And.Contain("bank-gateway");
         rendered.Should().NotContain("{{").And.NotContain("{%");
@@ -115,13 +137,15 @@ public sealed class GatewayPaymentReversedAdminHandlerTests(IntegrationTestFacto
     /// <param name="context">The data context holding the seeded templates.</param>
     /// <param name="renderer">The renderer under test.</param>
     /// <param name="language">The language version.</param>
+    /// <param name="invoiceReopened">Whether the host reopened the invoice.</param>
     /// <returns>The rendered subject followed by the rendered body.</returns>
-    private static async Task<string> RenderAsync(IHostpanelDbContext context, TemplateRenderer renderer, string language)
+    private static async Task<string> RenderAsync(
+        IHostpanelDbContext context, TemplateRenderer renderer, string language, bool invoiceReopened)
     {
         var template = await context.EmailTemplates.AsNoTracking()
             .FirstAsync(t => t.Slug == StaffAlertTemplatesSeeder.GatewayPaymentReversedSlug && t.Language == language, CancellationToken.None);
         var model = new GatewayPaymentReversedAdminTemplateModel(
-            new InvoiceRefTemplateData(616161), new ClientRefTemplateData(770077), "bank-gateway");
+            new InvoiceRefTemplateData(616161), new ClientRefTemplateData(770077), "bank-gateway", invoiceReopened);
         var subject = await renderer.RenderTextAsync(template.Subject, model, CancellationToken.None);
         var body = await renderer.RenderHtmlAsync(template.Body, model, CancellationToken.None);
         return $"{subject}\n{body}";

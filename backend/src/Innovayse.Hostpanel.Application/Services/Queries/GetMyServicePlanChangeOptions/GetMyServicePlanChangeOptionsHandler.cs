@@ -57,7 +57,9 @@ public sealed class GetMyServicePlanChangeOptionsHandler
             return Result<IReadOnlyList<ServicePlanChangeOptionDto>>.FailureCode(ownershipOutcome.ErrorCode!);
         }
 
-        var service = await _context.ClientServices.AsNoTracking().FirstOrDefaultAsync(s => s.Id == qry.ServiceId, ct);
+        var service = await _context.ClientServices.AsNoTracking()
+            .Include(s => s.Options)
+            .FirstOrDefaultAsync(s => s.Id == qry.ServiceId, ct);
         if (service is null)
         {
             return Result<IReadOnlyList<ServicePlanChangeOptionDto>>.FailureCode(HostpanelErrorCodes.SERVICE_NOT_FOUND);

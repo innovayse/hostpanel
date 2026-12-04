@@ -8,6 +8,7 @@ import { useI18n } from 'vue-i18n'
 import type { Contact } from '@/types/contact'
 import type { ContactNotifications } from '@/types/contactnotifications'
 import { useGeoOptions } from '@/composables/useGeoOptions'
+import { needsPhoneUpdate } from '@/lib/phone'
 import { CONTACT_TYPE_OPTIONS } from '@/lib/constants'
 import { ContactType } from '@/types/contact'
 import UiButton from '@/components/ui/UiButton.vue'
@@ -21,12 +22,13 @@ import UiLabel from '@/components/ui/UiLabel.vue'
 import UiPhoneInput from '@/components/ui/UiPhoneInput.vue'
 import UiSelect from '@/components/ui/UiSelect.vue'
 import UiStack from '@/components/ui/UiStack.vue'
+import UiText from '@/components/ui/UiText.vue'
 import UiToggle from '@/components/ui/UiToggle.vue'
 import { UiButtonType, UiButtonVariant } from '@/utils/ui/button'
 import { UiDialogSize, UiDialogVariant } from '@/utils/ui/dialog'
 import { UiInputType } from '@/utils/ui/input'
 import { UiAlignItems, UiDirection, UiGap, UiJustify } from '@/utils/ui/layout'
-import { UiHeadingVariant, UiLabelVariant } from '@/utils/ui/text'
+import { UiHeadingVariant, UiLabelVariant, UiTextSize, UiTextTone } from '@/utils/ui/text'
 import { UiTone } from '@/utils/ui/tone'
 import { UiActionKind } from '@/utils/ui/actions'
 
@@ -69,6 +71,12 @@ const phone = ref('')
 
 /** Selected phone country ISO2 code. */
 const phoneCountry = ref('US')
+
+/** The phone the contact holds today, sent back as it is while the field is left untouched. */
+const storedPhone = ref<string | null>(null)
+
+/** Whether the stored phone is a legacy value the server could not read, so the form asks to update it. */
+const storedPhoneNeedsUpdate = computed(() => needsPhoneUpdate(storedPhone.value))
 
 /** Contact type (Billing, Technical, General). */
 const contactType = ref<string>(ContactType.General)
@@ -117,10 +125,7 @@ const errors = ref({ firstName: '', lastName: '', email: '' })
 /** True when any validation error is present. */
 const hasErrors = computed(() => Object.values(errors.value).some(Boolean))
 
-const { countryOptions, resolvePhoneCode, parsePhone } = useGeoOptions()
-
-/** Resolves the selected country's phone code for the payload. */
-const selectedPhoneCode = computed(() => resolvePhoneCode(phoneCountry.value))
+const { countryOptions, parsePhone, composePhone } = useGeoOptions()
 
 /**
  * Validates required fields.
@@ -156,7 +161,7 @@ const handleSave = (): void => {
     lastName: lastName.value.trim(),
     companyName: companyName.value.trim() || null,
     email: email.value.trim(),
-    phone: phone.value.trim() ? `${selectedPhoneCode.value} ${phone.value.trim()}` : null,
+    phone: composePhone(phoneCountry.value, phone.value, storedPhone.value),
     type: contactType.value,
     address: {
       street: street.value.trim() || null,
@@ -214,6 +219,7 @@ const populateFromContact = (): void => {
   contactType.value = c.type
 
   // Phone is stored as one string; split it back into country code and national number.
+  storedPhone.value = c.phone ?? null
   if (c.phone) {
     const parsed = parsePhone(c.phone)
     phoneCountry.value = parsed.countryIso2
@@ -303,6 +309,14 @@ onMounted(() => {
               v-model:country-code="phoneCountry"
               data-testid="clients-contact-phone"
             />
+            <UiText
+              v-if="storedPhoneNeedsUpdate"
+              :tone="UiTextTone.Warning"
+              :size="UiTextSize.Sm"
+              data-testid="clients-contact-phone-update-hint"
+            >
+              {{ t('shared.phoneNeedsUpdate') }}
+            </UiText>
           </UiField>
           <UiField :label="t('clients.contactForm.contactType')">
             <UiSelect v-model="contactType" :options="CONTACT_TYPE_OPTIONS" :placeholder="t('clients.contactForm.contactType')" data-testid="clients-contact-type" />

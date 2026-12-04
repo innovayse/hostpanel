@@ -11,6 +11,7 @@ export const UiTextTag = {
   P: 'p',
   Span: 'span',
   Time: 'time',
+  Code: 'code',
 } as const
 
 /** One of the text elements. */

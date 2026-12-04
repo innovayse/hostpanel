@@ -38,6 +38,8 @@ describe('ServiceChangeRequestsView', () => {
     note: null,
     createdAt: '2026-05-01T09:00:00Z',
     resolvedAt: null,
+    carriedOptions: [],
+    droppedOptions: [],
   }
 
   /** A resolved request: it offers no decision. */
@@ -65,6 +67,27 @@ describe('ServiceChangeRequestsView', () => {
     expect(wrapper.get('[data-testid="plan-changes-client-5"]').attributes('href')).toBe('/clients/9')
     expect(wrapper.get('[data-testid="plan-changes-service-5"]').attributes('href')).toBe('/clients/9/services/2')
     expect(wrapper.get('[data-testid="plan-changes-invoice-5"]').attributes('href')).toBe('/billing/77')
+  })
+
+  it('lists the options the request keeps and drops', async () => {
+    const withOptions = {
+      ...pending,
+      carriedOptions: [{ groupName: 'Disk', optionName: '50 GB', quantity: 2, textValue: null, recurringAmount: 6 }],
+      droppedOptions: [{ groupName: 'Backups', optionName: 'Daily', quantity: 1, textValue: null, recurringAmount: 2 }],
+    }
+    stubRoutes({ 'GET /api/admin/service-change-requests': () => json({ items: [withOptions], totalCount: 1 }) })
+    const wrapper = await mountRoutedSettled(ServiceChangeRequestsView, '/clients/plan-changes')
+
+    expect(wrapper.find('[data-testid="plan-changes-options-kept-5"]').exists()).toBe(true)
+    expect(wrapper.find('[data-testid="plan-changes-options-dropped-5"]').exists()).toBe(true)
+  })
+
+  it('shows no option lines for a request without options', async () => {
+    stubRoutes({ 'GET /api/admin/service-change-requests': () => json({ items: [pending], totalCount: 1 }) })
+    const wrapper = await mountRoutedSettled(ServiceChangeRequestsView, '/clients/plan-changes')
+
+    expect(wrapper.find('[data-testid="plan-changes-options-kept-5"]').exists()).toBe(false)
+    expect(wrapper.find('[data-testid="plan-changes-options-dropped-5"]').exists()).toBe(false)
   })
 
   it('draws the headers of the schema columns, in order', async () => {

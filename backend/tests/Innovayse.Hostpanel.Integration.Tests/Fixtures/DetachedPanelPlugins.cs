@@ -8,7 +8,7 @@ using Microsoft.Extensions.Options;
 namespace Innovayse.Hostpanel.Integration.Tests.Fixtures;
 
 /// <summary>
-/// The panel plugin parts of an adapter under test that exercises only the host's own panel providers: an empty registry, so no
+/// The panel plugin parts of an adapter under test that runs with no panel plugin installed: an empty registry, so no
 /// module is served by a plugin and nothing is ever activated. The activator behind the caller therefore has no database and no
 /// cipher, which it would only touch for a plugin; the tests that call a plugin build theirs over the real container instead.
 /// </summary>

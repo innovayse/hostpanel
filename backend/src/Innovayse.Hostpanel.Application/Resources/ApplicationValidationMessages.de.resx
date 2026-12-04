@@ -135,6 +135,9 @@
 <data name="InvoiceIdInvalid" xml:space="preserve">
     <value>Die Rechnung ist ungültig, ihre Kennung muss eine positive ganze Zahl sein. Wählen Sie die Rechnung aus der Liste und versuchen Sie es erneut.</value>
   </data>
+<data name="PendingRefundIdInvalid" xml:space="preserve">
+    <value>Die ausstehende Rückerstattung ist ungültig, ihre ID muss eine positive ganze Zahl sein. Wählen Sie die Rückerstattung aus der Liste und versuchen Sie es erneut.</value>
+  </data>
 <data name="FulfilmentRecordIdInvalid" xml:space="preserve">
     <value>Die ID des Erfüllungsdatensatzes muss eine positive Zahl sein. Wählen Sie einen vorhandenen Datensatz aus.</value>
   </data>
@@ -561,6 +564,12 @@
   <data name="PlaceOrderItemsRequired" xml:space="preserve">
     <value>Fügen Sie der Bestellung mindestens einen Artikel hinzu.</value>
   </data>
+  <data name="PlaceOrderItemLocationInvalid" xml:space="preserve">
+    <value>Wählen Sie einen der für dieses Produkt angebotenen Standorte.</value>
+  </data>
+  <data name="PlaceOrderItemSshKeyInvalid" xml:space="preserve">
+    <value>Eine Domain-Position hat keinen Server und kann daher keinen SSH-Schlüssel tragen.</value>
+  </data>
   <data name="PlaceOrderItemProductIdInvalid" xml:space="preserve">
     <value>Eine Position der Bestellung hat kein gültiges Produkt. Wählen Sie für jede Position ein Produkt aus oder entfernen Sie die leere Position und senden Sie die Bestellung erneut ab.</value>
   </data>
@@ -668,6 +677,9 @@
   </data>
   <data name="ClientPhoneInvalid" xml:space="preserve">
     <value>Das Telefon darf 50 Zeichen nicht überschreiten.</value>
+  </data>
+  <data name="PhoneNumberInvalid" xml:space="preserve">
+    <value>Geben Sie eine gültige Telefonnummer ein: mit Ländervorwahl (zum Beispiel +374 10 123456) oder im nationalen Format des Landes der Adresse.</value>
   </data>
   <data name="ClientCountryInvalid" xml:space="preserve">
     <value>Das Land muss ein zweistelliger ISO-3166-1-Alpha-2-Code sein.</value>
@@ -801,6 +813,9 @@
   <data name="ServerActionInvalid" xml:space="preserve">
     <value>Wählen Sie eine gültige Serveraktion.</value>
   </data>
+  <data name="ProductLocationIdsInvalid" xml:space="preserve">
+    <value>Wählen Sie Standorte aus der Liste der Plattform.</value>
+  </data>
   <data name="ServerImageIdInvalid" xml:space="preserve">
     <value>Wählen Sie ein Image zur Installation.</value>
   </data>
@@ -881,6 +896,9 @@
   </data>
   <data name="ServiceAutoTerminateReasonWithoutFlag" xml:space="preserve">
     <value>Geben Sie einen Kündigungsgrund nur an, wenn der Service mit seinem Zyklus endet.</value>
+  </data>
+  <data name="RenewalDueAtWithoutTrialService" xml:space="preserve">
+    <value>Geben Sie ein Fälligkeitsdatum nur für die Umwandlungsrechnung einer Testphase an.</value>
   </data>
   <data name="ServiceTerminatedAtRequired" xml:space="preserve">
     <value>Geben Sie das Datum ein, an dem der Service beendet wurde.</value>
@@ -1833,10 +1851,64 @@
   <data name="PlaceOrderItemExtendedAttributesNotAllowed" xml:space="preserve">
     <value>Registerangaben sind nur bei einer Domainregistrierung oder einem Domaintransfer zulässig.</value>
   </data>
+  <data name="PlaceOrderItemOptionsInvalid" xml:space="preserve">
+    <value>Produktoptionen gehören nur zu einer Produktzeile: höchstens 50, jede Gruppe einmal, mit positiver Gruppen- und Options-ID, einer Menge ab null und einem Text von höchstens 255 Zeichen.</value>
+  </data>
   <data name="StatusIncidentStateInvalid" xml:space="preserve"><value>Der Status des Vorfalls ist ungültig. Wählen Sie in Untersuchung, identifiziert, in Beobachtung oder gelöst und veröffentlichen Sie die Aktualisierung erneut.</value></data>
   <data name="ClientPermissionModeInvalid" xml:space="preserve"><value>Der Berechtigungsmodus ist ungültig. Wählen Sie, ob die Einladung alle Berechtigungen oder nur die von Ihnen gewählten gewährt, und senden Sie sie erneut.</value></data>
   <data name="ClientPermissionListInvalid" xml:space="preserve"><value>Die Berechtigungen müssen eine Liste mit je einer bekannten Berechtigung pro Eintrag sein. Wählen Sie die Berechtigungen im Formular aus, statt sie zu kombinieren, und senden Sie die Einladung erneut.</value></data>
   <data name="ClientPermissionListMustBeEmpty" xml:space="preserve"><value>Eine Einladung, die alle Berechtigungen gewährt, darf keine einzeln auflisten. Entfernen Sie die gewählten Berechtigungen oder wechseln Sie zur Auswahl von Berechtigungen und senden Sie die Einladung erneut.</value></data>
   <data name="ClientPermissionListRequired" xml:space="preserve"><value>Es wurde keine Berechtigung gewählt. Wählen Sie mindestens eine Berechtigung oder stellen Sie die Einladung auf alle Berechtigungen um und senden Sie sie erneut.</value></data>
   <data name="MigrationJobIdInvalid" xml:space="preserve"><value>Die ID des Migrationsauftrags muss eine positive Zahl sein. Wählen Sie einen vorhandenen Migrationsauftrag aus.</value></data>
+  <data name="LicenceProductIdInvalid" xml:space="preserve">
+    <value>Die Lizenzprodukt-ID ist länger, als ein Produkt speichern kann.</value>
+  </data>
+  <data name="CertificateServerIdInvalid" xml:space="preserve">
+    <value>Wählen Sie einen gültigen Zertifikatsserver.</value>
+  </data>
+  <data name="NotificationDeliveryIdInvalid" xml:space="preserve">
+    <value>Wählen Sie eine Benachrichtigungszustellung.</value>
+  </data>
+  <data name="NotificationDeliveryFilterInvalid" xml:space="preserve">
+    <value>Der Kanal- oder Statusfilter ist ungültig.</value>
+  </data>
+  <data name="NotificationAddressKindUnknown" xml:space="preserve">
+    <value>Wählen Sie Telefon oder E-Mail.</value>
+  </data>
+  <data name="NotificationKindUnknown" xml:space="preserve">
+    <value>Wählen Sie nur Ereignisse aus der Liste.</value>
+  </data>
+  <data name="NotificationLocaleUnknown" xml:space="preserve">
+    <value>Wählen Sie eine Sprache aus der Liste.</value>
+  </data>
+  <data name="LicenceBindingInvalid" xml:space="preserve">
+    <value>Geben Sie eine öffentliche IP-Adresse oder einen vollständigen Hostnamen wie server.example.com ein.</value>
+  </data>
+  <data name="CertificateCsrRequired" xml:space="preserve">
+    <value>Fügen Sie die Zertifikatsanforderung (CSR) ein.</value>
+  </data>
+  <data name="CertificateNamesInvalid" xml:space="preserve">
+    <value>Geben Sie jeden zusätzlichen Namen einmal an, bis zur Grenze des Produkts.</value>
+  </data>
+  <data name="CertificateDcvMethodInvalid" xml:space="preserve">
+    <value>Wählen Sie eine Validierungsmethode.</value>
+  </data>
+  <data name="CertificateApproverRequired" xml:space="preserve">
+    <value>Geben Sie die E-Mail-Adresse des Genehmigers für die E-Mail-Validierung an.</value>
+  </data>
+  <data name="CertificateOrganizationInvalid" xml:space="preserve">
+    <value>Füllen Sie alle Organisationsfelder aus; das Land ist ein Zwei-Buchstaben-Code, der Kontakt braucht eine E-Mail-Adresse.</value>
+  </data>
+  <data name="CertificateRevokeConfirmationRequired" xml:space="preserve">
+    <value>Bestätigen Sie den Widerruf: Er kann nicht rückgängig gemacht werden.</value>
+  </data>
+  <data name="AccountingEventIdInvalid" xml:space="preserve">
+    <value>Die ID der Buchhaltungszustellung muss eine positive Zahl sein. Wählen Sie eine Zustellung aus der Liste.</value>
+  </data>
+  <data name="ExternalSignInProviderRequired" xml:space="preserve">
+    <value>Ein Anmeldeanbieter ist erforderlich.</value>
+  </data>
+  <data name="ExternalSignInReturnPathInvalid" xml:space="preserve">
+    <value>Die Rücksprungadresse muss ein Pfad auf dieser Website sein.</value>
+  </data>
 </root>

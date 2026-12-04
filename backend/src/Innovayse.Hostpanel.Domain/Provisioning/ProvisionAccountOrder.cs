@@ -24,6 +24,24 @@ public record ProvisionAccountOrder(
     [property: SecretMember] string? ClientEmail,
     [property: SecretMember] string ClientName)
 {
+    /// <summary>
+    /// Gets the canonical SSH public key a virtual server is created with, or <see langword="null"/> for none. A hosting panel ignores
+    /// it. A public key is not a secret.
+    /// </summary>
+    public string? SshPublicKey { get; init; }
+
+    /// <summary>
+    /// Gets the per product choices the operator stored on the product for the panel (keys the panel's plugin documents, such
+    /// as a template or resource limits), or <see langword="null"/> when the product has none. Never a secret.
+    /// </summary>
+    public IReadOnlyDictionary<string, string>? ProductOptions { get; init; }
+
+    /// <summary>
+    /// Gets a value indicating whether the account is created as a reseller account (one that may own user accounts) instead of an
+    /// ordinary one. Set from the product; a panel without reseller support refuses it, and a virtual server platform ignores it.
+    /// </summary>
+    public bool AsReseller { get; init; }
+
     /// <summary>Prints the record without its secret members; see <see cref="SecretMembers"/>.</summary>
     /// <param name="builder">The builder the generated <c>ToString</c> is assembling.</param>
     /// <returns><see langword="true"/> when at least one member was written.</returns>

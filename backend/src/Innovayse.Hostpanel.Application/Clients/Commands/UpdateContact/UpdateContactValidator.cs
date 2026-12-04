@@ -24,6 +24,8 @@ public sealed class UpdateContactValidator : LocalizedValidator<UpdateContactCom
         RuleFor(x => x.Phone)
             .MaximumLength(50).WithMessage(L["ClientContactPhoneInvalid"])
             .When(x => x.Phone is not null);
+        // Whether the number is valid is judged by the handler against the stored one, so an unchanged legacy
+        // value stays saveable; see PhoneNumberNormalizerExtensions.TryToStoredPhone.
         RuleFor(x => x.Type).IsInEnum().WithMessage(L["ClientContactTypeInvalid"]);
         RuleFor(x => x.Address.Street)
             .MaximumLength(200).WithMessage(L["ClientContactStreetInvalid"])

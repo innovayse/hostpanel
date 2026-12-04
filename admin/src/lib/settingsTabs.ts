@@ -6,8 +6,10 @@
  * card sits on which tab, so moving a card is one edit here.
  */
 import type { Component } from 'vue'
+import ExternalSignInCard from '@/components/settings/ExternalSignInCard.vue'
 import BrandColorsCard from '@/components/settings/BrandColorsCard.vue'
 import BrandingCard from '@/components/settings/BrandingCard.vue'
+import CertificateTerminationCard from '@/components/settings/CertificateTerminationCard.vue'
 import HomeSectionsCard from '@/components/settings/HomeSectionsCard.vue'
 import HostingDetailsCard from '@/components/settings/HostingDetailsCard.vue'
 import LegalTextsCard from '@/components/settings/LegalTextsCard.vue'
@@ -23,7 +25,7 @@ export const DEFAULT_SETTINGS_TAB: SettingsTab = SettingsTab.General
 
 /** The cards of each tab that has cards, in display order, by the tab's address value. */
 const TAB_CARDS: ReadonlyMap<string, readonly Component[]> = new Map<string, readonly Component[]>([
-  [SettingsTab.General, [SiteIdentityCard, StorefrontContentCard, LegalTextsCard, HostingDetailsCard]],
+  [SettingsTab.General, [SiteIdentityCard, StorefrontContentCard, LegalTextsCard, HostingDetailsCard, CertificateTerminationCard, ExternalSignInCard]],
   [SettingsTab.Appearance, [PortalAppearanceCard, HomeSectionsCard, BrandColorsCard, TypographyCard, BrandingCard]],
   [SettingsTab.Integrations, [TrackingChatCard]],
 ])

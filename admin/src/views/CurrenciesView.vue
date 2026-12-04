@@ -9,6 +9,8 @@
 import { computed, onMounted, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import ExchangeRateProviderCard from '@/components/settings/ExchangeRateProviderCard.vue'
+import GatewayCurrencyConversionCard from '@/components/settings/GatewayCurrencyConversionCard.vue'
+import type { ConvertibleGateway } from '@/components/settings/GatewayCurrencyConversionCard.vue'
 import UiBadge from '@/components/ui/UiBadge.vue'
 import UiButton from '@/components/ui/UiButton.vue'
 import UiCheckbox from '@/components/ui/UiCheckbox.vue'
@@ -32,7 +34,10 @@ import { Icon } from '@/lib/icons'
 import { formatAffixed } from '@/lib/money'
 import { AppRoute, createPath, editPath } from '@/lib/routes'
 import { useCurrenciesStore } from '@/stores/currencies'
+import { useIntegrationsStore } from '@/stores/integrations'
 import { useSettingsStore } from '@/stores/settings'
+import { IntegrationLabelKind } from '@/types/integration'
+import { PluginType } from '@/types/plugin'
 import type { CurrencyDto } from '@/types/currency'
 import { UiTableDensity } from '@/utils/ui/injection'
 import schema, { CURRENCIES_TABLE, CURRENCY_PROVIDER_PART } from '@/views/CurrenciesView.schema'
@@ -249,7 +254,17 @@ const loadSettings = async (): Promise<void> => {
   settingsLoaded.value = true
 }
 
-onMounted(() => Promise.all([store.fetchAll(), loadSettings()]))
+/** The installed integrations, for the payment gateways the conversion card lists. */
+const integrationsStore = useIntegrationsStore()
+
+/** The installed payment gateways, by module id and display name. */
+const paymentGateways = computed<ConvertibleGateway[]>(() =>
+  integrationsStore.integrations
+    .filter(i => i.isPlugin && i.pluginType === PluginType.Payment)
+    .map(i => ({ module: i.slug, name: i.name.kind === IntegrationLabelKind.Text ? i.name.text : t(i.name.key) })),
+)
+
+onMounted(() => Promise.all([store.fetchAll(), loadSettings(), integrationsStore.fetchAll()]))
 </script>
 
 <template>
@@ -271,6 +286,12 @@ onMounted(() => Promise.all([store.fetchAll(), loadSettings()]))
       v-else
       :settings="settingsStore.settings"
       :save="settingsStore.saveSetting"
+    />
+    <GatewayCurrencyConversionCard
+      v-if="settingsLoaded && !settingsStore.error"
+      :settings="settingsStore.settings"
+      :save="settingsStore.saveSetting"
+      :gateways="paymentGateways"
     />
 
     <UiErrorState

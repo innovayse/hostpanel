@@ -65,7 +65,8 @@ public sealed class GatewayPaymentReversedAdminHandler
         var data = new GatewayPaymentReversedAdminTemplateModel(
             new InvoiceRefTemplateData(evt.InvoiceId),
             new ClientRefTemplateData(evt.ClientId),
-            evt.Module);
+            evt.Module,
+            evt.InvoiceReopened);
         await _bus.InvokeAsync(
             new SendEmailCommand(
                 to,

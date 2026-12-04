@@ -47,7 +47,7 @@ Dependencies point inward. Outer layers may reference inner ones; inner layers n
 
 The SDK lives at `backend/src/Hostpanel.Sdk` as a git submodule (hosted separately at `github.com/innovayse/hostpanel-sdk`). Clone the repository with `--recurse-submodules`, or run `git submodule update --init` after a plain clone.
 
-No plugin is built or shipped with the server image. Payment gateways, registrars and hosting panels (other than the cPanel provider the host still drives itself) are plugins that an operator installs from the plugin registry or by upload, and each one lives in a repository of its own, named `hostpanel-<name>`. Read the code of an existing plugin from the [plugin marketplace](https://plugins-hostpanel.innovayse.com) before you write your own.
+No plugin is built or shipped with the server image. Payment gateways, registrars and hosting panels (cPanel included, as the `hostpanel-cpanel` plugin) are plugins that an operator installs from the plugin registry or by upload, and each one lives in a repository of its own, named `hostpanel-<name>`. Read the code of an existing plugin from the [plugin marketplace](https://plugins-hostpanel.innovayse.com) before you write your own.
 
 See the [Write a plugin](./write-a-plugin) guide for the full plugin authoring guide.
 

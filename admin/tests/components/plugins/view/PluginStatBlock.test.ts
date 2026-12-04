@@ -3,7 +3,8 @@
  * the API sentence of a failed read in place of the value.
  */
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { PluginBlockKind, PluginValueFormat } from '@/types/pluginview'
+import { PluginBlockKind, PluginBlockTone, PluginValueFormat } from '@/types/pluginview'
+import { toneBadgeClasses, UiTone } from '@/utils/ui/tone'
 import { json, problem } from '../../../helpers/fetch'
 import { ext, mountLoadingPluginView, mountPluginView } from '../../../helpers/pluginView'
 
@@ -41,6 +42,35 @@ describe('PluginStatBlock', () => {
     const { wrapper } = await mountPluginView([{ kind: PluginBlockKind.Stat, label: 'State', value: 'Live', format: PluginValueFormat.Badge }])
 
     expect(wrapper.get('[data-testid="plugin-stat-badge"]').text()).toBe('Live')
+  })
+
+  it('colours a badge read from the route by the first tone rule that holds for the reply, reading it once', async () => {
+    const overview = { route: { method: 'get', path: '/overview' }, field: 'status' }
+    const toneWhen = [
+      { field: 'connected', equals: true, tone: PluginBlockTone.Success },
+      { field: 'connected', equals: false, tone: PluginBlockTone.Danger },
+    ]
+    const { wrapper, fetch } = await mountPluginView(
+      [{ kind: PluginBlockKind.Stat, label: 'Status', source: overview, format: PluginValueFormat.Badge, toneWhen }],
+      { routes: { [`GET ${ext('overview')}`]: () => json({ status: 'Not connected', connected: false }) } },
+    )
+
+    const badge = wrapper.get('[data-testid="plugin-stat-badge"]')
+    expect(badge.text()).toBe('Not connected')
+    expect(badge.classes()).toEqual(expect.arrayContaining(toneBadgeClasses[UiTone.Danger].split(' ')))
+    expect(fetch).toHaveBeenCalledTimes(1)
+  })
+
+  it('keeps the badge neutral when no tone rule holds', async () => {
+    const overview = { route: { method: 'get', path: '/overview' }, field: 'status' }
+    const toneWhen = [{ field: 'connected', equals: true, tone: PluginBlockTone.Success }]
+    const { wrapper } = await mountPluginView(
+      [{ kind: PluginBlockKind.Stat, label: 'Status', source: overview, format: PluginValueFormat.Badge, toneWhen }],
+      { routes: { [`GET ${ext('overview')}`]: () => json({ status: 'Unknown' }) } },
+    )
+
+    const badge = wrapper.get('[data-testid="plugin-stat-badge"]')
+    expect(badge.classes()).toEqual(expect.arrayContaining(toneBadgeClasses[UiTone.Neutral].split(' ')))
   })
 
   it('shows the API sentence when the read fails', async () => {

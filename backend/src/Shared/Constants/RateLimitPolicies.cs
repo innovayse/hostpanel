@@ -53,11 +53,24 @@ public static class RateLimitPolicies
     public const string SshKeys = "ssh-keys";
 
     /// <summary>
-    /// Signed-in actions on a client's virtual server: power, rebuild, root password, console, usage and the image list. Each one is
+    /// Signed-in actions on a client's virtual server: power, root password, console, usage and the image list. Each one is
     /// a call to the virtual server platform's API, so it is bounded per user rather than sharing the anonymous
     /// <see cref="Strict"/> budget, and the platform's own quota and bill are what the budget protects.
     /// </summary>
     public const string VirtualServer = "virtual-server";
+
+    /// <summary>
+    /// A client moving one of their licences to another IP address or host name. Each permit is a call to the licence vendor,
+    /// and some vendors charge or cap address changes, so the budget is per user and far tighter than <see cref="Upstream"/>.
+    /// </summary>
+    public const string LicenceRebind = "licence-rebind";
+
+    /// <summary>
+    /// A client wiping one of their services: a reinstall of a hosting account or a rebuild of a virtual server. Each permit erases
+    /// everything on the service and is a long platform call, so the budget is per user and far tighter than
+    /// <see cref="VirtualServer"/>; a lease per service also keeps a second wipe from starting while one runs.
+    /// </summary>
+    public const string ServiceWipe = "service-wipe";
 
     /// <summary>
     /// What a plugin may change on a client's hosting through the host API: websites and databases, and reading what the

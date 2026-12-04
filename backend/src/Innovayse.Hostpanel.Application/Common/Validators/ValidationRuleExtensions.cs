@@ -128,6 +128,29 @@ public static class ValidationRuleExtensions
         return rule.Must(module => module is null || modules.FindId(module) is not null).WithMessage(message);
     }
 
+    /// <summary>
+    /// Requires a phone number <see cref="IPhoneNumberNormalizer"/> accepts: international, or national for the country of
+    /// the address the command carries. A blank number passes, so an optional phone stays optional; a required one adds
+    /// <c>NotEmpty</c> itself. The handler stores what the same port answers, so what passes here is what is stored.
+    /// </summary>
+    /// <typeparam name="T">The command being validated.</typeparam>
+    /// <param name="rule">The rule builder for the phone property.</param>
+    /// <param name="phones">Parses and validates the number.</param>
+    /// <param name="country">Reads the ISO 3166-1 alpha-2 country of the address the number belongs to, or <see langword="null"/>.</param>
+    /// <param name="message">The localized sentence reported when the number is not valid.</param>
+    /// <returns>The rule builder, for chaining.</returns>
+    public static IRuleBuilderOptions<T, string?> MustBePhoneNumber<T>(
+        this IRuleBuilder<T, string?> rule, IPhoneNumberNormalizer phones, Func<T, string?> country, string message)
+    {
+        ArgumentNullException.ThrowIfNull(rule);
+        ArgumentNullException.ThrowIfNull(phones);
+        ArgumentNullException.ThrowIfNull(country);
+
+        return rule
+            .Must((command, phone) => string.IsNullOrWhiteSpace(phone) || phones.Normalize(phone, country(command)) is not null)
+            .WithMessage(message);
+    }
+
     /// <summary>Requires a 1-based page number.</summary>
     /// <typeparam name="T">The command or query being validated.</typeparam>
     /// <param name="rule">The rule builder for the page property.</param>

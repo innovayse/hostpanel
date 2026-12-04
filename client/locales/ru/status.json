@@ -1,0 +1,37 @@
+{
+  "status": {
+    "badge": "Статус систем",
+    "title": "Статус сервисов",
+    "seoTitle": "Статус сервисов | {site}",
+    "subtitle": "Текущее состояние наших серверов и сервисов, история доступности и инциденты.",
+    "errorDesc": "Не удалось загрузить статус. Попробуйте чуть позже.",
+    "allOperational": "Все системы работают",
+    "someAffected": "Часть систем затронута",
+    "activeIncidents": "Активные инциденты",
+    "components": "Компоненты",
+    "windowLabel": "Период доступности",
+    "windowDays": "{days} дней",
+    "noComponents": "Компоненты пока не добавлены.",
+    "daysAgo": "{days} дней назад",
+    "today": "Сегодня",
+    "uptime": "Доступность {percent}",
+    "noData": "Нет данных",
+    "uptimeAria": "Доступность за последние {days} дней: {summary}",
+    "history": "Прошедшие инциденты",
+    "noIncidents": "За последние {days} дней инцидентов не было.",
+    "period": "{start} – {end}",
+    "since": "С {start}",
+    "componentState": {
+      "Operational": "Работает",
+      "Maintenance": "Обслуживание",
+      "Degraded": "Снижена работа",
+      "Outage": "Сбой"
+    },
+    "incidentState": {
+      "Investigating": "Расследуется",
+      "Identified": "Причина найдена",
+      "Monitoring": "Наблюдение",
+      "Resolved": "Решено"
+    }
+  }
+}

@@ -7,9 +7,10 @@
  * response body (`data.error`, `err.data.error`, `body.code`, `err.data.code` and the like).
  *
  * A read is allowed only on a line carrying the marker `legacy-gate: allow <reason>` (comment on
- * the same line or the line above). One exists by design:
- *  - the BFF envelope's `data.code` in `lib/errorHandler.ts`: that `code` is our own field, set by
- *    `server/utils/api.ts`, not a backend field.
+ * the same line or the line above). Two exist by design, both the BFF envelope's `data.code`:
+ *  - in `lib/errorHandler.ts`, and in `server/utils/externalCallback.ts` where a failed internal call
+ *    is turned into a sign-in error code: that `code` is our own field, set by `server/utils/api.ts`,
+ *    not a backend field.
  *
  * Tests, scripts and generated folders are not scanned. Exits 1 with one line per hit.
  *

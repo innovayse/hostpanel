@@ -32,6 +32,7 @@
 import type { ClientInvoiceStatus } from '~/types/clientinvoicestatus'
 import type { ClientInvoiceItem } from '~/types/clientinvoiceitem'
 import type { ClientInvoiceTransaction } from '~/types/clientinvoicetransaction'
+import type { ClientPendingRefund } from '~/types/clientpendingrefund'
 
 /**
  * One invoice, as `GET /api/portal/client/invoices` and `GET /api/portal/client/invoices/:id` return it.
@@ -91,4 +92,6 @@ export interface ClientInvoice {
   items: ClientInvoiceItem[]
   /** Financial transactions recorded against the invoice. */
   transactions: ClientInvoiceTransaction[]
+  /** Refunds the gateway accepted and has not paid out yet; filled by the single-invoice read, absent or empty elsewhere. */
+  pendingRefunds?: ClientPendingRefund[]
 }

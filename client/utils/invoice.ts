@@ -21,20 +21,28 @@ import { InvoiceStatus } from '~/types/invoicestatus'
 import { InvoiceTransactionType } from '~/types/invoicetransactiontype'
 
 /**
- * How much has been paid towards an invoice: the sum of its `Payment` transactions.
+ * How much has been paid towards an invoice: its `Payment` transactions less its `Reversal` ones.
  *
  * Mirrors the backend's `Invoice.PaymentsRecorded`. Every amount is stored positive and the
  * transaction type says which way the money moved, so a plain sum would count a refund as money
- * received. Refunds and credits are left out: a credit is already netted out of the total, and a
- * refund returns money without reopening the invoice.
+ * received. A reversal (a payment the gateway took back) cancels that much of the payments, since
+ * the invoice owes it again. Refunds and credits are left out: a credit is already netted out of
+ * the total, and a refund returns money without reopening the invoice.
  *
  * @param transactions - The invoice's recorded transactions; an absent list reads as none.
  * @returns The amount paid, in the invoice's currency.
  */
 export const paymentsToDate = (transactions: ClientInvoiceTransaction[] | null | undefined): number =>
   (transactions ?? [])
-    .filter((txn) => txn.type === InvoiceTransactionType.Payment)
-    .reduce((sum, txn) => sum + txn.amount, 0)
+    .reduce((sum, txn) => {
+      if (txn.type === InvoiceTransactionType.Payment) {
+        return sum + txn.amount
+      }
+      if (txn.type === InvoiceTransactionType.Reversal) {
+        return sum - txn.amount
+      }
+      return sum
+    }, 0)
 
 /**
  * What is still owed on an invoice, as the API computed it (`MyInvoiceDto.AmountDue`).

@@ -115,7 +115,6 @@
     "failuresTitle": "These servers gave no figures:",
     "failure": {
       "unsupportedModule": "its control panel cannot report disk and bandwidth use yet.",
-      "missingCredentials": "no API token or access hash is set.",
       "unreachable": "the server did not answer or refused the request."
     },
     "clientNameDomain": "Client Name / Domain",

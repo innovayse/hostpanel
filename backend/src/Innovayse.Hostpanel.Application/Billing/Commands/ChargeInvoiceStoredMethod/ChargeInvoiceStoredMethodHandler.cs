@@ -52,6 +52,19 @@ namespace Innovayse.Hostpanel.Application.Billing.Commands.ChargeInvoiceStoredMe
 /// With no capability, no consent or no stored method this refuses and writes nothing: the invoice stays unpaid and the
 /// ordinary invoice and pay link flow runs.
 /// </para>
+/// <para>
+/// A module that cannot charge the invoice currency is refused (<c>GATEWAY_CURRENCY_MISMATCH</c>) even when the operator
+/// allows it to convert for interactive payments (<see cref="GatewayCurrencyConversion"/>). A stored charge is deliberately
+/// not converted, for three reasons. The payer is not present: an interactive conversion shows the converted amount on the
+/// gateway's page before the payer approves it, while an off-session charge would take money in a currency and at a rate
+/// the client never saw, which the card consent does not cover. The claim is the only record of what was asked: it holds
+/// one amount in the invoice currency, and <see cref="ApplyStoredChargeOutcomeCommand"/>, the reconciliation pass that finds
+/// a charge by its key, and refunds all compare the gateway's answer against that amount and currency; a locked quote
+/// (<see cref="GatewayChargeQuote"/>) is keyed by the gateway session id, which a stored charge only learns from the answer,
+/// so a charge whose answer is lost (the plugin threw) would leave converted money no record could explain. Supporting it
+/// would mean carrying the quote on the claim and through every one of those readers; until then the invoice falls back to
+/// the pay link, where the client can pay through a converting gateway.
+/// </para>
 /// </remarks>
 public sealed class ChargeInvoiceStoredMethodHandler
 {

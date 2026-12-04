@@ -29,6 +29,8 @@ import type { GatewayMethod } from '~/types/gatewaymethod'
 import type { ProfileUpdate } from '~/types/profileupdate'
 import type { TeamMember } from '~/types/teammember'
 import type { InviteUserPayload } from '~/types/inviteuserpayload'
+import type { NotificationAddressKind } from '~/types/notificationaddresskind'
+import type { NotificationConsent } from '~/types/notificationconsent'
 import { TwoFactorMode } from '~/types/twofactormode'
 import type { TwoFactorSetup } from '~/types/twofactorsetup'
 import { apiErrorMessage, apiFieldErrors } from '~/lib/errorHandler'
@@ -186,6 +188,45 @@ export const useAccountStore = defineStore('account', () => {
       return ActionOutcome.Failed
     } finally {
       saving.value = false
+    }
+  }
+
+  // ── Notification consents ──────────────────────────────────────────────────
+
+  /** Every notification consent the backend reported, offered or not. */
+  const consents = ref<NotificationConsent[]>([])
+
+  /** The API's sentence for the last refused consent change; empty when there is none. */
+  const consentError = ref('')
+
+  /**
+   * Reads the notification consents. A failed read leaves the list empty, so the block stays hidden and the profile usable.
+   *
+   * @returns Nothing.
+   */
+  const loadConsents = async (): Promise<void> => {
+    try {
+      consents.value = await clientApi.fetchNotificationConsents()
+    } catch {
+      consents.value = []
+    }
+  }
+
+  /**
+   * Gives or withdraws one consent and keeps the list the backend answers with.
+   *
+   * @param addressKind - The kind of address whose consent changes.
+   * @param granted - The state the reader asked for.
+   * @returns How the change ended; on `Failed`, {@link consentError} holds the sentence.
+   */
+  const setConsent = async (addressKind: NotificationAddressKind, granted: boolean): Promise<ActionOutcome> => {
+    consentError.value = ''
+    try {
+      consents.value = await clientApi.updateNotificationConsent({ addressKind, granted })
+      return ActionOutcome.Succeeded
+    } catch (e: unknown) {
+      consentError.value = apiErrorMessage(e)
+      return ActionOutcome.Failed
     }
   }
 
@@ -459,6 +500,10 @@ export const useAccountStore = defineStore('account', () => {
     saving,
     saveError,
     saveProfile,
+    consents,
+    consentError,
+    loadConsents,
+    setConsent,
     emailChangeSaving,
     emailChangeError,
     emailChangeSentTo,

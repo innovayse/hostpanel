@@ -72,7 +72,6 @@ describe('DiskUsageView actions', () => {
         failures: [
           { serverName: 'host-1', reason: 'UnsupportedModule' },
           { serverName: 'cp-2', reason: 'Unreachable' },
-          { serverName: 'cp-3', reason: 'MissingCredentials' },
         ],
       }),
     })
@@ -82,11 +81,10 @@ describe('DiskUsageView actions', () => {
     await flushPromises()
 
     const failures = wrapper.findAll('[data-testid="report-failure"]').map(row => row.text())
-    expect(failures).toHaveLength(3)
+    expect(failures).toHaveLength(2)
     expect(failures[0]).toContain('host-1')
     expect(failures[0]).toContain('cannot report disk and bandwidth')
     expect(failures[1]).toContain('did not answer')
-    expect(failures[2]).toContain('no API token')
   })
 
   it('writes the time of the last fetch as a date and time', async () => {

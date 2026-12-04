@@ -8,15 +8,15 @@
  * @module composables/useContactDetails
  */
 
-import { TELEGRAM_LINK_BASE, WHATSAPP_LINK_BASE } from '~/constants/contactChannel'
 import { PortalSettingKey } from '~/constants/portalSettingKey'
 import { HTTPS_PREFIX } from '~/constants/urlScheme'
 import { useLocalizedSetting } from '~/composables/useLocalizedSetting'
+import { parseContactChannels } from '~/utils/contactChannels'
 
 /**
  * Reads the contact details and derives the link forms the pages need.
  *
- * @returns Reactive email, phone (as written and as a `tel:` target), Telegram and WhatsApp URLs.
+ * @returns Reactive email, phone (as written and as a `tel:` target), the operator's contact channels, address and map.
  */
 export const useContactDetails = () => {
   const { get } = usePortalSettings()
@@ -31,17 +31,11 @@ export const useContactDetails = () => {
   /** Phone number reduced to the characters a `tel:` link accepts; empty when unset. */
   const phoneLink = computed(() => phone.value.replace(/[^\d+]/g, ''))
 
-  /** Telegram chat link built from the configured handle; empty when unset. */
-  const telegramUrl = computed(() => {
-    const handle = get(PortalSettingKey.ContactTelegram, 'portalTelegram').replace(/^@/, '')
-    return handle ? `${TELEGRAM_LINK_BASE}${handle}` : ''
-  })
-
-  /** WhatsApp chat link built from the configured number; empty when unset. */
-  const whatsappUrl = computed(() => {
-    const digits = get(PortalSettingKey.ContactWhatsapp, 'portalWhatsapp').replace(/\D/g, '')
-    return digits ? `${WHATSAPP_LINK_BASE}${digits}` : ''
-  })
+  /**
+   * The operator's own ways to reach them (chat, messenger, booking page), in their order. The host knows no
+   * service by name: each entry carries its label, a generic icon and the finished address; empty when unset.
+   */
+  const channels = computed(() => parseContactChannels(get(PortalSettingKey.ContactChannels, 'portalContactChannels')))
 
   /** Office address as the operator wrote it, in the visitor's language when one is set; empty when unset. */
   const address = computed(() => getLocalized({ key: PortalSettingKey.ContactAddress, envKey: 'portalContactAddress' }))
@@ -52,5 +46,5 @@ export const useContactDetails = () => {
     return url.startsWith(HTTPS_PREFIX) ? url : ''
   })
 
-  return { email, phone, phoneLink, telegramUrl, whatsappUrl, address, mapUrl }
+  return { email, phone, phoneLink, channels, address, mapUrl }
 }

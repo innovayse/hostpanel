@@ -16,6 +16,9 @@ public static class ProtectedValueLimits
     /// <summary>The longest access hash stored for a server.</summary>
     public const int ServerAccessHash = 2000;
 
+    /// <summary>The longest stored form of the per-server plugin settings of a server, the JSON text of the values by key.</summary>
+    public const int ServerPluginSettings = Domain.Servers.ServerPluginSettings.MaxSerializedLength;
+
     /// <summary>The longest private key stored for a server's SSH agent.</summary>
     public const int AgentPrivateKey = 8000;
 

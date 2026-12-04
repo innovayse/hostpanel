@@ -1,7 +1,6 @@
 using System.Text.Json;
 using Hostpanel.Sdk.Plugins.Manifest;
 using Innovayse.Hostpanel.Application.Common.Interfaces;
-using Innovayse.Hostpanel.Domain.Servers;
 using Innovayse.Hostpanel.Infrastructure.Plugins;
 using Innovayse.Hostpanel.Integration.Tests.Adapters.Plugins;
 using Microsoft.AspNetCore.TestHost;
@@ -23,7 +22,7 @@ public sealed class ServicePanelPluginTests(IntegrationTestFactory factory) : IC
     private static PluginRegistry RegistryWithPlugin()
     {
         return PluginActivationTestSeeds.Registry(
-            PanelPluginHarness.Plugin("hestia", typeof(FakePanelPlugin), [ServerModules.CPanel], [PluginCapabilities.ProvisioningPanel]));
+            PanelPluginHarness.Plugin("hestia", typeof(FakePanelPlugin), [TestPanelModules.Primary], [PluginCapabilities.ProvisioningPanel]));
     }
 
     /// <summary>Builds a client over a host whose panel plugin reader looks at the given registry, signed in as the given caller.</summary>
@@ -89,7 +88,7 @@ public sealed class ServicePanelPluginTests(IntegrationTestFactory factory) : IC
         row.GetProperty("server").GetProperty("panelPlugin").GetProperty("id").GetString().Should().Be("hestia");
     }
 
-    /// <summary>A server whose module no plugin serves (the host's own provider) carries a null plugin, so the screens fall back to the generic icon.</summary>
+    /// <summary>A server whose module no plugin serves carries a null plugin, so the screens fall back to the generic icon.</summary>
     /// <returns>A task that completes when the test has run.</returns>
     [Fact]
     public async Task ClientList_ModuleNoPluginServes_HasNoPanelPluginAsync()

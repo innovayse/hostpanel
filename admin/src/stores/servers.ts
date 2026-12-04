@@ -11,6 +11,8 @@ import { ref } from 'vue'
 import { useServersApi } from '@/composables/apis/useServersApi'
 import { DEFAULT_PAGE_SIZE } from '@/lib/limits'
 import { runAction } from '@/lib/runAction'
+import type { CertificateProductDto } from '@/types/certificate'
+import type { LicenceProductDto } from '@/types/licence'
 import type {
   ServerDto,
   ServerGroupDto,
@@ -19,8 +21,10 @@ import type {
   ServerModuleOptionDto,
   ServerOptionDto,
   ServerPayload,
+  ServerPluginSettingDto,
   TestConnectionResultDto,
   VirtualServerImageDto,
+  VirtualServerLocationDto,
   VirtualServerPlanDto,
   VirtualServerReconciliationRowDto,
 } from '@/types/server'
@@ -70,6 +74,27 @@ export const useServersStore = defineStore('servers', () => {
 
   /** Machine-readable code of the last refused virtual server read, null when none; it tells "not a virtual server" from a failure. */
   const virtualServerCode = ref<string | null>(null)
+
+  /**
+   * Sentence for the last refused location read, null when none. Kept apart from {@link virtualServerError}: a platform that
+   * lists no locations (its plugin does not declare them) still offers its plans and images.
+   */
+  const virtualServerLocationsError = ref<string | null>(null)
+
+  /** Sentence for the last refused read of a licence reseller account's products, null when none. */
+  const licenceProductsError = ref<string | null>(null)
+
+  /** Machine-readable code of the last refused licence products read, null when none; it tells "not a licence plugin" from a failure. */
+  const licenceProductsCode = ref<string | null>(null)
+
+  /** Machine-readable code of the last refused certificate products read, null when none; it tells "not a certificate plugin" from a failure. */
+  const certificateProductsCode = ref<string | null>(null)
+
+  /** Sentence for the last refused read of a certificate authority account's products, null when none. */
+  const certificateProductsError = ref<string | null>(null)
+
+  /** Sentence for the last refused read of a module's per-server plugin fields, null when none. */
+  const pluginSettingsError = ref<string | null>(null)
 
   /**
    * Loads one page of the server list. The page, the search and the filters come from the list's address, so the store
@@ -227,6 +252,17 @@ export const useServersStore = defineStore('servers', () => {
   }
 
   /**
+   * Reads the locations the virtual server platform behind a server can create a server in, for the product form.
+   *
+   * @param id - Server id.
+   * @returns The locations, or null when refused (a plugin with no location catalogue among them; see `virtualServerLocationsError`).
+   */
+  const fetchVirtualServerLocations = async (id: number): Promise<VirtualServerLocationDto[] | null> => {
+    const result = await runAction(virtualServerLocationsError, () => api.listVirtualServerLocations(id))
+    return result.ok ? result.value : null
+  }
+
+  /**
    * Reads the servers the virtual server platform behind a server holds, compared with the host's services. Read only.
    *
    * @param id - Server id.
@@ -236,6 +272,40 @@ export const useServersStore = defineStore('servers', () => {
     virtualServerLoading.value = true
     const result = await runAction(virtualServerError, () => api.listVirtualServerRemoteServers(id), undefined, virtualServerCode)
     virtualServerLoading.value = false
+    return result.ok ? result.value : null
+  }
+
+  /**
+   * Reads the products the licence reseller account behind a server sells, for the product form.
+   *
+   * @param id - Server id.
+   * @returns The products, or null when refused (see `licenceProductsError` and `licenceProductsCode`).
+   */
+  const fetchLicenceProducts = async (id: number): Promise<LicenceProductDto[] | null> => {
+    const result = await runAction(licenceProductsError, () => api.listLicenceProducts(id), undefined, licenceProductsCode)
+    return result.ok ? result.value : null
+  }
+
+  /**
+   * Reads the products the certificate authority account behind a server sells, for the product form.
+   *
+   * @param id - Server id.
+   * @returns The products, or null when refused (see `certificateProductsError` and `certificateProductsCode`).
+   */
+  const fetchCertificateProducts = async (id: number): Promise<CertificateProductDto[] | null> => {
+    const result = await runAction(certificateProductsError, () => api.listCertificateProducts(id), undefined, certificateProductsCode)
+    return result.ok ? result.value : null
+  }
+
+  /**
+   * Reads the per-server fields a module's plugin declares, with what a server has saved for them.
+   *
+   * @param module - The module chosen on the form.
+   * @param serverId - The server being edited; omitted for a new one.
+   * @returns The fields in declared order, or null when refused (see `pluginSettingsError`).
+   */
+  const fetchPluginSettings = async (module: string, serverId?: number): Promise<ServerPluginSettingDto[] | null> => {
+    const result = await runAction(pluginSettingsError, () => api.getServerPluginSettings(module, serverId))
     return result.ok ? result.value : null
   }
 
@@ -254,6 +324,12 @@ export const useServersStore = defineStore('servers', () => {
     virtualServerLoading,
     virtualServerError,
     virtualServerCode,
+    virtualServerLocationsError,
+    licenceProductsError,
+    licenceProductsCode,
+    certificateProductsError,
+    certificateProductsCode,
+    pluginSettingsError,
     fetchServers,
     fetchServerOptions,
     fetchModuleOptions,
@@ -266,6 +342,10 @@ export const useServersStore = defineStore('servers', () => {
     updateGroup,
     deleteGroup,
     fetchVirtualServerCatalog,
+    fetchVirtualServerLocations,
     fetchVirtualServerRemoteServers,
+    fetchLicenceProducts,
+    fetchCertificateProducts,
+    fetchPluginSettings,
   }
 })

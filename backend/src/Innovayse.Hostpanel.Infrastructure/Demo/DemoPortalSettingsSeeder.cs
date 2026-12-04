@@ -22,7 +22,7 @@ internal sealed class DemoPortalSettingsSeeder
     internal const string DefaultContactEmail = "demo@hostpanel-demo.example";
 
     /// <summary>The contact phone shown when <see cref="DemoOptions.ContactPhone"/> is empty; a fictional 555 number.</summary>
-    internal const string DefaultContactPhone = "+1 555 0100";
+    internal const string DefaultContactPhone = "+12025550100";
 
     /// <summary>The slug of the welcome mail the migrations seed.</summary>
     private const string WelcomeTemplateSlug = "welcome";

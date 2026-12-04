@@ -9,6 +9,7 @@ import type {
   ServerModuleOptionDto,
   TestConnectionResultDto,
   VirtualServerImageDto,
+  VirtualServerLocationDto,
   VirtualServerPlanDto,
   VirtualServerReconciliationRowDto,
 } from '../../src/types/server'
@@ -17,8 +18,8 @@ import type { ServerSshSettingsDto, ServerSshSetupDto } from '../../src/types/se
 
 /** The control panel modules the server form and the module filter offer: the host's own and one a plugin declares. */
 export const serverModules: ServerModuleOptionDto[] = [
-  { id: 'CPanel', name: 'CPanel', source: ServerModuleSource.BuiltIn },
-  { id: 'hestiacp', name: 'Hestia Control Panel', source: ServerModuleSource.Plugin },
+  { id: 'Linux', name: 'Linux', source: ServerModuleSource.BuiltIn, supportsReseller: false },
+  { id: 'hestiacp', name: 'Hestia Control Panel', source: ServerModuleSource.Plugin, supportsReseller: false },
 ]
 
 /** A reachable control-panel server that is the default for its module. */
@@ -33,7 +34,7 @@ export const hostServer: ServerDto = {
     useSSL: true,
     acceptsSelfSignedCertificate: false,
   },
-  module: 'CPanel',
+  module: 'Linux',
   username: 'root',
   limits: { maxAccounts: 100, isDefault: true, isDisabled: false },
   hosting: { datacenter: null, serverStatusAddress: null, monthlyCost: 20 },
@@ -123,7 +124,7 @@ export const VIRTUAL_SERVER_MODULE = 'cloudvps'
 /** The module options when a virtual server plugin and a hosting panel plugin are installed. */
 export const virtualServerModules: ServerModuleOptionDto[] = [
   ...serverModules,
-  { id: VIRTUAL_SERVER_MODULE, name: 'Cloud VPS', source: ServerModuleSource.Plugin },
+  { id: VIRTUAL_SERVER_MODULE, name: 'Cloud VPS', source: ServerModuleSource.Plugin, supportsReseller: false },
 ]
 
 /** A server of the virtual server platform. */
@@ -140,14 +141,21 @@ export const panelPluginGroup: ServerGroupDto = { id: 32, name: 'Hestia', fillTy
 
 /** The plans the platform offers. */
 export const platformPlans: VirtualServerPlanDto[] = [
-  { name: 'Small', cpuCores: 2, memoryBytes: 4 * 1024 ** 3, diskBytes: 80 * 1024 ** 3 },
-  { name: 'Large', cpuCores: null, memoryBytes: null, diskBytes: null },
+  { name: 'Small', displayName: null, cpuCores: 2, memoryBytes: 4 * 1024 ** 3, diskBytes: 80 * 1024 ** 3 },
+  { name: 'Large', displayName: null, cpuCores: null, memoryBytes: null, diskBytes: null },
 ]
 
 /** The images the platform offers. */
 export const platformImages: VirtualServerImageDto[] = [
   { id: 'img-ubuntu', name: 'Ubuntu 24.04' },
   { id: 'img-debian', name: 'Debian 12' },
+]
+
+/** The locations the platform offers: two take every plan, one only the small plan. */
+export const platformLocations: VirtualServerLocationDto[] = [
+  { id: 'loc-fra', name: 'Frankfurt', countryCode: 'DE', city: 'Frankfurt', availablePlans: null },
+  { id: 'loc-ams', name: 'Amsterdam', countryCode: 'NL', city: 'Amsterdam', availablePlans: ['Small'] },
+  { id: 'loc-lon', name: 'London', countryCode: 'GB', city: 'London', availablePlans: null },
 ]
 
 /** The comparison of the platform's servers with the host's services: one of each state. */

@@ -20,7 +20,7 @@ public sealed class ServerConfiguration : IEntityTypeConfiguration<Server>
         builder.Property(x => x.Module).IsRequired().HasMaxLength(100);
         builder.Property(x => x.Username).IsRequired().HasMaxLength(200);
 
-        // Password, ApiToken and AccessHash are encrypted and sized by ProtectedColumns.
+        // Password, ApiToken, AccessHash and PluginSettingsJson are encrypted and sized by ProtectedColumns.
 
         builder.Property(x => x.UseSSL).IsRequired();
         builder.Property(x => x.AcceptsSelfSignedCertificate).IsRequired().HasDefaultValue(false);

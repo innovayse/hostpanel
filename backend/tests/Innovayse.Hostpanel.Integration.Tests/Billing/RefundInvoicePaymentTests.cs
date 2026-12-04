@@ -541,6 +541,210 @@ public sealed class RefundInvoicePaymentTests(IntegrationTestFactory factory) : 
         plugin.RefundInstructions[2].AlreadyRefundedMinor.Should().Be(1000);
     }
 
+    /// <summary>A refund of the same order still waiting for its payout counts as already refunded: the gateway accepted it.</summary>
+    /// <returns>A task that completes when the test has run.</returns>
+    [Fact]
+    public async Task GatewayRefund_CountsThePendingRefundsOfTheOrderAsAlreadyRefunded()
+    {
+        var plugin = new FakePaymentPlugin { RefundResult = "gw-refund-1" };
+        var host = HostWith(plugin);
+        var admin = await AuthTestSeeds.AdminClientAsync(factory, host);
+        var (invoiceId, orderId) = await GatewaySessionPaidInvoiceAsync(host, quoteCurrency: null);
+        await StagePendingRefundAsync(host, invoiceId, HostedGateway, orderId, 10m);
+        await StagePendingRefundAsync(host, invoiceId, HostedGateway, $"other-order-{Guid.NewGuid():N}", 5m);
+
+        (await GatewayRefundAsync(admin, invoiceId, 4m)).StatusCode.Should().Be(HttpStatusCode.NoContent);
+
+        var instruction = plugin.RefundInstructions.Should().ContainSingle().Which;
+        instruction.AmountMinor.Should().Be(400);
+        instruction.AlreadyRefundedMinor.Should().Be(1000);
+    }
+
+    /// <summary>
+    /// A session charged in another currency is refunded in that currency, in proportion to its quote: 100 USD charged as
+    /// 39050.00 AMD; 40 USD sends 15620.00 AMD, and the remaining 60 USD sends the rest of the charge, with what the first
+    /// refund sent as already refunded, so the parts add up to exactly what was charged. The ledger keeps the invoice currency.
+    /// </summary>
+    /// <returns>A task that completes when the test has run.</returns>
+    [Fact]
+    public async Task GatewayRefundOfAConvertedSession_IsSentInTheChargeCurrency()
+    {
+        var plugin = new FakePaymentPlugin { RefundResult = "gw-refund-1" };
+        var host = HostWith(plugin);
+        var admin = await AuthTestSeeds.AdminClientAsync(factory, host);
+        var (invoiceId, _) = await GatewaySessionPaidInvoiceAsync(host, quoteCurrency: "USD");
+
+        (await GatewayRefundAsync(admin, invoiceId, 40m)).StatusCode.Should().Be(HttpStatusCode.NoContent);
+        plugin.RefundResult = "gw-refund-2";
+        (await GatewayRefundAsync(admin, invoiceId, 60m)).StatusCode.Should().Be(HttpStatusCode.NoContent);
+
+        plugin.RefundInstructions.Should().HaveCount(2);
+        plugin.RefundInstructions[0].AmountMinor.Should().Be(1562000);
+        plugin.RefundInstructions[0].AlreadyRefundedMinor.Should().Be(0);
+        plugin.RefundInstructions[1].AmountMinor.Should().Be(2343000);
+        plugin.RefundInstructions[1].AlreadyRefundedMinor.Should().Be(1562000);
+        (plugin.RefundInstructions[0].AmountMinor + plugin.RefundInstructions[1].AmountMinor).Should().Be(3905000);
+
+        using var scope = host.Services.CreateScope();
+        var refunds = await scope.ServiceProvider.GetRequiredService<IHostpanelDbContext>().Transactions.AsNoTracking()
+            .Where(t => t.InvoiceId == invoiceId && t.Source == TransactionSource.GatewayRefund)
+            .OrderBy(t => t.Id)
+            .Select(t => t.AmountOut)
+            .ToListAsync();
+        refunds.Should().Equal(40m, 60m);
+    }
+
+    /// <summary>
+    /// Two sessions of the same gateway paid the invoice at different rates: 40 USD through order A at 390.5 AMD and 60 USD
+    /// through order B at 400 AMD. A 40 USD refund already went back through order A. A refund through order B counts only
+    /// order B's refunds as already refunded, in order B's charge currency at order B's rate, and the ledger row it writes
+    /// names order B.
+    /// </summary>
+    /// <returns>A task that completes when the test has run.</returns>
+    [Fact]
+    public async Task GatewayRefundThroughOneOrder_IgnoresTheRefundsOfAnotherOrderOfTheSameGateway()
+    {
+        var plugin = new FakePaymentPlugin { RefundResult = "gw-refund-b" };
+        var host = HostWith(plugin);
+        var admin = await AuthTestSeeds.AdminClientAsync(factory, host);
+        var (invoiceId, orderA, orderB) = await TwoSessionPaidInvoiceAsync(host);
+
+        (await GatewayRefundAsync(admin, invoiceId, 10m)).StatusCode.Should().Be(HttpStatusCode.NoContent);
+
+        var instruction = plugin.RefundInstructions.Should().ContainSingle().Which;
+        instruction.GatewayOrderId.Should().Be(orderB);
+        instruction.AlreadyRefundedMinor.Should().Be(0);
+        instruction.AmountMinor.Should().Be(400000);
+
+        using var scope = host.Services.CreateScope();
+        var rows = await scope.ServiceProvider.GetRequiredService<IHostpanelDbContext>().Transactions.AsNoTracking()
+            .Where(t => t.InvoiceId == invoiceId && t.Source == TransactionSource.GatewayRefund)
+            .OrderBy(t => t.Id)
+            .Select(t => new { t.AmountOut, t.GatewayOrderId })
+            .ToListAsync();
+        rows.Select(r => r.GatewayOrderId).Should().Equal(orderA, orderB);
+        rows.Select(r => r.AmountOut).Should().Equal(40m, 10m);
+    }
+
+    /// <summary>
+    /// Seeds a 100 USD invoice paid through two sessions of the hosted gateway, each converted at its own rate: 40 USD
+    /// through order A charged as 15620.00 AMD (390.5) and the remaining 60 USD through order B charged as 24000.00 AMD
+    /// (400). 40 USD was already refunded through order A.
+    /// </summary>
+    /// <param name="host">The host whose database is seeded.</param>
+    /// <returns>The invoice id and both order ids; order B is the invoice's kept session.</returns>
+    private static async Task<(int InvoiceId, string OrderA, string OrderB)> TwoSessionPaidInvoiceAsync(
+        WebApplicationFactory<Program> host)
+    {
+        var clientId = await BillingTestSeeds.SeedClientAsync(host);
+        var now = TestMoments.Seeded;
+        var orderA = $"gw-order-a-{Guid.NewGuid():N}";
+        var orderB = $"gw-order-b-{Guid.NewGuid():N}";
+
+        using var scope = host.Services.CreateScope();
+        var context = scope.ServiceProvider.GetRequiredService<IHostpanelDbContext>();
+        var invoice = Invoice.Create(clientId, now.AddDays(7), "USD", now);
+        invoice.AddItem("Hosting", 100m, 1);
+        context.Invoices.Add(invoice);
+        await context.SaveChangesAsync(CancellationToken.None);
+
+        invoice.SetGatewaySession(HostedGateway, orderA, now.AddMinutes(-30));
+        context.Transactions.Add(invoice.AddPayment(
+            now.AddMinutes(-20), HostedGateway, $"gw-pay-a-{Guid.NewGuid():N}", 40m, 0m, null, TransactionSource.GatewayPayment));
+        context.GatewayChargeQuotes.Add(GatewayChargeQuote.Lock(
+            invoice.Id, HostedGateway, orderA, "USD", 40m, "AMD", "051", 390.5m, now.AddMinutes(-30)));
+
+        invoice.SetGatewaySession(HostedGateway, orderB, now.AddMinutes(-10));
+        context.Transactions.Add(invoice.Settle(HostedGateway, $"gw-pay-b-{Guid.NewGuid():N}", now.AddMinutes(-5), TransactionSource.GatewayPayment)!);
+        context.GatewayChargeQuotes.Add(GatewayChargeQuote.Lock(
+            invoice.Id, HostedGateway, orderB, "USD", 60m, "AMD", "051", 400m, now.AddMinutes(-10)));
+
+        context.Transactions.Add(invoice.AddRefund(
+            now, HostedGateway, $"gw-refund-a-{Guid.NewGuid():N}", 40m, 0m, null, addedToCredit: false,
+            TransactionSource.GatewayRefund, gatewayOrderId: orderA));
+        await context.SaveChangesAsync(CancellationToken.None);
+        return (invoice.Id, orderA, orderB);
+    }
+
+    /// <summary>A session whose quote does not convert from the invoice currency is not guessed at: refused, the gateway never called.</summary>
+    /// <returns>A task that completes when the test has run.</returns>
+    [Fact]
+    public async Task GatewayRefundOfAConvertedSession_WithAQuoteOfAnotherInvoiceCurrency_IsRefused()
+    {
+        var plugin = new FakePaymentPlugin { RefundResult = "gw-refund-1" };
+        var host = HostWith(plugin);
+        var admin = await AuthTestSeeds.AdminClientAsync(factory, host);
+        var (invoiceId, _) = await GatewaySessionPaidInvoiceAsync(host, quoteCurrency: "EUR");
+
+        var refused = await GatewayRefundAsync(admin, invoiceId, 40m);
+
+        refused.StatusCode.Should().Be(HttpStatusCode.Conflict);
+        (await refused.Content.ReadAsStringAsync()).Should().Contain(HostpanelErrorCodes.GATEWAY_REFUND_CONVERSION_AMBIGUOUS);
+        plugin.RefundInstructions.Should().BeEmpty();
+    }
+
+    /// <summary>Builds a host whose hosted gateway is <paramref name="plugin"/>.</summary>
+    /// <param name="plugin">The plugin registered for <see cref="HostedGateway"/>.</param>
+    /// <returns>The host.</returns>
+    private WebApplicationFactory<Program> HostWith(FakePaymentPlugin plugin)
+    {
+        var resolver = new FakePaymentPluginResolver();
+        resolver.Register(HostedGateway, plugin);
+        return factory.WithWebHostBuilder(builder =>
+            builder.ConfigureTestServices(services => services.AddSingleton<IPaymentPluginResolver>(resolver)));
+    }
+
+    /// <summary>
+    /// Seeds a 100 USD invoice settled through a session of the hosted gateway. With <paramref name="quoteCurrency"/> the
+    /// session was converted: a quote of that invoice currency charged it in AMD at 390.5 (39050.00 AMD for 100).
+    /// </summary>
+    /// <param name="host">The host whose database is seeded.</param>
+    /// <param name="quoteCurrency">The invoice currency the quote converts from, or <see langword="null"/> for no quote.</param>
+    /// <returns>The invoice id and the session's order id.</returns>
+    private static async Task<(int InvoiceId, string OrderId)> GatewaySessionPaidInvoiceAsync(
+        WebApplicationFactory<Program> host, string? quoteCurrency)
+    {
+        var clientId = await BillingTestSeeds.SeedClientAsync(host);
+        var now = TestMoments.Seeded;
+        var orderId = $"gw-order-{Guid.NewGuid():N}";
+
+        using var scope = host.Services.CreateScope();
+        var context = scope.ServiceProvider.GetRequiredService<IHostpanelDbContext>();
+        var invoice = Invoice.Create(clientId, now.AddDays(7), "USD", now);
+        invoice.AddItem("Hosting", 100m, 1);
+        context.Invoices.Add(invoice);
+        await context.SaveChangesAsync(CancellationToken.None);
+        invoice.SetGatewaySession(HostedGateway, orderId, now);
+        context.Transactions.Add(invoice.Settle(HostedGateway, $"gw-pay-{Guid.NewGuid():N}", now, TransactionSource.GatewayPayment)!);
+        if (quoteCurrency is not null)
+        {
+            context.GatewayChargeQuotes.Add(GatewayChargeQuote.Lock(
+                invoice.Id, HostedGateway, orderId, quoteCurrency, 100m, "AMD", "051", 390.5m, now));
+        }
+
+        await context.SaveChangesAsync(CancellationToken.None);
+        return (invoice.Id, orderId);
+    }
+
+    /// <summary>Stages a gateway refund the plugin answered as pending, as the refund use case does.</summary>
+    /// <param name="host">The host whose database is seeded.</param>
+    /// <param name="invoiceId">The invoice.</param>
+    /// <param name="module">The plugin id.</param>
+    /// <param name="orderId">The gateway order the refund belongs to.</param>
+    /// <param name="amount">The amount reserved, in the invoice currency.</param>
+    /// <returns>A task that completes once saved.</returns>
+    private static async Task StagePendingRefundAsync(
+        WebApplicationFactory<Program> host, int invoiceId, string module, string orderId, decimal amount)
+    {
+        using var scope = host.Services.CreateScope();
+        var context = scope.ServiceProvider.GetRequiredService<IHostpanelDbContext>();
+        context.PendingGatewayRefunds.Add(PendingGatewayRefund.Create(
+            invoiceId, module, orderId, $"rf-{Guid.NewGuid():N}", amount, (long)(amount * 100), 0,
+            paymentTransactionId: null, gatewayReference: $"gw-{Guid.NewGuid():N}", claimUrl: null, notes: null,
+            TestMoments.Seeded));
+        await context.SaveChangesAsync(CancellationToken.None);
+    }
+
     /// <summary>Asks for a gateway refund of <paramref name="amount"/>.</summary>
     /// <param name="admin">An admin HTTP client.</param>
     /// <param name="invoiceId">The invoice.</param>

@@ -24,6 +24,9 @@ public sealed class SshPublicKey
     /// <summary>The only algorithm accepted.</summary>
     public const string Algorithm = "ssh-ed25519";
 
+    /// <summary>Longest a <see cref="Canonical"/> line can be: the algorithm name, a space and the base64 of a 51 byte blob is 80 characters.</summary>
+    public const int MaxCanonicalLength = 128;
+
     /// <summary>Upper bound on input length; a real line is under 120 characters.</summary>
     private const int MaxInputLength = 1024;
 

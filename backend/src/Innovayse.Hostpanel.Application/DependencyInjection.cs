@@ -5,10 +5,12 @@ using Innovayse.Hostpanel.Application.Admin.Plugins.Common;
 using Innovayse.Hostpanel.Application.Billing.Common;
 using Innovayse.Hostpanel.Application.Billing.Currencies.Common;
 using Innovayse.Hostpanel.Application.Campaigns.Common;
+using Innovayse.Hostpanel.Application.Certificates.Common;
 using Innovayse.Hostpanel.Application.Clients.Commands.AcceptInvitation;
 using Innovayse.Hostpanel.Application.Common;
 using Innovayse.Hostpanel.Application.Common.Limits;
 using Innovayse.Hostpanel.Application.Fraud.Common;
+using Innovayse.Hostpanel.Application.Notifications.Channels;
 using Innovayse.Hostpanel.Application.Plugins.Common;
 using Innovayse.Hostpanel.Application.Provisioning.Common;
 using Innovayse.Hostpanel.Application.Services.Common;
@@ -49,6 +51,21 @@ public static class DependencyInjection
         // One pass of the fulfilment dispatch, run by the scheduled chain and by the pass kicked after a payment.
         services.AddScoped<FulfilmentDispatcher>();
 
+        // The notification channels: the outbox the event handlers and the contact form write to, and one pass of its
+        // dispatch. The contact form announces an enquiry through the same outbox, so no channel is built in.
+        services.AddScoped<NotificationOutbox>();
+        services.AddScoped<ClientNotificationAddresses>();
+        services.AddScoped<ClientNotificationRecipients>();
+        services.AddScoped<SignOnEmailChangeDetector>();
+        services.AddScoped<MyNotificationConsentReader>();
+        services.AddScoped<NotificationDispatcher>();
+
+        // The accounting sync: one pass of its dispatch, and the document reader the dispatch and the plugin host API share.
+        services.AddScoped<BillingDocumentReader>();
+        services.AddScoped<AccountingEventDispatcher>();
+        services.AddScoped<DeletedBillingDocumentKeeper>();
+        services.AddScoped<PluginBillingDocumentsService>();
+
         // Resolves which clients a campaign's segments reach, for the audience count and for fixing the recipients.
         services.AddScoped<CampaignAudience>();
 
@@ -57,7 +74,13 @@ public static class DependencyInjection
 
         // Asks the enabled fulfilment plugins to cap a refund before any money moves.
         services.AddScoped<RefundAdviser>();
+
+        // Asks a payment plugin about a refund it accepted but pays out later, for the scheduled pass and its read requests.
+        services.AddScoped<PendingGatewayRefundSettler>();
         services.AddScoped<GatewayPaymentCanceller>();
+
+        // Picks the currency and rate a gateway charges when it cannot charge the payer's currency.
+        services.AddScoped<GatewayCurrencyConversion>();
 
         // The one namer of stored gateway ids, shared by the payment method names route and the invoice PDF.
         services.AddScoped<PaymentGatewayNames>();
@@ -71,8 +94,24 @@ public static class DependencyInjection
         // Decides whether a service's server is a hosting panel or a virtual server platform and sends the provisioning lifecycle to it.
         services.AddScoped<ServiceProvisioningRouter>();
         services.AddScoped<VirtualServerTargetResolver>();
+        services.AddScoped<ClientForcePowerOffPolicy>();
+        services.AddScoped<ServiceWipeGuard>();
+        // At most one create, package change, reinstall, rebuild, suspend, unsuspend or terminate of a service in flight at a time.
+        services.AddScoped<ServiceLifecycleGuard>();
+
+        // Certificates sold through certificate plugins: the target of a use case, the product lookup, placing and refreshing an
+        // order without ever buying twice, and ending one at the authority.
+        services.AddScoped<CertificateTargetResolver>();
+        services.AddScoped<CertificateProductCatalog>();
+        services.AddScoped<CertificateOrderProcessor>();
+        services.AddScoped<CertificateRetirement>();
         services.AddScoped<VirtualServerRebuildImages>();
         services.AddScoped<VirtualServerServerResolver>();
+        services.AddScoped<LicenceTargetResolver>();
+        services.AddScoped<LicenceOperations>();
+        services.AddScoped<LicenceServerResolver>();
+        services.AddScoped<ProductLocationCatalog>();
+        services.AddScoped<ProductSshKeyPolicy>();
 
         // The connection state of plugin integrations (IPluginStatus), cached and worded for the Integrations page.
         services.AddScoped<PluginConnectionReader>();

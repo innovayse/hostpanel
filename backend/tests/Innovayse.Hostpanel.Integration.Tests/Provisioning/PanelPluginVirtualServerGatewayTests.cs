@@ -288,6 +288,63 @@ public sealed class PanelPluginVirtualServerGatewayTests(IntegrationTestFactory 
         context.Reason.Should().Be("Cancelled");
     }
 
+    /// <summary>A plugin that declares the scheduled terminate is terminated through it, and the date it answers reaches the caller.</summary>
+    /// <returns>A task that completes when the assertions have run.</returns>
+    [Fact]
+    public async Task Terminate_ScheduledPlugin_UsesTheScheduledTerminateAndAnswersTheDateAsync()
+    {
+        using var harness = await PanelPluginHarness.CreateAsync(factory, typeof(FakeVirtualServerScheduledTerminatePlugin));
+        var removal = TestMoments.Seeded.AddMonths(1);
+        harness.VirtualServerScript.ScheduledTerminate = ValueResult<VirtualServerTermination, PanelRefusalReason>.Done(new VirtualServerTermination(removal));
+        harness.VirtualServerScript.Terminate = PanelActionResult.Refused(PanelRefusalReason.AccessDenied);
+
+        var termination = await harness.Gateway().TerminateAsync(new TerminateAccountOrder(7, "vm-7", "Cancelled"), CancellationToken.None);
+
+        termination.RemovalScheduledAt.Should().Be(removal);
+        var context = harness.VirtualServerScript.Received.Should().ContainSingle().Which.Should().BeOfType<PanelTerminateContext>().Which;
+        context.Service.Should().Be(new PanelService(7, "vm-7"));
+        context.Reason.Should().Be("Cancelled");
+    }
+
+    /// <summary>A scheduled terminate that answers a server already gone, with no date, leaves no date.</summary>
+    /// <returns>A task that completes when the assertions have run.</returns>
+    [Fact]
+    public async Task Terminate_ScheduledPlugin_AlreadyRemoved_AnswersNoDateAsync()
+    {
+        using var harness = await PanelPluginHarness.CreateAsync(factory, typeof(FakeVirtualServerScheduledTerminatePlugin));
+        harness.VirtualServerScript.ScheduledTerminate = ValueResult<VirtualServerTermination, PanelRefusalReason>.AlreadyDone(VirtualServerTermination.Removed);
+
+        var termination = await harness.Gateway().TerminateAsync(new TerminateAccountOrder(7, "vm-7", "Cancelled"), CancellationToken.None);
+
+        termination.RemovalScheduledAt.Should().BeNull();
+    }
+
+    /// <summary>A refused scheduled terminate throws the reason's code, so the service stays as it was.</summary>
+    /// <returns>A task that completes when the assertions have run.</returns>
+    [Fact]
+    public async Task Terminate_ScheduledPlugin_Refused_ThrowsTheReasonsCodeAsync()
+    {
+        using var harness = await PanelPluginHarness.CreateAsync(factory, typeof(FakeVirtualServerScheduledTerminatePlugin));
+        harness.VirtualServerScript.ScheduledTerminate = ValueResult<VirtualServerTermination, PanelRefusalReason>.Refused(PanelRefusalReason.AccessDenied);
+
+        var act = () => harness.Gateway().TerminateAsync(new TerminateAccountOrder(7, "vm-7", "Cancelled"), CancellationToken.None);
+
+        (await act.Should().ThrowAsync<DomainRuleException>()).Which.Code.Should().Be(HostpanelErrorCodes.PANEL_ACCESS_DENIED);
+    }
+
+    /// <summary>A plugin without the scheduled terminate is terminated with the plain terminate, and the server is gone at once, so no date.</summary>
+    /// <returns>A task that completes when the assertions have run.</returns>
+    [Fact]
+    public async Task Terminate_PlainPlugin_UsesThePlainTerminateAndAnswersNoDateAsync()
+    {
+        using var harness = await PanelPluginHarness.CreateAsync(factory, typeof(FakeVirtualServerPlugin));
+
+        var termination = await harness.Gateway().TerminateAsync(new TerminateAccountOrder(7, "vm-7", "Cancelled"), CancellationToken.None);
+
+        termination.RemovalScheduledAt.Should().BeNull();
+        harness.VirtualServerScript.Received.Should().ContainSingle().Which.Should().BeOfType<PanelTerminateContext>();
+    }
+
     /// <summary>A refusal with a reason throws the reason's code for every account action.</summary>
     /// <param name="action">The action's name.</param>
     /// <returns>A task that completes when the assertions have run.</returns>

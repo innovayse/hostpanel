@@ -197,8 +197,6 @@ Unset or misspelled SMTP_ENCRYPTION stops the API on startup and names this key 
   { name: 'DEPARTMENT_BILLING_EMAIL', type: 'string', default: 'billing@example.com', description: 'Billing department email on first install. Tiers: all.' },
   { name: 'DEPARTMENT_SALES_EMAIL', type: 'string', default: 'sales@example.com', description: 'Sales department email on first install. Tiers: all.' },
   { name: 'DEPARTMENT_GENERAL_EMAIL', type: 'string', default: 'hello@example.com', description: 'General department email on first install. Tiers: all.' },
-  { name: 'TELEGRAM_BOT_TOKEN', type: 'secret', default: '', description: 'Telegram bot token for contact form notifications. Both or neither: half a pair refuses startup. Tiers: all.' },
-  { name: 'TELEGRAM_CHAT_ID', type: 'string', default: '', description: 'Telegram chat ID, optional pair. Set both or neither. Tiers: all.' },
   { name: 'HMRC_VAT_CLIENT_ID', type: 'string', default: '', description: 'Client id of the application registered with the UK tax authority, needed to check UK VAT numbers (EU numbers need nothing). Set it with the secret or leave both empty: half a pair refuses startup. Tiers: all.' },
   { name: 'HMRC_VAT_CLIENT_SECRET', type: 'secret', default: '', description: 'Client secret of that application. Tiers: all.' },
 ]" />
@@ -244,8 +242,12 @@ The following settings are set directly on the API service in a compose override
 | `RateLimit__Strict__WindowSeconds` | `60` | Strict window length in seconds |
 | `RateLimit__SshKeys__PermitLimit` | `20` | SSH key endpoints limit per window |
 | `RateLimit__SshKeys__WindowSeconds` | `60` | SSH key window length in seconds |
-| `RateLimit__VirtualServer__PermitLimit` | `30` | Virtual server actions limit per window (power, rebuild, root password, console, usage, images) |
+| `RateLimit__VirtualServer__PermitLimit` | `30` | Virtual server actions limit per window (power, root password, console, usage, images) |
 | `RateLimit__VirtualServer__WindowSeconds` | `60` | Virtual server window length in seconds |
+| `RateLimit__LicenceRebind__PermitLimit` | `5` | Licence address changes a client may make per window |
+| `RateLimit__LicenceRebind__WindowSeconds` | `3600` | Licence address change window length in seconds |
+| `RateLimit__ServiceWipe__PermitLimit` | `5` | Reinstalls and rebuilds a client may start per window |
+| `RateLimit__ServiceWipe__WindowSeconds` | `3600` | Reinstall and rebuild window length in seconds |
 | `RateLimit__HostingResources__PermitLimit` | `10` | Limit per window for what a plugin changes on a client's hosting (websites and databases). Counted per plugin and client account |
 | `RateLimit__HostingResources__WindowSeconds` | `60` | Hosting changes window length in seconds |
 | `RateLimit__PluginOrderRead__PermitLimit` | `6` | Limit per window for the reads a payment plugin's callback may ask the host for. Counted per plugin and gateway order |
@@ -327,6 +329,16 @@ Order numbering, invoice and retry settings are not in <code>.env</code>. Set th
 | `InvoicePdf__MaxConcurrentRenders` | `4` | Concurrent PDF renders |
 | `InvoicePdf__MaxRenderWaitSeconds` | `10` | Seconds a download waits for a free render slot before answering 503 with Retry-After. |
 
+### Scheduled job hours (compose override only)
+
+<Callout type="note">
+The hour of the daily free trial run is not in <code>.env</code>. To change it, set it directly on the API service in a compose override.
+</Callout>
+
+| Setting | Default | Description |
+|---|---|---|
+| `ScheduledJobs__ProcessTrialsHour` | `6` | UTC hour (0-23) of the daily Process Trials job, which sends trial reminders and converts or terminates ended trials. A value outside this range stops the API at startup. |
+
 ### Instance limits (compose override or `.env`) {#instance-limits}
 
 Optional caps for an operator who runs Hostpanel for others. Both are empty by default, which means no limit: an installation that sets nothing behaves as it always did. In the compose files they come from `LIMITS_MAX_CLIENTS` and `LIMITS_MAX_PRODUCTS` in `.env`.
@@ -367,7 +379,7 @@ All these settings control the public-facing storefront and have NUXT_PUBLIC_POR
   { name: 'NUXT_PUBLIC_PORTAL_BRAND_ACCENT', type: 'string', default: '', description: 'Accent brand colour (#rrggbb). Tiers: all.' },
   { name: 'NUXT_PUBLIC_PORTAL_BRAND_FONT_HEADING', type: 'string', default: '', description: 'Heading font: inter, noto-sans-armenian, noto-serif-armenian or system. Tiers: all.' },
   { name: 'NUXT_PUBLIC_PORTAL_BRAND_FONT_BODY', type: 'string', default: '', description: 'Body font. Tiers: all.' },
-  { name: 'NUXT_PUBLIC_PORTAL_GTM_ID', type: 'string', default: '', description: 'Google Tag Manager container ID. Waits for cookie consent. Admin Settings wins. Tiers: all.' },
+  { name: 'NUXT_PUBLIC_PORTAL_ANALYTICS_SCRIPT_URL', type: 'string', default: '', description: 'https:// address of the analytics script. Waits for cookie consent; its origin must be in EDGE_CLIENT_CSP_SOURCES. Admin Settings wins. Tiers: all.' },
   { name: 'NUXT_PUBLIC_PORTAL_CHAT_BASE_URL', type: 'string', default: '', description: 'Live chat server URL. Also a build-time ARG (baked into the image). Tiers: all.' },
   { name: 'NUXT_PUBLIC_PORTAL_CHAT_WEBSITE_TOKEN', type: 'string', default: '', description: 'Chat widget token (default language). Tiers: all.' },
   { name: 'NUXT_PUBLIC_PORTAL_CHAT_WEBSITE_TOKEN_RU', type: 'string', default: '', description: 'Chat widget token (Russian). Tiers: all.' },
@@ -494,7 +506,6 @@ The API validates secrets and key settings before it accepts any request. If a c
 |---|---|---|
 | Secret still CHANGE_ME or too short | JWT_SECRET, ENCRYPTION_KEY, POSTGRES_PASSWORD, RABBITMQ_PASSWORD or a configured HOSTPANEL_BACKCHANNEL_LOGOUT_KEY holds a placeholder or is too short. | Generate a real value with openssl rand. |
 | SMTP_ENCRYPTION invalid | Value is unset, misspelled or not one of tls, ssl, none. | Set it to the correct value. |
-| Only one of an optional pair is set | TELEGRAM_BOT_TOKEN set but TELEGRAM_CHAT_ID empty, or vice versa. | Set both or clear both. |
 | CLIENT_HOSTPANEL_SECRET missing | AUTH_MODE=sso but CLIENT_HOSTPANEL_SECRET is empty. | Set the secret or switch to AUTH_MODE=local. |
 | HOSTPANEL_BACKCHANNEL_LOGOUT_KEY too short | Value is shorter than 16 characters on a deployed host. | Generate with openssl rand -hex 24. |
 | Order setting invalid | Orders__NumberPrefix and Orders__NumberDigits cannot produce a valid order number, Orders__InvoicePaymentTermDays is out of range (0-365), or Orders__RetryLeaseMinutes is out of range (1 to 1440). | Correct the values in the compose override. |

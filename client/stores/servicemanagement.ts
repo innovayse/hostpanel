@@ -19,6 +19,7 @@ import type { CancellationType } from '~/types/cancellationtype'
 import type { HostingInfo } from '~/types/hostinginfo'
 import type { ClientService } from '~/types/clientservice'
 import type { PanelLoginDetails } from '~/types/panellogindetails'
+import type { ProductLocation } from '~/types/productlocation'
 import type { ServiceInvoice } from '~/types/serviceinvoice'
 import type { ServiceInvoices } from '~/types/serviceinvoices'
 import { apiErrorCode, apiErrorMessage, PortalErrorCode } from '~/lib/errorHandler'
@@ -52,6 +53,15 @@ export const useServiceManagementStore = defineStore('serviceManagement', () => 
   const passwordSuccess = ref(false)
   /** The sentence for the last refused password change; empty when there is nothing to report. */
   const passwordError = ref('')
+
+  /** True while a reinstall request is in flight. */
+  const reinstalling = ref(false)
+
+  /** True once the panel accepted the reinstall of the service on screen. */
+  const reinstallSuccess = ref(false)
+
+  /** The API's sentence for the last refused reinstall; empty when none. */
+  const reinstallError = ref('')
 
   /** True while a cancellation request is in flight. */
   const cancelSubmitting = ref(false)
@@ -103,6 +113,8 @@ export const useServiceManagementStore = defineStore('serviceManagement', () => 
     passwordChanging.value = false
     passwordSuccess.value = false
     passwordError.value = ''
+    reinstallSuccess.value = false
+    reinstallError.value = ''
     cancelSubmitting.value = false
     cancelError.value = ''
     cancelDone.value = false
@@ -171,6 +183,27 @@ export const useServiceManagementStore = defineStore('serviceManagement', () => 
       cancelStatus.value = await api.fetchCancellationStatus(serviceId)
     } catch {
       cancelStatus.value = { pending: false }
+    }
+  }
+
+  /**
+   * Reinstalls the account of a service from its package; the panel wipes its data.
+   *
+   * @param serviceId - Service id.
+   * @returns How the attempt ended; on failure {@link reinstallError} holds the sentence to show.
+   */
+  const reinstall = async (serviceId: string): Promise<ActionOutcome> => {
+    reinstallError.value = ''
+    reinstalling.value = true
+    try {
+      await api.reinstallService(serviceId)
+      reinstallSuccess.value = true
+      return ActionOutcome.Succeeded
+    } catch (e: unknown) {
+      reinstallError.value = apiErrorMessage(e)
+      return ActionOutcome.Failed
+    } finally {
+      reinstalling.value = false
     }
   }
 
@@ -284,6 +317,20 @@ export const useServiceManagementStore = defineStore('serviceManagement', () => 
   }
 
   /**
+   * Names the locations the service's product allows, for the service screen's location line.
+   *
+   * @param serviceId - Service id.
+   * @returns The locations, in the product's order; empty when the product allows none or the read fails.
+   */
+  const fetchLocations = async (serviceId: string): Promise<ProductLocation[]> => {
+    try {
+      return await api.fetchServiceLocations(serviceId)
+    } catch {
+      return []
+    }
+  }
+
+  /**
    * Reads how the client signs in by hand to a service's panel, for a panel whose serving plugin cannot issue a single sign-on
    * address. A refusal leaves the sign-on sentence in {@link ssoError} as it was, so a panel that offers neither still says why.
    *
@@ -376,11 +423,16 @@ export const useServiceManagementStore = defineStore('serviceManagement', () => 
     hostingInfo,
     cancelStatus,
     loadService,
+    fetchLocations,
     loadHostingInfo,
     loadCancellationStatus,
     passwordChanging,
     passwordSuccess,
     passwordError,
+    reinstalling,
+    reinstallSuccess,
+    reinstallError,
+    reinstall,
     cancelSubmitting,
     cancelError,
     cancelDone,

@@ -131,13 +131,16 @@ public static class PluginLoader
     /// Registers the named HTTP client a plugin reaches the network through. Every plugin that does asks
     /// <see cref="IHttpClientFactory"/> for a client named after its own id; an unregistered name would silently get the
     /// factory's 100-second client with no handler, so each loaded plugin gets the generic plugin profile under its id: the
-    /// host names no vendor, and the contract with the plugin is only "your id is your client name".
+    /// host names no vendor, and the contract with the plugin is only "your id is your client name". The factory's request
+    /// logging is removed, as on the panel transport: a plugin's request address may carry a credential in its path or query
+    /// string (some vendor APIs put the API key or token there), and the logging handlers write the full address.
     /// </summary>
     /// <param name="services">The application service collection.</param>
     /// <param name="pluginId">The plugin id, which names the client.</param>
     internal static void RegisterHttpClient(IServiceCollection services, string pluginId)
     {
         services.AddHttpClient(pluginId, client => client.Timeout = HttpBackstopTimeouts.Plugin)
+            .RemoveAllLoggers()
             .AddNoRedirects()
             .AddPluginResilience();
     }

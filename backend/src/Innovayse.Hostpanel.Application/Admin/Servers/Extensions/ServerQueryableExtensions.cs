@@ -35,8 +35,8 @@ public static class ServerQueryableExtensions
     }
 
     /// <summary>
-    /// Keeps the servers that run any of the modules. Both sides are lower cased in SQL, so a row stored as <c>DirectAdmin</c> matches
-    /// the plugin id <c>directadmin</c>: <see cref="ServerModules.Same"/> in a query.
+    /// Keeps the servers that run any of the modules. Both sides are lower cased in SQL, so a row stored as <c>ExamplePanel</c> matches
+    /// the plugin id <c>examplepanel</c>: <see cref="ServerModules.Same"/> in a query.
     /// </summary>
     /// <param name="servers">The servers to narrow.</param>
     /// <param name="modules">The control panel module ids a server may run.</param>

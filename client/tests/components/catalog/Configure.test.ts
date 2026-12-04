@@ -98,4 +98,76 @@ describe('Configure', () => {
 
     expect(wrapper.emitted('continue')).toHaveLength(1)
   })
+
+  describe('licence address', () => {
+    it('shows no address field for a product that is not a licence', () => {
+      const wrapper = mountConfigure()
+
+      expect(wrapper.find('[data-testid="configure-licence"]').exists()).toBe(false)
+    })
+
+    it('asks for the address and keeps Continue off until it is typed', () => {
+      const wrapper = mountConfigure({ requiresLicenceBinding: true })
+
+      expect(wrapper.find('[data-testid="configure-licence-binding"]').exists()).toBe(true)
+      expect(wrapper.find('[data-testid="configure-continue"]').attributes('disabled')).toBeDefined()
+    })
+
+    it('keeps Continue off for a blank address', () => {
+      const wrapper = mountConfigure({ requiresLicenceBinding: true, licenceBinding: '   ' })
+
+      expect(wrapper.find('[data-testid="configure-continue"]').attributes('disabled')).toBeDefined()
+    })
+
+    it('reports what is typed, lets the order go on and names the address in the summary', async () => {
+      const wrapper = mountConfigure({ requiresLicenceBinding: true })
+
+      await wrapper.find('[data-testid="configure-licence-binding"]').setValue('203.0.113.7')
+      expect(wrapper.emitted('update:licenceBinding')?.[0]).toEqual(['203.0.113.7'])
+
+      await wrapper.setProps({ licenceBinding: '203.0.113.7' })
+      expect(wrapper.find('[data-testid="configure-continue"]').attributes('disabled')).toBeUndefined()
+      expect(wrapper.find('[data-testid="configure-summary-licence"]').text()).toContain('203.0.113.7')
+    })
+  })
+
+  describe('location', () => {
+    /** Two locations the client may choose from. */
+    const locations = [
+      { id: 'loc-fra', name: 'Frankfurt', countryCode: 'DE', city: 'Frankfurt', availablePlans: null },
+      { id: 'loc-ams', name: 'Amsterdam', countryCode: 'NL', city: null, availablePlans: null },
+    ]
+
+    it('shows no location choice when the product offers none', () => {
+      const wrapper = mountConfigure()
+
+      expect(wrapper.find('[data-testid="configure-locations"]').exists()).toBe(false)
+      expect(wrapper.find('[data-testid="configure-continue"]').attributes('disabled')).toBeUndefined()
+    })
+
+    it('lists the locations and keeps Continue off until one is chosen', async () => {
+      const wrapper = mountConfigure({ locations })
+
+      expect(wrapper.find('[data-testid="configure-location-loc-fra"]').text()).toContain('Frankfurt, DE')
+      expect(wrapper.find('[data-testid="configure-continue"]').attributes('disabled')).toBeDefined()
+
+      await wrapper.find('[data-testid="configure-location-loc-ams"]').trigger('click')
+
+      expect(wrapper.emitted('update:selectedLocation')?.[0]).toEqual(['loc-ams'])
+    })
+
+    it('lets the order go on and names the chosen location in the summary', () => {
+      const wrapper = mountConfigure({ locations, selectedLocation: 'loc-ams' })
+
+      expect(wrapper.find('[data-testid="configure-continue"]').attributes('disabled')).toBeUndefined()
+      expect(wrapper.find('[data-testid="configure-summary-location"]').text()).toContain('Amsterdam')
+    })
+
+    it('keeps Continue off with a notice when the locations could not be read', () => {
+      const wrapper = mountConfigure({ locationsUnavailable: true })
+
+      expect(wrapper.find('[data-testid="configure-locations-unavailable"]').exists()).toBe(true)
+      expect(wrapper.find('[data-testid="configure-continue"]').attributes('disabled')).toBeDefined()
+    })
+  })
 })

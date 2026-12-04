@@ -35,6 +35,8 @@ export interface ServicePanelPlugin {
   name: string
   /** The plugin's version when it ships an icon the admin plugin icon route serves, null when it ships none. */
   iconVersion: string | null
+  /** Whether the plugin declares the force power off capability, so the hard power off is offered only where the platform has one. */
+  supportsForcePowerOff: boolean
 }
 
 /** The provisioning server a service is hosted on, as far as it could be resolved. */
@@ -59,6 +61,10 @@ export interface ServiceAccount {
   password: string | null
   /** External provisioning reference (the hosting panel's account id). */
   provisioningRef: string | null
+  /** Whether the virtual server has no root password and is reached only with its SSH key; `password` is then always null. */
+  sshKeyOnly: boolean
+  /** The SSH public key the virtual server was ordered with, or null for none. Not a secret. */
+  sshPublicKey: string | null
 }
 
 /** What a service costs, how often and how it is paid for. */
@@ -117,6 +123,8 @@ export interface ServiceDetail {
   createdAt: string
   /** ISO 8601 termination timestamp, if terminated. */
   terminatedAt: string | null
+  /** ISO 8601 timestamp when the virtual server platform removes the terminated server, or null when it went with the termination. */
+  platformRemovalScheduledAt: string | null
   /** Internal admin notes. */
   adminNotes: string | null
   /** FK to the assigned server, if any. */
@@ -129,6 +137,10 @@ export interface ServiceDetail {
   billing: ServiceBillingTerms
   /** The automatic suspension and termination settings. */
   automation: ServiceAutomation
+  /** Id of the location the virtual server is created in, as the platform lists it; null for none or the platform's default. */
+  locationId: string | null
+  /** The address a licence service is bound to, stored before the licence is issued; null for every other service. */
+  licenceBinding: string | null
 }
 
 /** DTO for a cancellation request in the admin list. */
@@ -399,6 +411,8 @@ export interface AddExistingServicePayload {
   confirmUnverified: boolean
   /** The admin confirms a domain another live service already holds. */
   confirmSharedDomain: boolean
+  /** The location the account's virtual server lives in, for a product that offers a choice; null takes the product's own. */
+  locationId: string | null
 }
 
 /** The refusals of `POST /api/services/existing` that the admin can confirm past with a checkbox. */

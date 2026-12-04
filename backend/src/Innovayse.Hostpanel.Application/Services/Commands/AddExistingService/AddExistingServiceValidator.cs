@@ -1,6 +1,7 @@
 using FluentValidation;
 using Innovayse.Hostpanel.Application.Common.Validators;
 using Innovayse.Hostpanel.Application.Resources;
+using Innovayse.Hostpanel.Domain.Products;
 using Microsoft.Extensions.Localization;
 
 namespace Innovayse.Hostpanel.Application.Services.Commands.AddExistingService;
@@ -22,5 +23,10 @@ public sealed class AddExistingServiceValidator : LocalizedValidator<AddExisting
             .MaximumLength(253).WithMessage(L["HostingAccountDomainTooLong"]);
         RuleFor(x => x.Username).NotEmpty().WithMessage(L["ServiceUsernameRequired"])
             .MaximumLength(100).WithMessage(L["HostingAccountUsernameTooLong"]);
+
+        // Shape only: whether the product allows the location and the platform offers it is the handler's call.
+        RuleFor(x => x.LocationId)
+            .Must(id => id is null || (id.Length <= Product.LocationIdMaxLength && !string.IsNullOrWhiteSpace(id)))
+            .WithMessage(L["PlaceOrderItemLocationInvalid"]);
     }
 }

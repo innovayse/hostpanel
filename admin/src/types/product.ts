@@ -45,12 +45,29 @@ export interface Product {
   maxActiveServices: number | null
   /** Whether a client may hold only one live service of the product. */
   onePerClient: boolean
+  /** Choices handed to the provisioning panel's plugin with every create, by the keys the plugin documents. */
+  panelOptions: Record<string, string> | null
+  /** Whether a client may reinstall a service of the product from the client area. */
+  clientMayReinstall: boolean
+  /** Whether a service of the product is provisioned as a reseller account on the panel instead of an ordinary account. */
+  provisionAsReseller: boolean
+  /** Whether a client may cut the power of a virtual server of the product at once, without a guest shutdown. */
+  allowClientForcePowerOff: boolean
   /** The free-trial settings; the trial is off for a product that has none. */
   trial: ProductTrial
   /** Id of the image a virtual server of the product is created from, as the platform lists it; null when it names none. */
   imageId: string | null
   /** Ids of the images a client may rebuild a virtual server from; empty means every image the platform lists. */
   rebuildImageIds: string[]
+  /**
+   * Ids of the locations a virtual server of the product may be created in: empty leaves it to the platform's default, one fixes
+   * it, more lets the client choose at order time.
+   */
+  locationIds: string[]
+  /** The vendor's product id of a Licence product; null for every other type. */
+  licenceProductId: string | null
+  /** The certificate authority account (CA server) an Ssl product orders on; null when none is chosen or for every other type. */
+  certificateServerId: number | null
 }
 
 /** The free-trial settings of a product. */
@@ -199,12 +216,26 @@ export interface CreateProductPayload {
   maxActiveServices?: number
   /** Allows one live service per client; omitted keeps the stored setting on update. */
   onePerClient?: boolean
+  /** Panel options by key; an empty map clears them on update, omitted keeps them. */
+  panelOptions?: Record<string, string>
+  /** Lets a client reinstall a service of the product; omitted keeps the stored setting on update. */
+  clientMayReinstall?: boolean
+  /** Provisions a service of the product as a reseller account; omitted keeps the stored setting on update. Refused when the panel behind the server group has no reseller support. */
+  provisionAsReseller?: boolean
+  /** Lets a client cut the power of a virtual server of the product at once; omitted leaves it off on create. */
+  allowClientForcePowerOff?: boolean
   /** The free-trial settings; omitted creates the product with the trial off and the default settings. */
   trial?: ProductTrial
   /** Image a virtual server is created from; an empty string clears it on update, null or omitted keeps it. */
   imageId?: string | null
   /** Images a client may rebuild from; an empty list allows every platform image, omitted keeps the stored list. */
   rebuildImageIds?: string[]
+  /** Locations a virtual server may be created in; an empty list leaves it to the platform, omitted keeps the stored list. */
+  locationIds?: string[]
+  /** The vendor's product id of a Licence product, at most 200 characters; an empty string clears it on update, omitted keeps it. */
+  licenceProductId?: string | null
+  /** The certificate authority account (CA server) of an Ssl product; omitted or null keeps the stored one on update. */
+  certificateServerId?: number | null
 }
 
 /** Payload for updating an existing product. */
@@ -241,10 +272,24 @@ export interface UpdateProductPayload {
   maxActiveServices?: number
   /** Allows one live service per client; omitted keeps the stored setting on update. */
   onePerClient?: boolean
+  /** Panel options by key; an empty map clears them on update, omitted keeps them. */
+  panelOptions?: Record<string, string>
+  /** Lets a client reinstall a service of the product; omitted keeps the stored setting on update. */
+  clientMayReinstall?: boolean
+  /** Provisions a service of the product as a reseller account; omitted keeps the stored setting on update. Refused when the panel behind the server group has no reseller support. */
+  provisionAsReseller?: boolean
+  /** Lets a client cut the power of a virtual server of the product at once; omitted keeps the stored setting on update. */
+  allowClientForcePowerOff?: boolean
   /** The free-trial settings; omitted keeps the stored ones. */
   trial?: ProductTrial
   /** Image a virtual server is created from; an empty string clears it on update, null or omitted keeps it. */
   imageId?: string | null
   /** Images a client may rebuild from; an empty list allows every platform image, omitted keeps the stored list. */
   rebuildImageIds?: string[]
+  /** Locations a virtual server may be created in; an empty list leaves it to the platform, omitted keeps the stored list. */
+  locationIds?: string[]
+  /** The vendor's product id of a Licence product, at most 200 characters; an empty string clears it on update, omitted keeps it. */
+  licenceProductId?: string | null
+  /** The certificate authority account (CA server) of an Ssl product; omitted or null keeps the stored one on update. */
+  certificateServerId?: number | null
 }

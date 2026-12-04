@@ -69,6 +69,12 @@ public sealed class ServiceUnsuspendedHandler
         // operation has logged it for whoever has to bring the panel back in step.
         var outcome = await _hostedAccounts.UnsuspendAsync(
             new HostedAccountUnsuspension(HostedAccountTarget.Of(service)), ct);
+        if (outcome is HostedAccountOutcome.Busy)
+        {
+            // Nothing was sent: another lifecycle call of the service is in flight. The bus retries the delivery.
+            throw new ServiceLifecycleBusyException(service.Id);
+        }
+
         if (outcome is not HostedAccountOutcome.Updated)
         {
             return;

@@ -1,3 +1,4 @@
+using Hostpanel.Sdk.Plugins.Enums;
 using Hostpanel.Sdk.Plugins.Payment;
 using Innovayse.Hostpanel.Application.Billing.Common;
 using Innovayse.Hostpanel.Application.Billing.Common.Enums;
@@ -43,11 +44,19 @@ namespace Innovayse.Hostpanel.Application.Billing.Commands.RefundInvoicePayment;
 /// <see cref="Invoice.RefundClaimLease"/> runs out, so no blind retry returns the money twice. The claim also holds the
 /// refund's id (<see cref="Invoice.PendingRefundId"/>), saved before the gateway is called and sent to the plugin in a
 /// <see cref="RefundInstruction"/>; a retry of the same amount after the lease reuses it, so a plugin that passes it on as
-/// the gateway's idempotency key cannot refund twice. The instruction also carries what the ledger already holds as
-/// refunded through the gateway order (<see cref="RefundInstruction.AlreadyRefundedMinor"/>), so a gateway without an
+/// the gateway's idempotency key cannot refund twice. The instruction also carries what is already refunded through the
+/// gateway order, on the ledger or still waiting for its payout (<see cref="RefundInstruction.AlreadyRefundedMinor"/>). Both
+/// amounts are in the currency the session charged: a session converted at payment (<see cref="GatewayChargeQuote"/>) is
+/// refunded its proportional share of the charge, and one whose quote cannot be applied unambiguously is refused. A gateway without an
 /// idempotency key can tell a retry from a new partial refund, and the transaction id the plugin reported when the payment
 /// became paid (<see cref="RefundInstruction.TransactionId"/>), read from the ledger, <see langword="null"/> when the host
 /// holds only the order id.
+/// </para>
+/// <para>
+/// A plugin with <see cref="IPaymentRefundStatePlugin"/> may answer that the refund is pending (the payee claims it later,
+/// or the payout is queued). Nothing is recorded on the ledger then: a <see cref="PendingGatewayRefund"/> reserves the
+/// amount and the claim is released in the same save, and <see cref="PendingGatewayRefundSettler"/> records the refund once
+/// the plugin says it was paid out. Every other plugin is called through <c>RefundAsync</c> exactly as before.
 /// </para>
 /// </remarks>
 public sealed class RefundInvoicePaymentHandler
@@ -67,6 +76,9 @@ public sealed class RefundInvoicePaymentHandler
     /// <summary>Asks the enabled fulfilment plugins to cap the refund before any money moves.</summary>
     private readonly RefundAdviser _adviser;
 
+    /// <summary>Records a refund the plugin answered as pending, once per refund id.</summary>
+    private readonly PendingGatewayRefundSettler _pendingRefunds;
+
     /// <summary>The clock every moment in this handler is read from.</summary>
     private readonly IClock _clock;
 
@@ -78,6 +90,7 @@ public sealed class RefundInvoicePaymentHandler
     /// <param name="pluginResolver">Resolves the hosted-gateway plugin for the invoice's gateway.</param>
     /// <param name="clientCredit">Puts a CreditBalance refund on the client's balance in the same save as the ledger row.</param>
     /// <param name="adviser">Asks the enabled fulfilment plugins to cap the refund before any money moves.</param>
+    /// <param name="pendingRefunds">Records a refund the plugin answered as pending, once per refund id.</param>
     /// <param name="clock">The clock the current moment is read from.</param>
     /// <param name="logger">Structured logger.</param>
     public RefundInvoicePaymentHandler(
@@ -85,6 +98,7 @@ public sealed class RefundInvoicePaymentHandler
         IPaymentPluginResolver pluginResolver,
         IClientCredit clientCredit,
         RefundAdviser adviser,
+        PendingGatewayRefundSettler pendingRefunds,
         IClock clock,
         ILogger<RefundInvoicePaymentHandler> logger)
     {
@@ -92,6 +106,7 @@ public sealed class RefundInvoicePaymentHandler
         _pluginResolver = pluginResolver;
         _clientCredit = clientCredit;
         _adviser = adviser;
+        _pendingRefunds = pendingRefunds;
         _clock = clock;
         _logger = logger;
     }
@@ -107,7 +122,9 @@ public sealed class RefundInvoicePaymentHandler
     /// or more than the hosted gateway's payments still hold; <c>CLIENT_NOT_FOUND</c>
     /// when a CreditBalance refund has no client to credit; <c>INVOICE_TOP_UP_REFUND_MANUAL_ONLY</c> when a credit top-up is refunded any
     /// way but by hand; <c>CLIENT_CREDIT_INSUFFICIENT</c> when the client has already spent the credit a top-up put on the balance; <c>INVOICE_NOT_GATEWAY_PAID</c> when a
-    /// Gateway refund is asked for money no gateway took; <c>GATEWAY_REFUND_REFUSED</c> when the hosted gateway fails it; or
+    /// Gateway refund is asked for money no gateway took; <c>GATEWAY_REFUND_REFUSED</c> when the hosted gateway fails it;
+    /// <c>GATEWAY_REFUND_CONVERSION_AMBIGUOUS</c> when the session charged another currency and the refund cannot be converted
+    /// into it unambiguously; or
     /// <c>PAYMENT_PLUGIN_NOT_CONFIGURED</c> when the session's plugin is gone; <c>REFUND_ADVICE_UNAVAILABLE</c> when an
     /// enabled fulfilment plugin could not say how much may be refunded, or <c>REFUND_BLOCKED_BY_PLUGIN</c> when one allows
     /// none. A refund that lost
@@ -145,7 +162,9 @@ public sealed class RefundInvoicePaymentHandler
             return Result.FailureCode(HostpanelErrorCodes.INVOICE_REFUND_CONFLICT);
         }
 
-        if (cmd.Amount > invoice.RefundableAmount)
+        // A gateway refund still waiting for its payout holds its amount, so the same money is never refunded twice.
+        var reserved = await _context.ReservedByPendingRefundsAsync(invoice.Id, module: null, ct);
+        if (cmd.Amount > invoice.RefundableAmount - reserved)
         {
             return Result.FailureCode(HostpanelErrorCodes.INVOICE_REFUND_EXCEEDS_PAID);
         }
@@ -178,7 +197,7 @@ public sealed class RefundInvoicePaymentHandler
                 break;
 
             default:
-                gatewayOutcome = await RefundAtGatewayAsync(invoice, amount, now, refunds, ct);
+                gatewayOutcome = await RefundAtGatewayAsync(invoice, amount, now, notes, refunds, ct);
                 if (refunds.Count > 0)
                 {
                     await RecordGatewayRefundsAsync(invoice, refunds, now, notes);
@@ -239,17 +258,18 @@ public sealed class RefundInvoicePaymentHandler
     /// <param name="invoice">The paid invoice.</param>
     /// <param name="amount">The amount to refund, in the invoice currency.</param>
     /// <param name="now">The moment the refund begins; its claim and its parts carry it.</param>
+    /// <param name="notes">The operator's notes, kept with a refund that is paid out later.</param>
     /// <param name="refunded">Receives every refund the gateway issued, to be recorded.</param>
     /// <param name="ct">Cancellation token.</param>
-    /// <returns>Success once the whole amount is refunded, or the refusal code.</returns>
+    /// <returns>Success once the whole amount is refunded or handed to a pending record, or the refusal code.</returns>
     private async Task<Result> RefundAtGatewayAsync(
-        Invoice invoice, decimal amount, DateTimeOffset now, List<RefundOutcome> refunded, CancellationToken ct)
+        Invoice invoice, decimal amount, DateTimeOffset now, string? notes, List<RefundOutcome> refunded, CancellationToken ct)
     {
         // The stored hosted-gateway session took the money only when a payment was recorded through
         // it; a session kept after another path settled the invoice took none of it.
         if (invoice is { GatewayModule: { } module, GatewayOrderId: { } orderId } && invoice.WasPaidThrough(module))
         {
-            return await RefundAtHostedGatewayAsync(invoice, module, orderId, amount, now, refunded, ct);
+            return await RefundAtHostedGatewayAsync(invoice, module, orderId, amount, now, notes, refunded, ct);
         }
 
         // No other path takes gateway money: a payment that no hosted-gateway session recorded is
@@ -266,7 +286,8 @@ public sealed class RefundInvoicePaymentHandler
     /// <param name="gatewayOrderId">The gateway-side order the money was paid on.</param>
     /// <param name="amount">The amount to refund, in the invoice currency.</param>
     /// <param name="now">The moment the refund begins; its claim and its part carry it.</param>
-    /// <param name="refunded">Receives the refund the gateway issued, to be recorded.</param>
+    /// <param name="notes">The operator's notes, kept with a refund that is paid out later.</param>
+    /// <param name="refunded">Receives the refund the gateway issued, to be recorded; stays empty for a pending refund.</param>
     /// <param name="ct">Cancellation token.</param>
     /// <returns>Success once refunded, or the refusal code.</returns>
     private async Task<Result> RefundAtHostedGatewayAsync(
@@ -275,6 +296,7 @@ public sealed class RefundInvoicePaymentHandler
         string gatewayOrderId,
         decimal amount,
         DateTimeOffset now,
+        string? notes,
         List<RefundOutcome> refunded,
         CancellationToken ct)
     {
@@ -284,37 +306,89 @@ public sealed class RefundInvoicePaymentHandler
             return Result.FailureCode(HostpanelErrorCodes.PAYMENT_PLUGIN_NOT_CONFIGURED);
         }
 
-        // Money paid another way (a manual part payment, credit) cannot go back through this gateway.
-        if (amount > invoice.RefundableThrough(module))
+        // Money paid another way (a manual part payment, credit) cannot go back through this gateway, nor money a refund
+        // through it still waiting for its payout holds.
+        if (amount > invoice.RefundableThrough(module) - await _context.ReservedByPendingRefundsAsync(invoice.Id, module, ct))
         {
             return Result.FailureCode(HostpanelErrorCodes.INVOICE_REFUND_EXCEEDS_PAID);
         }
 
-        // Rounded to minor units once: the gateway is sent and the ledger records the same amount.
+        // Rounded to minor units once: the ledger records exactly this amount in the invoice currency.
         var amountMinor = CurrencyCode.ToMinorUnits(amount, invoice.Currency);
         var refundedAmount = CurrencyCode.FromMinorUnits(amountMinor, invoice.Currency);
+
+        // What is already refunded through this gateway order, so a gateway with no idempotency key can tell a retry of this
+        // refund from a new partial one: the gateway refunds on the ledger paid back on this order (the source is a property of
+        // the ledger row, not of the invoice's own payment line) and the refunds of this order the gateway accepted but has not
+        // paid out, or paid out without the invoice recording them. Only this order's refunds count, because the sum is sent
+        // in this order's charge currency at this order's rate; a refund of another order of the same gateway is not part of
+        // it. A ledger row from before the order was kept carries none and is counted, as it always was. A manual or credit
+        // refund moved no gateway money and is left out. Read before the claim: any refund recorded or handed off since the
+        // invoice was loaded changed the invoice row, so the claim save fails then.
+        var gatewayRefunds = await GatewayLedger(invoice.Id, module, TransactionSource.GatewayRefund)
+            .Where(t => t.GatewayOrderId == gatewayOrderId || t.GatewayOrderId == null)
+            .Select(t => t.AmountOut)
+            .ToListAsync(ct);
+        var pendingRefunds = await _context.PendingGatewayRefunds
+            .AsNoTracking()
+            .Where(PendingGatewayRefund.ReservesAmount)
+            .Where(r => r.InvoiceId == invoice.Id
+                && r.GatewayModuleId == module
+                && r.GatewayOrderId == gatewayOrderId)
+            .Select(r => r.Amount)
+            .ToListAsync(ct);
+        var alreadyRefundedInvoiceMinor = gatewayRefunds.Concat(pendingRefunds)
+            .Sum(refundedOut => CurrencyCode.ToMinorUnits(refundedOut, invoice.Currency));
+
+        // The gateway is sent amounts in the currency the session charged. A converted session was charged in its quote's
+        // currency, so both amounts are converted in proportion to the quote.
+        var gatewayAmounts = await ToGatewayAmountsAsync(invoice, module, gatewayOrderId, alreadyRefundedInvoiceMinor, amountMinor, ct);
+        if (gatewayAmounts.IsFailure)
+        {
+            return Result.FailureCode(gatewayAmounts.ErrorCode!);
+        }
+
+        var (gatewayAmountMinor, alreadyRefundedMinor) = gatewayAmounts.Value;
 
         // The id is saved with the claim, before the gateway is called, and is the gateway's idempotency key: a retry of
         // this refund after a timeout or a crash sends the same id and cannot refund twice.
         var refundId = await ClaimAsync(invoice, now, refundedAmount, ct);
 
-        // What the ledger already holds as refunded at this gateway, so a gateway with no idempotency key can tell a retry
-        // of this refund from a new partial one. The pending refund is not on the ledger until it is recorded, so it is
-        // never counted; a manual or credit refund moved no gateway money and is left out. The source is a property of the
-        // ledger row (Transaction), not of the invoice's own payment line, so the ledger is what is read.
-        var gatewayRefunds = await GatewayLedger(invoice.Id, module, TransactionSource.GatewayRefund)
-            .Select(t => t.AmountOut)
-            .ToListAsync(ct);
-        var alreadyRefundedMinor = gatewayRefunds.Sum(amountOut => CurrencyCode.ToMinorUnits(amountOut, invoice.Currency));
         var transactionId = await ReadPaymentTransactionIdAsync(invoice.Id, module, gatewayOrderId, ct);
+        var chargeCurrency = await _context.ChargeCurrencyNumericAsync(module, gatewayOrderId, invoice.Currency, ct);
+        var instruction = new RefundInstruction(gatewayOrderId, gatewayAmountMinor, refundId.ToString("N"), alreadyRefundedMinor)
+        {
+            TransactionId = transactionId,
+
+            // The currency the amounts above are in: the session's charge currency.
+            Currency = chargeCurrency,
+        };
         string reference;
         try
         {
             // CancellationToken.None on purpose: the claim is saved, so a caller that disconnects must not abandon a refund
-            // whose money may already be moving; the claim and its refund id make a later retry safe.
-            reference = await plugin.RefundAsync(
-                new RefundInstruction(gatewayOrderId, amountMinor, refundId.ToString("N"), alreadyRefundedMinor) { TransactionId = transactionId },
-                CancellationToken.None);
+            // whose money may already be moving; the claim and its refund id make a later retry safe. A plugin whose refunds
+            // can finish later answers a state; every other plugin is called exactly as before.
+            if (plugin is IPaymentRefundStatePlugin statePlugin)
+            {
+                var started = await statePlugin.StartRefundAsync(instruction, CancellationToken.None);
+                if (started.State == PaymentRefundState.Pending)
+                {
+                    await HandOffPendingRefundAsync(invoice, module, refundId, instruction, refundedAmount, started, now, notes);
+                    return Result.Success();
+                }
+
+                if (started.State != PaymentRefundState.Completed)
+                {
+                    throw new InvalidOperationException($"The plugin answered a refund it was asked to start with {started.State}.");
+                }
+
+                reference = started.GatewayReference;
+            }
+            else
+            {
+                reference = await plugin.RefundAsync(instruction, CancellationToken.None);
+            }
         }
         catch (Exception ex)
         {
@@ -324,8 +398,94 @@ public sealed class RefundInvoicePaymentHandler
             return Result.FailureCode(HostpanelErrorCodes.GATEWAY_REFUND_REFUSED);
         }
 
-        refunded.Add(new RefundOutcome(module, reference, refundedAmount));
+        refunded.Add(new RefundOutcome(module, reference, refundedAmount, gatewayOrderId));
         return Result.Success();
+    }
+
+    /// <summary>
+    /// Records a refund the plugin accepted but pays out later: a <see cref="PendingGatewayRefund"/> holds its amount as
+    /// reserved, and the invoice's claim is released in the same save, so the invoice can be refunded again (within what is
+    /// not reserved) and a later refund gets a new id. A repeat of the same refund id finds the record an earlier attempt
+    /// saved. The scheduled pass and the plugin's read requests record the refund on the ledger once it is paid out.
+    /// </summary>
+    /// <param name="invoice">The claimed invoice (tracked).</param>
+    /// <param name="module">The plugin id.</param>
+    /// <param name="refundId">The refund id the claim was taken with.</param>
+    /// <param name="instruction">The instruction the plugin was given.</param>
+    /// <param name="amount">The amount refunded, in the invoice currency.</param>
+    /// <param name="started">The plugin's pending answer.</param>
+    /// <param name="now">The moment the refund began.</param>
+    /// <param name="notes">The operator's notes, written to the ledger once the refund completes.</param>
+    /// <returns>A task that completes once the record and the released claim are saved.</returns>
+    private async Task HandOffPendingRefundAsync(
+        Invoice invoice,
+        string module,
+        Guid refundId,
+        RefundInstruction instruction,
+        decimal amount,
+        PaymentRefundResult started,
+        DateTimeOffset now,
+        string? notes)
+    {
+        await _pendingRefunds.FindOrStageAsync(
+            PendingGatewayRefund.Create(
+                invoice.Id, module, instruction.GatewayOrderId, instruction.RefundId, amount, instruction.AmountMinor,
+                instruction.AlreadyRefundedMinor, instruction.TransactionId, started.GatewayReference,
+                PendingGatewayRefundSettler.AcceptableClaimUrl(started), notes, now),
+            CancellationToken.None);
+        invoice.HandOffGatewayRefund(refundId);
+
+        // Not the caller's token: the gateway accepted the refund. A save that fails leaves the claim and its refund id, so a
+        // retry after the lease gets the same answer from the plugin and records it then.
+        await _context.SaveChangesAsync(CancellationToken.None);
+        _logger.LogInformation(
+            "Refund of invoice {InvoiceId} through {Module} is pending at the gateway; its amount is reserved.", invoice.Id, module);
+    }
+
+    /// <summary>
+    /// Converts a refund and what was already refunded into the minor units of the currency the gateway session charged. A
+    /// session opened in the invoice currency has no <see cref="GatewayChargeQuote"/> and is sent the invoice amounts as they
+    /// are. A converted session is sent its share of the charge: the cumulative refunded total is converted in proportion
+    /// to the quote (<see cref="GatewayChargeQuote.ToChargeMinor"/>), capped at the whole charge, and this refund is the
+    /// difference, so the parts of a refunded invoice add up to exactly what was charged.
+    /// </summary>
+    /// <param name="invoice">The paid invoice.</param>
+    /// <param name="module">The plugin id of the session.</param>
+    /// <param name="gatewayOrderId">The gateway-side order the money was paid on.</param>
+    /// <param name="alreadyRefundedMinor">What is already refunded through the gateway, in the invoice currency's minor units.</param>
+    /// <param name="amountMinor">This refund, in the invoice currency's minor units.</param>
+    /// <param name="ct">Cancellation token.</param>
+    /// <returns>
+    /// This refund and what was already refunded in the charge currency's minor units, or
+    /// <c>GATEWAY_REFUND_CONVERSION_AMBIGUOUS</c> when the session's quote does not convert from the invoice currency or the
+    /// refund is worth nothing in the charge currency; nothing is guessed.
+    /// </returns>
+    private async Task<Result<(long AmountMinor, long AlreadyRefundedMinor)>> ToGatewayAmountsAsync(
+        Invoice invoice, string module, string gatewayOrderId, long alreadyRefundedMinor, long amountMinor, CancellationToken ct)
+    {
+        // (module, order id) is unique, so this is the one quote of the session that took the money, if it was converted.
+        var quote = await _context.GatewayChargeQuotes
+            .AsNoTracking()
+            .FirstOrDefaultAsync(q => q.GatewayModuleId == module && q.GatewayOrderId == gatewayOrderId, ct);
+        if (quote is null)
+        {
+            return Result<(long AmountMinor, long AlreadyRefundedMinor)>.Success((amountMinor, alreadyRefundedMinor));
+        }
+
+        if (!string.Equals(quote.InvoiceCurrency, CurrencyCode.Normalise(invoice.Currency), StringComparison.Ordinal)
+            || quote.InvoiceAmountMinor <= 0)
+        {
+            return Result<(long AmountMinor, long AlreadyRefundedMinor)>.FailureCode(HostpanelErrorCodes.GATEWAY_REFUND_CONVERSION_AMBIGUOUS);
+        }
+
+        var alreadyCharge = quote.ToChargeMinor(alreadyRefundedMinor);
+        var refundCharge = quote.ToChargeMinor(alreadyRefundedMinor + amountMinor) - alreadyCharge;
+        if (refundCharge <= 0)
+        {
+            return Result<(long AmountMinor, long AlreadyRefundedMinor)>.FailureCode(HostpanelErrorCodes.GATEWAY_REFUND_CONVERSION_AMBIGUOUS);
+        }
+
+        return Result<(long AmountMinor, long AlreadyRefundedMinor)>.Success((refundCharge, alreadyCharge));
     }
 
     /// <summary>
@@ -404,7 +564,7 @@ public sealed class RefundInvoicePaymentHandler
                 {
                     _context.Transactions.Add(invoice.AddRefund(
                         now, refund.Gateway, refund.Reference, refund.Amount, 0m, notes, addedToCredit: false,
-                        source: TransactionSource.GatewayRefund));
+                        source: TransactionSource.GatewayRefund, gatewayOrderId: refund.GatewayOrderId));
                 }
             }
 

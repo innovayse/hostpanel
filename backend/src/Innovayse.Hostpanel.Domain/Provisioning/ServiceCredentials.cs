@@ -10,8 +10,8 @@ namespace Innovayse.Hostpanel.Domain.Provisioning;
 /// <param name="Password">Control-panel login password, or null when the panel never reveals a stored password.</param>
 /// <param name="Domain">Primary domain name associated with the account.</param>
 /// <param name="ServerIp">IPv4 address of the hosting server.</param>
-/// <param name="CpanelUrl">Full URL to the control panel login page for this account.</param>
-public record ServiceCredentials(string Username, string? Password, string Domain, string ServerIp, string CpanelUrl)
+/// <param name="PanelUrl">Full URL to the control panel login page for this account.</param>
+public record ServiceCredentials(string Username, string? Password, string Domain, string ServerIp, string PanelUrl)
 {
     /// <summary>Prints the record without its secret members; see <see cref="SecretMembers"/>.</summary>
     /// <param name="builder">The builder the generated <c>ToString</c> is assembling.</param>

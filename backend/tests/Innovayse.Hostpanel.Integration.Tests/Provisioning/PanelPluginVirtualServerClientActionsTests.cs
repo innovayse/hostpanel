@@ -4,6 +4,7 @@ using Hostpanel.Sdk.Plugins.Provisioning;
 using Hostpanel.Sdk.Plugins.Results;
 using Hostpanel.Sdk.Plugins.VirtualServers;
 using Innovayse.Hostpanel.Application.Common.Errors;
+using Innovayse.Hostpanel.Application.Provisioning.Common;
 using Innovayse.Hostpanel.Domain;
 using Innovayse.Hostpanel.Domain.Provisioning;
 using Innovayse.Hostpanel.Domain.Provisioning.Enums;
@@ -93,6 +94,62 @@ public sealed class PanelPluginVirtualServerClientActionsTests(IntegrationTestFa
         }
     }
 
+    /// <summary>The forced power off reaches the plugin's own operation, not the graceful stop, with the service, the reference and the stored server.</summary>
+    /// <returns>A task that completes when the assertions have run.</returns>
+    [Fact]
+    public async Task PowerOff_HandsThePluginTheServerAndTheReferenceAsync()
+    {
+        using var harness = await PanelPluginHarness.CreateAsync(factory, typeof(FakeVirtualServerPowerOffPlugin));
+
+        await harness.Gateway().PowerOffAsync(new VirtualServerOrder(ServiceId, ProvisioningRef), CancellationToken.None);
+
+        var context = harness.VirtualServerScript.Received.Should().ContainSingle().Which.Should().BeOfType<PanelAccountContext>().Which;
+        context.Server.ServerId.Should().Be(harness.Server.Id);
+        context.Server.Password.Should().Be(PanelPluginHarness.ServerPassword);
+        context.Service.Should().Be(new PanelService(ServiceId, ProvisioningRef));
+    }
+
+    /// <summary>A plugin that does not implement the capability answers not supported, and is never asked.</summary>
+    /// <returns>A task that completes when the assertions have run.</returns>
+    [Fact]
+    public async Task PowerOff_PluginWithoutTheCapability_IsNotSupportedAsync()
+    {
+        using var harness = await PanelPluginHarness.CreateAsync(factory, typeof(FakeVirtualServerPlugin));
+
+        var act = () => harness.Gateway().PowerOffAsync(new VirtualServerOrder(ServiceId, ProvisioningRef), CancellationToken.None);
+
+        (await act.Should().ThrowAsync<DomainRuleException>()).Which.Code.Should().Be(HostpanelErrorCodes.PANEL_OPERATION_NOT_SUPPORTED);
+        harness.VirtualServerScript.Received.Should().BeEmpty();
+    }
+
+    /// <summary>The answer to a forced power off is mapped onto the port the way every power action's is.</summary>
+    /// <param name="outcome">What the plugin answers.</param>
+    /// <param name="code">The code the host refuses with, or <see langword="null"/> for success.</param>
+    /// <returns>A task that completes when the assertions have run.</returns>
+    [Theory]
+    [InlineData(PanelOperationOutcome.Succeeded, null)]
+    [InlineData(PanelOperationOutcome.AlreadyApplied, null)]
+    [InlineData(PanelOperationOutcome.Pending, null)]
+    [InlineData(PanelOperationOutcome.NotFound, HostpanelErrorCodes.PANEL_ACCOUNT_NOT_FOUND)]
+    [InlineData(PanelOperationOutcome.NotSupported, HostpanelErrorCodes.PANEL_OPERATION_NOT_SUPPORTED)]
+    [InlineData(PanelOperationOutcome.Refused, HostpanelErrorCodes.PANEL_ACCESS_DENIED)]
+    public async Task PowerOff_AnswerIsMappedOntoThePortAsync(PanelOperationOutcome outcome, string? code)
+    {
+        using var harness = await PanelPluginHarness.CreateAsync(factory, typeof(FakeVirtualServerPowerOffPlugin));
+        harness.VirtualServerScript.PowerOff = new PanelActionResult(outcome, outcome is PanelOperationOutcome.Refused ? PanelRefusalReason.AccessDenied : null);
+
+        var act = () => harness.Gateway().PowerOffAsync(new VirtualServerOrder(ServiceId, ProvisioningRef), CancellationToken.None);
+
+        if (code is null)
+        {
+            await act.Should().NotThrowAsync();
+        }
+        else
+        {
+            (await act.Should().ThrowAsync<DomainRuleException>()).Which.Code.Should().Be(code);
+        }
+    }
+
     /// <summary>A rebuild hands the plugin the image and the requested password, and answers the requested one when the platform applied it.</summary>
     /// <returns>A task that completes when the assertions have run.</returns>
     [Fact]
@@ -109,6 +166,23 @@ public sealed class PanelPluginVirtualServerClientActionsTests(IntegrationTestFa
         context.ImageId.Should().Be("img-debian");
         context.RootPassword.Should().Be(RequestedPassword);
         context.Server.Password.Should().Be(PanelPluginHarness.ServerPassword);
+        context.SshPublicKey.Should().BeNull();
+    }
+
+    /// <summary>A rebuild hands the plugin the service's SSH public key again, since the rebuild erases the keys of the earlier install.</summary>
+    /// <returns>A task that completes when the assertions have run.</returns>
+    [Fact]
+    public async Task Rebuild_PassesTheServiceSshKeyToThePluginAsync()
+    {
+        const string key = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIOMqqnkVzrm0SdG6UOoqKLsabgH5C9okWi0dh2l9GKJl rebuild@test";
+        using var harness = await PanelPluginHarness.CreateAsync(factory, typeof(FakeVirtualServerPlugin));
+
+        await harness.Gateway().RebuildAsync(
+            new VirtualServerRebuildOrder(ServiceId, ProvisioningRef, "img-debian", RequestedPassword) { SshPublicKey = key },
+            CancellationToken.None);
+
+        var context = harness.VirtualServerScript.Received.Should().ContainSingle().Which.Should().BeOfType<VirtualServerRebuildContext>().Which;
+        context.SshPublicKey.Should().Be(key);
     }
 
     /// <summary>A password the platform generated because it could not set the requested one is the one answered, for a rebuild and for a reset.</summary>
@@ -127,6 +201,27 @@ public sealed class PanelPluginVirtualServerClientActionsTests(IntegrationTestFa
 
         rebuilt.Password.Should().Be("generated-secret-2");
         reset.Password.Should().Be("generated-secret-2");
+    }
+
+    /// <summary>
+    /// A platform that answers a rebuild or a reset with no root password applied none of the requested one: the gateway answers no
+    /// password and carries the flag, whatever password the plugin put next to it.
+    /// </summary>
+    /// <returns>A task that completes when the assertions have run.</returns>
+    [Fact]
+    public async Task RebuildAndReset_SshKeyOnly_AnswerNoPasswordAndCarryTheFlagAsync()
+    {
+        using var harness = await PanelPluginHarness.CreateAsync(factory, typeof(FakeVirtualServerPlugin));
+        var keyOnly = ValueResult<VirtualServerRootPassword, PanelRefusalReason>.Done(new VirtualServerRootPassword(null) { SshKeyOnly = true });
+        harness.VirtualServerScript.Rebuild = keyOnly;
+        harness.VirtualServerScript.ResetPassword = keyOnly;
+        var gateway = harness.Gateway();
+
+        var rebuilt = await gateway.RebuildAsync(new VirtualServerRebuildOrder(ServiceId, ProvisioningRef, "img-debian", RequestedPassword), CancellationToken.None);
+        var reset = await gateway.ResetRootPasswordAsync(new ChangeAccountPasswordOrder(ServiceId, ProvisioningRef, RequestedPassword), CancellationToken.None);
+
+        rebuilt.Should().Be(new VirtualServerPasswordDto(null, SshKeyOnly: true));
+        reset.Should().Be(new VirtualServerPasswordDto(null, SshKeyOnly: true));
     }
 
     /// <summary>A reset hands the plugin the requested password and answers it when the platform applied it.</summary>

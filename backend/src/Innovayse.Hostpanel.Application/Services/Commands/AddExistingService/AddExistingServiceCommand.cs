@@ -20,6 +20,11 @@ namespace Innovayse.Hostpanel.Application.Services.Commands.AddExistingService;
 /// never overrides a panel that answers the account is not there.
 /// </param>
 /// <param name="ConfirmSharedDomain">The admin confirms the domain although another service that is not terminated already holds it.</param>
+/// <param name="LocationId">
+/// The location the account's virtual server lives in, for a product that lets the client choose one; <see langword="null"/> takes
+/// the product's fixed location or none. Checked against the locations the product allows, whatever its status; the platform is not
+/// asked, since the server already exists.
+/// </param>
 public sealed record AddExistingServiceCommand(
     int ClientId,
     int ProductId,
@@ -30,4 +35,5 @@ public sealed record AddExistingServiceCommand(
     string Username,
     DateTimeOffset? StartedAt,
     bool ConfirmUnverified = false,
-    bool ConfirmSharedDomain = false);
+    bool ConfirmSharedDomain = false,
+    string? LocationId = null);

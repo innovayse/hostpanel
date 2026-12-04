@@ -84,6 +84,9 @@
 <data name="INVOICE_NOT_FOUND" xml:space="preserve">
     <value>Այդպիսի հաշիվ-ապրանքագիր չի գտնվել։</value>
   </data>
+<data name="PENDING_GATEWAY_REFUND_NOT_FOUND" xml:space="preserve">
+    <value>Այս հաշիվ-ապրանքագրում այդպիսի սպասվող վերադարձ չկա։</value>
+  </data>
 <data name="INVOICE_PDF_EXCEEDS_LIMIT" xml:space="preserve">
     <value>Այս փաստաթուղթն ունի ավելի շատ տողեր, քան թույլ է տալիս PDF-ի սահմանաչափը, ուստի այն հնարավոր չէ ներբեռնել PDF-ով։ Դիտեք այն էկրանին կամ խնդրեք ադմինիստրատորին մեծացնել PDF-ի տողերի սահմանաչափը։</value>
   </data>
@@ -396,6 +399,9 @@
 <data name="NO_ELIGIBLE_SERVER" xml:space="preserve">
     <value>Այս պահին այս ապրանքի ոչ մի սերվերում ծառայության համար տեղ չկա։ Կրկին փորձեք՝ տեղ ազատելուց կամ այս ապրանքի համար սերվեր ավելացնելուց հետո։</value>
   </data>
+<data name="PROVISIONING_PINNED_SERVER_MISSING" xml:space="preserve">
+    <value>Սերվերը, որին կցված էր այս ծառայությունը, այլևս գոյություն չունի, ուստի այն հնարավոր չէ ավտոմատ կարգավորել։ Մեր աշխատակիցները պետք է վերականգնեն սերվերը կամ ծառայությունը տեղափոխեն մեկ այլ սերվեր։</value>
+  </data>
 <data name="PROVISIONING_UPSTREAM_FAILED" xml:space="preserve">
     <value>Հոսթինգի սերվերը չավարտեց հաշվի ստեղծումը, ուստի ծառայությունը դեռ սպասման կարգավիճակում է։ Փորձեք կրկին մի քանի րոպեից, իսկ եթե սխալը կրկնվում է, դիմեք աջակցությանը։</value>
   </data>
@@ -471,6 +477,11 @@
   <data name="PRODUCT_BUNDLE_DOMAIN_PRODUCT_NOT_ALLOWED" xml:space="preserve">
     <value>Դոմենի արտադրանքը չի կարող լինել փաթեթի մաս։ Փոխարենը միացրեք փաթեթի դոմենը։</value>
   </data>
+  <data name="PRODUCT_LOCATION_INVALID" xml:space="preserve"><value>Այս վայրը հասանելի չէ այս ապրանքի համար։ Ընտրեք նշված վայրերից մեկը։</value></data>
+  <data name="PRODUCT_SSH_KEY_REQUIRED" xml:space="preserve"><value>Այս ապրանքի սերվերը ստեղծելու համար պահանջվում է SSH հանրային բանալի։ Ավելացրեք այն՝ շարունակելու համար։</value></data>
+  <data name="PRODUCT_SSH_KEY_INVALID" xml:space="preserve"><value>SSH հանրային բանալին անվավեր է։ Տեղադրեք հանրային բանալու տողը (ssh-ed25519 ...), երբեք՝ փակ բանալին։</value></data>
+  <data name="PRODUCT_RESELLER_NOT_SUPPORTED" xml:space="preserve"><value>Այս ապրանքը չի կարող ստեղծել վերավաճառողի հաշիվներ. սերվերների խմբի հետևում գտնվող պանելը չունի դրանք աջակցող պլագին։</value></data>
+  <data name="SERVICE_SSH_KEY_ONLY" xml:space="preserve"><value>Այս սերվերը root գաղտնաբառ չունի. հասանելի է միայն այն SSH բանալիով, որով ստեղծվել է։</value></data>
   <data name="PRODUCT_DOMAIN_SHAPE_INVALID" xml:space="preserve">
     <value>Դոմենի ապրանքն ունի ո՛չ հոսթինգի փաթեթ, ո՛չ սերվերների խումբ, ո՛չ փորձաշրջան. դրա վրա ոչինչ չի տրամադրվում, իսկ դոմենի գինը սահմանում է դոմենների գնացուցակը։</value>
   </data>
@@ -495,6 +506,9 @@
 <data name="PRODUCT_OPTION_COUNT_NOT_ALLOWED" xml:space="preserve">
     <value>Ընտրանիների այս խումբը պարունակում է մեկ ընտրանի, և այն արդեն կա։</value>
   </data>
+<data name="PRODUCT_OPTION_REQUIRED_NEEDS_OPTION" xml:space="preserve">
+    <value>Պարտադիր ընտրանիների խումբը պետք է պահպանի առնվազն մեկ ընտրանի։ Նախ խումբը դարձրեք ոչ պարտադիր կամ ջնջեք այն։</value>
+  </data>
 <data name="PRODUCT_OPTION_PRICE_NOT_ALLOWED" xml:space="preserve">
     <value>Տեքստային ընտրանին ազատ արժեք է և գին ունենալ չի կարող։</value>
   </data>
@@ -509,6 +523,9 @@
   </data>
 <data name="PRODUCT_OPTION_GROUP_ORDER_MISMATCH" xml:space="preserve">
     <value>Նոր դասավորությունում այս ապրանքի ընտրանքների յուրաքանչյուր խումբ ճիշտ մեկ անգամ նշված չէ, հավանաբար խմբերը փոխվել են։ Թարմացրեք ապրանքի էջը և խմբերը նորից դասավորեք։</value>
+  </data>
+<data name="PRODUCT_OPTION_ANSWER_INVALID" xml:space="preserve">
+    <value>Այս ապրանքի համար ընտրված ընտրանքները չեն համապատասխանում այն ամենին, ինչ այն այժմ առաջարկում է։ Թարմացրեք ապրանքի էջը, ստուգեք բոլոր պարտադիր ընտրանքները և թույլատրելի քանակները, ապա պատվիրեք նորից։</value>
   </data>
 <data name="SLIDE_NOT_FOUND" xml:space="preserve">
     <value>Այս սլայդն այլևս գոյություն չունի, հավանաբար այն ջնջվել է։ Թարմացրեք ցանկը և կրկին փորձեք։</value>
@@ -577,7 +594,7 @@
     <value>Այս սերվերի համար մուտքի հեշ պահպանված չէ, ուստի կապը հնարավոր չէ ստուգել։ Ավելացրեք մուտքի հեշը սերվերի կարգավորումներում և կրկին ստուգեք։</value>
   </data>
 <data name="SERVER_CONNECTION_NO_API_KEY" xml:space="preserve">
-    <value>Այս սերվերի համար API բանալի կամ մուտքի հեշ պահպանված չէ, ուստի կապը հնարավոր չէ ստուգել։ Ավելացրեք դրանցից մեկը սերվերի կարգավորումներում և կրկին ստուգեք։</value>
+    <value>Սերվերը չունի API հավատարմագրեր։</value>
   </data>
 <data name="SERVER_GROUP_NOT_FOUND" xml:space="preserve">
     <value>Սերվերների այս խումբն այլևս գոյություն չունի, հավանաբար այն ջնջվել է։ Թարմացրեք սերվերների խմբերի ցանկը և կրկին փորձեք։</value>
@@ -1021,6 +1038,12 @@
   <data name="SERVICE_NOT_ACTIVE" xml:space="preserve">
     <value>Ծառայությունը չկասեցվեց, քանի որ այն ակտիվ չէ։ Կասեցնել կարելի է միայն ակտիվ ծառայությունը։ Ստուգեք ծառայության կարգավիճակը, հնարավոր է՝ այն արդեն կասեցված կամ դադարեցված է։</value>
   </data>
+  <data name="SERVICE_NOT_IN_TRIAL" xml:space="preserve">
+    <value>Այս ծառայությունը ընթացիկ անվճար փորձաշրջանում չէ։</value>
+  </data>
+  <data name="SERVICE_TRIAL_DUE_DATE_FIXED" xml:space="preserve">
+    <value>Ընթացիկ անվճար փորձաշրջանում գտնվող ծառայության հաջորդ վճարման ամսաթիվը հնարավոր չէ փոխել։</value>
+  </data>
   <data name="SERVICE_TERMINATE_NOT_ALLOWED" xml:space="preserve">
     <value>Այս ծառայությունն արդեն դադարեցված է, դադարեցնելու այլևս ոչինչ չկա։</value>
   </data>
@@ -1198,6 +1221,9 @@
   <data name="GATEWAY_REFUND_REFUSED" xml:space="preserve">
     <value>Վճարային շլյուզը մերժել է վերադարձը կամ չի կարողացել այն կատարել։ Դրա միջոցով ոչինչ չի վերադարձվել։</value>
   </data>
+  <data name="GATEWAY_REFUND_CONVERSION_AMBIGUOUS" xml:space="preserve">
+    <value>Վճարումը գանձվել է այլ արժույթով, և այս վերադարձը հնարավոր չէ միանշանակ փոխարկել դրան։ Ոչինչ չի վերադարձվել․ վերադարձրեք այն ձեռքով։</value>
+  </data>
   <data name="REFUND_ADVICE_UNAVAILABLE" xml:space="preserve">
     <value>Կատարման պլագինը չկարողացավ նշել, թե այս հաշիվ-ապրանքագրից որքան կարելի է վերադարձնել, ուստի վերադարձ չի կատարվել։ Փորձեք կրկին ավելի ուշ։</value>
   </data>
@@ -1206,6 +1232,12 @@
   </data>
   <data name="GATEWAY_PAYMENT_MISMATCH" xml:space="preserve">
     <value>Վճարային շլյուզը հայտնել է գումար կամ արժույթ, որը չի համապատասխանում հաշիվ-ապրանքագրին, ուստի այն մնում է չվճարված։ Ստուգեք վճարումը շլյուզի հաշվում։</value>
+  </data>
+  <data name="GATEWAY_ORDER_ID_REUSED" xml:space="preserve">
+    <value>Վճարային շլյուզը պատասխանել է վճարումով, որն արդեն պատկանում է այլ գանձման, ուստի վճարում չի սկսվել։ Խնդրում ենք փորձել կրկին մի փոքր ուշ կամ ընտրել վճարման այլ եղանակ։</value>
+  </data>
+  <data name="GATEWAY_PAYMENT_DUE_CHANGED" xml:space="preserve">
+    <value>Այս հաշիվ-ապրանքագրի վճարման ենթակա գումարն աճել է ձեր վճարումը սկսելուց հետո, ուստի վճարումը չի կարող կիրառվել դրա նկատմամբ։ Գանձված գումարը պահվում է ձեր հաշվում (ավելացվել է ձեր վարկային մնացորդին կամ պահվում է մեր աշխատակիցների ստուգման համար), և մեր աշխատակիցները տեղեկացվել են։ Խնդրում ենք կապվել մեզ հետ՝ հաշվի մնացած մասը մարելու համար։</value>
   </data>
   <data name="INVOICE_NOT_DELETABLE" xml:space="preserve">
     <value>Հնարավոր է ջնջել միայն սևագիր կամ չեղարկված հաշիվ-ապրանքագիր, իսկ այս հաշիվ-ապրանքագիրն այլ կարգավիճակ ունի, ուստի ոչինչ չի ջնջվել։</value>
@@ -1227,12 +1259,6 @@
   </data>
   <data name="SERVICE_PANEL_SSO_URL_UPSTREAM_FAILED" xml:space="preserve">
     <value>Կառավարման վահանակի սեանսը չհաջողվեց սկսել. վահանակը վերադարձրել է հասցե, որը նրա սերվերում չէ, և այն չի օգտագործվել։ Փորձեք նորից, իսկ եթե կրկնվի, ստուգեք սերվերի վահանակի կարգավորումները։</value>
-  </data>
-  <data name="CPANEL_USERNAME_INVALID" xml:space="preserve">
-    <value>Հոսթինգի հաշվի օգտանունը cPanel-ի համար վավեր չէ։ Օգտագործեք փոքրատառ լատինական տառեր և թվեր, սկսեք տառով, առավելագույնը 16 նիշ։</value>
-  </data>
-  <data name="CPANEL_DOMAIN_INVALID" xml:space="preserve">
-    <value>Դոմենը վավեր դոմենային անուն չէ։ Ստուգեք այն և կրկին փորձեք։</value>
   </data>
   <data name="SERVICE_HOSTING_DETAILS_MISSING" xml:space="preserve">
     <value>Ծառայությունը դեռ չունի դոմեն կամ օգտանուն։ Նախ կարգավորեք հոսթինգի հաշիվը։</value>
@@ -1308,6 +1334,21 @@
   </data>
   <data name="PRODUCT_METADATA_INVALID" xml:space="preserve">
     <value>Ապրանքի մետատվյալները պետք է լինեն JSON օբյեկտ՝ ոչ ավելի, քան 16 ԿԲ։</value>
+  </data>
+  <data name="PRODUCT_PANEL_OPTIONS_INVALID" xml:space="preserve">
+    <value>Ապրանքի պանելի տարբերակներից մեկն ունի անթույլատրելի բանալի կամ արժեք, կամ դրանք չափազանց շատ են։ Բանալիները կազմված են տառերից, թվերից, կետերից, գծիկներից, երկու կետերից կամ ընդգծումներից։</value>
+  </data>
+  <data name="SERVICE_REINSTALL_UPSTREAM_FAILED" xml:space="preserve">
+    <value>Կառավարման պանելը չկարողացավ վերատեղադրել հաշիվը։ Փորձեք ավելի ուշ։</value>
+  </data>
+  <data name="SERVICE_REINSTALL_FORBIDDEN" xml:space="preserve">
+    <value>Այս ծառայությունը հնարավոր չէ վերատեղադրել հաճախորդի բաժնից։ Դիմեք աջակցությանը։</value>
+  </data>
+  <data name="SERVICE_WIPE_ALREADY_RUNNING" xml:space="preserve">
+    <value>Այս ծառայության վերատեղադրումն արդեն ընթացքի մեջ է կամ նոր է ավարտվել։ Սպասեք մի քանի րոպե և նորից փորձեք։</value>
+  </data>
+  <data name="SERVICE_LIFECYCLE_ALREADY_RUNNING" xml:space="preserve">
+    <value>Այս ծառայության վրա արդեն ընթանում է մեկ այլ գործողություն (ստեղծում, փաթեթի փոփոխություն, վերատեղադրում, կասեցում կամ դադարեցում)։ Սպասեք, մինչև այն ավարտվի, և նորից փորձեք։</value>
   </data>
   <data name="PRODUCT_GRACE_PERIOD_OUT_OF_RANGE" xml:space="preserve">
     <value>Արտոնյալ ժամկետը պետք է լինի 0-ից 365 օր։</value>
@@ -1663,6 +1704,12 @@
   <data name="SERVER_SELF_SIGNED_REQUIRES_SSL" xml:space="preserve">
     <value>Առանց SSL սերվերը չի կարող ընդունել ինքնաստորագրված վկայական։ Միացրեք SSL-ը կամ հանեք ինքնաստորագրված վկայականի նշումը։</value>
   </data>
+  <data name="SERVER_PLUGIN_SETTINGS_TOO_LONG" xml:space="preserve">
+    <value>Պլագինի սերվերային կարգավորումները չափազանց երկար են պահելու համար։ Կրճատեք արժեքները և կրկին պահեք։</value>
+  </data>
+  <data name="SERVER_PLUGIN_SETTING_INVALID" xml:space="preserve">
+    <value>Պլագինի սերվերային կարգավորումներից մեկն անհայտ է, բացակայում է կամ ունի անթույլատրելի արժեք։ Ստուգեք սերվերի պլագինի դաշտերը և կրկին պահեք։</value>
+  </data>
   <data name="SERVER_MODULE_UNKNOWN" xml:space="preserve">
     <value>Կառավարման վահանակի այս տեսակը հասանելի չէ։ Նախ տեղադրեք դրա պլագինը կամ ընտրեք այլ տեսակ։</value>
   </data>
@@ -1771,6 +1818,12 @@
   <data name="PLUGIN_MANIFEST_DOMAIN_FIELD_LENGTH_INVALID" xml:space="preserve">
     <value>Դոմենի դաշտի երկարության սահմանը բացասական է, կամ նվազագույն երկարությունը գերազանցում է առավելագույնը։</value>
   </data>
+  <data name="PLUGIN_MANIFEST_SERVER_SETTINGS_NOT_ALLOWED" xml:space="preserve">
+    <value>Պլագինը, որը չի հայտարարում ո՛չ մատակարարման վահանակի, ո՛չ վիրտուալ սերվերի հնարավորությունը, հայտարարում է սերվերի կարգավորումներ։</value>
+  </data>
+  <data name="PLUGIN_MANIFEST_SERVER_SETTING_KEY_INVALID" xml:space="preserve">
+    <value>Սերվերի կարգավորման բանալին ճիշտ ձևավորված չէ, երկու սերվերի կարգավորում ունեն նույն բանալին, կամ սերվերի կարգավորումը նշում է միացման դեր։</value>
+  </data>
   <data name="INTEGRATION_TEST_CONFIGURED" xml:space="preserve">
     <value>Բոլոր պարտադիր դաշտերը լրացված են։ Այս ստուգումը չի դիմում մատակարարին, ուստի նախքան վստահելը՝ իրական գործողությամբ համոզվեք, որ մուտքի տվյալները ճիշտ են։</value>
   </data>
@@ -1833,5 +1886,143 @@
   </data>
   <data name="INVOICE_CREDIT_NOTED_EXCEEDED" xml:space="preserve">
     <value>Հաշվում հաշվառված կրեդիտ նոտաների գումարը պակաս է, քան հանվելիք գումարը, ուստի կրեդիտ նոտան չհաջողվեց չեղարկել։ Թարմացրեք հաշիվը, որպեսզի տեսնեք դրա կրեդիտ նոտաները, և դիմեք աջակցությանը, եթե ընդհանուր գումարները սխալ են թվում։</value>
+  </data>
+  <data name="PHONE_NUMBER_INVALID" xml:space="preserve">
+    <value>Մուտքագրեք վավեր հեռախոսահամար՝ երկրի կոդով (օրինակ՝ +374 10 123456) կամ հասցեի երկրի ներքին ձևաչափով։</value>
+  </data>
+  <data name="LICENCE_BINDING_INVALID" xml:space="preserve">
+    <value>Մուտքագրեք հանրային IP հասցե կամ լրիվ հոսթի անուն, օրինակ՝ server.example.com։ Մասնավոր, տեղային և վերապահված հասցեները լիցենզիա ունենալ չեն կարող։</value>
+  </data>
+  <data name="LICENCE_PRODUCT_MISSING" xml:space="preserve">
+    <value>Այս լիցենզիայի ապրանքի համար մատակարարի ապրանք դեռ ընտրված չէ։ Ընտրեք այն ապրանքի կարգավորումներում։</value>
+  </data>
+  <data name="SERVICE_LICENCE_NO_SETUP" xml:space="preserve">
+    <value>Լիցենզիան կարգավորելու հոսթինգի տվյալներ չունի։ Այն թողարկվում է ավտոմատ՝ պատվերը վճարելուց հետո։</value>
+  </data>
+  <data name="SERVICE_NOT_LICENCE" xml:space="preserve">
+    <value>Այս ծառայությունը լիցենզիա չէ, ուստի գործողությունը չի կիրառվում։</value>
+  </data>
+  <data name="SERVER_NOT_LICENCE" xml:space="preserve">
+    <value>Այս սերվերը լիցենզիաների վերավաճառողի հաշիվ չէ, ուստի նրա լիցենզիայի ապրանքները չեն կիրառվում։</value>
+  </data>
+  <data name="SERVICE_LICENCE_UPSTREAM_FAILED" xml:space="preserve">
+    <value>Լիցենզիայի մատակարարը չավարտեց գործողությունը։ Փորձեք կրկին մի քանի րոպեից, իսկ եթե շարունակվի՝ դիմեք աջակցության։</value>
+  </data>
+  <data name="PANEL_ADDRESS_INVALID" xml:space="preserve">
+    <value>Լիցենզիայի մատակարարը չի ընդունում այս հասցեն։ Ստուգեք IP հասցեն կամ հոսթի անունը։</value>
+  </data>
+  <data name="PANEL_ADDRESS_TAKEN" xml:space="preserve">
+    <value>Լիցենզիայի մատակարարն արդեն ունի լիցենզիա այս հասցեի համար։ Օգտագործեք այլ հասցե կամ դիմեք աջակցության։</value>
+  </data>
+  <data name="NOTIFICATION_CONSENT_ADDRESS_MISSING" xml:space="preserve">
+    <value>Ձեր պրոֆիլում այս տեսակի հասցե չկա, որին կարելի է ծանուցումներ ուղարկել։ Նախ ավելացրեք այն։</value>
+  </data>
+  <data name="NOTIFICATION_CHANNEL_NOT_FOUND" xml:space="preserve">
+    <value>Այդ նույնացուցիչով ծանուցումների ալիքի հավելագրիչ տեղադրված չէ։</value>
+  </data>
+  <data name="NOTIFICATION_DELIVERY_NOT_FOUND" xml:space="preserve">
+    <value>Այդ նույնացուցիչով ծանուցման առաքում չկա։</value>
+  </data>
+  <data name="NOTIFICATION_DELIVERY_RETRY_CONFLICT" xml:space="preserve">
+    <value>Կարելի է կրկնել միայն ձախողված ծանուցման առաքումը։ Այս մեկը սպասման մեջ է, ուղարկվում է, առաքված է կամ բաց է թողնված։</value>
+  </data>
+  <data name="PANEL_CSR_INVALID" xml:space="preserve">
+    <value>Հավաստագրման կենտրոնը մերժեց հավաստագրի ստորագրման հարցումը (CSR)։ Ստեղծեք նոր CSR և ներկայացրեք կրկին։</value>
+  </data>
+  <data name="PANEL_DCV_METHOD_NOT_ALLOWED" xml:space="preserve">
+    <value>Հավաստագրման կենտրոնը չի թույլատրում վավերացման այս եղանակը կամ հաստատողի հասցեն։ Ընտրեք այլ տարբերակ։</value>
+  </data>
+  <data name="PANEL_PRODUCT_UNKNOWN" xml:space="preserve">
+    <value>Հավաստագրման կենտրոնը չի վաճառում այս հավաստագրի արտադրանքը կամ ժամկետը։ Դիմեք աջակցման ծառայությանը։</value>
+  </data>
+  <data name="PANEL_VALIDATION_FAILED" xml:space="preserve">
+    <value>Հավաստագրման կենտրոնը չկարողացավ վավերացնել պատվերը։ Ստուգեք վավերացման քայլերը և ներկայացրեք կրկին։</value>
+  </data>
+  <data name="PANEL_NOT_ISSUED_YET" xml:space="preserve">
+    <value>Հավաստագիրը դեռ թողարկված չէ։ Փորձեք կրկին վավերացումն ավարտվելուց հետո։</value>
+  </data>
+  <data name="SERVICE_NOT_CERTIFICATE" xml:space="preserve">
+    <value>Այս ծառայությունը հավաստագիր չէ։</value>
+  </data>
+  <data name="SERVER_NOT_CERTIFICATE" xml:space="preserve">
+    <value>Տեղադրված որևէ հավաստագրերի հավելում չի սպասարկում այս սերվերը։ Տեղադրեք կամ միացրեք դրա մոդուլի հավելումը։</value>
+  </data>
+  <data name="SERVICE_CERTIFICATE_UPSTREAM_FAILED" xml:space="preserve">
+    <value>Հնարավոր չեղավ կապվել հավաստագրման կենտրոնի հետ։ Ոչինչ կրկնակի չի գնվել․ փորձեք կրկին մի քանի րոպեից։</value>
+  </data>
+  <data name="CERTIFICATE_CSR_INVALID" xml:space="preserve">
+    <value>Տեքստը վավեր հավաստագրի ստորագրման հարցում չէ։ Տեղադրեք ճիշտ մեկ CSR՝ BEGIN և END տողերով։</value>
+  </data>
+  <data name="CERTIFICATE_CSR_KEY_WEAK" xml:space="preserve">
+    <value>CSR-ի բանալին չափազանց թույլ է։ Օգտագործեք առնվազն 2048 բիթ RSA կամ առնվազն 256 բիթ ECDSA բանալի։</value>
+  </data>
+  <data name="CERTIFICATE_CSR_SIGNATURE_WEAK" xml:space="preserve">
+    <value>CSR-ը ստորագրված է SHA-1-ով կամ ավելի թույլ ալգորիթմով։ Ստեղծեք նոր CSR՝ ստորագրված SHA-256-ով կամ ավելի ուժեղով։</value>
+  </data>
+  <data name="CERTIFICATE_PRIVATE_KEY_REFUSED" xml:space="preserve">
+    <value>Տեքստը պարունակում է գաղտնի բանալի։ Երբեք մի կիսվեք ձեր գաղտնի բանալիով․ տեղադրեք միայն ստորագրման հարցումը։ Տեքստը չի պահպանվել։</value>
+  </data>
+  <data name="CERTIFICATE_CSR_SANS_MISMATCH" xml:space="preserve">
+    <value>Ձեր նշած լրացուցիչ անունները տարբերվում են CSR-ում եղածներից։ Նշեք ճիշտ այն անունները, որոնք կան CSR-ում։</value>
+  </data>
+  <data name="CERTIFICATE_NAME_INVALID" xml:space="preserve">
+    <value>Հավաստագրի անուններից մեկը վավեր դոմեն չէ, կամ wildcard անունը չի համապատասխանում այս արտադրանքին։</value>
+  </data>
+  <data name="CERTIFICATE_TOO_MANY_NAMES" xml:space="preserve">
+    <value>Հավաստագիրն ունի ավելի շատ անուններ, քան թույլատրում է այս արտադրանքը։</value>
+  </data>
+  <data name="CERTIFICATE_DCV_METHOD_NOT_ALLOWED" xml:space="preserve">
+    <value>Վավերացման այս եղանակով հնարավոր չէ ապացուցել այս անունների վերահսկողությունը։ Wildcard անունների համար պետք է էլ. փոստի կամ DNS (CNAME) վավերացում։</value>
+  </data>
+  <data name="CERTIFICATE_DCV_APPROVER_INVALID" xml:space="preserve">
+    <value>Հաստատողի հասցեն պետք է լինի հավաստագրի դոմենի էլ. հասցե, օրինակ՝ admin@ ձեր դոմենը։</value>
+  </data>
+  <data name="CERTIFICATE_ORGANIZATION_REQUIRED" xml:space="preserve">
+    <value>Այս հավաստագիրը վավերացնում է ձեր կազմակերպությունը։ Լրացրեք կազմակերպության և կոնտակտի տվյալները։</value>
+  </data>
+  <data name="CERTIFICATE_REQUEST_INVALID" xml:space="preserve">
+    <value>Հավաստագրի հայտը թերի է։ Ստուգեք ձևը և ներկայացրեք կրկին։</value>
+  </data>
+  <data name="CERTIFICATE_ORDER_STATE_INVALID" xml:space="preserve">
+    <value>Հավաստագիրն այնպիսի վիճակում չէ, որ թույլ տա այս գործողությունը։ Թարմացրեք էջը՝ վիճակը տեսնելու համար։</value>
+  </data>
+  <data name="CERTIFICATE_ORDER_INVALID" xml:space="preserve">
+    <value>Հավաստագրի արտադրանքը կարգավորված չէ․ նշված չեն արտադրանքը կամ ժամկետը։ Դիմեք աջակցման ծառայությանը։</value>
+  </data>
+  <data name="CERTIFICATE_NOT_ISSUED" xml:space="preserve">
+    <value>Այս ծառայության համար թողարկված հավաստագիր դեռ չկա։</value>
+  </data>
+  <data name="CERTIFICATE_PRODUCT_UNKNOWN" xml:space="preserve">
+    <value>Հավաստագրման կենտրոնը չի առաջարկում այս ծառայության արտադրանքը։ Ստուգեք արտադրանքի կարգավորումը։</value>
+  </data>
+  <data name="CERTIFICATE_ISSUED_INVALID" xml:space="preserve">
+    <value>Հավաստագրերի հավելումը վերադարձրեց հավաստագիր, որը հնարավոր չէ պահպանել։ Այն կստացվի կրկին։</value>
+  </data>
+  <data name="ACCOUNTING_EVENT_NOT_FOUND" xml:space="preserve">
+    <value>Հաշվապահական առաքումը չի գտնվել։ Թարմացրեք ցանկը և նորից փորձեք։</value>
+  </data>
+  <data name="ACCOUNTING_EVENT_NOT_RETRYABLE" xml:space="preserve">
+    <value>Միայն ձախողված հաշվապահական առաքումը կարելի է կրկնել, իսկ այս մեկը չի ձախողվել, ուստի ոչինչ չի կրկնվել։</value>
+  </data>
+  <data name="EXTERNAL_SIGN_IN_UNAUTHORIZED" xml:space="preserve">
+    <value>Այս մատակարարով մուտքը չհաջողվեց։ Կրկին փորձեք։</value>
+  </data>
+  <data name="EXTERNAL_SIGN_IN_ACCOUNT_NOT_FOUND" xml:space="preserve">
+    <value>Այս մուտքին ոչ մի հաշիվ կապված չէ։ Մուտք գործեք գաղտնաբառով և կապեք այն ձեր պրոֆիլից։</value>
+  </data>
+  <data name="EXTERNAL_LOGIN_ALREADY_LINKED" xml:space="preserve">
+    <value>Այս մուտքն արդեն կապված է այլ հաշվի։</value>
+  </data>
+  <data name="EXTERNAL_SIGN_IN_REGISTRATION_FAILED" xml:space="preserve">
+    <value>Այս մուտքով հաշիվ ստեղծել չհաջողվեց։</value>
+  </data>
+  <data name="EXTERNAL_SIGN_IN_PROVIDER_NOT_FOUND" xml:space="preserve">
+    <value>Մուտքի այս եղանակը հասանելի չէ։</value>
+  </data>
+  <data name="EXTERNAL_LOGIN_NOT_FOUND" xml:space="preserve">
+    <value>Այս մատակարարի մուտք ձեր հաշվին կապված չէ։</value>
+  </data>
+  <data name="EXTERNAL_LOGIN_LAST_METHOD_CONFLICT" xml:space="preserve">
+    <value>Սա մուտք գործելու ձեր միակ եղանակն է։ Նախ սահմանեք գաղտնաբառ կամ կապեք մեկ այլ մուտք։</value>
   </data>
 </root>

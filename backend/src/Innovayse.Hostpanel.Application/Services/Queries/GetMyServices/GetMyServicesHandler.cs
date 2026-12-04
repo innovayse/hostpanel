@@ -131,7 +131,11 @@ public sealed class GetMyServicesHandler
                     serviceUsage,
                     svc.TrialStatus,
                     svc.TrialEndsAt,
-                    svc.TrialDaysLeft(now));
+                    svc.TrialDaysLeft(now),
+                    svc.LocationId,
+                    svc.LicenceBinding,
+                    products[svc.ProductId].ClientMayReinstall && svc.Status == ServiceStatus.Active && svc.ProvisioningRef != null,
+                    products[svc.ProductId].Type);
             })
             .ToList();
 

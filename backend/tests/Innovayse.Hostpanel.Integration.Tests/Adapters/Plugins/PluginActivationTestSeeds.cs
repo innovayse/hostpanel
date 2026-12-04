@@ -30,8 +30,10 @@ internal static class PluginActivationTestSeeds
     /// <param name="type">The plugin type the manifest declares.</param>
     /// <param name="implementation">The CLR type registered as the entry point.</param>
     /// <param name="requiresApiKey">Whether the manifest marks <see cref="ApiKeyField"/> required.</param>
+    /// <param name="capabilities">The capabilities the manifest declares; none when omitted.</param>
     /// <returns>The loaded plugin, as the loader registers it.</returns>
-    public static LoadedPlugin Plugin(string id, PluginType type, Type implementation, bool requiresApiKey = false)
+    public static LoadedPlugin Plugin(
+        string id, PluginType type, Type implementation, bool requiresApiKey = false, string[]? capabilities = null)
     {
         var manifest = new PluginManifest
         {
@@ -47,6 +49,7 @@ internal static class PluginActivationTestSeeds
             Fields = requiresApiKey
                 ? [new PluginField { Key = ApiKeyField, Label = "API key", Type = "secret", Required = true }]
                 : [],
+            Capabilities = capabilities ?? [],
         };
 
         return new LoadedPlugin(manifest, implementation, PluginViewDocuments.None);

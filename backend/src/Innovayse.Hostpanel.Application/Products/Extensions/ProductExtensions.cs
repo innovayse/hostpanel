@@ -40,7 +40,14 @@ public static class ProductExtensions
             product.OnePerClient,
             product.Trial.ToDto(),
             product.ImageId,
-            product.RebuildImageIds);
+            product.RebuildImageIds,
+            product.LocationIds,
+            product.LicenceProductId,
+            product.PanelOptions.Values,
+            product.ClientMayReinstall,
+            product.AllowClientForcePowerOff,
+            product.ProvisionAsReseller,
+            product.CertificateServerId);
     }
 
     /// <summary>Maps a product to the facts a billed line keeps a copy of.</summary>

@@ -37,6 +37,33 @@
               </UiStack>
             </UiList>
           </UiStack>
+
+          <!-- The operator's own contact channels, each drawn with its generic icon. -->
+          <UiStack v-if="channels.length" :gap="UiGap.None" class="mt-6">
+            <UiHeading
+              :level="UiHeadingLevel.H2"
+              :size="UiHeadingSize.Bare"
+              class="text-[13px] font-semibold uppercase tracking-[0.08em] text-nova-muted"
+            >
+              {{ t('contact.info.quickConnect.title') }}
+            </UiHeading>
+            <UiList :list-style="UiListStyle.Bare" class="mt-3 flex flex-wrap gap-2">
+              <UiStack v-for="(channel, index) in channels" :key="`${index}-${channel.url}`" :as="UiStackTag.Li" :gap="UiGap.None">
+                <UiLink
+                  :href="channel.url"
+                  :external="channel.external"
+                  :tone="UiLinkTone.Inherit"
+                  :underline="false"
+                  :title="channel.hint || undefined"
+                  :testid="`nova-footer-channel-${index}`"
+                  class="grid h-11 w-11 place-items-center rounded-xl border border-nova-border text-nova-muted hover:border-nova-brand hover:text-nova-ink"
+                >
+                  <component :is="CONTACT_CHANNEL_ICON_COMPONENTS[channel.icon]" :size="18" :stroke-width="2" aria-hidden="true" />
+                  <UiText :as="UiTextTag.Span" :size="UiTextSize.Inherit" :tone="UiTextTone.Inherit" class="sr-only">{{ channel.label }}</UiText>
+                </UiLink>
+              </UiStack>
+            </UiList>
+          </UiStack>
         </UiStack>
 
         <UiStack v-for="column in FOOTER_COLUMNS" :key="column.key" :gap="UiGap.None" class="min-w-0">
@@ -114,6 +141,7 @@ import LogoLockup from '~/components/LogoLockup.vue'
 import { UiCrossAlign, UiDirection, UiFooterLinkVariant, UiGap, UiGridColumns, UiHeadingLevel, UiHeadingSize, UiJustify, UiLinkTone, UiListStyle, UiStackTag, UiTextSize, UiTextTag, UiTextTone } from '~/utils/ui/enums'
 import { PortalSettingKey } from '~/constants/portalSettingKey'
 import { useContactDetails } from '~/composables/useContactDetails'
+import { CONTACT_CHANNEL_ICON_COMPONENTS } from '~/utils/contactChannelIcon'
 import { FOOTER_COLUMNS } from '~/templates/nova/content'
 
 /** Name the footer signs with: the operator's site name. */
@@ -129,8 +157,8 @@ const { get } = usePortalSettings()
 /** Current year, for the copyright line. */
 const year = new Date().getFullYear()
 
-/** Operator contact email, phone (as written and as a dialable number) and Telegram link; each empty when unset. */
-const { email: contactEmail, phone, phoneLink, telegramUrl } = useContactDetails()
+/** Operator contact email, phone (as written and as a dialable number) and contact channels; each empty when unset. */
+const { email: contactEmail, phone, phoneLink, channels } = useContactDetails()
 /** Operator tax id; empty hides the entry. */
 const taxId = computed(() => get(PortalSettingKey.LegalTaxId, 'portalLegalTaxId'))
 
@@ -139,7 +167,6 @@ const socials = computed(() => [
   { key: 'facebook', icon: 'lucide:facebook', name: 'Facebook', url: get(PortalSettingKey.SocialFacebook, 'portalSocialFacebook') },
   { key: 'instagram', icon: 'lucide:instagram', name: 'Instagram', url: get(PortalSettingKey.SocialInstagram, 'portalSocialInstagram') },
   { key: 'linkedin', icon: 'lucide:linkedin', name: 'LinkedIn', url: get(PortalSettingKey.SocialLinkedin, 'portalSocialLinkedin') },
-  { key: 'telegram', icon: 'lucide:send', name: 'Telegram', url: telegramUrl.value },
   { key: 'youtube', icon: 'lucide:youtube', name: 'YouTube', url: get(PortalSettingKey.SocialYoutube, 'portalSocialYoutube') },
 ].filter(entry => entry.url))
 </script>

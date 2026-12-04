@@ -254,7 +254,7 @@ public static class MigrationJobDtoExtensions
 | Event | `NounVerbedEvent` | `InvoiceCreatedEvent` |
 | DTO | `NounDto` in `<Module>/Common/` | `InvoiceDto` |
 | Port | `INoun` in `Application/Common/Interfaces/` | `IPaymentPluginResolver` |
-| Adapter | implementation under a capability folder in Infrastructure | `Integrations/CPanel/Whm/WhmApiClient` |
+| Adapter | implementation under a capability folder in Infrastructure | `Integrations/GitHub/GitHubReleasesClient` |
 | Extension class | `NounExtensions` | `MigrationJobDtoExtensions` |
 
 - Every database identifier we own is PascalCase: tables (plural), columns, primary/foreign keys, indexes (`IX_<Table>_<Cols>`), unique/check constraints (`CK_<Table>_<Rule>`), schemas we create. No snake_case or lower case; see "Database identifiers" in `project.md`.

@@ -4,6 +4,7 @@ using Innovayse.Hostpanel.Application.Clients.Common;
 using Innovayse.Hostpanel.Application.Resources;
 using Innovayse.Hostpanel.Domain.Clients;
 using Innovayse.Hostpanel.Domain.Clients.Enums;
+using Innovayse.Hostpanel.Infrastructure.Phones;
 using Innovayse.Hostpanel.Integration.Tests.Shared;
 
 namespace Innovayse.Hostpanel.Integration.Tests.Clients;
@@ -12,7 +13,7 @@ namespace Innovayse.Hostpanel.Integration.Tests.Clients;
 public sealed class AdminCreateClientValidatorTests
 {
     /// <summary>Validator instance under test.</summary>
-    private readonly AdminCreateClientValidator _validator = new(new EchoLocalizer<ApplicationValidationMessages>());
+    private readonly AdminCreateClientValidator _validator = new(new EchoLocalizer<ApplicationValidationMessages>(), new PhoneNumberNormalizer());
 
     /// <summary>Builds a command that links an existing account, with the fields under test overridden.</summary>
     /// <param name="status">The status to put on the command.</param>

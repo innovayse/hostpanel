@@ -56,11 +56,11 @@ public static class PortalSettingKeys
     /// <summary>One-line site description used as the default meta description.</summary>
     public const string SiteTagline = "portal.site.tagline";
 
-    /// <summary>WhatsApp number in international format without the leading <c>+</c>.</summary>
-    public const string ContactWhatsapp = "portal.contact.whatsapp";
-
-    /// <summary>Telegram handle without the <c>@</c>.</summary>
-    public const string ContactTelegram = "portal.contact.telegram";
+    /// <summary>
+    /// The operator's own contact channels: a JSON list of <c>{label, icon, url, hint?}</c> entries, checked by
+    /// <see cref="ContactChannelList"/>. Empty hides every channel.
+    /// </summary>
+    public const string ContactChannels = "portal.contact.channels";
 
     /// <summary>Live chat provider slug; empty disables the widget.</summary>
     public const string ChatProvider = "portal.chat.provider";
@@ -107,8 +107,14 @@ public static class PortalSettingKeys
     /// <summary>Body typeface, one of <see cref="FontNames"/>.</summary>
     public const string BrandFontBody = "portal.brand.font_body";
 
-    /// <summary>Google Tag Manager container id (<c>GTM-XXXXXXX</c>). Empty loads no tag.</summary>
-    public const string AnalyticsGtmId = "portal.analytics.gtm_id";
+    /// <summary>
+    /// Absolute <c>https://</c> address of the analytics / tag script, at most <see cref="AnalyticsScriptUrlMaxLength"/>
+    /// characters. Loaded only after the visitor accepts all cookies. Empty loads no tag.
+    /// </summary>
+    public const string AnalyticsScriptUrl = "portal.analytics.script_url";
+
+    /// <summary>The longest <see cref="AnalyticsScriptUrl"/> the API accepts.</summary>
+    public const int AnalyticsScriptUrlMaxLength = 2048;
 
     /// <summary>Absolute <c>https://</c> origin of the live-chat server. Empty loads no widget.</summary>
     public const string ChatBaseUrl = "portal.chat.base_url";
@@ -390,10 +396,12 @@ public static class PortalSettingKeys
         {
             [BrandPrimary] = HexColour,
             [BrandAccent] = HexColour,
-            [AnalyticsGtmId] = new(
-                new Regex("^GTM-[A-Z0-9]{4,12}$", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant),
-                "a container id like GTM-ABC1234",
-                v => v.ToUpperInvariant()),
+            [AnalyticsScriptUrl] = new(
+                new Regex(
+                    @"^(?=.{1,2048}\z)https://[^\s/?#@]+(/[^\s#]*)?(\?[^\s#]*)?\z",
+                    RegexOptions.CultureInvariant),
+                "an https:// script address like https://analytics.example.com/script.js, at most 2048 characters",
+                v => v),
             [ChatBaseUrl] = new(
                 HttpsAddress,
                 "an https:// address like https://chat.example.com",
@@ -491,11 +499,10 @@ public static class PortalSettingKeys
         new(BrandAccent,         "",       "Accent colour as #rrggbb; gradients and secondary highlights. Empty keeps the template's own."),
         new(BrandFontHeading,    "",       "Heading typeface: inter, noto-sans-armenian, noto-serif-armenian or system. Empty keeps the template's own."),
         new(BrandFontBody,       "",       "Body typeface: inter, noto-sans-armenian, noto-serif-armenian or system. Empty keeps the template's own."),
-        new(AnalyticsGtmId,      "",       "Google Tag Manager container id (GTM-XXXXXXX). Loads only after a visitor accepts all cookies. Empty loads nothing."),
+        new(AnalyticsScriptUrl,  "",       "https:// address of the analytics script. Loads only after a visitor accepts all cookies. Empty loads nothing."),
         new(ChatBaseUrl,         "",       "Live chat server origin, https:// only. Empty hides the widget."),
         new(ChatWebsiteToken,    "",       "Live chat website token. Empty hides the widget."),
-        new(ContactWhatsapp,     "",       "WhatsApp number in international format, no leading +. Empty hides the action."),
-        new(ContactTelegram,     "",       "Telegram handle without the @. Empty hides the action."),
+        new(ContactChannels,     "",       "Ways to reach you, shown as floating actions, on the contact page and in the footer: a JSON list of up to 10 entries {label, icon, url, hint}; url is https, mailto or tel. Empty hides them."),
         new(ChatProvider,        "",       "Live chat provider: chatwoot, or empty to disable the widget."),
         new(NewsletterActionUrl, "",       "External newsletter form action URL. Empty hides the footer block."),
         new(ContactEmail,        "",       "Public support address shown in the storefront footer. Empty hides it."),
@@ -624,6 +631,14 @@ public static class PortalSettingKeys
     /// <param name="key">The setting key.</param>
     /// <returns><c>true</c> for every language row of the five <c>portal.legal.*</c> text keys.</returns>
     public static bool IsLegalText(string key) => LegalTextKeys.Contains(key);
+
+    /// <summary>
+    /// Tells whether a key may hold more than an ordinary setting: an operator's legal text, or the contact channel list,
+    /// which is up to ten entries of JSON.
+    /// </summary>
+    /// <param name="key">The setting key.</param>
+    /// <returns><c>true</c> when the key is held to the long limit rather than the ordinary one.</returns>
+    public static bool AcceptsLongValue(string key) => IsLegalText(key) || key == ContactChannels;
 
     /// <summary>
     /// The only keys the anonymous storefront endpoint will ever return.

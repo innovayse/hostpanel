@@ -38,7 +38,7 @@
 
       <UiCard
         v-for="item in visibleItems"
-        :key="item.pid"
+        :key="cartLineKey(item)"
         padding="sm"
         hover
         class="group relative"
@@ -50,7 +50,10 @@
           </UiStack>
           <UiStack gap="none" class="flex-1 min-w-0">
             <UiText weight="bold" truncate class="pr-6">{{ item.name }}</UiText>
-            <UiText size="xs" tone="subtle" class="mb-2">{{ item.cycleLabel }}</UiText>
+            <UiText size="xs" tone="subtle" :class="cartLineLocation(item) ? '' : 'mb-2'">{{ item.cycleLabel }}</UiText>
+            <UiText v-if="cartLineLocation(item)" size="xs" tone="subtle" class="mb-2" data-testid="cart-drawer-item-location">
+              {{ $t('configure.location') }}: {{ cartLineLocation(item) }}
+            </UiText>
             <UiText size="lg" weight="bold" data-testid="cart-drawer-item-price">{{ itemPrice(item) }}</UiText>
           </UiStack>
         </UiStack>
@@ -61,7 +64,7 @@
           variant="danger"
           class="absolute top-3 right-3 opacity-0 group-hover:opacity-100 focus:opacity-100 transition-all"
           testid="cart-drawer-remove"
-          @click="cart.removeItem(item.pid, item.billingcycle, item.domain, item.domainAction)"
+          @click="cart.removeItem(item.pid, item.billingcycle, item.domain, item.domainAction, item.locationId)"
         />
       </UiCard>
     </UiStack>
@@ -124,7 +127,7 @@
  */
 import { ShoppingCart, Server, Trash2, CreditCard, Lock } from 'lucide-vue-next'
 import { useCartBundle } from '~/composables/useCartBundle'
-import { useCartStore } from '~/stores/cart'
+import { cartLineKey, cartLineLocation, useCartStore } from '~/stores/cart'
 import { useCurrencyStore } from '~/stores/currency'
 import { formatMoney } from '~/utils/formatMoney'
 import { UiHeadingLevel } from '~/utils/ui/enums'

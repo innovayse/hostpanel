@@ -111,7 +111,7 @@ public sealed class GetServerRevenueForecastsTests(IntegrationTestFactory factor
                 Hostname: $"{name}.example.test",
                 IpAddress: null,
                 AssignedIpAddresses: null,
-                Module: ServerModules.CPanel,
+                Module: TestPanelModules.Primary,
                 Username: "api",
                 Credentials: new ServerCredentials("secret", null, null),
                 UseSSL: true,

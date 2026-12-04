@@ -1,0 +1,132 @@
+{
+  "title": "Notification channels",
+  "subtitle": "Where staff notifications go, which events each channel receives and in which language.",
+  "language": "Language",
+  "languageHint": "The language the channel writes its messages in.",
+  "events": "Events",
+  "saved": "{name} saved.",
+  "unavailable": "Not ready",
+  "unavailableHint": "This channel is turned off or not fully configured, so it cannot deliver yet. You can still change its choices.",
+  "openIntegrations": "Open Integrations",
+  "sendTest": "Send test message",
+  "testHint": "The test is sent with the saved choices. Save your changes first.",
+  "testRefused": "The test message could not be sent.",
+  "empty": {
+    "title": "No notification channel installed",
+    "description": "Install a notification channel plugin from Plugins to receive staff notifications here.",
+    "action": "Open Plugins"
+  },
+  "outcomes": {
+    "Delivered": "Test message delivered.",
+    "RetryLater": "The channel could not take the message now. Try again later.",
+    "Failed": "The channel refused the message.",
+    "Skipped": "Nothing was sent for this channel.",
+    "Unavailable": "The channel is turned off or not configured."
+  },
+  "languages": {
+    "en": "English",
+    "ru": "Russian",
+    "hy": "Armenian",
+    "de": "German",
+    "es": "Spanish"
+  },
+  "kinds": {
+    "order": {
+      "created": {
+        "label": "New order",
+        "hint": "An order was placed in the storefront."
+      }
+    },
+    "invoice": {
+      "paid": {
+        "label": "Invoice paid",
+        "hint": "A client paid an invoice."
+      },
+      "overdue": {
+        "label": "Invoice overdue",
+        "hint": "An invoice passed its due date unpaid."
+      }
+    },
+    "ticket": {
+      "opened": {
+        "label": "Ticket opened",
+        "hint": "A client opened a new support ticket."
+      },
+      "client_replied": {
+        "label": "Client replied to a ticket",
+        "hint": "A client answered an open ticket."
+      }
+    },
+    "service": {
+      "suspended": {
+        "label": "Service suspended",
+        "hint": "A service was suspended."
+      },
+      "provisioning_failed": {
+        "label": "Service provisioning failed",
+        "hint": "A paid service could not be set up automatically."
+      }
+    },
+    "domain": {
+      "registration_failed": {
+        "label": "Domain registration failed",
+        "hint": "The registry refused or could not complete a domain registration."
+      }
+    },
+    "contact": {
+      "message": {
+        "label": "Contact message",
+        "hint": "Someone sent the contact form."
+      }
+    }
+  },
+  "clients": {
+    "title": "Clients",
+    "reachBy": "Message clients by",
+    "hint": "Clients are only messaged after they opt in to this channel in the client portal.",
+    "none": "No one",
+    "phone": "Phone",
+    "email": "E-mail"
+  },
+  "clientKinds": {
+    "invoice": {
+      "paid": "Invoice paid",
+      "overdue": "Invoice overdue"
+    },
+    "service": {
+      "suspended": "Service suspended"
+    },
+    "ticket": {
+      "staff_replied": "Support replied to a ticket"
+    }
+  },
+  "history": {
+    "title": "Delivery history",
+    "subtitle": "Every message the channels were asked to send, newest first.",
+    "channel": "Channel",
+    "allChannels": "All channels",
+    "allStatuses": "All statuses",
+    "event": "Event",
+    "audience": "Audience",
+    "reference": "Reference",
+    "attempts": "Attempts",
+    "error": "Last error",
+    "created": "Created",
+    "completed": "Completed",
+    "text": "Message",
+    "notKept": "Not kept",
+    "empty": "No messages yet.",
+    "retried": "The message was queued again.",
+    "statuses": {
+      "Pending": "Pending",
+      "Processing": "Sending",
+      "Delivered": "Delivered",
+      "Skipped": "Skipped",
+      "Failed": "Failed"
+    },
+    "audiences": {
+      "Staff": "Staff",
+      "Client": "Client"
+    }
+  }
+}

@@ -233,6 +233,31 @@ public class ClientServiceTests
         Assert.Equal(ServicesErrors.ServiceNotPending, ex.Code);
     }
 
+    /// <summary>Verifies that <see cref="ClientService.PinServer"/> stores the server a pending service is provisioned on.</summary>
+    [Fact]
+    public void PinServer_OnPending_StoresTheServer()
+    {
+        var svc = ClientService.Create(1, 2, BillingCycle.Monthly, Now);
+
+        svc.PinServer(9);
+
+        Assert.Equal(9, svc.ServerId);
+        Assert.Equal(ServiceStatus.Pending, svc.Status);
+    }
+
+    /// <summary>Verifies that <see cref="ClientService.PinServer"/> refuses a service that is no longer pending.</summary>
+    [Fact]
+    public void PinServer_WhenNotPending_ThrowsWithServiceNotPending()
+    {
+        var svc = ClientService.Create(1, 2, BillingCycle.Monthly, Now);
+        svc.ActivateOn(3, "acct", Now, Now);
+
+        var ex = Assert.Throws<DomainRuleException>(() => svc.PinServer(9));
+
+        Assert.Equal(ServicesErrors.ServiceNotPending, ex.Code);
+        Assert.Equal(3, svc.ServerId);
+    }
+
     /// <summary>
     /// The full status table of <see cref="ClientService.StatusChangeRefusal"/>: from each status (rows)
     /// to each target, whether the move is allowed.
@@ -650,6 +675,21 @@ public class ClientServiceTests
         Assert.Null(terminated.SuspendedAt);
         Assert.Empty(pending.DomainEvents);
         Assert.Null(pending.NextRenewalAt);
+    }
+
+    /// <summary>An imported service keeps the location its virtual server lives in; a blank one is stored as none.</summary>
+    [Fact]
+    public void Import_KeepsTheLocationAndStoresBlankAsNone()
+    {
+        var account = new ServiceHostingAccount(null, null, null, null, null, null);
+
+        var placed = ClientService.Import(new ServiceImport(
+            1, 2, BillingCycle.Monthly, ServiceStatus.Active, Now, Now, SuspensionSource.Other, account, LocationId: "eu-1"));
+        var blank = ClientService.Import(new ServiceImport(
+            1, 2, BillingCycle.Monthly, ServiceStatus.Active, Now, Now, SuspensionSource.Other, account, LocationId: " "));
+
+        Assert.Equal("eu-1", placed.LocationId);
+        Assert.Null(blank.LocationId);
     }
 
     /// <summary>

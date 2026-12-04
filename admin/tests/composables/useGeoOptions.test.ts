@@ -38,4 +38,24 @@ describe('useGeoOptions', () => {
 
     expect(parsePhone('5551234567')).toEqual({ countryIso2: 'US', number: '5551234567' })
   })
+
+  it('splits an E.164 phone into country and number', () => {
+    const { parsePhone } = useGeoOptions()
+
+    expect(parsePhone('+37410123456')).toEqual({ countryIso2: 'AM', number: '10123456' })
+  })
+
+  it('sends the stored phone back while the field reads as it was split', () => {
+    const { composePhone } = useGeoOptions()
+
+    expect(composePhone('US', 'ask reception', 'ask reception')).toBe('ask reception')
+    expect(composePhone('AM', '10123456', '+37410123456')).toBe('+37410123456')
+  })
+
+  it('sends the typed phone once the field is edited, and null when it is cleared', () => {
+    const { composePhone } = useGeoOptions()
+
+    expect(composePhone('AM', '10 123 456', 'ask reception')).toBe('+374 10 123 456')
+    expect(composePhone('AM', '  ', 'ask reception')).toBeNull()
+  })
 })

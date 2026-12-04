@@ -60,6 +60,7 @@ export const TRANSACTION_TYPE_OPTIONS: SelectOption<InvoiceTransactionType>[] = 
   { value: InvoiceTransactionType.Payment, get label() { return translate('billing.gatewayLog.payment') } },
   { value: InvoiceTransactionType.Refund, get label() { return translate('billing.gatewayLog.refund') } },
   { value: InvoiceTransactionType.Credit, get label() { return translate('billing.gatewayLog.credit') } },
+  { value: InvoiceTransactionType.Reversal, get label() { return translate('billing.gatewayLog.reversal') } },
 ]
 
 /** Service status options for dropdowns. */
@@ -197,6 +198,7 @@ export const GATEWAY_LOG_RESULT_OPTIONS: SelectOption<GatewayLogResult>[] = [
   { value: GatewayLogResult.Refund, get label() { return translate('billing.gatewayLog.refund') } },
   { value: GatewayLogResult.Credit, get label() { return translate('billing.gatewayLog.credit') } },
   { value: GatewayLogResult.Pending, get label() { return translate('billing.gatewayLog.pending') } },
+  { value: GatewayLogResult.Reversal, get label() { return translate('billing.gatewayLog.reversal') } },
 ]
 
 /** Email log outcome options for the log's outcome filter; a filter puts its own "any" choice in front. */

@@ -72,6 +72,24 @@
               {{ social.tag }}
             </UiButton>
           </UiStack>
+
+          <!-- The operator's own contact channels, each drawn with its generic icon. -->
+          <UiStack v-if="channels.length" direction="row" gap="xs" class="mt-[10px]">
+            <UiButton
+              v-for="(channel, index) in channels"
+              :key="`${index}-${channel.url}`"
+              variant="bare"
+              :href="channel.url"
+              :title="channel.hint || channel.label"
+              :aria-label="channel.label"
+              :target="channel.external ? '_blank' : undefined"
+              :rel="channel.external ? 'noopener noreferrer' : undefined"
+              :data-testid="`footer-channel-${index}`"
+              class="h-9 w-9 rounded-xl border border-line2 text-mut hover:border-ac1 hover:text-ac1"
+            >
+              <component :is="CONTACT_CHANNEL_ICON_COMPONENTS[channel.icon]" :size="16" :stroke-width="2" aria-hidden="true" />
+            </UiButton>
+          </UiStack>
         </UiStack>
 
         <UiStack v-for="col in columns" :key="col.title" gap="none" class="min-w-0">
@@ -129,6 +147,7 @@
 import LogoLockup from '~/components/LogoLockup.vue'
 import { PortalSettingKey } from '~/constants/portalSettingKey'
 import { useContactDetails } from '~/composables/useContactDetails'
+import { CONTACT_CHANNEL_ICON_COMPONENTS } from '~/utils/contactChannelIcon'
 import { UiBlockTag, UiFooterLinkVariant, UiSize, UiTextTag } from '~/utils/ui/enums'
 import {
   SITE_ACCEPTABLE_USE_PATH,
@@ -154,8 +173,8 @@ const { name: siteName } = useSiteIdentity()
 
 /** Subscribe endpoint of the newsletter provider; empty hides the block. */
 const newsletterUrl = computed(() => get(PortalSettingKey.NewsletterActionUrl, 'portalNewsletterUrl'))
-/** Public contact e-mail, phone (as written and as a dialable number) and Telegram link; each empty when unset. */
-const { email: contactEmail, phone, phoneLink, telegramUrl } = useContactDetails()
+/** Public contact e-mail, phone (as written and as a dialable number) and contact channels; each empty when unset. */
+const { email: contactEmail, phone, phoneLink, channels } = useContactDetails()
 /** Legal tax identifier; empty hides it. */
 const taxId = computed(() => get(PortalSettingKey.LegalTaxId, 'portalLegalTaxId'))
 /** Current year for the copyright line. */
@@ -170,7 +189,6 @@ const socials = computed(() => [
   { tag: 'fb', name: 'Facebook', url: get(PortalSettingKey.SocialFacebook, 'portalSocialFacebook') },
   { tag: 'ig', name: 'Instagram', url: get(PortalSettingKey.SocialInstagram, 'portalSocialInstagram') },
   { tag: 'in', name: 'LinkedIn', url: get(PortalSettingKey.SocialLinkedin, 'portalSocialLinkedin') },
-  { tag: 'tg', name: 'Telegram', url: telegramUrl.value },
   { tag: 'yt', name: 'YouTube', url: get(PortalSettingKey.SocialYoutube, 'portalSocialYoutube') },
 ].filter(entry => entry.url))
 

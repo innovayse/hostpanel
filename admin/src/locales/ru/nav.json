@@ -23,7 +23,8 @@
     "paymentClaims": "Платёжные заявки",
     "bankTransfers": "Банковские переводы",
     "creditNotes": "Кредит-ноты",
-    "renewals": "Продления"
+    "renewals": "Продления",
+    "accountingFailures": "Сбои передачи в бухгалтерию"
   },
   "reports": "Отчёты",
   "orders": "Заказы",
@@ -58,6 +59,7 @@
     "tldPricing": "Цены на TLD",
     "slides": "Слайды",
     "emailTemplates": "Шаблоны писем",
+    "notificationChannels": "Каналы уведомлений",
     "gateways": "Платёжные шлюзы",
     "currencies": "Валюты",
     "taxRules": "Налоговые правила",

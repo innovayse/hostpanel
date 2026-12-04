@@ -36,6 +36,10 @@ public sealed class TransactionConfiguration : IEntityTypeConfiguration<Transact
         builder.Property(x => x.Currency).IsRequired().HasMaxLength(CurrencyCode.Length);
         builder.Property(x => x.Source).IsRequired().HasConversion<string>().HasMaxLength(20);
 
+        // The gateway order a gateway refund was paid back on, so a refund through one order counts only that order's
+        // earlier refunds. Null on every other row and on gateway refunds recorded before it was kept.
+        builder.Property(x => x.GatewayOrderId).HasMaxLength(Transaction.MaxGatewayOrderIdLength);
+
         // The credit history: why the client's balance moved with this entry, the signed change and the balance it left.
         // Null on every entry that did not move the balance and on all entries older than the history, which is never reconstructed.
         builder.Property(x => x.CreditMovement).HasConversion<string>().HasMaxLength(30);

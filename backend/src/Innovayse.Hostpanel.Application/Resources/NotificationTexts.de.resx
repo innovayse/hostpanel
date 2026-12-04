@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="order.created" xml:space="preserve">
+    <value>Neue Bestellung {0}</value>
+  </data>
+  <data name="invoice.paid" xml:space="preserve">
+    <value>Rechnung #{0} wurde bezahlt</value>
+  </data>
+  <data name="invoice.overdue" xml:space="preserve">
+    <value>Rechnung #{0} ist überfällig</value>
+  </data>
+  <data name="ticket.opened" xml:space="preserve">
+    <value>Neues Ticket #{0}: {1}</value>
+  </data>
+  <data name="ticket.client_replied" xml:space="preserve">
+    <value>Der Kunde hat auf Ticket #{0} geantwortet</value>
+  </data>
+  <data name="service.suspended" xml:space="preserve">
+    <value>Dienst #{0} wurde gesperrt</value>
+  </data>
+  <data name="service.provisioning_failed" xml:space="preserve">
+    <value>Das Anlegen von Dienst #{0} ist fehlgeschlagen ({1})</value>
+  </data>
+  <data name="client.invoice.paid" xml:space="preserve">
+    <value>Danke: Ihre Rechnung #{0} ist bezahlt</value>
+  </data>
+  <data name="client.invoice.overdue" xml:space="preserve">
+    <value>Ihre Rechnung #{0} ist überfällig</value>
+  </data>
+  <data name="client.service.suspended" xml:space="preserve">
+    <value>Ihr Dienst #{0} wurde gesperrt</value>
+  </data>
+  <data name="client.ticket.staff_replied" xml:space="preserve">
+    <value>Wir haben auf Ihr Ticket #{0} geantwortet</value>
+  </data>
+  <data name="domain.registration_failed" xml:space="preserve">
+    <value>Die Registrierung der Domain {0} ist fehlgeschlagen</value>
+  </data>
+  <data name="contact.message" xml:space="preserve">
+    <value>Neue Website-Anfrage von {0} ({1}):
+{2}</value>
+  </data>
+  <data name="channel.test" xml:space="preserve">
+    <value>Testnachricht: Dieser Benachrichtigungskanal ist eingerichtet.</value>
+  </data>
+</root>

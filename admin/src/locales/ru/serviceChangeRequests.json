@@ -12,6 +12,8 @@
   "proration": "Пропорциональный расчёт",
   "invoice": "Счёт №{id}",
   "note": "Заметка",
+  "optionsKept": "Сохраняемые опции: {options}",
+  "optionsDropped": "Удаляемые опции: {options}",
   "empty": "Заявок на смену тарифа не найдено",
   "approve": "Одобрить",
   "reject": "Отклонить",

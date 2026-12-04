@@ -196,6 +196,54 @@ public sealed class BillingSettingKeysTests
         BillingSettingKeys.AllowsEmpty(BillingSettingKeys.CreditTopUpMaximum).Should().BeFalse();
     }
 
+    /// <summary>No gateway converts currencies until the operator lists it; the list is cleaned to distinct trimmed ids.</summary>
+    /// <param name="value">The setting value to validate.</param>
+    /// <param name="ok">Whether the value is expected to be accepted.</param>
+    [Theory]
+    [InlineData("", true)]
+    [InlineData("hosted_gateway", true)]
+    [InlineData(" hosted_gateway , other-pay ", true)]
+    [InlineData("a.b_c-1", true)]
+    [InlineData(",", false)]
+    [InlineData("bad id", false)]
+    [InlineData("-leading", false)]
+    public void GatewayCurrencyConversionModules_IsEmptyByDefault_AndTakesModuleIds(string value, bool ok)
+    {
+        var seeded = BillingSettingKeys.Defaults.Single(d => d.Key == BillingSettingKeys.GatewayCurrencyConversionModules);
+        var pattern = BillingSettingKeys.Patterns[BillingSettingKeys.GatewayCurrencyConversionModules];
+
+        seeded.Value.Should().BeEmpty();
+        BillingSettingKeys.AllowsEmpty(BillingSettingKeys.GatewayCurrencyConversionModules).Should().BeTrue();
+        pattern.Regex.IsMatch(value).Should().Be(ok);
+        pattern.Canonical(" a , b ,a ").Should().Be("a,b");
+    }
+
+    /// <summary>The oldest rate a conversion accepts seeds at the default and takes whole hours from 1 to 720 only.</summary>
+    /// <param name="value">The setting value to validate.</param>
+    /// <param name="ok">Whether the value is expected to be accepted.</param>
+    [Theory]
+    [InlineData("1", true)]
+    [InlineData("48", true)]
+    [InlineData("99", true)]
+    [InlineData("100", true)]
+    [InlineData("719", true)]
+    [InlineData("720", true)]
+    [InlineData("0", false)]
+    [InlineData("721", false)]
+    [InlineData("800", false)]
+    [InlineData("048", false)]
+    [InlineData("1.5", false)]
+    [InlineData("", false)]
+    public void GatewayCurrencyConversionMaxRateAgeHours_SeedsTheDefault_AndTakesHoursUpTo720(string value, bool ok)
+    {
+        var seeded = BillingSettingKeys.Defaults.Single(d => d.Key == BillingSettingKeys.GatewayCurrencyConversionMaxRateAgeHours);
+        var pattern = BillingSettingKeys.Patterns[BillingSettingKeys.GatewayCurrencyConversionMaxRateAgeHours];
+
+        seeded.Value.Should().Be(BillingSettingKeys.DefaultGatewayCurrencyConversionMaxRateAgeHours.ToString(System.Globalization.CultureInfo.InvariantCulture));
+        BillingSettingKeys.AllowsEmpty(BillingSettingKeys.GatewayCurrencyConversionMaxRateAgeHours).Should().BeFalse();
+        pattern.Regex.IsMatch(value).Should().Be(ok);
+    }
+
     /// <summary>No billing key leaks into the anonymous storefront settings.</summary>
     [Fact]
     public void NoBillingKeyIsPublic()

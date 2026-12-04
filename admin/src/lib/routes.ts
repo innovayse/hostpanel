@@ -9,6 +9,8 @@ export enum AppRoute {
   Apps = '/apps',
   /** The `/billing` screen. */
   Billing = '/billing',
+  /** The `/billing/accounting-failures` screen. */
+  BillingAccountingFailures = '/billing/accounting-failures',
   /** The `/billing/add-transaction` screen. */
   BillingAddTransaction = '/billing/add-transaction',
   /** The `/billing/billable-items` screen. */
@@ -101,6 +103,8 @@ export enum AppRoute {
   SettingsEmailTemplates = '/settings/email-templates',
   /** The `/settings/general` screen. */
   SettingsGeneral = '/settings/general',
+  /** The `/settings/notification-channels` screen. */
+  SettingsNotificationChannels = '/settings/notification-channels',
   /** The `/settings/product-bundles` screen. */
   SettingsProductBundles = '/settings/product-bundles',
   /** The `/settings/products` screen. */

@@ -1,0 +1,37 @@
+{
+  "status": {
+    "badge": "Systemstatus",
+    "title": "Dienststatus",
+    "seoTitle": "Dienststatus | {site}",
+    "subtitle": "Aktueller Zustand unserer Server und Dienste, Verfügbarkeitsverlauf und Störungen.",
+    "errorDesc": "Der Status konnte nicht geladen werden. Bitte versuchen Sie es gleich erneut.",
+    "allOperational": "Alle Systeme betriebsbereit",
+    "someAffected": "Einige Systeme sind betroffen",
+    "activeIncidents": "Aktive Störungen",
+    "components": "Komponenten",
+    "windowLabel": "Verfügbarkeitszeitraum",
+    "windowDays": "{days} Tage",
+    "noComponents": "Es sind noch keine Komponenten eingetragen.",
+    "daysAgo": "vor {days} Tagen",
+    "today": "Heute",
+    "uptime": "{percent} Verfügbarkeit",
+    "noData": "Keine Daten",
+    "uptimeAria": "Verfügbarkeit der letzten {days} Tage: {summary}",
+    "history": "Vergangene Störungen",
+    "noIncidents": "Keine Störungen in den letzten {days} Tagen.",
+    "period": "{start} – {end}",
+    "since": "Seit {start}",
+    "componentState": {
+      "Operational": "Betriebsbereit",
+      "Maintenance": "Wartung",
+      "Degraded": "Eingeschränkt",
+      "Outage": "Ausfall"
+    },
+    "incidentState": {
+      "Investigating": "Wird untersucht",
+      "Identified": "Ursache erkannt",
+      "Monitoring": "Beobachtung",
+      "Resolved": "Behoben"
+    }
+  }
+}

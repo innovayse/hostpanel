@@ -135,6 +135,9 @@
 <data name="InvoiceIdInvalid" xml:space="preserve">
     <value>Счёт указан неверно, его идентификатор должен быть положительным целым числом. Выберите счёт из списка и повторите попытку.</value>
   </data>
+<data name="PendingRefundIdInvalid" xml:space="preserve">
+    <value>Ожидающий возврат недействителен, его id должен быть положительным целым числом. Выберите возврат из списка и повторите попытку.</value>
+  </data>
 <data name="FulfilmentRecordIdInvalid" xml:space="preserve">
     <value>Идентификатор записи выполнения должен быть положительным числом. Выберите существующую запись выполнения.</value>
   </data>
@@ -567,6 +570,12 @@
   <data name="PlaceOrderItemsRequired" xml:space="preserve">
     <value>Добавьте в заказ хотя бы один товар.</value>
   </data>
+  <data name="PlaceOrderItemLocationInvalid" xml:space="preserve">
+    <value>Выберите одно из расположений, предлагаемых для этого продукта.</value>
+  </data>
+  <data name="PlaceOrderItemSshKeyInvalid" xml:space="preserve">
+    <value>У строки домена нет сервера, поэтому она не может содержать SSH-ключ.</value>
+  </data>
   <data name="PlaceOrderItemProductIdInvalid" xml:space="preserve">
     <value>У одной из позиций заказа не выбран корректный товар. Выберите товар для каждой позиции или удалите пустую позицию и отправьте заказ снова.</value>
   </data>
@@ -674,6 +683,9 @@
   </data>
   <data name="ClientPhoneInvalid" xml:space="preserve">
     <value>Телефон не должен превышать 50 символов.</value>
+  </data>
+  <data name="PhoneNumberInvalid" xml:space="preserve">
+    <value>Введите действительный номер телефона: с кодом страны (например, +374 10 123456) или в национальном формате страны адреса.</value>
   </data>
   <data name="ClientCountryInvalid" xml:space="preserve">
     <value>Страна должна быть 2-символьным кодом ISO 3166-1 alpha-2.</value>
@@ -807,6 +819,9 @@
   <data name="ServerActionInvalid" xml:space="preserve">
     <value>Выберите допустимое действие с сервером.</value>
   </data>
+  <data name="ProductLocationIdsInvalid" xml:space="preserve">
+    <value>Выберите расположения из списка, который предлагает платформа.</value>
+  </data>
   <data name="ServerImageIdInvalid" xml:space="preserve">
     <value>Выберите образ для установки.</value>
   </data>
@@ -887,6 +902,9 @@
   </data>
   <data name="ServiceAutoTerminateReasonWithoutFlag" xml:space="preserve">
     <value>Причину прекращения можно указать только если услуга прекращается в конце цикла.</value>
+  </data>
+  <data name="RenewalDueAtWithoutTrialService" xml:space="preserve">
+    <value>Срок оплаты можно указать только для счёта на конвертацию пробного периода.</value>
   </data>
   <data name="ServiceTerminatedAtRequired" xml:space="preserve">
     <value>Укажите дату прекращения услуги.</value>
@@ -1833,6 +1851,9 @@
   <data name="PlaceOrderItemExtendedAttributesNotAllowed" xml:space="preserve">
     <value>Данные реестра принимаются только в строке регистрации или переноса домена.</value>
   </data>
+  <data name="PlaceOrderItemOptionsInvalid" xml:space="preserve">
+    <value>Опции продукта допускаются только в строке продукта: не более 50, каждая группа один раз, с положительными идентификаторами группы и опции, количеством от нуля и текстом не длиннее 255 символов.</value>
+  </data>
   <data name="StatusIncidentStateInvalid" xml:space="preserve">
     <value>Состояние инцидента указано неверно. Выберите расследуется, причина найдена, наблюдение или решён и опубликуйте обновление ещё раз.</value>
   </data>
@@ -1850,5 +1871,56 @@
   </data>
   <data name="MigrationJobIdInvalid" xml:space="preserve">
     <value>Идентификатор задания миграции должен быть положительным числом. Выберите существующее задание миграции.</value>
+  </data>
+  <data name="LicenceProductIdInvalid" xml:space="preserve">
+    <value>Идентификатор лицензионного продукта длиннее, чем допускает продукт.</value>
+  </data>
+  <data name="CertificateServerIdInvalid" xml:space="preserve">
+    <value>Выберите действительный сервер сертификатов.</value>
+  </data>
+  <data name="NotificationDeliveryIdInvalid" xml:space="preserve">
+    <value>Выберите доставку уведомления.</value>
+  </data>
+  <data name="NotificationDeliveryFilterInvalid" xml:space="preserve">
+    <value>Фильтр по каналу или статусу недействителен.</value>
+  </data>
+  <data name="NotificationAddressKindUnknown" xml:space="preserve">
+    <value>Выберите телефон или e-mail.</value>
+  </data>
+  <data name="NotificationKindUnknown" xml:space="preserve">
+    <value>Выберите только события из списка.</value>
+  </data>
+  <data name="NotificationLocaleUnknown" xml:space="preserve">
+    <value>Выберите язык из списка.</value>
+  </data>
+  <data name="LicenceBindingInvalid" xml:space="preserve">
+    <value>Введите публичный IP-адрес или полное имя хоста, например server.example.com.</value>
+  </data>
+  <data name="CertificateCsrRequired" xml:space="preserve">
+    <value>Вставьте запрос на подпись сертификата (CSR).</value>
+  </data>
+  <data name="CertificateNamesInvalid" xml:space="preserve">
+    <value>Укажите каждое дополнительное имя один раз, в пределах лимита продукта.</value>
+  </data>
+  <data name="CertificateDcvMethodInvalid" xml:space="preserve">
+    <value>Выберите способ проверки.</value>
+  </data>
+  <data name="CertificateApproverRequired" xml:space="preserve">
+    <value>Введите адрес подтверждения для проверки по e-mail.</value>
+  </data>
+  <data name="CertificateOrganizationInvalid" xml:space="preserve">
+    <value>Заполните все поля организации; страна — двухбуквенный код, у контакта должен быть e-mail.</value>
+  </data>
+  <data name="CertificateRevokeConfirmationRequired" xml:space="preserve">
+    <value>Подтвердите отзыв: его нельзя отменить.</value>
+  </data>
+  <data name="AccountingEventIdInvalid" xml:space="preserve">
+    <value>Идентификатор бухгалтерской доставки должен быть положительным числом. Выберите доставку из списка.</value>
+  </data>
+  <data name="ExternalSignInProviderRequired" xml:space="preserve">
+    <value>Укажите провайдера входа.</value>
+  </data>
+  <data name="ExternalSignInReturnPathInvalid" xml:space="preserve">
+    <value>Адрес возврата должен быть путём на этом сайте.</value>
   </data>
 </root>

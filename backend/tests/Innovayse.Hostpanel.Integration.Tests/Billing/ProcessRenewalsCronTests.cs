@@ -464,12 +464,13 @@ public sealed class ProcessRenewalsCronTests(IntegrationTestFactory factory) : I
     }
 
     /// <summary>
-    /// Two partial payments saved at the same moment each see only themselves, so neither settles
-    /// the invoice although together they cover it. The daily run settles such an invoice.
+    /// An invoice left open although its payments cover it (a line was lowered to what was already paid, and the save that
+    /// did it never settled the invoice) is settled by the daily run. Two payments saved at the same moment can no longer
+    /// leave that state behind: the document version stamp makes the second save conflict, so the state is made by a line change.
     /// </summary>
     /// <returns>A task.</returns>
     [Fact]
-    public async Task OpenInvoiceCoveredByConcurrentPayments_IsSettled()
+    public async Task OpenInvoiceCoveredByItsPayments_IsSettled()
     {
         using var host = Host(new FakeEmailSender());
         int invoiceId;
@@ -481,37 +482,71 @@ public sealed class ProcessRenewalsCronTests(IntegrationTestFactory factory) : I
             await context.SaveChangesAsync(CancellationToken.None);
             var invoice = Invoice.Create(client.Id, TestMoments.Seeded.AddDays(7), "USD", TestMoments.Seeded);
             invoice.AddItem("Hosting", 10m, 1);
-
-            // The method is chosen up front, so neither payment writes the invoice row (a first payment on an invoice with no
-            // method records its gateway there) and the two saves race only on what this test is about.
-            invoice.UpdateOptions(invoice.InvoiceDate, invoice.DueDate, "Manual", invoice.TaxRate);
             context.Invoices.Add(invoice);
             await context.SaveChangesAsync(CancellationToken.None);
             invoiceId = invoice.Id;
         }
 
-        // Both scopes load the invoice before either saves, as two admins recording payments at once.
-        using var first = host.Services.CreateScope();
-        using var second = host.Services.CreateScope();
-        var firstContext = first.ServiceProvider.GetRequiredService<IHostpanelDbContext>();
-        var secondContext = second.ServiceProvider.GetRequiredService<IHostpanelDbContext>();
-        var a = await firstContext.Invoices.Include(i => i.Transactions).FirstAsync(i => i.Id == invoiceId, CancellationToken.None);
-        var b = await secondContext.Invoices.Include(i => i.Transactions).FirstAsync(i => i.Id == invoiceId, CancellationToken.None);
-        a.AddPayment(TestMoments.Seeded, "Manual", "half-1", 5m, 0m, null, TransactionSource.Manual);
-        b.AddPayment(TestMoments.Seeded, "Manual", "half-2", 5m, 0m, null, TransactionSource.Manual);
-        await firstContext.SaveChangesAsync(CancellationToken.None);
-        await secondContext.SaveChangesAsync(CancellationToken.None);
+        // Half is paid, then the line is lowered to what was paid: the payments now cover the invoice, which stays Unpaid
+        // because the domain settles only when a handler asks it to.
+        using (var change = host.Services.CreateScope())
+        {
+            var changeContext = change.ServiceProvider.GetRequiredService<IHostpanelDbContext>();
+            var open = await changeContext.Invoices.Include(i => i.Items).Include(i => i.Transactions)
+                .FirstAsync(i => i.Id == invoiceId, CancellationToken.None);
+            open.AddPayment(TestMoments.Seeded, "Manual", "half-1", 5m, 0m, null, TransactionSource.Manual);
+            open.UpdateItem(open.Items.Single().Id, "Hosting", 5m, 1);
+            await changeContext.SaveChangesAsync(CancellationToken.None);
+        }
 
         using var scope = host.Services.CreateScope();
         var readContext = scope.ServiceProvider.GetRequiredService<IHostpanelDbContext>();
         (await readContext.Invoices.AsNoTracking().FirstAsync(i => i.Id == invoiceId, CancellationToken.None)).Status
-            .Should().Be(InvoiceStatus.Unpaid, "each save saw only its own half");
+            .Should().Be(InvoiceStatus.Unpaid, "nothing has settled it yet");
 
         await scope.ServiceProvider.GetRequiredService<IMessageBus>()
             .InvokeAsync(new ProcessRenewalsCronCommand(), CancellationToken.None);
 
         var settled = await readContext.Invoices.AsNoTracking().FirstAsync(i => i.Id == invoiceId, CancellationToken.None);
         settled.Status.Should().Be(InvoiceStatus.Paid);
-        settled.GatewayTransactionId.Should().BeOneOf("half-1", "half-2");
+        settled.GatewayTransactionId.Should().Be("half-1");
+    }
+
+    /// <summary>
+    /// An invoice reopened because the gateway took its payment back still carries that payment row; the reversal cancels it,
+    /// so the daily run must not treat the invoice as covered and mark it paid again.
+    /// </summary>
+    /// <returns>A task.</returns>
+    [Fact]
+    public async Task InvoiceReopenedByGatewayReversal_StaysUnpaid()
+    {
+        using var host = Host(new FakeEmailSender());
+        int invoiceId;
+        using (var seed = host.Services.CreateScope())
+        {
+            var context = seed.ServiceProvider.GetRequiredService<IHostpanelDbContext>();
+            var client = Client.Create($"subject-{Guid.NewGuid():N}", "Ada", "Lovelace", $"{Guid.NewGuid():N}@example.test", TestMoments.Seeded);
+            context.Clients.Add(client);
+            await context.SaveChangesAsync(CancellationToken.None);
+            var invoice = Invoice.Create(client.Id, TestMoments.Seeded.AddDays(7), "USD", TestMoments.Seeded);
+            invoice.AddItem("Hosting", 10m, 1);
+            context.Invoices.Add(invoice);
+            await context.SaveChangesAsync(CancellationToken.None);
+            context.Transactions.Add(invoice.AddPayment(
+                TestMoments.Seeded, "test-gateway", "pay-1", 10m, 0m, null, TransactionSource.GatewayPayment));
+            await context.SaveChangesAsync(CancellationToken.None);
+            context.Transactions.Add(invoice.ReverseGatewayPayment("test-gateway", ["pay-1"], TestMoments.Seeded.AddHours(1), hasPendingGatewayRefund: false));
+            await context.SaveChangesAsync(CancellationToken.None);
+            invoiceId = invoice.Id;
+        }
+
+        using var scope = host.Services.CreateScope();
+        await scope.ServiceProvider.GetRequiredService<IMessageBus>()
+            .InvokeAsync(new ProcessRenewalsCronCommand(), CancellationToken.None);
+
+        var readContext = scope.ServiceProvider.GetRequiredService<IHostpanelDbContext>();
+        var reopened = await readContext.Invoices.AsNoTracking().FirstAsync(i => i.Id == invoiceId, CancellationToken.None);
+        reopened.Status.Should().Be(InvoiceStatus.Unpaid);
+        reopened.PaidAt.Should().BeNull();
     }
 }

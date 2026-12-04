@@ -52,7 +52,7 @@ public sealed class SshKeyProviderFactoryProfileTests
         var factory = SshAgentTestSeeds.KeyFactory(SshAgentTestSeeds.Plugin("panel-plugin"));
 
         factory.AgentProfileFor("unserved-module").Should().BeNull();
-        factory.AgentProfileFor(ServerModules.CPanel).Should().BeNull();
+        factory.AgentProfileFor(TestPanelModules.Primary).Should().BeNull();
     }
 
     /// <summary>An agent provider is built for a module with a profile and none for a module without one.</summary>
@@ -63,7 +63,7 @@ public sealed class SshKeyProviderFactoryProfileTests
         var agent = new ServerSshAgentEndpoint(true, true, "h", 22, "h", 22, "hp", "KEY", "SHA256:x", 5, 5);
 
         factory.CreateFor(new ServerSshTargetDto(7, SshAgentTestSeeds.Module, false, agent)).Should().NotBeNull();
-        factory.CreateFor(new ServerSshTargetDto(7, ServerModules.CPanel, false, agent)).Should().BeNull();
+        factory.CreateFor(new ServerSshTargetDto(7, TestPanelModules.Primary, false, agent)).Should().BeNull();
         factory.CreateFor(new ServerSshTargetDto(7, ServerModules.Linux, false, agent)).Should().NotBeNull();
     }
 }

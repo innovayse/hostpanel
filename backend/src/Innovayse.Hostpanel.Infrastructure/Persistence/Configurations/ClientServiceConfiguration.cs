@@ -21,6 +21,15 @@ public sealed class ClientServiceConfiguration : IEntityTypeConfiguration<Client
     {
         builder.HasKey(x => x.Id);
 
+        // The configurable options the service runs with are its own rows and go with it.
+        builder.HasMany(x => x.Options)
+            .WithOne()
+            .HasForeignKey(x => x.ClientServiceId)
+            .OnDelete(DeleteBehavior.Cascade);
+        builder.Navigation(x => x.Options)
+            .HasField("_options")
+            .UsePropertyAccessMode(PropertyAccessMode.Field);
+
         // Two staff actions or a cron and a staff action that load the same service cannot both
         // save over it; the second save fails with ConcurrencyConflictException.
         builder.UseXminConcurrencyToken();
@@ -61,11 +70,18 @@ public sealed class ClientServiceConfiguration : IEntityTypeConfiguration<Client
         builder.Property(x => x.TrialAutoConvert).IsRequired().HasDefaultValue(false);
         builder.Property(x => x.TrialGracePeriodDays).IsRequired().HasDefaultValue(0);
         builder.Property(x => x.TrialReminderDays);
+        builder.Property(x => x.TrialPaymentDueAt);
         builder.Property(x => x.FirstPaymentAmount).HasColumnType("numeric(18,4)");
         builder.Property(x => x.RecurringAmount).HasColumnType("numeric(18,4)");
         builder.Property(x => x.ProvisioningRef).HasMaxLength(500);
         builder.Property(x => x.CreatedAt).IsRequired();
         builder.Property(x => x.Domain).HasMaxLength(253);
+        builder.Property(x => x.LocationId).HasMaxLength(Product.LocationIdMaxLength);
+        builder.Property(x => x.SshPublicKey).HasMaxLength(Domain.Ssh.SshPublicKey.MaxCanonicalLength);
+        builder.Property(x => x.SshKeyOnly).IsRequired().HasDefaultValue(false);
+        builder.Property(x => x.LicenceBinding).HasMaxLength(ClientService.LicenceBindingMaxLength);
+        builder.Property(x => x.LicenceReference).HasMaxLength(ClientService.LicenceReferenceMaxLength);
+        builder.Property(x => x.ProvisioningFailureCode).HasMaxLength(ClientService.ProvisioningFailureCodeMaxLength);
         builder.Property(x => x.DedicatedIp).HasMaxLength(45);
         builder.Property(x => x.Username).HasMaxLength(100);
 

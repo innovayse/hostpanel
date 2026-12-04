@@ -116,6 +116,7 @@ const typeLabels = computed<Record<string, string>>(() => ({
   [ProductType.Addon]: t('settings.products.typeAddon'),
   [ProductType.Backup]: t('settings.products.typeBackup'),
   [ProductType.Digital]: t('settings.products.typeDigital'),
+  [ProductType.Licence]: t('settings.products.typeLicence'),
   [ProductType.Other]: t('settings.products.typeOther'),
 }))
 
@@ -337,6 +338,9 @@ const handleSave = async (payload: CreateProductPayload): Promise<void> => {
       isDigitalService: payload.isDigitalService,
       maxActiveServices: payload.maxActiveServices,
       onePerClient: payload.onePerClient,
+      panelOptions: payload.panelOptions,
+      clientMayReinstall: payload.clientMayReinstall,
+      allowClientForcePowerOff: payload.allowClientForcePowerOff,
       trial: payload.trial,
     })
   } else {

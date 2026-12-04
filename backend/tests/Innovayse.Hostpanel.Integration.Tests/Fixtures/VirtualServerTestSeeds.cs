@@ -106,6 +106,20 @@ public static class VirtualServerTestSeeds
         await context.SaveChangesAsync(CancellationToken.None);
     }
 
+    /// <summary>Lets the clients of the product of a seeded service cut the power of their server at once, the way an admin does on the product form.</summary>
+    /// <param name="factory">The shared API + PostgreSQL host.</param>
+    /// <param name="serviceId">The service whose product is changed.</param>
+    /// <returns>A task that completes once the product is saved.</returns>
+    public static async Task AllowClientForcePowerOffAsync(IntegrationTestFactory factory, int serviceId)
+    {
+        using var scope = factory.Services.CreateScope();
+        var context = scope.ServiceProvider.GetRequiredService<IHostpanelDbContext>();
+        var productId = await context.ClientServices.AsNoTracking().Where(s => s.Id == serviceId).Select(s => s.ProductId).SingleAsync();
+        var product = await context.Products.SingleAsync(p => p.Id == productId);
+        product.SetAllowClientForcePowerOff(true);
+        await context.SaveChangesAsync(CancellationToken.None);
+    }
+
     /// <summary>Reads the provisioning reference a seeded service holds, which is the reference every order to the platform must carry.</summary>
     /// <param name="factory">The shared API + PostgreSQL host.</param>
     /// <param name="serviceId">The service.</param>

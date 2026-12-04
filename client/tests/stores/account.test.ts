@@ -388,3 +388,51 @@ describe('useAccountStore reads without the permission', () => {
     expect(store[list]).toEqual([])
   })
 })
+
+describe('useAccountStore notification consents', () => {
+  /** The consents path on the BFF. */
+  const CONSENTS = '/api/portal/client/notification-consents'
+
+  /** One offered consent of the phone kind. */
+  const phone = { addressKind: 'Phone', offered: true, hasAddress: true, granted: false, grantedAt: null, revokedAt: null, addressChangedAt: null }
+
+  it('keeps the consents it reads', async () => {
+    table[readOf(CONSENTS)] = { body: [phone] }
+    const store = useAccountStore()
+
+    await store.loadConsents()
+
+    expect(store.consents).toEqual([phone])
+  })
+
+  it('leaves the list empty when the read fails', async () => {
+    table[readOf(CONSENTS)] = REFUSED
+    const store = useAccountStore()
+
+    await store.loadConsents()
+
+    expect(store.consents).toEqual([])
+  })
+
+  it('keeps the list the API answers a change with and reports Succeeded', async () => {
+    table[writeOf(CONSENTS, HttpMethod.Put)] = { body: [{ ...phone, granted: true }] }
+    const store = useAccountStore()
+
+    const outcome = await store.setConsent(phone.addressKind as never, true)
+
+    expect(outcome).toBe(ActionOutcome.Succeeded)
+    expect(bodyOf(requestsTo(stub.requests, CONSENTS)[0])).toEqual({ addressKind: 'Phone', granted: true })
+    expect(store.consents[0]?.granted).toBe(true)
+    expect(store.consentError).toBe('')
+  })
+
+  it('keeps the sentence of a refused change and reports Failed', async () => {
+    table[writeOf(CONSENTS, HttpMethod.Put)] = REFUSED
+    const store = useAccountStore()
+
+    const outcome = await store.setConsent(phone.addressKind as never, true)
+
+    expect(outcome).toBe(ActionOutcome.Failed)
+    expect(store.consentError).toBe('Refused.')
+  })
+})

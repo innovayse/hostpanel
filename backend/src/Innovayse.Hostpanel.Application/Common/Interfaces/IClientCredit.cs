@@ -53,4 +53,10 @@ public interface IClientCredit
     /// <param name="ct">Cancellation token.</param>
     /// <returns>The saved balance, or <c>CLIENT_NOT_FOUND</c> when the id names no client (nothing is saved then).</returns>
     public Task<Result<ClientCreditBalance>> AddAndSaveAsync(ClientCreditChange change, CancellationToken ct);
+
+    /// <summary>Reads a client's credit balance without changing it.</summary>
+    /// <param name="clientId">The client.</param>
+    /// <param name="ct">Cancellation token.</param>
+    /// <returns>The balance, or <see langword="null"/> when the id names no client.</returns>
+    public Task<decimal?> ReadBalanceAsync(int clientId, CancellationToken ct);
 }

@@ -2,6 +2,7 @@ using Innovayse.Hostpanel.Application.Billing.Common;
 using Innovayse.Hostpanel.Application.Billing.Extensions;
 using Innovayse.Hostpanel.Application.Common.Errors;
 using Innovayse.Hostpanel.Application.Common.Interfaces;
+using Innovayse.Hostpanel.Domain.Billing.Enums;
 using Innovayse.Hostpanel.Shared.Models;
 using Microsoft.EntityFrameworkCore;
 
@@ -61,6 +62,15 @@ public sealed class GetMyInvoiceHandler
             return Result<MyInvoiceDto>.FailureCode(HostpanelErrorCodes.INVOICE_NOT_FOUND);
         }
 
-        return Result<MyInvoiceDto>.Success(InvoiceMapper.MapToMyDto(invoice));
+        var pendingRefunds = (await _context.PendingGatewayRefunds
+                .AsNoTracking()
+                .Where(r => r.InvoiceId == invoice.Id && r.Status == PendingGatewayRefundStatus.Pending)
+                .OrderBy(r => r.Id)
+                .ToListAsync(ct))
+            .Select(r => new MyPendingRefundDto(
+                r.Amount, invoice.Currency, r.Status, r.CreatedAt, GatewayRefundClaimUrl.Acceptable(r.ClaimUrl)))
+            .ToList();
+
+        return Result<MyInvoiceDto>.Success(InvoiceMapper.MapToMyDto(invoice) with { PendingRefunds = pendingRefunds });
     }
 }

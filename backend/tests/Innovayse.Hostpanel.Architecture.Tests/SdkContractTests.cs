@@ -2,6 +2,7 @@ using System.Security.Claims;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 using Hostpanel.Sdk.Base;
+using Hostpanel.Sdk.Plugins.Accounting;
 using Hostpanel.Sdk.Plugins.Endpoints;
 using Hostpanel.Sdk.Plugins.Enums;
 using Hostpanel.Sdk.Plugins.Fulfilment;
@@ -389,8 +390,9 @@ public sealed class SdkContractTests
             .Select(m => m.GetParameters().Select(p => p.ParameterType).ToArray())
             .Should().ContainEquivalentOf(new[] { typeof(RefundInstruction), typeof(CancellationToken) });
         // SDK 3.11.0 added TransactionId, the id the plugin itself reported when the payment became paid.
+        // SDK 3.19.0 added Currency, the numeric ISO 4217 code of the currency the payment was taken in.
         typeof(RefundInstruction).GetProperties().Select(p => p.Name).Should().BeEquivalentTo(
-            "GatewayOrderId", "AmountMinor", "RefundId", "AlreadyRefundedMinor", "TransactionId");
+            "GatewayOrderId", "AmountMinor", "RefundId", "AlreadyRefundedMinor", "TransactionId", "Currency");
         typeof(IPaymentPlugin).IsAssignableFrom(typeof(IPaymentCancelPlugin)).Should().BeTrue();
         typeof(IPaymentCancelPlugin).GetMethods().Select(m => m.Name).Should().BeEquivalentTo("CancelPaymentAsync");
         typeof(PaymentCancelResult).GetProperties().Select(p => p.Name).Should().BeEquivalentTo("Outcome", "GatewayReference");
@@ -493,6 +495,40 @@ public sealed class SdkContractTests
             .Should().Equal(typeof(IReadOnlyCollection<int>), typeof(CancellationToken));
         read.GetParameters()[0].Name.Should().Be("productIds");
         typeof(PluginProduct).GetProperties().Select(p => p.Name).Should().BeEquivalentTo("Id", "Name");
+    }
+
+    /// <summary>
+    /// The optional billing documents API (SDK 3.19.0) extends the host API without changing it: its one member takes a query
+    /// and answers a page, never naming a client or a plugin, and a page holds at most 100 documents.
+    /// </summary>
+    [Fact]
+    public void IPluginHostBillingDocumentsApi_ExtendsTheHostApiAndReadsPages()
+    {
+        typeof(IPluginHostBillingDocumentsApi).GetInterfaces().Should().Equal(typeof(IPluginHostApi));
+        var methods = typeof(IPluginHostBillingDocumentsApi).GetMethods();
+
+        methods.Select(m => m.Name).Should().Equal("GetBillingDocumentsAsync");
+        var read = methods.Single();
+        read.ReturnType.Should().Be(typeof(Task<BillingDocumentPage>));
+        read.GetParameters().Select(p => p.ParameterType)
+            .Should().Equal(typeof(BillingDocumentQuery), typeof(CancellationToken));
+        IPluginHostBillingDocumentsApi.MaxPageSize.Should().Be(100);
+    }
+
+    /// <summary>
+    /// The accounting sync contract (SDK 3.19.0) is one method that takes the event, the capability is spelled as plugins
+    /// declare it, and the event kinds keep their numbers.
+    /// </summary>
+    [Fact]
+    public void IAccountingSyncPlugin_HasOneHookAndTheCapabilityName()
+    {
+        typeof(IAccountingSyncPlugin).GetMethods().Select(m => m.Name).Should().Equal("OnBillingDocumentEventAsync");
+        typeof(IAccountingSyncPlugin).GetMethod("OnBillingDocumentEventAsync")!.GetParameters().Select(p => p.ParameterType)
+            .Should().Equal(typeof(BillingDocumentEvent), typeof(CancellationToken));
+        IAccountingSyncPlugin.MaxIdempotencyKeyLength.Should().Be(100);
+        PluginCapabilities.AccountingSync.Should().Be("accountingSync");
+        ((int)BillingDocumentEventKind.InvoiceIssued).Should().Be(0);
+        ((int)BillingDocumentEventKind.CreditNoteVoided).Should().Be(8);
     }
 
     /// <summary>
@@ -707,13 +743,15 @@ public sealed class SdkContractTests
     {
         // SDK 3.5.0 added PaymentInstruction.SavePaymentMethod and GatewayPaymentStatus.SavedMethod.
         // SDK 3.11.0 added the payer and invoice details, all optional init members.
+        // SDK 3.19.0 added Currency, the numeric ISO 4217 code the amount is in.
+        // SDK 3.19.0 added GatewayPaymentStatus.FailureReason, the fixed reason the gateway did not take the payment.
         typeof(PaymentInstruction).GetProperties().Select(p => p.Name).Should().BeEquivalentTo(
             "OrderNumber", "AmountMinor", "ReturnUrl", "Description", "Language", "SavePaymentMethod", "CustomerRef", "PayerEmail",
-            "BillingCountry", "PayerName", "PayerPhone", "ClientTaxId", "DueAt", "Lines", "CallbackBaseUrl");
+            "BillingCountry", "PayerName", "PayerPhone", "ClientTaxId", "DueAt", "Lines", "CallbackBaseUrl", "Currency");
         // SDK 3.7.0 added PaymentSession.FormPost and PaymentSession.Kind.
         typeof(PaymentSession).GetProperties().Select(p => p.Name).Should().BeEquivalentTo("GatewayOrderId", "RedirectUrl", "FormPost", "Kind");
         typeof(GatewayPaymentStatus).GetProperties().Select(p => p.Name).Should().BeEquivalentTo(
-            "State", "TransactionId", "RawStatus", "AmountMinor", "Currency", "SavedMethod");
+            "State", "TransactionId", "RawStatus", "AmountMinor", "Currency", "SavedMethod", "FailureReason");
         typeof(PluginSlot).GetProperties().Select(p => p.Name).Should().BeEquivalentTo("Id", "Area", "ContextKeys");
         typeof(PluginStatusReport).GetProperties().Select(p => p.Name).Should().BeEquivalentTo("Health", "Detail");
         typeof(HostingPanelConnection).GetProperties().Select(p => p.Name).Should().BeEquivalentTo(
@@ -726,15 +764,16 @@ public sealed class SdkContractTests
 
     /// <summary>
     /// <see cref="GatewayPaymentState"/> was released with implicit numbers, so 0, 1 and 2 are a contract a
-    /// stored or serialised value depends on and must never be renumbered.
+    /// stored or serialised value depends on and must never be renumbered. SDK 3.19.0 appended <c>Reversed</c> as 3.
     /// </summary>
     [Fact]
     public void GatewayPaymentState_KeepsItsReleasedValues()
     {
-        Enum.GetNames<GatewayPaymentState>().Should().Equal("Pending", "Paid", "Declined");
+        Enum.GetNames<GatewayPaymentState>().Should().Equal("Pending", "Paid", "Declined", "Reversed");
         ((int)GatewayPaymentState.Pending).Should().Be(0);
         ((int)GatewayPaymentState.Paid).Should().Be(1);
         ((int)GatewayPaymentState.Declined).Should().Be(2);
+        ((int)GatewayPaymentState.Reversed).Should().Be(3);
     }
 
     /// <summary>The billing cycle a fulfilment line names has explicit values from 1, and 0 is not a cycle.</summary>

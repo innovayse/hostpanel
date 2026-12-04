@@ -26,8 +26,15 @@ public static class PanelOutcomeExtensions
             PanelRefusalReason.DomainInvalid => HostpanelErrorCodes.PANEL_DOMAIN_INVALID,
             PanelRefusalReason.PasswordRejected => HostpanelErrorCodes.PANEL_PASSWORD_REJECTED,
             PanelRefusalReason.ImageUnknown => HostpanelErrorCodes.PANEL_IMAGE_UNKNOWN,
+            PanelRefusalReason.CsrInvalid => HostpanelErrorCodes.PANEL_CSR_INVALID,
+            PanelRefusalReason.DcvMethodNotAllowed => HostpanelErrorCodes.PANEL_DCV_METHOD_NOT_ALLOWED,
+            PanelRefusalReason.ProductUnknown => HostpanelErrorCodes.PANEL_PRODUCT_UNKNOWN,
+            PanelRefusalReason.ValidationFailed => HostpanelErrorCodes.PANEL_VALIDATION_FAILED,
+            PanelRefusalReason.NotIssuedYet => HostpanelErrorCodes.PANEL_NOT_ISSUED_YET,
             PanelRefusalReason.LimitReached => HostpanelErrorCodes.PANEL_LIMIT_REACHED,
             PanelRefusalReason.AccessDenied => HostpanelErrorCodes.PANEL_ACCESS_DENIED,
+            PanelRefusalReason.AddressInvalid => HostpanelErrorCodes.PANEL_ADDRESS_INVALID,
+            PanelRefusalReason.AddressTaken => HostpanelErrorCodes.PANEL_ADDRESS_TAKEN,
             _ => HostpanelErrorCodes.PANEL_REFUSED,
         };
     }

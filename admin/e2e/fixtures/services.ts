@@ -17,10 +17,11 @@ export const activeServiceDetail: ServiceDetail = {
   allowedStatuses: [ServiceStatus.Active, ServiceStatus.Suspended, ServiceStatus.Terminated],
   createdAt: '2026-10-01T00:00:00Z',
   terminatedAt: null,
+  platformRemovalScheduledAt: null,
   adminNotes: 'Moved from the old server.',
   serverId: null,
   server: null,
-  account: { dedicatedIp: null, username: 'ada', password: null, provisioningRef: null },
+  account: { dedicatedIp: null, username: 'ada', password: null, provisioningRef: null, sshKeyOnly: false, sshPublicKey: null },
   billing: {
     quantity: 1,
     firstPaymentAmount: 9.99,
@@ -33,6 +34,8 @@ export const activeServiceDetail: ServiceDetail = {
     autoRenew: true,
   },
   automation: { overrideAutoSuspend: false, suspendUntil: null, autoTerminateEndOfCycle: false, autoTerminateReason: null },
+  locationId: null,
+  licenceBinding: null,
 }
 
 /** The same service after it was terminated, so the termination date can be corrected. */

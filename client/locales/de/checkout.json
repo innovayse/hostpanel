@@ -54,6 +54,10 @@
     },
     "totalChangedConfirm": "Der Gesamtbetrag hat sich von {shown} auf {charged} geändert. Den neuen Betrag bezahlen?",
     "saveForRenewals": "Diese Zahlungsart für automatische Verlängerungen speichern",
-    "saveForRenewalsAgreement": "Ich bin damit einverstanden, dass die für diese Zahlung angegebene Zahlungsart beim Zahlungsanbieter gespeichert und für meine Verlängerungsrechnungen automatisch belastet wird, bis ich diese Erlaubnis widerrufe. Ich gebe sie nur einmal an, jetzt. Ich kann sie jederzeit unter Gespeicherte Zahlungsarten in meinem Konto entfernen."
+    "saveForRenewalsAgreement": "Ich bin damit einverstanden, dass die für diese Zahlung angegebene Zahlungsart beim Zahlungsanbieter gespeichert und für meine Verlängerungsrechnungen automatisch belastet wird, bis ich diese Erlaubnis widerrufe. Ich gebe sie nur einmal an, jetzt. Ich kann sie jederzeit unter Gespeicherte Zahlungsarten in meinem Konto entfernen.",
+    "conversion": {
+      "chargedIn": "Abbuchung in {currency} zum aktuellen Wechselkurs",
+      "charged": "Abbuchung ≈ {charged} (= {original}); der Kurs wird beim Bezahlen festgeschrieben"
+    }
   }
 }

@@ -98,6 +98,7 @@ describe('servicesStore', () => {
 
     stubFetch(new Response(null, { status: 204 }))
     expect(await store.unsuspend(4)).toBe(true)
+    expect(await store.forcePowerOff(4)).toBe(true)
     expect(store.actionError).toBeNull()
     expect(store.fieldErrors).toEqual({})
   })

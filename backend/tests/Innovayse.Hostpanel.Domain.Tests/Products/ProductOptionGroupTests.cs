@@ -418,6 +418,46 @@ public class ProductOptionGroupTests
         Assert.Equal("Windows", Assert.Single(group.Options).Name);
     }
 
+    /// <summary>The last option of a required group cannot be removed, and stays in the group.</summary>
+    [Fact]
+    public void RemoveOption_LastOptionOfRequiredGroup_IsRefused()
+    {
+        var group = Dropdown();
+        SetId(group.AddOption("Linux", 0m, ProductOptionPriceType.Fixed, 0m, 0), 1);
+
+        var error = Assert.Throws<DomainRuleException>(() => group.RemoveOption(1));
+
+        Assert.Equal(ProductsErrors.ProductOptionRequiredNeedsOption, error.Code);
+        Assert.Single(group.Options);
+    }
+
+    /// <summary>An optional group may lose its last option.</summary>
+    [Fact]
+    public void RemoveOption_LastOptionOfOptionalGroup_IsAllowed()
+    {
+        var group = ProductOptionGroup.Create(7, "Operating system", ProductOptionType.Dropdown, false, 0, null, null);
+        SetId(group.AddOption("Linux", 0m, ProductOptionPriceType.Fixed, 0m, 0), 1);
+
+        group.RemoveOption(1);
+
+        Assert.Empty(group.Options);
+    }
+
+    /// <summary>A required group may drop an option while another remains, then is refused on the last.</summary>
+    [Fact]
+    public void RemoveOption_RequiredGroup_KeepsTheLastOneAfterEarlierRemovals()
+    {
+        var group = Dropdown();
+        SetId(group.AddOption("Linux", 0m, ProductOptionPriceType.Fixed, 0m, 0), 1);
+        SetId(group.AddOption("Windows", 0m, ProductOptionPriceType.Fixed, 0m, 1), 2);
+
+        group.RemoveOption(1);
+        var error = Assert.Throws<DomainRuleException>(() => group.RemoveOption(2));
+
+        Assert.Equal(ProductsErrors.ProductOptionRequiredNeedsOption, error.Code);
+        Assert.Equal("Windows", Assert.Single(group.Options).Name);
+    }
+
     /// <summary>Stamps the id the database would assign, which a unit test has no database to do.</summary>
     /// <param name="option">The option to stamp.</param>
     /// <param name="id">The id to give it.</param>

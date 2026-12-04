@@ -8,25 +8,13 @@
     "fieldInstructions": "Payment Instructions",
     "fieldExpiryDays": "Days until an unconfirmed transfer lapses"
   },
-  "cpanel": {
-    "name": "cPanel WHM",
-    "shortDescription": "Provision and manage hosting accounts via cPanel WHM server API.",
-    "fieldHost": "WHM Host",
-    "fieldPort": "Port",
-    "fieldApiToken": "API Token"
-  },
   "smtp": {
     "name": "SMTP Server",
     "shortDescription": "Configure outgoing email delivery via your SMTP mail server.",
     "fieldHost": "SMTP Host",
+    "fieldPort": "Port",
     "fieldFromAddress": "From Address",
     "fieldEncryption": "Encryption",
     "encryptionNone": "None"
-  },
-  "maxmind": {
-    "name": "MaxMind",
-    "shortDescription": "Detect fraudulent orders with MaxMind's GeoIP risk scoring.",
-    "fieldLicenseKey": "License Key",
-    "fieldAccountId": "Account ID"
   }
 }

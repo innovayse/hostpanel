@@ -94,6 +94,7 @@
   "companyName": "Ընկերության անվանում",
   "acmeInc": "«Արարատ» ՍՊԸ",
   "phone": "Հեռախոս",
+  "phoneNeedsUpdate": "Այս հեռախոսահամարը վավեր միջազգային ձևաչափով չէ։ Խնդրում ենք թարմացնել այն․ ձևը պահպանվում է, քանի դեռ այն չի փոխվել։",
   "language": "Լեզու",
   "default": "Լռելյայն",
   "suite100": "Գրասենյակ 100",
@@ -200,7 +201,7 @@
     "hostingUser": "account_user",
     "tld": "com",
     "internalPath": "/order/product",
-    "tagManagerId": "GTM-XXXXXXX",
+    "analyticsScriptUrl": "https://analytics.example.com/script.js",
     "colorHex": "#06b6d4"
   },
   "recordDeleted": "Գրառումը ջնջված է։",

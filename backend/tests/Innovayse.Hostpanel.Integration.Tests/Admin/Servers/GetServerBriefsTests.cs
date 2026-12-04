@@ -30,7 +30,7 @@ public sealed class GetServerBriefsTests(IntegrationTestFactory factory) : IClas
                 Hostname: "brief.example.test",
                 IpAddress: "192.0.2.10",
                 AssignedIpAddresses: null,
-                Module: ServerModules.CPanel,
+                Module: TestPanelModules.Primary,
                 Username: "api",
                 Credentials: new ServerCredentials("secret", null, null),
                 UseSSL: true,
@@ -51,7 +51,7 @@ public sealed class GetServerBriefsTests(IntegrationTestFactory factory) : IClas
 
         result.IsSuccess.Should().BeTrue();
         result.Value.Should().ContainSingle().Which.Should().Be(
-            new ServerBriefDto(serverId, name, "brief.example.test", "192.0.2.10", ServerModules.CPanel));
+            new ServerBriefDto(serverId, name, "brief.example.test", "192.0.2.10", TestPanelModules.Primary));
     }
 
     /// <summary>An empty id list answers an empty list.</summary>

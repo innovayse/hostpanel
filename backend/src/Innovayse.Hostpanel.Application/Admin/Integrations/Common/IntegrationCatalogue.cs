@@ -17,14 +17,8 @@ public static class IntegrationCatalogue
     /// <summary>Category wire value of the payment gateways.</summary>
     private const string PaymentGateways = "Payment Gateways";
 
-    /// <summary>Category wire value of the hosting and provisioning panels.</summary>
-    private const string HostingProvisioning = "Hosting / Provisioning";
-
     /// <summary>Category wire value of the email delivery integrations.</summary>
     private const string EmailSmtp = "Email / SMTP";
-
-    /// <summary>Category wire value of the fraud screening integrations.</summary>
-    private const string FraudProtection = "Fraud Protection";
 
     /// <summary>Input kind of a plain text field.</summary>
     private const IntegrationFieldType Text = IntegrationFieldType.Text;
@@ -54,14 +48,6 @@ public static class IntegrationCatalogue
                 new(BankTransferFields.ExpiryDays, Text, Required: false),
             ],
             []),
-        [IntegrationSlugs.Cpanel] = new(HostingProvisioning,
-            [
-                new("host", Text, Required: true),
-                new("port", Text, Required: false),
-                new("username", Text, Required: true),
-                new("api_token", Password, Required: true),
-            ],
-            ["host", "username", "api_token"]),
         [IntegrationSlugs.Smtp] = new(EmailSmtp,
             [
                 new("host", Text, Required: true),
@@ -72,12 +58,6 @@ public static class IntegrationCatalogue
                 new("encryption", Select, Required: false, Options: ["TLS", "SSL", "None"]),
             ],
             ["host", "username", "password", "from_address"]),
-        [IntegrationSlugs.MaxMind] = new(FraudProtection,
-            [
-                new("account_id", Text, Required: true),
-                new("license_key", Password, Required: true),
-            ],
-            ["account_id", "license_key"]),
     };
 
     /// <summary>Gets every built-in integration with its slug, in display order.</summary>

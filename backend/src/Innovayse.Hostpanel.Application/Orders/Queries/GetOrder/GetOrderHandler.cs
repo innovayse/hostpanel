@@ -94,7 +94,8 @@ public sealed class GetOrderHandler
                             item.FulfilmentAttempts,
                             item.LastFulfilmentAttemptAt,
                             false,
-                            false))
+                            false,
+                            item.LocationId))
                         .ToList(),
                     o.FraudScore,
                     Array.Empty<FraudReasonCode>(),

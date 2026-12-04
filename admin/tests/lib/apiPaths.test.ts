@@ -39,6 +39,10 @@ describe('ApiPath', () => {
     ])
   })
 
+  it('names the notification channels root under /admin', () => {
+    expect(ApiPath.AdminNotificationChannels).toBe('/admin/notification-channels')
+  })
+
   it('keeps the base the proxy mounts the API under', () => {
     expect(API_BASE).toBe('/api')
     expect(ApiPath.Auth).toBe('/auth')

@@ -1,4 +1,5 @@
 using System.ComponentModel.DataAnnotations;
+using Innovayse.Hostpanel.Application.Notifications.Channels;
 using Innovayse.Hostpanel.Shared.Settings;
 
 namespace Innovayse.Hostpanel.Integration.Tests.Shared;
@@ -63,6 +64,43 @@ public sealed class ScheduledJobsOptionsTests
         options.DispatchFulfilmentIntervalSeconds.Should().Be(30);
         options.FulfilmentLease.Should().Be(options.FulfilmentCallTimeout * 2);
         (options.FulfilmentCallTimeout * options.FulfilmentBatchSize).Should().BeLessThan(options.Lease);
+    }
+
+    /// <summary>The accounting sync dispatch runs every 30 seconds, its claim lasts twice the call timeout, and the defaults fit the job lease.</summary>
+    [Fact]
+    public void AccountingDispatch_DefaultsAreThirtySecondsWithATwiceTimeoutLease()
+    {
+        var options = new ScheduledJobsOptions();
+
+        options.DispatchAccountingEventsIntervalSeconds.Should().Be(30);
+        options.AccountingSyncLease.Should().Be(options.AccountingSyncCallTimeout * 2);
+        (options.AccountingSyncCallTimeout * options.AccountingSyncBatchSize).Should().BeLessThan(options.Lease);
+        Validate(options).Should().BeEmpty();
+    }
+
+    /// <summary>An accounting batch that could outlast the job lease is refused, so two instances never run a pass over the same records.</summary>
+    [Fact]
+    public void AccountingBatchThatCouldOutlastTheJobLease_IsRefused()
+    {
+        var options = new ScheduledJobsOptions { AccountingSyncBatchSize = 100, AccountingSyncCallTimeoutSeconds = 60, LeaseMinutes = 60 };
+
+        Validate(options).Should().ContainSingle()
+            .Which.MemberNames.Should().Contain(nameof(ScheduledJobsOptions.AccountingSyncBatchSize));
+    }
+
+    /// <summary>
+    /// The notification dispatch runs every 30 seconds, and a full pass of channel calls that all run to their timeout ends
+    /// well inside the job lease, so a second instance never starts a pass over the same rows; the claim on a row outlasts
+    /// the call, so a live call is never taken over.
+    /// </summary>
+    [Fact]
+    public void NotificationDispatch_DefaultsFitTheJobLease()
+    {
+        var options = new ScheduledJobsOptions();
+
+        options.DispatchNotificationsIntervalSeconds.Should().Be(30);
+        (NotificationDispatcher.CallTimeout * NotificationDispatcher.BatchSize).Should().BeLessThan(options.Lease);
+        NotificationDispatcher.Lease.Should().BeGreaterThan(NotificationDispatcher.CallTimeout);
     }
 
     /// <summary>A batch that could outlast the job lease is refused, or another instance would start a second pass over the same records.</summary>

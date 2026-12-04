@@ -12,6 +12,8 @@
   "proration": "Proration",
   "invoice": "Invoice #{id}",
   "note": "Note",
+  "optionsKept": "Options kept: {options}",
+  "optionsDropped": "Options dropped: {options}",
   "empty": "No plan change requests found",
   "approve": "Approve",
   "reject": "Reject",

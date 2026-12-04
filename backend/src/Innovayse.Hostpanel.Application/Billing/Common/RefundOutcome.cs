@@ -4,4 +4,5 @@ namespace Innovayse.Hostpanel.Application.Billing.Common;
 /// <param name="Gateway">Payment method or gateway name the refund went through.</param>
 /// <param name="Reference">Reference of the refund.</param>
 /// <param name="Amount">Amount this refund returned, in the invoice currency.</param>
-public sealed record RefundOutcome(string Gateway, string Reference, decimal Amount);
+/// <param name="GatewayOrderId">The gateway-side order a gateway refund was paid back on; <see langword="null"/> for a manual or credit refund.</param>
+public sealed record RefundOutcome(string Gateway, string Reference, decimal Amount, string? GatewayOrderId = null);

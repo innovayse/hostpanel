@@ -38,7 +38,7 @@ public sealed class CreditNoteTests
     /// <param name="method">How the value goes back.</param>
     /// <returns>The draft.</returns>
     private static CreditNote Draft(Invoice invoice, decimal price, CreditNoteMethod method = CreditNoteMethod.AccountCredit) =>
-        CreditNote.Create(invoice, [Line(price)], method, "Service was down", Now);
+        CreditNote.Create(invoice, [Line(price)], method, "Service was down", Now, 0m);
 
     /// <summary>The note copies the client, currency and tax rate of the invoice and taxes the lines at that same rate.</summary>
     [Fact]
@@ -85,7 +85,7 @@ public sealed class CreditNoteTests
     {
         var invoice = PaidInvoice(taxRate: 0m);
         invoice.AddRefund(Now, PaymentMethodNames.Manual, "r1", 30m, 0m, null, false, TransactionSource.Manual);
-        invoice.AddCreditNoted(50m, Now);
+        invoice.AddCreditNoted(50m, Now, 0m);
 
         Draft(invoice, 20m).Total.Should().Be(20m);
         var act = () => Draft(invoice, 20.01m);
@@ -131,8 +131,8 @@ public sealed class CreditNoteTests
     {
         var invoice = PaidInvoice();
 
-        var noLines = () => CreditNote.Create(invoice, [], CreditNoteMethod.AccountCredit, "Because", Now);
-        var noReason = () => CreditNote.Create(invoice, [Line(10m)], CreditNoteMethod.AccountCredit, "  ", Now);
+        var noLines = () => CreditNote.Create(invoice, [], CreditNoteMethod.AccountCredit, "Because", Now, 0m);
+        var noReason = () => CreditNote.Create(invoice, [Line(10m)], CreditNoteMethod.AccountCredit, "  ", Now, 0m);
         var badLine = () => CreditNoteItem.Create("  ", 10m, 1, "USD");
         var freeLine = () => CreditNoteItem.Create("Free", 0m, 1, "USD");
         var noUnits = () => CreditNoteItem.Create("Nothing", 5m, 0, "USD");

@@ -45,6 +45,7 @@ public sealed class GetOrderableProductsHandler
                 p.Id,
                 p.Name,
                 p.Status,
+                p.Type,
                 ProductPriceDto.Of(currency, cycle => p.PriceFor(currency, cycle)),
                 p.ToFulfilmentDto(),
                 p.MaxActiveServices,

@@ -19,8 +19,17 @@ public sealed class ClientService : BaseEntity, IAggregateRoot
     /// <summary>The longest source service id the <see cref="ExternalId"/> column holds, in characters.</summary>
     public const int MaxExternalIdLength = 100;
 
+    /// <summary>Backing list for the configurable options the service runs with.</summary>
+    private readonly List<ServiceOption> _options = [];
+
     /// <summary>Gets the FK to the owning client.</summary>
     public int ClientId { get; private set; }
+
+    /// <summary>
+    /// Gets the configurable options the service runs with, as its order sold them. Their recurring amounts are already
+    /// part of <see cref="RecurringAmount"/>.
+    /// </summary>
+    public IReadOnlyList<ServiceOption> Options => _options.AsReadOnly();
 
     /// <summary>Gets the FK to the ordered product.</summary>
     public int ProductId { get; private set; }
@@ -58,11 +67,55 @@ public sealed class ClientService : BaseEntity, IAggregateRoot
     /// <summary>Gets how many days the first invoice of a converted trial may stay unpaid.</summary>
     public int TrialGracePeriodDays { get; private set; }
 
+    /// <summary>Gets the UTC moment a converted trial's first invoice must be paid by, or <see langword="null"/> until the trial is converted. It is never cleared afterwards.</summary>
+    public DateTimeOffset? TrialPaymentDueAt { get; private set; }
+
+    /// <summary>Gets whether the trial is running: <see cref="Enums.TrialStatus.Active"/> or <see cref="Enums.TrialStatus.AwaitingPayment"/>.</summary>
+    public bool IsTrialRunning => TrialStatus is Enums.TrialStatus.Active or Enums.TrialStatus.AwaitingPayment;
+
     /// <summary>Gets the days before the trial end reminders go out on, comma separated and descending (for example <c>3,1</c>), or <see langword="null"/> when it is not a trial.</summary>
     public string? TrialReminderDays { get; private set; }
 
     /// <summary>Gets the linked domain name.</summary>
     public string? Domain { get; private set; }
+
+    /// <summary>
+    /// Gets the id of the location the service's virtual server is created in, as the platform's location catalogue lists it, or
+    /// <see langword="null"/> for the platform's default. Taken from the order line, which resolved it against the product.
+    /// </summary>
+    public string? LocationId { get; private set; }
+
+    /// <summary>
+    /// Gets the canonical SSH public key the service's virtual server is created with, or <see langword="null"/> for none. Taken
+    /// from the order line, which checked it against the product's platform. A public key is not a secret.
+    /// </summary>
+    public string? SshPublicKey { get; private set; }
+
+    /// <summary>
+    /// Gets whether the service's virtual server has no root password at all and is reached only with the SSH key it was created
+    /// with. Set once the platform says so (see <see cref="MarkSshKeyOnly"/>); while it is set the service holds no password and
+    /// none is ever stored, shown or reset for it.
+    /// </summary>
+    public bool SshKeyOnly { get; private set; }
+
+    /// <summary>
+    /// Gets the IP address or host name a licence service is bound to, as <c>LicenceBinding.TryParse</c> normalised it, or
+    /// <see langword="null"/> when the service is not a licence. Taken from the order line and changed by a rebind.
+    /// </summary>
+    public string? LicenceBinding { get; private set; }
+
+    /// <summary>
+    /// Gets the host's stable reference for the licence: stored before the vendor is first called and sent unchanged on every
+    /// retry, so the plugin can tell its own earlier attempt from a licence somebody else holds. Not a secret.
+    /// </summary>
+    public string? LicenceReference { get; private set; }
+
+    /// <summary>
+    /// Gets the error code of the last provisioning attempt that failed for a reason a retry cannot cure (see
+    /// <see cref="MarkProvisioningFailed"/>), or <see langword="null"/> when the service never failed that way or has been provisioned
+    /// since. A service that holds one needs staff: the automatic retry leaves it alone, and only a staff provision attempt tries it again.
+    /// </summary>
+    public string? ProvisioningFailureCode { get; private set; }
 
     /// <summary>Gets the dedicated IP address.</summary>
     public string? DedicatedIp { get; private set; }
@@ -126,6 +179,13 @@ public sealed class ClientService : BaseEntity, IAggregateRoot
 
     /// <summary>Gets when the service was terminated.</summary>
     public DateTimeOffset? TerminatedAt { get; private set; }
+
+    /// <summary>
+    /// Gets when the platform removes the virtual server and its disk, for a platform that cancels the contract and deletes the server
+    /// at the end of the paid term, or <see langword="null"/> when the server went with the termination. The service is terminated
+    /// for billing from <see cref="TerminatedAt"/> either way. Once it is set the platform has the terminate, so the host never sends it again.
+    /// </summary>
+    public DateTimeOffset? PlatformRemovalScheduledAt { get; private set; }
 
     /// <summary>Gets whether auto-suspend is overridden.</summary>
     public bool OverrideAutoSuspend { get; private set; }
@@ -268,19 +328,42 @@ public sealed class ClientService : BaseEntity, IAggregateRoot
     /// <param name="now">The current moment (UTC), read by the caller; stamped on the domain event.</param>
     /// <param name="orderItemId">The order line the service is created for, or <see langword="null"/> when it is not ordered through a line.</param>
     /// <param name="trial">The trial rules of the product when the service is ordered as a free trial, or <see langword="null"/> for an ordinary service.</param>
+    /// <param name="options">
+    /// The configurable options the order line sold, whose recurring amounts <paramref name="recurringAmount"/> already
+    /// includes; <see langword="null"/> or empty for none.
+    /// </param>
+    /// <param name="locationId">The location the order line resolved for the virtual server, or <see langword="null"/> for the platform's default.</param>
+    /// <param name="sshPublicKey">The canonical SSH public key the order line carries for the virtual server, or <see langword="null"/> for none.</param>
     /// <returns>A new pending <see cref="ClientService"/>.</returns>
+    /// <exception cref="DomainRuleException">
+    /// Thrown with <see cref="ProductsErrors.ProductOptionAnswerInvalid"/> when the options' recurring amounts add up to
+    /// more than <paramref name="recurringAmount"/>, or an option group appears twice.
+    /// </exception>
     public static ClientService CreateOrdered(
         int clientId, int productId, BillingCycle billingCycle, string? domain,
         decimal firstPaymentAmount, decimal recurringAmount, string? paymentMethod, int? firstInvoiceId, DateTimeOffset now,
-        int? orderItemId = null, ProductTrial? trial = null)
+        int? orderItemId = null, ProductTrial? trial = null, IReadOnlyList<ServiceOptionTerms>? options = null,
+        string? locationId = null, string? sshPublicKey = null)
     {
+        var terms = options ?? [];
+        if (terms.Sum(o => o.RecurringAmount) > recurringAmount
+            || terms.Select(o => o.ProductOptionGroupId).Distinct().Count() != terms.Count)
+        {
+            throw new DomainRuleException(
+                ProductsErrors.ProductOptionAnswerInvalid,
+                "The service's options do not fit its recurring amount, or answer one group twice.");
+        }
+
         var svc = Create(clientId, productId, billingCycle, now);
         svc.Domain = domain;
+        svc.LocationId = string.IsNullOrWhiteSpace(locationId) ? null : locationId;
+        svc.SshPublicKey = string.IsNullOrWhiteSpace(sshPublicKey) ? null : sshPublicKey;
         svc.FirstInvoiceId = firstInvoiceId;
         svc.OrderItemId = orderItemId;
         svc.FirstPaymentAmount = firstPaymentAmount;
         svc.RecurringAmount = recurringAmount;
         svc.PaymentMethod = paymentMethod;
+        svc._options.AddRange(terms.Select(ServiceOption.Create));
 
         if (trial is not null)
         {
@@ -326,7 +409,7 @@ public sealed class ClientService : BaseEntity, IAggregateRoot
     /// <param name="now">The moment to count from (UTC), read by the caller.</param>
     /// <returns>
     /// The days left, or <see langword="null"/> when the service is not a trial or its trial is not
-    /// <see cref="Enums.TrialStatus.Active"/> (no other status exists yet).
+    /// <see cref="Enums.TrialStatus.Active"/> (it is also null once the trial is awaiting payment, converted or terminated).
     /// </returns>
     public int? TrialDaysLeft(DateTimeOffset now)
     {
@@ -338,6 +421,113 @@ public sealed class ClientService : BaseEntity, IAggregateRoot
         var remaining = endsAt - now;
 
         return remaining <= TimeSpan.Zero ? 0 : (int)Math.Ceiling(remaining.TotalDays);
+    }
+
+    /// <summary>
+    /// Converts the running trial into a paid service awaiting its first payment: the paid period starts at
+    /// the earlier of the trial end and <paramref name="now"/> (an early upgrade starts it now), and the first
+    /// invoice is due the grace days later (from <paramref name="now"/> when that is already past), never before the
+    /// original trial end. No event is raised: <see cref="AnnounceTrialConversion"/> mails the client once the
+    /// invoice exists.
+    /// </summary>
+    /// <param name="now">The current moment (UTC), read by the caller.</param>
+    /// <exception cref="DomainRuleException">
+    /// Thrown with <see cref="ServicesErrors.ServiceNotInTrial"/> unless the trial is Active, and with
+    /// <see cref="ServicesErrors.ServiceNotActive"/> unless the service is Active.
+    /// </exception>
+    public void BeginTrialConversion(DateTimeOffset now)
+    {
+        if (TrialStatus != Enums.TrialStatus.Active)
+        {
+            throw new DomainRuleException(ServicesErrors.ServiceNotInTrial, "The service is not in a running free trial.");
+        }
+
+        // The countdown starts with activation, so a trial still waiting for it is refused as not active.
+        if (Status is not ServiceStatus.Active || TrialEndsAt is not { } endsAt)
+        {
+            throw new DomainRuleException(
+                ServicesErrors.ServiceNotActive, $"Cannot convert the trial of a service with status {Status}.");
+        }
+
+        var start = endsAt < now ? endsAt : now;
+        var due = start.AddDays(TrialGracePeriodDays);
+        if (due < now)
+        {
+            due = now.AddDays(TrialGracePeriodDays);
+        }
+
+        // An early upgrade keeps every day of the trial the client was promised: the payment is never due before the
+        // original end, so a short grace cannot terminate a trial that still had days left.
+        if (due < endsAt)
+        {
+            due = endsAt;
+        }
+
+        TrialEndsAt = start;
+        NextRenewalAt = start;
+        TrialPaymentDueAt = due;
+        TrialStatus = Enums.TrialStatus.AwaitingPayment;
+    }
+
+    /// <summary>
+    /// Announces a converted trial with <see cref="TrialConvertedEvent"/>, which mails the client. Called once the
+    /// invoice of the first paid period exists, so the mail never asks for an invoice Billing refused to raise.
+    /// </summary>
+    /// <param name="now">The current moment (UTC), read by the caller.</param>
+    /// <returns>
+    /// <see langword="true"/> when the event was raised; <see langword="false"/> (and nothing happens) unless the trial
+    /// is awaiting payment or already converted to paid (an invoice covered by credit completes it at once).
+    /// </returns>
+    public bool AnnounceTrialConversion(DateTimeOffset now)
+    {
+        if (TrialStatus is not (Enums.TrialStatus.AwaitingPayment or Enums.TrialStatus.ConvertedToPaid)
+            || TrialEndsAt is not { } start || TrialPaymentDueAt is not { } due)
+        {
+            return false;
+        }
+
+        AddDomainEvent(new TrialConvertedEvent(Id, ClientId, start, due, now));
+        return true;
+    }
+
+    /// <summary>Marks a converted trial as paid: <see cref="Enums.TrialStatus.AwaitingPayment"/> becomes <see cref="Enums.TrialStatus.ConvertedToPaid"/>.</summary>
+    /// <returns><see langword="true"/> when the status changed; <see langword="false"/> (and nothing happens) in any other state.</returns>
+    public bool CompleteTrialConversion()
+    {
+        if (TrialStatus != Enums.TrialStatus.AwaitingPayment)
+        {
+            return false;
+        }
+
+        TrialStatus = Enums.TrialStatus.ConvertedToPaid;
+        return true;
+    }
+
+    /// <summary>
+    /// Finds the reminder due now: the smallest reminder day that is not below the days left, so a day
+    /// that was missed is not sent late once a smaller one is due.
+    /// </summary>
+    /// <param name="now">The current moment (UTC), read by the caller.</param>
+    /// <returns>The reminder day, or <see langword="null"/> when the trial is not Active, has ended, or no reminder day applies yet.</returns>
+    public int? DueTrialReminder(DateTimeOffset now)
+    {
+        if (Status is not ServiceStatus.Active || TrialStatus != Enums.TrialStatus.Active
+            || TrialEndsAt is not { } endsAt || endsAt <= now)
+        {
+            return null;
+        }
+
+        var daysLeft = TrialDaysLeft(now) ?? 0;
+        int? due = null;
+        foreach (var day in ProductTrial.ParseReminderDays(TrialReminderDays))
+        {
+            if (day >= daysLeft && (due is null || day < due))
+            {
+                due = day;
+            }
+        }
+
+        return due;
     }
 
     /// <summary>
@@ -359,6 +549,7 @@ public sealed class ClientService : BaseEntity, IAggregateRoot
             Status = import.Status,
             CreatedAt = import.RegisteredAt,
             ExternalId = string.IsNullOrWhiteSpace(import.ExternalId) ? null : import.ExternalId,
+            LocationId = string.IsNullOrWhiteSpace(import.LocationId) ? null : import.LocationId,
         };
 
         // A pending service has not started a billing period yet, as with Activate.
@@ -440,6 +631,7 @@ public sealed class ClientService : BaseEntity, IAggregateRoot
         }
 
         Status = ServiceStatus.Active;
+        ProvisioningFailureCode = null;
 
         // A running trial is not billed for a period: its countdown starts now, with the activation, and the first renewal
         // is the end of the trial, which overrides a NextRenewalAt staff set earlier.
@@ -483,14 +675,61 @@ public sealed class ClientService : BaseEntity, IAggregateRoot
     }
 
     /// <summary>
+    /// Pins a pending service to the server it is about to be provisioned on. The caller saves the service before it calls the
+    /// server's vendor or panel, so a retry after a lost answer goes back to the very same server (where the first attempt may have
+    /// created the account, server or licence) instead of selecting another one and creating a second.
+    /// </summary>
+    /// <param name="serverId">The selected server.</param>
+    /// <exception cref="DomainRuleException">Thrown when the service is not in Pending status.</exception>
+    public void PinServer(int serverId)
+    {
+        if (Status is not ServiceStatus.Pending)
+        {
+            throw new DomainRuleException(
+                ServicesErrors.ServiceNotPending,
+                $"Cannot pin a server on a service with status {Status}. Only Pending services can be pinned.");
+        }
+
+        ServerId = serverId;
+    }
+
+    /// <summary>Longest a recorded provisioning failure code may be.</summary>
+    public const int ProvisioningFailureCodeMaxLength = 100;
+
+    /// <summary>
+    /// Records that provisioning the pending service failed for a reason only staff can cure (a refusal, a conflict, a missing
+    /// product setting), so the automatic retry stops trying it. It stays Pending; a staff attempt may still provision it.
+    /// </summary>
+    /// <param name="errorCode">The failure's error code.</param>
+    /// <exception cref="ArgumentException">The code is blank or longer than <see cref="ProvisioningFailureCodeMaxLength"/>.</exception>
+    public void MarkProvisioningFailed(string errorCode)
+    {
+        if (string.IsNullOrWhiteSpace(errorCode) || errorCode.Length > ProvisioningFailureCodeMaxLength)
+        {
+            throw new ArgumentException("A failure code is not blank and not longer than the column.", nameof(errorCode));
+        }
+
+        ProvisioningFailureCode = errorCode;
+    }
+
+    /// <summary>
+    /// Clears the recorded provisioning failure, for an attempt that failed for a reason a retry may cure, so the automatic retry
+    /// takes the service up again.
+    /// </summary>
+    public void ClearProvisioningFailure() => ProvisioningFailureCode = null;
+
+    /// <summary>
     /// Records the hosting account details a pending service will be provisioned with. Domain,
     /// username and password change together, because the panel account is created from all three.
     /// </summary>
     /// <param name="domain">The account's primary domain.</param>
     /// <param name="username">The account's username on the panel.</param>
-    /// <param name="password">The account's password on the panel.</param>
+    /// <param name="password">
+    /// The account's password on the panel, or <see langword="null"/> for none. It is dropped while <see cref="SshKeyOnly"/> is
+    /// set: a server that has no root password never has one stored.
+    /// </param>
     /// <exception cref="DomainRuleException">Thrown when the service is not in Pending status.</exception>
-    public void AssignHostingAccount(string domain, string username, string password)
+    public void AssignHostingAccount(string domain, string username, string? password)
     {
         if (Status is not ServiceStatus.Pending)
         {
@@ -501,7 +740,27 @@ public sealed class ClientService : BaseEntity, IAggregateRoot
 
         Domain = domain;
         Username = username;
-        Password = password;
+        Password = SshKeyOnly ? null : password;
+    }
+
+    /// <summary>
+    /// Records that the platform gave the service's virtual server no root password: root logs in only with the SSH key of the
+    /// create. Any password the service holds is dropped, and none is stored afterwards, so the host can neither show nor offer a
+    /// reset of a password that does not exist.
+    /// </summary>
+    public void MarkSshKeyOnly()
+    {
+        SshKeyOnly = true;
+        Password = null;
+    }
+
+    /// <summary>
+    /// Records that the service's virtual server has a root password again, after a rebuild the platform answered with one. The
+    /// host still stores no root password for it: the one the rebuild set is shown to the client once.
+    /// </summary>
+    public void ClearSshKeyOnly()
+    {
+        SshKeyOnly = false;
     }
 
     /// <summary>
@@ -544,7 +803,8 @@ public sealed class ClientService : BaseEntity, IAggregateRoot
 
     /// <summary>
     /// Terminates the service and raises <see cref="ClientServiceTerminatedEvent"/>
-    /// and <see cref="ServiceTerminatedEvent"/>.
+    /// and <see cref="ServiceTerminatedEvent"/>. A running free trial is marked terminated and raises
+    /// <see cref="TrialEndedEvent"/> with the earlier of its end and <paramref name="now"/> as the end date.
     /// </summary>
     /// <param name="now">The current moment (UTC), read by the caller; becomes <see cref="TerminatedAt"/> and is stamped on the domain events.</param>
     /// <param name="reason">
@@ -554,8 +814,13 @@ public sealed class ClientService : BaseEntity, IAggregateRoot
     /// The caller has already terminated the hosting account itself, so
     /// <see cref="ServiceTerminatedEvent"/> is not raised and the account is not terminated twice.
     /// </param>
+    /// <param name="platformRemovalScheduledAt">
+    /// When the platform removes the virtual server it kept after the terminate, or <see langword="null"/> when it is gone;
+    /// becomes <see cref="PlatformRemovalScheduledAt"/>.
+    /// </param>
     /// <exception cref="DomainRuleException">Thrown when the service is already terminated.</exception>
-    public void Terminate(DateTimeOffset now, string? reason = null, bool hostingAlreadyUpdated = false)
+    public void Terminate(
+        DateTimeOffset now, string? reason = null, bool hostingAlreadyUpdated = false, DateTimeOffset? platformRemovalScheduledAt = null)
     {
         if (!CanTerminate)
         {
@@ -564,7 +829,16 @@ public sealed class ClientService : BaseEntity, IAggregateRoot
 
         Status = ServiceStatus.Terminated;
         TerminatedAt = now;
+        PlatformRemovalScheduledAt = platformRemovalScheduledAt;
         AddDomainEvent(new ClientServiceTerminatedEvent(Id, ClientId, now));
+        if (IsTrialRunning)
+        {
+            // An early termination ends the trial now, so the mail never names an end still to come.
+            var endedAt = TrialEndsAt is { } endsAt && endsAt < now ? endsAt : now;
+            TrialStatus = Enums.TrialStatus.Terminated;
+            AddDomainEvent(new TrialEndedEvent(Id, ClientId, endedAt, now));
+        }
+
         if (!hostingAlreadyUpdated)
         {
             AddDomainEvent(new ServiceTerminatedEvent(Id, ClientId, reason, now));
@@ -616,22 +890,48 @@ public sealed class ClientService : BaseEntity, IAggregateRoot
 
     /// <summary>
     /// Replaces what the service is billed: cycle, quantity, both amounts, the next renewal date and the
-    /// payment references, as one change.
+    /// payment references, as one change. While a free trial is running (<see cref="IsTrialRunning"/>) the next
+    /// renewal date stays as it is: the trial's end and its conversion invoice are found by it.
     /// </summary>
     /// <param name="terms">The new billing terms.</param>
+    /// <exception cref="DomainRuleException">
+    /// Thrown with <see cref="ServicesErrors.ServiceTrialDueDateFixed"/> when the trial is running and the terms name another
+    /// next renewal date (another UTC day; see <see cref="MayTakeNextRenewalAt"/>).
+    /// </exception>
     public void ChangeBillingTerms(ServiceBillingTerms terms)
     {
         ArgumentNullException.ThrowIfNull(terms);
+        if (!MayTakeNextRenewalAt(terms.NextRenewalAt))
+        {
+            throw new DomainRuleException(
+                ServicesErrors.ServiceTrialDueDateFixed, "The next due date of a service in a running free trial cannot be changed.");
+        }
 
         BillingCycle = terms.BillingCycle;
         Quantity = terms.Quantity;
         FirstPaymentAmount = terms.FirstPaymentAmount;
         RecurringAmount = terms.RecurringAmount;
-        NextRenewalAt = terms.NextRenewalAt;
+
+        // A running trial keeps its exact due date (a time of day as well): the form sends the same date back without it.
+        if (!IsTrialRunning)
+        {
+            NextRenewalAt = terms.NextRenewalAt;
+        }
+
         PaymentMethod = terms.PaymentMethod;
         PromotionCode = terms.PromotionCode;
         SubscriptionId = terms.SubscriptionId;
     }
+
+    /// <summary>
+    /// Whether the billing terms may carry <paramref name="nextRenewalAt"/>: always, unless a free trial is running, whose
+    /// due date is fixed (its conversion invoice is found by it). A running trial accepts the same UTC date, since the
+    /// staff form sends the date without the time of day.
+    /// </summary>
+    /// <param name="nextRenewalAt">The next renewal date the terms carry.</param>
+    /// <returns><see langword="true"/> when <see cref="ChangeBillingTerms"/> accepts the date.</returns>
+    public bool MayTakeNextRenewalAt(DateTimeOffset? nextRenewalAt) =>
+        !IsTrialRunning || nextRenewalAt?.UtcDateTime.Date == NextRenewalAt?.UtcDateTime.Date;
 
     /// <summary>Moves the service to another product of the catalogue.</summary>
     /// <param name="productId">FK to the product the service is now of.</param>
@@ -642,21 +942,42 @@ public sealed class ClientService : BaseEntity, IAggregateRoot
     /// The cycle, the renewal date and the hosting account stay as they are: the prorated difference for the rest of
     /// the current cycle is settled separately (<see cref="ServicePlanChangeProration"/>).
     /// </summary>
+    /// <remarks>
+    /// The options the service runs with are replaced by <paramref name="options"/>: the ones the new plan offers too,
+    /// re-priced at its prices (<see cref="ServiceOptionCarryOver"/>); the others are dropped.
+    /// </remarks>
     /// <param name="productId">FK to the product the service moves to.</param>
-    /// <param name="recurringAmount">The new plan's price per cycle, in the client's billing currency; never negative.</param>
-    /// <exception cref="DomainRuleException">The service is not Active.</exception>
+    /// <param name="recurringAmount">
+    /// The new plan's price per cycle plus the carried options' amounts, in the client's billing currency; never negative.
+    /// </param>
+    /// <param name="options">The options carried over to the new plan, whose amounts <paramref name="recurringAmount"/> includes; empty for none.</param>
+    /// <exception cref="DomainRuleException">
+    /// The service is not Active, or (<see cref="ProductsErrors.ProductOptionAnswerInvalid"/>) the options add up to more
+    /// than <paramref name="recurringAmount"/> or answer one group twice.
+    /// </exception>
     /// <exception cref="ArgumentOutOfRangeException"><paramref name="recurringAmount"/> is negative.</exception>
-    public void ChangePlan(int productId, decimal recurringAmount)
+    public void ChangePlan(int productId, decimal recurringAmount, IReadOnlyList<ServiceOptionTerms> options)
     {
         ArgumentOutOfRangeException.ThrowIfNegative(recurringAmount);
+        ArgumentNullException.ThrowIfNull(options);
         if (Status is not ServiceStatus.Active)
         {
             throw new DomainRuleException(
                 ServicesErrors.ServicePlanChangeNotActive, $"Cannot change the plan of a service with status {Status}.");
         }
 
+        if (options.Sum(o => o.RecurringAmount) > recurringAmount
+            || options.Select(o => o.ProductOptionGroupId).Distinct().Count() != options.Count)
+        {
+            throw new DomainRuleException(
+                ProductsErrors.ProductOptionAnswerInvalid,
+                "The carried options do not fit the new recurring amount, or answer one group twice.");
+        }
+
         ProductId = productId;
         RecurringAmount = recurringAmount;
+        _options.Clear();
+        _options.AddRange(options.Select(ServiceOption.Create));
     }
 
     /// <summary>
@@ -675,7 +996,7 @@ public sealed class ClientService : BaseEntity, IAggregateRoot
         ProvisioningRef = account.ProvisioningRef;
         DedicatedIp = account.DedicatedIp;
         Username = account.Username;
-        Password = account.Password;
+        Password = SshKeyOnly ? null : account.Password;
     }
 
     /// <summary>
@@ -686,6 +1007,47 @@ public sealed class ClientService : BaseEntity, IAggregateRoot
     public void RecordAssignedIp(string? ipAddress)
     {
         DedicatedIp = ipAddress;
+    }
+
+    /// <summary>Longest a licence binding may be: a host name's limit, which is longer than any address.</summary>
+    public const int LicenceBindingMaxLength = 253;
+
+    /// <summary>Longest the host's licence reference may be.</summary>
+    public const int LicenceReferenceMaxLength = 64;
+
+    /// <summary>
+    /// Stores the address a licence service is bound to, already normalised by the caller with the shared validator. Set when the
+    /// service is ordered and again after the vendor accepted a rebind.
+    /// </summary>
+    /// <param name="binding">The normalised IP address or host name.</param>
+    /// <exception cref="ArgumentException">The binding is blank or longer than <see cref="LicenceBindingMaxLength"/>.</exception>
+    public void RecordLicenceBinding(string binding)
+    {
+        if (string.IsNullOrWhiteSpace(binding) || binding.Length > LicenceBindingMaxLength)
+        {
+            throw new ArgumentException("A licence binding is not blank and not longer than a host name.", nameof(binding));
+        }
+
+        LicenceBinding = binding;
+    }
+
+    /// <summary>
+    /// Returns the licence's stable reference, creating and keeping it on the first call. The caller saves the service before it calls the
+    /// vendor, so every retry sends the very same reference.
+    /// </summary>
+    /// <returns>The reference: an opaque, non-secret token the vendor may store as a note.</returns>
+    public string EnsureLicenceReference()
+    {
+        LicenceReference ??= $"hp-{Id}-{Guid.NewGuid():N}";
+        return LicenceReference;
+    }
+
+    /// <summary>Stores the vendor's reference for the licence after a rebind answered a new one.</summary>
+    /// <param name="provisioningRef">The reference the vendor answered.</param>
+    public void RecordLicenceProvisioningRef(string provisioningRef)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(provisioningRef);
+        ProvisioningRef = provisioningRef;
     }
 
     /// <summary>

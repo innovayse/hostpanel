@@ -345,3 +345,19 @@ describe('useServiceManagementStore reads', () => {
     expect(store.cancelStatus).toEqual({ pending: false })
   })
 })
+
+describe('useServiceManagementStore.fetchLocations', () => {
+  it('names the locations the product allows', async () => {
+    table[`${HttpMethod.Get} ${SERVICE_3}/locations`] = { body: [{ id: 'fra', name: 'Frankfurt' }] }
+    const store = useServiceManagementStore()
+
+    expect(await store.fetchLocations('3')).toEqual([{ id: 'fra', name: 'Frankfurt' }])
+  })
+
+  it('answers an empty list when the read fails', async () => {
+    table[`${HttpMethod.Get} ${SERVICE_3}/locations`] = REFUSED
+    const store = useServiceManagementStore()
+
+    expect(await store.fetchLocations('3')).toEqual([])
+  })
+})

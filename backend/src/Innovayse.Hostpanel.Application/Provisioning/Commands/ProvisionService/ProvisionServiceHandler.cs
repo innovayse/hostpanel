@@ -1,14 +1,20 @@
 using Innovayse.Hostpanel.Application.Admin.Servers.Common;
+using Innovayse.Hostpanel.Application.Certificates.Commands.ActivateCertificateService;
+using Innovayse.Hostpanel.Application.Certificates.Common;
 using Innovayse.Hostpanel.Application.Clients.Extensions;
 using Innovayse.Hostpanel.Application.Common.Errors;
 using Innovayse.Hostpanel.Application.Common.Interfaces;
 using Innovayse.Hostpanel.Application.Products.Common;
 using Innovayse.Hostpanel.Application.Products.Queries.GetProductsByIds;
+using Innovayse.Hostpanel.Application.Provisioning.Commands.ProvisionLicence;
 using Innovayse.Hostpanel.Application.Provisioning.Commands.RefreshServiceFromPanel;
 using Innovayse.Hostpanel.Application.Provisioning.Common;
+using Innovayse.Hostpanel.Application.Provisioning.Extensions;
+using Innovayse.Hostpanel.Domain.Products.Enums;
 using Innovayse.Hostpanel.Domain.Provisioning;
 using Innovayse.Hostpanel.Domain.Provisioning.Enums;
 using Innovayse.Hostpanel.Domain.Services.Enums;
+using Innovayse.Hostpanel.Domain.Services.Events;
 using Innovayse.Hostpanel.Shared.Models;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
@@ -30,6 +36,16 @@ namespace Innovayse.Hostpanel.Application.Provisioning.Commands.ProvisionService
 /// </remarks>
 public sealed class ProvisionServiceHandler
 {
+    /// <summary>The error codes that do not tell staff about a failed create: nothing to act on, or a retry follows.</summary>
+    private static readonly HashSet<string> NotAFailureForStaff = new(StringComparer.Ordinal)
+    {
+        HostpanelErrorCodes.SERVICE_NOT_FOUND,
+        HostpanelErrorCodes.SERVICE_NOT_PENDING,
+        HostpanelErrorCodes.PROVISIONING_PENDING,
+        HostpanelErrorCodes.PROVISIONING_OUTCOME_UNKNOWN,
+        HostpanelErrorCodes.SERVICE_LIFECYCLE_ALREADY_RUNNING,
+    };
+
     /// <summary>The module's data context.</summary>
     private readonly IHostpanelDbContext _context;
 
@@ -48,6 +64,9 @@ public sealed class ProvisionServiceHandler
     /// <summary>Reads the current moment.</summary>
     private readonly IClock _clock;
 
+    /// <summary>Keeps a second create of the same service from running while one is in flight.</summary>
+    private readonly ServiceLifecycleGuard _lifecycle;
+
     /// <summary>Initializes the handler.</summary>
     /// <param name="context">The module's data context.</param>
     /// <param name="bus">The bus the service's product is read through.</param>
@@ -55,13 +74,15 @@ public sealed class ProvisionServiceHandler
     /// <param name="serverSelector">Selects the optimal server using the proportional-fill strategy.</param>
     /// <param name="logger">Logs a provider failure without putting its detail on the wire.</param>
     /// <param name="clock">Reads the current moment.</param>
+    /// <param name="lifecycle">Keeps a second create of the same service from running while one is in flight.</param>
     public ProvisionServiceHandler(
         IHostpanelDbContext context,
         IMessageBus bus,
         ServiceProvisioningRouter router,
         IServerSelector serverSelector,
         ILogger<ProvisionServiceHandler> logger,
-        IClock clock)
+        IClock clock,
+        ServiceLifecycleGuard lifecycle)
     {
         _context = context;
         _bus = bus;
@@ -69,6 +90,7 @@ public sealed class ProvisionServiceHandler
         _serverSelector = serverSelector;
         _logger = logger;
         _clock = clock;
+        _lifecycle = lifecycle;
     }
 
     /// <summary>
@@ -81,16 +103,89 @@ public sealed class ProvisionServiceHandler
     /// when the service is not Pending, <c>SERVICE_HOSTING_DETAILS_MISSING</c> when it has no
     /// domain or username yet, <c>PRODUCT_PACKAGE_MISSING</c> when its product names no hosting
     /// package, <c>PRODUCT_SERVER_GROUP_REQUIRED</c> when the product has no server group and servers
-    /// run more than one supported panel, <c>NO_ELIGIBLE_SERVER</c> when no server has room, <c>CPANEL_USERNAME_INVALID</c>
-    /// or <c>CPANEL_DOMAIN_INVALID</c> when the panel would never accept the stored username or domain, <c>PROVISIONING_ACCOUNT_CONFLICT</c>
+    /// run more than one supported panel, <c>NO_ELIGIBLE_SERVER</c> when no server has room, <c>PANEL_USERNAME_INVALID</c>
+    /// or <c>PANEL_DOMAIN_INVALID</c> when the panel would never accept the stored username or domain, <c>PROVISIONING_ACCOUNT_CONFLICT</c>
     /// when the panel holds an account under the username that is not this service's, or
     /// <c>PROVISIONING_UPSTREAM_FAILED</c> when the provider rejects the request or answers a
     /// success without an account reference, or <c>PROVISIONING_OUTCOME_UNKNOWN</c> when the
     /// provider could not tell whether the account was created and the call is to be retried, <c>PROVISIONING_PENDING</c>
     /// when the panel accepted the account and is still creating it, or the panel's own refusal code
-    /// (<see cref="PanelErrorCodes"/>) when a panel plugin refused with a reason.
+    /// (<see cref="PanelErrorCodes"/>) when a panel plugin refused with a reason, or <c>SERVICE_LIFECYCLE_ALREADY_RUNNING</c> when
+    /// another create (or other lifecycle call) of the service is in flight and this one was not started.
     /// </returns>
+    /// <remarks>
+    /// A failure that needs staff raises <see cref="ServiceProvisioningFailedEvent"/>; one that names no service, finds it
+    /// already past Pending, or is to be retried (still creating, outcome unknown) raises nothing.
+    /// </remarks>
     public async Task<Result> HandleAsync(ProvisionServiceCommand cmd, CancellationToken ct)
+    {
+        var result = await DispatchAsync(cmd, ct);
+        if (result.IsFailure && result.ErrorCode is { } code && !NotAFailureForStaff.Contains(code))
+        {
+            await RaiseFailedAsync(cmd.ServiceId, code, ct);
+        }
+
+        return result;
+    }
+
+    /// <summary>Raises <see cref="ServiceProvisioningFailedEvent"/> for a service that exists.</summary>
+    /// <param name="serviceId">The service.</param>
+    /// <param name="errorCode">The failure's error code.</param>
+    /// <param name="ct">Cancellation token.</param>
+    /// <returns>A task that completes once the event is handed to the bus.</returns>
+    private async Task RaiseFailedAsync(int serviceId, string errorCode, CancellationToken ct)
+    {
+        var clientId = await _context.ClientServices.AsNoTracking()
+            .Where(s => s.Id == serviceId)
+            .Select(s => (int?)s.ClientId)
+            .FirstOrDefaultAsync(ct);
+        if (clientId is null)
+        {
+            return;
+        }
+
+        await _bus.PublishAsync(new ServiceProvisioningFailedEvent(serviceId, clientId.Value, errorCode) { OccurredAt = _clock.UtcNow });
+    }
+
+    /// <summary>
+    /// Sends a licence service to its own use case, which guards itself, and runs every other create under
+    /// <see cref="ServiceLifecycleGuard"/>, so two creates of one service never reach a provider at the same moment.
+    /// </summary>
+    /// <param name="cmd">The service to provision.</param>
+    /// <param name="ct">Cancellation token.</param>
+    /// <returns>The outcome; see <see cref="HandleAsync"/>.</returns>
+    private async Task<Result> DispatchAsync(ProvisionServiceCommand cmd, CancellationToken ct)
+    {
+        // Read without tracking: the guarded create must load the service only once it holds the guard, to see what an earlier create did.
+        var productId = await _context.ClientServices.AsNoTracking()
+            .Where(s => s.Id == cmd.ServiceId)
+            .Select(s => (int?)s.ProductId)
+            .FirstOrDefaultAsync(ct);
+        if (productId is null)
+        {
+            return Result.FailureCode(HostpanelErrorCodes.SERVICE_NOT_FOUND);
+        }
+
+        // A licence is bought from a vendor, not created on a panel: it has its own use case and none of the hosting details.
+        var typed = await _bus.InvokeAsync<Result<IReadOnlyList<ProductDto>>>(
+            new GetProductsByIdsQuery([productId.Value]), ct);
+        if (typed.Value?.FirstOrDefault()?.Type is ProductType.Licence)
+        {
+            return await _bus.InvokeAsync<Result>(new ProvisionLicenceCommand(cmd.ServiceId), ct);
+        }
+
+        return await _lifecycle.RunAsync(
+            cmd.ServiceId,
+            () => ProvisionAsync(cmd, ct),
+            Result.FailureCode(HostpanelErrorCodes.SERVICE_LIFECYCLE_ALREADY_RUNNING),
+            ct);
+    }
+
+    /// <summary>Provisions the service under the lifecycle guard; see <see cref="HandleAsync"/> for the outcomes.</summary>
+    /// <param name="cmd">The service to provision.</param>
+    /// <param name="ct">Cancellation token.</param>
+    /// <returns>The outcome.</returns>
+    private async Task<Result> ProvisionAsync(ProvisionServiceCommand cmd, CancellationToken ct)
     {
         var service = await _context.ClientServices.FirstOrDefaultAsync(s => s.Id == cmd.ServiceId, ct);
         if (service is null)
@@ -103,34 +198,56 @@ public sealed class ProvisionServiceHandler
             return Result.FailureCode(HostpanelErrorCodes.SERVICE_NOT_PENDING);
         }
 
+        // The product belongs to the Products module, so its type, package and server group are asked through its query.
+        var products = await _bus.InvokeAsync<Result<IReadOnlyList<ProductDto>>>(
+            new GetProductsByIdsQuery([service.ProductId]), ct);
+        var product = products.Value?.FirstOrDefault();
+
+        // A certificate has no hosting account: it is activated on an authority account and ordered once the client sends a CSR.
+        if (product is { Type: ProductType.Ssl })
+        {
+            // The Certificates module records the certificate and names its account; the service is this module's to activate.
+            var activation = await _bus.InvokeAsync<Result<CertificateActivationDto>>(
+                new ActivateCertificateServiceCommand(service.Id, product.PackageName, product.ServerGroupId, product.CertificateServerId), ct);
+            if (activation.IsFailure)
+            {
+                return Result.FailureCode(activation.ErrorCode!);
+            }
+
+            var activatedAt = _clock.UtcNow;
+            service.ActivateOn(activation.Value!.ServerId, activation.Value.ServiceReference, activatedAt, activatedAt);
+            await _context.SaveChangesAsync(ct);
+            return Result.Success();
+        }
+
         // A real panel account is created from these, so a made-up name is never sent in their place.
         if (string.IsNullOrWhiteSpace(service.Domain) || string.IsNullOrWhiteSpace(service.Username))
         {
             return Result.FailureCode(HostpanelErrorCodes.SERVICE_HOSTING_DETAILS_MISSING);
         }
 
-        // The product belongs to the Products module, so its package and server group are asked through its query.
-        var products = await _bus.InvokeAsync<Result<IReadOnlyList<ProductDto>>>(
-            new GetProductsByIdsQuery([service.ProductId]), ct);
-        var product = products.Value?.FirstOrDefault();
         if (product is null || string.IsNullOrWhiteSpace(product.PackageName))
         {
             return Result.FailureCode(HostpanelErrorCodes.PRODUCT_PACKAGE_MISSING);
         }
 
-        // Only a server whose panel the factory can drive is ever chosen, in a group or not: any
-        // other would only fail the order at the panel.
-        var supported = await _router.SupportedModulesAsync(ct);
+        // An earlier attempt pinned its server: the account or virtual server it may have created lives there, so the retry goes back
+        // to it and never selects another server, where a second one would be created. Otherwise only a server whose panel the
+        // factory can drive is ever chosen, in a group or not: any other would only fail the order at the panel.
         ServerConnectionDto? server;
-        if (product.ServerGroupId is { } groupId)
+        if (service.ServerId is { } pinnedId)
         {
-            server = await _serverSelector.SelectFromGroupAsync(groupId, supported, ct);
+            server = await _bus.FindServerAsync(pinnedId, ct);
+        }
+        else if (product.ServerGroupId is { } groupId)
+        {
+            server = await _serverSelector.SelectFromGroupAsync(groupId, await _router.SupportedModulesAsync(ct), ct);
         }
         else
         {
             // A package names a plan on one panel, so with no group the panel must be unambiguous:
             // servers on one supported panel decide it; servers on several leave it to staff.
-            var inUse = await _serverSelector.ModulesInUseAsync(supported, ct);
+            var inUse = await _serverSelector.ModulesInUseAsync(await _router.SupportedModulesAsync(ct), ct);
             if (inUse.Count > 1)
             {
                 return Result.FailureCode(HostpanelErrorCodes.PRODUCT_SERVER_GROUP_REQUIRED);
@@ -144,28 +261,42 @@ public sealed class ProvisionServiceHandler
             return Result.FailureCode(HostpanelErrorCodes.NO_ELIGIBLE_SERVER);
         }
 
+        // A platform that creates servers only with an SSH key never gets a create without one, and nothing is stored or sent before this
+        // is settled: the order and the admin create refuse such a service earlier, so a pending one that reaches here lost its key.
+        if (_router.RequiresSshKey(server) && string.IsNullOrWhiteSpace(service.SshPublicKey))
+        {
+            return Result.FailureCode(HostpanelErrorCodes.PRODUCT_SSH_KEY_REQUIRED);
+        }
+
         // A staff-provisioned service may have no password yet; the generated one is stored with
         // the other details so the account's credentials are never known to the panel alone.
         var password = string.IsNullOrEmpty(service.Password) ? HostingPasswordGenerator.Generate() : service.Password;
         service.AssignHostingAccount(service.Domain, service.Username, password);
+        service.PinServer(server.Id);
 
         // Saved before the panel is called: if the answer is lost after the panel created the
-        // account, the retry must send the password the account was created with.
+        // account, the retry must send the password the account was created with, to the same server.
         await _context.SaveChangesAsync(ct);
 
         // The owner contact a panel keeps comes from the Clients module, through its brief query.
         var client = await _bus.GetRequiredClientBriefAsync(service.ClientId, withEmail: true, ct);
         var order = new ProvisionAccountOrder(
             service.Id, service.Domain, service.Username, password, product.PackageName,
-            client.Id, client.Email, $"{client.FirstName} {client.LastName}".Trim());
+            client.Id, client.Email, $"{client.FirstName} {client.LastName}".Trim())
+        {
+            SshPublicKey = service.SshPublicKey,
+            ProductOptions = product.ToOrderOptions(),
+            AsReseller = product.ProvisionAsReseller,
+        };
 
-        // The username and domain codes are the provider stopping the call before the panel was asked (staff can fix the stored
-        // value); PROVISIONING_OUTCOME_UNKNOWN is a create that may or may not have happened, which is not a refusal: the service
+        // The panel's own refusals (an invalid username or domain among them, which staff can fix in the stored value) pass
+        // through as the panel family; PROVISIONING_OUTCOME_UNKNOWN is a create that may or may not have happened, which is not a refusal: the service
         // stays Pending with its saved password and the retry adopts the account if the first attempt made it.
         var call = await PanelCall.RunAsync(
-            () => _router.ProvisionAsync(server, order, product.ImageId, ct),
+            () => _router.ProvisionAsync(server, order, product.ImageId, service.LocationId, ct),
             _logger, "Provisioning", service.Id, server.Id, ct, HostpanelErrorCodes.PROVISIONING_UPSTREAM_FAILED,
-            HostpanelErrorCodes.CPANEL_USERNAME_INVALID, HostpanelErrorCodes.CPANEL_DOMAIN_INVALID, HostpanelErrorCodes.PROVISIONING_OUTCOME_UNKNOWN);
+            HostpanelErrorCodes.PROVISIONING_OUTCOME_UNKNOWN, HostpanelErrorCodes.PRODUCT_SSH_KEY_REQUIRED,
+            HostpanelErrorCodes.PRODUCT_RESELLER_NOT_SUPPORTED);
         if (call.IsFailure)
         {
             return Result.FailureCode(call.ErrorCode!);
@@ -209,9 +340,16 @@ public sealed class ProvisionServiceHandler
             return Result.FailureCode(HostpanelErrorCodes.PROVISIONING_UPSTREAM_FAILED);
         }
 
+        // A platform that gives root no password at all (the server is reached only with the SSH key of the create) leaves nothing to
+        // keep: the password saved before the call is dropped, and none is stored for the service from here on.
+        if (result.SshKeyOnly)
+        {
+            service.MarkSshKeyOnly();
+        }
+
         // A platform that cannot set the password it was sent (a virtual server platform that generates the root password) answers the
         // one it set: the service must hold that one, or the client is handed a password that does not work.
-        if (!string.IsNullOrEmpty(result.AssignedPassword))
+        else if (!string.IsNullOrEmpty(result.AssignedPassword))
         {
             service.AssignHostingAccount(service.Domain, service.Username, result.AssignedPassword);
         }

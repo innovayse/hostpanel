@@ -21,4 +21,8 @@ describe('serviceAwaitsSetup', () => {
   it('is false for a pending digital service, which has nothing to set up', () => {
     expect(serviceAwaitsSetup({ isDigital: true, status: ServiceStatus.Pending })).toBe(false)
   })
+
+  it('is false for a pending licence service, which is issued for the address entered when ordering', () => {
+    expect(serviceAwaitsSetup({ isDigital: false, status: ServiceStatus.Pending, licenceBinding: '203.0.113.7' })).toBe(false)
+  })
 })

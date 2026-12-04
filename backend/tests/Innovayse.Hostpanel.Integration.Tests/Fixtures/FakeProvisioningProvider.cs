@@ -81,6 +81,15 @@ public sealed class FakeProvisioningProvider : IProvisioningProvider
     /// <summary>The package every <see cref="ChangePackageAsync"/> call was asked to assign, in order.</summary>
     public List<string> ChangedPackages { get; } = [];
 
+    /// <summary>How many times <see cref="ReinstallAsync"/> was called.</summary>
+    public int ReinstallCalls { get; private set; }
+
+    /// <summary>The product options the last <see cref="ProvisionAsync"/> call carried.</summary>
+    public IReadOnlyDictionary<string, string>? LastProductOptions { get; private set; }
+
+    /// <summary>The product options the last <see cref="ChangePackageAsync"/> call carried.</summary>
+    public IReadOnlyDictionary<string, string>? LastChangeProductOptions { get; private set; }
+
     /// <summary>How many times <see cref="UnsuspendAsync"/> was called.</summary>
     public int UnsuspendCalls { get; private set; }
 
@@ -91,6 +100,7 @@ public sealed class FakeProvisioningProvider : IProvisioningProvider
     public Task<ProvisioningResult> ProvisionAsync(ProvisionAccountOrder req, CancellationToken ct)
     {
         ProvisionCalls++;
+        LastProductOptions = req.ProductOptions;
         ThrowIfFailWith();
         return ShouldFail
             ? Task.FromResult(ProvisioningResult.Refused("fake provider refused to provision"))
@@ -148,10 +158,20 @@ public sealed class FakeProvisioningProvider : IProvisioningProvider
     }
 
     /// <inheritdoc/>
+    public Task ReinstallAsync(ReinstallAccountOrder req, CancellationToken ct)
+    {
+        ReinstallCalls++;
+        ThrowIfShouldFail();
+        ThrowIfFailChanges();
+        return Task.CompletedTask;
+    }
+
+    /// <inheritdoc/>
     public Task ChangePackageAsync(ChangeAccountPackageOrder req, CancellationToken ct)
     {
         ChangePackageCalls++;
         ChangedPackages.Add(req.NewPackage);
+        LastChangeProductOptions = req.ProductOptions;
         ThrowIfShouldFail();
         ThrowIfFailChanges();
         return Task.CompletedTask;

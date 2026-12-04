@@ -13,7 +13,8 @@ namespace Innovayse.Hostpanel.Integration.Tests.Provisioning;
 /// <summary>
 /// <c>POST api/provisioning/{id}/provision</c> for a product on a virtual server platform: the server is created from the plan the
 /// product stores as its package and the image the product names, which the admin chose from the platform's own lists on the product
-/// form. A product that names no image, like every product made before images were chosen, still provisions, with the no-image marker.
+/// form. A product that names no image, like every product made before images were chosen, still provisions, with the no-image marker,
+/// and the location the service was ordered in goes to the platform with the create.
 /// </summary>
 /// <param name="factory">The shared API + PostgreSQL host.</param>
 public sealed class ProvisionVirtualServerTests(IntegrationTestFactory factory) : IClassFixture<IntegrationTestFactory>
@@ -46,6 +47,30 @@ public sealed class ProvisionVirtualServerTests(IntegrationTestFactory factory) 
         gateway.Received.OfType<VirtualServerProvisionOrder>().Should().ContainSingle().Which.ImageId.Should().Be(VirtualServerProvisionOrder.NoImage);
     }
 
+    /// <summary>The location the order line resolved and the service keeps is the location the platform is asked to create the server in.</summary>
+    /// <returns>A task that completes when the assertions have run.</returns>
+    [Fact]
+    public async Task Provision_SendsTheServicesLocationAsync()
+    {
+        var gateway = new FakeVirtualServerGateway();
+
+        await ProvisionAsync(gateway, "prov-vps-location", imageId: null, locationId: "eu-1");
+
+        gateway.Received.OfType<VirtualServerProvisionOrder>().Should().ContainSingle().Which.LocationId.Should().Be("eu-1");
+    }
+
+    /// <summary>A service with no location leaves it to the platform: the order carries none.</summary>
+    /// <returns>A task that completes when the assertions have run.</returns>
+    [Fact]
+    public async Task Provision_ServiceWithoutALocation_SendsNoneAsync()
+    {
+        var gateway = new FakeVirtualServerGateway();
+
+        await ProvisionAsync(gateway, "prov-vps-nolocation", imageId: null);
+
+        gateway.Received.OfType<VirtualServerProvisionOrder>().Should().ContainSingle().Which.LocationId.Should().BeNull();
+    }
+
     /// <summary>
     /// Seeds a virtual server platform server in a server group, a virtual server product with a plan and an optional image, and a
     /// pending service of a client, then provisions the service as an admin.
@@ -53,8 +78,9 @@ public sealed class ProvisionVirtualServerTests(IntegrationTestFactory factory) 
     /// <param name="gateway">The gateway the platform's server resolves to.</param>
     /// <param name="label">A label folded into the names, for readable failures.</param>
     /// <param name="imageId">The image the product names, or <see langword="null"/> for none.</param>
+    /// <param name="locationId">The location the service was ordered in, or <see langword="null"/> for none.</param>
     /// <returns>The id of the service that was provisioned.</returns>
-    private async Task<int> ProvisionAsync(FakeVirtualServerGateway gateway, string label, string? imageId)
+    private async Task<int> ProvisionAsync(FakeVirtualServerGateway gateway, string label, string? imageId, string? locationId = null)
     {
         var host = VirtualServerTestSeeds.Host(factory, gateway);
         var http = host.Web.CreateClient();
@@ -90,7 +116,8 @@ public sealed class ProvisionVirtualServerTests(IntegrationTestFactory factory) 
         using (var scope = factory.Services.CreateScope())
         {
             var context = scope.ServiceProvider.GetRequiredService<IHostpanelDbContext>();
-            var service = ClientService.Create(owner.ClientId, productId, BillingCycle.Monthly, TestMoments.Seeded);
+            var service = ClientService.CreateOrdered(
+                owner.ClientId, productId, BillingCycle.Monthly, null, 5m, 5m, null, null, TestMoments.Seeded, locationId: locationId);
             context.ClientServices.Add(service);
             await context.SaveChangesAsync(CancellationToken.None);
             service.AssignHostingAccount($"vps{service.Id}.example.com", $"vps{service.Id}", "Passw0rd!");

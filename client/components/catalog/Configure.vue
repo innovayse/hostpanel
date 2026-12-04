@@ -57,6 +57,69 @@
               </UiList>
             </UiCard>
 
+            <!-- Location: only for a product that lets the client choose one -->
+            <UiStack v-if="locationsUnavailable || locations.length > 0" :gap="UiGap.None" data-testid="configure-locations">
+              <UiHeading :level="UiHeadingLevel.H2" :size="UiHeadingSize.Label" class="mb-3 tracking-widest">{{ $t('configure.chooseLocation') }}</UiHeading>
+              <UiAlert
+                v-if="locationsUnavailable"
+                :variant="UiAlertVariant.Warning"
+                :title="$t('configure.locationsUnavailable')"
+                data-testid="configure-locations-unavailable"
+              />
+              <UiStack v-else :gap="UiGap.Xs">
+                <UiCard
+                  v-for="location in locations"
+                  :key="location.id"
+                  :padding="UiCardPadding.Sm"
+                  :class="[selectedLocation === location.id ? 'ring-2 ring-status-cyan/60 [.tpl-classic_&]:ring-1 [.tpl-classic_&]:ring-classic-brand [.tpl-classic_&]:border-classic-brand' : '', 'flex items-center justify-between cursor-pointer transition-all duration-200']"
+                  :data-testid="`configure-location-${location.id}`"
+                  @click="emit('update:selectedLocation', location.id)"
+                >
+                  <UiRadio
+                    name="configure-location"
+                    :value="location.id"
+                    :model-value="selectedLocation ?? undefined"
+                    :label="location.name"
+                    @update:model-value="emit('update:selectedLocation', location.id)"
+                  />
+                  <UiText v-if="location.city || location.countryCode" :as="UiTextTag.Span" :size="UiTextSize.Sm" :tone="UiTextTone.Muted">
+                    {{ [location.city, location.countryCode].filter(Boolean).join(', ') }}
+                  </UiText>
+                </UiCard>
+              </UiStack>
+            </UiStack>
+
+            <!-- Licence address: only for a licence product, which is bound to the customer's server -->
+            <UiStack v-if="requiresLicenceBinding" :gap="UiGap.None" data-testid="configure-licence">
+              <UiHeading :level="UiHeadingLevel.H2" :size="UiHeadingSize.Label" class="mb-3 tracking-widest">{{ $t('configure.licenceBinding.title') }}</UiHeading>
+              <UiInput
+                :model-value="licenceBinding"
+                :label="$t('configure.licenceBinding.label')"
+                :placeholder="$t('configure.licenceBinding.placeholder')"
+                :hint="$t('configure.licenceBinding.help')"
+                required
+                autocomplete="off"
+                testid="configure-licence-binding"
+                @update:model-value="emit('update:licenceBinding', String($event))"
+              />
+            </UiStack>
+
+            <!-- SSH key: only for a virtual server whose platform creates servers only with a key -->
+            <UiStack v-if="requiresSshKey" :gap="UiGap.None" data-testid="configure-ssh-key">
+              <UiHeading :level="UiHeadingLevel.H2" :size="UiHeadingSize.Label" class="mb-3 tracking-widest">{{ $t('configure.sshKey.title') }}</UiHeading>
+              <UiTextarea
+                :model-value="sshPublicKey"
+                :label="$t('configure.sshKey.label')"
+                :placeholder="$t('configure.sshKey.placeholder')"
+                :hint="$t('configure.sshKey.help')"
+                :error="sshKeyError"
+                :rows="3"
+                required
+                testid="configure-ssh-public-key"
+                @update:model-value="emit('update:sshPublicKey', String($event))"
+              />
+            </UiStack>
+
             <!-- Billing cycle -->
             <UiStack :gap="UiGap.None">
               <UiHeading :level="UiHeadingLevel.H2" :size="UiHeadingSize.Label" class="mb-3 tracking-widest">{{ $t('configure.chooseBillingCycle') }}</UiHeading>
@@ -100,6 +163,9 @@
                 <UiKeyValue :label="productName" :value="selectedPrice" />
                 <UiKeyValue :label="$t('configure.setupFees')" :value="setupFee" />
                 <UiKeyValue :label="selectedCycleLabel" :value="selectedPrice" />
+                <UiKeyValue v-if="requiresLicenceBinding && licenceBinding.trim() !== ''" :label="$t('configure.licenceBinding.summary')" :value="licenceBinding.trim()" data-testid="configure-summary-licence" />
+                <UiKeyValue v-if="requiresSshKey && sshKeyValid" :label="$t('configure.sshKey.summary')" :value="sshKeySummary" data-testid="configure-summary-ssh-key" />
+                <UiKeyValue v-if="selectedLocationName" :label="$t('configure.location')" :value="selectedLocationName" data-testid="configure-summary-location" />
               </UiStack>
 
               <UiStack :gap="UiGap.None" class="pt-3 border-t border-border">
@@ -111,6 +177,7 @@
                 :variant="UiButtonVariant.Primary"
                 :size="UiSize.Lg"
                 full-width
+                :disabled="!canContinue"
                 data-testid="configure-continue"
                 @click="emit('continue')"
               >
@@ -138,12 +205,16 @@
  *
  * Presentational: the page reads the product, formats the prices and owns the cart. This component
  * shows a skeleton while `pending`, a notice when the product was not `found`, and the screen
- * otherwise.
+ * otherwise. A virtual server product that lets the client choose its location lists the locations, and
+ * Continue waits for one to be chosen; when they could not be read, Continue stays off with a notice.
+ * A licence product asks for the IP address or host name of the server it is bound to, and Continue waits for it.
  */
-import { UiButtonVariant, UiCardPadding, UiCrossAlign, UiDirection, UiGap, UiHeadingLevel, UiHeadingSize, UiLinkTone, UiListStyle, UiSize, UiSkeletonShape, UiSkeletonWidth, UiTextSize, UiTextTag, UiTextTone, UiTextWeight } from '~/utils/ui/enums'
+import { UiAlertVariant, UiButtonVariant, UiCardPadding, UiCrossAlign, UiDirection, UiGap, UiHeadingLevel, UiHeadingSize, UiLinkTone, UiListStyle, UiSize, UiSkeletonShape, UiSkeletonWidth, UiTextSize, UiTextTag, UiTextTone, UiTextWeight } from '~/utils/ui/enums'
 import { AlertCircle, ArrowLeft, ArrowRight, CheckCircle, HelpCircle } from 'lucide-vue-next'
 import type { PricingCycle } from '~/types/pricingcycle'
 import type { PricingCycleOption } from '~/types/pricingcycleoption'
+import type { ProductLocation } from '~/types/productlocation'
+import { isEd25519PublicKey, looksLikePrivateKey, suggestedLabel } from '~/utils/sshKey'
 import { SITE_CONTACT_PATH, SITE_PRODUCTS_PATH } from '~/constants/siteRoutes'
 import { ACCENT_CLASSIC_SCOPE_CLASS } from '~/utils/ui/accent'
 
@@ -175,14 +246,67 @@ interface Props {
   selectedPrice: string
   /** The setup fee, formatted. */
   setupFee: string
+  /** The locations the client may choose from; empty when the product does not let them choose. */
+  locations?: ProductLocation[]
+  /** The chosen location's id, or null while none is chosen. */
+  selectedLocation?: string | null
+  /** Whether the product lets the client choose a location but the locations could not be read. */
+  locationsUnavailable?: boolean
+  /** Whether the product is a licence, which must be bound to the customer's server address. */
+  requiresLicenceBinding?: boolean
+  /** The IP address or host name typed for a licence product. */
+  licenceBinding?: string
+  /** Whether the product's platform creates a server only with an SSH public key, which the order must then carry. */
+  requiresSshKey?: boolean
+  /** The SSH public key typed for such a product. */
+  sshPublicKey?: string
 }
 
-defineProps<Props>()
+/** The props. */
+const props = withDefaults(defineProps<Props>(), {
+  locations: () => [],
+  selectedLocation: null,
+  locationsUnavailable: false,
+  requiresLicenceBinding: false,
+  licenceBinding: '',
+  requiresSshKey: false,
+  sshPublicKey: '',
+})
+
+/** Translates a key into the active locale. */
+const { t } = useI18n()
+
+/** Whether the typed SSH key is a public key the host would accept; a private key is never one. */
+const sshKeyValid = computed(() => isEd25519PublicKey(props.sshPublicKey) && !looksLikePrivateKey(props.sshPublicKey))
+
+/** The error line under the key field: shown once something is typed that is not a public key. */
+const sshKeyError = computed(() =>
+  props.sshPublicKey.trim() !== '' && !sshKeyValid.value ? t('configure.sshKey.invalid') : undefined)
+
+/** The key as the summary shows it: its comment when it has one, else its algorithm; the long blob is never printed. */
+const sshKeySummary = computed(() => suggestedLabel(props.sshPublicKey) || 'ssh-ed25519')
+
+/** The chosen location's name, or empty while none is chosen. */
+const selectedLocationName = computed(() =>
+  props.locations.find((location) => location.id === props.selectedLocation)?.name ?? '')
+
+/** Whether the order can go on: a location is chosen whenever the product asks for one, and a licence has its address. */
+const canContinue = computed(() =>
+  !props.locationsUnavailable
+  && (props.locations.length === 0 || selectedLocationName.value !== '')
+  && (!props.requiresLicenceBinding || props.licenceBinding.trim() !== '')
+  && (!props.requiresSshKey || sshKeyValid.value))
 
 /** Events of Configure. */
 const emit = defineEmits<{
   /** The visitor chose another billing cycle. */
   'update:selectedCycle': [cycle: PricingCycle]
+  /** The visitor chose a location. */
+  'update:selectedLocation': [locationId: string]
+  /** The visitor typed the address a licence is bound to. */
+  'update:licenceBinding': [binding: string]
+  /** The visitor typed the SSH public key the server is created with. */
+  'update:sshPublicKey': [key: string]
   /** The visitor pressed Continue. */
   continue: []
 }>()

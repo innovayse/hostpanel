@@ -41,7 +41,7 @@ export interface InvoiceTransaction {
   amount: number
   /** Transaction fees charged by the gateway. */
   fees: number
-  /** Transaction type: Payment, Refund, or Credit. */
+  /** Transaction type: Payment, Refund, Credit or Reversal. */
   type: string
   /** Optional admin notes. */
   notes?: string
@@ -99,6 +99,8 @@ export interface InvoiceDetail {
   amounts: InvoiceAmounts
   /** What is still owed, as the API computes it: the total less the payments recorded; 0 for Paid, PartiallyRefunded, Refunded or Cancelled. */
   amountDue: number
+  /** What a refund may still take: the amount paid less every refund and credit note, less what pending gateway refunds hold; 0 unless the invoice is paid. */
+  refundableAmount: number
   /** What a credit note may still cover: the charge before credit less every refund and every account credit note; 0 unless the invoice is paid, and 0 for a credit top-up. */
   creditableAmount: number
   /** Whether this is a credit top-up invoice: one fixed line that puts its amount on the client's balance when paid. */
@@ -115,6 +117,42 @@ export interface InvoiceDetail {
   items: InvoiceItem[]
   /** Payment/refund/credit transactions. */
   transactions: InvoiceTransaction[]
+  /** Gateway refunds the payment plugin accepted but had not paid out when they were started, oldest first; the ones still Pending hold their amount. */
+  pendingRefunds: PendingGatewayRefund[]
+}
+
+/** Where a gateway refund the payment plugin accepted stands, exactly as the API sends it. */
+export enum PendingGatewayRefundStatus {
+  /** Waiting for the gateway to pay out; its amount is held. */
+  Pending = 'Pending',
+  /** Paid out and recorded on the invoice. */
+  Completed = 'Completed',
+  /** Ended without a payout; its amount is released. */
+  Failed = 'Failed',
+  /** Paid out, but the invoice refused to record it; staff resolve it by hand and its amount stays held. */
+  NeedsAttention = 'NeedsAttention',
+}
+
+/** One gateway refund that is not paid out yet, or ended (`pendingRefunds` of the invoice detail). */
+export interface PendingGatewayRefund {
+  /** Unique pending refund identifier. */
+  id: number
+  /** Amount refunded, in the invoice currency. */
+  amount: number
+  /** ISO 4217 code of the invoice currency. */
+  currency: string
+  /** Where the refund stands. */
+  status: PendingGatewayRefundStatus
+  /** When the refund was started (ISO 8601). */
+  createdAt: string
+  /** When the plugin was last asked about it (ISO 8601), null if never. */
+  checkedAt: string | null
+  /** When it reached a final status (ISO 8601), null while pending. */
+  resolvedAt: string | null
+  /** Link the payee opens to receive the refund, null when there is none; shown only when it is https. */
+  claimUrl: string | null
+  /** Why the refund needs staff attention (plain text), null for any other status or when none was recorded. */
+  attentionReason: string | null
 }
 
 /** One row of an invoice list (`GET /api/billing`). */
@@ -273,6 +311,8 @@ export enum InvoiceTransactionType {
   Payment = 'Payment',
   Refund = 'Refund',
   Credit = 'Credit',
+  /** A payment the gateway took back after it was recorded (failed after confirmation or charged back); the invoice owes it again. */
+  Reversal = 'Reversal',
 }
 
 /** Refund kinds the API understands. */

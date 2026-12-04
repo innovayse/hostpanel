@@ -106,6 +106,10 @@ export const PluginCapability = {
   Endpoints: 'endpoints',
   /** A plugin of any type that also calculates the tax of an invoice. */
   Tax: 'tax',
+  /** A plugin of any type that also receives the billing events and keeps an external accounting system in step. */
+  AccountingSync: 'accountingSync',
+  /** A plugin of any type that also rates the fraud risk of a registration or an order before it is created. */
+  FraudScoring: 'fraudScoring',
   /** A provisioning plugin that runs the account operations of a hosting control panel. */
   ProvisioningPanel: 'provisioningPanel',
   /** A panel plugin that tells how a client signs in to an account. */
@@ -114,10 +118,28 @@ export const PluginCapability = {
   ProvisioningPanelPackages: 'provisioningPanelPackages',
   /** A panel plugin that reads one account by its reference. */
   ProvisioningPanelAccount: 'provisioningPanelAccount',
+  /** A panel plugin that tells whether the panel would take a user name and a domain, so the host refuses one when it is saved. */
+  ProvisioningPanelAccountRules: 'provisioningPanelAccountRules',
+  /** A panel plugin that creates and lists reseller accounts. */
+  ProvisioningPanelReseller: 'provisioningPanelReseller',
+  /** A panel plugin that reinstalls an account from its package. */
+  ProvisioningPanelReinstall: 'provisioningPanelReinstall',
+  /** A provisioning plugin that runs the operations of a certificate authority. */
+  Certificate: 'certificate',
+  /** A certificate plugin whose authority can revoke an issued certificate. */
+  CertificateRevoke: 'certificateRevoke',
+  /** A provisioning plugin that runs the operations of a software licence vendor. */
+  Licence: 'licence',
   /** A provisioning plugin that runs the operations of a virtual server or cloud platform. */
   VirtualServer: 'virtualServer',
   /** A virtual server plugin that lists the servers a platform holds. */
   VirtualServerList: 'virtualServerList',
+  /** A virtual server plugin that lists the locations a server can be created in. */
+  VirtualServerLocations: 'virtualServerLocations',
+  /** A virtual server plugin that offers a hard power off next to the graceful stop. */
+  VirtualServerPowerOff: 'virtualServerPowerOff',
+  /** A virtual server plugin whose platform may remove a terminated server only at a later date. */
+  VirtualServerScheduledTerminate: 'virtualServerScheduledTerminate',
   /** A virtual server plugin that manages snapshots. */
   VirtualServerSnapshots: 'virtualServerSnapshots',
   /** A virtual server plugin that manages backups. */
@@ -126,6 +148,8 @@ export const PluginCapability = {
   VirtualServerFirewall: 'virtualServerFirewall',
   /** A virtual server plugin that opens a console session. */
   VirtualServerConsole: 'virtualServerConsole',
+  /** A virtual server plugin that needs an SSH public key on every create. */
+  VirtualServerSshKeyRequired: 'virtualServerSshKeyRequired',
   /** A registrar plugin that runs the domain operations. */
   RegistrarOperations: 'registrarOperations',
   /** A registrar plugin that manages e-mail forwarding. */
@@ -146,6 +170,10 @@ export const PluginCapability = {
   RegistrarSuggestions: 'registrarSuggestions',
   /** A registrar plugin that reads the account balance. */
   RegistrarBalance: 'registrarBalance',
+  /** A plugin of any type that also signs clients in with an external identity provider. */
+  SignIn: 'signIn',
+  /** A plugin of any type that also receives the business events staff chose for it, as a notification channel. */
+  NotificationChannel: 'notificationChannel',
 } as const
 
 /** One of the {@link PluginCapability} values. */

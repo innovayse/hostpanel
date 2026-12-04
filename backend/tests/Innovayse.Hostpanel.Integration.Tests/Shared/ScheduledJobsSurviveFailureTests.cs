@@ -1,11 +1,13 @@
 using Innovayse.Hostpanel.Application.Admin.Commands.CheckReleaseUpdatesCron;
 using Innovayse.Hostpanel.Application.Admin.Servers.Commands.SyncServerAccountCountsCron;
 using Innovayse.Hostpanel.Application.Billing.Commands.CheckOverdueInvoicesCron;
+using Innovayse.Hostpanel.Application.Billing.Commands.DispatchAccountingEventsCron;
 using Innovayse.Hostpanel.Application.Billing.Commands.DispatchFulfilmentCron;
 using Innovayse.Hostpanel.Application.Billing.Commands.ProcessBillableItemsCron;
 using Innovayse.Hostpanel.Application.Billing.Commands.ProcessRenewalsCron;
 using Innovayse.Hostpanel.Application.Billing.Commands.ReconcileGatewayPaymentsCron;
 using Innovayse.Hostpanel.Application.Billing.Commands.SendRenewalRemindersCron;
+using Innovayse.Hostpanel.Application.Billing.Commands.SettlePendingGatewayRefundsCron;
 using Innovayse.Hostpanel.Application.Billing.Commands.SuspendOverdueServicesCron;
 using Innovayse.Hostpanel.Application.Billing.Currencies.Commands.UpdateExchangeRatesCron;
 using Innovayse.Hostpanel.Application.Clients.Commands.RecheckVatNumbersCron;
@@ -15,7 +17,9 @@ using Innovayse.Hostpanel.Application.Domains.Commands.CheckDomainExpiries;
 using Innovayse.Hostpanel.Application.Domains.Commands.SyncPendingDomainStatuses;
 using Innovayse.Hostpanel.Application.Domains.Commands.SyncTldCostPrices;
 using Innovayse.Hostpanel.Application.Domains.Commands.SyncTldCostPricesNow;
+using Innovayse.Hostpanel.Application.Notifications.Channels.Commands.DispatchNotificationsCron;
 using Innovayse.Hostpanel.Application.Provisioning.Commands.AutoTerminateSuspendedCron;
+using Innovayse.Hostpanel.Application.Services.Commands.ProcessTrialsCron;
 using Innovayse.Hostpanel.Infrastructure.Persistence;
 using Innovayse.Hostpanel.Infrastructure.Security;
 using Microsoft.AspNetCore.Mvc.Testing;
@@ -54,8 +58,12 @@ public sealed class ScheduledJobsSurviveFailureTests(IntegrationTestFactory fact
         new ProcessRenewalsCronCommand(),
         new SuspendOverdueServicesCronCommand(),
         new SendRenewalRemindersCronCommand(),
+        new ProcessTrialsCronCommand(),
         new ReconcileGatewayPaymentsCronCommand(),
+        new SettlePendingGatewayRefundsCronCommand(),
         new DispatchFulfilmentCronCommand(),
+        new DispatchNotificationsCronCommand(),
+        new DispatchAccountingEventsCronCommand(),
         new CheckReleaseUpdatesCronCommand(),
         new UpdateExchangeRatesCronCommand(),
         new RecheckVatNumbersCronCommand(),

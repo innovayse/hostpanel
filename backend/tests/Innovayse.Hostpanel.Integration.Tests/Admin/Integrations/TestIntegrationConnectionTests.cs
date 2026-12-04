@@ -39,14 +39,14 @@ public sealed class TestIntegrationConnectionTests(IntegrationTestFactory factor
     public async Task AnUnconfiguredIntegration_ReportsMissingFieldsAsync()
     {
         var client = await IntegrationsTestSeeds.AdminClientAsync(factory);
-        const string slug = "maxmind";
+        const string slug = "smtp";
 
         var response = await client.PostAsync($"/api/admin/integrations/{slug}/test", null);
 
         response.StatusCode.Should().Be(HttpStatusCode.OK);
         var body = await response.Content.ReadFromJsonAsync<JsonElement>();
         body.GetProperty("success").GetBoolean().Should().BeFalse();
-        body.GetProperty("message").GetString().Should().Contain("account_id");
+        body.GetProperty("message").GetString().Should().Contain("host");
     }
 
     /// <summary>An unrecognised slug on the test route answers 404 with <c>INTEGRATION_NOT_FOUND</c>.</summary>

@@ -30,6 +30,8 @@ export enum CreditMovement {
   CreditNoteVoided = 'CreditNoteVoided',
   /** The prorated difference of a downgrade was put on the balance. */
   PlanChangeCredit = 'PlanChangeCredit',
+  /** A gateway reversed a payment whose part beyond the invoice had gone to the balance, and that part came off it. */
+  PaymentSurplusReversed = 'PaymentSurplusReversed',
 }
 
 /** Which way staff move a client's credit balance by hand, as `CreditAdjustment` serialises. */

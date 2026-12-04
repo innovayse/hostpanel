@@ -171,6 +171,16 @@ export interface PluginFollowUp {
   until: PluginViewCondition
 }
 
+/** A rule picking a tone from a route's reply: while its field equals one of its values the block takes its tone. */
+export interface PluginToneRule {
+  /** The dotted path of the field compared, in the reply the block already reads. */
+  field: string
+  /** The value, or the list of values, the field must equal. */
+  equals: PluginConditionValue | readonly PluginConditionValue[]
+  /** The tone the block takes while the rule holds. */
+  tone: PluginBlockTone
+}
+
 /** A value read from a route: the reply, or one field of it. */
 export interface PluginSource {
   /** The GET route read. */
@@ -234,6 +244,8 @@ export interface PluginStatBlock extends PluginBlockBase {
   source?: PluginSource
   /** How the value is formatted. */
   format?: PluginValueFormat
+  /** Rules picking the badge tone from the source reply, the first that holds winning; neutral when none does. */
+  toneWhen?: readonly PluginToneRule[]
 }
 
 /** One column of a table block. */

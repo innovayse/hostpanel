@@ -59,6 +59,7 @@ const GLYPH_ALLOWED: readonly AllowedFile[] = [
   { file: 'utils/catalogGroups.ts', reason: 'reads the bullet an operator typed in a product description and turns it into a list' },
   { file: 'utils/ui/richText.ts', reason: 'the table of HTML entities the rich text decodes' },
   { file: 'components/account/StoredMethodsCard.vue', reason: 'the masked card number, four dots as text' },
+  { file: 'components/client/services/ServiceServerActionsCard.vue', reason: 'the masked console password, one dot per character as text' },
 ]
 
 /** Text characters that read as icons: dingbats, arrows, bullets, geometric shapes, the multiplication sign, the vertical ellipsis, emoji. */

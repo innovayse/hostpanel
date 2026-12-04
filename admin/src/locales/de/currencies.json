@@ -87,5 +87,14 @@
     "notFound": "Währung {key} wurde nicht gefunden."
   },
   "releaseRate": "Manuellen Kurs freigeben",
-  "manualBadge": "Manuell"
+  "manualBadge": "Manuell",
+  "gatewayConversion": {
+    "title": "Währungsumrechnung bei der Zahlung",
+    "description": "Ein Zahlungsanbieter, der die Rechnungswährung nicht abbuchen kann, kann stattdessen eine andere aktivierte Währung abbuchen. Der Betrag wird zum Wechselkurs bei Zahlungsbeginn umgerechnet, dieser Kurs wird mit der Zahlung festgeschrieben, und die Zahlung wird zu ihm in der Rechnungswährung verbucht. Nur die hier angehakten Anbieter rechnen um.",
+    "empty": "Kein Zahlungsanbieter ist installiert.",
+    "hint": "Ein nicht angehakter Anbieter wird für eine Währung, die er nicht abbuchen kann, nicht angeboten.",
+    "maxRateAge": "Ältester Wechselkurs (Stunden)",
+    "maxRateAgeHint": "Eine Umrechnung wird abgelehnt, wenn der Kurs der Rechnungswährung oder der Abbuchungswährung länger als diese Zeit nicht aktualisiert wurde; das Zahlungsgateway wird dann für diese Rechnung nicht angeboten. Manuell festgelegte Kurse und die Basiswährung veralten nie.",
+    "maxRateAgeInvalid": "Geben Sie eine ganze Zahl von Stunden zwischen 1 und 720 ein."
+  }
 }

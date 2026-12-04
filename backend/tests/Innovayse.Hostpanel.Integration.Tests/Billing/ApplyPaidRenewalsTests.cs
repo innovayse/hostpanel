@@ -1,8 +1,10 @@
 using Innovayse.Hostpanel.Application.Billing.Commands.ApplyPaidRenewals;
+using Innovayse.Hostpanel.Application.Billing.Commands.RaiseClientRenewalInvoices;
 using Innovayse.Hostpanel.Application.Common.Errors;
 using Innovayse.Hostpanel.Application.Common.Interfaces;
 using Innovayse.Hostpanel.Domain.Billing;
 using Innovayse.Hostpanel.Domain.Billing.Enums;
+using Innovayse.Hostpanel.Domain.Billing.Events;
 using Innovayse.Hostpanel.Domain.Clients;
 using Innovayse.Hostpanel.Domain.Domains;
 using Innovayse.Hostpanel.Domain.Notifications;
@@ -15,7 +17,9 @@ using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.AspNetCore.TestHost;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Hosting;
 using Wolverine;
+using Wolverine.Tracking;
 
 namespace Innovayse.Hostpanel.Integration.Tests.Billing;
 
@@ -133,6 +137,68 @@ public sealed class ApplyPaidRenewalsTests(IntegrationTestFactory factory) : ICl
         return sender.Sent.Where(m => m.To == AdminEmail).ToList();
     }
 
+    /// <summary>
+    /// The paid conversion invoice of a trial extends the service one month past the end of the trial and marks
+    /// the trial converted to paid.
+    /// </summary>
+    /// <returns>A task that completes when the test has run.</returns>
+    [Fact]
+    public async Task ConversionInvoicePaid_MarksTheServiceConvertedToPaid()
+    {
+        using var host = new ClockedHost(factory, configure: builder => EventHandlerTestHost.UseFakeRelay(builder, new FakeEmailSender()));
+        var (clientId, serviceId, _) = await TrialTestSeeds.SeedTrialAsync(host.Services, new TrialSeed(EndsAt: TestMoments.Seeded.AddDays(-1)));
+        var (start, dueAt) = await TrialTestSeeds.BeginConversionAsync(host.Services, serviceId, TestMoments.Seeded);
+        using var scope = host.Services.CreateScope();
+        var context = scope.ServiceProvider.GetRequiredService<IHostpanelDbContext>();
+        var bus = scope.ServiceProvider.GetRequiredService<IMessageBus>();
+        (await bus.InvokeAsync<Result<int>>(
+            new RaiseClientRenewalInvoicesCommand(clientId, TrialServiceId: serviceId, DueAt: dueAt), CancellationToken.None)).Value.Should().Be(1);
+        var invoice = await context.Invoices.SingleAsync(i => i.ClientId == clientId, CancellationToken.None);
+        invoice.RecordPaidHistory("t", TestMoments.Seeded);
+        await context.SaveChangesAsync(CancellationToken.None);
+
+        var result = await bus.InvokeAsync<Result>(new ApplyPaidRenewalsCommand(invoice.Id), CancellationToken.None);
+
+        result.IsSuccess.Should().BeTrue();
+        var service = await ReloadServiceAsync(context, serviceId);
+        service.TrialStatus.Should().Be(TrialStatus.ConvertedToPaid);
+        service.TrialEndsAt.Should().Be(start);
+        service.NextRenewalAt.Should().Be(start.AddMonths(1));
+    }
+
+    /// <summary>
+    /// A conversion invoice the client's credit covers is paid when it is raised, and applying it converts the
+    /// trial at once: the service was already awaiting payment when the invoice was raised.
+    /// </summary>
+    /// <returns>A task that completes when the test has run.</returns>
+    [Fact]
+    public async Task ZeroTotalConversionInvoice_ConvertsAtOnce()
+    {
+        using var host = new ClockedHost(factory, configure: builder => EventHandlerTestHost.UseFakeRelay(builder, new FakeEmailSender()));
+        var (clientId, serviceId, _) = await TrialTestSeeds.SeedTrialAsync(host.Services, new TrialSeed(EndsAt: TestMoments.Seeded.AddDays(-1)));
+        var (start, dueAt) = await TrialTestSeeds.BeginConversionAsync(host.Services, serviceId, TestMoments.Seeded);
+        using var scope = host.Services.CreateScope();
+        var context = scope.ServiceProvider.GetRequiredService<IHostpanelDbContext>();
+        var bus = scope.ServiceProvider.GetRequiredService<IMessageBus>();
+        var client = await context.Clients.SingleAsync(c => c.Id == clientId, CancellationToken.None);
+        client.AddCredit(50m);
+        await context.SaveChangesAsync(CancellationToken.None);
+
+        (await bus.InvokeAsync<Result<int>>(
+            new RaiseClientRenewalInvoicesCommand(clientId, TrialServiceId: serviceId, DueAt: dueAt), CancellationToken.None)).Value.Should().Be(1);
+        var invoice = await context.Invoices.AsNoTracking().SingleAsync(i => i.ClientId == clientId, CancellationToken.None);
+        invoice.Status.Should().Be(InvoiceStatus.Paid);
+        invoice.Total.Should().Be(0m);
+
+        // The fast path is suppressed on this host, so the command the payment event would send is sent here.
+        var result = await bus.InvokeAsync<Result>(new ApplyPaidRenewalsCommand(invoice.Id), CancellationToken.None);
+
+        result.IsSuccess.Should().BeTrue();
+        var service = await ReloadServiceAsync(context, serviceId);
+        service.TrialStatus.Should().Be(TrialStatus.ConvertedToPaid);
+        service.NextRenewalAt.Should().Be(start.AddMonths(1));
+    }
+
     /// <summary>A fully paid service line extends the service to the period end and is marked applied.</summary>
     /// <returns>A task that completes when the test has run.</returns>
     [Fact]
@@ -236,6 +302,70 @@ public sealed class ApplyPaidRenewalsTests(IntegrationTestFactory factory) : ICl
         racedService.Status.Should().Be(ServiceStatus.Active);
         // PostgreSQL keeps microseconds, so the stored date is the expected one to the microsecond.
         racedService.NextRenewalAt.Should().BeCloseTo(start.AddMonths(1), TimeSpan.FromMicroseconds(1));
+    }
+
+    /// <summary>
+    /// Two runners that both hold the paid invoice with its lines unapplied (the payment event and the sweep) apply it in an
+    /// overlap: each line is marked by one of them, and <see cref="ServiceRenewalAppliedEvent"/> is published exactly once per line,
+    /// so a renewal outside the host (a certificate) is never started twice.
+    /// </summary>
+    /// <returns>A task that completes when the test has run.</returns>
+    [Fact]
+    public async Task ConcurrentRunners_PublishRenewalAppliedOncePerLine()
+    {
+        var host = Host(new FakeEmailSender());
+        int invoiceId;
+        int[] lineIds;
+        using (var seedScope = host.Services.CreateScope())
+        {
+            var context = seedScope.ServiceProvider.GetRequiredService<IHostpanelDbContext>();
+            var start = TestMoments.Seeded.AddDays(5);
+            var first = await SeedActiveServiceAsync(context, start);
+            var second = await SeedActiveServiceAsync(context, start);
+            var invoice = await SeedServiceRenewalInvoiceAsync(context, first, start);
+            invoice.AddServiceRenewal("Starter renewal (second)", 5m, second.Id, start, start.AddMonths(1));
+            await context.SaveChangesAsync(CancellationToken.None);
+            invoice.RecordPaidHistory("t", TestMoments.Seeded);
+            await context.SaveChangesAsync(CancellationToken.None);
+            invoiceId = invoice.Id;
+            lineIds = invoice.Items.Select(l => l.Id).ToArray();
+        }
+
+        using var scopeA = host.Services.CreateScope();
+        using var scopeB = host.Services.CreateScope();
+
+        // Both runners read the invoice before either marks a line, so each starts from the same unapplied lines (the handler
+        // reuses the tracked rows) and only the line's renewal token decides which runner's marker lands.
+        foreach (var scope in new[] { scopeA, scopeB })
+        {
+            _ = await scope.ServiceProvider.GetRequiredService<IHostpanelDbContext>().Invoices
+                .Include(i => i.Items).Include(i => i.Transactions)
+                .FirstAsync(i => i.Id == invoiceId, CancellationToken.None);
+        }
+
+        var runnerA = ActivatorUtilities.CreateInstance<ApplyPaidRenewalsHandler>(scopeA.ServiceProvider);
+        var runnerB = ActivatorUtilities.CreateInstance<ApplyPaidRenewalsHandler>(scopeB.ServiceProvider);
+        Result[] results = [];
+        var session = await host.Services.GetRequiredService<IHost>().TrackActivity()
+            .Timeout(TimeSpan.FromSeconds(60))
+            .ExecuteAndWaitAsync((Func<IMessageContext, Task>)(async _ =>
+            {
+                // The second runner finishes after the first, still holding the lines it read unapplied: the overlap of two
+                // runners, without leaving which save wins to the scheduler.
+                results =
+                [
+                    await runnerA.HandleAsync(new ApplyPaidRenewalsCommand(invoiceId), CancellationToken.None),
+                    await runnerB.HandleAsync(new ApplyPaidRenewalsCommand(invoiceId), CancellationToken.None),
+                ];
+            }));
+
+        results.Should().OnlyContain(r => r.IsSuccess);
+        var applied = session.Executed.MessagesOf<ServiceRenewalAppliedEvent>().Where(e => e.InvoiceId == invoiceId).ToList();
+        applied.Select(e => e.InvoiceItemId).Should().BeEquivalentTo(lineIds, "each paid line is announced once, by the runner whose marker landed");
+        using var verifyScope = host.Services.CreateScope();
+        var verifyContext = verifyScope.ServiceProvider.GetRequiredService<IHostpanelDbContext>();
+        (await verifyContext.InvoiceItems.AsNoTracking().Where(l => l.InvoiceId == invoiceId).ToListAsync(CancellationToken.None))
+            .Should().OnlyContain(l => l.RenewalAppliedAt != null);
     }
 
     /// <summary>A partial manual payment applies nothing.</summary>

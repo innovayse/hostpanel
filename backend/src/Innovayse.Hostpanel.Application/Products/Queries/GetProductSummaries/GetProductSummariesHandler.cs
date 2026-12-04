@@ -62,7 +62,9 @@ public sealed class GetProductSummariesHandler
                 p.PriceFor(currency, BillingCycle.Annual),
                 p.LowestMonthlyPrice(currency),
                 p.Sku,
-                p.ToFulfilmentDto()))
+                p.ToFulfilmentDto(),
+                p.ClientMayReinstall,
+                p.Type))
             .ToList();
 
         return Result<IReadOnlyList<ProductSummaryDto>>.Success(summaries);

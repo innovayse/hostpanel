@@ -46,6 +46,7 @@ export const unpaidInvoiceDetail: InvoiceDetail = {
   },
   amounts: { subTotal: 120, credit: 0, tax: 0, taxRate: 0, total: 120 },
   amountDue: 120,
+  refundableAmount: 0,
   creditableAmount: 0,
   isCreditTopUp: false,
   reverseCharge: false,
@@ -54,6 +55,7 @@ export const unpaidInvoiceDetail: InvoiceDetail = {
   notes: null,
   items: [{ id: 1, description: 'Hosting', unitPrice: 120, quantity: 1, amount: 120, taxRate: 0, taxAmount: 0, sku: null }],
   transactions: [],
+  pendingRefunds: [],
 }
 
 /** `GET /api/billing`: one page holding both invoices. */

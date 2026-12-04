@@ -59,7 +59,11 @@ public sealed class UpdateProductValidator : LocalizedValidator<UpdateProductCom
             .WithErrorCode(HostpanelErrorCodes.PRODUCT_MAX_ACTIVE_SERVICES_INVALID)
             .WithMessage(L["ProductMaxActiveServicesInvalid"]);
         RuleFor(x => x.ImageId).MustBeProductImageId(L["ServerImageIdInvalid"]);
+        RuleFor(x => x.LicenceProductId).MustBeLicenceProductId(L["LicenceProductIdInvalid"]);
+        RuleFor(x => x.CertificateServerId).GreaterThan(0).When(x => x.CertificateServerId is not null)
+            .WithMessage(L["CertificateServerIdInvalid"]);
         RuleFor(x => x.RebuildImageIds).MustBeProductImageIds(L["ServerImageIdInvalid"]);
+        RuleFor(x => x.LocationIds).MustBeProductLocationIds(L["ProductLocationIdsInvalid"]);
         RuleFor(x => x.Trial).MustBeProductTrial(
             L["ProductTrialInvalid", ProductTrial.MinDays, ProductTrial.MaxDays, ProductTrial.MaxReminders,
                 ProductTrial.MinGracePeriodDays, ProductTrial.MaxGracePeriodDays]);

@@ -1,5 +1,6 @@
 using Innovayse.Hostpanel.Domain.Products;
 using Innovayse.Hostpanel.Domain.Products.Enums;
+using Innovayse.Hostpanel.Domain.Services;
 
 namespace Innovayse.Hostpanel.Application.Services.Commands.OrderService;
 
@@ -35,7 +36,26 @@ namespace Innovayse.Hostpanel.Application.Services.Commands.OrderService;
 /// service. A trial service starts with its trial running, and the client's one trial of the product is recorded in the
 /// same transaction, so a second trial of it is refused with <c>ORDER_TRIAL_ALREADY_USED</c>.
 /// </param>
+/// <param name="Options">
+/// The configurable options the order line sold, stored on the service; their recurring amounts are already part of
+/// <paramref name="RecurringAmount"/>. <see langword="null"/> for none.
+/// </param>
+/// <param name="LocationId">
+/// The location the order line resolved for the service's virtual server, stored on the service and sent when it is
+/// provisioned; <see langword="null"/> for the platform's default.
+/// </param>
+/// <param name="LicenceBinding">
+/// The address a licence is bound to, as given. Required for a licence product (<c>LICENCE_BINDING_INVALID</c> when missing or not a
+/// public IP address or host name), normalised by the shared validator and stored on the service; ignored for any other product.
+/// </param>
+/// <param name="SshPublicKey">
+/// The SSH public key the service's virtual server is created with, as typed. The handler checks it against the product's platform:
+/// it refuses a key that is not a public key and, for a platform that creates servers only with a key, a missing one
+/// (<c>PRODUCT_SSH_KEY_REQUIRED</c>); the service stores the canonical form and it is sent when the server is provisioned.
+/// <see langword="null"/> for none.
+/// </param>
 public sealed record OrderServiceCommand(int ClientId, int ProductId, BillingCycle BillingCycle,
     decimal? FirstPaymentAmount, decimal? RecurringAmount, string? PaymentMethod = null,
     string? Domain = null, int? FirstInvoiceId = null, int? OrderItemId = null,
-    ProductTrial? Trial = null);
+    ProductTrial? Trial = null, IReadOnlyList<ServiceOptionTerms>? Options = null, string? LocationId = null, string? LicenceBinding = null,
+    string? SshPublicKey = null);

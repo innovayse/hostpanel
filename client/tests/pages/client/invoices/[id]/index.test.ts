@@ -95,6 +95,30 @@ describe('invoice page', () => {
     expect(wrapper.find('[data-testid="invoice-pay-now"]').exists()).toBe(false)
   })
 
+  it('shows a pending refund with a claim link that opens safely, and no link for a non-https one', async () => {
+    const refund = { amount: 5, currency: 'USD', status: 'Pending', createdAt: '2026-02-01T10:00:00+00:00' }
+    table[readOf(PATHS.invoice)] = { body: invoice({ pendingRefunds: [{ ...refund, claimUrl: 'https://pay.example.com/claim/1' }, { ...refund, claimUrl: 'javascript:alert(1)' }] }) }
+
+    const wrapper = await mountPage(InvoicePage)
+    await waitUntil(() => expect(wrapper.find('[data-testid="pending-refund-card"]').exists()).toBe(true))
+
+    const links = wrapper.findAll('[data-testid="pending-refund-claim"]')
+    expect(wrapper.findAll('[data-testid="pending-refund-row"]')).toHaveLength(2)
+    expect(links).toHaveLength(1)
+    expect(links[0]?.attributes('href')).toBe('https://pay.example.com/claim/1')
+    expect(links[0]?.attributes('target')).toBe('_blank')
+    expect(links[0]?.attributes('rel')).toContain('noopener')
+  })
+
+  it('shows no pending refund card on an invoice without one', async () => {
+    table[readOf(PATHS.invoice)] = { body: invoice() }
+
+    const wrapper = await mountPage(InvoicePage)
+    await waitUntil(() => expect(wrapper.find('[data-testid="invoice-unpaid-banner"]').exists()).toBe(true))
+
+    expect(wrapper.find('[data-testid="pending-refund-card"]').exists()).toBe(false)
+  })
+
   it('states the reverse charge with the VAT number only on an invoice raised under it', async () => {
     table[readOf(PATHS.invoice)] = { body: invoice({ tax: 0, subTotal: 100, reverseCharge: true, clientVatNumber: 'DE123456789' }) }
 

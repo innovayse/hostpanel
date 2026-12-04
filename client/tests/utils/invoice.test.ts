@@ -78,6 +78,14 @@ describe('paymentsToDate', () => {
     ])).toBe(5000)
   })
 
+  it('takes a reversal (a payment the gateway took back) off the payments, as the invoice owes it again', () => {
+    expect(paymentsToDate([
+      txn(5000),
+      txn(5000, InvoiceTransactionType.Reversal),
+      txn(3000)
+    ])).toBe(3000)
+  })
+
   it('reads an absent or empty transaction list as nothing received', () => {
     expect(paymentsToDate([])).toBe(0)
     expect(paymentsToDate(null)).toBe(0)

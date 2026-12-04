@@ -1,6 +1,6 @@
 /**
- * Tests for `plugins/tracking.client.ts`: the tag manager loads once, only with a configured
- * container and only after the visitor accepted all cookies.
+ * Tests for `plugins/tracking.client.ts`: the analytics script loads once, only with a configured
+ * address and only after the visitor accepted all cookies.
  *
  * @module tests/plugins/tracking.client.test
  */
@@ -29,6 +29,12 @@ interface PluginDefinition {
 /** The browser's cookie the real consent composable reads; `useCookie` is the Nuxt global that hands it out. */
 let consent: Ref<CookieConsent | null>
 
+/** The stand-in for Nuxt's `reloadNuxtApp`, recording each reload. */
+let reload: ReturnType<typeof vi.fn>
+
+/** The analytics script address the operator configured. */
+const SCRIPT_URL = 'https://analytics.test/tag.js?id=T-1'
+
 /** The operator's settings the stub answers with, by their dotted key. */
 let settings: Record<string, string> = {}
 
@@ -42,23 +48,25 @@ const loadPlugin = async (): Promise<PluginDefinition> => {
   vi.stubGlobal('defineNuxtPlugin', (definition: PluginDefinition) => definition)
   vi.stubGlobal('useCookie', () => consent)
   vi.stubGlobal('watch', (await import('vue')).watch)
+  vi.stubGlobal('reloadNuxtApp', reload)
   const plugin = (await import('~/plugins/tracking.client')).default as unknown as PluginDefinition
   plugin.setup()
   return plugin
 }
 
 /**
- * Finds the injected tag manager scripts.
+ * Finds the injected analytics scripts.
  *
  * @returns The script elements in `<head>`.
  */
 const injected = (): HTMLScriptElement[] => {
-  return Array.from(document.head.querySelectorAll<HTMLScriptElement>('script[src*="googletagmanager"]'))
+  return Array.from(document.head.querySelectorAll<HTMLScriptElement>('script[src^="https://analytics.test/"]'))
 }
 
 beforeEach(() => {
   consent = ref<CookieConsent | null>(null)
-  settings = { [PortalSettingKey.AnalyticsGtmId]: 'GTM-TEST' }
+  reload = vi.fn()
+  settings = { [PortalSettingKey.AnalyticsScriptUrl]: SCRIPT_URL }
   vi.resetModules()
 })
 
@@ -89,7 +97,7 @@ describe('tracking plugin', () => {
     expect(injected()).toHaveLength(0)
   })
 
-  it('loads nothing when no container is configured', async () => {
+  it('loads nothing when no address is configured', async () => {
     settings = {}
     consent.value = CookieConsent.All
     await loadPlugin()
@@ -102,7 +110,8 @@ describe('tracking plugin', () => {
     await loadPlugin()
 
     expect(injected()).toHaveLength(1)
-    expect(injected()[0]!.src).toContain('id=GTM-TEST')
+    expect(injected()[0]!.src).toBe(SCRIPT_URL)
+    expect(injected()[0]!.async).toBe(true)
   })
 
   it('injects the script when consent is given later, and only once', async () => {
@@ -110,11 +119,47 @@ describe('tracking plugin', () => {
 
     consent.value = CookieConsent.All
     await nextTick()
-    consent.value = CookieConsent.Essential
-    await nextTick()
     consent.value = CookieConsent.All
     await nextTick()
 
     expect(injected()).toHaveLength(1)
+    expect(reload).not.toHaveBeenCalled()
+  })
+
+  it('removes the script and reloads the app when consent is withdrawn', async () => {
+    consent.value = CookieConsent.All
+    await loadPlugin()
+    expect(injected()).toHaveLength(1)
+
+    consent.value = CookieConsent.Essential
+    await nextTick()
+
+    expect(injected()).toHaveLength(0)
+    expect(reload).toHaveBeenCalledTimes(1)
+    expect(reload).toHaveBeenCalledWith({ force: true })
+  })
+
+  it('does not reload when essential is chosen and nothing was loaded', async () => {
+    await loadPlugin()
+
+    consent.value = CookieConsent.Essential
+    await nextTick()
+
+    expect(injected()).toHaveLength(0)
+    expect(reload).not.toHaveBeenCalled()
+  })
+
+  it.each([
+    'http://analytics.test/tag.js',
+    'javascript:alert(1)',
+    '//analytics.test/tag.js',
+    'https://user:pw@analytics.test/tag.js',
+    'not a url',
+  ])('refuses the address %s', async (address) => {
+    settings = { [PortalSettingKey.AnalyticsScriptUrl]: address }
+    consent.value = CookieConsent.All
+    await loadPlugin()
+
+    expect(document.head.querySelectorAll('script[async]')).toHaveLength(0)
   })
 })

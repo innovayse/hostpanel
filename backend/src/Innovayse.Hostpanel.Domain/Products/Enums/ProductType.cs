@@ -35,4 +35,10 @@ public enum ProductType
     /// product's SKU and metadata; nothing is provisioned on a hosting account.
     /// </summary>
     Digital = 9,
+
+    /// <summary>
+    /// A software licence bound to the IP address or host name of the client's server, issued by a licence provider plugin from a
+    /// reseller account the host keeps as a server.
+    /// </summary>
+    Licence = 10,
 }

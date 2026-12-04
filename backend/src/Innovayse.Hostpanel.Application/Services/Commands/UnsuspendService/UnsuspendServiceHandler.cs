@@ -61,6 +61,12 @@ public sealed class UnsuspendServiceHandler
 
         var outcome = await _hostedAccounts.UnsuspendAsync(
             new HostedAccountUnsuspension(HostedAccountTarget.Of(service)), ct);
+        if (outcome is HostedAccountOutcome.Busy)
+        {
+            // Nothing was sent and nothing is recorded: the service stays as it was for the caller (staff, a cron's next run) to retry.
+            return Result.FailureCode(HostpanelErrorCodes.SERVICE_LIFECYCLE_ALREADY_RUNNING);
+        }
+
         if (outcome is HostedAccountOutcome.Failed)
         {
             return Result.FailureCode(HostpanelErrorCodes.SERVICE_UNSUSPEND_UPSTREAM_FAILED);

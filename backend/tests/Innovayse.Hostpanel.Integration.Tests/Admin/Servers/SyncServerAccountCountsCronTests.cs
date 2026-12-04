@@ -42,7 +42,7 @@ public sealed class SyncServerAccountCountsCronTests(IntegrationTestFactory fact
             Hostname: "sync.example.test",
             IpAddress: null,
             AssignedIpAddresses: null,
-            Module: ServerModules.CPanel,
+            Module: TestPanelModules.Primary,
             Username: "api",
             Credentials: new ServerCredentials("secret", null, null),
             UseSSL: true,

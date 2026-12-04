@@ -5,6 +5,8 @@ using Innovayse.Hostpanel.Application.Admin.Queries.GetServiceUsageReport;
 using Innovayse.Hostpanel.Application.Campaigns.Common;
 using Innovayse.Hostpanel.Application.Clients.Commands.ExportClientData;
 using Innovayse.Hostpanel.Application.Clients.Queries.GetClientSummary;
+using Innovayse.Hostpanel.Application.Notifications.Channels;
+using Innovayse.Hostpanel.Application.Notifications.Channels.Events;
 using Innovayse.Hostpanel.Application.Reports.Extensions;
 using Innovayse.Hostpanel.Architecture.Tests.Enums;
 
@@ -31,6 +33,8 @@ internal static class CrossModuleReadModels
         new(typeof(GetClientSummaryHandler).FullName!, "The client overview shows totals from billing, services, domains, support and email in one read."),
         new(typeof(CampaignAudience).FullName!, "A campaign audience is a read-only projection of the opted-in clients and their services, the one place the count an admin sees and the recipients sending fixes are decided."),
         new(typeof(ServerRevenueExtensions).FullName!, "The revenue of the active services on each server is one read-only projection of services and clients, shared by the Server Revenue Forecasts report and the admin Servers list so both show the same figure."),
+        new(typeof(NotifyChannelsHandler).FullName!, "A channel message names the record its event is about (order number, ticket subject), read once when the message is written."),
+        new(typeof(MyNotificationConsentReader).FullName!, "The portal's consent switches show whether the profile holds a usable phone, read-only."),
         new(
             "Innovayse.Hostpanel.Application.Migration.Importers",
             "Bulk import of legacy data across modules; runs as one job with its own log.",

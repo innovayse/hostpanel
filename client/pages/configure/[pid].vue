@@ -1,6 +1,9 @@
 <template>
   <CatalogConfigure
     v-model:selected-cycle="selectedCycle"
+    v-model:selected-location="selectedLocation"
+    v-model:licence-binding="licenceBinding"
+    v-model:ssh-public-key="sshPublicKey"
     :pending="pending"
     :found="product !== null"
     :group-name="groupName"
@@ -13,6 +16,10 @@
     :selected-cycle-label="selectedCycleLabel"
     :selected-price="selectedPrice"
     :setup-fee="setupFee"
+    :locations="locations"
+    :locations-unavailable="locationsUnavailable"
+    :requires-licence-binding="isLicence"
+    :requires-ssh-key="requiresSshKey"
     @continue="addToCart"
   />
 </template>
@@ -25,6 +32,15 @@
  * The page reads the product through the catalogue store (in the payer's currency, so the read
  * runs again when it or the language changes), formats the prices, and on Continue puts the
  * product in the cart and moves on to checkout. `CatalogConfigure` only renders.
+ *
+ * A virtual server product may let the client choose where the server is created: the page reads the locations the product
+ * offers (empty for every other product) and puts the chosen one on the cart line; the order checks it again.
+ *
+ * A licence product is bound to the customer's server: the page asks for its IP address or host name and puts it on the
+ * cart line; the order validates it again.
+ *
+ * A virtual server whose platform creates servers only with an SSH public key asks for one and puts it on the cart line (the
+ * product's order requirements say so); the order checks it again.
  */
 import { PRICING_CYCLES, PRICING_CYCLE_I18N_KEY } from '~/constants/pricingCycle'
 import { useCartStore } from '~/stores/cart'
@@ -32,7 +48,10 @@ import { useCatalogStore } from '~/stores/catalog'
 import { useCurrencyStore } from '~/stores/currency'
 import { PricingCycle } from '~/types/pricingcycle'
 import type { PortalProduct } from '~/types/portalproduct'
+import { ProductType } from '~/types/producttype'
+import { isEd25519PublicKey, looksLikePrivateKey } from '~/utils/sshKey'
 import type { PricingCycleOption } from '~/types/pricingcycleoption'
+import type { ProductLocation } from '~/types/productlocation'
 import { familyConfig, parseDescription } from '~/utils/catalogGroups'
 import { formatMoney } from '~/utils/formatMoney'
 import { cycleAmount } from '~/utils/productFamilies'
@@ -72,8 +91,46 @@ const { pending } = await useAsyncData(`configure:${pid}`, async () => {
   watch: [() => currencyStore.payerCode, locale],
 })
 
+/** The locations the client may choose from (empty when the product does not let them choose); null when the read failed. */
+const { data: locationData } = await useAsyncData(
+  `configure:${pid}:locations`,
+  () => catalogStore.loadProductLocations(pid),
+  { default: (): ProductLocation[] | null => [] },
+)
+
+/** The locations the client may choose from. */
+const locations = computed<ProductLocation[]>(() => locationData.value ?? [])
+
+/** Whether the locations could not be read; the order then cannot go on, as the backend would refuse it. */
+const locationsUnavailable = computed(() => locationData.value === null)
+
+/** The location the client has chosen, or null while none is. */
+const selectedLocation = ref<string | null>(null)
+
 /** The product, or null when the id matches none. */
 const product = computed<PortalProduct | null>(() => catalogStore.productsFor(pidFilter)[0] ?? null)
+
+/** Whether the product is a licence, which must be bound to the address of the customer's server. */
+const isLicence = computed(() => product.value?.type === ProductType.Licence)
+
+/** The IP address or host name the client typed for a licence. */
+const licenceBinding = ref('')
+
+/**
+ * What an order for the product must carry. A read that fails leaves the key field off rather than blocking the order: the backend
+ * refuses an order without a key it needs, with its own sentence at checkout.
+ */
+const { data: requirements } = await useAsyncData(
+  `configure:${pid}:requirements`,
+  () => catalogStore.loadOrderRequirements(pid),
+  { default: () => ({ sshKeyRequired: false }) },
+)
+
+/** Whether the product's platform creates a server only with an SSH public key. */
+const requiresSshKey = computed(() => requirements.value?.sshKeyRequired === true)
+
+/** The SSH public key the client typed. */
+const sshPublicKey = ref('')
 
 /** Visual config of the product's family (name, icon, accent colour), or null when its group is unknown. */
 const config = computed(() => {
@@ -141,6 +198,19 @@ const addToCart = (): void => {
   if (amount === null || !currencyStore.payerCode) {
     return
   }
+  const chosenLocation = locations.value.find((location) => location.id === selectedLocation.value)
+  const locationId = chosenLocation?.id
+  if (locationsUnavailable.value || (locations.value.length > 0 && locationId === undefined)) {
+    return
+  }
+  const binding = licenceBinding.value.trim()
+  if (isLicence.value && binding === '') {
+    return
+  }
+  const sshKey = sshPublicKey.value.trim()
+  if (requiresSshKey.value && (!isEd25519PublicKey(sshKey) || looksLikePrivateKey(sshKey))) {
+    return
+  }
   cart.addItem({
     pid,
     name: productName.value,
@@ -149,6 +219,10 @@ const addToCart = (): void => {
     amount,
     currency: currencyStore.payerCode,
     productType: product.value?.type,
+    locationId,
+    locationName: chosenLocation?.name,
+    licenceBinding: isLicence.value ? binding : undefined,
+    sshPublicKey: requiresSshKey.value ? sshKey : undefined,
   })
   navigateTo(localePath(SITE_CHECKOUT_PATH))
 }

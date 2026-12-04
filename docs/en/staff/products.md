@@ -36,10 +36,11 @@ Type part of a name, SKU or slug in the search box to find a product. The **Filt
 | Add-on | An extra attached to another service |
 | Backup | Backup storage and restore |
 | Digital | A licence, credit pack or digital good delivered by a fulfilment plugin |
+| Licence | A software licence bought from a vendor through a licence plugin and bound to the IP address or host name of the client's server |
 | Other | Any other or custom service |
 
 <Callout type="note">
-A domain order line needs one active **Domain** product to hang off, so an installation that sells domains creates one here: pick the Domain type, a group and a name (for example "Domain Registration"). A domain product has no package, server group, trial, limits or price of its own, so those fields are hidden and the product is saved with the base currency at zero. What a domain costs is set on the <a href="./tld-pricing">TLD Pricing screen</a>. Keep one domain product active; with several, the first by name is used, and with none the storefront answers `DOMAIN_PRODUCT_NOT_CONFIGURED`. SSL products are created through the Other type.
+A domain order line needs one active **Domain** product to hang off, so an installation that sells domains creates one here: pick the Domain type, a group and a name (for example "Domain Registration"). A domain product has no package, server group, trial, limits or price of its own, so those fields are hidden and the product is saved with the base currency at zero. What a domain costs is set on the <a href="./tld-pricing">TLD Pricing screen</a>. Keep one domain product active; with several, the first by name is used, and with none the storefront answers `DOMAIN_PRODUCT_NOT_CONFIGURED`. Certificates are sold with the **TLS certificate** type (see Certificate products below).
 </Callout>
 
 ## Create a product
@@ -69,7 +70,7 @@ Go to **Settings → Products → Create Product** and fill in the form.
 </li>
 <li>
 
-**Package Name**: the hosting package used when an account is created on the server. Required for provisioned types; leave blank for Add-on, Digital and Other (`PRODUCT_PACKAGE_MISSING` if the provisioner expects it but it is missing). When the **Server Group** holds a server of a virtual server platform, this field becomes a **Plan** list read from that platform, together with an **Image** list (the image a new server is created from, or **No image**) and **Images a client may rebuild from** (tick none to allow every image the platform offers). If the platform cannot list its plans, the field stays a text box. See [Virtual servers](/servers/provisioning#virtual-servers).
+**Package Name**: the hosting package used when an account is created on the server. Required for provisioned types; leave blank for Add-on, Digital and Other (`PRODUCT_PACKAGE_MISSING` if the provisioner expects it but it is missing). When the **Server Group** holds a server of a virtual server platform, this field becomes a **Plan** list read from that platform, together with an **Image** list (the image a new server is created from, or **No image**) and **Images a client may rebuild from** (tick none to allow every image the platform offers). When the platform lists its locations, **Locations** says where a new server may be created: tick none to leave it to the platform, one to fix it, or several to let the client choose one when ordering (the order page then lists them, and an order with a location the product does not allow or the platform no longer offers is refused with `PRODUCT_LOCATION_INVALID`). When a location names the plans it offers, the **Plan** list keeps the plans every ticked location offers, and a location that does not offer the chosen plan cannot be ticked. If the platform cannot list its plans, the field stays a text box. See [Virtual servers](/servers/provisioning#virtual-servers).
 
 </li>
 <li>
@@ -173,6 +174,38 @@ In the product list, open the row actions menu for a product and click **Edit sp
 
 Feature names line up across products in a comparison table, so use the same spelling for the same feature across products. A name can only appear once per product; a duplicate is refused (`PRODUCT_FEATURE_LABEL_DUPLICATE`). The comparison table on the storefront stays hidden until at least one product in the group has a specification line.
 
+## Licence products
+
+A licence product resells a software licence that the vendor binds to one IP address or host name. It needs an installed, enabled licence plugin and a server for your reseller account at the vendor (its module is the plugin's module), placed in a server group.
+
+1. Create the product with the type **Licence**, pick the server group that holds the reseller account, and choose the vendor product in **Licence product** (the list is read live from the vendor).
+2. Set prices as for any product.
+
+When a client orders the product, the order form asks for the IP address or host name of their server. The host checks it on the server side with the same validator the plugins use: private, loopback, reserved and documentation addresses are refused (`LICENCE_BINDING_INVALID`), and a host name is stored in lower case.
+
+**Issuing.** The licence is bought when the order is paid. The service keeps a stable reference that is saved before the vendor is called, and every retry sends the same reference, so a lost answer never buys a second licence. While the vendor cannot be reached or is still issuing, the service stays **Pending** and is retried in the background (only for services of paid orders); staff can also run **Provision** on the service. A service created without an order (for example added by hand) is never bought in the background: provision it yourself once it is paid. A licence service has no hosting details, so the client's setup wizard does not apply to it (`SERVICE_LICENCE_NO_SETUP`).
+
+**Changing the address.** Staff (on the service page) and the owning client (in the client area) can move the licence to another address. The client may do so only for their own active service and at most a few times an hour.
+
+**Suspend, unsuspend and terminate.** Suspending and unsuspending are passed to the vendor. When the plugin answers that the vendor has no suspend (or unsuspend), the host still changes the service on its own side: the service is shown as suspended to staff and the client, and the licence itself keeps running at the vendor. Terminating the service cancels the licence at the vendor, so it stops being billed; a licence that is already gone counts as cancelled.
+
+## Certificate products
+
+A certificate product sells an SSL/TLS certificate from a certificate authority (CA). It needs an installed, enabled certificate plugin and a server for your account at the authority (its module is the plugin's module), placed in a server group.
+
+1. Create the product with the type **TLS certificate** and pick the server group that holds the authority account.
+2. Choose the account in **Certificate server**. Only the group's servers served by a plugin are offered, and nothing is chosen for you: the product always orders on the account you picked.
+3. Choose the authority's product in **Certificate product** (the list is read live from the account you picked, with its validation level, coverage, number of names, terms and cost). While no server is chosen, or the account cannot list its products, you can type the product id instead.
+4. Set prices as for any product.
+
+**Ordering.** When the order is paid the service becomes active and waits for the client. Nothing is bought until the client pastes a certificate signing request (CSR) and chooses how to prove control of the names. The host checks the CSR first: one request whose signature verifies, an RSA key of at least 2048 bits or an elliptic curve key of at least 256 bits, a signature made with SHA-256 or stronger (SHA-1 and weaker are refused), and the names the product allows. A private key pasted by mistake is refused and never stored. A reference is saved before the authority is called, so a lost answer never buys a second certificate.
+
+**Refusals.** When the authority refuses the request, the certificate goes back to the client with a sentence that explains the refusal, and the client sends a corrected CSR.
+
+**Renewal.** When the renewal invoice of a certificate service is paid, the host renews the certificate at the authority automatically, as a new order linked to the previous one, with the same safe reference rule. If the stored CSR no longer passes the checks, or the authority refuses the renewal, the client is asked for a new CSR; the current certificate stays valid until it expires. Staff can also renew from the service page.
+
+**Termination.** Terminating the service always cancels an order that is not issued yet. Whether an issued certificate is also revoked is set in **System Settings, General, Certificates**: *Server default* follows the server configuration (`Certificates:RevokeOnTermination`, keep unless set), *Revoke* or *Keep*. A revocation cannot be undone and is usually not refunded; every change of this choice is written to the activity log.
+
 ## Recommended and hidden products
 
 - **Recommended**: only one product per group can carry the Recommended badge. Setting it on a product clears it from all others in the same group.
@@ -182,7 +215,19 @@ Feature names line up across products in a comparison table, so use the same spe
 
 A product that has a free trial can be tried by a client without an order or an invoice. The client's portal calls `POST /api/me/services/trial` with `{"productId": 12}`; the answer is `201` with the new service id. The service is created at once: a product without a hosting module is activated immediately (if that activation fails the trial still counts and the service stays Pending for staff to retry), and a hosting trial is set up by the client afterwards, as for any order. A client gets one trial per product; a second try is refused (`ORDER_TRIAL_ALREADY_USED`, 409), and so is a product whose trial is off (`PRODUCT_TRIAL_NOT_AVAILABLE`, 409). An inactive or missing product and a suspended client are refused as for an ordinary order. A trial is given only to a verified email address; a caller whose email is not verified is refused (`TRIAL_EMAIL_NOT_VERIFIED`, 403), so throwaway accounts cannot take the same trial again. The trial days count from the activation of the service, not from the start: a hosting trial the client has not set up yet shows no `trialEndsAt`, and the end is set when the setup activates the service.
 
-The service lists and the service detail show `trialStatus`, `trialEndsAt` and `trialDaysLeft`, and the public catalogue (`GET /api/public/products`) shows `trialEnabled` and `trialDays`. A trial service is left out of renewal invoicing, renewal reminders, overdue suspension and automatic termination. The end of the trial (reminders, conversion to a paid service and termination) is handled in a later change.
+The service lists and the service detail show `trialStatus`, `trialEndsAt` and `trialDaysLeft`, and the public catalogue (`GET /api/public/products`) shows `trialEnabled` and `trialDays`. A trial service is left out of renewal invoicing, renewal reminders, overdue suspension and automatic termination. A trial service is ended by the daily **Process Trials** job (see <a href="./currencies#the-daily-billing-jobs">the daily billing jobs</a>), which runs at 06:00 UTC.
+
+### How a trial ends
+
+`trialStatus` is one of `Active`, `AwaitingPayment`, `ConvertedToPaid` and `Terminated`.
+
+- **Reminders**: on each reminder day set on the product (the days are copied to the service when the trial starts), the client gets the `trial-ending` email once. The email states the whole days really left (rounded up), so a reminder day longer than the trial says how long the trial has, not the reminder day.
+- **Conversion**: when the trial ends and the product converts automatically, a renewal invoice for the first paid period is raised, due after the product's grace days, and the client gets the `trial-converted` email once the invoice is raised. If Billing refuses to raise it, no email is sent until a later run raises the invoice. The status is `AwaitingPayment`. The invoice is not charged automatically: the client pays it. Once it is paid the status is `ConvertedToPaid` and the service renews as usual, on the day of the month its first paid period started (the trial end), not the day it was ordered. A client who paid just before the grace ended keeps the service. Renewal reminders on the conversion invoice are sent only for thresholds shorter than the grace period.
+- **Grace period 0**: the conversion invoice is due at once, and a trial whose invoice is still unpaid is terminated at the next daily run.
+- **Termination**: a trial without automatic conversion is terminated at its end, and so is a conversion invoice still unpaid after the grace period. A trial whose service is not Active at its end (for example one staff suspended) is terminated without an invoice. A hosting trial the client has not set up has no end date yet, so the daily job leaves it as it is. A trial cancelled at the end of the billing period ends without an invoice. A conversion invoice that took only part of its payment cannot be cancelled: the trial is terminated anyway and the invoice is left for staff to settle. If Billing refuses to raise the conversion invoice (for example, the client is suspended), the daily job tries again each day; if the invoice is still not raised when the grace period ends, the trial is terminated then, with no invoice. Each termination sets the status `Terminated` and sends the `trial-ended` email.
+- **Early upgrade**: a client can upgrade a running trial from the portal (`POST /api/me/services/{id}/upgrade-trial`). The trial ends at once, the first paid period starts now, and the invoice is due after the grace days, but never before the day the trial would have ended, so the client keeps every trial day promised.
+- **Staff**: `POST /api/services/{id}/convert-trial` converts a running trial now, and `POST /api/services/{id}/terminate-trial` ends it and cancels its unpaid conversion invoice. Both answer `SERVICE_NOT_IN_TRIAL` (409) for a service that is not in a running trial. Converting also answers `CANCELLATION_ALREADY_PENDING` (409) when a cancellation of the service is pending, and `SERVICE_NOT_ACTIVE` (400) when the service is not Active; terminating answers `INVOICE_CANCEL_NOT_ALLOWED` (400) when the conversion invoice is paid or its payment is pending. Converting a trial that already awaits payment succeeds and changes nothing.
+- **Due date**: while a trial is running or awaiting payment, its next due date cannot be changed on the service's billing terms (`SERVICE_TRIAL_DUE_DATE_FIXED`, 409); the other terms can. The form sends the date without the time of day, so the same date is accepted and the exact due date is kept.
 
 ## Product bundles
 

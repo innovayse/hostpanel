@@ -58,6 +58,10 @@ namespace Innovayse.Hostpanel.Application.Products.Commands.CreateProduct;
 /// Optional free-trial settings of the product. Null creates the product with the trial off and the
 /// default settings (<see cref="ProductTrial.Default"/>).
 /// </param>
+/// <param name="LicenceProductId">
+/// Optional id of the vendor's licence product a <c>Licence</c> product sells, as the licence plugin lists it. Null or blank leaves it
+/// unset.
+/// </param>
 /// <param name="ImageId">
 /// Optional id of the image a virtual server of the product is created from, as the platform lists it. Null or blank creates the
 /// product without one.
@@ -65,6 +69,21 @@ namespace Innovayse.Hostpanel.Application.Products.Commands.CreateProduct;
 /// <param name="RebuildImageIds">
 /// Optional ids of the images a client may rebuild a virtual server of the product from. Null or empty allows every image the platform
 /// lists.
+/// </param>
+/// <param name="LocationIds">
+/// Optional ids of the locations a virtual server of the product may be created in, as the platform lists them. Null or empty leaves
+/// the location to the platform's default, one fixes it, more lets the client choose at order time.
+/// </param>
+/// <param name="PanelOptions">Optional choices handed to the provisioning panel's plugin with every create, by the keys the plugin documents.</param>
+/// <param name="ClientMayReinstall">Whether a client may reinstall a service of the product from the client area; off by default.</param>
+/// <param name="AllowClientForcePowerOff">Whether a client may cut the power of a virtual server of the product at once; off by default.</param>
+/// <param name="ProvisionAsReseller">
+/// Whether a service of the product is provisioned as a reseller account instead of an ordinary one; off by default. Allowed only when every
+/// server of the product's server group is on a panel whose plugin declares reseller support (<c>PRODUCT_RESELLER_NOT_SUPPORTED</c> otherwise).
+/// </param>
+/// <param name="CertificateServerId">
+/// The certificate authority account an <c>Ssl</c> product orders its certificates on, chosen by the operator from the product's
+/// server group. Null leaves it unset; ignored for every other type.
 /// </param>
 public sealed record CreateProductCommand(
     int GroupId,
@@ -89,4 +108,11 @@ public sealed record CreateProductCommand(
     bool OnePerClient = false,
     ProductTrialDto? Trial = null,
     string? ImageId = null,
-    IReadOnlyList<string>? RebuildImageIds = null);
+    IReadOnlyList<string>? RebuildImageIds = null,
+    IReadOnlyList<string>? LocationIds = null,
+    string? LicenceProductId = null,
+    IReadOnlyDictionary<string, string>? PanelOptions = null,
+    bool ClientMayReinstall = false,
+    bool AllowClientForcePowerOff = false,
+    bool ProvisionAsReseller = false,
+    int? CertificateServerId = null);

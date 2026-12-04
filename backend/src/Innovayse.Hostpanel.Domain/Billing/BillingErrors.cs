@@ -92,6 +92,33 @@ public static class BillingErrors
     public const string FulfilmentPluginFailed = "FULFILMENT_PLUGIN_FAILED";
 
     /// <summary>
+    /// The dispatcher never reported an outcome before its claim on an accounting event ran out:
+    /// <see cref="AccountingEventRecord.Claim"/>. Stored in <see cref="AccountingEventRecord.LastErrorCode"/>, never answered.
+    /// </summary>
+    public const string AccountingAttemptAbandoned = "ACCOUNTING_ATTEMPT_ABANDONED";
+
+    /// <summary>
+    /// The accounting plugin did not answer within the call timeout. Stored in
+    /// <see cref="AccountingEventRecord.LastErrorCode"/>, never answered.
+    /// </summary>
+    public const string AccountingPluginTimedOut = "ACCOUNTING_PLUGIN_TIMED_OUT";
+
+    /// <summary>
+    /// The accounting plugin failed the delivery. Its own error text is only logged. Stored in
+    /// <see cref="AccountingEventRecord.LastErrorCode"/>, never answered.
+    /// </summary>
+    public const string AccountingPluginFailed = "ACCOUNTING_PLUGIN_FAILED";
+
+    /// <summary>
+    /// The billing document an accounting event names is gone or no longer readable, so the event cannot be built. Stored
+    /// in <see cref="AccountingEventRecord.LastErrorCode"/>, never answered.
+    /// </summary>
+    public const string AccountingDocumentUnavailable = "ACCOUNTING_DOCUMENT_UNAVAILABLE";
+
+    /// <summary>The accounting event record has not failed, so there is nothing to retry: <see cref="AccountingEventRecord.Retry"/>.</summary>
+    public const string AccountingEventNotRetryable = "ACCOUNTING_EVENT_NOT_RETRYABLE";
+
+    /// <summary>
     /// The line is not a domain renewal left claimed, so there is no claim to release (409):
     /// <see cref="Invoice.ReleaseRenewalClaim"/>.
     /// </summary>

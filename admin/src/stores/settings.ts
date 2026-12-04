@@ -20,11 +20,18 @@ import type { ContentLanguage } from '@/locales/contentLanguage'
 import type {
   CreateProductPayload, PaymentMethodOption, Product, ProductGroup, ProductGroupPayload, ProductListFilters, UpdateProductPayload,
 } from '@/types/product'
-import { ProductErrorCode } from '@/types/productenums'
+import { ProductErrorCode, ProductField } from '@/types/productenums'
 import type { Setting, SettingSave } from '@/types/setting'
 import type { BrandingImageKind, BrandingUploadOutcome } from '@/types/upload'
 
 /** Holds the settings, email templates, products and groups the settings screens show. */
+/** The product form field a refusal that comes without a field map belongs under, by the API's error code. */
+const productErrorFields: Readonly<Record<string, ProductField>> = {
+  [ProductErrorCode.SkuAlreadyInUse]: ProductField.Sku,
+  [ProductErrorCode.PanelOptionsInvalid]: ProductField.PanelOptions,
+  [ProductErrorCode.ResellerNotSupported]: ProductField.ProvisionAsReseller,
+}
+
 export const useSettingsStore = defineStore('settings', () => {
   const api = useSettingsApi()
   const { uploadBrandingImage } = useUploadApi()
@@ -254,25 +261,25 @@ export const useSettingsStore = defineStore('settings', () => {
     })
 
   /**
-   * Runs one product save under the field-error capture. A taken SKU answers 409 without a field
-   * map, so its sentence is moved onto the `sku` field, where the operator is looking, instead
-   * of the form-level message.
+   * Runs one product save under the field-error capture. A taken SKU (409) and a refused panel
+   * option (400) answer without a field map, so their sentence is moved onto the `sku` or
+   * `panelOptions` field, where the operator is looking, instead of the form-level message.
    *
    * @param task - The create or update request.
    * @returns The outcome of the request; a refusal is left in `actionError` and `fieldErrors`.
    */
   const saveProduct = async <T>(task: () => Promise<T>): Promise<ActionResult<T>> => {
-    let skuTaken = false
+    let field: ProductField | null = null
     const result = await runAction(actionError, async () => {
       try {
         return await task()
       } catch (cause) {
-        skuTaken = errorCode(cause) === ProductErrorCode.SkuAlreadyInUse
+        field = productErrorFields[errorCode(cause) ?? ''] ?? null
         throw cause
       }
     }, fieldErrors)
-    if (!result.ok && skuTaken && actionError.value !== null) {
-      fieldErrors.value = { ...fieldErrors.value, sku: actionError.value }
+    if (!result.ok && field !== null && actionError.value !== null) {
+      fieldErrors.value = { ...fieldErrors.value, [field]: actionError.value }
       actionError.value = null
     }
     return result

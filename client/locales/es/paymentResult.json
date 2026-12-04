@@ -11,6 +11,18 @@
     "unknownBody": "No pudimos conectar con el banco para confirmar el estado de su pago en este momento. Si se realizó, su pedido o factura se actualizará automáticamente en breve. No vuelva a pagar hasta entonces. Compruébelo de nuevo más abajo.",
     "missingTitle": "No hay ningún pago que comprobar",
     "missingBody": "Esta página no recibió una referencia de pago, por lo que no hay nada que verificar. Si le enviaron aquí después de pagar, revise sus facturas más abajo.",
-    "viewInvoices": "Ver facturas"
+    "viewInvoices": "Ver facturas",
+    "failureReasons": {
+      "Declined": "El proveedor de pagos rechazó el pago sin indicar el motivo. Inténtelo de nuevo o utilice otro método de pago.",
+      "InsufficientFunds": "El método de pago no tiene fondos suficientes. Utilice otro método de pago o contacte con su banco.",
+      "ExpiredPaymentMethod": "La tarjeta o el método de pago ha caducado. Utilice otro método de pago.",
+      "InvalidPaymentDetails": "Los datos de pago no fueron aceptados. Revíselos e inténtelo de nuevo.",
+      "AuthenticationFailed": "No se pudo autenticar el pago con su banco. Inténtelo de nuevo y complete el paso de verificación.",
+      "FraudSuspected": "El pago fue bloqueado por un control de seguridad. Utilice otro método de pago o contacte con su banco.",
+      "LimitExceeded": "Se alcanzó un límite de gasto o de transacciones. Contacte con su banco o utilice otro método de pago.",
+      "PaymentMethodNotSupported": "Este método de pago no es compatible con este pago. Utilice otro método de pago.",
+      "PaymentMethodBlocked": "El método de pago está bloqueado. Contacte con su banco o utilice otro método de pago.",
+      "ProcessingError": "Se produjo un error técnico al procesar el pago. Inténtelo de nuevo en unos minutos."
+    }
   }
 }

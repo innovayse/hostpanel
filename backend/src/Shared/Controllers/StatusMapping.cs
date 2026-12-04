@@ -36,6 +36,8 @@ public static class StatusMapping
             "PAYLOAD_TOO_LARGE" => new(413, "Content Too Large"),
             "CONTENT_REJECTED" => new(422, "Unprocessable Content"),
             "CONFIRMATION_REQUIRED" => new(409, "Conflict"),
+            // Exact row: the plugin answered with a gateway order that already stands for another charge.
+            "GATEWAY_ORDER_ID_REUSED" => new(409, "Conflict"),
             "CONCURRENCY_LIMITED" => new(429, "Too Many Requests"),
             "UPLOAD_FAILED" => new(502, "Bad Gateway"),
             // Exact row: the upload folder refuses the write, a fault of the deployment's volume ownership and not of the
@@ -46,6 +48,9 @@ public static class StatusMapping
             // Capacity, not configuration: naming it *_NOT_CONFIGURED would answer correctly by
             // accident and mislabel a full fleet as an unfinished deployment.
             "NO_ELIGIBLE_SERVER" => new(503, "Service Unavailable"),
+            // Exact row: the server a service is pinned to is gone, a state conflict only staff can cure (not capacity); the name
+            // carries no token for a generic arm.
+            "PROVISIONING_PINNED_SERVER_MISSING" => new(409, "Conflict"),
             // Exact row: the panel could not be asked or its answer was lost, so the outcome is unknown and a retry
             // settles it; the name carries no token for a generic arm.
             "PROVISIONING_OUTCOME_UNKNOWN" => new(503, "Service Unavailable"),
@@ -59,7 +64,9 @@ public static class StatusMapping
             // PANEL_ACCOUNT_NOT_FOUND must not answer 404, which would read as a missing route; the names carry no CONFLICT /
             // ALREADY token and one carries NOT_FOUND.
             "PANEL_OPERATION_NOT_SUPPORTED" or "PANEL_ACCOUNT_NOT_FOUND" or "PANEL_PACKAGE_UNKNOWN" or "PANEL_USERNAME_INVALID"
-                or "PANEL_DOMAIN_INVALID" or "PANEL_PASSWORD_REJECTED" or "PANEL_IMAGE_UNKNOWN" or "PANEL_LIMIT_REACHED" => new(409, "Conflict"),
+                or "PANEL_DOMAIN_INVALID" or "PANEL_PASSWORD_REJECTED" or "PANEL_IMAGE_UNKNOWN" or "PANEL_LIMIT_REACHED"
+                or "PANEL_CSR_INVALID" or "PANEL_DCV_METHOD_NOT_ALLOWED" or "PANEL_PRODUCT_UNKNOWN" or "PANEL_VALIDATION_FAILED"
+                or "PANEL_NOT_ISSUED_YET" or "PANEL_ADDRESS_INVALID" or "PANEL_ADDRESS_TAKEN" => new(409, "Conflict"),
             // Exact rows: the panel refused the host's own credentials or the request outright, an upstream failure (502); the
             // access denied code must not answer 403, which would read as the caller lacking a permission.
             "PANEL_ACCESS_DENIED" or "PANEL_REFUSED" => new(502, "Bad Gateway"),
@@ -71,10 +78,27 @@ public static class StatusMapping
             "SERVICE_HOSTING_ACCOUNT_NOT_ON_SERVER" or "SERVICE_HOSTING_ACCOUNT_UNVERIFIED" => new(409, "Conflict"),
             // Exact rows: the service or the server is not on a virtual server platform, so a virtual server action or read does not
             // apply to it, a state conflict, and the names carry no CONFLICT token.
-            "SERVICE_NOT_VIRTUAL_SERVER" or "SERVER_NOT_VIRTUAL_SERVER" => new(409, "Conflict"),
+            "SERVICE_NOT_VIRTUAL_SERVER" or "SERVER_NOT_VIRTUAL_SERVER" or "SERVICE_SSH_KEY_ONLY" => new(409, "Conflict"),
+            // Exact rows: the service or the server is not a licence one, or its product names no vendor product: a state conflict like the
+            // virtual server rows above; the names carry no CONFLICT token.
+            "SERVICE_NOT_LICENCE" or "SERVER_NOT_LICENCE" or "LICENCE_PRODUCT_MISSING" or "SERVICE_LICENCE_NO_SETUP" => new(409, "Conflict"),
+            // Exact rows: the service or the server is not a certificate one,
+            "SERVICE_NOT_CERTIFICATE" or "SERVER_NOT_CERTIFICATE" => new(409, "Conflict"),
+            // Exact rows: the certificate request the client sent is refused by the host's own checks, before anything is
+            // ordered: the client fixes the CSR or the form (422). The names carry no VALIDATION token.
+            "CERTIFICATE_CSR_INVALID" or "CERTIFICATE_CSR_KEY_WEAK" or "CERTIFICATE_CSR_SIGNATURE_WEAK"
+                or "CERTIFICATE_PRIVATE_KEY_REFUSED" or "CERTIFICATE_CSR_SANS_MISMATCH"
+                or "CERTIFICATE_NAME_INVALID" or "CERTIFICATE_TOO_MANY_NAMES" or "CERTIFICATE_DCV_METHOD_NOT_ALLOWED"
+                or "CERTIFICATE_DCV_APPROVER_INVALID" or "CERTIFICATE_ORGANIZATION_REQUIRED" or "CERTIFICATE_REQUEST_INVALID"
+                => new(422, "Unprocessable Content"),
+            // Exact rows: the certificate's state or its product's setup stands in the way of the action, a state conflict.
+            "CERTIFICATE_ORDER_STATE_INVALID" or "CERTIFICATE_ORDER_INVALID" or "CERTIFICATE_NOT_ISSUED" or "CERTIFICATE_PRODUCT_UNKNOWN"
+                => new(409, "Conflict"),
+            // Exact row: the plugin answered a certificate the host cannot store, an upstream fault.
+            "CERTIFICATE_ISSUED_INVALID" => new(502, "Bad Gateway"),
             // Exact rows: the stored service or product is not ready to provision, a state conflict
             // rather than a malformed request, and neither name carries a CONFLICT token.
-            "SERVICE_HOSTING_DETAILS_MISSING" or "CPANEL_USERNAME_INVALID" or "CPANEL_DOMAIN_INVALID" or "PRODUCT_PACKAGE_MISSING" or "PRODUCT_SERVER_GROUP_REQUIRED" => new(409, "Conflict"),
+            "SERVICE_HOSTING_DETAILS_MISSING" or "PRODUCT_PACKAGE_MISSING" or "PRODUCT_SERVER_GROUP_REQUIRED" => new(409, "Conflict"),
             // Exact rows: the campaign's or the recipient's state stands in the way of the action, a state conflict (409),
             // and none of the names carries a CONFLICT / ALREADY token for the generic arms.
             "CAMPAIGN_NOT_DRAFT" or "CAMPAIGN_NOT_SCHEDULED" or "CAMPAIGN_NOT_SENDING" or "CAMPAIGN_RECIPIENT_NOT_PENDING"
@@ -90,6 +114,9 @@ public static class StatusMapping
             // Exact row: the product has no free trial to order, a state conflict whose name carries no CONFLICT / ALREADY token.
             // (ORDER_TRIAL_ALREADY_USED reaches 409 through the ALREADY token arm.)
             "PRODUCT_TRIAL_NOT_AVAILABLE" => new(409, "Conflict"),
+            // Exact rows: the service's trial is not running (convert or terminate it), or is running (its due date is then
+            // fixed), a state conflict whose names carry no CONFLICT / ALREADY token.
+            "SERVICE_NOT_IN_TRIAL" or "SERVICE_TRIAL_DUE_DATE_FIXED" => new(409, "Conflict"),
             // Exact rows: fraud detection refused the request, or the free trial needs a verified email: a policy refusal and not a malformed request.
             "ORDER_FRAUD_REJECTED" or "REGISTRATION_FRAUD_REJECTED" or "TRIAL_EMAIL_NOT_VERIFIED" => new(403, "Forbidden"),
             // Exact row: the plan change request is in a status that refuses the move, or the service left its plan since it was
@@ -180,7 +207,7 @@ public static class StatusMapping
             "GATEWAY_REFUND_REFUSED" or "REFUND_ADVICE_UNAVAILABLE" => new(502, "Bad Gateway"),
             // Exact row: a fulfilment plugin's decision stands in the way of the refund, a state
             // conflict, and the name carries no CONFLICT / ALREADY token for the generic arms.
-            "REFUND_BLOCKED_BY_PLUGIN" => new(409, "Conflict"),
+            "REFUND_BLOCKED_BY_PLUGIN" or "GATEWAY_REFUND_CONVERSION_AMBIGUOUS" => new(409, "Conflict"),
             // Exact rows: the registrar's own state stands in the way (no such operation there, the
             // domain not active yet, no privacy subscription), and none of the names carries a
             // CONFLICT / ALREADY token for the generic arms. An import the registrar's list gives no expiry for is the
@@ -240,6 +267,8 @@ public static class StatusMapping
             // in the way (a conflict); a fulfilment plugin that cannot advise on a refund is a
             // dependency that did not answer (503 with Retry-After). Neither name carries a token.
             "FULFILMENT_RECORD_NOT_RETRYABLE" => new(409, "Conflict"),
+            // Exact row: only a failed accounting event record may be retried; its state stands in the way.
+            "ACCOUNTING_EVENT_NOT_RETRYABLE" => new(409, "Conflict"),
             // Exact row: only a failed line of an accepted order may be retried, so the line's state stands in the
             // way (a conflict), and the name carries no CONFLICT / ALREADY token for the generic arms.
             "ORDER_LINE_NOT_RETRYABLE" => new(409, "Conflict"),

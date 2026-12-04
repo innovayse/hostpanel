@@ -15,11 +15,15 @@ namespace Innovayse.Hostpanel.Application.Services.Common;
 /// <param name="Status">Where the request stands. Sent as the member name, for the same reason as <paramref name="Type"/>.</param>
 /// <param name="ProrationAmount">The prorated charge of an upgrade or credit of a downgrade, in <paramref name="CurrencyCode"/>.</param>
 /// <param name="CurrencyCode">ISO 4217 alpha code of the client's billing currency.</param>
-/// <param name="NewRecurringAmount">The new plan's recurring price per cycle, in <paramref name="CurrencyCode"/>.</param>
+/// <param name="NewRecurringAmount">
+/// What the service is billed per cycle on the new plan, its price plus <paramref name="CarriedOptions"/>, in <paramref name="CurrencyCode"/>.
+/// </param>
 /// <param name="InvoiceId">The proration invoice of an upgrade, or <see langword="null"/> when there is none.</param>
 /// <param name="Note">The staff note given on approval or rejection, or <see langword="null"/>.</param>
 /// <param name="CreatedAt">UTC timestamp when the request was made.</param>
 /// <param name="ResolvedAt">UTC timestamp when the request was completed or rejected, or <see langword="null"/> while it is open.</param>
+/// <param name="CarriedOptions">The service's options carried over to the new plan, at its prices.</param>
+/// <param name="DroppedOptions">The service's options the new plan does not offer, at what they cost on the old plan.</param>
 public sealed record ServiceChangeRequestDto(
     int Id,
     int ServiceId,
@@ -37,4 +41,6 @@ public sealed record ServiceChangeRequestDto(
     int? InvoiceId,
     string? Note,
     DateTimeOffset CreatedAt,
-    DateTimeOffset? ResolvedAt);
+    DateTimeOffset? ResolvedAt,
+    IReadOnlyList<ServicePlanChangeOptionLineDto> CarriedOptions,
+    IReadOnlyList<ServicePlanChangeOptionLineDto> DroppedOptions);

@@ -268,7 +268,7 @@ public sealed class AgentHostingResourceProviderTests
         var factory = new HostingResourceProviderFactory(SshAgentTestSeeds.KeyFactory(), transport);
 
         Assert.IsType<AgentHostingResourceProvider>(factory.CreateFor(Target(ServerModules.Linux, Agent(isComplete: true))));
-        Assert.Null(factory.CreateFor(Target(ServerModules.CPanel, Agent(isComplete: true))));
+        Assert.Null(factory.CreateFor(Target(TestPanelModules.Primary, Agent(isComplete: true))));
         Assert.Throws<InvalidOperationException>(() => factory.CreateFor(Target(ServerModules.Linux, null)));
         Assert.Throws<InvalidOperationException>(() => factory.CreateFor(Target(ServerModules.Linux, Agent(isComplete: false))));
     }

@@ -152,6 +152,12 @@ public sealed class IntegrationTestFactory : WebApplicationFactory<Program>, IAs
             services.RemoveAll<IRegistrarModuleCatalogue>();
             services.AddSingleton<IRegistrarModuleCatalogue, FakeRegistrarModuleCatalogue>();
 
+            // The panels the provisioning doubles stand in for are listed in the module catalog, as an installed panel plugin's
+            // modules would be, so a server created through the admin routes may name them.
+            services.RemoveAll<IServerModuleCatalog>();
+            // A typed registration, not a factory: the message handlers are built from constructors (no service location).
+            services.AddScoped<IServerModuleCatalog, TestServerModuleCatalog>();
+
             // Replace real control panel provisioning provider with a no-op stub.
             services.RemoveAll<IProvisioningProvider>();
             services.AddScoped<IProvisioningProvider, StubProvisioningProvider>();

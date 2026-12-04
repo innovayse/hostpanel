@@ -87,5 +87,14 @@
     "notFound": "Currency {key} was not found."
   },
   "releaseRate": "Release manual rate",
-  "manualBadge": "Manual"
+  "manualBadge": "Manual",
+  "gatewayConversion": {
+    "title": "Currency conversion at payment",
+    "description": "A payment gateway that cannot charge the invoice currency can charge another enabled currency instead. The amount is converted at the exchange rate of the moment the payment starts, that rate is locked with the payment, and the payment is recorded in the invoice currency at it. Only the gateways ticked here convert.",
+    "empty": "No payment gateway is installed.",
+    "hint": "A gateway that is not ticked is not offered for a currency it cannot charge.",
+    "maxRateAge": "Oldest exchange rate (hours)",
+    "maxRateAgeHint": "A conversion is refused when the invoice currency's or the charge currency's rate was updated longer ago than this; the gateway is then not offered for that invoice. Pinned manual rates and the base currency never age.",
+    "maxRateAgeInvalid": "Enter a whole number of hours from 1 to 720."
+  }
 }

@@ -84,6 +84,9 @@
 <data name="INVOICE_NOT_FOUND" xml:space="preserve">
     <value>Cette facture n'existe pas.</value>
   </data>
+<data name="PENDING_GATEWAY_REFUND_NOT_FOUND" xml:space="preserve">
+    <value>Cette facture n'a pas ce remboursement en attente.</value>
+  </data>
 <data name="INVOICE_PDF_EXCEEDS_LIMIT" xml:space="preserve">
     <value>Ce document comporte plus de lignes que la limite PDF ne l'autorise, il ne peut donc pas être téléchargé en PDF. Consultez-le à l'écran ou demandez à l'administrateur de relever la limite de lignes du PDF.</value>
   </data>
@@ -390,6 +393,9 @@
 <data name="NO_ELIGIBLE_SERVER" xml:space="preserve">
     <value>Aucun serveur de ce produit n'a de place pour le service pour le moment. Réessayez après avoir libéré de la place ou ajouté un serveur pour ce produit.</value>
   </data>
+<data name="PROVISIONING_PINNED_SERVER_MISSING" xml:space="preserve">
+    <value>Le serveur auquel ce service était attribué n'existe plus, il ne peut donc pas être configuré automatiquement. Notre équipe doit restaurer le serveur ou déplacer le service vers un autre.</value>
+  </data>
 <data name="PROVISIONING_UPSTREAM_FAILED" xml:space="preserve">
     <value>Le serveur d'hébergement n'a pas terminé la création du compte, le service reste donc en attente. Réessayez dans quelques minutes et contactez le support si l'erreur persiste.</value>
   </data>
@@ -465,6 +471,11 @@
   <data name="PRODUCT_BUNDLE_DOMAIN_PRODUCT_NOT_ALLOWED" xml:space="preserve">
     <value>Un produit de domaine ne peut pas faire partie d'une offre groupée. Activez plutôt le domaine inclus.</value>
   </data>
+  <data name="PRODUCT_LOCATION_INVALID" xml:space="preserve"><value>Cet emplacement n'est pas proposé pour ce produit. Choisissez l'un des emplacements proposés.</value></data>
+  <data name="PRODUCT_SSH_KEY_REQUIRED" xml:space="preserve"><value>Ce produit nécessite une clé publique SSH pour créer le serveur. Ajoutez-en une pour continuer.</value></data>
+  <data name="PRODUCT_SSH_KEY_INVALID" xml:space="preserve"><value>La clé publique SSH n'est pas valide. Collez la ligne de la clé publique (ssh-ed25519 ...), jamais la clé privée.</value></data>
+  <data name="PRODUCT_RESELLER_NOT_SUPPORTED" xml:space="preserve"><value>Ce produit ne peut pas provisionner de comptes revendeur : le panneau de son groupe de serveurs n'a pas de plugin qui les prenne en charge.</value></data>
+  <data name="SERVICE_SSH_KEY_ONLY" xml:space="preserve"><value>Ce serveur n'a pas de mot de passe root : on y accède uniquement avec la clé SSH utilisée à sa création.</value></data>
   <data name="PRODUCT_DOMAIN_SHAPE_INVALID" xml:space="preserve">
     <value>Un produit de domaine n'a ni forfait d'hébergement, ni groupe de serveurs, ni essai : rien n'y est provisionné et le prix du domaine est fixé par la grille tarifaire des domaines.</value>
   </data>
@@ -489,6 +500,9 @@
 <data name="PRODUCT_OPTION_COUNT_NOT_ALLOWED" xml:space="preserve">
     <value>Ce groupe d'options contient une option et la possède déjà.</value>
   </data>
+<data name="PRODUCT_OPTION_REQUIRED_NEEDS_OPTION" xml:space="preserve">
+    <value>Un groupe d'options obligatoire doit conserver au moins une option. Rendez d'abord le groupe facultatif, ou supprimez-le.</value>
+  </data>
 <data name="PRODUCT_OPTION_PRICE_NOT_ALLOWED" xml:space="preserve">
     <value>Une option de texte est une valeur libre et ne peut pas avoir de prix.</value>
   </data>
@@ -503,6 +517,9 @@
   </data>
 <data name="PRODUCT_OPTION_GROUP_ORDER_MISMATCH" xml:space="preserve">
     <value>Le nouvel ordre ne cite pas chaque groupe d'options de ce produit exactement une fois, les groupes ont peut-être changé. Rechargez le produit et triez de nouveau les groupes.</value>
+  </data>
+<data name="PRODUCT_OPTION_ANSWER_INVALID" xml:space="preserve">
+    <value>Les options choisies pour ce produit ne correspondent pas à ce qu'il propose maintenant. Rechargez le produit, vérifiez chaque option obligatoire et les quantités permises, puis commandez de nouveau.</value>
   </data>
 <data name="SLIDE_NOT_FOUND" xml:space="preserve">
     <value>Cette diapositive n'existe plus, elle a peut-être été supprimée. Rechargez la liste et réessayez.</value>
@@ -571,7 +588,7 @@
     <value>Aucun hachage d'accès n'est enregistré pour ce serveur, la connexion ne peut donc pas être testée. Ajoutez le hachage d'accès dans les paramètres du serveur et testez de nouveau.</value>
   </data>
 <data name="SERVER_CONNECTION_NO_API_KEY" xml:space="preserve">
-    <value>Aucune clé d'API ni aucun hachage d'accès n'est enregistré pour ce serveur, la connexion ne peut donc pas être testée. Ajoutez-en un dans les paramètres du serveur et testez de nouveau.</value>
+    <value>Le serveur n'a pas d'identifiants d'API.</value>
   </data>
 <data name="SERVER_GROUP_NOT_FOUND" xml:space="preserve">
     <value>Ce groupe de serveurs n'existe plus, il a peut-être été supprimé. Rechargez la liste des groupes de serveurs et réessayez.</value>
@@ -985,6 +1002,12 @@
   <data name="SERVICE_NOT_ACTIVE" xml:space="preserve">
     <value>Le service n'a pas été suspendu, car il n'est pas actif. Seul un service actif peut être suspendu. Vérifiez le statut du service, il est peut-être déjà suspendu ou résilié.</value>
   </data>
+  <data name="SERVICE_NOT_IN_TRIAL" xml:space="preserve">
+    <value>Ce service n'est pas dans un essai gratuit en cours.</value>
+  </data>
+  <data name="SERVICE_TRIAL_DUE_DATE_FIXED" xml:space="preserve">
+    <value>La prochaine date d'échéance d'un service en essai gratuit en cours ne peut pas être modifiée.</value>
+  </data>
   <data name="SERVICE_TERMINATE_NOT_ALLOWED" xml:space="preserve">
     <value>Ce service est déjà résilié, il n'y a donc plus rien à résilier.</value>
   </data>
@@ -1144,6 +1167,9 @@
   <data name="GATEWAY_REFUND_REFUSED" xml:space="preserve">
     <value>La passerelle de paiement a refusé ou échoué au remboursement. Rien n'a été restitué par son intermédiaire.</value>
   </data>
+  <data name="GATEWAY_REFUND_CONVERSION_AMBIGUOUS" xml:space="preserve">
+    <value>Le paiement a été débité dans une autre devise et ce remboursement ne peut pas y être converti sans ambiguïté. Rien n'a été remboursé ; remboursez-le manuellement.</value>
+  </data>
   <data name="REFUND_ADVICE_UNAVAILABLE" xml:space="preserve">
     <value>Un plugin de traitement n'a pas pu indiquer quelle part de cette facture peut être remboursée, rien n'a donc été remboursé. Réessayez plus tard.</value>
   </data>
@@ -1152,6 +1178,12 @@
   </data>
   <data name="GATEWAY_PAYMENT_MISMATCH" xml:space="preserve">
     <value>La passerelle de paiement a signalé un montant ou une devise qui ne correspond pas à la facture, elle reste donc impayée. Vérifiez le paiement dans le compte de la passerelle.</value>
+  </data>
+  <data name="GATEWAY_ORDER_ID_REUSED" xml:space="preserve">
+    <value>La passerelle de paiement a répondu avec un paiement qui appartient déjà à un autre débit, aucun paiement n'a donc été lancé. Réessayez dans un instant ou choisissez un autre moyen de paiement.</value>
+  </data>
+  <data name="GATEWAY_PAYMENT_DUE_CHANGED" xml:space="preserve">
+    <value>Le montant dû sur cette facture a augmenté après le début de votre paiement, le paiement n'a donc pas pu lui être appliqué. L'argent prélevé est conservé sur votre compte (ajouté à votre solde de crédit ou retenu pour vérification par notre équipe) et notre équipe a été prévenue. Contactez-nous pour régler le reste de la facture.</value>
   </data>
   <data name="INVOICE_NOT_DELETABLE" xml:space="preserve">
     <value>Seule une facture brouillon ou annulée peut être supprimée, et cette facture a un autre statut, rien n'a donc été supprimé.</value>
@@ -1173,12 +1205,6 @@
   </data>
   <data name="SERVICE_PANEL_SSO_URL_UPSTREAM_FAILED" xml:space="preserve">
     <value>Impossible de démarrer une session du panneau de contrôle : le panneau a renvoyé une adresse qui n'est pas sur son propre serveur, elle n'a donc pas été utilisée. Réessayez, et si cela se reproduit, vérifiez les paramètres du panneau du serveur.</value>
-  </data>
-  <data name="CPANEL_USERNAME_INVALID" xml:space="preserve">
-    <value>Le nom d'utilisateur du compte d'hébergement n'est pas valide pour cPanel. Utilisez des lettres minuscules et des chiffres, commencez par une lettre, 16 caractères au maximum.</value>
-  </data>
-  <data name="CPANEL_DOMAIN_INVALID" xml:space="preserve">
-    <value>Le domaine n'est pas un nom de domaine valide. Vérifiez-le et réessayez.</value>
   </data>
   <data name="SERVICE_HOSTING_DETAILS_MISSING" xml:space="preserve">
     <value>Ce service n'a pas encore de domaine ni de nom d'utilisateur. Configurez d'abord le compte d'hébergement.</value>
@@ -1254,6 +1280,21 @@
   </data>
   <data name="PRODUCT_METADATA_INVALID" xml:space="preserve">
     <value>Les métadonnées du produit doivent être un objet JSON de 16 Ko au maximum.</value>
+  </data>
+  <data name="PRODUCT_PANEL_OPTIONS_INVALID" xml:space="preserve">
+    <value>Une option de panneau du produit a une clé ou une valeur non autorisée, ou il y en a trop. Les clés utilisent des lettres, chiffres, points, tirets, deux-points ou tirets bas.</value>
+  </data>
+  <data name="SERVICE_REINSTALL_UPSTREAM_FAILED" xml:space="preserve">
+    <value>Le panneau de contrôle n'a pas pu réinstaller le compte. Réessayez plus tard.</value>
+  </data>
+  <data name="SERVICE_REINSTALL_FORBIDDEN" xml:space="preserve">
+    <value>Ce service ne peut pas être réinstallé depuis l'espace client. Contactez le support.</value>
+  </data>
+  <data name="SERVICE_WIPE_ALREADY_RUNNING" xml:space="preserve">
+    <value>Une réinstallation de ce service est déjà en cours ou vient de se terminer. Patientez quelques minutes puis réessayez.</value>
+  </data>
+  <data name="SERVICE_LIFECYCLE_ALREADY_RUNNING" xml:space="preserve">
+    <value>Une autre opération est déjà en cours sur ce service (création, changement de forfait, réinstallation, suspension ou résiliation). Attendez qu’elle se termine puis réessayez.</value>
   </data>
   <data name="PRODUCT_GRACE_PERIOD_OUT_OF_RANGE" xml:space="preserve">
     <value>La période de grâce doit être comprise entre 0 et 365 jours.</value>
@@ -1663,6 +1704,12 @@
 <data name="SERVER_SELF_SIGNED_REQUIRES_SSL" xml:space="preserve">
     <value>Un serveur sans SSL ne peut pas accepter un certificat auto-signé. Activez SSL ou décochez l'option du certificat auto-signé.</value>
   </data>
+  <data name="SERVER_PLUGIN_SETTINGS_TOO_LONG" xml:space="preserve">
+    <value>Les paramètres de serveur du plugin sont trop longs pour être enregistrés. Raccourcissez les valeurs et enregistrez à nouveau.</value>
+  </data>
+  <data name="SERVER_PLUGIN_SETTING_INVALID" xml:space="preserve">
+    <value>Un paramètre de serveur du plugin est inconnu, manquant ou a une valeur non autorisée. Vérifiez les champs du plugin du serveur et enregistrez à nouveau.</value>
+  </data>
 <data name="SERVER_MODULE_UNKNOWN" xml:space="preserve">
     <value>Ce type de panneau de contrôle n'est pas disponible. Installez d'abord son plugin ou choisissez un autre type.</value>
   </data>
@@ -1771,6 +1818,12 @@
   <data name="PLUGIN_MANIFEST_DOMAIN_FIELD_LENGTH_INVALID" xml:space="preserve">
     <value>Un champ de domaine a une borne de longueur négative ou une longueur minimale supérieure au maximum.</value>
   </data>
+  <data name="PLUGIN_MANIFEST_SERVER_SETTINGS_NOT_ALLOWED" xml:space="preserve">
+    <value>Un plugin qui ne déclare ni la capacité de panneau de provisionnement ni celle de serveur virtuel déclare des paramètres de serveur.</value>
+  </data>
+  <data name="PLUGIN_MANIFEST_SERVER_SETTING_KEY_INVALID" xml:space="preserve">
+    <value>La clé d'un paramètre de serveur est mal formée, deux paramètres de serveur partagent une clé, ou un paramètre de serveur désigne un rôle de connexion.</value>
+  </data>
   <data name="INTEGRATION_TEST_CONFIGURED" xml:space="preserve">
     <value>Tous les champs obligatoires sont remplis. Cette vérification ne contacte pas le fournisseur, confirmez donc les identifiants par une action réelle avant de vous y fier.</value>
   </data>
@@ -1833,5 +1886,143 @@
   </data>
   <data name="INVOICE_CREDIT_NOTED_EXCEEDED" xml:space="preserve">
     <value>La facture porte moins d'avoirs que le montant à retirer, l'avoir n'a donc pas pu être annulé. Rechargez la facture pour voir ses avoirs, et contactez l'assistance si les totaux vous semblent faux.</value>
+  </data>
+  <data name="PHONE_NUMBER_INVALID" xml:space="preserve">
+    <value>Saisissez un numéro de téléphone valide : avec l’indicatif du pays (par exemple +374 10 123456) ou au format national du pays de l’adresse.</value>
+  </data>
+  <data name="LICENCE_BINDING_INVALID" xml:space="preserve">
+    <value>Saisissez une adresse IP publique ou un nom d'hôte complet tel que server.example.com. Les adresses privées, locales et réservées ne peuvent pas recevoir de licence.</value>
+  </data>
+  <data name="LICENCE_PRODUCT_MISSING" xml:space="preserve">
+    <value>Ce produit de licence n'a pas encore de produit fournisseur choisi. Choisissez-en un dans les paramètres du produit.</value>
+  </data>
+  <data name="SERVICE_LICENCE_NO_SETUP" xml:space="preserve">
+    <value>Une licence n'a pas de données d'hébergement à configurer. Elle est émise automatiquement une fois la commande payée.</value>
+  </data>
+  <data name="SERVICE_NOT_LICENCE" xml:space="preserve">
+    <value>Ce service n'est pas une licence, l'action ne s'y applique donc pas.</value>
+  </data>
+  <data name="SERVER_NOT_LICENCE" xml:space="preserve">
+    <value>Ce serveur n'est pas un compte revendeur de licences, ses produits de licence ne s'appliquent donc pas.</value>
+  </data>
+  <data name="SERVICE_LICENCE_UPSTREAM_FAILED" xml:space="preserve">
+    <value>Le fournisseur de licences n'a pas terminé l'action. Réessayez dans quelques minutes et contactez l'assistance si l'échec persiste.</value>
+  </data>
+  <data name="PANEL_ADDRESS_INVALID" xml:space="preserve">
+    <value>Le fournisseur de licences n'accepte pas cette adresse. Vérifiez l'adresse IP ou le nom d'hôte.</value>
+  </data>
+  <data name="PANEL_ADDRESS_TAKEN" xml:space="preserve">
+    <value>Le fournisseur de licences détient déjà une licence pour cette adresse. Utilisez une autre adresse ou contactez l'assistance.</value>
+  </data>
+  <data name="NOTIFICATION_CONSENT_ADDRESS_MISSING" xml:space="preserve">
+    <value>Votre profil ne contient aucune adresse de ce type à laquelle envoyer des notifications. Ajoutez-en une d'abord.</value>
+  </data>
+  <data name="NOTIFICATION_CHANNEL_NOT_FOUND" xml:space="preserve">
+    <value>Aucun plugin de canal de notification portant cet identifiant n'est installé.</value>
+  </data>
+  <data name="NOTIFICATION_DELIVERY_NOT_FOUND" xml:space="preserve">
+    <value>Aucune livraison de notification ne porte cet identifiant.</value>
+  </data>
+  <data name="NOTIFICATION_DELIVERY_RETRY_CONFLICT" xml:space="preserve">
+    <value>Seule une livraison de notification en échec peut être relancée. Celle-ci est en attente, en cours d'envoi, livrée ou ignorée.</value>
+  </data>
+  <data name="PANEL_CSR_INVALID" xml:space="preserve">
+    <value>L'autorité de certification a refusé la demande de signature de certificat. Générez une nouvelle CSR et soumettez-la à nouveau.</value>
+  </data>
+  <data name="PANEL_DCV_METHOD_NOT_ALLOWED" xml:space="preserve">
+    <value>L'autorité de certification n'autorise pas cette méthode de validation ou cette adresse d'approbation. Choisissez-en une autre.</value>
+  </data>
+  <data name="PANEL_PRODUCT_UNKNOWN" xml:space="preserve">
+    <value>L'autorité de certification ne vend pas ce produit ou cette durée de certificat. Contactez le support.</value>
+  </data>
+  <data name="PANEL_VALIDATION_FAILED" xml:space="preserve">
+    <value>L'autorité de certification n'a pas pu valider la commande. Vérifiez les étapes de validation et soumettez à nouveau.</value>
+  </data>
+  <data name="PANEL_NOT_ISSUED_YET" xml:space="preserve">
+    <value>Le certificat n'est pas encore émis. Réessayez une fois la validation terminée.</value>
+  </data>
+  <data name="SERVICE_NOT_CERTIFICATE" xml:space="preserve">
+    <value>Ce service n'est pas un certificat.</value>
+  </data>
+  <data name="SERVER_NOT_CERTIFICATE" xml:space="preserve">
+    <value>Aucun plugin de certificats installé ne gère ce serveur. Installez ou activez le plugin de son module.</value>
+  </data>
+  <data name="SERVICE_CERTIFICATE_UPSTREAM_FAILED" xml:space="preserve">
+    <value>L'autorité de certification est injoignable. Rien n'a été acheté deux fois ; réessayez dans quelques minutes.</value>
+  </data>
+  <data name="CERTIFICATE_CSR_INVALID" xml:space="preserve">
+    <value>Le texte n'est pas une demande de signature de certificat valide. Collez exactement une CSR, avec ses lignes BEGIN et END.</value>
+  </data>
+  <data name="CERTIFICATE_CSR_KEY_WEAK" xml:space="preserve">
+    <value>La clé de la CSR est trop faible. Utilisez une clé RSA d'au moins 2048 bits ou ECDSA d'au moins 256 bits.</value>
+  </data>
+  <data name="CERTIFICATE_CSR_SIGNATURE_WEAK" xml:space="preserve">
+    <value>La CSR est signée avec SHA-1 ou un condensat plus faible. Créez une nouvelle CSR signée avec SHA-256 ou plus fort.</value>
+  </data>
+  <data name="CERTIFICATE_PRIVATE_KEY_REFUSED" xml:space="preserve">
+    <value>Le texte contient une clé privée. Ne partagez jamais votre clé privée : collez uniquement la demande de signature. Le texte n'a pas été enregistré.</value>
+  </data>
+  <data name="CERTIFICATE_CSR_SANS_MISMATCH" xml:space="preserve">
+    <value>Les noms supplémentaires indiqués diffèrent de ceux de la CSR. Indiquez exactement les noms que contient la CSR.</value>
+  </data>
+  <data name="CERTIFICATE_NAME_INVALID" xml:space="preserve">
+    <value>Un nom du certificat n'est pas un nom de domaine valide, ou un nom générique ne convient pas a ce produit.</value>
+  </data>
+  <data name="CERTIFICATE_TOO_MANY_NAMES" xml:space="preserve">
+    <value>Le certificat comporte plus de noms que ce produit ne le permet.</value>
+  </data>
+  <data name="CERTIFICATE_DCV_METHOD_NOT_ALLOWED" xml:space="preserve">
+    <value>Cette méthode de validation ne peut pas prouver le controle de ces noms. Les noms génériques exigent une validation par e-mail ou DNS (CNAME).</value>
+  </data>
+  <data name="CERTIFICATE_DCV_APPROVER_INVALID" xml:space="preserve">
+    <value>L'adresse d'approbation doit être une adresse e-mail du domaine du certificat, par exemple admin@ votre domaine.</value>
+  </data>
+  <data name="CERTIFICATE_ORGANIZATION_REQUIRED" xml:space="preserve">
+    <value>Ce certificat valide votre organisation. Renseignez l'organisation et son contact.</value>
+  </data>
+  <data name="CERTIFICATE_REQUEST_INVALID" xml:space="preserve">
+    <value>La demande de certificat est incomplète. Vérifiez le formulaire et soumettez à nouveau.</value>
+  </data>
+  <data name="CERTIFICATE_ORDER_STATE_INVALID" xml:space="preserve">
+    <value>Le certificat n'est pas dans un état qui permet cette action. Rechargez la page pour voir où il en est.</value>
+  </data>
+  <data name="CERTIFICATE_ORDER_INVALID" xml:space="preserve">
+    <value>Le produit de certificat n'est pas configuré : il n'indique ni produit ni durée. Contactez le support.</value>
+  </data>
+  <data name="CERTIFICATE_NOT_ISSUED" xml:space="preserve">
+    <value>Aucun certificat émis n'est encore disponible pour ce service.</value>
+  </data>
+  <data name="CERTIFICATE_PRODUCT_UNKNOWN" xml:space="preserve">
+    <value>L'autorité de certification ne propose pas le produit de ce service. Vérifiez la configuration du produit.</value>
+  </data>
+  <data name="CERTIFICATE_ISSUED_INVALID" xml:space="preserve">
+    <value>Le plugin de certificats a renvoye un certificat impossible à enregistrer. Il sera récupéré à nouveau.</value>
+  </data>
+  <data name="ACCOUNTING_EVENT_NOT_FOUND" xml:space="preserve">
+    <value>La livraison comptable est introuvable. Rechargez la liste et réessayez.</value>
+  </data>
+  <data name="ACCOUNTING_EVENT_NOT_RETRYABLE" xml:space="preserve">
+    <value>Seule une livraison comptable en échec peut être relancée, et celle-ci n'a pas échoué : rien n'a été relancé.</value>
+  </data>
+  <data name="EXTERNAL_SIGN_IN_UNAUTHORIZED" xml:space="preserve">
+    <value>La connexion avec ce fournisseur n'a pas abouti. Réessayez.</value>
+  </data>
+  <data name="EXTERNAL_SIGN_IN_ACCOUNT_NOT_FOUND" xml:space="preserve">
+    <value>Aucun compte n'est lié à cette connexion. Connectez-vous avec votre mot de passe et liez-la depuis votre profil.</value>
+  </data>
+  <data name="EXTERNAL_LOGIN_ALREADY_LINKED" xml:space="preserve">
+    <value>Cette connexion est déjà liée à un autre compte.</value>
+  </data>
+  <data name="EXTERNAL_SIGN_IN_REGISTRATION_FAILED" xml:space="preserve">
+    <value>Impossible de créer un compte avec cette connexion.</value>
+  </data>
+  <data name="EXTERNAL_SIGN_IN_PROVIDER_NOT_FOUND" xml:space="preserve">
+    <value>Cette méthode de connexion n'est pas disponible.</value>
+  </data>
+  <data name="EXTERNAL_LOGIN_NOT_FOUND" xml:space="preserve">
+    <value>Aucune connexion de ce fournisseur n'est liée à votre compte.</value>
+  </data>
+  <data name="EXTERNAL_LOGIN_LAST_METHOD_CONFLICT" xml:space="preserve">
+    <value>C'est votre seul moyen de connexion. Définissez d'abord un mot de passe ou liez une autre connexion.</value>
   </data>
 </root>

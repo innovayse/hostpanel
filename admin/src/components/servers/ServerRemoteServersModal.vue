@@ -10,7 +10,7 @@
 import { computed, onMounted, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useServersStore } from '@/stores/servers'
-import { VIRTUAL_SERVER_LINK_KEYS, VIRTUAL_SERVER_LINK_TONES, VIRTUAL_SERVER_STATUS_KEYS } from '@/lib/servers'
+import { VIRTUAL_SERVER_LINK_KEYS, VIRTUAL_SERVER_LINK_TONES, VIRTUAL_SERVER_STATUS_KEYS, virtualServerPlanName } from '@/lib/servers'
 import { EMPTY_VALUE } from '@/lib/format'
 import type { VirtualServerReconciliationRowDto } from '@/types/server'
 import { VirtualServerUnavailableCode } from '@/types/serverenums'
@@ -82,9 +82,24 @@ const failure = computed<string | null>(() => (settled.value && rows.value === n
  */
 const toneOf = (state: VirtualServerLinkState): UiTone => VIRTUAL_SERVER_LINK_TONES[state]
 
+/** The names people see for the platform's plans, by the plan name a server lists; empty until read or when the platform lists none. */
+const planNames = ref<Map<string, string>>(new Map())
+
+/**
+ * The plan of a server as people read it: the platform's display name for it when it gives one, else the plan as listed.
+ *
+ * @param plan - The plan the platform lists for the server, or null.
+ * @returns The name to show, or the empty marker when the platform does not say.
+ */
+const planLabel = (plan: string | null): string => (plan === null ? EMPTY_VALUE : planNames.value.get(plan) ?? plan)
+
 onMounted(async () => {
   rows.value = await store.fetchVirtualServerRemoteServers(props.serverId)
   settled.value = true
+  if (rows.value !== null) {
+    const catalog = await store.fetchVirtualServerCatalog(props.serverId)
+    planNames.value = new Map((catalog?.plans ?? []).map(plan => [plan.name, virtualServerPlanName(plan)]))
+  }
 })
 </script>
 
@@ -118,7 +133,7 @@ onMounted(async () => {
             </UiTableCell>
             <UiTableCell strong>{{ row.name ?? row.provisioningRef }}</UiTableCell>
             <UiTableCell muted>{{ row.status === null ? EMPTY_VALUE : t(VIRTUAL_SERVER_STATUS_KEYS[row.status]) }}</UiTableCell>
-            <UiTableCell muted>{{ row.plan ?? EMPTY_VALUE }}</UiTableCell>
+            <UiTableCell muted>{{ planLabel(row.plan) }}</UiTableCell>
             <UiTableCell muted>{{ row.serviceId === null ? EMPTY_VALUE : t('servers.remote.serviceNumber', { id: row.serviceId }) }}</UiTableCell>
           </UiTableRow>
         </UiTableBody>

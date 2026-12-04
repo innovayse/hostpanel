@@ -8,6 +8,24 @@
     "setupFees": "Costes de configuración",
     "totalDueToday": "Total a pagar hoy",
     "haveQuestions": "¿Tiene preguntas? Contacte con nuestro equipo de ventas.",
-    "clickHere": "Haga clic aquí"
+    "clickHere": "Haga clic aquí",
+    "chooseLocation": "Elija la ubicación",
+    "location": "Ubicación",
+    "locationsUnavailable": "No se pueden leer las ubicaciones de este producto en este momento. Inténtelo de nuevo más tarde.",
+    "licenceBinding": {
+      "title": "Servidor con licencia",
+      "label": "Dirección IP o nombre de host del servidor",
+      "placeholder": "203.0.113.10 o server.example.com",
+      "help": "La licencia se emite solo para este servidor. Introduzca su dirección IP pública o un nombre de host como server.example.com. Podrá cambiarla más adelante.",
+      "summary": "Dirección con licencia"
+    },
+    "sshKey": {
+      "title": "Clave SSH",
+      "label": "Clave pública SSH",
+      "placeholder": "ssh-ed25519 AAAA... nombre",
+      "help": "Este servidor no tiene contraseña. Accede como root con la clave privada correspondiente. Pegue la línea de la clave pública (empieza por ssh-ed25519), nunca la clave privada.",
+      "invalid": "No es una clave pública ED25519 válida. Pegue la única línea que empieza por ssh-ed25519.",
+      "summary": "Clave SSH"
+    }
   }
 }

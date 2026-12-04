@@ -84,7 +84,7 @@ public sealed class UpdateSettingHandler
         // The validator only holds the ceiling every key shares; an ordinary key is held to the shorter
         // limit here because only this handler knows the key, and an operator's legal text is the one
         // kind of value allowed the longer one.
-        var limit = PortalSettingKeys.IsLegalText(setting.Key)
+        var limit = PortalSettingKeys.AcceptsLongValue(setting.Key)
             ? ProtectedValueLimits.LegalTextValue
             : ProtectedValueLimits.SettingValue;
         if (value.Length > limit)
@@ -114,6 +114,23 @@ public sealed class UpdateSettingHandler
 
                 value = canonical;
             }
+            else if (setting.Key == PortalSettingKeys.ContactChannels)
+            {
+                // A list, not a line of text: no regular expression describes it. The domain type parses it
+                // strictly and hands back the one spelling that is stored.
+                if (!ContactChannelList.TryNormalize(value, out var canonical, out var error))
+                {
+                    return Invalid(setting.Key, $"Setting '{setting.Key}' does not accept this value. {error}");
+                }
+
+                // Compared with the limit again because the canonical text, not the input, is what is stored.
+                if (canonical.Length > limit)
+                {
+                    return Invalid(setting.Key, $"Setting '{setting.Key}' accepts at most {limit} characters once written out.");
+                }
+
+                value = canonical;
+            }
             else if (GeneralSettingKeys.TryGetPattern(setting.Key, out var pattern))
             {
                 // Stored in the canonical spelling so the storefront and the e-mail renderer
@@ -134,7 +151,9 @@ public sealed class UpdateSettingHandler
 
         // A setting that weakens a security control is audited on every change, in the same save as the
         // change itself, so the line and the new value commit or fail together.
-        if (PluginSettingKeys.IsAudited(setting.Key) && !string.Equals(previous, value, StringComparison.Ordinal))
+        if ((PluginSettingKeys.IsAudited(setting.Key) || CertificateSettingKeys.IsAudited(setting.Key)
+            || SignInSettingKeys.IsAudited(setting.Key))
+            && !string.Equals(previous, value, StringComparison.Ordinal))
         {
             await _activityLogger.RecordAsync(
                 new ActivityLogEntry(null, $"Changed Setting - Setting: {setting.Key} - From: {previous} - To: {value}"), ct);

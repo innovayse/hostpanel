@@ -9,15 +9,14 @@ import { ServerModuleSource } from '@/types/serverenums'
 
 /** One built in and one plugin module, as the API declares them. */
 const options: ServerModuleOptionDto[] = [
-  { id: 'CPanel', name: 'CPanel', source: ServerModuleSource.BuiltIn },
-  { id: 'ExamplePanel', name: 'Example Panel', source: ServerModuleSource.Plugin },
+  { id: 'Linux', name: 'Linux', source: ServerModuleSource.BuiltIn, supportsReseller: false },
+  { id: 'ExamplePanel', name: 'Example Panel', source: ServerModuleSource.Plugin, supportsReseller: false },
 ]
 
 describe('moduleOptionLabel', () => {
   it('names a plugin module by the plugin and a built in one by the host label', () => {
     expect(moduleOptionLabel(options[1] as ServerModuleOptionDto)).toBe('Example Panel')
-    expect(moduleOptionLabel(options[0] as ServerModuleOptionDto)).toBe('cPanel / WHM')
-    expect(moduleOptionLabel({ id: 'Linux', name: 'Linux', source: ServerModuleSource.BuiltIn })).toBe('Linux server (no control panel)')
+    expect(moduleOptionLabel(options[0] as ServerModuleOptionDto)).toBe('Linux server (no control panel)')
   })
 })
 
@@ -27,7 +26,7 @@ describe('moduleNameOf', () => {
   })
 
   it('falls back to the host label, then to the unavailable sentence carrying the id, when no option serves the module', () => {
-    expect(moduleNameOf('CPanel', [])).toBe('cPanel / WHM')
+    expect(moduleNameOf('Linux', [])).toBe('Linux server (no control panel)')
     expect(moduleNameOf('Unknown1', options)).toBe('Unavailable module (Unknown1)')
   })
 })

@@ -414,7 +414,6 @@ cd /opt/hostpanel && docker compose -f docker-compose.hub.yml logs hostpanel-api
 |---|---|
 | Секрет всё ещё `CHANGE_ME` или слишком короткий | В `JWT_SECRET`, `ENCRYPTION_KEY`, `SESSION_ENCRYPTION_KEY` или `HOSTPANEL_BACKCHANNEL_LOGOUT_KEY` остался шаблон. Сгенерируйте настоящее значение командой `openssl rand`. |
 | Неверный `SMTP_ENCRYPTION` | Значение не задано, написано с ошибкой или не входит в `tls`, `ssl`, `none`. |
-| Задана только одна настройка необязательной пары | Например, задан `TELEGRAM_BOT_TOKEN`, а `TELEGRAM_CHAT_ID` пуст. Задайте обе или очистите обе. |
 
 **Сертификаты не выпускаются**
 

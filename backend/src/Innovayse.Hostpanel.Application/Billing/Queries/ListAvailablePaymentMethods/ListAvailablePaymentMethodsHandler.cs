@@ -6,6 +6,7 @@ using Innovayse.Hostpanel.Application.Billing.Extensions;
 using Innovayse.Hostpanel.Application.Common.Interfaces;
 using Innovayse.Hostpanel.Domain.Billing;
 using Innovayse.Hostpanel.Shared.Models;
+using Microsoft.EntityFrameworkCore;
 using Wolverine;
 
 namespace Innovayse.Hostpanel.Application.Billing.Queries.ListAvailablePaymentMethods;
@@ -13,7 +14,9 @@ namespace Innovayse.Hostpanel.Application.Billing.Queries.ListAvailablePaymentMe
 /// <summary>
 /// Lists the payment gateways a payer can actually use: the built-in methods that are
 /// switched on by the admin, plus every loaded payment plugin whose integration
-/// is enabled and fully configured, and whose currency is the one this payer is billed in. A plugin that declares the
+/// is enabled and fully configured, and whose currency is the one this payer is billed in, or which the operator lets
+/// convert into another currency the panel offers (<see cref="GatewayCurrencyConversion"/>, marked with its
+/// <see cref="AvailablePaymentMethodDto.Conversion"/>). A plugin that declares the
 /// stored credentials capability in its manifest is marked, so checkout can offer to keep the payer's method.
 /// A product group may restrict the methods it is paid with: when the query names the cart's products or an invoice, only
 /// the methods every one of their groups allows are listed (<see cref="ProductGroupPaymentMethodExtensions"/>), and
@@ -51,6 +54,9 @@ public sealed class ListAvailablePaymentMethodsHandler
     /// <summary>The rule that says a client may only ask about their own invoices.</summary>
     private readonly IInvoiceOwnership _ownership;
 
+    /// <summary>Picks the currency a gateway charges when it cannot charge the payer's.</summary>
+    private readonly GatewayCurrencyConversion _conversion;
+
     /// <summary>Initializes the handler.</summary>
     /// <param name="plugins">Plugin registry for loaded plugin manifests.</param>
     /// <param name="pluginResolver">Payment plugin resolver.</param>
@@ -58,13 +64,15 @@ public sealed class ListAvailablePaymentMethodsHandler
     /// <param name="payerCurrency">Resolves the currency the caller is billed in.</param>
     /// <param name="bus">The message bus, for the admin's on/off switch on each built-in method.</param>
     /// <param name="ownership">The rule that says a client may only ask about their own invoices.</param>
+    /// <param name="conversion">Picks the currency a gateway charges when it cannot charge the payer's.</param>
     public ListAvailablePaymentMethodsHandler(
         IPluginRegistry plugins,
         IPaymentPluginResolver pluginResolver,
         IHostpanelDbContext context,
         IPayerCurrencyResolver payerCurrency,
         IMessageBus bus,
-        IInvoiceOwnership ownership)
+        IInvoiceOwnership ownership,
+        GatewayCurrencyConversion conversion)
     {
         _plugins = plugins;
         _pluginResolver = pluginResolver;
@@ -72,6 +80,7 @@ public sealed class ListAvailablePaymentMethodsHandler
         _payerCurrency = payerCurrency;
         _bus = bus;
         _ownership = ownership;
+        _conversion = conversion;
     }
 
     /// <summary>Builds the list of methods available right now.</summary>
@@ -120,6 +129,7 @@ public sealed class ListAvailablePaymentMethodsHandler
         // currency is known here too, so a gateway that cannot take this payer's money is simply
         // not offered. The resolver that names the currency here is the one every invoice is
         // created with, so what is listed and what the invoice then bills in cannot drift.
+        Currency? payerCurrency = null;
         foreach (var manifest in _plugins.GetLoadedManifests().Where(m => m.Type == PluginType.Payment))
         {
             // Ask the resolver rather than re-deriving "enabled and configured" from settings by
@@ -131,15 +141,26 @@ public sealed class ListAvailablePaymentMethodsHandler
                 continue;
             }
 
+            // A gateway that cannot charge the payer's currency is offered only when the operator lets it convert into
+            // another currency the panel offers; the start then charges the same currency, at the rate it locks.
+            PaymentConversionDto? conversion = null;
             if (!plugin.AcceptsCurrency(payerCurrencyNumeric))
             {
-                continue;
+                payerCurrency ??= await _context.Currencies.FirstOrDefaultAsync(c => c.Numeric == payerCurrencyNumeric, ct);
+                var choice = payerCurrency is null ? null : await _conversion.ChooseAsync(plugin, manifest.Id, payerCurrency, ct);
+                if (choice is null)
+                {
+                    continue;
+                }
+
+                conversion = new PaymentConversionDto(choice.Code, choice.Rate, choice.Decimals);
             }
 
             methods.Add(new(
                 manifest.Id,
                 $"Bank Card ({manifest.Name})",
-                manifest.Capabilities.Contains(PluginCapabilities.StoredCredentials, StringComparer.Ordinal)));
+                manifest.Capabilities.Contains(PluginCapabilities.StoredCredentials, StringComparer.Ordinal),
+                conversion));
         }
 
         return Result.Success<IReadOnlyList<AvailablePaymentMethodDto>>(

@@ -10,6 +10,8 @@ import { ref } from 'vue'
 import { useServicesApi } from '@/composables/apis/useServicesApi'
 import { errorCode, errorSentence } from '@/lib/errorHandler'
 import { runAction } from '@/lib/runAction'
+import type { CertificateDetailsDto } from '@/types/certificate'
+import type { LicenceInfoDto } from '@/types/licence'
 import type { PaginatedList } from '@/types/paginatedlist'
 import {
   PanelEntryKind,
@@ -64,6 +66,30 @@ export const useServicesStore = defineStore('services', () => {
 
   /** What the last panel sync did about each field, null until one ran and after it is cleared. */
   const syncResult = ref<ServiceSyncResult | null>(null)
+
+  /** The licence the viewed service holds as the vendor last reported it, null until read, after a refused read and after it is cleared. */
+  const licence = ref<LicenceInfoDto | null>(null)
+
+  /** True while the licence is being read or rebound. */
+  const licenceLoading = ref(false)
+
+  /** Sentence for the last refused licence read or rebind, null when none. */
+  const licenceError = ref<string | null>(null)
+
+  /** Machine-readable code of the last refused licence read or rebind, null when none. */
+  const licenceCode = ref<string | null>(null)
+
+  /** The certificate the viewed service holds as the platform last recorded it, null until read, after a refused read and after it is cleared. */
+  const certificate = ref<CertificateDetailsDto | null>(null)
+
+  /** True while the certificate is being read or acted on. */
+  const certificateLoading = ref(false)
+
+  /** Sentence for the last refused certificate read or action, null when none. */
+  const certificateError = ref<string | null>(null)
+
+  /** Machine-readable code of the last refused certificate read or action, null when none. */
+  const certificateCode = ref<string | null>(null)
 
   /**
    * Loads one page of services. The page, the search and the filters come from the list's address, so the store keeps
@@ -258,6 +284,137 @@ export const useServicesStore = defineStore('services', () => {
   }
 
   /**
+   * Reads the licence a service holds, live from the vendor, into `licence`. A refused read clears `licence`.
+   *
+   * @param id - Service primary key.
+   * @returns True when read; false when refused (see `licenceError` and `licenceCode`).
+   */
+  const fetchLicence = async (id: number | string): Promise<boolean> => {
+    licenceLoading.value = true
+    const result = await runAction(licenceError, () => api.getLicence(id), undefined, licenceCode)
+    licenceLoading.value = false
+    licence.value = result.ok ? result.value : null
+    return result.ok
+  }
+
+  /**
+   * Binds the service's licence to another address.
+   *
+   * @param id - Service primary key.
+   * @param binding - The new IP address or hostname.
+   * @returns True when rebound; false when refused (see `licenceError` and `licenceCode`).
+   */
+  const rebindLicence = async (id: number | string, binding: string): Promise<boolean> => {
+    licenceLoading.value = true
+    const result = await runAction(licenceError, () => api.rebindLicence(id, { binding }), undefined, licenceCode)
+    licenceLoading.value = false
+    if (result.ok) {
+      licence.value = result.value
+    }
+    return result.ok
+  }
+
+  /**
+   * Forgets the last refused licence request, so a dialog opens without the previous sentence.
+   *
+   * @returns Nothing.
+   */
+  const clearLicenceError = (): void => {
+    licenceError.value = null
+    licenceCode.value = null
+  }
+
+  /**
+   * Forgets the licence read, so another service's page starts clean.
+   *
+   * @returns Nothing.
+   */
+  const clearLicence = (): void => {
+    licence.value = null
+    clearLicenceError()
+  }
+
+  /**
+   * Runs one certificate request and keeps the certificate it answers with.
+   *
+   * @param call - The request.
+   * @param keepOnRefusal - Whether a refusal leaves the certificate in place (an action) or clears it (a read).
+   * @returns True when accepted; false when refused (see `certificateError` and `certificateCode`).
+   */
+  const runCertificate = async (call: () => Promise<CertificateDetailsDto>, keepOnRefusal: boolean): Promise<boolean> => {
+    certificateLoading.value = true
+    const result = await runAction(certificateError, call, undefined, certificateCode)
+    certificateLoading.value = false
+    if (result.ok) {
+      certificate.value = result.value
+    } else if (!keepOnRefusal) {
+      certificate.value = null
+    }
+    return result.ok
+  }
+
+  /**
+   * Reads the certificate a service holds into `certificate`. A refused read clears `certificate`.
+   *
+   * @param id - Service primary key.
+   * @returns True when read; false when refused (see `certificateError` and `certificateCode`).
+   */
+  const fetchCertificate = (id: number | string): Promise<boolean> => runCertificate(() => api.getCertificate(id), false)
+
+  /**
+   * Asks the authority where the certificate stands.
+   *
+   * @param id - Service primary key.
+   * @returns True when read; false when refused.
+   */
+  const refreshCertificate = (id: number | string): Promise<boolean> => runCertificate(() => api.refreshCertificate(id), true)
+
+  /**
+   * Orders a new certificate in place of an issued or expired one.
+   *
+   * @param id - Service primary key.
+   * @returns True when the renewal was started; false when refused.
+   */
+  const renewCertificate = (id: number | string): Promise<boolean> => runCertificate(() => api.renewCertificate(id), true)
+
+  /**
+   * Cancels an order that is not issued yet.
+   *
+   * @param id - Service primary key.
+   * @returns True when cancelled; false when refused.
+   */
+  const cancelCertificate = (id: number | string): Promise<boolean> => runCertificate(() => api.cancelCertificate(id), true)
+
+  /**
+   * Revokes the issued certificate. It cannot be undone; the request carries the confirmation the API demands.
+   *
+   * @param id - Service primary key.
+   * @returns True when revoked; false when refused.
+   */
+  const revokeCertificate = (id: number | string): Promise<boolean> =>
+    runCertificate(() => api.revokeCertificate(id, { confirm: true }), true)
+
+  /**
+   * Forgets the last refused certificate request, so a dialog opens without the previous sentence.
+   *
+   * @returns Nothing.
+   */
+  const clearCertificateError = (): void => {
+    certificateError.value = null
+    certificateCode.value = null
+  }
+
+  /**
+   * Forgets the certificate read, so another service's page starts clean.
+   *
+   * @returns Nothing.
+   */
+  const clearCertificate = (): void => {
+    certificate.value = null
+    clearCertificateError()
+  }
+
+  /**
    * Provisions a pending service on the hosting server.
    *
    * @param id - Service primary key.
@@ -284,6 +441,15 @@ export const useServicesStore = defineStore('services', () => {
    */
   const changePackage = (id: number | string, newPackage: string): Promise<boolean> =>
     mutate(() => api.changePackage(id, newPackage))
+
+  /**
+   * Reinstalls the hosting account from its package via the provisioning server.
+   *
+   * @param id - Service primary key.
+   * @returns True when accepted; false when refused (see `actionError`).
+   */
+  const reinstall = (id: number | string): Promise<boolean> =>
+    mutate(() => api.reinstallService(id))
 
   /**
    * Reconciles a service with its hosting panel and keeps what was done in `syncResult`. The platform is the source of
@@ -323,6 +489,14 @@ export const useServicesStore = defineStore('services', () => {
     mutate(() => api.suspendService(id, { reason }))
 
   /**
+   * Cuts the power of a virtual server service at once.
+   *
+   * @param id - Service primary key.
+   * @returns True when accepted; false when refused (see `actionError`).
+   */
+  const forcePowerOff = (id: number | string): Promise<boolean> => mutate(() => api.forcePowerOffService(id))
+
+  /**
    * Unsuspends a service.
    *
    * @param id - Service primary key.
@@ -342,8 +516,11 @@ export const useServicesStore = defineStore('services', () => {
 
   return {
     services, current, pageSize, totalCount, loading, error, actionError, fieldErrors, addExistingCode, syncResult,
+    licence, licenceLoading, licenceError, licenceCode, fetchLicence, rebindLicence, clearLicence, clearLicenceError,
+    certificate, certificateLoading, certificateError, certificateCode,
+    fetchCertificate, refreshCertificate, renewCertificate, cancelCertificate, revokeCertificate, clearCertificate, clearCertificateError,
     fetchAll, fetchClientPage, fetchById, fetchClientServices,
     addExisting, updateBillingTerms, updateHostingAccount, updateAutomation, updateNotes, changeStatus, correctTerminationDate,
-    fetchPanelEntry, provision, changePassword, changePackage, fetchPackages, syncWithPanel, clearSyncResult, suspend, unsuspend, terminate,
+    fetchPanelEntry, provision, changePassword, changePackage, reinstall, fetchPackages, syncWithPanel, clearSyncResult, suspend, forcePowerOff, unsuspend, terminate,
   }
 })

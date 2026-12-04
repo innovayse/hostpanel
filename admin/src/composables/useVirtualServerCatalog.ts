@@ -1,11 +1,11 @@
 /**
- * The plans and images of the virtual server platform a product's server group stands on.
+ * The plans, images and locations of the virtual server platform a product's server group stands on.
  */
 import { computed, ref, watch } from 'vue'
 import type { ComputedRef, Ref } from 'vue'
 import { platformServerOf } from '@/lib/servers'
 import { useServersStore } from '@/stores/servers'
-import type { ServerDto, VirtualServerImageDto, VirtualServerPlanDto } from '@/types/server'
+import type { ServerDto, VirtualServerImageDto, VirtualServerLocationDto, VirtualServerPlanDto } from '@/types/server'
 
 /** What {@link useVirtualServerCatalog} gives the screen. */
 export interface VirtualServerCatalog {
@@ -17,12 +17,18 @@ export interface VirtualServerCatalog {
   plans: Ref<VirtualServerPlanDto[]>
   /** The images the platform offers; empty until loaded or when it is no virtual server platform. */
   images: Ref<VirtualServerImageDto[]>
+  /**
+   * The locations the platform can create a server in; empty until loaded, when it is no virtual server platform, or when its
+   * plugin lists none (the platform then places the server itself).
+   */
+  locations: Ref<VirtualServerLocationDto[]>
 }
 
 /**
  * Reads the plans and images of the platform behind a group's servers whenever the servers change. A group with no plugin server, a
  * server no virtual server plugin serves (`SERVER_NOT_VIRTUAL_SERVER`) and a refused or failed read all leave the catalog
- * unavailable, so the screen keeps its typed package name and a product made before plans were chosen keeps working.
+ * unavailable, so the screen keeps its typed package name and a product made before plans were chosen keeps working. The locations
+ * are read once the plans and images are in; a platform that lists none leaves them empty without making the catalog unavailable.
  *
  * @param servers - The servers of the chosen server group; empty when none is chosen.
  * @returns Whether the catalog is available, and its plans and images.
@@ -39,6 +45,9 @@ export const useVirtualServerCatalog = (servers: Ref<readonly ServerDto[]>): Vir
 
   /** The platform's images. */
   const images = ref<VirtualServerImageDto[]>([])
+
+  /** The platform's locations. */
+  const locations = ref<VirtualServerLocationDto[]>([])
 
   /** Whether the platform answered. */
   const loaded = ref(false)
@@ -59,6 +68,7 @@ export const useVirtualServerCatalog = (servers: Ref<readonly ServerDto[]>): Vir
     const request = ++latest
     plans.value = []
     images.value = []
+    locations.value = []
     loaded.value = false
     if (serverId === null) {
       loading.value = false
@@ -69,15 +79,22 @@ export const useVirtualServerCatalog = (servers: Ref<readonly ServerDto[]>): Vir
     if (request !== latest) {
       return
     }
-    loading.value = false
-    if (catalog !== null) {
-      plans.value = catalog.plans
-      images.value = catalog.images
-      loaded.value = true
+    if (catalog === null) {
+      loading.value = false
+      return
     }
+    const listed = await store.fetchVirtualServerLocations(serverId)
+    if (request !== latest) {
+      return
+    }
+    loading.value = false
+    plans.value = catalog.plans
+    images.value = catalog.images
+    locations.value = listed ?? []
+    loaded.value = true
   }
 
   watch(platformServerId, (serverId) => load(serverId), { immediate: true })
 
-  return { loading, available: computed(() => loaded.value), plans, images }
+  return { loading, available: computed(() => loaded.value), plans, images, locations }
 }

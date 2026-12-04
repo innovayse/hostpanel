@@ -135,6 +135,9 @@
 <data name="InvoiceIdInvalid" xml:space="preserve">
     <value>La facture n'est pas valide, son identifiant doit être un entier positif. Choisissez la facture dans la liste et réessayez.</value>
   </data>
+<data name="PendingRefundIdInvalid" xml:space="preserve">
+    <value>Le remboursement en attente n'est pas valide, son identifiant doit être un entier positif. Choisissez le remboursement dans la liste et réessayez.</value>
+  </data>
 <data name="FulfilmentRecordIdInvalid" xml:space="preserve">
     <value>L'identifiant de l'enregistrement de traitement doit être un nombre positif. Sélectionnez un enregistrement existant.</value>
   </data>
@@ -567,6 +570,12 @@
   <data name="PlaceOrderItemsRequired" xml:space="preserve">
     <value>Ajoutez au moins un article à la commande.</value>
   </data>
+  <data name="PlaceOrderItemLocationInvalid" xml:space="preserve">
+    <value>Choisissez l'un des emplacements proposés pour ce produit.</value>
+  </data>
+  <data name="PlaceOrderItemSshKeyInvalid" xml:space="preserve">
+    <value>Une ligne de domaine n'a pas de serveur et ne peut donc pas porter de clé SSH.</value>
+  </data>
   <data name="PlaceOrderItemProductIdInvalid" xml:space="preserve">
     <value>Un article de la commande n'a pas de produit valide. Choisissez un produit pour chaque article, ou supprimez l'article vide, puis envoyez à nouveau la commande.</value>
   </data>
@@ -674,6 +683,9 @@
   </data>
   <data name="ClientPhoneInvalid" xml:space="preserve">
     <value>Le téléphone ne doit pas dépasser 50 caractères.</value>
+  </data>
+  <data name="PhoneNumberInvalid" xml:space="preserve">
+    <value>Saisissez un numéro de téléphone valide : avec l’indicatif du pays (par exemple +374 10 123456) ou au format national du pays de l’adresse.</value>
   </data>
   <data name="ClientCountryInvalid" xml:space="preserve">
     <value>Le pays doit être un code ISO 3166-1 alpha-2 de 2 caractères.</value>
@@ -807,6 +819,9 @@
   <data name="ServerActionInvalid" xml:space="preserve">
     <value>Choisissez une action de serveur valide.</value>
   </data>
+  <data name="ProductLocationIdsInvalid" xml:space="preserve">
+    <value>Choisissez des emplacements dans la liste proposée par la plateforme.</value>
+  </data>
   <data name="ServerImageIdInvalid" xml:space="preserve">
     <value>Choisissez une image à installer.</value>
   </data>
@@ -887,6 +902,9 @@
   </data>
   <data name="ServiceAutoTerminateReasonWithoutFlag" xml:space="preserve">
     <value>Indiquez un motif de résiliation uniquement lorsque le service se termine avec son cycle.</value>
+  </data>
+  <data name="RenewalDueAtWithoutTrialService" xml:space="preserve">
+    <value>Indiquez une date d'échéance uniquement pour la facture de conversion d'un essai.</value>
   </data>
   <data name="ServiceTerminatedAtRequired" xml:space="preserve">
     <value>Saisissez la date de résiliation du service.</value>
@@ -1833,6 +1851,9 @@
   <data name="PlaceOrderItemExtendedAttributesNotAllowed" xml:space="preserve">
     <value>Seule une ligne d'enregistrement ou de transfert de domaine accepte des informations du registre.</value>
   </data>
+  <data name="PlaceOrderItemOptionsInvalid" xml:space="preserve">
+    <value>Les options de produit ne vont que sur une ligne de produit : au plus 50, chaque groupe une seule fois, avec un identifiant de groupe et d'option positifs, une quantité de zéro ou plus et un texte de 255 caractères au plus.</value>
+  </data>
   <data name="StatusIncidentStateInvalid" xml:space="preserve">
     <value>L'état de l'incident n'est pas valide. Choisissez en cours d'analyse, identifié, sous surveillance ou résolu, puis publiez de nouveau la mise à jour.</value>
   </data>
@@ -1850,5 +1871,56 @@
   </data>
   <data name="MigrationJobIdInvalid" xml:space="preserve">
     <value>L'identifiant de la tâche de migration doit être un nombre positif. Sélectionnez une tâche de migration existante.</value>
+  </data>
+  <data name="LicenceProductIdInvalid" xml:space="preserve">
+    <value>L'identifiant du produit de licence est plus long que ce qu'un produit accepte.</value>
+  </data>
+  <data name="CertificateServerIdInvalid" xml:space="preserve">
+    <value>Choisissez un serveur de certificats valide.</value>
+  </data>
+  <data name="NotificationDeliveryIdInvalid" xml:space="preserve">
+    <value>Choisissez une livraison de notification.</value>
+  </data>
+  <data name="NotificationDeliveryFilterInvalid" xml:space="preserve">
+    <value>Le filtre de canal ou de statut n’est pas valide.</value>
+  </data>
+  <data name="NotificationAddressKindUnknown" xml:space="preserve">
+    <value>Choisissez téléphone ou e-mail.</value>
+  </data>
+  <data name="NotificationKindUnknown" xml:space="preserve">
+    <value>Choisissez uniquement des événements de la liste.</value>
+  </data>
+  <data name="NotificationLocaleUnknown" xml:space="preserve">
+    <value>Choisissez une langue dans la liste.</value>
+  </data>
+  <data name="LicenceBindingInvalid" xml:space="preserve">
+    <value>Saisissez une adresse IP publique ou un nom d'hôte complet tel que server.example.com.</value>
+  </data>
+  <data name="CertificateCsrRequired" xml:space="preserve">
+    <value>Collez la demande de signature de certificat (CSR).</value>
+  </data>
+  <data name="CertificateNamesInvalid" xml:space="preserve">
+    <value>Indiquez chaque nom supplémentaire une seule fois, jusqu'à la límite du produit.</value>
+  </data>
+  <data name="CertificateDcvMethodInvalid" xml:space="preserve">
+    <value>Choisissez une méthode de validation.</value>
+  </data>
+  <data name="CertificateApproverRequired" xml:space="preserve">
+    <value>Saisissez l'adresse e-mail d'approbation pour la validation par e-mail.</value>
+  </data>
+  <data name="CertificateOrganizationInvalid" xml:space="preserve">
+    <value>Renseignez tous les champs de l'organisation ; le pays est un code à deux lettres et le contact a besoin d'un e-mail.</value>
+  </data>
+  <data name="CertificateRevokeConfirmationRequired" xml:space="preserve">
+    <value>Confirmez la révocation : elle est irréversible.</value>
+  </data>
+  <data name="AccountingEventIdInvalid" xml:space="preserve">
+    <value>L'identifiant de la livraison comptable doit être un nombre positif. Sélectionnez une livraison dans la liste.</value>
+  </data>
+  <data name="ExternalSignInProviderRequired" xml:space="preserve">
+    <value>Un fournisseur de connexion est requis.</value>
+  </data>
+  <data name="ExternalSignInReturnPathInvalid" xml:space="preserve">
+    <value>L'adresse de retour doit être un chemin de ce site.</value>
   </data>
 </root>

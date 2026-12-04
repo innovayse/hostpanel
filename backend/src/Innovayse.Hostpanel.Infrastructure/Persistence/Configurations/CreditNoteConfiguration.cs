@@ -36,6 +36,9 @@ public sealed class CreditNoteConfiguration : IEntityTypeConfiguration<CreditNot
         builder.Property(x => x.Reason).IsRequired().HasMaxLength(CreditNote.MaxReasonLength);
         builder.Property(x => x.RefundReference).HasMaxLength(ReferenceLength);
         builder.Property(x => x.CreatedAt).IsRequired();
+
+        // Stamped by BillingDocumentVersionInterceptor; the accounting sync reads its ticks as the document version.
+        builder.Property(x => x.UpdatedAt).IsRequired();
         builder.Property(x => x.IssuedAt);
         builder.Property(x => x.AppliedAt);
         builder.Property(x => x.VoidedAt);

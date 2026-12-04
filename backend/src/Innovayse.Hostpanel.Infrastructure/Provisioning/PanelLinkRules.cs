@@ -42,12 +42,19 @@ public static class PanelLinkRules
     /// <returns>The parsed address, or <see langword="null"/> when it breaks a rule or has no usable expiry.</returns>
     public static Uri? AcceptConsole(string? url, DateTimeOffset? expiresAt, DateTimeOffset now)
     {
-        if (expiresAt is not { } expiry || expiry <= now || expiry - now > MaxConsoleLifetime)
-        {
-            return null;
-        }
+        return HasUsableConsoleExpiry(expiresAt, now) ? AcceptSecure(url) : null;
+    }
 
-        return AcceptSecure(url);
+    /// <summary>
+    /// Tells whether a console (an address or an endpoint) expires in the future and within <see cref="MaxConsoleLifetime"/>. A console
+    /// that never expires, or has already, is a credential nobody can bound, so it is never handed on.
+    /// </summary>
+    /// <param name="expiresAt">When the plugin says the console stops working, or <see langword="null"/> when it does not say.</param>
+    /// <param name="now">The current moment, against which the expiry is judged.</param>
+    /// <returns><see langword="true"/> when the expiry is present, in the future and not too far away.</returns>
+    public static bool HasUsableConsoleExpiry(DateTimeOffset? expiresAt, DateTimeOffset now)
+    {
+        return expiresAt is { } expiry && expiry > now && expiry - now <= MaxConsoleLifetime;
     }
 
     /// <summary>

@@ -408,7 +408,8 @@ public sealed class CompleteGatewayPaymentTests(IntegrationTestFactory factory) 
         using var checkScope = factory.Services.CreateScope();
         var check = checkScope.ServiceProvider.GetRequiredService<IHostpanelDbContext>();
         (await check.Invoices.AsNoTracking().SingleAsync(i => i.Id == invoiceId)).Status.Should().Be(InvoiceStatus.Paid);
-        (await check.Transactions.AsNoTracking().SingleAsync(t => t.TransactionId == gatewayReference)).AmountIn.Should().Be(6m);
+        // The credit line of the 4.00 surplus carries the payment's reference too (a reversal finds it by it), so the cash row is the one that moved money.
+        (await check.Transactions.AsNoTracking().SingleAsync(t => t.TransactionId == gatewayReference && t.AmountIn > 0)).AmountIn.Should().Be(6m);
         (await BillingTestSeeds.CreditBalanceOfAsync(factory, clientId)).Should().Be(4m);
     }
 
@@ -561,6 +562,63 @@ public sealed class CompleteGatewayPaymentTests(IntegrationTestFactory factory) 
         var check = checkScope.ServiceProvider.GetRequiredService<IHostpanelDbContext>();
         (await check.Transactions.AsNoTracking().SingleAsync(t => t.TransactionId == gatewayReference))
             .AddedToCredit.Should().BeTrue();
+    }
+
+    /// <summary>
+    /// An older converted session reports paid while another writer has opened a newer converted session on the invoice and
+    /// cancelled it: the conflicting save hands the money back to the balance converted with the quote of the session that
+    /// took it, never with the newer session's quote the invoice now holds.
+    /// </summary>
+    /// <returns>A task that completes when the test has run.</returns>
+    [Fact]
+    public async Task ConcurrentNewerSessionAndCancel_CreditsTheOlderSessionAtItsOwnQuote()
+    {
+        var paidSession = $"gw-old-{Guid.NewGuid():N}";
+        var newerSession = $"gw-new-{Guid.NewGuid():N}";
+        var invoiceId = await SeedInvoiceWithSessionDirectlyAsync(paidSession);
+        var gatewayReference = $"ref-{Guid.NewGuid():N}";
+
+        // 10.00 USD charged as 3905.00 AMD at the older session's locked rate; the newer session locks another rate, at which
+        // the same charge would be worth far more than 10.00.
+        using (var seedScope = factory.Services.CreateScope())
+        {
+            var seedContext = seedScope.ServiceProvider.GetRequiredService<IHostpanelDbContext>();
+            seedContext.GatewayChargeQuotes.Add(GatewayChargeQuote.Lock(
+                invoiceId, "bank-gateway", paidSession, "USD", 10m, "AMD", "051", 390.5m, TestMoments.Seeded));
+            await seedContext.SaveChangesAsync(CancellationToken.None);
+        }
+
+        var resolver = new FakePaymentPluginResolver();
+        resolver.Register("bank-gateway", new FakePaymentPlugin
+        {
+            StatusResult = new(GatewayPaymentState.Paid, gatewayReference, "orderStatus:2", AmountMinor: 390_500, Currency: "051"),
+        });
+        using var readerScope = factory.Services.CreateScope();
+        var readerContext = readerScope.ServiceProvider.GetRequiredService<IHostpanelDbContext>();
+        var handler = HandlerFor(readerScope, resolver);
+
+        // The handler reads the invoice with the older session, then another writer opens the newer one and cancels.
+        var clientId = (await readerContext.Invoices.FirstAsync(i => i.Id == invoiceId)).ClientId;
+        using (var adminScope = factory.Services.CreateScope())
+        {
+            var adminContext = adminScope.ServiceProvider.GetRequiredService<IHostpanelDbContext>();
+            var invoice = await adminContext.Invoices.FirstAsync(i => i.Id == invoiceId);
+            invoice.SetGatewaySession("bank-gateway", newerSession, TestMoments.Seeded);
+            adminContext.GatewayChargeQuotes.Add(GatewayChargeQuote.Lock(
+                invoiceId, "bank-gateway", newerSession, "USD", 10m, "AMD", "051", 200m, TestMoments.Seeded));
+            invoice.Cancel(TestMoments.Seeded);
+            await adminContext.SaveChangesAsync(CancellationToken.None);
+        }
+
+        var result = await handler.HandleAsync(new CompleteGatewayPaymentCommand(invoiceId), CancellationToken.None);
+
+        result.ErrorCode.Should().Be(HostpanelErrorCodes.INVOICE_NOT_PAYABLE);
+        (await BillingTestSeeds.CreditBalanceOfAsync(factory, clientId)).Should().Be(10m);
+        using var checkScope = factory.Services.CreateScope();
+        var check = checkScope.ServiceProvider.GetRequiredService<IHostpanelDbContext>();
+        var entry = await check.Transactions.AsNoTracking().SingleAsync(t => t.TransactionId == gatewayReference);
+        entry.AmountIn.Should().Be(10m);
+        entry.AddedToCredit.Should().BeTrue();
     }
 
     /// <summary>

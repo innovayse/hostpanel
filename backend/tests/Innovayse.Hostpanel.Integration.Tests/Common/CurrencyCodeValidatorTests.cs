@@ -18,6 +18,7 @@ using Innovayse.Hostpanel.Application.Resources;
 using Innovayse.Hostpanel.Domain.Billing.Enums;
 using Innovayse.Hostpanel.Domain.Clients;
 using Innovayse.Hostpanel.Domain.Products.Enums;
+using Innovayse.Hostpanel.Infrastructure.Phones;
 using Innovayse.Hostpanel.Integration.Tests.Shared;
 
 namespace Innovayse.Hostpanel.Integration.Tests.Common;
@@ -247,7 +248,7 @@ public sealed class CurrencyCodeValidatorTests
     [MemberData(nameof(BadCodes))]
     public void PlaceOrder_BadCurrency_IsRefused(string code)
     {
-        var result = new PlaceOrderValidator(new FixedUser("user-1"), Localizer)
+        var result = new PlaceOrderValidator(new FixedUser("user-1"), Localizer, new PhoneNumberNormalizer())
             .Validate(Order(code));
 
         AssertOutcome(result, "Currency", bad: true);
@@ -257,7 +258,7 @@ public sealed class CurrencyCodeValidatorTests
     [Fact]
     public void PlaceOrder_NoCurrency_IsAccepted()
     {
-        var result = new PlaceOrderValidator(new FixedUser("user-1"), Localizer)
+        var result = new PlaceOrderValidator(new FixedUser("user-1"), Localizer, new PhoneNumberNormalizer())
             .Validate(Order(null));
 
         AssertOutcome(result, "Currency", bad: false);
@@ -367,7 +368,7 @@ public sealed class CurrencyCodeValidatorTests
             return;
         }
 
-        var result = new AdminCreateClientValidator(Localizer).Validate(CreateClient(code));
+        var result = new AdminCreateClientValidator(Localizer, new PhoneNumberNormalizer()).Validate(CreateClient(code));
 
         AssertOutcome(result, "Preferences.Currency", bad: true);
     }
@@ -379,7 +380,7 @@ public sealed class CurrencyCodeValidatorTests
     [InlineData("EUR")]
     public void AdminCreateClient_GoodCurrency_IsAccepted(string code)
     {
-        var result = new AdminCreateClientValidator(Localizer).Validate(CreateClient(code));
+        var result = new AdminCreateClientValidator(Localizer, new PhoneNumberNormalizer()).Validate(CreateClient(code));
 
         AssertOutcome(result, "Preferences.Currency", bad: false);
     }
@@ -388,7 +389,7 @@ public sealed class CurrencyCodeValidatorTests
     [Fact]
     public void AdminCreateClient_EmptyCurrency_IsAccepted()
     {
-        var result = new AdminCreateClientValidator(Localizer).Validate(CreateClient(string.Empty));
+        var result = new AdminCreateClientValidator(Localizer, new PhoneNumberNormalizer()).Validate(CreateClient(string.Empty));
 
         AssertOutcome(result, "Preferences.Currency", bad: false);
     }

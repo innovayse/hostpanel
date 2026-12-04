@@ -55,6 +55,7 @@ const line = (
   lastFulfilmentAttemptAt: new Date(Date.now() - minutesAgo * 60_000).toISOString(),
   canRetry,
   canClose: CLOSABLE.includes(fulfilmentState),
+  locationId: null,
 })
 
 /**

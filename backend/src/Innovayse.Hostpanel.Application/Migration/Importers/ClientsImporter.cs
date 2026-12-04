@@ -1,5 +1,6 @@
 using System.Security.Cryptography;
 using Innovayse.Hostpanel.Application.Auth.Common;
+using Innovayse.Hostpanel.Application.Common.Extensions;
 using Innovayse.Hostpanel.Application.Common.Interfaces;
 using Innovayse.Hostpanel.Application.Common.Limits;
 using Innovayse.Hostpanel.Application.Migration.Importers.Records;
@@ -62,6 +63,9 @@ public sealed class ClientsImporter : IMigrationEntityImporter
     /// <summary>Skips a client when the installation already holds as many as the operator allows; an import is held to the cap like any other create.</summary>
     private readonly InstanceLimitGuard _limits;
 
+    /// <summary>Stores a source phone number in E.164 when it parses, and keeps it as it was when it does not.</summary>
+    private readonly IPhoneNumberNormalizer _phones;
+
     /// <summary>Initializes a new instance of the <see cref="ClientsImporter"/> class.</summary>
     /// <param name="identity">Resolves whether a plugin email already has a local account.</param>
     /// <param name="provisioning">Creates the new account for a client this platform has not seen.</param>
@@ -71,6 +75,7 @@ public sealed class ClientsImporter : IMigrationEntityImporter
     /// <param name="clock">Reads the moment each client is imported.</param>
     /// <param name="logger">Logs a source value that was left out of an imported client.</param>
     /// <param name="limits">Skips a client when the installation already holds as many as the operator allows.</param>
+    /// <param name="phones">Stores a source phone number in E.164 when it parses, and keeps it as it was when it does not.</param>
     public ClientsImporter(
         IIdentityProvider identity,
         IUserProvisioning provisioning,
@@ -79,8 +84,10 @@ public sealed class ClientsImporter : IMigrationEntityImporter
         MigrationRecordRunner runner,
         IClock clock,
         ILogger<ClientsImporter> logger,
-        InstanceLimitGuard limits)
+        InstanceLimitGuard limits,
+        IPhoneNumberNormalizer phones)
     {
+        _phones = phones;
         _limits = limits;
         _identity = identity;
         _provisioning = provisioning;
@@ -163,7 +170,7 @@ public sealed class ClientsImporter : IMigrationEntityImporter
 
         var clientEntity = Client.Create(userId, firstName, rec.LastName, rec.Email, _clock.UtcNow, rec.Company);
 
-        clientEntity.Update(firstName, rec.LastName, rec.Company, rec.Phone);
+        clientEntity.Update(firstName, rec.LastName, rec.Company, _phones.ToStoredPhone(rec.Phone, rec.Address.Country), _clock.UtcNow);
 
         if (rec.SignupDate is { } signupDate)
         {

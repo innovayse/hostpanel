@@ -11,6 +11,7 @@
  */
 
 import { APP_LOCALES, DEFAULT_APP_LOCALE } from '~/constants/appLocales'
+import type { AppLocale } from '~/types/applocale'
 import {
   CLIENT_AREA_PATH,
   CLIENT_DASHBOARD_PATH,
@@ -51,6 +52,20 @@ const withoutLocalePrefix = (pathname: string): string => {
     locale => locale !== DEFAULT_APP_LOCALE && (pathname === `/${locale}` || pathname.startsWith(`/${locale}/`))
   )
   return prefix ? pathname.slice(prefix.length + 1) || '/' : pathname
+}
+
+/**
+ * The portal language a path is in: its language prefix (`/hy/terms` -> `hy`), or the default
+ * language for an unprefixed path, which the router serves in it.
+ *
+ * @param path - A path, with or without query or hash.
+ * @returns The language of the page the path names.
+ */
+export const localeOfPath = (path: string): AppLocale => {
+  const pathname = path.split(/[?#]/)[0] ?? ''
+  return APP_LOCALES.find(
+    locale => locale !== DEFAULT_APP_LOCALE && (pathname === `/${locale}` || pathname.startsWith(`/${locale}/`))
+  ) ?? DEFAULT_APP_LOCALE
 }
 
 /**

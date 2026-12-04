@@ -9,13 +9,13 @@
  * (`Sec-Fetch-Dest: document`) or that asks for HTML, from a user agent that is not a known bot,
  * preview fetcher, monitor or scripted client. Those keep no cookies, so the probe could never
  * finish for them: they would be sent round the redirect again and again. A page that already
- * carries the sign-in prompt flag (`?signin=required`) was returned by a probe that found no
- * session; it is not probed again, so even a browser that refuses cookies does not loop.
+ * carries the sign-in prompt flag (`?signin=required`) is not probed again: a browser that refuses
+ * cookies loses the probe's transaction cookie, so its callback comes back flagged, and it does not loop.
  *
  * SSO responds:
  *   - Active session  → issues code → callback sets authed → back to same page (logged in, no flash)
- *   - No session      → login_required error → callback returns to the page with the sign-in
- *                        prompt flag, so the page offers the sign-in instead of rendering as a silent guest
+ *   - No session      → login_required error → callback returns to the page exactly as it was asked
+ *                        for: a guest on a public page sees it as a guest, with no prompt and no added query
  *
  * The probe is skipped while this browser has an interactive sign-in under way (a person typing a
  * password in another tab): the page is shown as it is, and a later navigation probes as usual.

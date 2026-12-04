@@ -16,6 +16,7 @@ import { AMD_CURRENCY, USD_CURRENCY, awaitCatalogue } from '~/tests/helpers/paye
 import { readOf, requestsTo } from '~/tests/helpers/stubRoutes'
 import LayoutFooter from '~/components/layout/Footer.vue'
 import SectionsDomainSearch from '~/components/sections/SectionsDomainSearch.vue'
+import { useAboutText } from '~/composables/useAboutText'
 import { useAppColorMode } from '~/composables/useAppColorMode'
 import { useBrandLogo } from '~/composables/useBrandLogo'
 import { useContactDetails } from '~/composables/useContactDetails'
@@ -27,7 +28,7 @@ import { waitUntil } from '~/tests/helpers/waitUntil'
 import { SITE_ABOUT_PATH, SITE_ACCEPTABLE_USE_PATH, SITE_COOKIE_POLICY_PATH, SITE_DOMAINS_PATH, SITE_DOMAINS_TRANSFER_PATH, SITE_FAQ_PATH, SITE_KNOWLEDGEBASE_PATH, SITE_PRIVACY_PATH, SITE_PRODUCTS_PATH, SITE_REFUND_POLICY_PATH, SITE_STATUS_PATH, SITE_TERMS_PATH } from '~/constants/siteRoutes'
 
 /** What the stub answers, by route, and the accessor of the stub the hooks start and close around each test. */
-const { replies, stub } = usePortalSettingsServer({ useAppColorMode, useBrandLogo, useContactDetails, useLocalizedSetting, useSiteIdentity })
+const { replies, stub } = usePortalSettingsServer({ useAboutText, useAppColorMode, useBrandLogo, useContactDetails, useLocalizedSetting, useSiteIdentity })
 
 /** The plan groups the stub answers the catalogue read with; a test sets them before it mounts. */
 let groupsOnOffer: PortalProductGroup[] = []
@@ -39,6 +40,7 @@ let contact: Record<string, string> = {}
 const CONTACT_SET: Record<string, string> = {
   [PortalSettingKey.ContactEmail]: 'hello@portal.test',
   [PortalSettingKey.ContactPhone]: '+1 555 010 200',
+  [PortalSettingKey.AboutText]: 'We host sites.',
 }
 
 /**
@@ -141,6 +143,15 @@ describe('LayoutFooter', () => {
     expect(href('footer-legal-terms')).toBe(localized(SITE_TERMS_PATH))
     expect(href('footer-legal-refund')).toBe(localized(SITE_REFUND_POLICY_PATH))
     expect(href('footer-legal-acceptableUse')).toBe(localized(SITE_ACCEPTABLE_USE_PATH))
+  })
+
+  it('leaves out the About link when the operator set no story, as the About page then forwards to contact', async () => {
+    contact = { [PortalSettingKey.ContactEmail]: 'hello@portal.test' }
+
+    const wrapper = await mountFooter()
+
+    expect(wrapper.find('[data-testid="footer-company-about"]').exists()).toBe(false)
+    expect(wrapper.find('[data-testid="footer-company-contact"]').exists()).toBe(true)
   })
 
   it('shows the logo lockup and the tagline in the brand block', async () => {

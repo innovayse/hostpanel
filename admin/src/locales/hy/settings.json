@@ -325,7 +325,7 @@
       "hint": "Կոմպակտ վերնագրերի և մուտքի էջերի համար։ Դատարկ՝ ներկառուցված նշանը"
     },
     "favicon": {
-      "label": "Favicon",
+      "label": "Կայքի պատկերակ (favicon)",
       "hint": "PNG, SVG, ICO, մինչև 5 ՄԲ"
     },
     "remove": "Հեռացնել պատկերը"
@@ -377,7 +377,7 @@
       "title": "Օնլայն չաթ",
       "baseUrl": "Չաթի սերվեր",
       "baseUrlHint": "https://chat.example.com",
-      "token": "Website token",
+      "token": "Կայքի թոքեն",
       "tokenHint": "Չաթի inbox-ի կարգավորումներից",
       "tokenLocaleHint": "Ոչ պարտադիր։ Եթե դատարկ է, օգտագործվում է հիմնականը",
       "hint": "Widget-ը երևում է միայն, երբ provider-ը, սերվերը և token-ը երեքն էլ նշված են։"

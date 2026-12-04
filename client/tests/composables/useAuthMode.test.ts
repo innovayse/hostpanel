@@ -30,7 +30,7 @@ describe('useAuthMode', () => {
 
     expect(mode.value).toBe('sso')
     expect(isSso.value).toBe(true)
-    expect(signInHref.value).toBe('/api/portal/auth/sso/authorize')
+    expect(signInHref.value).toBe('/api/portal/auth/sso/authorize?ui_locales=en')
   })
 
   it('sends a local deployment to the localised login page', () => {

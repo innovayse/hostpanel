@@ -86,7 +86,7 @@ describe('client-auth middleware', () => {
     run({ path: '/client/dashboard', fullPath: '/client/dashboard' })
 
     expect(navigateToMock).toHaveBeenCalledWith(
-      'https://host.example/api/portal/auth/sso/authorize',
+      'https://host.example/api/portal/auth/sso/authorize?returnTo=%2Fclient%2Fdashboard',
       { external: true, replace: true },
     )
   })
@@ -98,7 +98,7 @@ describe('client-auth middleware', () => {
     run({ path: '/client/dashboard', fullPath: '/client/dashboard' })
 
     expect(navigateToMock).toHaveBeenCalledWith(
-      `${REQUEST_ORIGIN}/api/portal/auth/sso/authorize`,
+      `${REQUEST_ORIGIN}/api/portal/auth/sso/authorize?returnTo=%2Fclient%2Fdashboard`,
       { external: true, replace: true },
     )
   })
@@ -112,7 +112,7 @@ describe('client-auth middleware', () => {
 
     expect(requestUrlMock).toHaveBeenCalledWith({ xForwardedHost: true, xForwardedProto: true })
     expect(navigateToMock).toHaveBeenCalledWith(
-      'https://public.example/api/portal/auth/sso/authorize',
+      'https://public.example/api/portal/auth/sso/authorize?returnTo=%2Fclient%2Fdashboard',
       { external: true, replace: true },
     )
   })

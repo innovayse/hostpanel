@@ -177,6 +177,21 @@ const send = async <T>(url: string, options: RequestInit): Promise<T> => {
   return JSON.parse(text) as T
 }
 
+/** How long one attempt of the session probe may wait for its answer before a fresh attempt replaces it. */
+const PROBE_ATTEMPT_TIMEOUT_MS = 6000
+
+/** How many attempts the session probe makes before its failure is reported. */
+const PROBE_ATTEMPTS = 3
+
+/**
+ * Whether a failure is an attempt that ran out of time (`AbortSignal.timeout`), rather than an answer or a refusal.
+ *
+ * @param cause - What the request threw.
+ * @returns True for a timeout.
+ */
+const isTimeout = (cause: unknown): boolean =>
+  cause instanceof DOMException && cause.name === 'TimeoutError'
+
 /**
  * Composable for making authenticated API calls via the same-origin proxy.
  *
@@ -239,7 +254,13 @@ export const useApi = () => {
    *
    * Used by the session probe, which runs on every cold load including the signed-out one.
    * A 401 resolves to null, so nothing is thrown and nothing is logged by the app; every
-   * other failure still throws like {@link request}. (The browser's own network panel still
+   * other failure still throws like {@link request}.
+   *
+   * Every page load waits on this answer before it can draw a screen, so one attempt is given
+   * {@link PROBE_ATTEMPT_TIMEOUT_MS} and then abandoned for a fresh one, up to {@link PROBE_ATTEMPTS}
+   * in all. On a lossy link a request can sit for twenty seconds on a connection that is retrying,
+   * while the API answers this probe in milliseconds; a new request does not wait behind it. The
+   * read is a GET with no side effect, so sending it again is safe. (The browser's own network panel still
    * lists the 401: that line is not reachable from script.)
    *
    * @param endpoint - API path (e.g. '/auth/me').
@@ -247,13 +268,19 @@ export const useApi = () => {
    * @throws {ApiError} When the API answers with any other non-2xx status.
    */
   const probe = async <T>(endpoint: string): Promise<T | null> => {
-    try {
-      return await request<T>(endpoint)
-    } catch (cause) {
-      if (cause instanceof ApiError && cause.status === 401) {
-        return null
+    for (let attempt = 1; ; attempt++) {
+      try {
+        return await request<T>(endpoint, { signal: AbortSignal.timeout(PROBE_ATTEMPT_TIMEOUT_MS) })
+      } catch (cause) {
+        if (cause instanceof ApiError && cause.status === 401) {
+          return null
+        }
+        // A probe that got no answer in time is sent again on a fresh request; any answer, or the last attempt, decides.
+        if (attempt < PROBE_ATTEMPTS && isTimeout(cause)) {
+          continue
+        }
+        throw cause
       }
-      throw cause
     }
   }
 

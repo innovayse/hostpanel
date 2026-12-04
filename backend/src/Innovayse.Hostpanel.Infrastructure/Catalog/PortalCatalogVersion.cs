@@ -36,7 +36,8 @@ public sealed class PortalCatalogVersion : ICatalogVersionStamp, IDisposable
         var configuration = ConfigurationOptions.Parse(options.Value.RedisConnection);
         // Keep retrying in the background instead of failing the first call while Redis restarts.
         configuration.AbortOnConnectFail = false;
-        _connection = new Lazy<Task<ConnectionMultiplexer>>(() => ConnectionMultiplexer.ConnectAsync(configuration));
+        // Started on the pool: what the client does before its first await must count against the limit, not precede it.
+        _connection = new Lazy<Task<ConnectionMultiplexer>>(() => Task.Run(() => ConnectionMultiplexer.ConnectAsync(configuration)));
         _logger = logger;
     }
 
@@ -45,13 +46,21 @@ public sealed class PortalCatalogVersion : ICatalogVersionStamp, IDisposable
     {
         try
         {
-            var connection = await _connection.Value.WaitAsync(RaiseLimit, ct);
-            await connection.GetDatabase().StringIncrementAsync(VersionKey).WaitAsync(RaiseLimit, ct);
+            // One limit for connecting and writing together.
+            await IncrementAsync().WaitAsync(RaiseLimit, ct);
         }
         catch (Exception ex) when (ex is RedisException or TimeoutException)
         {
             _logger.LogWarning(ex, "The portal catalogue version was not raised; guests see the change once the cache expires.");
         }
+    }
+
+    /// <summary>Raises the counter, once the connection is there.</summary>
+    /// <returns>A task that completes when Redis has answered.</returns>
+    private async Task IncrementAsync()
+    {
+        var connection = await _connection.Value;
+        await connection.GetDatabase().StringIncrementAsync(VersionKey);
     }
 
     /// <summary>Closes the connection when one was opened.</summary>

@@ -22,9 +22,8 @@
 
 .steps > li {
   counter-increment: steps-counter;
-  display: flex;
-  gap: 16px;
-  align-items: flex-start;
+  position: relative;
+  padding-left: 44px;
   margin-bottom: 20px;
   line-height: 1.6;
 }
@@ -42,10 +41,16 @@
   color: #fff;
   font-size: 0.8rem;
   font-weight: 700;
-  margin-top: 1px;
+  position: absolute;
+  left: 0;
+  top: 1px;
 }
 
-.steps > li > * {
-  margin: 0;
+.steps > li > :first-child {
+  margin-top: 0;
+}
+
+.steps > li > :last-child {
+  margin-bottom: 0;
 }
 </style>

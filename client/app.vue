@@ -11,6 +11,7 @@
  */
 import { PortalSettingKey } from '~/constants/portalSettingKey'
 import type { HeadIconLink } from '~/types/headiconlink'
+import { useDocumentLanguage } from '~/composables/useDocumentLanguage'
 
 // `<html lang>` follows the active locale; error.vue does the same for the error page.
 useDocumentLanguage()

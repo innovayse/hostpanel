@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.12.1] - 2026-12-04
+
 ### Added
 
 - Free trials in the client portal and the admin panel (#81). A plan that offers a trial has **Start free trial**: the configure page starts it with no billing cycle and nothing to pay, and a guest signs in first and comes back. The portal marks a trial and its days left, and a running trial can be upgraded to paid early behind a confirmation. The admin service lists mark trials and filter them by trial state (`trialStatus` on the service list), a dashboard card lists the trials ending in the next 7 days (`GET /api/services/trials/expiring`), and a client's service page offers **Convert to paid** and **End trial**. The product form takes reminder days one at a time, shown as chips with a summary of the days the emails go out.

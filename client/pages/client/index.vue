@@ -1,5 +1,4 @@
 <template>
-  <!-- Never shown: the page only forwards to the dashboard. -->
   <span hidden />
 </template>
 

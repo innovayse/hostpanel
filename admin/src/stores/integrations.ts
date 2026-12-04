@@ -11,7 +11,8 @@ import { ref } from 'vue'
 import { useIntegrationsApi } from '@/composables/apis/useIntegrationsApi'
 import { runAction } from '@/lib/runAction'
 import { labelDetail, labelSummary } from '@/types/integrationmeta'
-import { IntegrationCategory, IntegrationCategoryName } from '@/types/integration'
+import { enumValueOf } from '@/lib/enumValue'
+import { INTEGRATION_CATEGORY_OF_NAME, IntegrationCategory, IntegrationCategoryName } from '@/types/integration'
 import { PluginType } from '@/types/plugin'
 import type {
   IntegrationConfigPayload,
@@ -20,15 +21,6 @@ import type {
   IntegrationTestResult,
   IntegrationWireDto,
 } from '@/types/integration'
-
-/** Maps backend category strings to frontend IntegrationCategory keys. */
-const CATEGORY_MAP: Record<string, IntegrationCategory> = {
-  [IntegrationCategoryName.PaymentGateways]: IntegrationCategory.Payments,
-  [IntegrationCategoryName.DomainRegistrars]: IntegrationCategory.Registrars,
-  [IntegrationCategoryName.Provisioning]: IntegrationCategory.Provisioning,
-  [IntegrationCategoryName.Email]: IntegrationCategory.Email,
-  [IntegrationCategoryName.FraudProtection]: IntegrationCategory.Fraud,
-}
 
 /**
  * The category a plugin of each type is listed under. A plugin's category name is free text from its
@@ -53,7 +45,8 @@ const PLUGIN_TYPE_CATEGORY: Record<PluginType, IntegrationCategory> = {
  */
 const normaliseCategory = (integration: IntegrationWireDto): IntegrationCategory => {
   const byType = integration.pluginType === null ? undefined : PLUGIN_TYPE_CATEGORY[integration.pluginType]
-  return byType ?? CATEGORY_MAP[integration.category] ?? integration.category
+  const named = enumValueOf(IntegrationCategoryName, integration.category)
+  return byType ?? (named === null ? undefined : INTEGRATION_CATEGORY_OF_NAME[named]) ?? integration.category
 }
 
 /** Manages the integrations summary list and the config of the integration being edited. */

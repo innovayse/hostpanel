@@ -119,6 +119,7 @@ import {
   SITE_TERMS_PATH,
   siteProductFamilyPath,
 } from '~/constants/siteRoutes'
+import { useAboutText } from '~/composables/useAboutText'
 import { useCatalogStore } from '~/stores/catalog'
 import type { FooterLink } from '~/types/footerlink'
 import { familyKey } from '~/utils/catalogGroups'
@@ -156,6 +157,9 @@ const { name: BRAND_NAME } = useSiteIdentity()
 /** Operator contact channels: email, phone as typed, phone for a `tel:` link, and address. */
 const { email: contactEmail, phone: contactPhone, phoneLink: contactPhoneLink, address: contactAddress } = useContactDetails()
 
+/** The operator's About story; an install that sets none has no About page, so no link to it either. */
+const { paragraphs: aboutParagraphs } = useAboutText()
+
 /** The public catalogue, source of the hosting plan groups. */
 const catalog = useCatalogStore()
 
@@ -192,7 +196,8 @@ const columns = computed<FooterColumn[]>(() => [
     key: 'company',
     title: t('footer.columns.company'),
     links: [
-      { key: 'about', label: t('footer.company.about'), to: localePath(SITE_ABOUT_PATH) },
+      // The About page forwards to contact when no story is set: a link labelled "About us" there would lie.
+      ...(aboutParagraphs.value.length > 0 ? [{ key: 'about', label: t('footer.company.about'), to: localePath(SITE_ABOUT_PATH) }] : []),
       { key: 'contact', label: t('footer.company.contact'), to: localePath(SITE_CONTACT_PATH) },
       { key: 'announcements', label: t('footer.company.announcements'), to: localePath(SITE_ANNOUNCEMENTS_PATH) },
     ],

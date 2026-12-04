@@ -4,7 +4,7 @@
  * @module composables/useAuthMode
  */
 
-import { CLIENT_LOGIN_PATH, SSO_AUTHORIZE_PATH } from '~/constants/clientRoutes'
+import { CLIENT_LOGIN_PATH, SSO_AUTHORIZE_PATH, UI_LOCALES_QUERY } from '~/constants/clientRoutes'
 import { AuthMode } from '~/types/authmode'
 
 /**
@@ -33,6 +33,7 @@ import { AuthMode } from '~/types/authmode'
 export const useAuthMode = () => {
   const config = useRuntimeConfig()
   const localePath = useLocalePath()
+  const { locale } = useI18n()
 
   /**
    * Active authentication mode. Falls back to `sso`, which is what
@@ -54,10 +55,13 @@ export const useAuthMode = () => {
    * CSRF state, and skipping it would produce an authorization request the
    * callback cannot complete.
    *
-   * Under `local` it is the localised `/client/login` page.
+   * Under `local` it is the localised `/client/login` page. Under `sso` the active language travels
+   * as `ui_locales`, so the provider's sign-in pages open in the language the visitor reads.
    */
   const signInHref = computed<string>(() =>
-    isSso.value ? SSO_AUTHORIZE_PATH : localePath(CLIENT_LOGIN_PATH))
+    isSso.value
+      ? `${SSO_AUTHORIZE_PATH}?${new URLSearchParams({ [UI_LOCALES_QUERY]: locale.value })}`
+      : localePath(CLIENT_LOGIN_PATH))
 
   return { mode, isSso, signInHref }
 }

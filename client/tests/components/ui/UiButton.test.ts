@@ -18,9 +18,10 @@ describe('UiButton', () => {
     expect(wrapper.text()).toBe('Save')
   })
 
-  it('never wraps its label, in every variant and size', () => {
+  it('wraps a long label on a phone and keeps it on one line from sm up, in every variant', () => {
     for (const variant of Object.values(UiButtonVariant)) {
-      expect(mountWithKit(UiButton, { props: { variant } }).classes()).toContain('whitespace-nowrap')
+      const classes = mountWithKit(UiButton, { props: { variant } }).classes()
+      expect(classes).toEqual(expect.arrayContaining(['max-w-full', 'whitespace-normal', 'break-words', 'sm:whitespace-nowrap']))
     }
   })
 

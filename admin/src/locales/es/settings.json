@@ -325,7 +325,7 @@
       "hint": "Para encabezados compactos y páginas de inicio de sesión; vacío usa la marca integrada"
     },
     "favicon": {
-      "label": "Favicon",
+      "label": "Icono del sitio (favicon)",
       "hint": "PNG, SVG, ICO — máximo 5 MB"
     },
     "remove": "Eliminar imagen"

@@ -135,6 +135,9 @@ const { t } = useI18n()
 /** Localised path builder from the i18n module. */
 const localePath = useLocalePath()
 
+// Nuxt renders this page instead of app.vue, so it sets `<html lang>` itself.
+useDocumentLanguage()
+
 /** Icon per status; any other status uses the generic cross. */
 const STATUS_ICONS: Record<ErrorStatus, Component> = {
   [ErrorStatus.NotFound]: Search,

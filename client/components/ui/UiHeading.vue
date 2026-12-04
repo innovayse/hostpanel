@@ -53,6 +53,11 @@ const SIZE_CLASSES: Record<UiHeadingSize, string> = {
 const tag = computed(() => 'h' + String(Number(props.level)))
 
 /** Class list of the heading. */
-const classes = computed(() =>
-  SIZE_CLASSES[(props.size as UiHeadingSize | undefined) ?? DEFAULT_SIZES[Number(props.level) as UiHeadingLevel]])
+const classes = computed(() => [
+  // A heading is often a flex item beside an icon: `min-w-0` lets it shrink below its longest word,
+  // and `break-words` with hyphenation breaks a word longer than a phone's width instead of pushing
+  // the page sideways (Armenian and Russian legal titles carry such words).
+  'min-w-0 break-words hyphens-auto',
+  SIZE_CLASSES[(props.size as UiHeadingSize | undefined) ?? DEFAULT_SIZES[Number(props.level) as UiHeadingLevel]]
+])
 </script>

@@ -24,6 +24,7 @@
   "navigation": "Navegación principal",
   "viewLoadFailed": "Esta página no se pudo cargar. Revisa tu conexión e inténtalo de nuevo.",
   "reload": "Recargar",
+  "pageLoadingSlow": "El servidor tarda más de lo habitual en responder. Seguimos intentándolo…",
   "localeLabels": {
     "en": "English",
     "hy": "Հայերեն",

@@ -24,6 +24,7 @@
   "navigation": "Main navigation",
   "viewLoadFailed": "This page could not be loaded. Check your connection and try again.",
   "reload": "Reload",
+  "pageLoadingSlow": "The server is taking longer than usual to answer. Still trying…",
   "localeLabels": {
     "en": "English",
     "hy": "Հայերեն",

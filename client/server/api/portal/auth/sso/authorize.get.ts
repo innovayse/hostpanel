@@ -10,16 +10,22 @@
  *
  * The page to return to is `returnTo`; the referring page is the fallback.
  *
+ * The sign-in pages are shown in the visitor's language: `ui_locales` (OIDC) is the `ui_locales`
+ * query when it names a portal language, otherwise the language of the page to return to
+ * (`/hy/terms` is Armenian). Without it a Russian or Armenian visitor signed in on English pages.
+ *
  * `prompt=none` is the silent probe (`server/middleware/sso-silent.ts`); it is recorded as a silent
  * attempt, any other request as an interactive one.
  *
  * @module server/api/portal/auth/sso/authorize.get
  */
 
-import { LOGIN_HINT_QUERY, RETURN_TO_QUERY } from '~/constants/clientRoutes'
+import { APP_LOCALES } from '~/constants/appLocales'
+import { LOGIN_HINT_QUERY, RETURN_TO_QUERY, UI_LOCALES_QUERY } from '~/constants/clientRoutes'
 import { readQueryString } from '~/server/utils/readQueryString'
 import { MAX_LOGIN_HINT_LENGTH, safeReturnPath, startSignonFlow } from '~/server/utils/signon-flow'
 import { SignonTransactionKind } from '~/types/signontransactionkind'
+import { localeOfPath } from '~/utils/returnPath'
 
 /** The `prompt` value that asks the provider to answer without showing any page. */
 const PROMPT_NONE = 'none'
@@ -30,6 +36,7 @@ export default defineEventHandler(async (event) => {
   const prompt = readQueryString(query.prompt)
   const loginHint = readQueryString(query[LOGIN_HINT_QUERY])
   const requestedReturnTo = readQueryString(query[RETURN_TO_QUERY])
+  const requestedLocale = readQueryString(query[UI_LOCALES_QUERY])
 
   // Save current page so callback can return here instead of always going to dashboard
   let returnTo = requestedReturnTo || ''
@@ -52,6 +59,14 @@ export default defineEventHandler(async (event) => {
   // The account the visitor arrived for. Capped: an address is never longer, and the value travels on in a URL.
   if (loginHint && loginHint.trim() && loginHint.length <= MAX_LOGIN_HINT_LENGTH) {
     params.set('login_hint', loginHint.trim())
+  }
+
+  // Only a portal language is passed on, never the raw query; with no page known there is no language to name.
+  const uiLocale = requestedLocale && APP_LOCALES.some(locale => locale === requestedLocale)
+    ? requestedLocale
+    : returnTo ? localeOfPath(returnTo) : ''
+  if (uiLocale) {
+    params.set('ui_locales', uiLocale)
   }
 
   return sendRedirect(event, `${ssoPublicUrl}/connect/authorize?${params}`, 302)

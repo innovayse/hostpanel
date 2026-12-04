@@ -53,6 +53,8 @@ If two-factor authentication is on, you are taken to the two-factor step. See [T
 </li>
 </Steps>
 
+With single sign-on, the sign-on pages open in the language you were reading the portal in, and opening `/client` takes you to your dashboard (after signing in, if needed). Browsing the public pages without a session shows them as they are: no sign-in notice is added. <Label type="sso" />
+
 ## Forgot your password <Label type="local" />
 
 <Steps>

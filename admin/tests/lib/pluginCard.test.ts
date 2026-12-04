@@ -48,9 +48,11 @@ const listed: PluginRegistryItemDto = {
 }
 
 describe('categoryLabel', () => {
-  it('translates a registry category and leaves a manifest label as written', () => {
+  it('translates a registry category and an integration group name, and leaves any other manifest label as written', () => {
     expect(categoryLabel(PluginCategory.Provisioning)).toBe('Provisioning')
-    expect(categoryLabel('Hosting / Provisioning')).toBe('Hosting / Provisioning')
+    expect(categoryLabel('Hosting / Provisioning')).toBe('Hosting panels')
+    expect(categoryLabel('Payment Gateways')).toBe('Payment gateways')
+    expect(categoryLabel('Billing helpers')).toBe('Billing helpers')
   })
 
   it('is what both mappers show, so an installed and a registry card read the same', () => {

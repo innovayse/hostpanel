@@ -35,6 +35,18 @@ export const IntegrationCategoryName = {
 /** One of the {@link IntegrationCategoryName} values. */
 export type IntegrationCategoryName = (typeof IntegrationCategoryName)[keyof typeof IntegrationCategoryName]
 
+/**
+ * The category each name the API groups integrations under stands for. A plugin manifest often declares one of
+ * these names as its display category, so the plugin screens translate it through the same key as the grid.
+ */
+export const INTEGRATION_CATEGORY_OF_NAME: Readonly<Record<IntegrationCategoryName, IntegrationCategory>> = {
+  [IntegrationCategoryName.PaymentGateways]: IntegrationCategory.Payments,
+  [IntegrationCategoryName.DomainRegistrars]: IntegrationCategory.Registrars,
+  [IntegrationCategoryName.Provisioning]: IntegrationCategory.Provisioning,
+  [IntegrationCategoryName.Email]: IntegrationCategory.Email,
+  [IntegrationCategoryName.FraudProtection]: IntegrationCategory.Fraud,
+}
+
 /** Closed set of integration slugs. */
 export const IntegrationSlug = {
   BankTransfer: 'bank-transfer',

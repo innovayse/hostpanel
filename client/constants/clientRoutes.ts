@@ -99,6 +99,12 @@ export const SIGN_IN_PROMPT_VALUE = 'required'
  */
 export const LOGIN_HINT_QUERY = 'authuser'
 
+/**
+ * The query parameter of the authorize route that names the language the sign-in pages are shown in.
+ * It carries the OIDC name and is passed on to the identity provider unchanged (`ui_locales`).
+ */
+export const UI_LOCALES_QUERY = 'ui_locales'
+
 /** The client pages that need no session; a path equal to one of these, or below it, is public. */
 export const CLIENT_PUBLIC_ROUTES: readonly string[] = [
   CLIENT_LOGIN_PATH,

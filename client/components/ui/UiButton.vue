@@ -119,7 +119,9 @@ const buttonClasses = computed(() => {
   // animating every property fades that outline in from the text colour, so a mouse press
   // flashes a visible outline the focus rules say only the keyboard may draw.
   // `ui-btn` and `ui-btn-<variant>` are template hooks: classic.css restyles them under .tpl-classic.
-  const base = 'ui-btn inline-flex items-center justify-center whitespace-nowrap font-medium transition duration-200 disabled:opacity-50 disabled:cursor-not-allowed'
+  // A label never grows wider than its container: on a phone a long one (a translated call to action)
+  // wraps, centred, instead of pushing the page sideways; from `sm` up a label keeps to one line.
+  const base = 'ui-btn inline-flex max-w-full items-center justify-center whitespace-normal break-words text-center sm:whitespace-nowrap font-medium transition duration-200 disabled:opacity-50 disabled:cursor-not-allowed'
   const width = props.fullWidth ? 'w-full' : ''
   const radius = props.pill ? 'rounded-full' : 'rounded-lg'
   // A bare button carries no palette: the screen owns it, and the offset ring (drawn in the page

@@ -240,7 +240,7 @@ describe('GET /api/portal/auth/sso/callback with attempts started side by side',
 
     const event = await returnFrom(second, { error: 'login_required', state: second.state }, second.cookies)
 
-    expect(event.redirectedTo).toBe('/pricing?signin=required')
+    expect(event.redirectedTo).toBe('/pricing')
     expect(event.deleted).toContain(second.cookieName)
     expect(event.deleted).not.toContain(first.cookieName)
   })
@@ -451,12 +451,12 @@ describe('GET /api/portal/auth/sso/callback when no attempt matches but the brow
 })
 
 describe('GET /api/portal/auth/sso/callback for an attempt that finds no session', () => {
-  it('returns a guest to the page they came from with the sign-in prompt when the SSO answers login_required', async () => {
+  it('returns a guest to the page they came from, unchanged and without the prompt, when a silent probe answers login_required', async () => {
     const attempt = startAttempt({}, '/pricing', SignonTransactionKind.Silent)
 
     const event = await returnFrom(attempt, { error: 'login_required', state: attempt.state })
 
-    expect(event.redirectedTo).toBe('/pricing?signin=required')
+    expect(event.redirectedTo).toBe('/pricing')
     expect(event.deleted).toEqual([attempt.cookieName, 'oauth_state', 'pkce_verifier', 'post_login_redirect', 'sso_silent_return'])
     expect(event.written['portal_session']).toBeUndefined()
     expect(backend.requests).toHaveLength(0)
@@ -467,7 +467,15 @@ describe('GET /api/portal/auth/sso/callback for an attempt that finds no session
 
     const event = await returnFrom(attempt, { error: 'login_required', state: attempt.state })
 
-    expect(event.redirectedTo).toBe('/hosting?authuser=a%40b.test&signin=required')
+    expect(event.redirectedTo).toBe('/hosting?authuser=a%40b.test')
+  })
+
+  it('flags the page with the sign-in prompt when an interactive sign-in finds no session', async () => {
+    const attempt = startAttempt({}, '/pricing')
+
+    const event = await returnFrom(attempt, { error: 'login_required', state: attempt.state })
+
+    expect(event.redirectedTo).toBe('/pricing?signin=required')
   })
 
   it('returns to the home page with the prompt when the attempt remembered no page', async () => {

@@ -25,8 +25,9 @@
  * audience, expiry, issue time and the attempt's `nonce`, see `server/utils/signon-oidc.ts`). When the
  * identity provider answers with an error instead of a code (a silent `prompt=none` probe that found
  * no session answers `login_required`), when the code is missing and when the code exchange fails,
- * the visitor is returned to the page they were on with the sign-in prompt flag
- * (`?signin=required`), so the page says they are not signed in and offers the sign-in. A callback
+ * the visitor is returned to the page they were on: after an interactive attempt with the sign-in
+ * prompt flag (`?signin=required`), so the page says they are not signed in and offers the sign-in;
+ * after a silent probe unchanged, since the visitor never asked to sign in. A callback
  * never answers with a JSON body, and never repeats what the provider said.
  *
  * Every outcome is logged once with a fixed reason code (`SignonFailureReason`); the code, the
@@ -49,6 +50,7 @@ import { issuerMatches, verifyIdToken } from '~/server/utils/signon-oidc'
 import { deleteTransaction, openTransaction } from '~/server/utils/signon-transaction'
 import { HttpMethod } from '~/types/httpmethod'
 import { SignonFailureReason } from '~/types/signonfailurereason'
+import { SignonTransactionKind } from '~/types/signontransactionkind'
 import { SignonTransactionStatus } from '~/types/signontransactionstatus'
 import { withSignInPrompt } from '~/utils/returnPath'
 
@@ -109,8 +111,13 @@ const reasonForLookup = (status: SignonTransactionStatus): SignonFailureReason =
 
 /**
  * Ends a sign-in attempt that will not produce a session and sends the visitor back to the page
- * they were on, flagged so it shows the sign-in prompt. A browser navigation must land on a page,
- * never on a JSON error body.
+ * they were on. A browser navigation must land on a page, never on a JSON error body.
+ *
+ * An interactive attempt (the visitor asked to sign in) comes back flagged, so the page shows the
+ * sign-in prompt. A silent probe comes back to the page exactly as it was asked for: the visitor
+ * asked for nothing, so a public page must neither grow a `?signin=required` query nor tell a first-time
+ * guest that they are "not signed in"; a page that needs a session sends them to sign in on its own.
+ * An attempt whose transaction is unknown is treated as interactive: nothing proves it was a probe.
  *
  * `sso_silent_tried` is deliberately left in place: it is the loop guard, and clearing it here would
  * send the very next page render straight back through /authorize. It carries a short TTL of its
@@ -119,11 +126,18 @@ const reasonForLookup = (status: SignonTransactionStatus): SignonFailureReason =
  * @param event - The callback request.
  * @param reason - Why the attempt ended, for the log.
  * @param returnTo - The page the attempt remembered, or null when none is known.
- * @returns The redirect to the page the visitor came from, with the sign-in prompt flag.
+ * @param kind - The kind of attempt that ended.
+ * @returns The redirect to the page the visitor came from, flagged when the attempt was interactive.
  */
-const endSignInAttempt = (event: H3Event, reason: SignonFailureReason, returnTo: string | null) => {
+const endSignInAttempt = (
+  event: H3Event,
+  reason: SignonFailureReason,
+  returnTo: string | null,
+  kind: SignonTransactionKind = SignonTransactionKind.Interactive
+) => {
   logEnded(reason)
-  return sendRedirect(event, withSignInPrompt(safeReturnPath(returnTo) ?? HOME_PATH), 302)
+  const page = safeReturnPath(returnTo) ?? HOME_PATH
+  return sendRedirect(event, kind === SignonTransactionKind.Silent ? page : withSignInPrompt(page), 302)
 }
 
 /**
@@ -174,17 +188,17 @@ export default defineEventHandler(async (event) => {
   // An answer that names another issuer was not sent by the provider this attempt went to; when the
   // provider cannot be asked who it is, the answer is refused as well.
   if (returnedIssuer !== undefined && !(await issuerMatches(returnedIssuer))) {
-    return endSignInAttempt(event, SignonFailureReason.IssuerMismatch, transaction.returnTo)
+    return endSignInAttempt(event, SignonFailureReason.IssuerMismatch, transaction.returnTo, transaction.kind)
   }
 
   // The provider answered with an error (a silent probe with no session answers `login_required`).
   if (error) {
-    return endSignInAttempt(event, SignonFailureReason.ProviderError, transaction.returnTo)
+    return endSignInAttempt(event, SignonFailureReason.ProviderError, transaction.returnTo, transaction.kind)
   }
 
   // A callback with no code is not a sign-in the provider finished.
   if (!code) {
-    return endSignInAttempt(event, SignonFailureReason.MissingCode, transaction.returnTo)
+    return endSignInAttempt(event, SignonFailureReason.MissingCode, transaction.returnTo, transaction.kind)
   }
 
   // Exchange code for tokens (server-to-server, uses internal SSO URL)
@@ -211,13 +225,13 @@ export default defineEventHandler(async (event) => {
     })
   } catch {
     // Neither the provider's error body nor the failure itself is kept: the reason code is all that is told.
-    return endSignInAttempt(event, SignonFailureReason.ExchangeFailed, transaction.returnTo)
+    return endSignInAttempt(event, SignonFailureReason.ExchangeFailed, transaction.returnTo, transaction.kind)
   }
 
   // An identity token that came back must belong to this attempt and this provider; one that does not
   // verify ends the attempt before any token is kept.
   if (tokenResponse.id_token !== undefined && !(await verifyIdToken(tokenResponse.id_token, transaction.nonce))) {
-    return endSignInAttempt(event, SignonFailureReason.InvalidIdToken, transaction.returnTo)
+    return endSignInAttempt(event, SignonFailureReason.InvalidIdToken, transaction.returnTo, transaction.kind)
   }
 
   const { access_token, refresh_token, expires_in } = tokenResponse

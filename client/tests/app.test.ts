@@ -88,20 +88,39 @@ const mountApp = () => mountWithKit(App, {
   },
 })
 
-/** What the app passes to `useHead` for the document: the language and the icon links. */
+/** What the app passes to `useHead` for the document language (through `useDocumentLanguage`). */
 interface AppHead {
   /** The attributes of `<html>`. */
   htmlAttrs: { lang: () => string }
+}
+
+/** What the app passes to `useHead` for its icon links. */
+interface AppIcons {
   /** The icon links. */
   link: Ref<Array<Record<string, string>>>
 }
 
 /**
- * Reads the object the app passed to `useHead` for the document: the language and the icon links.
+ * Reads the object the app passed to `useHead` for the document language.
  *
  * @returns The head input.
  */
 const headInput = () => documentHead<AppHead>(useHead)
+
+/**
+ * Reads the object the app passed to `useHead` for its icon links.
+ *
+ * @returns The head input carrying the links.
+ */
+const iconInput = (): AppIcons => {
+  const input = useHead.mock.calls
+    .map(([argument]) => argument)
+    .find((argument) => typeof argument === 'object' && argument !== null && 'link' in argument)
+  if (input === undefined) {
+    throw new Error('useHead was never called with link.')
+  }
+  return input as AppIcons
+}
 
 /**
  * Reads the structured data the app injected: the `@type` of each JSON-LD document, per injection.
@@ -204,7 +223,7 @@ describe('app.vue', () => {
 
     mountApp()
 
-    const hrefs = headInput().link.value.map((link) => link.href)
+    const hrefs = iconInput().link.value.map((link) => link.href)
     expect(hrefs).toContain('/uploads/branding/favicon/abc/favicon-32x32.png')
     expect(hrefs).toContain('/uploads/branding/favicon/abc/apple-touch-icon.png')
   })
@@ -214,7 +233,7 @@ describe('app.vue', () => {
 
     mountApp()
 
-    expect(headInput().link.value).toEqual([{ rel: 'icon', href: 'https://cdn.example.test/bare.png' }])
+    expect(iconInput().link.value).toEqual([{ rel: 'icon', href: 'https://cdn.example.test/bare.png' }])
   })
 
   it('passes type and sizes for the icons of an uploaded favicon', async () => {
@@ -222,6 +241,6 @@ describe('app.vue', () => {
 
     mountApp()
 
-    expect(headInput().link.value).toContainEqual({ rel: 'icon', href: '/uploads/branding/favicon/abc/favicon-32x32.png', type: 'image/png', sizes: '32x32' })
+    expect(iconInput().link.value).toContainEqual({ rel: 'icon', href: '/uploads/branding/favicon/abc/favicon-32x32.png', type: 'image/png', sizes: '32x32' })
   })
 })

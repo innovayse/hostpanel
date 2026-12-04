@@ -38,9 +38,7 @@ export type IntegrationCategoryName = (typeof IntegrationCategoryName)[keyof typ
 /** Closed set of integration slugs. */
 export const IntegrationSlug = {
   BankTransfer: 'bank-transfer',
-  Cpanel: 'cpanel',
   Smtp: 'smtp',
-  Maxmind: 'maxmind',
 } as const
 
 /** All valid integration slugs. */
@@ -271,24 +269,20 @@ export enum IntegrationFieldKey {
   Instructions = 'instructions',
   /** Bank transfer: days an invoice stays payable. */
   ExpiryDays = 'expiry_days',
-  /** Host name of a server (cPanel, SMTP). */
+  /** Host name of a server (SMTP). */
   Host = 'host',
-  /** Port of a server (cPanel, SMTP). */
+  /** Port of a server (SMTP). */
   Port = 'port',
-  /** Account user name (cPanel, SMTP). */
+  /** Account user name (SMTP). */
   Username = 'username',
   /** Account password (SMTP). */
   Password = 'password',
-  /** cPanel API token. */
+  /** API token of a provider. */
   ApiToken = 'api_token',
   /** SMTP sender address. */
   FromAddress = 'from_address',
   /** SMTP connection encryption. */
   Encryption = 'encryption',
-  /** Fraud screening account id. */
-  AccountId = 'account_id',
-  /** Fraud screening license key. */
-  LicenseKey = 'license_key',
 }
 
 /** Closed set of input kinds an integration configuration field can use; the strings are the API's enum names. */

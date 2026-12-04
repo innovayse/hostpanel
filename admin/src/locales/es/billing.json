@@ -46,6 +46,20 @@
     "refunded": "Reembolso enviado.",
     "topUpRefund": "Esta es una factura de recarga de crédito. Solo se puede reembolsar a mano, y el monto reembolsado se toma del saldo de crédito del cliente en el mismo paso. Un cliente que ya haya gastado el crédito deja el saldo corto, y el reembolso se rechaza."
   },
+  "invoicePendingRefunds": {
+    "title": "Reembolsos de pasarela aún no pagados",
+    "started": "Iniciado",
+    "lastChecked": "Última comprobación",
+    "resolved": "Resuelto",
+    "claimLink": "Enlace de cobro",
+    "openClaimLink": "Abrir enlace de cobro",
+    "checkNow": "Comprobar ahora",
+    "statusPending": "Pendiente",
+    "statusCompleted": "Completado",
+    "statusFailed": "Fallido",
+    "statusNeedsAttention": "Requiere atención",
+    "checked": "Reembolso comprobado."
+  },
   "invoiceSummaryTab": {
     "thisIsADraftInvoice": "Esta es una factura en borrador. El cliente no puede ver ni acceder a esta factura hasta que se publique.",
     "viewInvoices": "(Ver facturas)",
@@ -131,7 +145,42 @@
     "refund": "Reembolso",
     "credit": "Crédito",
     "pending": "Pendiente",
+    "reversal": "Reversión",
     "searchPlaceholder": "Buscar datos de pasarela o depuración"
+  },
+  "accountingFailures": {
+    "heading": "Fallos de contabilidad",
+    "subtitle": "Eventos de facturación que el plugin de contabilidad no pudo procesar. Corrija la causa y vuelva a intentar el envío.",
+    "searchPlaceholder": "Buscar por id de plugin",
+    "empty": "No hay envíos de contabilidad fallidos.",
+    "plugin": "Plugin",
+    "kind": "Evento",
+    "document": "Documento",
+    "attempts": "Intentos",
+    "lastError": "Último error",
+    "documentDeleted": "#{id} (eliminado)",
+    "creditNoteId": "Nota de crédito #{id}",
+    "confirmRetryTitle": "Reintentar envío",
+    "confirmRetryMessage": "¿Enviar este evento de nuevo al plugin {plugin}?",
+    "retried": "Reintento solicitado.",
+    "kindLabel": {
+      "InvoiceIssued": "Factura emitida",
+      "InvoiceUpdated": "Factura actualizada",
+      "InvoicePaid": "Factura pagada",
+      "InvoiceVoided": "Factura anulada",
+      "PaymentRecorded": "Pago registrado",
+      "PaymentReversed": "Pago revertido",
+      "Refunded": "Reembolsado",
+      "CreditNoteIssued": "Nota de crédito emitida",
+      "CreditNoteVoided": "Nota de crédito anulada",
+      "CreditNoteApplied": "Nota de crédito aplicada"
+    },
+    "error": {
+      "ACCOUNTING_PLUGIN_FAILED": "El plugin de contabilidad informó de un error.",
+      "ACCOUNTING_PLUGIN_TIMED_OUT": "El plugin de contabilidad no respondió a tiempo.",
+      "ACCOUNTING_ATTEMPT_ABANDONED": "Un intento anterior se interrumpió antes de terminar.",
+      "ACCOUNTING_DOCUMENT_UNAVAILABLE": "El documento ya no está disponible."
+    }
   },
   "renewals": {
     "heading": "Renovaciones próximas",
@@ -385,5 +434,8 @@
     "markUnpaid": "Marcar como no pagada",
     "markCancelled": "Marcar como cancelada",
     "downloadPdf": "Descargar PDF"
+  },
+  "invoiceTransactions": {
+    "reversed": "Revertido"
   }
 }

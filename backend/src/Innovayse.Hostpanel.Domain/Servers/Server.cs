@@ -44,6 +44,15 @@ public sealed class Server : BaseEntity, IAggregateRoot
     /// <summary>Gets the access hash (used by hosting panels for token-based auth).</summary>
     public string? AccessHash { get; private set; }
 
+    /// <summary>
+    /// Gets the stored form of <see cref="PluginSettings"/>, a JSON object, or <see langword="null"/> when the server has none.
+    /// The column is encrypted (see <c>ProtectedColumns</c>), because some values are secrets.
+    /// </summary>
+    public string? PluginSettingsJson { get; private set; }
+
+    /// <summary>Gets the values saved for the per-server fields the server's plugin declares.</summary>
+    public ServerPluginSettings PluginSettings => ServerPluginSettings.Parse(PluginSettingsJson);
+
     /// <summary>Gets whether SSL should be used when connecting to the server API.</summary>
     public bool UseSSL { get; private set; }
 
@@ -195,6 +204,22 @@ public sealed class Server : BaseEntity, IAggregateRoot
         {
             AccessHash = null;
         }
+    }
+
+    /// <summary>
+    /// Saves the per-server plugin settings: a filled value replaces the stored one, a blank one keeps it, a cleared key
+    /// removes it, and a key the plugin no longer declares is dropped. The caller has checked the values against the plugin's schema.
+    /// </summary>
+    /// <param name="declaredKeys">The keys the server's plugin declares; empty when the module has no plugin settings.</param>
+    /// <param name="changes">The values the form sent by key, or <see langword="null"/> for none.</param>
+    /// <param name="clears">The keys whose stored value the operator removed, or <see langword="null"/> for none.</param>
+    /// <exception cref="DomainRuleException">Thrown with <see cref="ServerErrors.PluginSettingsTooLong"/> when the values are too long to store.</exception>
+    public void ConfigurePluginSettings(
+        IReadOnlyCollection<string> declaredKeys,
+        IReadOnlyDictionary<string, string>? changes,
+        IReadOnlyCollection<string>? clears)
+    {
+        PluginSettingsJson = PluginSettings.Apply(changes, clears).Only(declaredKeys).Serialize();
     }
 
     /// <summary>

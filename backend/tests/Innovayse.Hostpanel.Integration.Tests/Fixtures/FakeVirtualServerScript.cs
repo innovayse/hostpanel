@@ -33,6 +33,10 @@ public sealed class FakeVirtualServerScript
     /// <summary>Gets or sets what the terminate operation answers.</summary>
     public PanelActionResult Terminate { get; set; } = PanelActionResult.Done();
 
+    /// <summary>Gets or sets what the scheduled terminate operation answers; by default the platform scheduled the removal for a month after the seed moment.</summary>
+    public ValueResult<VirtualServerTermination, PanelRefusalReason> ScheduledTerminate { get; set; } =
+        ValueResult<VirtualServerTermination, PanelRefusalReason>.Done(new VirtualServerTermination(TestMoments.Seeded.AddMonths(1)));
+
     /// <summary>Gets or sets what the change plan operation answers.</summary>
     public PanelActionResult ChangePlan { get; set; } = PanelActionResult.Done();
 
@@ -47,6 +51,9 @@ public sealed class FakeVirtualServerScript
 
     /// <summary>Gets or sets what the reboot operation answers.</summary>
     public PanelActionResult Reboot { get; set; } = PanelActionResult.Done();
+
+    /// <summary>Gets or sets what the force power off operation answers.</summary>
+    public PanelActionResult PowerOff { get; set; } = PanelActionResult.Done();
 
     /// <summary>Gets or sets what the rebuild operation answers; by default the platform applied the password it was sent.</summary>
     public ValueResult<VirtualServerRootPassword, PanelRefusalReason> Rebuild { get; set; } =
@@ -74,6 +81,11 @@ public sealed class FakeVirtualServerScript
     public ValueResult<IReadOnlyList<VirtualServerPlan>, PanelRefusalReason> Plans { get; set; } =
         ValueResult<IReadOnlyList<VirtualServerPlan>, PanelRefusalReason>.Done(
             [new VirtualServerPlan("Small", 1, 1024L * 1024 * 1024, 20L * 1024 * 1024 * 1024), new VirtualServerPlan("Large", null, null, null)]);
+
+    /// <summary>Gets or sets what the location list answers.</summary>
+    public ValueResult<IReadOnlyList<VirtualServerLocation>, PanelRefusalReason> Locations { get; set; } =
+        ValueResult<IReadOnlyList<VirtualServerLocation>, PanelRefusalReason>.Done(
+            [new VirtualServerLocation("eu-1", "Frankfurt, DE", "DE", "Frankfurt", ["Small"]), new VirtualServerLocation("us-1", "Newark, US", null, null, null)]);
 
     /// <summary>
     /// Gets or sets the pages the server listing answers: the first page for no cursor and page <c>n</c> for the cursor <c>n</c>, which

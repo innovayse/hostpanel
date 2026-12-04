@@ -1,8 +1,12 @@
 using Innovayse.Hostpanel.Application.Provisioning.Commands.ChangePackage;
 using Innovayse.Hostpanel.Application.Provisioning.Commands.ChangePassword;
+using Innovayse.Hostpanel.Application.Provisioning.Commands.ForcePowerOffService;
 using Innovayse.Hostpanel.Application.Provisioning.Commands.ProvisionService;
+using Innovayse.Hostpanel.Application.Provisioning.Commands.RebindLicence;
+using Innovayse.Hostpanel.Application.Provisioning.Commands.ReinstallService;
 using Innovayse.Hostpanel.Application.Provisioning.Commands.SyncServiceWithPanel;
 using Innovayse.Hostpanel.Application.Provisioning.Common;
+using Innovayse.Hostpanel.Application.Provisioning.Queries.GetLicence;
 using Innovayse.Hostpanel.Application.Provisioning.Queries.GetPanelLoginDetails;
 using Innovayse.Hostpanel.Application.Provisioning.Queries.GetPanelSsoUrl;
 using Innovayse.Hostpanel.Application.Provisioning.Queries.GetServiceCredentials;
@@ -46,8 +50,7 @@ public sealed class ProvisioningController : BaseApiController
     /// 204 on success; 400 with <c>VALIDATION_ERROR</c> for a non-positive id, or with
     /// <c>SERVICE_NOT_PENDING</c>; 401 without a session; 403 for a caller who is not staff; 404 with <c>SERVICE_NOT_FOUND</c> when the id names no service; 409 with
     /// <c>SERVICE_HOSTING_DETAILS_MISSING</c>, <c>PRODUCT_PACKAGE_MISSING</c> or <c>PRODUCT_SERVER_GROUP_REQUIRED</c> when the service or its
-    /// product is not ready to provision, <c>CPANEL_USERNAME_INVALID</c> or <c>CPANEL_DOMAIN_INVALID</c> when the panel would never accept
-    /// the stored username or domain, or <c>PROVISIONING_ACCOUNT_CONFLICT</c> when the panel holds
+    /// product is not ready to provision, or <c>PROVISIONING_ACCOUNT_CONFLICT</c> when the panel holds
     /// another account under the service's username, or the panel's own refusal (<c>PANEL_PACKAGE_UNKNOWN</c>,
     /// <c>PANEL_USERNAME_INVALID</c>, <c>PANEL_DOMAIN_INVALID</c>, <c>PANEL_PASSWORD_REJECTED</c>, <c>PANEL_LIMIT_REACHED</c>) from the
     /// plugin that serves the server; 502 with <c>PROVISIONING_UPSTREAM_FAILED</c> when the provider
@@ -95,6 +98,30 @@ public sealed class ProvisioningController : BaseApiController
         return HandleResult(outcome);
     }
 
+    /// <summary>Cuts the power of the virtual server behind an active client service at once, without a guest shutdown.</summary>
+    /// <param name="id">Client service primary key.</param>
+    /// <param name="ct">Cancellation token.</param>
+    /// <returns>
+    /// 204 when the power is cut or the server was already off; 400 with <c>SERVICE_NOT_ACTIVE</c>, <c>SERVICE_NOT_PROVISIONED</c>,
+    /// <c>SERVICE_HOSTING_ACCOUNT_REMOVED</c> or <c>SERVICE_NO_SERVER_ASSIGNED</c> when the service is not a server to act on;
+    /// 401 without a session; 403 for a caller who is not staff; 404 with <c>SERVICE_NOT_FOUND</c>; 409 with
+    /// <c>SERVICE_NOT_VIRTUAL_SERVER</c>, <c>PANEL_OPERATION_NOT_SUPPORTED</c> when the plugin does not support it, or a panel code;
+    /// 502 with <c>SERVICE_VIRTUAL_SERVER_UPSTREAM_FAILED</c> when the platform fails; 429 when the rate limit is hit.
+    /// </returns>
+    [HttpPost("{id:int}/force-power-off")]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
+    [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status403Forbidden)]
+    [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status404NotFound)]
+    [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status409Conflict)]
+    [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status502BadGateway)]
+    public async Task<IActionResult> ForcePowerOffAsync(int id, CancellationToken ct)
+    {
+        var outcome = await _bus.InvokeAsync<Result>(new ForcePowerOffServiceCommand(id), ct);
+        return HandleResult(outcome);
+    }
+
     /// <summary>Unsuspends a suspended hosting service on the provider, then on the platform.</summary>
     /// <param name="id">Client service primary key.</param>
     /// <param name="ct">Cancellation token.</param>
@@ -137,6 +164,53 @@ public sealed class ProvisioningController : BaseApiController
     public async Task<IActionResult> TerminateAsync(int id, [FromBody] TerminateServiceCommand command, CancellationToken ct)
     {
         var outcome = await _bus.InvokeAsync<Result>(command with { ServiceId = id }, ct);
+        return HandleResult(outcome);
+    }
+
+    /// <summary>Reads the licence behind a licence service live from the vendor. The licence key is never returned.</summary>
+    /// <param name="id">Client service primary key.</param>
+    /// <param name="ct">Cancellation token.</param>
+    /// <returns>
+    /// 200 with the licence; 400 with <c>VALIDATION_ERROR</c>, <c>SERVICE_NOT_ACTIVE</c>, <c>SERVICE_NOT_PROVISIONED</c> or
+    /// <c>SERVICE_NO_SERVER_ASSIGNED</c>; 401 without a session; 403 for a caller who is not staff; 404 with <c>SERVICE_NOT_FOUND</c>;
+    /// 409 with <c>SERVICE_NOT_LICENCE</c>, <c>LICENCE_PRODUCT_MISSING</c> or a panel code; 502 with <c>SERVICE_LICENCE_UPSTREAM_FAILED</c>, <c>PANEL_ACCESS_DENIED</c> or <c>PANEL_REFUSED</c>; 503 with <c>PANEL_PLUGIN_UNAVAILABLE</c> when the plugin is switched off or not configured.
+    /// </returns>
+    [HttpGet("{id:int}/licence")]
+    [ProducesResponseType(typeof(LicenceDto), StatusCodes.Status200OK)]
+    [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status403Forbidden)]
+    [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status404NotFound)]
+    [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status409Conflict)]
+    [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status502BadGateway)]
+    [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status503ServiceUnavailable)]
+    public async Task<IActionResult> GetLicenceAsync(int id, CancellationToken ct)
+    {
+        var outcome = await _bus.InvokeAsync<Result<LicenceDto>>(new GetLicenceQuery(id), ct);
+        return HandleResult(outcome);
+    }
+
+    /// <summary>Moves the licence behind an Active licence service to another IP address or host name.</summary>
+    /// <param name="id">Client service primary key.</param>
+    /// <param name="command">The new address.</param>
+    /// <param name="ct">Cancellation token.</param>
+    /// <returns>
+    /// 200 with the licence as it is bound now; 400 with <c>VALIDATION_ERROR</c>, <c>LICENCE_BINDING_INVALID</c> or <c>SERVICE_NOT_ACTIVE</c>;
+    /// 401 without a session; 403 for a caller who is not staff; 404 with <c>SERVICE_NOT_FOUND</c>; 409 with <c>SERVICE_NOT_LICENCE</c>,
+    /// <c>PANEL_ADDRESS_INVALID</c>, <c>PANEL_ADDRESS_TAKEN</c> or another panel code; 502 with <c>SERVICE_LICENCE_UPSTREAM_FAILED</c>, <c>PANEL_ACCESS_DENIED</c> or <c>PANEL_REFUSED</c>; 503 with <c>PANEL_PLUGIN_UNAVAILABLE</c> when the plugin is switched off or not configured.
+    /// </returns>
+    [HttpPost("{id:int}/licence/rebind")]
+    [ProducesResponseType(typeof(LicenceDto), StatusCodes.Status200OK)]
+    [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status403Forbidden)]
+    [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status404NotFound)]
+    [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status409Conflict)]
+    [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status502BadGateway)]
+    [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status503ServiceUnavailable)]
+    public async Task<IActionResult> RebindLicenceAsync(int id, [FromBody] RebindLicenceCommand command, CancellationToken ct)
+    {
+        var outcome = await _bus.InvokeAsync<Result<LicenceDto>>(command with { ServiceId = id }, ct);
         return HandleResult(outcome);
     }
 
@@ -214,6 +288,31 @@ public sealed class ProvisioningController : BaseApiController
     public async Task<IActionResult> ChangePasswordAsync(int id, [FromBody] ChangePasswordCommand command, CancellationToken ct)
     {
         var outcome = await _bus.InvokeAsync<Result>(command with { ServiceId = id }, ct);
+        return HandleResult(outcome);
+    }
+
+    /// <summary>Reinstalls the hosting account of a service from its package, keeping the account. Destructive: the account's data is rebuilt.</summary>
+    /// <param name="id">Client service primary key.</param>
+    /// <param name="ct">Cancellation token.</param>
+    /// <returns>
+    /// 204 on success or when the panel accepted the reinstall; 400 with <c>VALIDATION_ERROR</c>, <c>SERVICE_NOT_ACTIVE</c>, <c>SERVICE_NOT_PROVISIONED</c>,
+    /// <c>SERVICE_HOSTING_ACCOUNT_REMOVED</c> or <c>SERVICE_NO_SERVER_ASSIGNED</c>; 401 without a session; 403 for a caller who is not
+    /// staff; 404 with <c>SERVICE_NOT_FOUND</c>; 409 with a panel code (<c>PANEL_OPERATION_NOT_SUPPORTED</c> when the panel cannot
+    /// reinstall, <c>PANEL_ACCOUNT_NOT_FOUND</c>); 502 with <c>SERVICE_REINSTALL_UPSTREAM_FAILED</c>, <c>PANEL_ACCESS_DENIED</c> or
+    /// <c>PANEL_REFUSED</c>; 503 with <c>PANEL_PLUGIN_UNAVAILABLE</c>; 429 when the rate limit is hit.
+    /// </returns>
+    [HttpPost("{id:int}/reinstall")]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
+    [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status403Forbidden)]
+    [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status404NotFound)]
+    [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status409Conflict)]
+    [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status502BadGateway)]
+    [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status503ServiceUnavailable)]
+    public async Task<IActionResult> ReinstallAsync(int id, CancellationToken ct)
+    {
+        var outcome = await _bus.InvokeAsync<Result>(new ReinstallServiceCommand(id), ct);
         return HandleResult(outcome);
     }
 

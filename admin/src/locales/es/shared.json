@@ -94,6 +94,7 @@
   "companyName": "Nombre de la empresa",
   "acmeInc": "Acme Inc.",
   "phone": "Teléfono",
+  "phoneNeedsUpdate": "Este número de teléfono no tiene un formato internacional válido. Actualícelo; el formulario se sigue guardando mientras no se modifique.",
   "language": "Idioma",
   "default": "Predeterminado",
   "suite100": "Suite 100",
@@ -200,7 +201,7 @@
     "hostingUser": "account_user",
     "tld": "com",
     "internalPath": "/order/product",
-    "tagManagerId": "GTM-XXXXXXX",
+    "analyticsScriptUrl": "https://analytics.example.com/script.js",
     "colorHex": "#06b6d4"
   },
   "recordDeleted": "Registro eliminado.",

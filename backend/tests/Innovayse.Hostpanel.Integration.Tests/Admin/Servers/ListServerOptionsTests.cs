@@ -84,13 +84,13 @@ public sealed class ListServerOptionsTests(IntegrationTestFactory factory) : ICl
         var admin = await ServersTestSeeds.AdminClientAsync(factory);
         var token = PagedListReads.UniqueToken();
         var second = await ServersTestSeeds.SeedServerAsync(factory, $"{token}-second", TestPanelModules.Second);
-        var cpanel = await ServersTestSeeds.CreateServerAsync(admin, $"{token}-cpanel");
+        var primary = await ServersTestSeeds.CreateServerAsync(admin, $"{token}-primary");
 
         var onlySecond = await ReadAsync(admin, $"{Route}?module={TestPanelModules.Second}");
-        var onlyCPanel = await ReadAsync(admin, $"{Route}?module=CPanel");
+        var onlyPrimary = await ReadAsync(admin, $"{Route}?module={TestPanelModules.Primary}");
 
-        onlySecond.Select(r => r.GetProperty("id").GetInt32()).Should().Contain(second).And.NotContain(cpanel);
-        onlyCPanel.Select(r => r.GetProperty("id").GetInt32()).Should().Contain(cpanel).And.NotContain(second);
+        onlySecond.Select(r => r.GetProperty("id").GetInt32()).Should().Contain(second).And.NotContain(primary);
+        onlyPrimary.Select(r => r.GetProperty("id").GetInt32()).Should().Contain(primary).And.NotContain(second);
     }
 
     /// <summary>A module that is not a well formed id (a space, a slash) is refused with 400 naming the field.</summary>

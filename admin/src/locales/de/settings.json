@@ -53,13 +53,37 @@
       "label": "Kontakttelefon",
       "hint": "+1 555 000 0000"
     },
-    "contactWhatsapp": {
-      "label": "WhatsApp-Nummer",
-      "hint": "+1 555 000 0000"
-    },
-    "contactTelegram": {
-      "label": "Telegram-Name",
-      "hint": "{'@'}example"
+    "contactChannels": {
+      "description": "Wege, wie Besucher Sie erreichen: schwebende Schaltflächen, die Kontaktseite und die Fußzeile. Bis zu {max} Einträge. Die Adresse muss mit https://, mailto: oder tel: beginnen. Ein im Chat vorausgefüllter Text gehört in die Adresse, die Ihr Dienst Ihnen gibt.",
+      "empty": "Noch keine Kanäle. Fügen Sie einen hinzu, um ihn im Shop anzuzeigen.",
+      "label": "Bezeichnung",
+      "labelHint": "Schreiben Sie uns",
+      "icon": "Symbol",
+      "icons": {
+        "chat": "Chat",
+        "phone": "Telefon",
+        "mail": "E-Mail",
+        "message": "Nachricht",
+        "send": "Senden",
+        "globe": "Globus",
+        "map-pin": "Kartenmarkierung",
+        "calendar": "Kalender"
+      },
+      "url": "Adresse",
+      "urlHint": "https://example.com/chat",
+      "hint": "Hinweis (optional)",
+      "hintHint": "Wird beim Darüberfahren angezeigt und von Screenreadern vorgelesen",
+      "moveUp": "Nach oben",
+      "moveDown": "Nach unten",
+      "remove": "Kanal entfernen",
+      "add": "Kanal hinzufügen",
+      "full": "Die Liste enthält höchstens {max} Kanäle.",
+      "problems": {
+        "label": "Geben Sie eine Bezeichnung mit höchstens 60 Zeichen ein.",
+        "url": "Geben Sie eine Adresse ein, die mit https://, mailto: oder tel: beginnt, ohne Leerzeichen.",
+        "urlTooLong": "Die Adresse ist zu lang (höchstens 500 Zeichen).",
+        "hint": "Der Hinweis darf höchstens 200 Zeichen lang sein."
+      }
     },
     "contactAddress": {
       "label": "Adresse",
@@ -93,7 +117,7 @@
     "groups": {
       "figures": "Kennzahlen",
       "contacts": "Kontakte",
-      "messengers": "Messenger",
+      "channels": "Kontaktkanäle",
       "address": "Adresse und Öffnungszeiten",
       "company": "Unternehmen"
     },
@@ -344,10 +368,10 @@
   "trackingChat": {
     "title": "Tracking & Chat",
     "description": "Dienste von Drittanbietern, mit denen der Storefront kommuniziert. Es wird nichts geladen, bis es hier konfiguriert ist.",
-    "gtm": {
-      "label": "Google-Tag-Manager-Container",
-      "hint": "Wird erst geladen, nachdem ein Besucher alle Cookies akzeptiert hat. Leer lädt gar kein Tag.",
-      "title": "Tag Manager"
+    "analytics": {
+      "title": "Analyse-Skript",
+      "label": "Adresse des Analyse-Skripts",
+      "hint": "https://-Adresse des Skripts. Wird erst geladen, nachdem ein Besucher alle Cookies akzeptiert hat; ihr Ursprung muss in der Edge-CSP erlaubt sein (EDGE_CLIENT_CSP_SOURCES). Leer lädt nichts."
     },
     "chat": {
       "title": "Live-Chat",
@@ -456,6 +480,15 @@
     "maxActiveServicesPlaceholder": "Unbegrenzt",
     "onePerClient": "Eines pro Kunde",
     "onePerClientHint": "Ein Kunde, der bereits einen aktiven Service dieses Produkts hat, kann es nicht erneut bestellen.",
+    "panelOptions": "Panel-Optionen",
+    "panelOptionsHint": "Werte, die bei jedem neuen Konto an das Control-Panel-Plugin übergeben werden, ein Schlüssel=Wert pro Zeile, mit den Schlüsseln, die das Plugin dokumentiert (zum Beispiel eine Vorlage oder Limits).",
+    "panelOptionsPlaceholder": "template=5",
+    "clientMayReinstall": "Kunde darf neu installieren",
+    "clientMayReinstallHint": "Zeigt im Kundenbereich eine Aktion zum Neuinstallieren. Eine Neuinstallation löscht die Daten des Kontos.",
+    "allowClientForcePowerOff": "Kunde darf Ausschalten erzwingen",
+    "allowClientForcePowerOffHint": "Zeigt im Kundenbereich die Aktion „Ausschalten erzwingen“, wenn die Plattform sie unterstützt. Der Strom wird ohne Herunterfahren getrennt, nicht gespeicherte Daten können verloren gehen. Mitarbeiter können sie immer nutzen.",
+    "provisionAsReseller": "Als Reseller einrichten",
+    "provisionAsResellerHint": "Richtet ein Reseller-Konto, das eigene Benutzerkonten besitzen kann, statt eines gewöhnlichen Kontos ein. Nur bei Panels mit Reseller-Unterstützung verfügbar.",
     "createProduct": "Produkt erstellen",
     "sharedHosting": "Shared Hosting",
     "dedicated": "Dedicated",
@@ -474,7 +507,32 @@
     "imageHint": "Das Betriebssystem-Image, aus dem ein neuer Server erstellt wird.",
     "noImage": "Kein Image",
     "rebuildImages": "Images für die Neuinstallation durch den Kunden",
-    "rebuildImagesHint": "Wählen Sie die Images, aus denen ein Kunde seinen Server neu installieren darf. Ohne Auswahl sind alle Images der Plattform erlaubt."
+    "rebuildImagesHint": "Wählen Sie die Images, aus denen ein Kunde seinen Server neu installieren darf. Ohne Auswahl sind alle Images der Plattform erlaubt.",
+    "locations": "Standorte",
+    "locationsHint": "Wählen Sie, wo ein Server erstellt werden darf. Keiner überlässt es der Plattform, einer legt ihn fest, mehrere lassen den Kunden bei der Bestellung wählen. Ein Standort, der den gewählten Tarif nicht anbietet, kann nicht gewählt werden.",
+    "certificate": "TLS-Zertifikat",
+    "certificateProduct": "Zertifikatsprodukt",
+    "certificateProductHint": "Das Produkt der Zertifizierungsstelle, das ein Kunde erhält. Die Servergruppe oben enthält die Konten der Zertifizierungsstelle, über die die Zertifikate gekauft werden.",
+    "selectACertificateProduct": "Zertifikatsprodukt auswählen",
+    "certificateProductId": "Zertifikatsprodukt-ID",
+    "certificateProductIdHint": "Die Produkt-ID der Zertifizierungsstelle. Sie wird von Hand eingegeben, weil die Produkte der Servergruppe nicht aufgelistet werden konnten.",
+    "certificateNeedsServerGroup": "Wählen Sie eine Servergruppe mit Konten einer Zertifizierungsstelle, um das Produkt aus deren Liste auszuwählen.",
+    "certificateServer": "Zertifikatsserver",
+    "certificateServerHint": "Das Konto der Zertifizierungsstelle, bei dem dieses Produkt seine Zertifikate bestellt.",
+    "selectACertificateServer": "Zertifikatsserver auswählen",
+    "certificateServerMissing": "Server #{id} (nicht mehr in dieser Gruppe)",
+    "certificateChooseServerFirst": "Wählen Sie den Zertifikatsserver, um das Produkt aus der Liste der Zertifizierungsstelle zu wählen.",
+    "certificateMaxSans": "Bis zu {count} Namen",
+    "certificateTerms": "Laufzeiten in Monaten: {terms}",
+    "certificateCost": "Kosten: {amount}",
+    "licence": "Lizenz",
+    "licenceProduct": "Lizenzprodukt",
+    "licenceProductHint": "Das Produkt des Anbieters, das der Kunde erhält. Die Servergruppe oben enthält die Reseller-Konten, mit denen die Lizenzen gekauft werden.",
+    "selectALicenceProduct": "Lizenzprodukt auswählen",
+    "licenceProductId": "Lizenzprodukt-ID",
+    "licenceProductIdHint": "Die Produkt-ID des Anbieters. Sie wird von Hand eingegeben, weil die Produkte der Servergruppe nicht aufgelistet werden konnten.",
+    "licenceBindings": "Bindbar an: {kinds}",
+    "licenceNeedsServerGroup": "Wählen Sie eine Servergruppe mit Lizenz-Reseller-Konten, um das Produkt aus der Liste des Anbieters zu wählen."
   },
   "emailTemplates": {
     "emailTemplates": "E-Mail-Vorlagen",
@@ -520,10 +578,17 @@
       "email-campaign": "E-Mail-Kampagne",
       "gateway-payment-credited-admin": "Gateway-Zahlung gutgeschrieben (Mitarbeiter)",
       "gateway-payment-reversed-admin": "Gateway-Zahlung zurückgebucht (Mitarbeiter)",
+      "gateway-reversal-surplus-shortfall-admin": "Rückbuchung nicht vom Guthaben gedeckt (Mitarbeiter)",
       "gateway-payment-stalled-admin": "Gateway-Zahlung hängt fest (Mitarbeiter)",
       "gateway-payment-without-reference-admin": "Gateway-Zahlung ohne Referenz (Mitarbeiter)",
+      "invoice-payment-reversed": "Rechnungszahlung rückgängig gemacht",
       "invoice-renewal-reminder": "Erinnerung an Verlängerungsrechnung",
       "order-rejected": "Bestellung abgelehnt",
+      "pending-gateway-refund-attention-admin": "Erstattung erfordert Aufmerksamkeit (Mitarbeiter)",
+      "pending-gateway-refund-completed": "Erstattung ausgezahlt",
+      "pending-gateway-refund-created": "Erstattung unterwegs",
+      "pending-gateway-refund-failed": "Erstattung nicht ausgezahlt",
+      "pending-gateway-refund-overdue-admin": "Erstattung überfällig (Mitarbeiter)",
       "plugin-change-ended-admin": "Plugin-Änderung abgeschlossen (Mitarbeiter)",
       "service-termination-failed-admin": "Beendigung des Services fehlgeschlagen (Mitarbeiter)",
       "user-email-change": "Bestätigung der E-Mail-Änderung",
@@ -549,7 +614,8 @@
     "typeDigital": "Digital",
     "typeOther": "Sonstiges",
     "typeVps": "VPS",
-    "typeSsl": "SSL"
+    "typeSsl": "SSL",
+    "typeLicence": "Lizenz"
   },
   "productBundles": {
     "subtitle": "Mehrere Produkte als ein Angebot verkaufen, optional mit Domainregistrierung und Rabatt.",
@@ -763,6 +829,10 @@
         "title": "E-Mail-Vorlagen",
         "description": "Die Nachrichten, die das Panel an Kunden und Mitarbeiter sendet."
       },
+      "notificationChannels": {
+        "title": "Benachrichtigungskanäle",
+        "description": "Welche Ereignisse die Kanäle der Mitarbeiter erreichen, und in welcher Sprache."
+      },
       "fraud": {
         "title": "Betrugsschutz",
         "description": "Bestellprüfung, Sperrlisten und das Betrugsprotokoll."
@@ -799,6 +869,37 @@
       "Indian": "Indischer Ozean",
       "Pacific": "Pazifischer Ozean",
       "UTC": "UTC"
+    }
+  },
+  "certificates": {
+    "title": "Zertifikate",
+    "description": "Wie der Host verkaufte SSL-Zertifikate behandelt, wenn ein Zertifikatsdienst beendet wird. Eine noch nicht ausgestellte Bestellung wird immer storniert.",
+    "revokeOnTermination": {
+      "label": "Ausgestelltes Zertifikat bei Beendigung",
+      "warning": "Ein Widerruf kann nicht rückgängig gemacht werden, und die Zertifizierungsstelle erstattet meist nichts. Jede Änderung dieser Auswahl wird im Aktivitätsprotokoll festgehalten.",
+      "options": {
+        "default": "Server-Standard",
+        "revoke": "Widerrufen",
+        "keep": "Behalten"
+      },
+      "optionDescriptions": {
+        "default": "Folgt der Serverkonfiguration (Certificates:RevokeOnTermination), die das Zertifikat ohne Einstellung behält.",
+        "revoke": "Das ausgestellte Zertifikat wird bei der Zertifizierungsstelle widerrufen.",
+        "keep": "Das ausgestellte Zertifikat bleibt bis zum Ablauf gültig."
+      }
+    }
+  },
+  "notSeededNoEnv": "Die Einstellung {key} wurde noch nicht angelegt und kann daher hier nicht geändert werden.",
+  "externalSignIn": {
+    "title": "Anmeldung über externe Anbieter",
+    "description": "Wie sich Kunden über einen Identitätsanbieter anmelden dürfen, den ein Plugin bereitstellt. Beide Optionen sind aus, bis Sie sie einschalten.",
+    "registration": {
+      "label": "Konten bei der Anmeldung erstellen",
+      "hint": "Einem neuen Besucher erlauben, per Anbieter-Anmeldung ein Konto zu erstellen, wenn der Anbieter die E-Mail-Adresse bestätigt hat."
+    },
+    "emailLink": {
+      "label": "Konten per E-Mail-Übereinstimmung verknüpfen",
+      "hint": "Eine Anmeldung mit dem bestehenden Konto derselben E-Mail verknüpfen, wenn der Anbieter die Adresse bestätigt hat. Nur für Anbieter einschalten, deren E-Mail-Prüfung Sie vertrauen."
     }
   }
 }

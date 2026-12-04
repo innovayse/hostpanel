@@ -25,6 +25,15 @@ const starter: PortalProduct = {
   id: 2, groupId: 1, name: 'Starter', description: 'Small sites<br />✔ 5 GB SSD<br />✔ 10 Emails', pricing: { monthly: 5, annual: 50 },
 }
 
+/** The BFF path of the locations the product lets the client choose from. */
+const LOCATIONS_PATH = '/api/portal/public/products/2/locations'
+
+/** Two locations a virtual server product lets the client choose from. */
+const twoLocations = [
+  { id: 'loc-fra', name: 'Frankfurt', countryCode: 'DE', city: 'Frankfurt', availablePlans: null },
+  { id: 'loc-ams', name: 'Amsterdam', countryCode: 'NL', city: null, availablePlans: null },
+]
+
 /** The `navigateTo` spy of the current test. */
 let navigate: ReturnType<typeof vi.fn>
 
@@ -56,6 +65,7 @@ describe('configure page', () => {
       [`GET ${CatalogPath.Products}`]: { body: [starter] },
       [`GET ${CatalogPath.ProductGroups}`]: { body: [{ id: 1, name: 'Web Hosting', productCount: 1 }] },
       [`GET ${CatalogPath.BillingCurrencies}`]: { body: [USD_CURRENCY] },
+      [`GET ${LOCATIONS_PATH}`]: { body: [] },
     }
     stub = await startTransport(routeTable(table))
   })
@@ -106,6 +116,65 @@ describe('configure page', () => {
 
     expect(useCartStore().items[0]).toMatchObject({ pid: 2, name: 'Starter', billingcycle: 'annual', amount: 50, currency: 'USD' })
     expect(navigate).toHaveBeenCalledWith('/en/checkout')
+  })
+
+  it('shows no location choice for a product that does not let the client choose, and adds the line without one', async () => {
+    const wrapper = await mountConfigure()
+
+    expect(wrapper.find('[data-testid="configure-locations"]').exists()).toBe(false)
+    await wrapper.find('[data-testid="configure-continue"]').trigger('click')
+
+    expect(useCartStore().items[0]?.locationId).toBeUndefined()
+  })
+
+  it('waits for a location when the product lets the client choose, then puts the chosen one on the cart line', async () => {
+    table[`GET ${LOCATIONS_PATH}`] = { body: twoLocations }
+    const wrapper = await mountConfigure()
+
+    expect(wrapper.find('[data-testid="configure-location-loc-fra"]').text()).toContain('Frankfurt')
+    expect(wrapper.find('[data-testid="configure-continue"]').attributes('disabled')).toBeDefined()
+    await wrapper.find('[data-testid="configure-continue"]').trigger('click')
+    expect(useCartStore().items).toEqual([])
+
+    await wrapper.find('[data-testid="configure-location-loc-ams"]').trigger('click')
+    await wrapper.find('[data-testid="configure-continue"]').trigger('click')
+
+    expect(useCartStore().items[0]).toMatchObject({ pid: 2, locationId: 'loc-ams', locationName: 'Amsterdam' })
+    expect(navigate).toHaveBeenCalledWith('/en/checkout')
+  })
+
+  it('keeps Continue off with a notice when the locations cannot be read', async () => {
+    table[`GET ${LOCATIONS_PATH}`] = { status: 502, body: { type: 'SERVICE_VIRTUAL_SERVER_UPSTREAM_FAILED', detail: 'Failed.' } }
+    const wrapper = await mountConfigure()
+
+    expect(wrapper.find('[data-testid="configure-locations-unavailable"]').exists()).toBe(true)
+    await wrapper.find('[data-testid="configure-continue"]').trigger('click')
+
+    expect(useCartStore().items).toEqual([])
+  })
+
+  it('waits for the address of a licence and puts it on the cart line', async () => {
+    table[`GET ${CatalogPath.Products}`] = { body: [{ ...starter, type: ProductType.Licence }] }
+    const wrapper = await mountConfigure()
+
+    expect(wrapper.find('[data-testid="configure-continue"]').attributes('disabled')).toBeDefined()
+    await wrapper.find('[data-testid="configure-continue"]').trigger('click')
+    expect(useCartStore().items).toEqual([])
+
+    await wrapper.find('[data-testid="configure-licence-binding"]').setValue('  203.0.113.7 ')
+    await wrapper.find('[data-testid="configure-continue"]').trigger('click')
+
+    expect(useCartStore().items[0]).toMatchObject({ pid: 2, productType: ProductType.Licence, licenceBinding: '203.0.113.7' })
+    expect(navigate).toHaveBeenCalledWith('/en/checkout')
+  })
+
+  it('adds a line that is not a licence without an address', async () => {
+    const wrapper = await mountConfigure()
+
+    expect(wrapper.find('[data-testid="configure-licence"]').exists()).toBe(false)
+    await wrapper.find('[data-testid="configure-continue"]').trigger('click')
+
+    expect(useCartStore().items[0]?.licenceBinding).toBeUndefined()
   })
 
   it('answers an unknown product with a notice and does not add anything', async () => {

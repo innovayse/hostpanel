@@ -51,6 +51,7 @@ const pendingOrder = {
       lastFulfilmentAttemptAt: null,
       canRetry: false,
       canClose: false,
+      locationId: null,
     },
   ],
 }

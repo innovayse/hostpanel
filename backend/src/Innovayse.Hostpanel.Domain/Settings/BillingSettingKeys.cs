@@ -69,6 +69,24 @@ public static class BillingSettingKeys
     public const string RateProvider = "billing.exchange_rates.provider";
 
     /// <summary>
+    /// The payment modules allowed to charge an invoice in another currency the panel offers when they cannot charge the
+    /// invoice currency itself, converted at the panel's exchange rate locked when the payment starts: comma-separated plugin
+    /// ids. Empty by default, so no gateway converts until the operator allows it.
+    /// </summary>
+    public const string GatewayCurrencyConversionModules = "billing.gateway.currency_conversion_modules";
+
+    /// <summary>
+    /// The oldest an exchange rate may be, in hours, for a gateway payment to be converted at it: when the invoice currency's
+    /// rate or the charge currency's rate was last updated longer ago than this (or never), the conversion is refused and the
+    /// gateway is not offered for that invoice. A whole number of hours from 1 to 720; seeded 48, so a missed daily refresh is
+    /// tolerated but a stalled one is not.
+    /// </summary>
+    public const string GatewayCurrencyConversionMaxRateAgeHours = "billing.gateway.currency_conversion_max_rate_age_hours";
+
+    /// <summary>The rate age, in hours, a conversion accepts when the setting is missing or unreadable.</summary>
+    public const int DefaultGatewayCurrencyConversionMaxRateAgeHours = 48;
+
+    /// <summary>
     /// The largest day count any of these settings accepts (the day-count and reminder patterns
     /// stop at 90). A reader that must look as far ahead as any setting can reach uses this instead
     /// of its own literal; the renewal cron does not, it reads the configured lead time.
@@ -111,6 +129,13 @@ public static class BillingSettingKeys
         "a whole number from 1 to 20",
         v => v);
 
+    /// <summary>A whole number of hours from 1 to 720 (thirty days): the oldest exchange rate a gateway conversion accepts.</summary>
+    /// <remarks>Declared before <see cref="Patterns"/>: static fields initialise in textual order.</remarks>
+    private static readonly ValuePattern RateAgeHours = new(
+        new Regex("^([1-9]|[1-9][0-9]|[1-6][0-9]{2}|7[01][0-9]|720)$", RegexOptions.CultureInvariant),
+        "a whole number of hours from 1 to 720",
+        v => v);
+
     /// <summary>The switches: <c>true</c> or <c>false</c> in any case, stored in lower case.</summary>
     /// <remarks>Declared before <see cref="Patterns"/>: static fields initialise in textual order.</remarks>
     private static readonly ValuePattern TrueOrFalse = new(
@@ -146,6 +171,13 @@ public static class BillingSettingKeys
                     RegexOptions.IgnoreCase | RegexOptions.CultureInvariant),
                 string.Join(", ", Enum.GetNames<ExchangeRateProvider>()),
                 v => Enum.GetNames<ExchangeRateProvider>().First(n => string.Equals(n, v, StringComparison.OrdinalIgnoreCase))),
+            [GatewayCurrencyConversionModules] = new(
+                new Regex(
+                    "^\\s*([A-Za-z0-9][A-Za-z0-9._-]{0,199}(\\s*,\\s*[A-Za-z0-9][A-Za-z0-9._-]{0,199})*)?\\s*$",
+                    RegexOptions.CultureInvariant),
+                "comma-separated payment module ids, or empty",
+                v => string.Join(',', v.Split(',', StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries).Distinct(StringComparer.Ordinal))),
+            [GatewayCurrencyConversionMaxRateAgeHours] = RateAgeHours,
         };
 
     /// <summary>Every key with its seeded value and the description shown in System Settings.</summary>
@@ -164,10 +196,12 @@ public static class BillingSettingKeys
         new(PricesIncludeTax, "false", "Prices already include tax (true/false). When on, a new invoice's lines are priced with the client's tax in them and the invoice shows the price before tax and the tax separately; a client who owes no tax pays the listed price. When off, tax is added on top of the prices."),
         new(SellerCountry, "", "Country the seller is established in, as a two-letter code like DE. A consumer in another EU member state is invoiced for electronic services at the VAT rate of their own country. A business client with a valid VAT number in another EU country or in the UK is invoiced without VAT (reverse charge). Empty turns both off, and the tax rules alone decide the rate."),
         new(RateProvider, nameof(ExchangeRateProvider.Cba), "Bank the currency exchange rates are taken from: Cba (Central Bank of Armenia) or Ecb (European Central Bank). Cba by default."),
+        new(GatewayCurrencyConversionModules, "", "Payment modules (comma-separated ids) allowed to charge an invoice in another enabled currency when they cannot charge the invoice currency. The amount is converted at the exchange rate locked when the payment starts and the payment is recorded in the invoice currency at that rate. Empty allows none."),
+        new(GatewayCurrencyConversionMaxRateAgeHours, "48", "Oldest exchange rate, in hours (1 to 720), a gateway payment may be converted at. When the invoice currency's or the charge currency's rate was updated longer ago, the conversion is refused and the gateway is not offered for that invoice."),
     ];
 
     /// <summary>Keys that may be saved empty although they seed with a value.</summary>
-    private static readonly IReadOnlySet<string> Clearable = new HashSet<string>(StringComparer.Ordinal) { ReminderDays, SellerCountry };
+    private static readonly IReadOnlySet<string> Clearable = new HashSet<string>(StringComparer.Ordinal) { ReminderDays, SellerCountry, GatewayCurrencyConversionModules };
 
     /// <summary>Whether <paramref name="key"/> is a billing key that may be saved empty.</summary>
     /// <param name="key">The setting key.</param>

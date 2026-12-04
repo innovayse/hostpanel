@@ -9,4 +9,10 @@ namespace Innovayse.Hostpanel.Application.Billing.Common;
 /// Whether the module can keep the payment method a payer pays with for later charges, so checkout may offer to save it;
 /// serialized as <c>supportsStoredCredentials</c>. Always <see langword="false"/> for a built-in method.
 /// </param>
-public sealed record AvailablePaymentMethodDto(string Module, string DisplayName, bool SupportsStoredCredentials);
+/// <param name="Conversion">
+/// Set when the gateway cannot charge the payer's currency and charges another the panel offers instead, converted at the
+/// panel's rate; serialized as <c>conversion</c>. <see langword="null"/> when the gateway charges the payer's own currency.
+/// The rate is indicative: the payment locks the rate of the moment it starts.
+/// </param>
+public sealed record AvailablePaymentMethodDto(
+    string Module, string DisplayName, bool SupportsStoredCredentials, PaymentConversionDto? Conversion = null);

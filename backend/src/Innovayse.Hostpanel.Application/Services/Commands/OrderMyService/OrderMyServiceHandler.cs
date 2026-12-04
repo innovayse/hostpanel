@@ -1,5 +1,6 @@
 using Innovayse.Hostpanel.Application.Clients.Extensions;
 using Innovayse.Hostpanel.Application.Common.Interfaces;
+using Innovayse.Hostpanel.Application.Provisioning.Queries.ResolveOrderLocation;
 using Innovayse.Hostpanel.Application.Services.Commands.OrderService;
 using Innovayse.Hostpanel.Shared.Models;
 using Wolverine;
@@ -29,7 +30,8 @@ public sealed class OrderMyServiceHandler
     /// <param name="ct">Cancellation token.</param>
     /// <returns>
     /// The new service id, <c>CLIENT_PROFILE_NOT_FOUND</c>, <c>CLIENT_SUSPENDED</c> or <c>CLIENT_CLOSED</c> when the account
-    /// may not order, or the order's own refusal.
+    /// may not order, <c>PRODUCT_LOCATION_INVALID</c> or a platform failure when the location cannot be resolved, or the order's own refusal
+    /// (<c>LICENCE_BINDING_INVALID</c> for a licence product without a valid address among them).
     /// </returns>
     public async Task<Result<int>> HandleAsync(OrderMyServiceCommand cmd, CancellationToken ct)
     {
@@ -47,10 +49,19 @@ public sealed class OrderMyServiceHandler
             return Result<int>.FailureCode(mayOrder.ErrorCode!);
         }
 
+        // Placed like an order line: the product's fixed location, or the client's choice the platform still offers.
+        var location = await _bus.InvokeAsync<Result<string?>>(new ResolveOrderLocationQuery(cmd.ProductId, cmd.LocationId), ct);
+        if (location.IsFailure)
+        {
+            return Result<int>.FailureCode(location.ErrorCode!);
+        }
+
         // The amounts are never the caller's to set: null makes the order handler price the
         // service from the product in the client's own currency.
         return await _bus.InvokeAsync<Result<int>>(
-            new OrderServiceCommand(clientId.Value, cmd.ProductId, cmd.BillingCycle, null, null, cmd.PaymentMethod, cmd.Domain),
+            new OrderServiceCommand(
+                clientId.Value, cmd.ProductId, cmd.BillingCycle, null, null, cmd.PaymentMethod, cmd.Domain, LocationId: location.Value,
+                SshPublicKey: cmd.SshPublicKey, LicenceBinding: cmd.LicenceBinding),
             ct);
     }
 }

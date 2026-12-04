@@ -1,6 +1,7 @@
 using Innovayse.Hostpanel.Application.Orders.Common;
 using Innovayse.Hostpanel.Application.Orders.Extensions;
 using Innovayse.Hostpanel.Domain.Billing;
+using Innovayse.Hostpanel.Domain.Orders;
 using Innovayse.Hostpanel.Domain.Orders.Enums;
 using Innovayse.Hostpanel.Domain.Products;
 using Innovayse.Hostpanel.Domain.Products.Enums;
@@ -37,6 +38,46 @@ public sealed class PricedOrderLineExtensionsTests
 
         description.Length.Should().Be(InvoiceItem.DescriptionMaxLength);
         description.Should().EndWith($" ({bundleName})");
+    }
+
+    /// <summary>
+    /// A line with options raises the product's line first, then one line per recurring option amount and per setup fee;
+    /// an option that costs nothing raises no line, and only the product's line carries the snapshot.
+    /// </summary>
+    [Fact]
+    public void LineWithOptions_ItemisesTheProductAndEachCharge()
+    {
+        var snapshot = new ProductSnapshot(1, BillingCycle.Monthly, false, null, null);
+        var line = Line("VPS", domain: null) with
+        {
+            Snapshot = snapshot,
+            Options =
+            [
+                new OrderOptionLine(Choose(ProductOptionType.Checkbox, "Backups", "Daily", null), new ProductOptionCharge(2m, 5m)),
+                new OrderOptionLine(Choose(ProductOptionType.Text, "Hostname", "Hostname", "srv1"), new ProductOptionCharge(0m, 0m)),
+            ],
+        };
+
+        var items = line.ToInvoiceItems(null).ToList();
+
+        items.Select(i => i.Description).Should().Equal("VPS", "VPS - Backups: Daily", "VPS - Backups: Daily (setup fee)");
+        items.Select(i => i.UnitPrice).Should().Equal(10m, 2m, 5m);
+        items[0].ProductSnapshot.Should().Be(snapshot);
+        items.Skip(1).Should().OnlyContain(i => i.ProductSnapshot == null);
+        line.Total.Should().Be(17m);
+    }
+
+    /// <summary>Builds a choice of a one-option group.</summary>
+    /// <param name="type">The group's type.</param>
+    /// <param name="groupName">The group's name.</param>
+    /// <param name="optionName">The option's name.</param>
+    /// <param name="text">The typed value of a text group.</param>
+    /// <returns>The choice.</returns>
+    private static ChosenProductOption Choose(ProductOptionType type, string groupName, string optionName, string? text)
+    {
+        var group = ProductOptionGroup.Create(1, groupName, type, false, 0, null, null);
+        var option = group.AddOption(optionName, 0m, ProductOptionPriceType.Fixed, 0m, 0);
+        return group.Answer(new ProductOptionAnswer(group.Id, text is null ? option.Id : null, null, text))!;
     }
 
     /// <summary>Builds a priced line for a product, and for a registration of <paramref name="domain"/> when one is given.</summary>

@@ -17,7 +17,7 @@ namespace Innovayse.Hostpanel.Application.Services.Commands.CompleteServiceChang
 
 /// <summary>
 /// Applies an approved plan change request: asks the hosting panel for the new package, moves the service to the new
-/// plan at the new price, credits a downgrade's prorated amount to the client's balance and marks the request Completed.
+/// plan at the new price with the options the request carries over (dropping the others), credits a downgrade's prorated amount to the client's balance and marks the request Completed.
 /// Both the automatic approval and a staff approval end here, and so does the payment of an upgrade's invoice.
 /// </summary>
 /// <remarks>
@@ -81,7 +81,9 @@ public sealed class CompleteServiceChangeHandler
     {
         ArgumentNullException.ThrowIfNull(cmd);
 
-        var request = await _context.ServiceChangeRequests.FirstOrDefaultAsync(r => r.Id == cmd.RequestId, ct);
+        var request = await _context.ServiceChangeRequests
+            .Include(r => r.Options)
+            .FirstOrDefaultAsync(r => r.Id == cmd.RequestId, ct);
         if (request is null)
         {
             return Result.FailureCode(HostpanelErrorCodes.SERVICE_CHANGE_REQUEST_NOT_FOUND);
@@ -97,7 +99,9 @@ public sealed class CompleteServiceChangeHandler
             return Result.FailureCode(HostpanelErrorCodes.SERVICE_CHANGE_INVALID_STATE);
         }
 
-        var service = await _context.ClientServices.FirstOrDefaultAsync(s => s.Id == request.ServiceId, ct);
+        var service = await _context.ClientServices
+            .Include(s => s.Options)
+            .FirstOrDefaultAsync(s => s.Id == request.ServiceId, ct);
         if (service is null)
         {
             return Result.FailureCode(HostpanelErrorCodes.SERVICE_NOT_FOUND);
@@ -135,7 +139,7 @@ public sealed class CompleteServiceChangeHandler
                 return Result.FailureCode(HostpanelErrorCodes.PRODUCT_PACKAGE_MISSING);
             }
 
-            var panel = await _bus.InvokeAsync<Result>(new ChangePackageCommand(service.Id, target.PackageName), ct);
+            var panel = await _bus.InvokeAsync<Result>(new ChangePackageCommand(service.Id, target.PackageName, request.ToProductId), ct);
             if (panel.IsFailure)
             {
                 return panel;
@@ -152,7 +156,8 @@ public sealed class CompleteServiceChangeHandler
             }
         }
 
-        service.ChangePlan(request.ToProductId, request.NewRecurringAmount);
+        // The options carried over were fixed with the request, so the client is billed what they were quoted.
+        service.ChangePlan(request.ToProductId, request.NewRecurringAmount, request.CarriedOptionTerms);
         request.Complete(_clock.UtcNow);
 
         await _activity.RecordAsync(

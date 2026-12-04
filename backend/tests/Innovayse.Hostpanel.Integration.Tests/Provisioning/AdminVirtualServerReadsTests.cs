@@ -13,7 +13,7 @@ using Microsoft.Extensions.DependencyInjection;
 namespace Innovayse.Hostpanel.Integration.Tests.Provisioning;
 
 /// <summary>
-/// <c>GET api/admin/servers/{id}/virtual-server/plans</c>, <c>/images</c> and <c>/remote-servers</c>: what an admin builds a product from
+/// <c>GET api/admin/servers/{id}/virtual-server/plans</c>, <c>/images</c>, <c>/locations</c> and <c>/remote-servers</c>: what an admin builds a product from
 /// and reconciles a platform with. Staff only, a server no virtual server plugin serves is refused, a platform that cannot do the read
 /// answers its not supported code, a failing platform answers a generic failure with none of its text, and the comparison of the
 /// platform's servers with the host's services marks each linked, unlinked or missing and writes nothing.
@@ -21,8 +21,8 @@ namespace Innovayse.Hostpanel.Integration.Tests.Provisioning;
 /// <param name="factory">The shared API + PostgreSQL host.</param>
 public sealed class AdminVirtualServerReadsTests(IntegrationTestFactory factory) : IClassFixture<IntegrationTestFactory>
 {
-    /// <summary>The three reads, by the segment that follows the server's route.</summary>
-    public static TheoryData<string> Reads => new() { "plans", "images", "remote-servers" };
+    /// <summary>The four reads, by the segment that follows the server's route.</summary>
+    public static TheoryData<string> Reads => new() { "plans", "images", "locations", "remote-servers" };
 
     /// <summary>The plans the platform lists are answered with their sizes.</summary>
     /// <returns>A task that completes when the assertions have run.</returns>
@@ -39,6 +39,24 @@ public sealed class AdminVirtualServerReadsTests(IntegrationTestFactory factory)
         plans.EnumerateArray().Select(p => p.GetProperty("name").GetString()).Should().Equal("Small", "Large");
         plans[0].GetProperty("cpuCores").GetInt32().Should().Be(1);
         plans[1].GetProperty("cpuCores").ValueKind.Should().Be(JsonValueKind.Null);
+    }
+
+    /// <summary>The locations the platform lists are answered with their country, city and plans.</summary>
+    /// <returns>A task that completes when the assertions have run.</returns>
+    [Fact]
+    public async Task Locations_AdminGetsWhatThePlatformListsAsync()
+    {
+        var gateway = new FakeVirtualServerGateway();
+        var (http, serverId) = await AdminOnServerAsync(gateway, "adm-locations");
+
+        var response = await http.GetAsync($"/api/admin/servers/{serverId}/virtual-server/locations");
+
+        response.StatusCode.Should().Be(HttpStatusCode.OK);
+        var locations = await response.Content.ReadFromJsonAsync<JsonElement>();
+        locations.EnumerateArray().Select(l => l.GetProperty("id").GetString()).Should().Equal("eu-1", "us-1");
+        locations[0].GetProperty("countryCode").GetString().Should().Be("DE");
+        locations[0].GetProperty("availablePlans").EnumerateArray().Select(p => p.GetString()).Should().Equal("Small");
+        locations[1].GetProperty("availablePlans").ValueKind.Should().Be(JsonValueKind.Null);
     }
 
     /// <summary>The images the platform lists are answered with their ids and names.</summary>
@@ -83,7 +101,7 @@ public sealed class AdminVirtualServerReadsTests(IntegrationTestFactory factory)
     public async Task Read_ServerOfAnotherKind_IsRefusedAsync(string read)
     {
         var gateway = new FakeVirtualServerGateway();
-        var (http, serverId) = await AdminOnServerAsync(gateway, $"adm-panel-{read}", module: "CPanel");
+        var (http, serverId) = await AdminOnServerAsync(gateway, $"adm-panel-{read}", module: TestPanelModules.Primary);
 
         var response = await http.GetAsync($"/api/admin/servers/{serverId}/virtual-server/{read}");
 

@@ -1,7 +1,6 @@
 using System.Net;
 using System.Net.Http.Json;
 using System.Text.Json;
-using Innovayse.Hostpanel.Domain.Servers;
 using Innovayse.Hostpanel.Domain.Services.Enums;
 
 namespace Innovayse.Hostpanel.Integration.Tests.Provisioning;
@@ -47,6 +46,29 @@ public sealed class MyServerCapabilitiesTests(IntegrationTestFactory factory) : 
         body.GetProperty("actions").EnumerateArray().Select(a => a.GetString()).Should().Equal([.. CoreActions, "console"]);
     }
 
+    /// <summary>The forced power off is offered only when the plugin declares it and the product allows it.</summary>
+    /// <param name="module">The module of the server.</param>
+    /// <param name="productAllows">Whether the product allows its clients the action.</param>
+    /// <param name="offered">Whether the action is expected in the answer.</param>
+    /// <returns>A task that completes when the assertions have run.</returns>
+    [Theory]
+    [InlineData(FakeVirtualServerModules.WithForcePowerOff, true, true)]
+    [InlineData(FakeVirtualServerModules.WithForcePowerOff, false, false)]
+    [InlineData(FakeVirtualServerModules.Plain, true, false)]
+    public async Task ForcePowerOff_IsOfferedOnlyWhenPluginAndProductAllowAsync(string module, bool productAllows, bool offered)
+    {
+        var host = VirtualServerTestSeeds.Host(factory, new FakeVirtualServerGateway());
+        var owner = await VirtualServerTestSeeds.OwnerWithServerAsync(factory, host, $"srv-cap-poweroff-{offered}-{productAllows}", module);
+        if (productAllows)
+        {
+            await VirtualServerTestSeeds.AllowClientForcePowerOffAsync(factory, owner.ServiceId);
+        }
+
+        var body = await (await owner.Http.GetAsync($"{owner.Route}/capabilities")).Content.ReadFromJsonAsync<JsonElement>();
+
+        body.GetProperty("actions").EnumerateArray().Select(a => a.GetString()).Contains("force-power-off").Should().Be(offered);
+    }
+
     /// <summary>A suspended or terminated virtual server offers nothing, and the portal hides its card.</summary>
     /// <param name="status">The service's status.</param>
     /// <returns>A task that completes when the assertions have run.</returns>
@@ -72,7 +94,7 @@ public sealed class MyServerCapabilitiesTests(IntegrationTestFactory factory) : 
     public async Task ServiceThatIsNotAVirtualServer_OffersNothingAsync()
     {
         var host = VirtualServerTestSeeds.Host(factory, new FakeVirtualServerGateway());
-        var owner = await VirtualServerTestSeeds.OwnerWithServerAsync(factory, host, "srv-cap-hosting", ServerModules.CPanel);
+        var owner = await VirtualServerTestSeeds.OwnerWithServerAsync(factory, host, "srv-cap-hosting", TestPanelModules.Primary);
 
         var response = await owner.Http.GetAsync($"{owner.Route}/capabilities");
 

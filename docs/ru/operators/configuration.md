@@ -196,8 +196,6 @@ ENCRYPTION_KEY защищает пароли серверов, API-токены 
   { name: 'DEPARTMENT_BILLING_EMAIL', type: 'string', default: 'billing@example.com', description: 'Адрес отдела биллинга при первой установке. Уровни: все.' },
   { name: 'DEPARTMENT_SALES_EMAIL', type: 'string', default: 'sales@example.com', description: 'Адрес отдела продаж при первой установке. Уровни: все.' },
   { name: 'DEPARTMENT_GENERAL_EMAIL', type: 'string', default: 'hello@example.com', description: 'Общий адрес отдела при первой установке. Уровни: все.' },
-  { name: 'TELEGRAM_BOT_TOKEN', type: 'secret', default: '', description: 'Токен бота Telegram для уведомлений из формы обратной связи. Обе настройки пары или ни одной: половина пары не даёт запуститься. Уровни: все.' },
-  { name: 'TELEGRAM_CHAT_ID', type: 'string', default: '', description: 'Идентификатор чата Telegram, вторая часть необязательной пары. Задайте обе или ни одной. Уровни: все.' },
   { name: 'HMRC_VAT_CLIENT_ID', type: 'string', default: '', description: 'Идентификатор приложения, зарегистрированного в налоговой службе Великобритании; нужен для проверки британских номеров плательщиков НДС (номера ЕС проверяются без настройки). Задайте его вместе с секретом или оставьте оба пустыми: половина пары останавливает запуск. Уровни: все.' },
   { name: 'HMRC_VAT_CLIENT_SECRET', type: 'secret', default: '', description: 'Секрет этого приложения. Уровни: все.' },
 ]" />
@@ -243,8 +241,12 @@ visitor → [extra proxy] → edge (Caddy/nginx) → client portal → API
 | `RateLimit__Strict__WindowSeconds` | `60` | Длина строгого окна в секундах |
 | `RateLimit__SshKeys__PermitLimit` | `20` | Предел для конечных точек SSH-ключей за окно |
 | `RateLimit__SshKeys__WindowSeconds` | `60` | Длина окна SSH-ключей в секундах |
-| `RateLimit__VirtualServer__PermitLimit` | `30` | Предел действий с виртуальным сервером за окно (питание, пересборка, пароль root, консоль, использование, образы) |
+| `RateLimit__VirtualServer__PermitLimit` | `30` | Предел действий с виртуальным сервером за окно (питание, пароль root, консоль, использование, образы) |
 | `RateLimit__VirtualServer__WindowSeconds` | `60` | Длина окна действий с виртуальным сервером в секундах |
+| `RateLimit__LicenceRebind__PermitLimit` | `5` | Предел смен адреса лицензии клиентом за окно |
+| `RateLimit__LicenceRebind__WindowSeconds` | `3600` | Длина окна смены адреса лицензии в секундах |
+| `RateLimit__ServiceWipe__PermitLimit` | `5` | Предел переустановок и пересборок, которые клиент может запустить за окно |
+| `RateLimit__ServiceWipe__WindowSeconds` | `3600` | Длина окна переустановки и пересборки в секундах |
 | `RateLimit__HostingResources__PermitLimit` | `10` | Предел за окно для того, что плагин меняет на хостинге клиента (сайты и базы данных). Считается для каждого плагина и каждой учётной записи клиента |
 | `RateLimit__HostingResources__WindowSeconds` | `60` | Длина окна изменений хостинга в секундах |
 | `RateLimit__PluginOrderRead__PermitLimit` | `6` | Предел за окно для чтений, которые обратный вызов платёжного плагина может запросить у хоста. Считается для каждого плагина и каждого заказа шлюза |
@@ -376,7 +378,7 @@ MaxFailedAttempts принимает значения от 1 до 100, LockoutMi
   { name: 'NUXT_PUBLIC_PORTAL_BRAND_ACCENT', type: 'string', default: '', description: 'Акцентный цвет бренда (#rrggbb). Уровни: все.' },
   { name: 'NUXT_PUBLIC_PORTAL_BRAND_FONT_HEADING', type: 'string', default: '', description: 'Шрифт заголовков: inter, noto-sans-armenian, noto-serif-armenian или system. Уровни: все.' },
   { name: 'NUXT_PUBLIC_PORTAL_BRAND_FONT_BODY', type: 'string', default: '', description: 'Шрифт основного текста. Уровни: все.' },
-  { name: 'NUXT_PUBLIC_PORTAL_GTM_ID', type: 'string', default: '', description: 'Идентификатор контейнера Google Tag Manager. Ждёт согласия на cookie. Настройки администратора имеют приоритет. Уровни: все.' },
+  { name: 'NUXT_PUBLIC_PORTAL_ANALYTICS_SCRIPT_URL', type: 'string', default: '', description: 'https:// адрес скрипта аналитики. Его origin должен быть в EDGE_CLIENT_CSP_SOURCES. Ждёт согласия на cookie. Настройки администратора имеют приоритет. Уровни: все.' },
   { name: 'NUXT_PUBLIC_PORTAL_CHAT_BASE_URL', type: 'string', default: '', description: 'URL сервера живого чата. Также аргумент этапа сборки (встраивается в образ). Уровни: все.' },
   { name: 'NUXT_PUBLIC_PORTAL_CHAT_WEBSITE_TOKEN', type: 'string', default: '', description: 'Токен виджета чата (язык по умолчанию). Уровни: все.' },
   { name: 'NUXT_PUBLIC_PORTAL_CHAT_WEBSITE_TOKEN_RU', type: 'string', default: '', description: 'Токен виджета чата (русский). Уровни: все.' },
@@ -503,7 +505,6 @@ API проверяет секреты и ключевые настройки д�
 |---|---|---|
 | Секрет всё ещё CHANGE_ME или слишком короткий | В JWT_SECRET, ENCRYPTION_KEY, POSTGRES_PASSWORD, RABBITMQ_PASSWORD или заданном HOSTPANEL_BACKCHANNEL_LOGOUT_KEY остался шаблон либо значение слишком короткое. | Сгенерируйте настоящее значение командой openssl rand. |
 | Неверный SMTP_ENCRYPTION | Значение не задано, написано с ошибкой или не входит в tls, ssl, none. | Задайте правильное значение. |
-| Задана только одна настройка необязательной пары | Задан TELEGRAM_BOT_TOKEN, а TELEGRAM_CHAT_ID пуст, или наоборот. | Задайте обе или очистите обе. |
 | Нет CLIENT_HOSTPANEL_SECRET | AUTH_MODE=sso, но CLIENT_HOSTPANEL_SECRET пуст. | Задайте секрет или переключитесь на AUTH_MODE=local. |
 | HOSTPANEL_BACKCHANNEL_LOGOUT_KEY слишком короткий | На развёрнутом хосте значение короче 16 символов. | Создайте командой openssl rand -hex 24. |
 | Неверная настройка заказов | Orders__NumberPrefix и Orders__NumberDigits не могут дать допустимый номер заказа, Orders__InvoicePaymentTermDays вне диапазона (0-365) или Orders__RetryLeaseMinutes вне диапазона (от 1 до 1440). | Исправьте значения в переопределяющем файле compose. |

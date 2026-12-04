@@ -10,10 +10,10 @@ namespace Innovayse.Hostpanel.Infrastructure.Persistence.Configurations;
 public sealed class ProductConfiguration : IEntityTypeConfiguration<Product>
 {
     /// <summary>
-    /// Compares two image id lists by content and order: the list is stored as one jsonb value, so without it EF would compare
+    /// Compares two id lists (images, locations) by content and order: the list is stored as one jsonb value, so without it EF would compare
     /// references and miss a list changed in place.
     /// </summary>
-    private static readonly ValueComparer<IReadOnlyList<string>> RebuildImageIdsComparer = new(
+    private static readonly ValueComparer<IReadOnlyList<string>> IdListComparer = new(
         (a, b) => a == null ? b == null : b != null && a.SequenceEqual(b),
         v => v.Aggregate(0, (hash, item) => HashCode.Combine(hash, item)),
         v => v.ToList());
@@ -31,6 +31,7 @@ public sealed class ProductConfiguration : IEntityTypeConfiguration<Product>
 
         // The virtual server image: null for a product that names none, which is what every row that existed before the column holds.
         builder.Property(x => x.ImageId).HasMaxLength(Product.ImageIdMaxLength);
+        builder.Property(x => x.LicenceProductId).HasMaxLength(Product.LicenceProductIdMaxLength);
 
         // jsonb list of the image ids a client may rebuild from; empty allows every image the platform lists, which is also what the
         // rows that existed before the column get from the default.
@@ -41,8 +42,21 @@ public sealed class ProductConfiguration : IEntityTypeConfiguration<Product>
                 v => JsonSerializer.Serialize(v, (JsonSerializerOptions?)null),
                 v => JsonSerializer.Deserialize<List<string>>(v, (JsonSerializerOptions?)null)
                      ?? new List<string>(),
-                RebuildImageIdsComparer)
+                IdListComparer)
             .HasField("_rebuildImageIds")
+            .UsePropertyAccessMode(PropertyAccessMode.Field);
+
+        // jsonb list of the location ids a virtual server may be created in: empty leaves it to the platform's default (also what
+        // rows that existed before the column get), one fixes it, more lets the client choose at order time.
+        builder.Property(x => x.LocationIds)
+            .HasColumnType("jsonb")
+            .HasDefaultValueSql("'[]'::jsonb")
+            .HasConversion(
+                v => JsonSerializer.Serialize(v, (JsonSerializerOptions?)null),
+                v => JsonSerializer.Deserialize<List<string>>(v, (JsonSerializerOptions?)null)
+                     ?? new List<string>(),
+                IdListComparer)
+            .HasField("_locationIds")
             .UsePropertyAccessMode(PropertyAccessMode.Field);
         builder.Property(x => x.Type).IsRequired().HasConversion<string>().HasMaxLength(30);
         builder.Property(x => x.Status).IsRequired().HasConversion<string>().HasMaxLength(30);
@@ -113,6 +127,10 @@ public sealed class ProductConfiguration : IEntityTypeConfiguration<Product>
 
         // Existing rows take false: no product limited a client to one service before the column existed.
         builder.Property(x => x.OnePerClient).IsRequired();
+        builder.Property(x => x.PanelOptionsJson).HasMaxLength(ProductPanelOptions.MaxSerializedLength);
+        builder.Property(x => x.ClientMayReinstall).IsRequired().HasDefaultValue(false);
+        builder.Property(x => x.AllowClientForcePowerOff).IsRequired().HasDefaultValue(false);
+        builder.Property(x => x.ProvisionAsReseller).IsRequired().HasDefaultValue(false);
 
         // Per-currency prices. ProductPrice.ProductId is never set in memory, SetPrice leaves it 0,
         // so this foreign key is what stamps it when the product is saved.

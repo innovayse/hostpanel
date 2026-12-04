@@ -1,6 +1,7 @@
 /**
  * Virtual server platforms in the admin: the product form chooses the plan and the image (and the images a client may rebuild from)
- * from the lists the platform returns instead of a typed package name, keeps the typed name for a server group whose plugin is no
+ * from the lists the platform returns instead of a typed package name, ticks the locations a server may be created in (a location that
+ * does not offer the chosen plan cannot be ticked), keeps the typed name for a server group whose plugin is no
  * virtual server platform, and the servers screen compares a platform's servers with the host's services in a read-only dialog,
  * with a neutral state when the platform cannot list. Every flow runs at a phone, a tablet and a desktop width and never scrolls the
  * page sideways.
@@ -14,6 +15,7 @@ import {
   panelPluginServer,
   platformGroup,
   platformImages,
+  platformLocations,
   platformPlans,
   platformReconciliation,
   platformServer,
@@ -59,6 +61,7 @@ const stubProductForm = (page: Page): Promise<StubApi> =>
       json(HttpMethod.Get, '/api/product-features', []),
       json(HttpMethod.Get, platformPath('plans'), platformPlans),
       json(HttpMethod.Get, platformPath('images'), platformImages),
+      json(HttpMethod.Get, platformPath('locations'), platformLocations),
       json(HttpMethod.Get, `/api/admin/servers/${panelPluginServer.id}/virtual-server/plans`, virtualServerRefusal('SERVER_NOT_VIRTUAL_SERVER'), 409),
       json(HttpMethod.Post, '/api/products', 12, 201),
     ],
@@ -114,6 +117,27 @@ for (const viewport of VIEWPORTS) {
         packageName: 'Large',
         imageId: 'img-debian',
         rebuildImageIds: ['img-ubuntu', 'img-debian'],
+      })
+    })
+
+    test('the product form ticks the locations a server may be created in, keeping those without the plan closed', async ({ page }) => {
+      const api = await stubProductForm(page)
+
+      await openFormWithServerGroup(page, 'Cloud')
+      await page.getByTestId('product-form-plan').getByTestId('ui-select-trigger').click()
+      await page.getByTestId('ui-select-option').filter({ hasText: /^Large$/ }).click()
+
+      await expect(page.getByTestId('product-form-locations')).toBeVisible()
+      await expect(page.getByTestId('product-form-location-loc-ams')).toBeDisabled()
+      await page.getByTestId('product-form-location-loc-fra').click()
+      await page.getByTestId('product-form-location-loc-lon').click()
+      await expectNoSidewaysScroll(page)
+      await page.getByTestId('product-form').evaluate((form) => (form as HTMLFormElement).requestSubmit())
+
+      await expect.poll(() => api.callsTo(HttpMethod.Post, '/api/products').length).toBe(1)
+      expect(api.callsTo(HttpMethod.Post, '/api/products')[0]?.body).toMatchObject({
+        packageName: 'Large',
+        locationIds: ['loc-fra', 'loc-lon'],
       })
     })
 
@@ -179,7 +203,7 @@ for (const viewport of VIEWPORTS) {
       await stubApi(page, {
         signedIn: true,
         routes: [
-          json(HttpMethod.Get, '/api/admin/servers', serverPage([{ ...platformServer, id: 23, name: 'cpanel-1', module: 'CPanel' }])),
+          json(HttpMethod.Get, '/api/admin/servers', serverPage([{ ...platformServer, id: 23, name: 'linux-1', module: 'Linux' }])),
           json(HttpMethod.Get, '/api/admin/server-groups', []),
           json(HttpMethod.Get, '/api/admin/servers/modules', virtualServerModules),
         ],

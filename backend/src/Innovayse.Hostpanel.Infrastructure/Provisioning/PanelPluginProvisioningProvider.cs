@@ -65,28 +65,45 @@ public sealed class PanelPluginProvisioningProvider : IProvisioningProvider
     /// <inheritdoc/>
     /// <exception cref="DomainRuleException">
     /// Thrown with the panel's refusal code when the plugin refuses with a reason, <c>PANEL_PLUGIN_UNAVAILABLE</c> when it cannot be
-    /// activated, and <c>PROVISIONING_OUTCOME_UNKNOWN</c> when it throws: the account may exist, and the retry adopts it.
+    /// activated, <c>PRODUCT_RESELLER_NOT_SUPPORTED</c> when a reseller is asked of a plugin that does not declare
+    /// <c>provisioningPanelReseller</c>, and <c>PROVISIONING_OUTCOME_UNKNOWN</c> when it throws: the account may exist, and the retry adopts it.
     /// </exception>
     public async Task<ProvisioningResult> ProvisionAsync(ProvisionAccountOrder req, CancellationToken ct)
     {
         ArgumentNullException.ThrowIfNull(req);
 
+        // A reseller is never quietly created as an ordinary account: a plugin that does not declare the capability refuses the order,
+        // before it is called, so no account is left that the operator did not ask for.
+        if (req.AsReseller && !_caller.Declares(_pluginId, PluginCapabilities.ProvisioningPanelReseller))
+        {
+            throw new DomainRuleException(
+                HostpanelErrorCodes.PRODUCT_RESELLER_NOT_SUPPORTED, "The panel plugin does not support reseller accounts.");
+        }
+
         PanelCreateResult result;
         try
         {
-            result = await RunOnPanelAsync<IProvisioningPanelPlugin, PanelCreateResult>(
-                nameof(IProvisioningPanelPlugin.CreateAccountAsync),
-                (plugin, server, token) => plugin.CreateAccountAsync(
-                    new PanelCreateAccountContext(
-                        server,
-                        new PanelService(req.ServiceId, null),
-                        new PanelClientRef(_references.ForClient(_pluginId, req.ClientId), req.ClientEmail, req.ClientName),
-                        new PanelPackage(req.Package),
-                        req.DomainName,
-                        req.Username,
-                        req.Password),
-                    token),
-                ct);
+            PanelCreateAccountContext ContextFor(PanelServerConnection server) => new(
+                server,
+                new PanelService(req.ServiceId, null),
+                new PanelClientRef(_references.ForClient(_pluginId, req.ClientId), req.ClientEmail, req.ClientName),
+                new PanelPackage(req.Package),
+                req.DomainName,
+                req.Username,
+                req.Password)
+            {
+                ProductOptions = req.ProductOptions,
+            };
+
+            result = req.AsReseller
+                ? await RunOnPanelAsync<IProvisioningPanelResellerPlugin, PanelCreateResult>(
+                    nameof(IProvisioningPanelResellerPlugin.CreateResellerAsync),
+                    (plugin, server, token) => plugin.CreateResellerAsync(ContextFor(server), token),
+                    ct)
+                : await RunOnPanelAsync<IProvisioningPanelPlugin, PanelCreateResult>(
+                    nameof(IProvisioningPanelPlugin.CreateAccountAsync),
+                    (plugin, server, token) => plugin.CreateAccountAsync(ContextFor(server), token),
+                    ct);
         }
         catch (PanelPluginCallException)
         {
@@ -260,8 +277,34 @@ public sealed class PanelPluginProvisioningProvider : IProvisioningProvider
             nameof(IProvisioningPanelPlugin.ChangePackageAsync),
             req.ServiceId,
             (plugin, server, token) => plugin.ChangePackageAsync(
-                new PanelChangePackageContext(server, new PanelService(req.ServiceId, req.ProvisioningRef), new PanelPackage(req.NewPackage)), token),
+                new PanelChangePackageContext(server, new PanelService(req.ServiceId, req.ProvisioningRef), new PanelPackage(req.NewPackage))
+                {
+                    ProductOptions = req.ProductOptions,
+                }, token),
             ct);
+    }
+
+    /// <inheritdoc/>
+    /// <exception cref="DomainRuleException">
+    /// Thrown with <c>PANEL_OPERATION_NOT_SUPPORTED</c> when the plugin does not declare the reinstall, and with the panel's refusal
+    /// code when it refuses or does not hold the account.
+    /// </exception>
+    public async Task ReinstallAsync(ReinstallAccountOrder req, CancellationToken ct)
+    {
+        ArgumentNullException.ThrowIfNull(req);
+
+        if (!_caller.Declares(_pluginId, PluginCapabilities.ProvisioningPanelReinstall))
+        {
+            throw new DomainRuleException(
+                HostpanelErrorCodes.PANEL_OPERATION_NOT_SUPPORTED, "The panel plugin does not declare the reinstall.");
+        }
+
+        var result = await RunOnPanelAsync<IProvisioningPanelReinstallPlugin, PanelActionResult>(
+            nameof(IProvisioningPanelReinstallPlugin.ReinstallAccountAsync),
+            (plugin, server, token) => plugin.ReinstallAccountAsync(
+                new PanelAccountContext(server, new PanelService(req.ServiceId, req.ProvisioningRef)), token),
+            ct);
+        Finish(result.Outcome, result.Reason, nameof(IProvisioningPanelReinstallPlugin.ReinstallAccountAsync), req.ServiceId);
     }
 
     /// <inheritdoc/>

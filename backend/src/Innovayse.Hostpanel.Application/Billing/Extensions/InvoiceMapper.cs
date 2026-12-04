@@ -14,9 +14,15 @@ public static class InvoiceMapper
     /// <summary>Maps a domain invoice to a full DTO.</summary>
     /// <param name="invoice">The domain invoice.</param>
     /// <param name="clientName">Display name of the owning client.</param>
+    /// <param name="pendingRefunds">The invoice's gateway refunds that were accepted but not paid out yet or have ended; the ones still pending hold their amount out of what can be refunded and credited.</param>
     /// <returns>The mapped DTO.</returns>
-    public static InvoiceDto MapToDto(Invoice invoice, string clientName) =>
-        new(
+    public static InvoiceDto MapToDto(Invoice invoice, string clientName, IReadOnlyList<PendingGatewayRefund> pendingRefunds)
+    {
+        ArgumentNullException.ThrowIfNull(pendingRefunds);
+
+        var reserved = pendingRefunds.Where(r => r.HoldsReservation).Sum(r => r.Amount);
+
+        return new(
             invoice.Id,
             invoice.ClientId,
             clientName,
@@ -25,7 +31,8 @@ public static class InvoiceMapper
             new InvoiceDatesDto(invoice.InvoiceDate, invoice.DueDate, invoice.CreatedAt, invoice.PaidAt),
             new InvoiceAmountsDto(invoice.SubTotal, invoice.Credit, invoice.Tax, invoice.TaxRate, invoice.Total),
             invoice.AmountDue,
-            invoice.CreditableAmount,
+            Math.Max(0m, invoice.RefundableAmount - reserved),
+            Math.Max(0m, invoice.CreditableAmount - reserved),
             invoice.IsCreditTopUp,
             invoice.ReverseCharge,
             invoice.ClientVatNumber,
@@ -34,7 +41,22 @@ public static class InvoiceMapper
             invoice.Items.Select(ToItemDto).ToList(),
             invoice.Transactions.Select(t => new InvoiceTransactionDto(
                 t.Id, t.Date, t.Gateway, t.TransactionId, t.Amount, t.Fees, t.Type, t.Notes))
-                         .ToList());
+                         .ToList(),
+            pendingRefunds.Select(r => ToPendingRefundDto(r, invoice.Currency)).ToList());
+    }
+
+    /// <summary>Maps a pending gateway refund to <see cref="PendingGatewayRefundDto"/>.</summary>
+    /// <param name="refund">The pending refund.</param>
+    /// <param name="currency">ISO 4217 code of the invoice currency.</param>
+    /// <returns>The mapped DTO.</returns>
+    public static PendingGatewayRefundDto ToPendingRefundDto(PendingGatewayRefund refund, string currency)
+    {
+        ArgumentNullException.ThrowIfNull(refund);
+
+        return new(
+            refund.Id, refund.Amount, currency, refund.Status, refund.CreatedAt, refund.CheckedAt, refund.ResolvedAt, refund.ClaimUrl,
+            refund.AttentionReason);
+    }
 
     /// <summary>
     /// Maps a domain invoice to the client's own <see cref="MyInvoiceDto"/>, which carries no

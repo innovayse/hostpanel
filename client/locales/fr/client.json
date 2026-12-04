@@ -141,6 +141,7 @@
       "domain": "Domaine",
       "regDate": "Date d'enregistrement",
       "nextDueDate": "Prochaine date d'échéance",
+      "location": "Emplacement",
       "billingAmount": "Montant de la facturation",
       "paymentMethod": "Moyen de paiement",
       "serverInfo": "Informations sur le serveur",
@@ -164,6 +165,186 @@
       "tabOverview": "Aperçu",
       "tabChangePassword": "Changer le mot de passe",
       "tabSsh": "Clés SSH",
+      "licence": {
+        "title": "Licence",
+        "pendingNote": "Votre licence est en cours d'émission pour {binding}.",
+        "binding": "Adresse sous licence",
+        "kind": {
+          "label": "Type d'adresse",
+          "IpAddress": "Adresse IP",
+          "Hostname": "Nom d'hôte"
+        },
+        "status": {
+          "Active": "Active",
+          "Pending": "En attente",
+          "Suspended": "Suspendue",
+          "Expired": "Expirée",
+          "Cancelled": "Annulée"
+        },
+        "expires": "Expire le",
+        "changeTitle": "Changer l'adresse",
+        "changeHint": "Liez la licence à un autre serveur en saisissant son adresse IP publique ou son nom d'hôte.",
+        "changeUnavailable": "L'adresse peut être modifiée une fois le service actif.",
+        "newBinding": "Nouvelle adresse IP ou nouveau nom d'hôte du serveur",
+        "newBindingPlaceholder": "203.0.113.10 ou server.example.com",
+        "changeButton": "Changer l'adresse",
+        "changed": "La licence est désormais liée à la nouvelle adresse.",
+        "confirm": {
+          "title": "Changer l'adresse sous licence ?",
+          "description": "La licence sera liée à {binding}. Elle cessera de fonctionner sur l'adresse actuelle.",
+          "confirm": "Changer l'adresse"
+        }
+      },
+      "certificate": {
+        "title": "Certificat TLS",
+        "status": {
+          "AwaitingConfiguration": "En attente de configuration",
+          "Submitting": "Envoi en cours",
+          "Pending": "En attente",
+          "Validating": "Validation en cours",
+          "Issued": "Émis",
+          "Rejected": "Refusé",
+          "Revoked": "Révoqué",
+          "Expired": "Expiré",
+          "Cancelled": "Annulé",
+          "Reissuing": "Réémission en cours"
+        },
+        "level": {
+          "Domain": "Validation de domaine",
+          "Organization": "Validation d'organisation",
+          "Extended": "Validation étendue"
+        },
+        "coverage": {
+          "Single": "Un nom",
+          "MultiDomain": "Plusieurs noms",
+          "Wildcard": "Wildcard"
+        },
+        "product": "Produit",
+        "validation": "Validation",
+        "coverageLabel": "Couvre",
+        "term": "Durée",
+        "termMonths": "{count} mois",
+        "commonName": "Nom principal",
+        "names": "Noms",
+        "organization": "Organisation",
+        "validFrom": "Valide à partir du",
+        "validTo": "Valide jusqu'au",
+        "serial": "Numéro de série",
+        "failure": "La commande n'a pas pu être menée à bien (référence {code}). Contactez le support si besoin.",
+        "failureCodes": {
+          "PANEL_CSR_INVALID": "L’autorité a refusé la CSR. Créez une nouvelle CSR sur votre serveur et envoyez-la de nouveau.",
+          "PANEL_DCV_METHOD_NOT_ALLOWED": "L’autorité n’autorise pas cette méthode de validation pour ces noms. Choisissez une autre méthode et envoyez de nouveau.",
+          "PANEL_PRODUCT_UNKNOWN": "L’autorité ne propose pas ce produit de certificat. Contactez le support.",
+          "PANEL_PACKAGE_UNKNOWN": "L’autorité ne propose pas ce produit de certificat. Contactez le support.",
+          "PANEL_VALIDATION_FAILED": "L’autorité n’a pas pu valider la demande. Vérifiez les noms et les informations de validation, puis envoyez de nouveau.",
+          "PANEL_DOMAIN_INVALID": "L’autorité a refusé l’un des noms. Vérifiez que chaque nom est un domaine que vous contrôlez, puis envoyez de nouveau.",
+          "PANEL_OPERATION_NOT_SUPPORTED": "L’autorité ne peut pas traiter cette demande pour ce certificat. Contactez le support.",
+          "PANEL_REFUSED": "L’autorité a refusé la demande. Vérifiez la CSR et les informations, puis envoyez de nouveau, ou contactez le support."
+        },
+        "failureReference": "Référence : {code}",
+        "progress": {
+          "Submitting": "La commande est en cours d'envoi à l'émetteur.",
+          "Pending": "La commande a été envoyée et attend sa validation.",
+          "Validating": "L'émetteur vérifie que vous contrôlez les noms. Suivez les étapes ci-dessous, puis rechargez.",
+          "Reissuing": "La réémission a été envoyée à l'émetteur. Votre certificat actuel reste valide et téléchargeable jusqu'à l'émission du nouveau."
+        },
+        "reload": "Recharger",
+        "steps": {
+          "title": "Étapes de validation",
+          "status": {
+            "Pending": "En attente",
+            "Passed": "Confirmé",
+            "Failed": "Échec"
+          },
+          "email": "Un e-mail de confirmation est envoyé à {email}. Ouvrez-le et suivez le lien.",
+          "http": "Mettez à disposition sur votre site, à cette adresse, un fichier avec exactement ce contenu :",
+          "httpUrl": "Adresse du fichier",
+          "httpContent": "Contenu du fichier",
+          "cname": "Ajoutez cet enregistrement CNAME à la zone DNS du nom :",
+          "cnameHost": "Nom d'hôte",
+          "cnameTarget": "Pointe vers",
+          "txt": "Ajoutez cet enregistrement TXT à la zone DNS du nom :",
+          "txtRecordName": "Nom de l'enregistrement",
+          "txtRecordValue": "Valeur de l'enregistrement"
+        },
+        "form": {
+          "orderTitle": "Commander le certificat",
+          "orderHint": "Collez la demande de signature de certificat (CSR) créée sur votre serveur et choisissez comment prouver le contrôle des noms.",
+          "renewTitle": "Renouveler le certificat",
+          "renewHint": "Votre renouvellement est payé. Collez une nouvelle demande de signature de certificat (CSR) pour le certificat renouvelé. Le certificat actuel reste valide jusqu’à son expiration.",
+          "reissueTitle": "Réémettre le certificat",
+          "reissueHint": "Remplacez le certificat par un nouveau pour une nouvelle CSR. L'actuel reste valide jusqu'à l'émission du nouveau.",
+          "csr": "Demande de signature de certificat (CSR)",
+          "csrPlaceholder": "-----BEGIN CERTIFICATE REQUEST-----\n...\n-----END CERTIFICATE REQUEST-----",
+          "csrHint": "Collez uniquement la CSR (le bloc qui commence par BEGIN CERTIFICATE REQUEST). Ne collez jamais de clé privée ici : elle doit rester sur votre serveur.",
+          "sans": "Noms supplémentaires (SAN)",
+          "sansPlaceholder": "www.example.com\nshop.example.com",
+          "sansHint": "Un nom par ligne. Jusqu'à {max} noms supplémentaires.",
+          "sansHintNoLimit": "Un nom par ligne.",
+          "dcv": "Preuve de contrôle",
+          "dcvHint": "Choisissez comment prouver que vous contrôlez chaque nom.",
+          "dcvPlaceholder": "Choisissez une méthode",
+          "dcvMethod": {
+            "Email": "E-mail",
+            "Http": "Fichier sur le site web (HTTP)",
+            "Cname": "Enregistrement DNS (CNAME)",
+            "DnsTxt": "Enregistrement DNS (TXT)"
+          },
+          "httpUnavailable": "La preuve par fichier n'est pas disponible lorsqu'un nom est un wildcard.",
+          "approver": "E-mail de l'approbateur",
+          "approverPlaceholder": "admin{'@'}example.com",
+          "approverFor": "E-mail d'approbation pour {name}",
+          "approverPerNameHint": "Facultatif : une adresse d'approbation par nom supplémentaire. Un nom laissé vide utilise l'adresse ci-dessus.",
+          "org": {
+            "legend": "Organisation",
+            "name": "Nom de l'organisation",
+            "address": "Adresse",
+            "city": "Ville",
+            "region": "État ou région",
+            "postalCode": "Code postal",
+            "country": "Code pays",
+            "countryHint": "Deux lettres, par exemple FR",
+            "phone": "Téléphone de l'organisation",
+            "division": "Service (facultatif)",
+            "givenName": "Prénom du contact",
+            "familyName": "Nom de famille du contact",
+            "contactEmail": "E-mail du contact",
+            "contactPhone": "Téléphone du contact",
+            "namePlaceholder": "Example Ltd",
+            "addressPlaceholder": "1 Example Street",
+            "cityPlaceholder": "Berlin",
+            "regionPlaceholder": "Berlin",
+            "postalCodePlaceholder": "10115",
+            "countryPlaceholder": "DE",
+            "phonePlaceholder": "+49 30 1234567",
+            "divisionPlaceholder": "Service informatique",
+            "givenNamePlaceholder": "Anna",
+            "familyNamePlaceholder": "Schmidt",
+            "contactEmailPlaceholder": "contact{'@'}example.com",
+            "contactPhonePlaceholder": "+49 30 1234567"
+          },
+          "submitOrder": "Commander le certificat",
+          "submitReissue": "Réémettre le certificat",
+          "ordered": "La commande a été envoyée. Suivez les étapes de validation ci-dessous.",
+          "reissued": "La réémission a été envoyée. Suivez les étapes de validation ci-dessous."
+        },
+        "localError": {
+          "empty": "Collez votre CSR.",
+          "privateKey": "Cela ressemble à une clé privée. Ne la partagez jamais : collez la CSR à la place. Rien n'a été envoyé.",
+          "notCsr": "Ce n'est pas une demande de signature de certificat. Elle doit commencer par BEGIN CERTIFICATE REQUEST.",
+          "tooManyNames": "Il y a plus de noms supplémentaires que ce produit n'en autorise.",
+          "approverRequired": "Saisissez l'e-mail de l'approbateur.",
+          "organizationRequired": "Remplissez tous les champs obligatoires de l'organisation.",
+          "countryInvalid": "Le code pays doit comporter deux lettres."
+        },
+        "download": {
+          "title": "Télécharger",
+          "hint": "Enregistrez les fichiers du certificat pour les installer sur votre serveur.",
+          "leaf": "Certificat (certificate.crt)",
+          "chain": "Bundle CA (ca-bundle.crt)",
+          "full": "Chaîne complète (fullchain.pem)"
+        }
+      },
       "serverActions": {
         "title": "Contrôle du serveur",
         "powerTitle": "Alimentation",
@@ -176,6 +357,7 @@
           "start": "Démarrer",
           "stop": "Arrêter",
           "reboot": "Redémarrer",
+          "forcePowerOff": "Forcer l'arrêt",
           "rebuild": "Réinstaller le serveur",
           "resetRootPassword": "Nouveau mot de passe root",
           "console": "Ouvrir la console"
@@ -196,6 +378,11 @@
             "title": "Redémarrer ce serveur ?",
             "description": "Le serveur est redémarré. Tout ce qu'il sert est brièvement indisponible.",
             "confirm": "Redémarrer"
+          },
+          "forcePowerOff": {
+            "title": "Forcer l'arrêt de ce serveur ?",
+            "description": "L'alimentation est coupée immédiatement, comme si l'on débranchait la prise. Le système d'exploitation ne peut pas s'arrêter proprement et les données non enregistrées peuvent être perdues. À utiliser uniquement lorsque Arrêter ne fonctionne pas.",
+            "confirm": "Forcer l'arrêt"
           },
           "rebuild": {
             "title": "Réinstaller ce serveur ?",
@@ -223,6 +410,26 @@
             "memory": "Mémoire",
             "disk": "Disque",
             "bandwidth": "Trafic"
+          }
+        },
+        "sshKeyOnly": {
+          "title": "Accès par clé SSH uniquement",
+          "notice": "Ce serveur n'a pas de mot de passe root. Connectez-vous en root avec la clé SSH que vous avez fournie à la commande."
+        },
+        "consoleEndpoint": {
+          "title": "Connexion à la console",
+          "notice": "Connectez-vous avec votre propre client à l'aide de ces informations. Le mot de passe n'est affiché qu'ici et maintenant, et n'est pas conservé.",
+          "protocol": "Type",
+          "host": "Hôte",
+          "port": "Port",
+          "password": "Mot de passe de la console",
+          "show": "Afficher le mot de passe",
+          "hide": "Masquer le mot de passe",
+          "dismiss": "Je l'ai enregistré",
+          "protocols": {
+            "Vnc": "VNC",
+            "Serial": "Console série",
+            "Web": "Console web"
           }
         }
       },
@@ -303,6 +510,14 @@
       "whatToday": "Que souhaitez-vous faire aujourd'hui ?",
       "quickViewInvoices": "Voir les factures associées",
       "passwordTitle": "Changer le mot de passe",
+      "reinstall": {
+        "title": "Réinstaller",
+        "hint": "Réinstalle le service à partir de son offre. Tout ce qui y est stocké est effacé et ne peut pas être récupéré.",
+        "action": "Réinstaller",
+        "confirmTitle": "Réinstaller ce service ?",
+        "confirmDescription": "Le service est réinstallé à partir de son offre. Tout ce qui y est stocké est effacé et ne peut pas être récupéré.",
+        "success": "La réinstallation a commencé. Elle peut prendre quelques minutes."
+      },
       "newPassword": "Nouveau mot de passe",
       "newPasswordPlaceholder": "Saisissez le nouveau mot de passe",
       "confirmPassword": "Confirmer le mot de passe",
@@ -328,6 +543,8 @@
       "planChangeDesc": "Choisissez l'offre vers laquelle faire passer ce service. Le montant affiché est calculé au prorata du reste de la période de facturation en cours.",
       "planChangeNone": "Aucune autre offre n'est disponible pour ce service.",
       "planChangeUpgradeDesc": "Passage à une offre supérieure : {amount} est facturé maintenant pour le reste de cette période, puis {price} par cycle de facturation.",
+      "planChangeOptionsKept": "Options conservées aux prix de la nouvelle offre : {options}.",
+      "planChangeOptionsDropped": "Options supprimées, non proposées avec cette offre : {options}.",
       "planChangeDowngradeDesc": "Passage à une offre inférieure : {amount} est crédité sur votre solde pour le reste de cette période, puis {price} par cycle de facturation.",
       "planChangeDone": "Votre offre a été modifiée.",
       "planChangeInvoiced": "Votre changement d'offre est en attente de paiement. Réglez la facture de {amount} et l'offre changera dès qu'elle sera payée.",
@@ -544,7 +761,14 @@
       "unpaidBanner": "Cette facture est à régler. Veuillez payer pour garder vos services actifs.",
       "reverseCharge": "Cette facture est établie en autoliquidation : aucune TVA n'est ajoutée et vous la déclarez vous-même. Votre numéro de TVA : {vatNumber}.",
       "taxWithRate": "Taxe ({rate} %)",
-      "lineTax": "Taxe {rate} % : {amount}"
+      "lineTax": "Taxe {rate} % : {amount}",
+      "pendingRefund": {
+        "heading": "Remboursement en cours",
+        "status": "En attente",
+        "intro": "La passerelle de paiement a accepté votre remboursement mais ne l'a pas encore versé. Il sera enregistré sur la facture dès son versement.",
+        "started": "Démarré le {date}",
+        "claim": "Recevoir votre remboursement"
+      }
     },
     "tickets": {
       "title": "Tickets de support",
@@ -761,6 +985,7 @@
       "phone": "Numéro de téléphone",
       "vatNumber": "Numéro de TVA",
       "vatNumberHint": "Ajoutez votre numéro de TVA pour être facturé hors TVA si vous êtes une entreprise d'un autre pays de l'UE ou du Royaume-Uni. Il est vérifié auprès du registre officiel.",
+      "phoneNeedsUpdate": "Ce numéro de téléphone n'est pas dans un format international valide. Mettez-le à jour ; vous pouvez toujours enregistrer tant qu'il reste inchangé.",
       "vatStatus": {
         "Valid": "Valide",
         "Invalid": "Non valide",
@@ -778,10 +1003,47 @@
       "prefDomainDesc": "Confirmations d'enregistrement ou de transfert et avis de renouvellement",
       "prefAffiliate": "E-mails d'affiliation",
       "prefAffiliateDesc": "Recevoir les notifications d'affiliation",
+      "consents": {
+        "title": "Canaux de notification",
+        "intro": "Choisissez où nous pouvons vous envoyer des notifications en plus des catégories d'e-mails ci-dessus. Chaque interrupteur est enregistré dès que vous le modifiez, et un retrait prend effet immédiatement.",
+        "phone": "SMS sur mon téléphone",
+        "phoneDesc": "Autoriser les notifications par SMS au numéro de téléphone de votre profil.",
+        "email": "Notifications sur mon e-mail par d'autres canaux",
+        "emailDesc": "Autoriser les notifications à votre adresse e-mail par des canaux autres que l'e-mail ordinaire.",
+        "noPhone": "Ajoutez à votre profil un numéro de téléphone au format international (par exemple +37455123456) pour l'activer.",
+        "noEmail": "Ajoutez une adresse e-mail à votre profil pour l'activer.",
+        "phoneChanged": "Votre numéro de téléphone a changé le {date}, les SMS ont donc été désactivés. Réactivez cette option pour autoriser les messages vers le nouveau numéro.",
+        "emailChanged": "Votre adresse e-mail a changé le {date}, ces notifications ont donc été désactivées. Réactivez cette option pour les autoriser à la nouvelle adresse.",
+        "grantedOn": "Autorisé le {date}",
+        "revokedOn": "Retiré le {date}",
+        "saved": "Enregistré. Votre choix s'applique immédiatement.",
+        "optOutNow": "Le retrait prend effet immédiatement : nous cessons d'envoyer sur ce canal dès que vous désactivez l'interrupteur."
+      },
       "saved": "Votre profil a été enregistré.",
       "validation": {
         "emailRequired": "Saisissez votre adresse e-mail.",
         "emailInvalid": "Saisissez une adresse e-mail valide, par exemple nom{'@'}exemple.com."
+      }
+    },
+    "externalLogin": {
+      "or": "ou",
+      "continueWith": "Continuer avec {provider}",
+      "title": "Connexion avec d'autres comptes",
+      "subtitle": "Connectez-vous avec un fournisseur d'identité plutôt qu'avec un mot de passe.",
+      "linkedOn": "Lié le {date}",
+      "unlink": "Dissocier",
+      "unlinkLabel": "Dissocier {provider}",
+      "lastMethodHint": "C'est votre seul moyen de connexion. Définissez un mot de passe ou associez une autre connexion avant de la dissocier.",
+      "available": "Connexions disponibles",
+      "link": "Associer {provider}",
+      "linked": "La connexion a été associée à votre compte.",
+      "unlinked": "La connexion a été dissociée.",
+      "errors": {
+        "EXTERNAL_SIGN_IN_UNAUTHORIZED": "La connexion avec ce fournisseur a échoué. Réessayez.",
+        "EXTERNAL_SIGN_IN_ACCOUNT_NOT_FOUND": "Aucun compte n'est associé à cette connexion. Connectez-vous avec votre mot de passe et associez-la depuis votre profil.",
+        "EXTERNAL_LOGIN_ALREADY_LINKED": "Cette connexion est déjà associée à un autre compte.",
+        "EXTERNAL_SIGN_IN_REGISTRATION_FAILED": "Impossible de créer un compte avec cette connexion.",
+        "EXTERNAL_SIGN_IN_PROVIDER_NOT_FOUND": "Cette méthode de connexion n'est pas disponible."
       }
     },
     "twoFactor": {
@@ -911,6 +1173,7 @@
         "TopUp": "Fonds ajoutés",
         "TopUpRefunded": "Rechargement remboursé",
         "PaymentSurplus": "Excédent de paiement crédité",
+        "PaymentSurplusReversed": "Excédent de paiement annulé et retiré de votre solde",
         "TransactionReversed": "Écriture annulée",
         "CreditNoteIssued": "Avoir ajouté à votre solde",
         "CreditNoteVoided": "Avoir annulé, retiré de votre solde",

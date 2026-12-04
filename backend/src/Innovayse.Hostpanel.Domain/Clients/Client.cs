@@ -281,12 +281,29 @@ public sealed class Client : BaseEntity, IAggregateRoot
     /// <param name="lastName">New last name.</param>
     /// <param name="companyName">New company name (null to clear).</param>
     /// <param name="phone">New phone number (null to clear).</param>
+    /// <param name="now">The current time (UTC), stamped on the event a changed number raises.</param>
+    /// <remarks>
+    /// A changed number on a saved client raises <see cref="ClientPhoneChangedEvent"/>: consent to be messaged at the old
+    /// number does not carry over to the new one.
+    /// </remarks>
     /// <exception cref="ArgumentException">Thrown when the first name is blank or a name or the company name is longer than its column.</exception>
-    public void Update(string firstName, string lastName, string? companyName, string? phone)
+    public void Update(string firstName, string lastName, string? companyName, string? phone, DateTimeOffset now)
     {
         SetName(firstName, lastName, companyName);
+        if (Id != 0 && !string.Equals(Phone, phone, StringComparison.Ordinal))
+        {
+            AddDomainEvent(() => new ClientPhoneChangedEvent(Id, now));
+        }
+
         Phone = phone;
     }
+
+    /// <summary>
+    /// Records that the account's sign-in e-mail address changed and raises <see cref="ClientEmailChangedEvent"/>, so
+    /// consent to be messaged at the old address does not carry over to the new one.
+    /// </summary>
+    /// <param name="now">The current time (UTC), stamped on the event.</param>
+    public void RecordEmailChanged(DateTimeOffset now) => AddDomainEvent(() => new ClientEmailChangedEvent(Id, now));
 
     /// <summary>
     /// Updates the client's billing address.

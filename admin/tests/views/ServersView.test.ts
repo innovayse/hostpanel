@@ -71,7 +71,7 @@ describe('ServersView', () => {
     expect(row.text()).toContain('host1')
     expect(row.text()).toContain('12 / 100')
     expect(wrapper.get('[data-testid="server-state-1"]').text()).toBe('Online')
-    expect(wrapper.get('[data-testid="servers-module-CPanel"]').text()).not.toBe('')
+    expect(wrapper.get('[data-testid="servers-module-Linux"]').text()).not.toBe('')
     expect(wrapper.get('progress').attributes('value')).toBe('12')
   })
 

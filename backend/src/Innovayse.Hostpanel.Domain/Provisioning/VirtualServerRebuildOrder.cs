@@ -13,6 +13,12 @@ namespace Innovayse.Hostpanel.Domain.Provisioning;
 public record VirtualServerRebuildOrder(
     int ServiceId, string ProvisioningRef, string ImageId, [property: SecretMember] string RootPassword)
 {
+    /// <summary>
+    /// Gets the public key to authorize for the root user after the rebuild, or <see langword="null"/> for none. A rebuild erases the
+    /// keys the earlier install had, so the service's key is sent again.
+    /// </summary>
+    public string? SshPublicKey { get; init; }
+
     /// <summary>Prints the record without its secret members; see <see cref="SecretMembers"/>.</summary>
     /// <param name="builder">The builder the generated <c>ToString</c> is assembling.</param>
     /// <returns><see langword="true"/> when at least one member was written.</returns>

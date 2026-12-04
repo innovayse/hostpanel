@@ -22,7 +22,10 @@ import type { SshKey } from '~/types/sshkey'
 import type { ClientUser } from '~/types/clientuser'
 import type { EmailChangeInput } from '~/types/emailchangeinput'
 import type { ProfileUpdate } from '~/types/profileupdate'
+import type { NotificationConsent } from '~/types/notificationconsent'
+import type { NotificationConsentUpdate } from '~/types/notificationconsentupdate'
 import type { ClientService } from '~/types/clientservice'
+import type { ProductLocation } from '~/types/productlocation'
 import type { ClientInvoice } from '~/types/clientinvoice'
 import type { ClientDomain } from '~/types/clientdomain'
 import type { ClientTicket } from '~/types/clientticket'
@@ -34,7 +37,7 @@ import type { ServicePlanChangeOption } from '~/types/serviceplanchangeoption'
 import type { ServicePlanChangeResult } from '~/types/serviceplanchangeresult'
 import { HttpMethod } from '~/types/httpmethod'
 import type {
-  VirtualServerAction,
+  ServerPowerAction,
   VirtualServerCapabilities,
   VirtualServerConsole,
   VirtualServerImage,
@@ -104,6 +107,25 @@ export const useClientApi = () => {
    */
   const updateMe = (profile: ProfileUpdate): Promise<unknown> =>
     apiFetch('/api/portal/client/me', { method: HttpMethod.Patch, body: profile })
+
+  /**
+   * Reads the signed-in client's notification consents, one per kind of address.
+   *
+   * @returns The consents, including kinds that are not offered.
+   * @throws Whatever `apiFetch` throws.
+   */
+  const fetchNotificationConsents = (): Promise<NotificationConsent[]> =>
+    apiFetch<NotificationConsent[]>('/api/portal/client/notification-consents')
+
+  /**
+   * Gives or withdraws the signed-in client's consent for one kind of address.
+   *
+   * @param update - The kind of address and whether consent is given.
+   * @returns The consents as they are after the change.
+   * @throws Whatever `apiFetch` throws.
+   */
+  const updateNotificationConsent = (update: NotificationConsentUpdate): Promise<NotificationConsent[]> =>
+    apiFetch<NotificationConsent[]>('/api/portal/client/notification-consents', { method: HttpMethod.Put, body: update })
 
   /**
    * Asks to move the signed-in client's sign-in to a new address; a link goes to that address.
@@ -279,6 +301,16 @@ export const useClientApi = () => {
     })
 
   /**
+   * Reinstalls the hosting account of one service from its package. Destructive: the account's data is wiped.
+   *
+   * @param id - Service id.
+   * @returns Whatever the endpoint answers with.
+   * @throws Whatever `apiFetch` throws.
+   */
+  const reinstallService = (id: string): Promise<unknown> =>
+    apiFetch(`/api/portal/client/services/${id}/reinstall`, { method: HttpMethod.Post })
+
+  /**
    * Reads the SSH access summary of one hosting service.
    *
    * @param id - Service id.
@@ -345,6 +377,17 @@ export const useClientApi = () => {
    */
   const fetchPlanChangeOptions = (id: string): Promise<ServicePlanChangeOption[]> =>
     apiFetch<ServicePlanChangeOption[]>(`/api/portal/client/services/${id}/plan-change-options`)
+
+  /**
+   * Names every location the service's product allows, whether it fixes one or lets the client choose, so the service screen
+   * shows its location by name.
+   *
+   * @param id - Service id.
+   * @returns The locations, in the product's order; empty when the product allows none.
+   * @throws Whatever `apiFetch` throws.
+   */
+  const fetchServiceLocations = (id: string): Promise<ProductLocation[]> =>
+    apiFetch<ProductLocation[]>(`/api/portal/client/services/${id}/locations`)
 
   /**
    * Requests a move of one hosting service to another plan.
@@ -441,7 +484,7 @@ export const useClientApi = () => {
    */
   const runServerPowerAction = (
     id: string,
-    action: VirtualServerAction.Start | VirtualServerAction.Stop | VirtualServerAction.Reboot
+    action: ServerPowerAction
   ): Promise<unknown> =>
     apiFetch(`/api/portal/client/services/${id}/server/${action}`, { method: HttpMethod.Post })
 
@@ -480,6 +523,8 @@ export const useClientApi = () => {
     fetchMe,
     fetchMeOnce,
     updateMe,
+    fetchNotificationConsents,
+    updateNotificationConsent,
     startEmailChange,
     confirmEmailChange,
     fetchServices,
@@ -500,8 +545,10 @@ export const useClientApi = () => {
     fetchCancellationStatus,
     fetchServiceInvoices,
     changeServicePassword,
+    reinstallService,
     cancelService,
     fetchPlanChangeOptions,
+    fetchServiceLocations,
     requestPlanChange,
     fetchPanelSsoUrl,
     fetchPanelLoginDetails,

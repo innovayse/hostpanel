@@ -13,7 +13,7 @@ namespace Innovayse.Hostpanel.Infrastructure.Resilience.Settings;
 /// </para>
 /// <para>
 /// <b>Do not collapse these into a shared constant.</b> The numbers differ because the calls
-/// differ, and the difference is the point: a WHOIS lookup a person is waiting on and a cPanel
+/// differ, and the difference is the point: a WHOIS lookup a person is waiting on and a control panel
 /// account creation that legitimately takes most of a minute cannot share a budget without one
 /// of them being wrong. The reason for each is on the property.
 /// </para>
@@ -99,37 +99,6 @@ public sealed class HttpResilienceOptions
     };
 
     /// <summary>
-    /// The Telegram Bot API, for contact-form enquiries. Registered with no retry stage.
-    /// </summary>
-    /// <remarks>
-    /// <para>
-    /// <b>No retries.</b> <c>sendMessage</c> is a POST with no idempotency key, and a repeat
-    /// after a lost response posts the enquiry to the operator's chat twice. The enquiry has
-    /// already been delivered by mail by the time this runs, so a duplicate is a cost with no
-    /// matching benefit.
-    /// </para>
-    /// <para>
-    /// <b>8 seconds an attempt, 9 in total</b>, inside the registration's existing 10-second
-    /// <see cref="HttpClient.Timeout"/>. Short on purpose, and the reason is unchanged from the
-    /// comment that has always been on this registration: the call sits between a delivered
-    /// enquiry and the visitor's answer, so a Telegram that is merely slow must not hold the
-    /// response open.
-    /// </para>
-    /// </remarks>
-    public ResilienceProfileOptions Telegram { get; set; } = new()
-    {
-        AttemptTimeout = TimeSpan.FromSeconds(8),
-        TotalTimeout = TimeSpan.FromSeconds(9),
-        MaxRetryAttempts = 0,
-        RetryDelay = TimeSpan.Zero,
-        CircuitBreakerEnabled = true,
-        FailureRatio = 0.5,
-        MinimumThroughput = 10,
-        SamplingDuration = TimeSpan.FromSeconds(60),
-        BreakDuration = TimeSpan.FromSeconds(30),
-    };
-
-    /// <summary>
     /// The status page's component checks: one GET to an address an operator entered. Registered with no retry stage and no breaker.
     /// </summary>
     /// <remarks>
@@ -142,25 +111,6 @@ public sealed class HttpResilienceOptions
     {
         AttemptTimeout = TimeSpan.FromSeconds(10),
         TotalTimeout = TimeSpan.FromSeconds(12),
-        MaxRetryAttempts = 0,
-        RetryDelay = TimeSpan.Zero,
-        CircuitBreakerEnabled = false,
-    };
-
-    /// <summary>
-    /// cPanel servers, the "CPanelWhm" named client the provisioning factory, the connection
-    /// tester and the disk usage report resolve per server. Registered with no retry stage and no breaker.
-    /// </summary>
-    /// <remarks>
-    /// A retried <c>createacct</c> could race the first
-    /// attempt, and the server is a per-call argument, so a breaker would be shared across every
-    /// WHM node. Account creation builds a home directory, a mail store and a DNS zone and can be
-    /// slow on a busy node, hence a long budget.
-    /// </remarks>
-    public ResilienceProfileOptions CPanelWhm { get; set; } = new()
-    {
-        AttemptTimeout = TimeSpan.FromSeconds(100),
-        TotalTimeout = TimeSpan.FromSeconds(115),
         MaxRetryAttempts = 0,
         RetryDelay = TimeSpan.Zero,
         CircuitBreakerEnabled = false,
@@ -319,9 +269,7 @@ public sealed class HttpResilienceOptions
     {
         yield return new NamedResilienceProfile(nameof(SsoRead), SsoRead);
         yield return new NamedResilienceProfile(nameof(SsoTwoFactor), SsoTwoFactor);
-        yield return new NamedResilienceProfile(nameof(Telegram), Telegram);
         yield return new NamedResilienceProfile(nameof(StatusProbe), StatusProbe);
-        yield return new NamedResilienceProfile(nameof(CPanelWhm), CPanelWhm);
         yield return new NamedResilienceProfile(nameof(Migration), Migration);
         yield return new NamedResilienceProfile(nameof(Vat), Vat);
         yield return new NamedResilienceProfile(nameof(Plugin), Plugin);

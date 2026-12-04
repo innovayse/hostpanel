@@ -1,5 +1,6 @@
 {
   "orderDetail": {
+    "location": "Расположение",
     "orderInfo": "Информация о заказе",
     "overview": "Обзор",
     "created": "Создан",

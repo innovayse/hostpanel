@@ -1,6 +1,7 @@
 using Innovayse.Hostpanel.Application.Common.Interfaces;
 using Innovayse.Hostpanel.Domain.Billing.Enums;
 using Innovayse.Hostpanel.Domain.Domains.Enums;
+using Innovayse.Hostpanel.Domain.Orders.Enums;
 using Innovayse.Hostpanel.Infrastructure.Persistence;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
@@ -101,6 +102,23 @@ public sealed class DemoSeedRelativeToClockTests(IntegrationTestFactory factory)
         orders.Where(d => d < 30).Distinct().Count().Should().BeGreaterThanOrEqualTo(15, "orders arrive across the month");
         orders.Count(d => d < 90).Should().BeGreaterThan(orders.Count / 2, "most orders are recent");
         orders.Count(d => d >= 90).Should().BeGreaterThan(0, "the yearly report keeps an older tail");
+    }
+
+    /// <summary>Only a handful of fresh orders wait for review; every older order has been handled.</summary>
+    /// <returns>A task that completes when the test has run.</returns>
+    [Fact]
+    public async Task PendingOrders_AreFewAndFreshAsync()
+    {
+        using var host = await ResetAtAsync(Afternoon);
+        using var scope = host.Services.CreateScope();
+        var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+
+        var pending = (await db.Orders.Where(o => o.Status == OrderStatus.Pending).Select(o => o.CreatedAt).ToListAsync())
+            .Select(d => DaysAgo(d, Afternoon)).ToList();
+        var total = await db.Orders.CountAsync();
+
+        pending.Should().OnlyContain(d => d <= 4, "an order older than a few days has been reviewed");
+        pending.Count.Should().BeLessThanOrEqualTo(total / 20, "pending orders are a handful, not a backlog");
     }
 
     /// <summary>Tickets have many different ages and domains expire at many different times, before and after the reset.</summary>

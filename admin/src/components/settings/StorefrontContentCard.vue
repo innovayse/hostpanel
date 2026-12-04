@@ -2,7 +2,8 @@
 /**
  * Public site card: the home-page figures, the hero badge and the contact details the portal shows.
  *
- * The fields are grouped under five headings: Figures (the numbers and the line in the hero), Contacts, Messengers,
+ * The fields are grouped under five headings: Figures (the numbers and the line in the hero), Contacts, Contact channels (the
+ * operator's own list of chat, phone and booking links),
  * Address and hours (the footer and the contact page), and Company (the seller details printed on invoices). Every field fills its column and is a draft the page's save bar
  * saves; a value that breaks its rule is flagged under the field. The site name and tagline sit in the identity
  * card above.
@@ -13,6 +14,7 @@ import { useLocalizedSettingDrafts } from '@/composables/useLocalizedSettingDraf
 import type { LocalizedSettingDrafts } from '@/composables/useLocalizedSettingDrafts'
 import { useSettingDraft } from '@/composables/useSettingDraft'
 import type { SettingDraft } from '@/composables/useSettingDraft'
+import ContactChannelsField from '@/components/settings/ContactChannelsField.vue'
 import SettingNotSeeded from '@/components/settings/SettingNotSeeded.vue'
 import SettingOutcome from '@/components/settings/SettingOutcome.vue'
 import SettingsSection from '@/components/settings/SettingsSection.vue'
@@ -47,8 +49,8 @@ enum StorefrontGroup {
   Figures = 'figures',
   /** Where visitors write or call. */
   Contacts = 'contacts',
-  /** Messenger handles. */
-  Messengers = 'messengers',
+  /** The operator's own contact channels: a list the operator edits. */
+  Channels = 'channels',
   /** The office address, its map, the working hours and their time zone. */
   Address = 'address',
   /** The legal company name, tax identifier and registration number printed on invoices. */
@@ -136,24 +138,6 @@ const FIELDS: StorefrontField[] = [
     draft: useSettingDraft(settings, SettingKey.ContactPhone),
   },
   {
-    group: StorefrontGroup.Messengers,
-    key: SettingKey.ContactWhatsapp,
-    env: SettingEnv[SettingKey.ContactWhatsapp],
-    testid: 'contact-whatsapp',
-    labelKey: 'settings.storefrontContent.contactWhatsapp.label',
-    hintKey: 'settings.storefrontContent.contactWhatsapp.hint',
-    draft: useSettingDraft(settings, SettingKey.ContactWhatsapp),
-  },
-  {
-    group: StorefrontGroup.Messengers,
-    key: SettingKey.ContactTelegram,
-    env: SettingEnv[SettingKey.ContactTelegram],
-    testid: 'contact-telegram',
-    labelKey: 'settings.storefrontContent.contactTelegram.label',
-    hintKey: 'settings.storefrontContent.contactTelegram.hint',
-    draft: useSettingDraft(settings, SettingKey.ContactTelegram),
-  },
-  {
     group: StorefrontGroup.Address,
     key: SettingKey.ContactMapUrl,
     env: SettingEnv[SettingKey.ContactMapUrl],
@@ -192,6 +176,9 @@ const FIELDS: StorefrontField[] = [
     draft: useSettingDraft(settings, SettingKey.LegalRegistrationNumber),
   },
 ]
+
+/** The contact channel list: a JSON text edited entry by entry, so it has its own field. */
+const CHANNELS = useSettingDraft(settings, SettingKey.ContactChannels)
 
 /** The time zone the working hours are stated in: a list pick, not text, so it has its own field. */
 const TIMEZONE = useSettingDraft(settings, SettingKey.ContactTimezone)
@@ -256,7 +243,7 @@ const invalidMessageOf = (field: StorefrontField): string | undefined =>
     : undefined
 
 /** The groups in the order they are drawn, each with its heading key. */
-const GROUPS: readonly StorefrontGroup[] = [StorefrontGroup.Figures, StorefrontGroup.Contacts, StorefrontGroup.Messengers, StorefrontGroup.Address, StorefrontGroup.Company]
+const GROUPS: readonly StorefrontGroup[] = [StorefrontGroup.Figures, StorefrontGroup.Contacts, StorefrontGroup.Channels, StorefrontGroup.Address, StorefrontGroup.Company]
 
 /**
  * The plain text fields of a group.
@@ -326,6 +313,14 @@ const localizedOf = (group: StorefrontGroup): LocalizedStorefrontField[] => LOCA
         :maxlength="SHORT_TEXT_MAX_LENGTH"
         :invalid-message="invalidMessageOf(field)"
         :testid="`storefront-${field.testid}`"
+      />
+
+      <ContactChannelsField
+        v-if="group === StorefrontGroup.Channels"
+        :draft="CHANNELS"
+        :setting-key="SettingKey.ContactChannels"
+        :env-name="SettingEnv[SettingKey.ContactChannels]"
+        testid="storefront-contact-channels"
       />
 
       <SettingsTimezoneField

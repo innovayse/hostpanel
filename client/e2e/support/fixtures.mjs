@@ -1204,3 +1204,63 @@ export const SERVICE_VIRTUAL_SERVER = {
   suspensionSource: null,
   usage: null,
 }
+
+/** An active certificate service that still waits for the customer to order its certificate (no domain, for the same reason as {@link SERVICE_MANAGED}). */
+export const SERVICE_CERTIFICATE = {
+  id: 31,
+  productId: PLAN.id,
+  productName: 'Organization TLS',
+  productType: 'Ssl',
+  billingCycle: 'monthly',
+  status: 'Active',
+  nextRenewalAt: '2031-01-01T00:00:00Z',
+  domain: null,
+  username: null,
+  price: 40,
+  firstPaymentAmount: 40,
+  paymentMethod: null,
+  server: null,
+  createdAt: '2030-01-01T00:00:00Z',
+  suspensionSource: null,
+  usage: null,
+  licenceBinding: null,
+}
+
+/** A certificate service whose certificate is already issued. */
+export const SERVICE_CERTIFICATE_ISSUED = { ...SERVICE_CERTIFICATE, id: 32, productName: 'Standard TLS' }
+
+/** The certificate product of {@link SERVICE_CERTIFICATE}: organization validated, so the order asks for the organization. */
+export const CERTIFICATE_PRODUCT_ORGANIZATION = {
+  id: 'tls-ov',
+  name: 'Organization TLS',
+  validationLevel: 'Organization',
+  coverage: 'MultiDomain',
+  maxSans: 3,
+  termsMonths: [12],
+  cost: 40,
+  currency: 'USD',
+}
+
+/** The certificate product of {@link SERVICE_CERTIFICATE_ISSUED}: domain validated. */
+export const CERTIFICATE_PRODUCT_DOMAIN = {
+  id: 'tls-dv',
+  name: 'Standard TLS',
+  validationLevel: 'Domain',
+  coverage: 'MultiDomain',
+  maxSans: 3,
+  termsMonths: [12],
+  cost: 10,
+  currency: 'USD',
+}
+
+/** A throwaway certificate signing request; no private key exists anywhere in the suite. */
+export const CERTIFICATE_CSR = '-----BEGIN CERTIFICATE REQUEST-----\nMIIBVjCBwAIBADAWMRQwEgYDVQQDDAtleGFtcGxlLmNvbTBZ\n-----END CERTIFICATE REQUEST-----'
+
+/** The files the stub serves for the issued certificate. */
+export const CERTIFICATE_FILES = {
+  certificatePem: '-----BEGIN CERTIFICATE-----\nLEAF\n-----END CERTIFICATE-----',
+  chainPem: '-----BEGIN CERTIFICATE-----\nCHAIN\n-----END CERTIFICATE-----',
+  serialNumber: 'AB:CD:01',
+  notBefore: '2030-01-01T00:00:00Z',
+  notAfter: '2031-01-01T00:00:00Z',
+}

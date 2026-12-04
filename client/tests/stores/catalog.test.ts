@@ -529,3 +529,35 @@ describe('useCatalogStore bundles', () => {
     expect(store.error).toBe('Catalogue unavailable.')
   })
 })
+
+describe('useCatalogStore product choices', () => {
+  /** The locations read of product 2, as a table key. */
+  const LOCATIONS_ROUTE = `${HttpMethod.Get} ${PRODUCTS_PATH}/2/locations`
+
+  /** The order-requirements read of product 2, as a table key. */
+  const REQUIREMENTS_ROUTE = `${HttpMethod.Get} ${PRODUCTS_PATH}/2/order-requirements`
+
+  it('reads the locations a product lets the client choose from', async () => {
+    table[LOCATIONS_ROUTE] = { body: [{ id: 'fra', name: 'Frankfurt' }] }
+
+    expect(await useCatalogStore().loadProductLocations(2)).toEqual([{ id: 'fra', name: 'Frankfurt' }])
+  })
+
+  it('answers null when the locations cannot be read', async () => {
+    table[LOCATIONS_ROUTE] = { status: 500 }
+
+    expect(await useCatalogStore().loadProductLocations(2)).toBeNull()
+  })
+
+  it('reads what an order must carry', async () => {
+    table[REQUIREMENTS_ROUTE] = { body: { sshKeyRequired: true } }
+
+    expect(await useCatalogStore().loadOrderRequirements(2)).toEqual({ sshKeyRequired: true })
+  })
+
+  it('asks for nothing extra when the requirements cannot be read', async () => {
+    table[REQUIREMENTS_ROUTE] = { status: 500 }
+
+    expect(await useCatalogStore().loadOrderRequirements(2)).toEqual({ sshKeyRequired: false })
+  })
+})

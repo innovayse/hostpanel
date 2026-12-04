@@ -2,9 +2,11 @@ using Innovayse.Hostpanel.API.Authorization;
 using Innovayse.Hostpanel.Application.Billing.Common;
 using Innovayse.Hostpanel.Application.Billing.Queries.GetMyServiceInvoices;
 using Innovayse.Hostpanel.Application.Provisioning.Commands.ChangeMyServicePassword;
+using Innovayse.Hostpanel.Application.Provisioning.Commands.ReinstallMyService;
 using Innovayse.Hostpanel.Application.Provisioning.Common;
 using Innovayse.Hostpanel.Application.Provisioning.Queries.GetMyServicePanelLoginDetails;
 using Innovayse.Hostpanel.Application.Provisioning.Queries.GetMyServicePanelSsoUrl;
+using Innovayse.Hostpanel.Application.Provisioning.Queries.ListMyServiceLocations;
 using Innovayse.Hostpanel.Application.Services.Commands.AddMySshKey;
 using Innovayse.Hostpanel.Application.Services.Commands.CancelMyService;
 using Innovayse.Hostpanel.Application.Services.Commands.OrderMyService;
@@ -16,6 +18,7 @@ using Innovayse.Hostpanel.Application.Services.Commands.UpgradeMyTrial;
 using Innovayse.Hostpanel.Application.Services.Common;
 using Innovayse.Hostpanel.Application.Services.Queries.GetMyServiceCancellationStatus;
 using Innovayse.Hostpanel.Application.Services.Queries.GetMyServiceHostingInfo;
+using Innovayse.Hostpanel.Application.Services.Queries.GetMyServiceOptions;
 using Innovayse.Hostpanel.Application.Services.Queries.GetMyServicePlanChangeOptions;
 using Innovayse.Hostpanel.Application.Services.Queries.GetMyServices;
 using Innovayse.Hostpanel.Application.Services.Queries.GetMySshAccess;
@@ -99,7 +102,8 @@ public sealed class MyServicesController : BaseApiController
     /// <param name="ct">Cancellation token.</param>
     /// <returns>
     /// 201 with the new service id; 400 with <c>VALIDATION_ERROR</c> for a malformed body or
-    /// <c>PRODUCT_NOT_AVAILABLE</c> when the product is not on sale or <c>PRODUCT_PRICE_UNAVAILABLE</c> when it has no price for the billing cycle; 401 without a session; 403 with
+    /// <c>PRODUCT_NOT_AVAILABLE</c> when the product is not on sale or <c>PRODUCT_PRICE_UNAVAILABLE</c> when it has no price for the billing cycle, or
+    /// <c>PRODUCT_LOCATION_INVALID</c> when the chosen location is not one the product allows and its platform offers; 401 without a session; 403 with
     /// <c>CLIENT_PERMISSION_DENIED</c> when the user lacks <c>PlaceNewOrders</c>, or with <c>CLIENT_SUSPENDED</c> or
     /// <c>CLIENT_CLOSED</c> when the account may not order; 404 with
     /// <c>CLIENT_PROFILE_NOT_FOUND</c> or <c>PRODUCT_NOT_FOUND</c>;
@@ -123,11 +127,12 @@ public sealed class MyServicesController : BaseApiController
     }
 
     /// <summary>Starts the free trial of a product on the authenticated client's own account.</summary>
-    /// <param name="command">The product whose trial is started.</param>
+    /// <param name="command">The product whose trial is started, and the location chosen for its virtual server.</param>
     /// <param name="ct">Cancellation token.</param>
     /// <returns>
     /// 201 with the new service id; 400 with <c>VALIDATION_ERROR</c> for a malformed body or <c>PRODUCT_NOT_AVAILABLE</c> when
-    /// the product is not on sale, <c>PRODUCT_PRICE_UNAVAILABLE</c> when it has no price; 401 without a session; 403 with <c>CLIENT_PERMISSION_DENIED</c> when the
+    /// the product is not on sale, <c>PRODUCT_PRICE_UNAVAILABLE</c> when it has no price, <c>PRODUCT_LOCATION_INVALID</c> when the chosen location
+    /// is not one the product allows and its platform offers; 401 without a session; 403 with <c>CLIENT_PERMISSION_DENIED</c> when the
     /// user lacks <c>PlaceNewOrders</c>, or with <c>CLIENT_SUSPENDED</c>, <c>CLIENT_CLOSED</c> or <c>TRIAL_EMAIL_NOT_VERIFIED</c> when the client's email address is not verified; 404 with
     /// <c>CLIENT_PROFILE_NOT_FOUND</c> or <c>PRODUCT_NOT_FOUND</c>; 409 with <c>PRODUCT_TRIAL_NOT_AVAILABLE</c> when the product
     /// offers no trial, <c>ORDER_TRIAL_ALREADY_USED</c> when the client already had it, or <c>ORDER_PRODUCT_SOLD_OUT</c> or
@@ -287,7 +292,7 @@ public sealed class MyServicesController : BaseApiController
     /// 409 with <c>PRODUCT_PACKAGE_MISSING</c> when the product names no hosting package,
     /// <c>PRODUCT_SERVER_GROUP_REQUIRED</c> when it has no server group and servers run several panels, or
     /// <c>PROVISIONING_ACCOUNT_CONFLICT</c> when the panel holds another account under the username, or
-    /// <c>CPANEL_USERNAME_INVALID</c> or <c>CPANEL_DOMAIN_INVALID</c> when the panel would never accept the stored username or domain;
+    /// <c>PANEL_USERNAME_INVALID</c> or <c>PANEL_DOMAIN_INVALID</c> when the panel would never accept the stored username or domain;
     /// 502 with <c>PROVISIONING_UPSTREAM_FAILED</c> when the provider rejects the request; 503 with
     /// <c>NO_ELIGIBLE_SERVER</c> when no server has room, or <c>PROVISIONING_OUTCOME_UNKNOWN</c> when the provider could not tell
     /// whether the account was created and the call is to be retried;
@@ -364,6 +369,60 @@ public sealed class MyServicesController : BaseApiController
         return HandleResult(outcome);
     }
 
+    /// <summary>
+    /// Names every location the product of one of the caller's services allows, so the service screen shows the location its server
+    /// stands in by name, whether the product fixes it or lets the client choose.
+    /// </summary>
+    /// <param name="id">Client service primary key.</param>
+    /// <param name="ct">Cancellation token.</param>
+    /// <returns>
+    /// 200 with the locations in the product's order, a location the platform no longer lists named by its id, empty when the product
+    /// allows none; 400 with <c>VALIDATION_ERROR</c> for a non-positive id; 401 without a session; 403 with
+    /// <c>CLIENT_PERMISSION_DENIED</c> when the user lacks <c>ViewProductsServices</c>; 404 with <c>SERVICE_NOT_FOUND</c> when the
+    /// service is not the caller's; 409 with a panel code the platform refused with; 502 with
+    /// <c>SERVICE_VIRTUAL_SERVER_UPSTREAM_FAILED</c>; 503 with <c>NO_ELIGIBLE_SERVER</c> or <c>PANEL_PLUGIN_UNAVAILABLE</c>; 429 when
+    /// the rate limit is hit.
+    /// </returns>
+    [HttpGet("{id:int}/locations")]
+    [Authorize(Policy = Policies.Client)]
+    [RequiresClientPermission(ClientPermission.ViewProductsServices)]
+    [ProducesResponseType(typeof(IReadOnlyList<VirtualServerLocationDto>), StatusCodes.Status200OK)]
+    [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status403Forbidden)]
+    [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status404NotFound)]
+    [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status409Conflict)]
+    [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status502BadGateway)]
+    [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status503ServiceUnavailable)]
+    public async Task<IActionResult> ListLocationsAsync(int id, CancellationToken ct)
+    {
+        var outcome = await _bus.InvokeAsync<Result<IReadOnlyList<VirtualServerLocationDto>>>(
+            new ListMyServiceLocationsQuery(id), ct);
+        return HandleResult(outcome);
+    }
+
+    /// <summary>Returns the configurable options one of the caller's services runs with.</summary>
+    /// <param name="id">Client service primary key.</param>
+    /// <param name="ct">Cancellation token.</param>
+    /// <returns>
+    /// 200 with the options, empty when the service has none; 400 with <c>VALIDATION_ERROR</c> for a non-positive id;
+    /// 401 without a session; 403 with <c>CLIENT_PERMISSION_DENIED</c> when the user lacks <c>ViewProductsServices</c>;
+    /// 404 with <c>SERVICE_NOT_FOUND</c> when the service is not the caller's; 429 when the rate limit is hit.
+    /// </returns>
+    [HttpGet("{id:int}/options")]
+    [Authorize(Policy = Policies.Client)]
+    [RequiresClientPermission(ClientPermission.ViewProductsServices)]
+    [ProducesResponseType(typeof(IReadOnlyList<ServiceOptionDto>), StatusCodes.Status200OK)]
+    [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status403Forbidden)]
+    [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status404NotFound)]
+    public async Task<IActionResult> GetOptionsAsync(int id, CancellationToken ct)
+    {
+        var outcome = await _bus.InvokeAsync<Result<IReadOnlyList<ServiceOptionDto>>>(new GetMyServiceOptionsQuery(id), ct);
+        return HandleResult(outcome);
+    }
+
     /// <summary>Reads the live nameservers and certificate of the domain on one of the caller's services.</summary>
     /// <remarks>
     /// The domain is read from the service, never from the request, and the probe refuses any name that
@@ -421,6 +480,35 @@ public sealed class MyServicesController : BaseApiController
         int id, [FromBody] ChangeMyServicePasswordCommand command, CancellationToken ct)
     {
         var outcome = await _bus.InvokeAsync<Result>(command with { ServiceId = id }, ct);
+        return HandleResultOk(outcome);
+    }
+
+    /// <summary>Reinstalls the hosting account of one of the caller's services, when its product allows a client to.</summary>
+    /// <param name="id">Client service primary key.</param>
+    /// <param name="ct">Cancellation token.</param>
+    /// <returns>
+    /// 200 on success or when the panel accepted the reinstall; 400 with <c>VALIDATION_ERROR</c>, <c>SERVICE_NOT_ACTIVE</c>, <c>SERVICE_NOT_PROVISIONED</c>,
+    /// <c>SERVICE_HOSTING_ACCOUNT_REMOVED</c> or <c>SERVICE_NO_SERVER_ASSIGNED</c>; 401 without a session; 403 with
+    /// <c>CLIENT_PERMISSION_DENIED</c> when the user lacks <c>ViewModifyPasswords</c> or <c>SERVICE_REINSTALL_FORBIDDEN</c> when the
+    /// product does not allow it; 404 with <c>SERVICE_NOT_FOUND</c> when the service is not the caller's; 409 with
+    /// <c>SERVICE_WIPE_ALREADY_RUNNING</c> when a reinstall or rebuild of it runs or has just finished, or with a panel code;
+    /// 502 with <c>SERVICE_REINSTALL_UPSTREAM_FAILED</c>; 503 with <c>PANEL_PLUGIN_UNAVAILABLE</c>; 429 when the rate limit is hit.
+    /// </returns>
+    [HttpPost("{id:int}/reinstall")]
+    [Authorize(Policy = Policies.Client)]
+    [RequiresClientPermission(ClientPermission.ViewModifyPasswords)]
+    [EnableRateLimiting(RateLimitPolicies.ServiceWipe)]
+    [ProducesResponseType(StatusCodes.Status200OK)]
+    [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status403Forbidden)]
+    [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status404NotFound)]
+    [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status409Conflict)]
+    [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status502BadGateway)]
+    [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status503ServiceUnavailable)]
+    public async Task<IActionResult> ReinstallAsync(int id, CancellationToken ct)
+    {
+        var outcome = await _bus.InvokeAsync<Result>(new ReinstallMyServiceCommand(id), ct);
         return HandleResultOk(outcome);
     }
 

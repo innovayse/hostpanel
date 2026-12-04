@@ -56,6 +56,25 @@ const isOptional = (value: unknown, type: 'string' | 'number'): boolean => {
 }
 
 /**
+ * A key unique to one cart line: a hosting line is its plan, cycle and location, a domain line its domain and action.
+ *
+ * @param item - The cart line.
+ * @returns The key, for rendering the line in a list.
+ */
+export const cartLineKey = (item: CartItem): string =>
+  [item.pid, item.billingcycle, item.locationId ?? '', item.domain ?? '', item.domainAction ?? ''].join('|')
+
+/**
+ * What a cart line shows for the location its virtual server is placed in: the name kept when it was added, else the id (a line
+ * saved before names were kept).
+ *
+ * @param item - The cart line.
+ * @returns The label, or undefined for a line placed in no location.
+ */
+export const cartLineLocation = (item: CartItem): string | undefined =>
+  item.locationId === undefined ? undefined : item.locationName || item.locationId
+
+/**
  * True when a parsed localStorage entry has the full {@link CartItem} shape.
  *
  * localStorage is untrusted input: anything a visitor, an extension or another build wrote
@@ -83,6 +102,10 @@ const isValidItem = (item: unknown): item is CartItem => {
     typeof i.currency === 'string' &&
     isOptional(i.domain, 'string') &&
     isOptional(i.hostname, 'string') &&
+    isOptional(i.locationId, 'string') &&
+    isOptional(i.locationName, 'string') &&
+    isOptional(i.licenceBinding, 'string') &&
+    isOptional(i.sshPublicKey, 'string') &&
     (i.itemType === undefined || isMember(Object.values(CartItemType), i.itemType)) &&
     (i.domainAction === undefined || isMember(Object.values(DomainOrderAction), i.domainAction)) &&
     isOptional(i.eppCode, 'string') &&
@@ -186,9 +209,16 @@ export const useCartStore = defineStore('cart', {
     /** Whether the cart has any items */
     isEmpty: (state): boolean => state.items.length === 0,
 
-    /** Check if a specific pid+cycle combo is already in cart */
+    /** Check if a specific pid+cycle combo is already in cart, in any location */
     hasItem: (state) => (pid: number, billingcycle: PricingCycle): boolean =>
       state.items.some(i => i.pid === pid && i.billingcycle === billingcycle),
+
+    /**
+     * Check if the exact hosting line is already in cart: the same plan and cycle placed in the same location (undefined for
+     * none). The same plan in another location is a different line.
+     */
+    hasLine: (state) => (pid: number, billingcycle: PricingCycle, locationId: string | undefined): boolean =>
+      state.items.some(i => i.pid === pid && i.billingcycle === billingcycle && i.locationId === locationId),
 
     /** Check if a domain + action combo is already in cart */
     hasDomainItem: (state) => (domain: string, action: DomainOrderAction): boolean =>
@@ -301,7 +331,7 @@ export const useCartStore = defineStore('cart', {
 
     /**
      * Add an item to the cart.
-     * For hosting: deduplicates by pid+billingcycle.
+     * For hosting: deduplicates by pid+billingcycle+location, so one plan in two locations is two lines.
      * For domains: deduplicates by domain+domainAction.
      *
      * @param item - Cart item to add
@@ -314,7 +344,7 @@ export const useCartStore = defineStore('cart', {
       }
       const isDuplicate = item.itemType === CartItemType.Domain && item.domain !== undefined && item.domainAction !== undefined
         ? this.hasDomainItem(item.domain, item.domainAction)
-        : this.hasItem(item.pid, item.billingcycle)
+        : this.hasLine(item.pid, item.billingcycle, item.locationId)
 
       if (!isDuplicate) {
         this.items.push(item)
@@ -335,13 +365,14 @@ export const useCartStore = defineStore('cart', {
 
     /**
      * Remove an item from the cart.
-     * For domain items, removes by domain+action. For hosting, removes the line with that pid and
-     * billing cycle only: the same plan on the other cycle is a different line and stays.
+     * For domain items, removes by domain+action. For hosting, removes the line with that pid,
+     * billing cycle and location only: the same plan on the other cycle or in another location is a different line and stays.
      *
      * @param pid - Product ID to remove
      * @param billingcycle - Billing cycle of the line to remove
      * @param domain - Domain name (for domain items)
      * @param domainAction - Domain action (for domain items)
+     * @param locationId - Location of the hosting line, or undefined for a line placed in none
      */
     /**
      * Sets the registry's extra values of a domain line. Not saved: see {@link CartItem.extendedAttributes}.
@@ -357,11 +388,13 @@ export const useCartStore = defineStore('cart', {
       }
     },
 
-    removeItem(pid: number, billingcycle: PricingCycle, domain?: string, domainAction?: DomainOrderAction) {
+    removeItem(pid: number, billingcycle: PricingCycle, domain?: string, domainAction?: DomainOrderAction, locationId?: string) {
+      const isLine = (i: CartItem): boolean =>
+        i.pid === pid && i.billingcycle === billingcycle && i.locationId === locationId
       // A bundle is bought whole: taking one of its lines out ends the bundle.
       const target = domain && domainAction
         ? this.items.find(i => i.domain === domain && i.domainAction === domainAction)
-        : this.items.find(i => i.pid === pid && i.billingcycle === billingcycle)
+        : this.items.find(isLine)
       if (target?.bundleId !== undefined) {
         this.removeBundle()
         return
@@ -370,7 +403,7 @@ export const useCartStore = defineStore('cart', {
         this.items = this.items.filter(
           i => !(i.domain === domain && i.domainAction === domainAction))
       } else {
-        this.items = this.items.filter(i => !(i.pid === pid && i.billingcycle === billingcycle))
+        this.items = this.items.filter(i => !isLine(i))
       }
       this._save()
     },

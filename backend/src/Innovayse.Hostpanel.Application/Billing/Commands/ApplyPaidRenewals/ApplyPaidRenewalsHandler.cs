@@ -7,6 +7,7 @@ using Innovayse.Hostpanel.Application.Services.Commands.UnsuspendService;
 using Innovayse.Hostpanel.Application.Services.Extensions;
 using Innovayse.Hostpanel.Domain.Billing;
 using Innovayse.Hostpanel.Domain.Billing.Enums;
+using Innovayse.Hostpanel.Domain.Billing.Events;
 using Innovayse.Hostpanel.Domain.Domains.Enums;
 using Innovayse.Hostpanel.Domain.Domains.Events;
 using Innovayse.Hostpanel.Domain.Services.Enums;
@@ -106,7 +107,7 @@ public sealed class ApplyPaidRenewalsHandler
         {
             if (line.ClientServiceId is { } serviceId)
             {
-                await ApplyServiceAsync(line, serviceId, ct);
+                await ApplyServiceAsync(invoice, line, serviceId, ct);
             }
             else if (line.RegisteredDomainId is { } domainId)
             {
@@ -131,11 +132,16 @@ public sealed class ApplyPaidRenewalsHandler
     /// the sweep sends the same period again, which changes nothing because a renewal date only
     /// ever moves forward.
     /// </summary>
+    /// <remarks>
+    /// The runner that marks the line applied publishes <see cref="ServiceRenewalAppliedEvent"/>, once per line, so a module that
+    /// renews something outside the host for the period (a certificate) starts that renewal exactly once.
+    /// </remarks>
+    /// <param name="invoice">The paid invoice.</param>
     /// <param name="line">The renewal line.</param>
     /// <param name="serviceId">The service.</param>
     /// <param name="ct">Cancellation token.</param>
     /// <returns>A task.</returns>
-    private async Task ApplyServiceAsync(InvoiceItem line, int serviceId, CancellationToken ct)
+    private async Task ApplyServiceAsync(Invoice invoice, InvoiceItem line, int serviceId, CancellationToken ct)
     {
         var outcome = await _bus.InvokeAsync<Result>(new ExtendServiceRenewalCommand(serviceId, line.RenewalPeriodEnd!.Value), ct);
         if (outcome.IsFailure)
@@ -167,6 +173,12 @@ public sealed class ApplyPaidRenewalsHandler
             // the database holds, so the invoice's other lines and the unsuspend still run.
             await _context.ReloadAsync(line, ct);
             _logger.LogInformation("Renewal line {LineId} was marked applied by another runner; skipped.", line.Id);
+            return;
+        }
+
+        if (outcome.IsSuccess)
+        {
+            await _bus.PublishAsync(new ServiceRenewalAppliedEvent(serviceId, invoice.ClientId, invoice.Id, line.Id) { OccurredAt = _clock.UtcNow });
         }
     }
 

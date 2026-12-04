@@ -7,11 +7,10 @@ import { ServerModuleSource } from '@/types/serverenums'
 import type { VirtualServerLinkState, VirtualServerRemoteStatus } from '@/types/serverenums'
 
 /**
- * The module ids the host names itself (cPanel, and a plain Linux server with no control panel), spelled as a server stores them. A server's module
+ * The module ids the host names itself (a plain Linux server with no control panel), spelled as a server stores them. A server's module
  * is an open id: it can also be one an installed panel plugin declares, which the module list the API answers names.
  */
 export const ServerModule = {
-  CPanel: 'CPanel',
   Linux: 'Linux',
 } as const
 
@@ -26,18 +25,36 @@ export interface ServerModuleOptionDto {
   name: string
   /** Where the module comes from. */
   source: ServerModuleSource
+  /** Whether the plugin that serves the module declares reseller account support; false for a built in module. */
+  supportsReseller: boolean
 }
 
 /** A size a virtual server platform offers for a product (`GET /admin/servers/{id}/virtual-server/plans`). */
 export interface VirtualServerPlanDto {
   /** The plan name exactly as the platform knows it; a product stores it as its package. */
   name: string
+  /** The name to show people, or null to show `name`; it is never stored or sent back. */
+  displayName: string | null
   /** Number of virtual processors, or null when the platform does not say. */
   cpuCores: number | null
   /** Memory in bytes, or null when the platform does not say. */
   memoryBytes: number | null
   /** Disk size in bytes, or null when the platform does not say. */
   diskBytes: number | null
+}
+
+/** A location a virtual server platform can create a server in (`GET /admin/servers/{id}/virtual-server/locations`). */
+export interface VirtualServerLocationDto {
+  /** The location id exactly as the platform knows it. */
+  id: string
+  /** The display name the platform gives the location. */
+  name: string
+  /** ISO 3166-1 alpha-2 country code, or null when the platform does not say. */
+  countryCode: string | null
+  /** City, or null when the platform does not say. */
+  city: string | null
+  /** Names of the plans that can be created there, or null when the platform does not say (every plan). */
+  availablePlans: string[] | null
 }
 
 /** An operating system image a virtual server platform offers (`GET /admin/servers/{id}/virtual-server/images`). */
@@ -336,6 +353,56 @@ export interface ServerPayload {
   hosting: ServerHosting
   /** Nameservers the server's accounts are delegated to. */
   nameServers: ServerNameServers
+  /** Values of the per-server fields the module's plugin declares, by key; a blank value keeps the stored one. */
+  pluginSettings: Record<string, string>
+  /** Keys of per-server plugin fields whose stored value is removed. */
+  clearedPluginSettings: string[]
+}
+
+/** The input a per-server plugin field takes; the values are the API's names. */
+export const ServerPluginSettingKind = {
+  Text: 'Text',
+  Url: 'Url',
+  Select: 'Select',
+  Secret: 'Secret',
+  Number: 'Number',
+  Boolean: 'Boolean',
+  Textarea: 'Textarea',
+} as const
+
+/** One of the per-server plugin field kinds. */
+export type ServerPluginSettingKind = (typeof ServerPluginSettingKind)[keyof typeof ServerPluginSettingKind]
+
+/** One per-server field a module's plugin declares, with its texts in the admin's language. */
+export interface ServerPluginSettingField {
+  /** Key the value is stored under. */
+  key: string
+  /** Field label. */
+  label: string
+  /** Help text, or null. */
+  description: string | null
+  /** Placeholder, or null. */
+  placeholder: string | null
+  /** Input the field takes. */
+  kind: ServerPluginSettingKind
+  /** Whether a value is required. */
+  required: boolean
+  /** Lowest number allowed, or null. */
+  min: number | null
+  /** Highest number allowed, or null. */
+  max: number | null
+  /** Choices of a select field. */
+  options: { value: string, label: string }[]
+}
+
+/** A per-server plugin field and what the server has saved for it; a secret's value never comes back. */
+export interface ServerPluginSettingDto {
+  /** The field. */
+  field: ServerPluginSettingField
+  /** Saved value, or null when none is saved or the field is a secret. */
+  value: string | null
+  /** Whether a value is saved. */
+  hasValue: boolean
 }
 
 /** Payload for creating or updating a server group. */
@@ -350,7 +417,6 @@ export interface ServerGroupPayload {
 
 /** Human-readable labels for each module the host itself knows, resolved in the operator's language on each read. */
 export const MODULE_LABELS: Record<ServerModule, string> = {
-  CPanel: 'cPanel / WHM',
   get Linux() { return translate('servers.module.linux') },
 }
 

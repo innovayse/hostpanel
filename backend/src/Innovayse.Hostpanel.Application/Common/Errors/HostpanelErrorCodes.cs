@@ -136,6 +136,9 @@ public static class HostpanelErrorCodes
     /// <summary>The id names no client (404).</summary>
     public const string CLIENT_NOT_FOUND = "CLIENT_NOT_FOUND";
 
+    /// <summary>A new or changed phone number is not a valid number (400). An unchanged legacy value is kept, not refused.</summary>
+    public const string PHONE_NUMBER_INVALID = "PHONE_NUMBER_INVALID";
+
     /// <summary>The id names no client group (404).</summary>
     public const string CLIENT_GROUP_NOT_FOUND = "CLIENT_GROUP_NOT_FOUND";
 
@@ -155,6 +158,17 @@ public static class HostpanelErrorCodes
     /// refund cannot be executed against it (503).
     /// </summary>
     public const string PAYMENT_PLUGIN_NOT_CONFIGURED = "PAYMENT_PLUGIN_NOT_CONFIGURED";
+
+    // Billing: accounting sync
+
+    /// <summary>The id names no accounting event record (404).</summary>
+    public const string ACCOUNTING_EVENT_NOT_FOUND = "ACCOUNTING_EVENT_NOT_FOUND";
+
+    /// <summary>
+    /// The accounting event record has not failed, so there is nothing to retry (409, an exact <c>StatusMapping</c> row):
+    /// <see cref="Domain.Billing.AccountingEventRecord.Retry"/>.
+    /// </summary>
+    public const string ACCOUNTING_EVENT_NOT_RETRYABLE = Domain.Billing.BillingErrors.AccountingEventNotRetryable;
 
     // Billing: fulfilment
 
@@ -790,6 +804,12 @@ public static class HostpanelErrorCodes
     /// </summary>
     public const string NO_ELIGIBLE_SERVER = "NO_ELIGIBLE_SERVER";
 
+    /// <summary>
+    /// The server an earlier provisioning attempt pinned the service to no longer exists (409): another server cannot be chosen,
+    /// because what the earlier attempt may have bought lives on the pinned one, so staff must restore it or move the service.
+    /// </summary>
+    public const string PROVISIONING_PINNED_SERVER_MISSING = "PROVISIONING_PINNED_SERVER_MISSING";
+
     /// <summary>The provisioning provider rejected the setup request (502).</summary>
     public const string PROVISIONING_UPSTREAM_FAILED = "PROVISIONING_UPSTREAM_FAILED";
 
@@ -847,6 +867,24 @@ public static class HostpanelErrorCodes
     /// <summary>The provisioning provider rejected the password change (502).</summary>
     public const string SERVICE_PASSWORD_UPSTREAM_FAILED = "SERVICE_PASSWORD_UPSTREAM_FAILED";
 
+    /// <summary>The provisioning provider could not reinstall the account (502).</summary>
+    public const string SERVICE_REINSTALL_UPSTREAM_FAILED = "SERVICE_REINSTALL_UPSTREAM_FAILED";
+
+    /// <summary>The product of the service does not let a client reinstall it (403).</summary>
+    public const string SERVICE_REINSTALL_FORBIDDEN = "SERVICE_REINSTALL_FORBIDDEN";
+
+    /// <summary>
+    /// A reinstall or rebuild of the service is already running or has just finished, so a second wipe is not started (409 through the
+    /// ALREADY token).
+    /// </summary>
+    public const string SERVICE_WIPE_ALREADY_RUNNING = "SERVICE_WIPE_ALREADY_RUNNING";
+
+    /// <summary>
+    /// Another lifecycle call of the service (create, package change, reinstall, rebuild, suspend, unsuspend or terminate) is in flight,
+    /// so this one was not sent to the provider (409 through the ALREADY token). Retry once the first call has finished.
+    /// </summary>
+    public const string SERVICE_LIFECYCLE_ALREADY_RUNNING = "SERVICE_LIFECYCLE_ALREADY_RUNNING";
+
     /// <summary>The provisioning provider rejected the package change (502).</summary>
     public const string SERVICE_PACKAGE_UPSTREAM_FAILED = "SERVICE_PACKAGE_UPSTREAM_FAILED";
 
@@ -874,17 +912,14 @@ public static class HostpanelErrorCodes
     /// </summary>
     public const string SERVICE_PANEL_SSO_URL_UPSTREAM_FAILED = "SERVICE_PANEL_SSO_URL_UPSTREAM_FAILED";
 
-    /// <summary>The service's username is not one cPanel accepts, so the panel was not called (409).</summary>
-    public const string CPANEL_USERNAME_INVALID = "CPANEL_USERNAME_INVALID";
-
-    /// <summary>The service's domain is not a domain name cPanel accepts, so the panel was not called (409).</summary>
-    public const string CPANEL_DOMAIN_INVALID = "CPANEL_DOMAIN_INVALID";
-
     /// <summary>The provisioning provider could not return the account's credentials (502).</summary>
     public const string SERVICE_CREDENTIALS_UPSTREAM_FAILED = "SERVICE_CREDENTIALS_UPSTREAM_FAILED";
 
     /// <summary>The service is not on a virtual server platform, so a virtual server action does not apply to it (409).</summary>
     public const string SERVICE_NOT_VIRTUAL_SERVER = "SERVICE_NOT_VIRTUAL_SERVER";
+
+    /// <summary>The virtual server has no root password, only the SSH key it was created with, so a root password action does not apply to it (409).</summary>
+    public const string SERVICE_SSH_KEY_ONLY = "SERVICE_SSH_KEY_ONLY";
 
     /// <summary>
     /// The virtual server platform failed on a server action, or its plugin answered a console address the host will not hand on
@@ -918,7 +953,7 @@ public static class HostpanelErrorCodes
     /// <summary>The server stores no access hash to probe a version 7 hosting panel with (answered inside the test result).</summary>
     public const string SERVER_CONNECTION_NO_ACCESS_HASH = "SERVER_CONNECTION_NO_ACCESS_HASH";
 
-    /// <summary>The server stores no API key or access hash to probe a legacy hosting panel with (answered inside the test result).</summary>
+    /// <summary>The panel plugin reports that the server stores no credential (API token, key, access hash or password) to probe the panel with (answered inside the test result).</summary>
     public const string SERVER_CONNECTION_NO_API_KEY = "SERVER_CONNECTION_NO_API_KEY";
 
     /// <summary>The panel plugin reports the server's connection details incomplete for it (answered inside the test result).</summary>
@@ -970,6 +1005,80 @@ public static class HostpanelErrorCodes
 
     /// <summary>The panel refused the request for a reason no other panel code names (502).</summary>
     public const string PANEL_REFUSED = "PANEL_REFUSED";
+
+    // Certificates served by certificate plugins
+
+    /// <summary>The certificate authority refused the certificate signing request (409).</summary>
+    public const string PANEL_CSR_INVALID = "PANEL_CSR_INVALID";
+
+    /// <summary>The certificate authority does not allow the chosen domain control validation method or approver (409).</summary>
+    public const string PANEL_DCV_METHOD_NOT_ALLOWED = "PANEL_DCV_METHOD_NOT_ALLOWED";
+
+    /// <summary>The certificate authority does not sell the certificate product or term (409).</summary>
+    public const string PANEL_PRODUCT_UNKNOWN = "PANEL_PRODUCT_UNKNOWN";
+
+    /// <summary>The certificate authority finished validation and it failed (409).</summary>
+    public const string PANEL_VALIDATION_FAILED = "PANEL_VALIDATION_FAILED";
+
+    /// <summary>The certificate authority has not issued the certificate yet (409).</summary>
+    public const string PANEL_NOT_ISSUED_YET = "PANEL_NOT_ISSUED_YET";
+
+    /// <summary>The service is not a certificate service, so a certificate action does not apply to it (409).</summary>
+    public const string SERVICE_NOT_CERTIFICATE = "SERVICE_NOT_CERTIFICATE";
+
+    /// <summary>No installed certificate plugin serves the server's module (409).</summary>
+    public const string SERVER_NOT_CERTIFICATE = "SERVER_NOT_CERTIFICATE";
+
+    /// <summary>The certificate plugin failed or could not be reached; the call is retried or may be tried again (502).</summary>
+    public const string SERVICE_CERTIFICATE_UPSTREAM_FAILED = "SERVICE_CERTIFICATE_UPSTREAM_FAILED";
+
+    /// <summary>The text is not exactly one certificate signing request with a valid signature and a common name (422).</summary>
+    public const string CERTIFICATE_CSR_INVALID = "CERTIFICATE_CSR_INVALID";
+
+    /// <summary>The key of the certificate signing request is not RSA of at least 2048 bits or an elliptic curve key of at least 256 bits (422).</summary>
+    public const string CERTIFICATE_CSR_KEY_WEAK = "CERTIFICATE_CSR_KEY_WEAK";
+
+    /// <summary>The certificate signing request is signed with SHA-1 or a weaker digest; it must be signed with SHA-256 or stronger (422).</summary>
+    public const string CERTIFICATE_CSR_SIGNATURE_WEAK = "CERTIFICATE_CSR_SIGNATURE_WEAK";
+
+    /// <summary>The text holds a private key; a private key is never sent to the host, and the text was not kept (422).</summary>
+    public const string CERTIFICATE_PRIVATE_KEY_REFUSED = "CERTIFICATE_PRIVATE_KEY_REFUSED";
+
+    /// <summary>The names listed differ from the names in the certificate signing request (422).</summary>
+    public const string CERTIFICATE_CSR_SANS_MISMATCH = "CERTIFICATE_CSR_SANS_MISMATCH";
+
+    /// <summary>A name of the certificate is not a valid host name, or a wildcard does not fit the product (422).</summary>
+    public const string CERTIFICATE_NAME_INVALID = "CERTIFICATE_NAME_INVALID";
+
+    /// <summary>The certificate carries more names than its product allows (422).</summary>
+    public const string CERTIFICATE_TOO_MANY_NAMES = "CERTIFICATE_TOO_MANY_NAMES";
+
+    /// <summary>The validation method cannot prove control of the names, for example a file for a wildcard name (422).</summary>
+    public const string CERTIFICATE_DCV_METHOD_NOT_ALLOWED = "CERTIFICATE_DCV_METHOD_NOT_ALLOWED";
+
+    /// <summary>The approver address is not an address at the certificate's domain (422).</summary>
+    public const string CERTIFICATE_DCV_APPROVER_INVALID = "CERTIFICATE_DCV_APPROVER_INVALID";
+
+    /// <summary>The product validates the organization, so the organization and its contact are required (422).</summary>
+    public const string CERTIFICATE_ORGANIZATION_REQUIRED = "CERTIFICATE_ORGANIZATION_REQUIRED";
+
+    /// <summary>The certificate request is incomplete or out of range (422).</summary>
+    public const string CERTIFICATE_REQUEST_INVALID = "CERTIFICATE_REQUEST_INVALID";
+
+    /// <summary>The certificate is not in the state the action needs (409).</summary>
+    public const string CERTIFICATE_ORDER_STATE_INVALID = "CERTIFICATE_ORDER_STATE_INVALID";
+
+    /// <summary>The certificate product is not set up: it names no certificate product or term (409).</summary>
+    public const string CERTIFICATE_ORDER_INVALID = "CERTIFICATE_ORDER_INVALID";
+
+    /// <summary>No issued certificate is stored for the service (409).</summary>
+    public const string CERTIFICATE_NOT_ISSUED = "CERTIFICATE_NOT_ISSUED";
+
+    /// <summary>The certificate authority does not list the product the service was ordered as (409).</summary>
+    public const string CERTIFICATE_PRODUCT_UNKNOWN = "CERTIFICATE_PRODUCT_UNKNOWN";
+
+    /// <summary>The certificate plugin answered an issued certificate the host cannot store (502).</summary>
+    public const string CERTIFICATE_ISSUED_INVALID = "CERTIFICATE_ISSUED_INVALID";
 
     // Admin: plugins
 
@@ -1072,10 +1181,10 @@ public static class HostpanelErrorCodes
     /// <summary>A domain field has a negative length bound or a minimum length above its maximum. (400).</summary>
     public const string PLUGIN_MANIFEST_DOMAIN_FIELD_LENGTH_INVALID = "PLUGIN_MANIFEST_DOMAIN_FIELD_LENGTH_INVALID";
 
-    /// <summary>A plugin that is neither a control panel nor a virtual server plugin declares server settings (400).</summary>
+    /// <summary>A plugin that declares neither the provisioningPanel nor the virtualServer capability declares serverSettings (400).</summary>
     public const string PLUGIN_MANIFEST_SERVER_SETTINGS_NOT_ALLOWED = "PLUGIN_MANIFEST_SERVER_SETTINGS_NOT_ALLOWED";
 
-    /// <summary>A server setting key is not well formed, is repeated, or a server setting names a connection role (400).</summary>
+    /// <summary>A server setting key is not well formed, two server settings share a key, or a server setting names a connectionRole (400).</summary>
     public const string PLUGIN_MANIFEST_SERVER_SETTING_KEY_INVALID = "PLUGIN_MANIFEST_SERVER_SETTING_KEY_INVALID";
 
     /// <summary>The manifest names an sshAgentProfile but the package has no profile file (400).</summary>
@@ -1251,6 +1360,21 @@ public static class HostpanelErrorCodes
 
     /// <summary>No plugin with that id is installed (404).</summary>
     public const string PLUGIN_NOT_FOUND = "PLUGIN_NOT_FOUND";
+
+    /// <summary>No installed plugin with that id is a notification channel (404).</summary>
+    public const string NOTIFICATION_CHANNEL_NOT_FOUND = "NOTIFICATION_CHANNEL_NOT_FOUND";
+
+    /// <summary>
+    /// A client opted in to notification channel messages for a kind of address they have none of on their profile, so
+    /// the consent would cover nothing (400).
+    /// </summary>
+    public const string NOTIFICATION_CONSENT_ADDRESS_MISSING = "NOTIFICATION_CONSENT_ADDRESS_MISSING";
+
+    /// <summary>No notification delivery has that id (404).</summary>
+    public const string NOTIFICATION_DELIVERY_NOT_FOUND = "NOTIFICATION_DELIVERY_NOT_FOUND";
+
+    /// <summary>Only a failed notification delivery can be retried; this one is pending, sending, delivered or skipped (409).</summary>
+    public const string NOTIFICATION_DELIVERY_RETRY_CONFLICT = "NOTIFICATION_DELIVERY_RETRY_CONFLICT";
 
     /// <summary>The archive has more entries, or unpacks to more bytes, than this host accepts (413).</summary>
     public const string PLUGIN_ARCHIVE_TOO_LARGE = "PLUGIN_ARCHIVE_TOO_LARGE";
@@ -2000,6 +2124,9 @@ public static class HostpanelErrorCodes
     /// </summary>
     public const string PRODUCT_METADATA_INVALID = Domain.Products.ProductsErrors.ProductMetadataInvalid;
 
+    /// <summary>A panel option key or value of a product is outside the rules, or there are too many (400).</summary>
+    public const string PRODUCT_PANEL_OPTIONS_INVALID = Domain.Products.ProductsErrors.ProductPanelOptionsInvalid;
+
     /// <summary>
     /// The grace period is outside the accepted range of days (400):
     /// <see cref="Domain.Products.Product.SetGracePeriodDays"/>.
@@ -2017,6 +2144,23 @@ public static class HostpanelErrorCodes
     /// <see cref="Domain.Products.Product.Create"/>, <see cref="Domain.Products.Product.Update"/> and <see cref="Domain.Products.Product.ConfigureTrial"/>.
     /// </summary>
     public const string PRODUCT_DOMAIN_SHAPE_INVALID = Domain.Products.ProductsErrors.ProductDomainShapeInvalid;
+
+    /// <summary>
+    /// The location asked for a new virtual server is not one the product allows, or the platform no longer lists it (400):
+    /// <see cref="Domain.Products.Product.ResolveLocation"/>.
+    /// </summary>
+    public const string PRODUCT_LOCATION_INVALID = Domain.Products.ProductsErrors.ProductLocationInvalid;
+
+    /// <summary>
+    /// The product's virtual server platform creates a server only with an SSH public key, and the order carries none (400).
+    /// </summary>
+    public const string PRODUCT_SSH_KEY_REQUIRED = Domain.Products.ProductsErrors.ProductSshKeyRequired;
+
+    /// <summary>The SSH public key of an order is not a valid ED25519 public key, or is a private key (400).</summary>
+    public const string PRODUCT_SSH_KEY_INVALID = Domain.Products.ProductsErrors.ProductSshKeyInvalid;
+
+    /// <summary>The product asks for reseller accounts and the panel behind its server group has no plugin that supports them (400).</summary>
+    public const string PRODUCT_RESELLER_NOT_SUPPORTED = Domain.Products.ProductsErrors.ProductResellerNotSupported;
 
     /// <summary>
     /// The cap on live services is negative (400): <see cref="Domain.Products.Product.SetMaxActiveServices"/>. Zero is
@@ -2055,6 +2199,12 @@ public static class HostpanelErrorCodes
     public const string PRODUCT_OPTION_COUNT_NOT_ALLOWED = Domain.Products.ProductsErrors.ProductOptionCountNotAllowed;
 
     /// <summary>
+    /// The last option of a required option group cannot be removed (400):
+    /// <see cref="Domain.Products.ProductOptionGroup.RemoveOption"/>.
+    /// </summary>
+    public const string PRODUCT_OPTION_REQUIRED_NEEDS_OPTION = Domain.Products.ProductsErrors.ProductOptionRequiredNeedsOption;
+
+    /// <summary>
     /// A text option was given a price (400): <see cref="Domain.Products.ProductOptionGroup.AddOption"/>.
     /// </summary>
     public const string PRODUCT_OPTION_PRICE_NOT_ALLOWED = Domain.Products.ProductsErrors.ProductOptionPriceNotAllowed;
@@ -2075,6 +2225,12 @@ public static class HostpanelErrorCodes
     /// The ids given to reorder a product's option groups are not exactly the product's groups, each once (400).
     /// </summary>
     public const string PRODUCT_OPTION_GROUP_ORDER_MISMATCH = "PRODUCT_OPTION_GROUP_ORDER_MISMATCH";
+
+    /// <summary>
+    /// The options chosen for an ordered product do not fit what the product offers (400):
+    /// <see cref="Domain.Products.ProductOptionSelection.Resolve"/>.
+    /// </summary>
+    public const string PRODUCT_OPTION_ANSWER_INVALID = Domain.Products.ProductsErrors.ProductOptionAnswerInvalid;
 
     /// <summary>The service is not Active, so it cannot be suspended (400): <see cref="Domain.Services.ClientService.Suspend"/>, and a client may not run an action on its virtual server.</summary>
     public const string SERVICE_NOT_ACTIVE = Domain.Services.ServicesErrors.ServiceNotActive;
@@ -2172,6 +2328,12 @@ public static class HostpanelErrorCodes
     /// <summary>A server without SSL cannot accept a self signed certificate (400).</summary>
     public const string SERVER_SELF_SIGNED_REQUIRES_SSL = Domain.Servers.ServerErrors.SelfSignedRequiresSsl;
 
+    /// <summary>The per-server plugin settings of a server would be longer than they may be stored (400).</summary>
+    public const string SERVER_PLUGIN_SETTINGS_TOO_LONG = Domain.Servers.ServerErrors.PluginSettingsTooLong;
+
+    /// <summary>A per-server plugin setting is not one the server's plugin declares, is required and missing, or holds a value its type does not allow (400).</summary>
+    public const string SERVER_PLUGIN_SETTING_INVALID = "SERVER_PLUGIN_SETTING_INVALID";
+
     /// <summary>The sort order of a project is negative (400).</summary>
     public const string PROJECT_SORT_ORDER_NEGATIVE = Domain.Projects.ProjectErrors.SortOrderNegative;
 
@@ -2214,6 +2376,9 @@ public static class HostpanelErrorCodes
     /// <summary>Another refund of the invoice is still waiting for its gateway (409): <see cref="Domain.Billing.Invoice.BeginRefund"/>.</summary>
     public const string INVOICE_REFUND_CONFLICT = Domain.Billing.BillingErrors.InvoiceRefundConflict;
 
+    /// <summary>The invoice has no pending gateway refund with that id (404).</summary>
+    public const string PENDING_GATEWAY_REFUND_NOT_FOUND = "PENDING_GATEWAY_REFUND_NOT_FOUND";
+
     /// <summary>The credit is more than the invoice still owes (400): <see cref="Domain.Billing.Invoice.ApplyCredit"/>.</summary>
     public const string INVOICE_CREDIT_EXCEEDS_DUE = Domain.Billing.BillingErrors.InvoiceCreditExceedsDue;
 
@@ -2238,6 +2403,13 @@ public static class HostpanelErrorCodes
     /// <summary>The hosted payment gateway refused or failed a refund (502); nothing was returned through it.</summary>
     public const string GATEWAY_REFUND_REFUSED = "GATEWAY_REFUND_REFUSED";
 
+    /// <summary>
+    /// The gateway session charged another currency than the invoice's and the refund cannot be converted into it unambiguously
+    /// (its quote does not convert from the invoice currency, or the refund is worth nothing in the charge currency) (409);
+    /// nothing was refunded.
+    /// </summary>
+    public const string GATEWAY_REFUND_CONVERSION_AMBIGUOUS = "GATEWAY_REFUND_CONVERSION_AMBIGUOUS";
+
     /// <summary>A fulfilment plugin enabled on this deployment could not say how much may be refunded, because it threw or did not answer in time (502); nothing was refunded.</summary>
     public const string REFUND_ADVICE_UNAVAILABLE = "REFUND_ADVICE_UNAVAILABLE";
 
@@ -2246,6 +2418,18 @@ public static class HostpanelErrorCodes
 
     /// <summary>The gateway reported a paid amount or currency other than what the invoice owes (400); the invoice stays unpaid.</summary>
     public const string GATEWAY_PAYMENT_MISMATCH = "GATEWAY_PAYMENT_MISMATCH";
+
+    /// <summary>
+    /// The gateway took the whole charge quoted when the payment was started, but the invoice came to owe more since (400): the
+    /// payment did not settle the invoice, its money was put on the client's balance or held for staff, and staff were told.
+    /// </summary>
+    public const string GATEWAY_PAYMENT_DUE_CHANGED = "GATEWAY_PAYMENT_DUE_CHANGED";
+
+    /// <summary>
+    /// The payment plugin answered a new payment with a gateway order that already stands for another charge (another
+    /// invoice, amount or currency) (409); nothing was started and the existing order was left as it was.
+    /// </summary>
+    public const string GATEWAY_ORDER_ID_REUSED = "GATEWAY_ORDER_ID_REUSED";
 
     /// <summary>Only a Draft or Cancelled invoice may be deleted (400): <see cref="Domain.Billing.Invoice.CanDelete"/>.</summary>
     public const string INVOICE_NOT_DELETABLE = "INVOICE_NOT_DELETABLE";
@@ -2371,4 +2555,49 @@ public static class HostpanelErrorCodes
 
     /// <summary>The id names no block list entry (404).</summary>
     public const string FRAUD_BLOCKLIST_ENTRY_NOT_FOUND = "FRAUD_BLOCKLIST_ENTRY_NOT_FOUND";
+
+    /// <summary>The address a licence is bound to is not a public IP address or a valid host name (400).</summary>
+    public const string LICENCE_BINDING_INVALID = "LICENCE_BINDING_INVALID";
+
+    /// <summary>The licence product names no vendor product to issue a licence for (409).</summary>
+    public const string LICENCE_PRODUCT_MISSING = "LICENCE_PRODUCT_MISSING";
+
+    /// <summary>A licence service has no hosting details to set up: it is issued once its order is paid, or by staff (409).</summary>
+    public const string SERVICE_LICENCE_NO_SETUP = "SERVICE_LICENCE_NO_SETUP";
+
+    /// <summary>The service is not a licence, so a licence action or read does not apply to it (409).</summary>
+    public const string SERVICE_NOT_LICENCE = "SERVICE_NOT_LICENCE";
+
+    /// <summary>The server is not a licence reseller account, so its licence products cannot be listed (409).</summary>
+    public const string SERVER_NOT_LICENCE = "SERVER_NOT_LICENCE";
+
+    /// <summary>The licence vendor could not be asked or did not complete the action (502).</summary>
+    public const string SERVICE_LICENCE_UPSTREAM_FAILED = "SERVICE_LICENCE_UPSTREAM_FAILED";
+
+    /// <summary>The vendor does not accept the address a licence is bound to (409).</summary>
+    public const string PANEL_ADDRESS_INVALID = "PANEL_ADDRESS_INVALID";
+
+    /// <summary>The vendor already holds a licence for the address (409).</summary>
+    public const string PANEL_ADDRESS_TAKEN = "PANEL_ADDRESS_TAKEN";
+
+    /// <summary>The sign-in with an external provider could not be completed: the attempt is unknown, expired, already used, started in another browser, or the provider did not confirm the identity (401).</summary>
+    public const string EXTERNAL_SIGN_IN_UNAUTHORIZED = "EXTERNAL_SIGN_IN_UNAUTHORIZED";
+
+    /// <summary>No account is linked to the external identity and the operator's settings allow neither linking by email nor registering (404).</summary>
+    public const string EXTERNAL_SIGN_IN_ACCOUNT_NOT_FOUND = "EXTERNAL_SIGN_IN_ACCOUNT_NOT_FOUND";
+
+    /// <summary>The external identity is linked to another account, or the account already links an identity of this provider (409).</summary>
+    public const string EXTERNAL_LOGIN_ALREADY_LINKED = "EXTERNAL_LOGIN_ALREADY_LINKED";
+
+    /// <summary>A new account could not be created from the external identity (400).</summary>
+    public const string EXTERNAL_SIGN_IN_REGISTRATION_FAILED = "EXTERNAL_SIGN_IN_REGISTRATION_FAILED";
+
+    /// <summary>No enabled, configured sign-in plugin answers to the provider key (404).</summary>
+    public const string EXTERNAL_SIGN_IN_PROVIDER_NOT_FOUND = "EXTERNAL_SIGN_IN_PROVIDER_NOT_FOUND";
+
+    /// <summary>The caller's account links no identity of the provider (404).</summary>
+    public const string EXTERNAL_LOGIN_NOT_FOUND = "EXTERNAL_LOGIN_NOT_FOUND";
+
+    /// <summary>The identity is the account's last way to sign in: it has no password and no other linked identity (409).</summary>
+    public const string EXTERNAL_LOGIN_LAST_METHOD_CONFLICT = "EXTERNAL_LOGIN_LAST_METHOD_CONFLICT";
 }

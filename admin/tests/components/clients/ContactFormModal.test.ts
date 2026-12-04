@@ -79,6 +79,24 @@ describe('ContactFormModal', () => {
     expect(wrapper.emitted('delete')).toHaveLength(1)
   })
 
+  it('sends an untouched legacy phone back as stored and asks to update it', async () => {
+    const wrapper = mountModal({ ...contact(), phone: 'ask reception' } as Contact)
+    await flushPromises()
+
+    expect(wrapper.find('[data-testid="clients-contact-phone-update-hint"]').exists()).toBe(true)
+    await wrapper.get('form').trigger('submit')
+
+    const payload = wrapper.emitted('save')?.[0]?.[0] as Record<string, unknown>
+    expect(payload.phone).toBe('ask reception')
+  })
+
+  it('shows no update hint for a phone stored in E.164', async () => {
+    const wrapper = mountModal({ ...contact(), phone: '+37410123456' } as Contact)
+    await flushPromises()
+
+    expect(wrapper.find('[data-testid="clients-contact-phone-update-hint"]').exists()).toBe(false)
+  })
+
   it('has no delete button in create mode', () => {
     expect(mountModal(null).find('[data-testid="clients-contact-delete"]').exists()).toBe(false)
   })

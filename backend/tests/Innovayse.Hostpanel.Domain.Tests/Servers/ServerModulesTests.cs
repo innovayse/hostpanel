@@ -3,25 +3,25 @@ using Innovayse.Hostpanel.Domain.Servers;
 namespace Innovayse.Hostpanel.Domain.Tests.Servers;
 
 /// <summary>
-/// <see cref="ServerModules"/>: the host offers cPanel only, the id it still names for the SSH agent profile is spelled exactly as stored rows hold it,
-/// and two ids are the same module when they match ignoring case, the one comparison every caller uses.
+/// <see cref="ServerModules"/>: the host lists no control panel of its own, the ids it still names are spelled exactly as stored
+/// rows hold them, and two ids are the same module when they match ignoring case, the one comparison every caller uses.
 /// </summary>
 public sealed class ServerModulesTests
 {
-    /// <summary>The only module offered without a panel plugin is cPanel, in its stored spelling.</summary>
+    /// <summary>The catalog lists only the unorderable Linux module without a plugin, in its stored spelling.</summary>
     [Fact]
-    public void Known_IsCPanelOnly()
-    {
-        ServerModules.Known.Should().Equal("CPanel");
-    }
-
-    /// <summary>The Linux module is spelled as stored, listed in the catalog and never in the orderable modules.</summary>
-    [Fact]
-    public void Linux_IsListedButNotKnown()
+    public void Listed_IsLinuxOnly()
     {
         ServerModules.Linux.Should().Be("Linux");
-        ServerModules.Listed.Should().Equal("CPanel", "Linux");
-        ServerModules.Known.Should().NotContain(ServerModules.Linux);
+        ServerModules.Listed.Should().Equal("Linux");
+    }
+
+    /// <summary>The development and demo stand-in is spelled as stored and never offered in the catalog.</summary>
+    [Fact]
+    public void Sandbox_IsNeverListed()
+    {
+        ServerModules.Sandbox.Should().Be("Sandbox");
+        ServerModules.Listed.Should().NotContain(ServerModules.Sandbox);
     }
 
     /// <summary>Ids match ignoring case, so a row stored as <c>HestiaCP</c> and a plugin that declares <c>hestiacp</c> are one module.</summary>
@@ -29,7 +29,7 @@ public sealed class ServerModulesTests
     /// <param name="b">The second id.</param>
     [Theory]
     [InlineData("HestiaCP", "hestiacp")]
-    [InlineData("CPANEL", "cpanel")]
+    [InlineData("PANEL", "panel")]
     [InlineData("hestiacp", "hestiacp")]
     public void Same_IgnoresCase(string a, string b)
     {
@@ -40,7 +40,7 @@ public sealed class ServerModulesTests
     /// <param name="a">The first id, or null.</param>
     /// <param name="b">The second id, or null.</param>
     [Theory]
-    [InlineData("HestiaCP", "cpanel")]
+    [InlineData("HestiaCP", "panel")]
     [InlineData("HestiaCP", "HestiaCP ")]
     [InlineData(null, "hestiacp")]
     [InlineData("hestiacp", null)]

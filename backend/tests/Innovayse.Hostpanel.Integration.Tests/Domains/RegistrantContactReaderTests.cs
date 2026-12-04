@@ -28,7 +28,7 @@ public sealed class RegistrantContactReaderTests(IntegrationTestFactory factory)
         var client = Client.Create($"user-{Guid.NewGuid():N}", "Ani", "Hakobyan", "ignored@example.test", TestMoments.Seeded);
         if (withAddress)
         {
-            client.Update("Ani", "Hakobyan", "Acme LLC", "+374.10123456");
+            client.Update("Ani", "Hakobyan", "Acme LLC", "+374.10123456", TestMoments.Seeded);
             client.UpdateAddress("1 Main St", "Apt 2", "Yerevan", "Yerevan", "0010", "AM");
         }
 

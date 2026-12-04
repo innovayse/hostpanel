@@ -9,6 +9,7 @@ export enum GatewayLogResult {
   Refund = 'Refund',
   Credit = 'Credit',
   Pending = 'Pending',
+  Reversal = 'Reversal',
 }
 
 /** A single recorded gateway interaction: a settled transaction or an open payment session. */

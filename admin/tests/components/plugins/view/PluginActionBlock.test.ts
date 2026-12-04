@@ -172,6 +172,21 @@ describe('PluginActionBlock open URL', () => {
     expect(wrapper.get('[data-testid="plugin-action-message"]').text()).toBe('The plugin answered with an address that cannot be opened.')
   })
 
+  it('never navigates the tab to an empty address, as of an endpoint-only console', async () => {
+    const tab = stubTab()
+    const { wrapper } = await mountPluginView([open], {
+      externalOrigins: ['https://*.sites.example.test'],
+      routes: { [login]: () => json({ url: '', endpoint: { host: 'console.example.test', port: 5901 } }) },
+    })
+
+    await wrapper.get('[data-testid="plugin-action-button"]').trigger('click')
+    await flushPromises()
+
+    expect(tab.location.href).toBe('')
+    expect(tab.close).toHaveBeenCalled()
+    expect(wrapper.get('[data-testid="plugin-action-message"]').text()).toBe('The plugin answered with an address that cannot be opened.')
+  })
+
   it('closes the tab when the call fails and shows the API sentence', async () => {
     const tab = stubTab()
     const { wrapper } = await mountPluginView([open], {

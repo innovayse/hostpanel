@@ -38,6 +38,12 @@ describe('csrf middleware', () => {
     await expect(Promise.resolve(csrf.default(makeEvent({ method: HttpMethod.Post, path: '/client/login' })))).resolves.toBeUndefined()
   })
 
+  it('lets a provider form_post reach the external sign-in callback without the header', async () => {
+    const event = makeEvent({ method: HttpMethod.Post, path: '/api/portal/auth/external/acme/callback' })
+
+    await expect(Promise.resolve(csrf.default(event))).resolves.toBeUndefined()
+  })
+
   it('refuses a cross-site style POST with 403', async () => {
     const error = await refusal(async () => csrf.default(makeEvent({ method: HttpMethod.Post, path: '/api/portal/auth/logout' })))
 

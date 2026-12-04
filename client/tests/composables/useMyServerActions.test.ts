@@ -93,11 +93,19 @@ describe('useMyServerActions', () => {
         [VirtualServerAction.Start]: true,
         [VirtualServerAction.Stop]: false,
         [VirtualServerAction.Reboot]: true,
+        [VirtualServerAction.ForcePowerOff]: true,
         [VirtualServerAction.Rebuild]: true,
         [VirtualServerAction.ResetRootPassword]: true,
         [VirtualServerAction.Console]: false,
         [VirtualServerAction.Usage]: true
       })
+    })
+
+    it('does not offer the forced power off unless the backend lists it', async () => {
+      const server = await create(allBut(VirtualServerAction.ForcePowerOff))
+
+      expect(server.offered.value[VirtualServerAction.ForcePowerOff]).toBe(false)
+      expect(server.offered.value[VirtualServerAction.Stop]).toBe(true)
     })
 
     it('offers nothing for a service that is not a virtual server', async () => {
@@ -157,7 +165,8 @@ describe('useMyServerActions', () => {
     it.each([
       [VirtualServerAction.Start, (s: ReturnType<typeof useMyServerActions>) => s.start()],
       [VirtualServerAction.Stop, (s: ReturnType<typeof useMyServerActions>) => s.stop()],
-      [VirtualServerAction.Reboot, (s: ReturnType<typeof useMyServerActions>) => s.reboot()]
+      [VirtualServerAction.Reboot, (s: ReturnType<typeof useMyServerActions>) => s.reboot()],
+      [VirtualServerAction.ForcePowerOff, (s: ReturnType<typeof useMyServerActions>) => s.forcePowerOff()]
     ])('posts %s with no body and reads the usage again', async (action, run) => {
       const server = await create()
       table[`POST ${serverPath(action)}`] = { status: 204 }
@@ -217,6 +226,31 @@ describe('useMyServerActions', () => {
       expect(server.offered.value[VirtualServerAction.Stop]).toBe(true)
       expect(server.error.value).toBe('')
       expect(server.running.value).toBeNull()
+    })
+  })
+
+  describe('a server with no root password', () => {
+    it('says so, from the capabilities', async () => {
+      const server = await create({ ...allBut(VirtualServerAction.ResetRootPassword), sshKeyOnly: true })
+
+      expect(server.sshKeyOnly.value).toBe(true)
+      expect(server.offered.value[VirtualServerAction.ResetRootPassword]).toBe(false)
+    })
+
+    it('is not a key-only server when the backend says nothing about it', async () => {
+      const server = await create()
+
+      expect(server.sshKeyOnly.value).toBe(false)
+    })
+
+    it('keeps no password after a rebuild that answers none', async () => {
+      const server = await create({ ...ALL_ON, sshKeyOnly: true })
+      table[`GET ${serverPath('images')}`] = { body: [{ id: 'img-1', name: 'Debian' }] }
+      table[`POST ${serverPath('rebuild')}`] = { body: { password: null } }
+
+      expect(await server.rebuild('img-1')).toBe(ActionOutcome.Succeeded)
+
+      expect(server.rootPassword.value).toBeNull()
     })
   })
 
@@ -306,6 +340,53 @@ describe('useMyServerActions', () => {
         capabilities: server.capabilities.value, usage: server.usage.value, images: server.images.value, error: server.error.value, password: server.rootPassword.value
       })
       expect(state).not.toContain(CONSOLE_URL)
+    })
+
+    it('keeps a console endpoint for one showing and opens no window for it', async () => {
+      const server = await create()
+      table[`POST ${serverPath('console')}`] = {
+        body: {
+          url: '',
+          expiresAt: '2030-01-01T00:05:00Z',
+          endpoint: { protocol: 'Vnc', host: 'console.example.test', port: 5901, password: PASSWORD }
+        }
+      }
+
+      expect(await server.openConsole()).toBe(ActionOutcome.Succeeded)
+
+      expect(open).not.toHaveBeenCalled()
+      expect(server.consoleEndpoint.value).toEqual({ protocol: 'Vnc', host: 'console.example.test', port: 5901, password: PASSWORD })
+
+      server.dismissConsoleEndpoint()
+      expect(server.consoleEndpoint.value).toBeNull()
+    })
+
+    it('forgets the console endpoint when its owner goes away', async () => {
+      const server = await create()
+      table[`POST ${serverPath('console')}`] = {
+        body: { url: '', expiresAt: '2030-01-01T00:05:00Z', endpoint: { protocol: 'Serial', host: '203.0.113.9', port: 2222, password: PASSWORD } }
+      }
+      await server.openConsole()
+
+      scope.stop()
+
+      expect(server.consoleEndpoint.value).toBeNull()
+    })
+
+    it('opens the address and also keeps the endpoint when the console offers both', async () => {
+      const server = await create()
+      table[`POST ${serverPath('console')}`] = {
+        body: {
+          url: CONSOLE_URL,
+          expiresAt: '2030-01-01T00:05:00Z',
+          endpoint: { protocol: 'Web', host: 'console.example.test', port: 443, password: null }
+        }
+      }
+
+      await server.openConsole()
+
+      expect(open).toHaveBeenCalledExactlyOnceWith(CONSOLE_URL, '_blank', 'noopener,noreferrer')
+      expect(server.consoleEndpoint.value?.password).toBeNull()
     })
 
     it('opens nothing when the console is refused', async () => {

@@ -244,6 +244,18 @@ describe('settingsStore products', () => {
     expect(store.actionError).toBeNull()
   })
 
+  it('puts a refused panel option on the panelOptions field instead of the form-level sentence', async () => {
+    stubFetch(new Response(
+      JSON.stringify({ type: 'PRODUCT_PANEL_OPTIONS_INVALID', title: 'Bad Request', status: 400, detail: 'Panel options take at most 20 keys.' }),
+      { status: 400 },
+    ))
+    const store = useSettingsStore()
+
+    expect(await store.updateProduct(1, {} as never)).toBe(false)
+    expect(store.fieldErrors).toEqual({ panelOptions: 'Panel options take at most 20 keys.' })
+    expect(store.actionError).toBeNull()
+  })
+
   it('sends the SKU, metadata and grace period in the create body', async () => {
     const mock = stubFetch(json(5))
     const store = useSettingsStore()

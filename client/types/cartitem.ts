@@ -32,6 +32,26 @@ export interface CartItem {
   domain?: string
   /** Hostname for VPS/server items */
   hostname?: string
+  /**
+   * Id of the location the client chose for a virtual server product that lets them choose (see
+   * `GET /api/portal/public/products/:id/locations`); absent for every other line.
+   */
+  locationId?: string
+  /**
+   * Display name of {@link locationId}, kept as the location list named it when the line was added; absent on a line saved
+   * before the field existed, which then shows the id.
+   */
+  locationName?: string
+  /**
+   * The IP address or host name of the server a licence product is bound to; absent for every other
+   * line. The backend checks it again when the order is placed.
+   */
+  licenceBinding?: string
+  /**
+   * The SSH public key the client gave for a virtual server product whose platform creates servers only with a key; absent for
+   * every other line. A public key is not a secret. The backend checks it again when the order is placed.
+   */
+  sshPublicKey?: string
   /** Item type: hosting or domain. Defaults to "hosting" if omitted. */
   itemType?: CartItemType
   /** Domain action: register or transfer */

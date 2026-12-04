@@ -141,6 +141,7 @@
       "domain": "Domain",
       "regDate": "Registration Date",
       "nextDueDate": "Next Due Date",
+      "location": "Location",
       "billingAmount": "Billing Amount",
       "paymentMethod": "Payment Method",
       "serverInfo": "Server Info",
@@ -164,6 +165,186 @@
       "tabOverview": "Overview",
       "tabChangePassword": "Change password",
       "tabSsh": "SSH keys",
+      "licence": {
+        "title": "Licence",
+        "pendingNote": "Your licence is being issued for {binding}.",
+        "binding": "Licensed address",
+        "kind": {
+          "label": "Address type",
+          "IpAddress": "IP address",
+          "Hostname": "Host name"
+        },
+        "status": {
+          "Active": "Active",
+          "Pending": "Pending",
+          "Suspended": "Suspended",
+          "Expired": "Expired",
+          "Cancelled": "Cancelled"
+        },
+        "expires": "Expires",
+        "changeTitle": "Change address",
+        "changeHint": "Bind the licence to another server by entering its public IP address or host name.",
+        "changeUnavailable": "The address can be changed once the service is active.",
+        "newBinding": "New server IP address or host name",
+        "newBindingPlaceholder": "203.0.113.10 or server.example.com",
+        "changeButton": "Change address",
+        "changed": "The licence is now bound to the new address.",
+        "confirm": {
+          "title": "Change the licensed address?",
+          "description": "The licence will be bound to {binding}. It will stop working on the current address.",
+          "confirm": "Change address"
+        }
+      },
+      "certificate": {
+        "title": "TLS certificate",
+        "status": {
+          "AwaitingConfiguration": "Awaiting configuration",
+          "Submitting": "Sending",
+          "Pending": "Pending",
+          "Validating": "Validating",
+          "Issued": "Issued",
+          "Rejected": "Rejected",
+          "Revoked": "Revoked",
+          "Expired": "Expired",
+          "Cancelled": "Cancelled",
+          "Reissuing": "Reissuing"
+        },
+        "level": {
+          "Domain": "Domain validated",
+          "Organization": "Organization validated",
+          "Extended": "Extended validation"
+        },
+        "coverage": {
+          "Single": "One name",
+          "MultiDomain": "Several names",
+          "Wildcard": "Wildcard"
+        },
+        "product": "Product",
+        "validation": "Validation",
+        "coverageLabel": "Covers",
+        "term": "Term",
+        "termMonths": "{count} months",
+        "commonName": "Main name",
+        "names": "Names",
+        "organization": "Organization",
+        "validFrom": "Valid from",
+        "validTo": "Valid until",
+        "serial": "Serial number",
+        "failure": "The order could not be completed (reference {code}). Contact support if you need help.",
+        "failureCodes": {
+          "PANEL_CSR_INVALID": "The issuer refused the CSR. Create a new CSR on your server and submit it again.",
+          "PANEL_DCV_METHOD_NOT_ALLOWED": "The issuer does not allow this validation method for these names. Choose another method and submit again.",
+          "PANEL_PRODUCT_UNKNOWN": "The issuer does not offer this certificate product. Contact support.",
+          "PANEL_PACKAGE_UNKNOWN": "The issuer does not offer this certificate product. Contact support.",
+          "PANEL_VALIDATION_FAILED": "The issuer could not validate the request. Check the names and the validation details, then submit again.",
+          "PANEL_DOMAIN_INVALID": "The issuer refused one of the names. Check that every name is a domain you control, then submit again.",
+          "PANEL_OPERATION_NOT_SUPPORTED": "The issuer cannot carry out this request for this certificate. Contact support.",
+          "PANEL_REFUSED": "The issuer refused the request. Check the CSR and the details, then submit again, or contact support."
+        },
+        "failureReference": "Reference: {code}",
+        "progress": {
+          "Submitting": "The order is being sent to the issuer.",
+          "Pending": "The order has been sent and is waiting to be validated.",
+          "Validating": "The issuer is checking that you control the names. Complete the steps below, then reload.",
+          "Reissuing": "The reissue has been sent to the issuer. Your current certificate stays valid and downloadable until the new one is issued."
+        },
+        "reload": "Reload",
+        "steps": {
+          "title": "Validation steps",
+          "status": {
+            "Pending": "Waiting",
+            "Passed": "Confirmed",
+            "Failed": "Failed"
+          },
+          "email": "A confirmation e-mail goes to {email}. Open it and follow the link.",
+          "http": "Make a file available on your web site at this address with exactly this content:",
+          "httpUrl": "File address",
+          "httpContent": "File content",
+          "cname": "Add this CNAME record to the DNS zone of the name:",
+          "cnameHost": "Host name",
+          "cnameTarget": "Points to",
+          "txt": "Add this TXT record to the DNS zone of the name:",
+          "txtRecordName": "Record name",
+          "txtRecordValue": "Record value"
+        },
+        "form": {
+          "orderTitle": "Order the certificate",
+          "orderHint": "Paste the certificate signing request (CSR) created on your server and choose how you will prove control of the names.",
+          "renewTitle": "Renew the certificate",
+          "renewHint": "Your renewal is paid. Paste a new certificate signing request (CSR) for the renewed certificate. The current certificate stays valid until it expires.",
+          "reissueTitle": "Reissue the certificate",
+          "reissueHint": "Replace the certificate with a new one for a new CSR. The current one stays valid until the new one is issued.",
+          "csr": "Certificate signing request (CSR)",
+          "csrPlaceholder": "-----BEGIN CERTIFICATE REQUEST-----\n...\n-----END CERTIFICATE REQUEST-----",
+          "csrHint": "Paste only the CSR (the block that starts with BEGIN CERTIFICATE REQUEST). Never paste a private key here: it must stay on your server.",
+          "sans": "Additional names (SANs)",
+          "sansPlaceholder": "www.example.com\nshop.example.com",
+          "sansHint": "One name per line. Up to {max} additional names.",
+          "sansHintNoLimit": "One name per line.",
+          "dcv": "Proof of control",
+          "dcvHint": "Choose how you will show that you control each name.",
+          "dcvPlaceholder": "Choose a method",
+          "dcvMethod": {
+            "Email": "E-mail",
+            "Http": "File on the web site (HTTP)",
+            "Cname": "DNS record (CNAME)",
+            "DnsTxt": "DNS record (TXT)"
+          },
+          "httpUnavailable": "The file proof is not available when a name is a wildcard.",
+          "approver": "Approver e-mail",
+          "approverPlaceholder": "admin{'@'}example.com",
+          "approverFor": "Approver e-mail for {name}",
+          "approverPerNameHint": "Optional: an approver mailbox for each additional name. A name left empty uses the approver above.",
+          "org": {
+            "legend": "Organization",
+            "name": "Organization name",
+            "address": "Address",
+            "city": "City",
+            "region": "State or region",
+            "postalCode": "Postal code",
+            "country": "Country code",
+            "countryHint": "Two letters, for example DE",
+            "phone": "Organization phone",
+            "division": "Department (optional)",
+            "givenName": "Contact given name",
+            "familyName": "Contact family name",
+            "contactEmail": "Contact e-mail",
+            "contactPhone": "Contact phone",
+            "namePlaceholder": "Example Ltd",
+            "addressPlaceholder": "1 Example Street",
+            "cityPlaceholder": "Berlin",
+            "regionPlaceholder": "Berlin",
+            "postalCodePlaceholder": "10115",
+            "countryPlaceholder": "DE",
+            "phonePlaceholder": "+49 30 1234567",
+            "divisionPlaceholder": "IT department",
+            "givenNamePlaceholder": "Anna",
+            "familyNamePlaceholder": "Schmidt",
+            "contactEmailPlaceholder": "contact{'@'}example.com",
+            "contactPhonePlaceholder": "+49 30 1234567"
+          },
+          "submitOrder": "Order certificate",
+          "submitReissue": "Reissue certificate",
+          "ordered": "The order has been sent. Follow the validation steps below.",
+          "reissued": "The reissue has been sent. Follow the validation steps below."
+        },
+        "localError": {
+          "empty": "Paste your CSR.",
+          "privateKey": "That looks like a private key. Never share it: paste the CSR instead. Nothing was sent.",
+          "notCsr": "That is not a certificate signing request. It must start with BEGIN CERTIFICATE REQUEST.",
+          "tooManyNames": "There are more additional names than this product allows.",
+          "approverRequired": "Enter the approver e-mail address.",
+          "organizationRequired": "Fill in every required field of the organization.",
+          "countryInvalid": "The country code must be two letters."
+        },
+        "download": {
+          "title": "Download",
+          "hint": "Save the certificate files for installation on your server.",
+          "leaf": "Certificate (certificate.crt)",
+          "chain": "CA bundle (ca-bundle.crt)",
+          "full": "Full chain (fullchain.pem)"
+        }
+      },
       "serverActions": {
         "title": "Server controls",
         "powerTitle": "Power",
@@ -176,6 +357,7 @@
           "start": "Start",
           "stop": "Stop",
           "reboot": "Restart",
+          "forcePowerOff": "Force power off",
           "rebuild": "Rebuild server",
           "resetRootPassword": "New root password",
           "console": "Open console"
@@ -196,6 +378,11 @@
             "title": "Restart this server?",
             "description": "The server is restarted. Everything it serves is briefly unavailable.",
             "confirm": "Restart"
+          },
+          "forcePowerOff": {
+            "title": "Force this server off?",
+            "description": "The power is cut at once, as if the plug were pulled. The operating system gets no chance to shut down, so unsaved data may be lost. Use it only when Stop does not work.",
+            "confirm": "Force power off"
           },
           "rebuild": {
             "title": "Rebuild this server?",
@@ -223,6 +410,26 @@
             "memory": "Memory",
             "disk": "Disk",
             "bandwidth": "Traffic"
+          }
+        },
+        "sshKeyOnly": {
+          "title": "SSH key access only",
+          "notice": "This server has no root password. Sign in as root with the SSH key you gave when you ordered it."
+        },
+        "consoleEndpoint": {
+          "title": "Console connection",
+          "notice": "Connect with your own client using these details. The password is shown only here and now, and is not stored.",
+          "protocol": "Type",
+          "host": "Host",
+          "port": "Port",
+          "password": "Console password",
+          "show": "Show the password",
+          "hide": "Hide the password",
+          "dismiss": "I have saved it",
+          "protocols": {
+            "Vnc": "VNC",
+            "Serial": "Serial console",
+            "Web": "Web console"
           }
         }
       },
@@ -303,6 +510,14 @@
       "whatToday": "What would you like to do today?",
       "quickViewInvoices": "View invoices",
       "passwordTitle": "Change Password",
+      "reinstall": {
+        "title": "Reinstall",
+        "hint": "Reinstalls the service from its package. Everything stored on it is erased and cannot be recovered.",
+        "action": "Reinstall",
+        "confirmTitle": "Reinstall this service?",
+        "confirmDescription": "The service is reinstalled from its package. Everything stored on it is erased and cannot be recovered.",
+        "success": "The reinstall has started. It can take a few minutes."
+      },
       "newPassword": "New Password",
       "newPasswordPlaceholder": "Enter new password",
       "confirmPassword": "Confirm Password",
@@ -328,6 +543,8 @@
       "planChangeDesc": "Choose the plan to move this service to. The amount shown is prorated for the rest of the current billing period.",
       "planChangeNone": "There is no other plan this service can move to.",
       "planChangeUpgradeDesc": "Upgrade: {amount} is charged now for the rest of this period, then {price} per billing cycle.",
+      "planChangeOptionsKept": "Options kept at the new plan's prices: {options}.",
+      "planChangeOptionsDropped": "Options removed, not offered with this plan: {options}.",
       "planChangeDowngradeDesc": "Downgrade: {amount} is credited to your balance for the rest of this period, then {price} per billing cycle.",
       "planChangeDone": "Your plan has been changed.",
       "planChangeInvoiced": "Your upgrade is waiting for payment. Pay the invoice of {amount} and the plan changes once it is paid.",
@@ -544,7 +761,14 @@
       "unpaidBanner": "This invoice is due. Please pay to keep your services active.",
       "reverseCharge": "This invoice is raised under the reverse charge: no VAT is added and you account for it. Your VAT number: {vatNumber}.",
       "taxWithRate": "Tax ({rate}%)",
-      "lineTax": "Tax {rate}%: {amount}"
+      "lineTax": "Tax {rate}%: {amount}",
+      "pendingRefund": {
+        "heading": "Refund on its way",
+        "status": "Pending",
+        "intro": "The payment gateway accepted your refund but has not paid it out yet. It is recorded on the invoice once it is paid out.",
+        "started": "Started {date}",
+        "claim": "Receive your refund"
+      }
     },
     "tickets": {
       "title": "Support Tickets",
@@ -761,6 +985,7 @@
       "phone": "Phone Number",
       "vatNumber": "VAT Number",
       "vatNumberHint": "Add your VAT number to be invoiced without VAT when you are a business in another EU country or the UK. It is checked against the official register.",
+      "phoneNeedsUpdate": "This phone number is not in a valid international format. Please update it; you can still save while it is left unchanged.",
       "vatStatus": {
         "Valid": "Valid",
         "Invalid": "Not valid",
@@ -778,10 +1003,47 @@
       "prefDomainDesc": "Registration/Transfer Confirmation & Renewal Notices",
       "prefAffiliate": "Affiliate Emails",
       "prefAffiliateDesc": "Receive Affiliate Notifications",
+      "consents": {
+        "title": "Notification channels",
+        "intro": "Choose where we may send you notifications besides the e-mail categories above. Each switch is saved as soon as you change it, and turning one off takes effect immediately.",
+        "phone": "Text messages to my phone",
+        "phoneDesc": "Allow notifications by text message to the phone number in your profile.",
+        "email": "Notifications to my e-mail through other channels",
+        "emailDesc": "Allow notifications to your e-mail address through channels other than regular e-mail.",
+        "noPhone": "Add a phone number in international format (for example +37455123456) to your profile to turn this on.",
+        "noEmail": "Add an e-mail address to your profile to turn this on.",
+        "phoneChanged": "Your phone number changed on {date}, so text messages were turned off. Turn this on again to allow messages to the new number.",
+        "emailChanged": "Your e-mail address changed on {date}, so these notifications were turned off. Turn this on again to allow them at the new address.",
+        "grantedOn": "Allowed on {date}",
+        "revokedOn": "Withdrawn on {date}",
+        "saved": "Saved. Your choice applies immediately.",
+        "optOutNow": "Opting out takes effect immediately: we stop sending to that channel as soon as you switch it off."
+      },
       "saved": "Your profile has been saved.",
       "validation": {
         "emailRequired": "Enter your email address.",
         "emailInvalid": "Enter a valid email address, for example name{'@'}example.com."
+      }
+    },
+    "externalLogin": {
+      "or": "or",
+      "continueWith": "Continue with {provider}",
+      "title": "Sign-in with other accounts",
+      "subtitle": "Sign in with an identity provider instead of a password.",
+      "linkedOn": "Linked on {date}",
+      "unlink": "Unlink",
+      "unlinkLabel": "Unlink {provider}",
+      "lastMethodHint": "This is your only way to sign in. Set a password or link another sign-in before unlinking it.",
+      "available": "Available sign-ins",
+      "link": "Link {provider}",
+      "linked": "The sign-in was linked to your account.",
+      "unlinked": "The sign-in was unlinked.",
+      "errors": {
+        "EXTERNAL_SIGN_IN_UNAUTHORIZED": "Sign-in with this provider did not succeed. Try again.",
+        "EXTERNAL_SIGN_IN_ACCOUNT_NOT_FOUND": "No account is linked to this sign-in. Sign in with your password and link it from your profile.",
+        "EXTERNAL_LOGIN_ALREADY_LINKED": "This sign-in is already linked to another account.",
+        "EXTERNAL_SIGN_IN_REGISTRATION_FAILED": "An account could not be created with this sign-in.",
+        "EXTERNAL_SIGN_IN_PROVIDER_NOT_FOUND": "This sign-in method is not available."
       }
     },
     "twoFactor": {
@@ -911,6 +1173,7 @@
         "TopUp": "Funds added",
         "TopUpRefunded": "Top-up refunded",
         "PaymentSurplus": "Extra payment credited",
+        "PaymentSurplusReversed": "Extra payment reversed, taken off your balance",
         "TransactionReversed": "Entry reversed",
         "CreditNoteIssued": "Credit note added to your balance",
         "CreditNoteVoided": "Credit note voided, taken off your balance",

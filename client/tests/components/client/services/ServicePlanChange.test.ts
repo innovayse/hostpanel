@@ -38,8 +38,28 @@ let table: StubRouteTable
 
 /** An upgrade and a downgrade the service can move to. */
 const OPTIONS = [
-  { productId: 3, name: 'Pro', type: ServiceChangeType.Upgrade, newRecurringAmount: 20, prorationAmount: 5, currencyCode: 'USD' },
-  { productId: 1, name: 'Basic', type: ServiceChangeType.Downgrade, newRecurringAmount: 5, prorationAmount: 2, currencyCode: 'USD' },
+  {
+    productId: 3,
+    name: 'Pro',
+    type: ServiceChangeType.Upgrade,
+    newRecurringAmount: 20,
+    prorationAmount: 5,
+    currencyCode: 'USD',
+    planPrice: 17,
+    carriedOptions: [{ groupName: 'Disk', optionName: '50 GB', quantity: 1, textValue: null, recurringAmount: 3 }],
+    droppedOptions: [{ groupName: 'Backups', optionName: 'Daily', quantity: 1, textValue: null, recurringAmount: 2 }],
+  },
+  {
+    productId: 1,
+    name: 'Basic',
+    type: ServiceChangeType.Downgrade,
+    newRecurringAmount: 5,
+    prorationAmount: 2,
+    currencyCode: 'USD',
+    planPrice: 5,
+    carriedOptions: [],
+    droppedOptions: [],
+  },
 ]
 
 /**
@@ -93,6 +113,15 @@ describe('ServicePlanChange', () => {
     expect(form).toContain('client.services.planChangeUpgradeDesc')
     expect(form).toContain('Basic')
     expect(form).toContain('client.services.planChangeDowngradeDesc')
+  })
+
+  it('names the options a plan keeps and the ones it drops, and nothing for a plan without options', async () => {
+    const wrapper = await mountPanel()
+
+    // Only Pro carries options, so each sentence appears once.
+    const form = wrapper.find('[data-testid="service-plan-change-form"]').text()
+    expect(form.split('client.services.planChangeOptionsKept')).toHaveLength(2)
+    expect(form.split('client.services.planChangeOptionsDropped')).toHaveLength(2)
   })
 
   it('disables the submit button until a plan is picked', async () => {

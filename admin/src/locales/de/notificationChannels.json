@@ -1,0 +1,132 @@
+{
+  "title": "Benachrichtigungskanäle",
+  "subtitle": "Wohin Mitarbeiter-Benachrichtigungen gehen, welche Ereignisse jeder Kanal erhält und in welcher Sprache.",
+  "language": "Sprache",
+  "languageHint": "Die Sprache, in der der Kanal seine Nachrichten schreibt.",
+  "events": "Ereignisse",
+  "saved": "{name} gespeichert.",
+  "unavailable": "Nicht bereit",
+  "unavailableHint": "Dieser Kanal ist ausgeschaltet oder nicht vollständig eingerichtet und kann daher noch nichts zustellen. Seine Einstellungen lassen sich trotzdem ändern.",
+  "openIntegrations": "Integrationen öffnen",
+  "sendTest": "Testnachricht senden",
+  "testHint": "Der Test wird mit den gespeicherten Einstellungen gesendet. Speichern Sie Ihre Änderungen zuerst.",
+  "testRefused": "Die Testnachricht konnte nicht gesendet werden.",
+  "empty": {
+    "title": "Kein Benachrichtigungskanal installiert",
+    "description": "Installieren Sie unter Plugins ein Plugin für Benachrichtigungskanäle, um hier Mitarbeiter-Benachrichtigungen zu erhalten.",
+    "action": "Plugins öffnen"
+  },
+  "outcomes": {
+    "Delivered": "Testnachricht zugestellt.",
+    "RetryLater": "Der Kanal konnte die Nachricht jetzt nicht annehmen. Versuchen Sie es später erneut.",
+    "Failed": "Der Kanal hat die Nachricht abgelehnt.",
+    "Skipped": "Für diesen Kanal wurde nichts gesendet.",
+    "Unavailable": "Der Kanal ist ausgeschaltet oder nicht eingerichtet."
+  },
+  "languages": {
+    "en": "Englisch",
+    "ru": "Russisch",
+    "hy": "Armenisch",
+    "de": "Deutsch",
+    "es": "Spanisch"
+  },
+  "kinds": {
+    "order": {
+      "created": {
+        "label": "Neue Bestellung",
+        "hint": "Im Shop wurde eine Bestellung aufgegeben."
+      }
+    },
+    "invoice": {
+      "paid": {
+        "label": "Rechnung bezahlt",
+        "hint": "Ein Kunde hat eine Rechnung bezahlt."
+      },
+      "overdue": {
+        "label": "Rechnung überfällig",
+        "hint": "Eine Rechnung ist nach Fälligkeit unbezahlt geblieben."
+      }
+    },
+    "ticket": {
+      "opened": {
+        "label": "Ticket eröffnet",
+        "hint": "Ein Kunde hat ein neues Support-Ticket eröffnet."
+      },
+      "client_replied": {
+        "label": "Kunde hat auf Ticket geantwortet",
+        "hint": "Ein Kunde hat auf ein offenes Ticket geantwortet."
+      }
+    },
+    "service": {
+      "suspended": {
+        "label": "Dienst gesperrt",
+        "hint": "Ein Dienst wurde gesperrt."
+      },
+      "provisioning_failed": {
+        "label": "Bereitstellung des Dienstes fehlgeschlagen",
+        "hint": "Ein bezahlter Dienst konnte nicht automatisch eingerichtet werden."
+      }
+    },
+    "domain": {
+      "registration_failed": {
+        "label": "Domainregistrierung fehlgeschlagen",
+        "hint": "Die Registry hat eine Domainregistrierung abgelehnt oder nicht abschließen können."
+      }
+    },
+    "contact": {
+      "message": {
+        "label": "Kontaktnachricht",
+        "hint": "Jemand hat das Kontaktformular abgeschickt."
+      }
+    }
+  },
+  "clients": {
+    "title": "Kunden",
+    "reachBy": "Kunden benachrichtigen per",
+    "hint": "Kunden werden erst benachrichtigt, nachdem sie im Kundenportal zugestimmt haben.",
+    "none": "Niemand",
+    "phone": "Telefon",
+    "email": "E-Mail"
+  },
+  "clientKinds": {
+    "invoice": {
+      "paid": "Rechnung bezahlt",
+      "overdue": "Rechnung überfällig"
+    },
+    "service": {
+      "suspended": "Dienst gesperrt"
+    },
+    "ticket": {
+      "staff_replied": "Support hat auf ein Ticket geantwortet"
+    }
+  },
+  "history": {
+    "title": "Versandverlauf",
+    "subtitle": "Alle Nachrichten, die die Kanäle senden sollten, neueste zuerst.",
+    "channel": "Kanal",
+    "allChannels": "Alle Kanäle",
+    "allStatuses": "Alle Status",
+    "event": "Ereignis",
+    "audience": "Empfänger",
+    "reference": "Bezug",
+    "attempts": "Versuche",
+    "error": "Letzter Fehler",
+    "created": "Erstellt",
+    "completed": "Abgeschlossen",
+    "text": "Nachricht",
+    "notKept": "Nicht gespeichert",
+    "empty": "Noch keine Nachrichten.",
+    "retried": "Die Nachricht wurde erneut eingereiht.",
+    "statuses": {
+      "Pending": "Ausstehend",
+      "Processing": "Wird gesendet",
+      "Delivered": "Zugestellt",
+      "Skipped": "Übersprungen",
+      "Failed": "Fehlgeschlagen"
+    },
+    "audiences": {
+      "Staff": "Mitarbeiter",
+      "Client": "Kunde"
+    }
+  }
+}

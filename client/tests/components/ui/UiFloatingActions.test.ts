@@ -1,6 +1,6 @@
 /**
  * Unit tests for FloatingActions: the fan opens and closes, each action appears only when the
- * operator configured it, and Escape or an outside click closes the fan.
+ * operator configured it, as the operator wrote it, and Escape or an outside click closes the fan.
  */
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { nextTick } from 'vue'
@@ -11,6 +11,14 @@ import { PortalSettingKey } from '~/constants/portalSettingKey'
 import { LIVE_CHAT_API_GLOBAL, openLiveChat } from '~/utils/liveChat'
 import { LiveChatPanelState } from '~/types/livechatpanelstate'
 import { ChatProvider } from '~/types/chatprovider'
+
+/**
+ * The channel list the operator would save.
+ *
+ * @param entries - The entries as stored.
+ * @returns The setting value, a JSON list.
+ */
+const channelList = (...entries: Array<Record<string, string>>): string => JSON.stringify(entries)
 
 /** What the stub answers, by route; the hooks start the stub before each test and close it after. */
 const { replies } = usePortalSettingsServer({ openLiveChat })
@@ -30,25 +38,56 @@ describe('FloatingActions', () => {
   })
 
   it('starts closed with only the toggle button', async () => {
-    await loadPortalSettings(replies, { [PortalSettingKey.ContactWhatsapp]: '37410123456' })
+    await loadPortalSettings(replies, { [PortalSettingKey.ContactChannels]: channelList({ label: 'Chat', icon: 'chat', url: 'https://chat.example.test/acme' }) })
 
     const wrapper = mountAttached()
 
     expect(wrapper.find('[data-testid="floating-toggle"]').attributes('aria-expanded')).toBe('false')
-    expect(wrapper.find('[data-testid="floating-whatsapp"]').exists()).toBe(false)
+    expect(wrapper.find('[data-testid="floating-channel-0"]').exists()).toBe(false)
     wrapper.unmount()
   })
 
-  it('opens the fan with the configured channels only', async () => {
-    await loadPortalSettings(replies, { [PortalSettingKey.ContactWhatsapp]: '37410123456', [PortalSettingKey.ContactTelegram]: 'support' })
+  it('opens the stack with the configured channels, in the operator order, as the operator wrote them', async () => {
+    await loadPortalSettings(replies, {
+      [PortalSettingKey.ContactChannels]: channelList(
+        { label: 'Chat with us', icon: 'chat', url: 'https://chat.example.test/acme?text=Hello', hint: 'We reply within an hour' },
+        { label: 'Call', icon: 'phone', url: 'tel:+15550100200' },
+        { label: 'Write', icon: 'mail', url: 'mailto:hi@example.test' }
+      )
+    })
     const wrapper = mountAttached()
 
     await wrapper.find('[data-testid="floating-toggle"]').trigger('click')
 
     expect(wrapper.find('[data-testid="floating-toggle"]').attributes('aria-expanded')).toBe('true')
-    expect(wrapper.find('[data-testid="floating-whatsapp"]').attributes('href')).toContain('https://wa.me/37410123456')
-    expect(wrapper.find('[data-testid="floating-telegram"]').attributes('href')).toBe('https://t.me/support')
+    const first = wrapper.find('[data-testid="floating-channel-0"]')
+    expect(first.attributes('href')).toBe('https://chat.example.test/acme?text=Hello')
+    expect(first.attributes('target')).toBe('_blank')
+    expect(first.attributes('rel')).toBe('noopener noreferrer')
+    expect(first.attributes('title')).toBe('We reply within an hour')
+    expect(first.text()).toContain('Chat with us')
+    expect(first.text()).toContain('We reply within an hour')
+    const call = wrapper.find('[data-testid="floating-channel-1"]')
+    expect(call.attributes('href')).toBe('tel:+15550100200')
+    expect(call.attributes('target')).toBeUndefined()
+    expect(wrapper.find('[data-testid="floating-channel-2"]').attributes('href')).toBe('mailto:hi@example.test')
     expect(wrapper.find('[data-testid="floating-live-chat"]').exists()).toBe(false)
+    wrapper.unmount()
+  })
+
+  it('never links an address that is not https, mailto or tel', async () => {
+    await loadPortalSettings(replies, {
+      [PortalSettingKey.ContactChannels]: channelList(
+        { label: 'Script', icon: 'chat', url: 'javascript:alert(1)' },
+        { label: 'Plain', icon: 'chat', url: 'http://chat.example.test' },
+        { label: 'Fine', icon: 'chat', url: 'https://chat.example.test' }
+      )
+    })
+    const wrapper = mountAttached()
+
+    await wrapper.find('[data-testid="floating-toggle"]').trigger('click')
+
+    expect(wrapper.findAll('[data-testid^="floating-channel-"]').map(link => link.attributes('href'))).toEqual(['https://chat.example.test'])
     wrapper.unmount()
   })
 
@@ -100,7 +139,7 @@ describe('FloatingActions', () => {
   })
 
   it('closes on Escape', async () => {
-    await loadPortalSettings(replies, { [PortalSettingKey.ContactTelegram]: 'support' })
+    await loadPortalSettings(replies, { [PortalSettingKey.ContactChannels]: channelList({ label: 'Chat', icon: 'chat', url: 'https://chat.example.test/acme' }) })
     const wrapper = mountAttached()
     await wrapper.find('[data-testid="floating-toggle"]').trigger('click')
 
@@ -133,7 +172,7 @@ describe('FloatingActions', () => {
   })
 
   it('closes on a click outside', async () => {
-    await loadPortalSettings(replies, { [PortalSettingKey.ContactTelegram]: 'support' })
+    await loadPortalSettings(replies, { [PortalSettingKey.ContactChannels]: channelList({ label: 'Chat', icon: 'chat', url: 'https://chat.example.test/acme' }) })
     const wrapper = mountAttached()
     await wrapper.find('[data-testid="floating-toggle"]').trigger('click')
 

@@ -14,8 +14,8 @@ namespace Innovayse.Hostpanel.Application.Admin.Servers.Common;
 /// <param name="Hostname">The host the panel answers on.</param>
 /// <param name="IpAddress">Its primary address, or <see langword="null"/> when only the hostname is known.</param>
 /// <param name="AccessHash">The panel's API access hash, or <see langword="null"/> when none is configured.</param>
-/// <param name="Username">The panel user the API token belongs to, e.g. the WHM user; <see langword="null"/> when unset.</param>
-/// <param name="ApiToken">The panel's API token, e.g. a WHM API token, or <see langword="null"/> when none is configured; never printed.</param>
+/// <param name="Username">The panel user the API token belongs to; <see langword="null"/> when unset.</param>
+/// <param name="ApiToken">The panel's API token, or <see langword="null"/> when none is configured; never printed.</param>
 /// <param name="UseSsl">Whether the panel's API is reached over SSL.</param>
 /// <param name="ApiHost">
 /// The address the panel's API is dialled at when it does not answer at <paramref name="Hostname"/>,
@@ -39,6 +39,13 @@ public sealed record ServerConnectionDto(
     /// <see cref="Hostname"/>. Use this for API calls, never for a URL shown to a client.
     /// </summary>
     public string ApiEndpointHost => Server.ResolveApiEndpointHost(Hostname, ApiHost);
+
+    /// <summary>
+    /// Gets the values saved for the per-server fields the server's plugin declares, secret ones decrypted. Never printed:
+    /// <see cref="SecretMemberAttribute"/> masks the whole set, because any value may be a secret.
+    /// </summary>
+    [SecretMember]
+    public IReadOnlyDictionary<string, string> PluginSettings { get; init; } = new Dictionary<string, string>();
 
     /// <summary>Prints the record without its secret members; see <see cref="SecretMembers"/>.</summary>
     /// <param name="builder">The builder the generated <c>ToString</c> is assembling.</param>

@@ -38,6 +38,7 @@ public sealed class ServerPanelPluginReader : IServerPanelPluginReader
         return new ServicePanelPluginDto(
             plugin.Manifest.Id,
             plugin.Manifest.Name,
-            plugin.Icon is not null ? plugin.Manifest.Version : null);
+            plugin.Icon is not null ? plugin.Manifest.Version : null,
+            _resolver.Find(module, PluginCapabilities.VirtualServerPowerOff).Outcome == ServerModulePluginOutcome.Served);
     }
 }

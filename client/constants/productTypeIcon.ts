@@ -23,6 +23,7 @@ export const PRODUCT_TYPE_ICON: Readonly<Record<ProductType, string>> = {
   [ProductType.Addon]: 'mdi:puzzle-outline',
   [ProductType.Backup]: 'mdi:backup-restore',
   [ProductType.Digital]: 'mdi:download-box',
+  [ProductType.Licence]: 'mdi:license',
   [ProductType.Other]: DEFAULT_PRODUCT_ICON,
 }
 

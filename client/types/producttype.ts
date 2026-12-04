@@ -26,4 +26,6 @@ export enum ProductType {
   Backup = 'Backup',
   /** A digital good (a licence, a credit pack, a plan) delivered by a fulfilment plugin, not provisioned. */
   Digital = 'Digital',
+  /** A software licence bound to the IP address or host name of the customer's server. */
+  Licence = 'Licence',
 }

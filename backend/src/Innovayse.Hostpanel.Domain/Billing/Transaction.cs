@@ -51,6 +51,16 @@ public sealed class Transaction : BaseEntity
     /// </summary>
     public TransactionSource Source { get; private set; }
 
+    /// <summary>The longest gateway order id the row holds, in characters.</summary>
+    public const int MaxGatewayOrderIdLength = 200;
+
+    /// <summary>
+    /// Gets the gateway-side order a gateway refund was paid back on, so what is already refunded through one order (and
+    /// converted at that order's rate) is told apart from the refunds of another order of the same gateway. Set at creation,
+    /// never changed; <see langword="null"/> on every other row and on gateway refunds recorded before it was kept.
+    /// </summary>
+    public string? GatewayOrderId { get; private set; }
+
     /// <summary>
     /// Gets why the client's credit balance moved with this entry, or <see langword="null"/> when the entry did not move it
     /// (or is older than the credit history, which is never reconstructed). Set once, never changed.
@@ -148,6 +158,10 @@ public sealed class Transaction : BaseEntity
     /// <param name="movement">Why the balance moved.</param>
     /// <param name="change">The signed change (not zero).</param>
     /// <param name="balanceAfter">The balance once the change is saved (not negative).</param>
+    /// <param name="reference">
+    /// The gateway reference of the payment the movement belongs to (the part of a gateway payment beyond its invoice, and the
+    /// reversal of that part), so the two can be matched; <see langword="null"/> for a movement no payment names.
+    /// </param>
     /// <returns>A new credit-only <see cref="Transaction"/>.</returns>
     /// <exception cref="ArgumentOutOfRangeException">The movement is not defined, the change is zero or the balance is negative.</exception>
     /// <exception cref="ArgumentException">The currency is not a three-letter code.</exception>
@@ -159,15 +173,18 @@ public sealed class Transaction : BaseEntity
         string currency,
         CreditMovementType movement,
         decimal change,
-        decimal balanceAfter)
+        decimal balanceAfter,
+        string? reference = null)
     {
         var entry = new Transaction
         {
             ClientId = clientId,
             Date = date,
             Description = description,
-            // Unique per entry: the column is required and indexed, and nothing external names a credit-only move.
-            TransactionId = $"credit-{Guid.NewGuid():N}",
+            // The column is required and indexed (not unique). A movement no payment names gets an id of its own; one that
+            // belongs to a gateway payment carries that payment's reference. The entry is a credit-only Manual row, so the
+            // unique index of gateway payments never sees it.
+            TransactionId = string.IsNullOrWhiteSpace(reference) ? $"credit-{Guid.NewGuid():N}" : reference.Trim(),
             InvoiceId = invoiceId,
             PaymentMethod = PaymentMethodNames.CreditBalance,
             Currency = CurrencyCode.Normalise(currency),
@@ -232,9 +249,11 @@ public sealed class Transaction : BaseEntity
     /// <param name="amount">Amount refunded (greater than 0).</param>
     /// <param name="addedToCredit">Whether the refund went to the client's credit balance.</param>
     /// <param name="source"><see cref="TransactionSource.GatewayRefund"/> for money a gateway returned, otherwise <see cref="TransactionSource.Manual"/>.</param>
+    /// <param name="gatewayOrderId">The gateway-side order a gateway refund was paid back on, or <see langword="null"/>; only a gateway refund carries one.</param>
     /// <returns>A new refund <see cref="Transaction"/> in the invoice's currency.</returns>
     /// <exception cref="ArgumentNullException">Thrown when <paramref name="invoice"/> is null.</exception>
-    /// <exception cref="ArgumentOutOfRangeException"><paramref name="source"/> is neither a gateway refund nor a manual entry.</exception>
+    /// <exception cref="ArgumentOutOfRangeException"><paramref name="source"/> is neither a gateway refund nor a manual entry, or the order id is too long.</exception>
+    /// <exception cref="ArgumentException">An order id is given for a refund that is not a gateway refund.</exception>
     /// <exception cref="DomainRuleException"><paramref name="amount"/> is not positive.</exception>
     public static Transaction CreateInvoiceRefund(
         Invoice invoice,
@@ -243,12 +262,24 @@ public sealed class Transaction : BaseEntity
         string transactionId,
         decimal amount,
         bool addedToCredit,
-        TransactionSource source)
+        TransactionSource source,
+        string? gatewayOrderId = null)
     {
         ArgumentNullException.ThrowIfNull(invoice);
         EnsureSource(source, TransactionSource.GatewayRefund);
 
-        return Create(
+        var orderId = string.IsNullOrWhiteSpace(gatewayOrderId) ? null : gatewayOrderId;
+        if (orderId is not null)
+        {
+            if (source != TransactionSource.GatewayRefund)
+            {
+                throw new ArgumentException("Only a gateway refund is paid back on a gateway order.", nameof(gatewayOrderId));
+            }
+
+            ArgumentOutOfRangeException.ThrowIfGreaterThan(orderId.Length, MaxGatewayOrderIdLength, nameof(gatewayOrderId));
+        }
+
+        var row = Create(
             invoice.ClientId,
             date,
             $"Invoice #{invoice.Id} Refund",
@@ -261,6 +292,44 @@ public sealed class Transaction : BaseEntity
             addedToCredit,
             invoice.Currency,
             source);
+        row.GatewayOrderId = orderId;
+        return row;
+    }
+
+    /// <summary>
+    /// Creates the ledger row for a gateway payment on <paramref name="invoice"/> that the gateway took back after it was
+    /// recorded (failed after confirmation, or charged back): money out, in the invoice currency, never to the credit balance.
+    /// </summary>
+    /// <param name="invoice">The invoice whose payment was reversed.</param>
+    /// <param name="date">UTC moment the reversal was confirmed.</param>
+    /// <param name="gateway">The gateway (payment plugin id) the payment was taken through.</param>
+    /// <param name="transactionId">The gateway reference of the reversed payment.</param>
+    /// <param name="amount">Amount taken back (greater than 0).</param>
+    /// <returns>A new reversal <see cref="Transaction"/> with source <see cref="TransactionSource.GatewayReversal"/>.</returns>
+    /// <exception cref="ArgumentNullException">Thrown when <paramref name="invoice"/> is null.</exception>
+    /// <exception cref="DomainRuleException"><paramref name="amount"/> is not positive.</exception>
+    public static Transaction CreateInvoicePaymentReversal(
+        Invoice invoice,
+        DateTimeOffset date,
+        string gateway,
+        string transactionId,
+        decimal amount)
+    {
+        ArgumentNullException.ThrowIfNull(invoice);
+
+        return Create(
+            invoice.ClientId,
+            date,
+            $"Invoice #{invoice.Id} Payment Reversal",
+            transactionId,
+            invoice.Id,
+            gateway,
+            0m,
+            amount,
+            0m,
+            addedToCredit: false,
+            invoice.Currency,
+            TransactionSource.GatewayReversal);
     }
 
     /// <summary>

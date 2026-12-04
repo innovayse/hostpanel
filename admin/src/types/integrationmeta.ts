@@ -70,20 +70,6 @@ const INTEGRATION_META: Record<IntegrationSlug, IntegrationMeta> = {
       { key: IntegrationFieldKey.ExpiryDays, labelKey: 'integrationMeta.bankTransfer.fieldExpiryDays' },
     ],
   },
-  cpanel: {
-    slug: 'cpanel',
-    labelKey: 'integrationMeta.cpanel.name',
-    color: 'bg-orange-600',
-    logo: logoUrl('cpanel.svg'),
-    get shortDescription() { return translate('integrationMeta.cpanel.shortDescription') },
-    category: 'provisioning',
-    fields: [
-      { key: IntegrationFieldKey.Host, labelKey: 'integrationMeta.cpanel.fieldHost' },
-      { key: IntegrationFieldKey.Port, labelKey: 'integrationMeta.cpanel.fieldPort' },
-      { key: IntegrationFieldKey.Username, labelKey: 'shared.username' },
-      { key: IntegrationFieldKey.ApiToken, labelKey: 'integrationMeta.cpanel.fieldApiToken' },
-    ],
-  },
   smtp: {
     slug: 'smtp',
     labelKey: 'integrationMeta.smtp.name',
@@ -93,7 +79,7 @@ const INTEGRATION_META: Record<IntegrationSlug, IntegrationMeta> = {
     category: 'email',
     fields: [
       { key: IntegrationFieldKey.Host, labelKey: 'integrationMeta.smtp.fieldHost' },
-      { key: IntegrationFieldKey.Port, labelKey: 'integrationMeta.cpanel.fieldPort' },
+      { key: IntegrationFieldKey.Port, labelKey: 'integrationMeta.smtp.fieldPort' },
       { key: IntegrationFieldKey.Username, labelKey: 'shared.username' },
       { key: IntegrationFieldKey.Password, labelKey: 'shared.password' },
       { key: IntegrationFieldKey.FromAddress, labelKey: 'integrationMeta.smtp.fieldFromAddress' },
@@ -102,18 +88,6 @@ const INTEGRATION_META: Record<IntegrationSlug, IntegrationMeta> = {
         labelKey: 'integrationMeta.smtp.fieldEncryption',
         options: [{ value: IntegrationEncryption.None, labelKey: 'integrationMeta.smtp.encryptionNone' }],
       },
-    ],
-  },
-  maxmind: {
-    slug: 'maxmind',
-    labelKey: 'integrationMeta.maxmind.name',
-    color: 'bg-red-800',
-    logo: logoUrl('maxmind.svg'),
-    get shortDescription() { return translate('integrationMeta.maxmind.shortDescription') },
-    category: 'fraud',
-    fields: [
-      { key: IntegrationFieldKey.AccountId, labelKey: 'integrationMeta.maxmind.fieldAccountId' },
-      { key: IntegrationFieldKey.LicenseKey, labelKey: 'integrationMeta.maxmind.fieldLicenseKey' },
     ],
   },
 }

@@ -23,7 +23,8 @@
     "paymentClaims": "Վճարման հայտեր",
     "bankTransfers": "Բանկային փոխանցումներ",
     "creditNotes": "Կրեդիտ-նոտաներ",
-    "renewals": "Երկարացումներ"
+    "renewals": "Երկարացումներ",
+    "accountingFailures": "Հաշվապահական ձախողումներ"
   },
   "reports": "Հաշվետվություններ",
   "orders": "Պատվերներ",
@@ -58,6 +59,7 @@
     "tldPricing": "TLD գներ",
     "slides": "Սլայդներ",
     "emailTemplates": "Նամակների ձևանմուշներ",
+    "notificationChannels": "Ծանուցման ալիքներ",
     "gateways": "Վճարային համակարգեր",
     "currencies": "Արժույթներ",
     "taxRules": "Հարկային կանոններ",

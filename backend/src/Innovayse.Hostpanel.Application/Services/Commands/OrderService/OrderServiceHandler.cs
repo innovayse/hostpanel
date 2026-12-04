@@ -6,6 +6,7 @@ using Innovayse.Hostpanel.Application.Products.Extensions;
 using Innovayse.Hostpanel.Application.Products.Queries.CheckProductLimits;
 using Innovayse.Hostpanel.Application.Products.Queries.GetProductCyclePrices;
 using Innovayse.Hostpanel.Application.Products.Queries.GetProductsByIds;
+using Innovayse.Hostpanel.Application.Provisioning.Queries.ResolveOrderSshKey;
 using Innovayse.Hostpanel.Domain.Products;
 using Innovayse.Hostpanel.Domain.Products.Enums;
 using Innovayse.Hostpanel.Domain.Services;
@@ -102,6 +103,28 @@ public sealed class OrderServiceHandler
             return Result<int>.FailureCode(HostpanelErrorCodes.CLIENT_NOT_FOUND);
         }
 
+        // The one gate every way of creating a service passes (the client's order, a trial, an order line's fulfilment, staff): a
+        // platform that creates servers only with an SSH key refuses a service without one before anything is stored or billed, and
+        // only the canonical form of a valid public key is kept.
+        var sshKey = await _bus.InvokeAsync<Result<string?>>(new ResolveOrderSshKeyQuery(cmd.ProductId, cmd.SshPublicKey), ct);
+        if (sshKey.IsFailure)
+        {
+            return Result<int>.FailureCode(sshKey.ErrorCode!);
+        }
+
+        // The one gate for a licence's address, whoever creates the service: a licence product needs an address the shared validator
+        // (the one plugins use) accepts, stored in its normalised form; any other product keeps none, whatever the caller sent.
+        string? licenceBinding = null;
+        if (product.Type is ProductType.Licence)
+        {
+            if (!global::Hostpanel.Sdk.Plugins.Licences.LicenceBinding.TryParse(cmd.LicenceBinding, out var parsedBinding))
+            {
+                return Result<int>.FailureCode(HostpanelErrorCodes.LICENCE_BINDING_INVALID);
+            }
+
+            licenceBinding = parsedBinding.Value;
+        }
+
         // A client gets one trial of a product, ever: a recorded trial refuses another before anything is priced or
         // locked. The unique index on the record still decides a race between two starts below.
         if (cmd.Trial is not null && await TrialAlreadyUsedAsync(cmd, ct))
@@ -144,7 +167,12 @@ public sealed class OrderServiceHandler
 
         var now = _clock.UtcNow;
         var service = ClientService.CreateOrdered(
-            cmd.ClientId, cmd.ProductId, cmd.BillingCycle, cmd.Domain, firstPayment, recurring, cmd.PaymentMethod, cmd.FirstInvoiceId, now, cmd.OrderItemId, cmd.Trial);
+            cmd.ClientId, cmd.ProductId, cmd.BillingCycle, cmd.Domain, firstPayment, recurring, cmd.PaymentMethod, cmd.FirstInvoiceId, now, cmd.OrderItemId, cmd.Trial, cmd.Options,
+            cmd.LocationId, sshKey.Value);
+        if (licenceBinding is not null)
+        {
+            service.RecordLicenceBinding(licenceBinding);
+        }
 
         _context.ClientServices.Add(service);
         var trialRecord = cmd.Trial is null ? null : ClientProductTrial.Create(cmd.ClientId, cmd.ProductId, now);

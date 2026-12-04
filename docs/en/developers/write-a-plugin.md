@@ -55,7 +55,7 @@ Inherit `PaymentGatewayBase` and implement `IPaymentPlugin` from `Hostpanel.Sdk.
 
 `AcceptsCurrency(string currencyNumeric)` has a default implementation that compares against `CurrencyCode`; override it only when the gateway accepts currencies other than its settlement currency.
 
-**`GatewayPaymentState`** enum: `Pending` (0), `Paid` (1), `Declined` (2).
+**`GatewayPaymentState`** enum: `Pending` (0), `Paid` (1), `Declined` (2), `Reversed` (3). Return `Reversed` only when the gateway itself says a payment it reported as paid was taken back (it failed after confirmation, or the payer charged it back); a refund, a cancellation or an unknown session stays `Declined`. For a payment the host never recorded, `Reversed` is read as `Declined`.
 
 ### Choosing the session kind {#session-kinds}
 
@@ -410,7 +410,7 @@ The request is a hint, never proof: the plugin marks nothing paid. The host find
 
 A status read never moves money. If the host reads an order of an invoice it already settled through the plugin and the gateway now answers `Declined` (the contract also uses it for a refund, a reversal and a charge back), it changes nothing on the invoice or the ledger, and tells staff once per payment session by email, unless the invoice already shows a refund of its own through that gateway.
 
-A plugin built on SDK 3.19.0 or later may answer `GatewayPaymentState.Reversed` for a confirmed payment the gateway took back. The host treats it like `Declined` for a settled invoice: staff are told once, and the invoice and the ledger stay as they are.
+A `Reversed` answer is the one exception. The host never acts on a callback or a webhook alone: it calls `GetStatusAsync` itself and reverses only when that answer is `Reversed` and the invoice is plainly Paid (no refund, credit note or refund in flight, not a credit top-up). It then records a reversal of what the gateway still holds as paid on the invoice, writes the matching ledger row, reopens the invoice as Unpaid, mails staff and the client, and clears the payment session, so a repeated callback, a second read or the reconciliation job cannot reverse the same payment twice. When the invoice is ambiguous, `Reversed` is handled like `Declined` above: nothing changes and staff are told once.
 
 A refund the host asks for carries `RefundInstruction.TransactionId` (SDK 3.11.0 or later): the transaction id the plugin itself reported when the payment became paid, or `null` when the host holds only the order id.
 
@@ -434,6 +434,9 @@ A version 2 manifest may list `capabilities`, each a name from the SDK's `Plugin
 | `virtualServerBackups` | `Provisioning` only | `virtualServer` | `IVirtualServerBackupPlugin` |
 | `virtualServerFirewall` | `Provisioning` only | `virtualServer` | `IVirtualServerFirewallPlugin` |
 | `virtualServerConsole` | `Provisioning` only | `virtualServer` | `IVirtualServerPlugin`, with `CreateConsoleSessionAsync` supported |
+| `virtualServerSshKeyRequired` | `Provisioning` only | `virtualServer` | `IVirtualServerPlugin`; the host asks for an SSH public key in the order flow and always sends one to `CreateServerAsync`. A server with no root password answers `SshKeyOnly` |
+| `virtualServerPowerOff` | `Provisioning` only | `virtualServer` | `IVirtualServerPowerOffPlugin`; `StopServerAsync` becomes the graceful shutdown and `PowerOffServerAsync` the hard power off |
+| `virtualServerScheduledTerminate` | `Provisioning` only | `virtualServer` | `IVirtualServerScheduledTerminatePlugin`; the host calls `TerminateOrScheduleServerAsync` instead of `TerminateServerAsync` |
 | `registrarOperations` | `Registrar` only | | `IRegistrarOperationsPlugin` |
 | `registrarEmailForwarding`, `registrarDnsManagement`, `registrarWhois`, `registrarChildNameservers`, `registrarDnssec`, `registrarRestore`, `registrarDomainList`, `registrarSuggestions`, `registrarBalance` | `Registrar` only | | the matching interface, for example `IRegistrarWhoisPlugin` for `registrarWhois` |
 
@@ -451,7 +454,7 @@ also gives the client a screen. An unknown name, a name declared twice, a capabi
 (`storedCredentials` on anything but `Payment`, `virtualServer` on a `Registrar`) or a capability declared without the one it
 needs (`virtualServerSnapshots` without `virtualServer`) is refused the same way (`PLUGIN_CAPABILITY_NOT_ALLOWED`).
 
-The capabilities SDK 3.19.0 added are known to the host but not supported yet: `provisioningPanelAccountRules`, `provisioningPanelReseller`, `provisioningPanelReinstall`, `certificate`, `certificateRevoke`, `licence`, `virtualServerLocations`, `virtualServerSshKeyRequired`, `virtualServerPowerOff`, `virtualServerScheduledTerminate`, `fraudScoring`, `notificationChannel`, `accountingSync`, `signIn`. A manifest that declares one is refused with `PLUGIN_CAPABILITY_NOT_ALLOWED` and the detail "does not support yet", so the host never installs a promise it would not act on. A manifest that declares `serverSettings` without `provisioningPanel` or `virtualServer` is refused with `PLUGIN_MANIFEST_SERVER_SETTINGS_NOT_ALLOWED`, and a malformed or repeated server setting key, or one that names a `connectionRole`, with `PLUGIN_MANIFEST_SERVER_SETTING_KEY_INVALID`.
+A manifest that declares `serverSettings` without `provisioningPanel` or `virtualServer` is refused with `PLUGIN_MANIFEST_SERVER_SETTINGS_NOT_ALLOWED`, and a malformed or repeated server setting key, or one that names a `connectionRole`, with `PLUGIN_MANIFEST_SERVER_SETTING_KEY_INVALID`.
 
 A declared capability is checked against the class when the plugin is activated. If the class does not implement the
 interface a capability promises, the plugin is not activated for anything, its own type's calls included: a payment
@@ -569,15 +572,17 @@ module's name. A module that a hosting panel plugin also serves stays with the p
 | `CreateServerAsync` | an order is provisioned. The service's domain is the server's name and host name (it is stored before the first call, so a retry sends the same name and the plugin answers `AlreadyApplied` with the same reference), the product's package name is the plan and the service's password is the root password. The product names no image yet, so the image id is empty. |
 | `SuspendServerAsync`, `UnsuspendServerAsync` | staff or the billing cycle suspend or unsuspend the service. |
 | `TerminateServerAsync` | the service is terminated. A server the platform no longer has counts as done. |
+| `TerminateOrScheduleServerAsync` (`IVirtualServerScheduledTerminatePlugin`, declared as `virtualServerScheduledTerminate`) | the service is terminated, instead of `TerminateServerAsync`, for a platform that removes a server only at a later date (for example at the end of the paid term). The plugin answers `VirtualServerTermination.RemovalScheduledAt`, the host terminates the service, stores the date and never sends the terminate again; a repeat answers `AlreadyApplied` with the same date. |
 | `ChangePlanAsync` | **Change package** on the service. |
 | `TestServerConnectionAsync` | **Test connection** on the server in the admin panel. |
 | `StartServerAsync`, `StopServerAsync`, `RebootServerAsync` | the client runs **Start**, **Stop** or **Restart** on the **Server controls** card of an Active service. |
-| `RebuildServerAsync` | the client rebuilds the server. The host first reads `ListImagesAsync` and refuses an image id the list does not hold (`PANEL_IMAGE_UNKNOWN`) before it calls the plugin. It sends a root password the host generated. |
+| `PowerOffServerAsync` (`IVirtualServerPowerOffPlugin`, declared as `virtualServerPowerOff`) | staff press **Force power off**, or the client does when the product allows it (`allowClientForcePowerOff`). The button is shown only when the plugin declares the capability. Idempotent like stop. |
+| `RebuildServerAsync` | the client rebuilds the server. The host first reads `ListImagesAsync` and refuses an image id the list does not hold (`PANEL_IMAGE_UNKNOWN`) before it calls the plugin. It sends a root password the host generated. It also sends the service's SSH public key in `SshPublicKey`, since a rebuild erases the keys of the earlier install; for a plugin that declares `virtualServerSshKeyRequired` it is never `null`, and a service without a key is refused with `PRODUCT_SSH_KEY_REQUIRED` before the plugin is called. |
 | `ResetRootPasswordAsync` | the client asks for a new root password; the host sends one it generated. |
-| `CreateConsoleSessionAsync` | the client opens the console. Called only when the plugin declares `virtualServerConsole`. |
+| `CreateConsoleSessionAsync` | the client opens the console. Called only when the plugin declares `virtualServerConsole`. The console is an address (`Url`) or, in the structured form, an endpoint (`VirtualServerConsole.FromEndpoint`: `Protocol` `Vnc`, `Serial` or `Web`, `Host`, `Port` and a secret `Password`) the client opens with their own client; the host checks it, answers it once and never logs the password. A plugin that answers the endpoint form sets `minHostVersion` to the first host release that shows it. |
 | `GetServerUsageAsync` | the card reads the server's state and use. |
 | `ListImagesAsync` | the card lists the images a rebuild may use, and the product form lists the images a server can be created and rebuilt from. |
-| `ListPlansAsync` | the product form lists the plans a product can be sized by; the plan chosen is stored as the product's package and sent as the plan of the create. |
+| `ListPlansAsync` | the product form lists the plans a product can be sized by; the plan chosen is stored as the product's package and sent as the plan of the create. A plan may carry a `DisplayName` when the platform's plan names are not unique and `Name` holds the plan id: the form shows `DisplayName ?? Name` and the host still stores and sends `Name`. |
 | `ListServersAsync` (`IVirtualServerListPlugin`, declared as `virtualServerList`) | **Platform servers** on the server list pages through the platform's servers by the cursor, to compare them with the host's services. A plugin that does not declare it answers `PANEL_OPERATION_NOT_SUPPORTED`. |
 
 The answers are the ones of a hosting panel: `Succeeded`, `AlreadyApplied` and `Pending` are done, `NotFound` is `PANEL_ACCOUNT_NOT_FOUND`,
@@ -591,6 +596,8 @@ future and is at most one hour away (a platform that does not say when the addre
 and it is never logged. The address may be on any host, because platforms serve consoles from hosts of their own, so keep the lifetime
 short. A usage figure that is negative or not a number is dropped, and a processor use above 100 is shown as 100. The plan list and the
 server listing are admin reads: the listing is followed to its last page (at most 1000 pages) and nothing is changed from it.
+
+**SSH key only.** A platform that gives root no password answers `VirtualServerInstance.SshKeyOnly` on the create, with neither `GeneratedPassword` nor `PasswordUnknown`. The host marks the service SSH-key-only, stores no password, shows "SSH key access only" instead of one and offers no root password reset (`SERVICE_SSH_KEY_ONLY`). A plugin whose platform cannot create a server without a key declares `virtualServerSshKeyRequired`: the order, a trial and the admin create then ask for an ED25519 public key, refuse a missing or invalid one (`PRODUCT_SSH_KEY_REQUIRED`, `PRODUCT_SSH_KEY_INVALID`) and always send one in `VirtualServerCreateContext.SshPublicKey`; the plugin refuses a create without a key with `PanelRefusalReason.Other`. `VirtualServerContract.AssertSshKeyOnlyIsReportedAsync` checks the answer.
 
 ### SSH agent profile of a hosting panel plugin {#ssh-agent-profile}
 

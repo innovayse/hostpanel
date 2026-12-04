@@ -16,14 +16,14 @@ import type { StubApi } from './support/stubApi'
 /** The list endpoint the screen reads. */
 const LIST_PATH = '/api/admin/servers'
 
-/** A cPanel server that has never been tested. */
-const cpanelServer: ServerDto = { ...hostServer, id: 1, name: 'cpanel-alpha', module: 'CPanel', isOnline: null }
+/** A plain Linux server that has never been tested. */
+const linuxServer: ServerDto = { ...hostServer, id: 1, name: 'linux-alpha', module: 'Linux', isOnline: null }
 
 /** A panel plugin server whose last test failed, the one the module and state filters must keep. */
 const pluginServer: ServerDto = { ...hostServer, id: 2, name: 'hestia-beta', module: 'hestiacp', isOnline: false }
 
 /** Every server the stubbed list holds. */
-const allServers: ServerDto[] = [cpanelServer, pluginServer]
+const allServers: ServerDto[] = [linuxServer, pluginServer]
 
 /**
  * Stubs the server list so it narrows by the same query parameters the real API takes.

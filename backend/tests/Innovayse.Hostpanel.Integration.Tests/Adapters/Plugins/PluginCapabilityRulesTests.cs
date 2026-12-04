@@ -62,6 +62,8 @@ public sealed class PluginCapabilityRulesTests
     [InlineData("Provisioning", "provisioningPanel,provisioningPanelAccount")]
     [InlineData("Provisioning", "provisioningPanelLogin,provisioningPanel")]
     [InlineData("Provisioning", "virtualServer,virtualServerList,virtualServerSnapshots,virtualServerBackups,virtualServerFirewall,virtualServerConsole")]
+    [InlineData("Provisioning", "virtualServer,virtualServerScheduledTerminate")]
+    [InlineData("Provisioning", "virtualServer,virtualServerPowerOff")]
     [InlineData("Provisioning", "virtualServerList")]
     [InlineData("Registrar", "registrarOperations,registrarEmailForwarding,registrarDnsManagement,registrarWhois")]
     [InlineData("Registrar", "registrarChildNameservers,registrarDnssec,registrarRestore,registrarDomainList,registrarSuggestions,registrarBalance")]
@@ -80,6 +82,7 @@ public sealed class PluginCapabilityRulesTests
     [InlineData("Payment", "virtualServer")]
     [InlineData("Registrar", "provisioningPanel")]
     [InlineData("Registrar", "virtualServerList")]
+    [InlineData("Payment", "virtualServerPowerOff")]
     [InlineData("Provisioning", "registrarOperations")]
     [InlineData("Provisioning", "registrarWhois")]
     [InlineData("Payment", "registrarBalance")]
@@ -105,6 +108,7 @@ public sealed class PluginCapabilityRulesTests
     [InlineData("virtualServerBackups", "virtualServer")]
     [InlineData("virtualServerFirewall", "virtualServer")]
     [InlineData("virtualServerConsole", "virtualServer")]
+    [InlineData("virtualServerScheduledTerminate", "virtualServer")]
     public void Validate_CapabilityWithoutItsCompanion_IsRefused(string capability, string companion)
     {
         var violation = PluginCapabilityRules.Validate(Manifest("Provisioning", capability));
@@ -120,38 +124,6 @@ public sealed class PluginCapabilityRulesTests
     {
         PluginCapabilityRules.Validate(Manifest("Provisioning", "provisioningPanel", "virtualServerSnapshots"))
             .Should().NotBeNull();
-    }
-
-    /// <summary>
-    /// A capability SDK 3.19.0 added that the host knows but does not support is refused with "not supported yet", on any
-    /// plugin type and with its companion declared, and a class implementing its interface never counts as keeping it.
-    /// </summary>
-    /// <param name="type">The plugin type.</param>
-    /// <param name="capabilities">The capabilities, comma separated; the last one is the unsupported one.</param>
-    [Theory]
-    [InlineData("Provisioning", "provisioningPanel,provisioningPanelAccountRules")]
-    [InlineData("Provisioning", "provisioningPanel,provisioningPanelReseller")]
-    [InlineData("Provisioning", "provisioningPanel,provisioningPanelReinstall")]
-    [InlineData("Provisioning", "certificate")]
-    [InlineData("Provisioning", "certificateRevoke")]
-    [InlineData("Provisioning", "licence")]
-    [InlineData("Provisioning", "virtualServer,virtualServerLocations")]
-    [InlineData("Provisioning", "virtualServer,virtualServerSshKeyRequired")]
-    [InlineData("Provisioning", "virtualServer,virtualServerPowerOff")]
-    [InlineData("Provisioning", "virtualServer,virtualServerScheduledTerminate")]
-    [InlineData("App", "fraudScoring")]
-    [InlineData("App", "notificationChannel")]
-    [InlineData("App", "accountingSync")]
-    [InlineData("App", "signIn")]
-    public void Validate_CapabilityTheHostDoesNotSupport_IsRefused(string type, string capabilities)
-    {
-        var names = capabilities.Split(',');
-        var violation = PluginCapabilityRules.Validate(Manifest(type, names));
-
-        violation.Should().NotBeNull();
-        violation!.Rule.Should().Be(PluginManifestRule.CapabilityNotAllowed);
-        violation.Detail.Should().Contain($"'{names[^1]}'").And.Contain("does not support yet");
-        PluginCapabilityRules.IsImplementedBy(names[^1], typeof(object)).Should().BeFalse();
     }
 
     /// <summary>A repeated and an unknown capability are refused as before.</summary>

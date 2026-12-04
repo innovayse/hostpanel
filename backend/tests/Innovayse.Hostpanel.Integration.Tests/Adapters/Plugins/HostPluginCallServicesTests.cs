@@ -105,7 +105,8 @@ public sealed class HostPluginCallServicesTests(IntegrationTestFactory factory) 
             sp.GetRequiredService<PluginHostingService>(),
             sp.GetRequiredService<IClock>(),
             sp.GetRequiredService<PluginServiceConnectionService>(),
-            sp.GetRequiredService<PluginOrderReadService>());
+            sp.GetRequiredService<PluginOrderReadService>(),
+            sp.GetRequiredService<PluginBillingDocumentsService>());
 
         var over = callServices.Create(PluginCallBinding.WithoutClient(pluginId));
         var other = callServices.Create(PluginCallBinding.WithoutClient(pluginId));
@@ -179,7 +180,8 @@ public sealed class HostPluginCallServicesTests(IntegrationTestFactory factory) 
                     .Concat(InterfaceMethodNames(typeof(IPluginHostServiceConnectionApi)))
                     .Concat(InterfaceMethodNames(typeof(IPluginHostPaymentApi)))
                     .Concat(InterfaceMethodNames(typeof(IPluginHostSshSourceApi)))
-                    .Concat(InterfaceMethodNames(typeof(IPluginHostCatalogApi))));
+                    .Concat(InterfaceMethodNames(typeof(IPluginHostCatalogApi)))
+                    .Concat(InterfaceMethodNames(typeof(IPluginHostBillingDocumentsApi))));
         PublicMethodNames(typeof(PluginStore)).Should()
             .BeEquivalentTo(InterfaceMethodNames(typeof(IPluginStore)).Concat(InterfaceMethodNames(typeof(IPluginStoreAdvanced))));
 

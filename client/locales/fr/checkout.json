@@ -54,6 +54,10 @@
     },
     "totalChangedConfirm": "Le total est passé de {shown} à {charged}. Payer le nouveau total ?",
     "saveForRenewals": "Enregistrer ce moyen de paiement pour les renouvellements automatiques",
-    "saveForRenewalsAgreement": "J'accepte que le moyen de paiement que je saisis pour ce paiement soit enregistré auprès du prestataire de paiement et débité automatiquement pour mes factures de renouvellement, jusqu'à ce que je retire cette autorisation. Je ne le saisis qu'une seule fois, maintenant. Je peux le supprimer à tout moment dans « Moyens de paiement enregistrés » de mon compte."
+    "saveForRenewalsAgreement": "J'accepte que le moyen de paiement que je saisis pour ce paiement soit enregistré auprès du prestataire de paiement et débité automatiquement pour mes factures de renouvellement, jusqu'à ce que je retire cette autorisation. Je ne le saisis qu'une seule fois, maintenant. Je peux le supprimer à tout moment dans « Moyens de paiement enregistrés » de mon compte.",
+    "conversion": {
+      "chargedIn": "Débité en {currency} au taux de change actuel",
+      "charged": "Débit ≈ {charged} (= {original}) ; le taux est fixé au moment du paiement"
+    }
   }
 }

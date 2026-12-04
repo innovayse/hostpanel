@@ -51,6 +51,11 @@ public sealed class GetRenewableServicesHandler
                 s.RecurringAmount,
                 s.AutoTerminateEndOfCycle,
                 HasOpenCancellation = _context.CancellationRequests.Any(r => r.ServiceId == s.Id && r.Status == CancellationStatus.Open),
+                Options = s.Options
+                    .OrderBy(o => o.Id)
+                    .Select(o => new ServiceOptionDto(
+                        o.ProductOptionGroupId, o.ProductOptionId, o.GroupName, o.OptionName, o.Quantity, o.TextValue, o.RecurringAmount))
+                    .ToList(),
             })
             .ToListAsync(ct);
 
@@ -66,7 +71,8 @@ public sealed class GetRenewableServicesHandler
                 s.NextRenewalAt,
                 s.RecurringAmount,
                 s.AutoTerminateEndOfCycle,
-                s.HasOpenCancellation))
+                s.HasOpenCancellation,
+                s.Options))
             .ToList();
 
         return Result<IReadOnlyList<RenewableServiceDto>>.Success(due);

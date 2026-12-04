@@ -220,6 +220,12 @@ public static class DependencyInjection
             .ValidateDataAnnotations()
             .ValidateOnStart();
 
+        // How certificates sold through certificate plugins are rechecked, and whether termination revokes an issued one.
+        services.AddOptions<CertificateOptions>()
+            .BindConfiguration(CertificateOptions.SectionName)
+            .ValidateDataAnnotations()
+            .ValidateOnStart();
+
         // Where release-update checks point and what upgrade command is shown. Operators that fork
         // the repository or run without outbound internet access override these without touching code.
         services.AddOptions<ReleaseOptions>()
@@ -258,6 +264,9 @@ public static class DependencyInjection
 
             // Status page monitoring: requests the address of every monitored component and records the outcome.
             services.AddHostedService<StatusScheduledJobsStartup>();
+
+            // Certificate orders: asks the authorities about the orders they still work on and stores issued certificates.
+            services.AddHostedService<CertificateScheduledJobsStartup>();
 
             // Recurring recovery of migration jobs left queued or in progress with a stale heartbeat. Not in Testing:
             // the tests derive extra hosts over one database mid-test, and a recovery there would

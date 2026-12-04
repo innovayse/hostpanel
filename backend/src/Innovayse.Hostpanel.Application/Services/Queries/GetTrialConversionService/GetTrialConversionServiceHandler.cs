@@ -48,6 +48,11 @@ public sealed class GetTrialConversionServiceHandler
                 s.RecurringAmount,
                 s.AutoTerminateEndOfCycle,
                 HasOpenCancellation = _context.CancellationRequests.Any(r => r.ServiceId == s.Id && r.Status == CancellationStatus.Open),
+                Options = s.Options
+                    .OrderBy(o => o.Id)
+                    .Select(o => new ServiceOptionDto(
+                        o.ProductOptionGroupId, o.ProductOptionId, o.GroupName, o.OptionName, o.Quantity, o.TextValue, o.RecurringAmount))
+                    .ToList(),
             })
             .FirstOrDefaultAsync(ct);
 
@@ -64,6 +69,7 @@ public sealed class GetTrialConversionServiceHandler
                 service.NextRenewalAt,
                 service.RecurringAmount,
                 service.AutoTerminateEndOfCycle,
-                service.HasOpenCancellation));
+                service.HasOpenCancellation,
+                service.Options));
     }
 }

@@ -14,4 +14,10 @@ public enum HostedAccountOutcome
 
     /// <summary>The panel refused or could not be reached. The failure has been logged.</summary>
     Failed = 2,
+
+    /// <summary>
+    /// Nothing was sent: another lifecycle call of the service (a create, a change of package, another suspend or terminate) is in
+    /// flight. The account is as it was, and the operation may be sent again once that call ends.
+    /// </summary>
+    Busy = 3,
 }

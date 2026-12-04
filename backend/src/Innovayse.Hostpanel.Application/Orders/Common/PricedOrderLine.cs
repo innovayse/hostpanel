@@ -1,4 +1,5 @@
 using Innovayse.Hostpanel.Domain.Billing;
+using Innovayse.Hostpanel.Domain.Orders;
 
 namespace Innovayse.Hostpanel.Application.Orders.Common;
 
@@ -25,10 +26,32 @@ namespace Innovayse.Hostpanel.Application.Orders.Common;
 /// Whether the line takes a place of a product with a cap on live services or a one-per-client rule, so the order holds
 /// that product's lock while the places are counted and the order is saved. <see langword="false"/> on a domain line.
 /// </param>
+/// <param name="Options">
+/// The configurable options chosen on a product line, each priced in the payer's currency and after the client group's
+/// discount and, on a bundle order, the bundle's; empty for none and on a domain line. They are billed on lines of
+/// their own beside <paramref name="Price"/>, which stays the product's alone.
+/// </param>
+/// <param name="LicenceBinding">The normalised address a licence line is bound to, or <see langword="null"/> for any other line.</param>
+/// <param name="LocationId">
+/// The location the line's virtual server is created in, resolved against the product; <see langword="null"/> for the
+/// platform's default and on a domain line.
+/// </param>
+/// <param name="SshPublicKey">The canonical SSH public key the line's virtual server is created with, or <see langword="null"/> for none.</param>
 public sealed record PricedOrderLine(
     PlaceOrderItemDto Item,
     string ProductName,
     decimal Price,
     ProductSnapshot? Snapshot,
     decimal DiscountPercent = 0m,
-    bool PlaceLimited = false);
+    bool PlaceLimited = false,
+    IReadOnlyList<OrderOptionLine>? Options = null,
+    string? LocationId = null,
+    string? LicenceBinding = null,
+    string? SshPublicKey = null)
+{
+    /// <summary>Gets the chosen options, empty when there are none.</summary>
+    public IReadOnlyList<OrderOptionLine> ChosenOptions => Options ?? [];
+
+    /// <summary>Gets what the line charges on the order's invoice: the product's price, its options' recurring and setup amounts.</summary>
+    public decimal Total => Price + ChosenOptions.Sum(o => o.Charge.Recurring + o.Charge.Setup);
+}

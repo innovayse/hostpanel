@@ -9,7 +9,7 @@ public enum VirtualServerAction
     /// <summary>Power the server on.</summary>
     Start = 1,
 
-    /// <summary>Power the server off.</summary>
+    /// <summary>Shut the server down gracefully.</summary>
     Stop = 2,
 
     /// <summary>Restart the server.</summary>
@@ -26,4 +26,7 @@ public enum VirtualServerAction
 
     /// <summary>Read the server's state and resource use.</summary>
     Usage = 7,
+
+    /// <summary>Cut the server's power at once, without a guest shutdown. Offered only when the plugin supports it and the product allows it.</summary>
+    ForcePowerOff = 8,
 }

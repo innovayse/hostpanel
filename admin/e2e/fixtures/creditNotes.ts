@@ -15,6 +15,7 @@ export const paidInvoiceDetail: InvoiceDetail = {
   status: 'Paid',
   amounts: { subTotal: 100, credit: 0, tax: 20, taxRate: 20, total: 120 },
   amountDue: 0,
+  refundableAmount: 120,
   creditableAmount: 120,
   dates: { ...unpaidInvoiceDetail.dates, paidAt: '2026-10-01T09:00:00Z' },
   items: [{ id: 1, description: 'Hosting', unitPrice: 100, quantity: 1, amount: 100, taxRate: 0, taxAmount: 0, sku: null }],

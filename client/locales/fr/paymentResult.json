@@ -11,6 +11,18 @@
     "unknownBody": "Nous n'avons pas pu joindre la banque pour confirmer l'état de votre paiement pour le moment. S'il a abouti, votre commande ou votre facture sera mise à jour automatiquement sous peu. Veuillez ne pas payer de nouveau d'ici là. Vérifiez à nouveau ci-dessous.",
     "missingTitle": "Aucun paiement à vérifier",
     "missingBody": "Cette page n'a reçu aucune référence de paiement, il n'y a donc rien à vérifier ici. Si vous avez été redirigé ici après un paiement, consultez vos factures ci-dessous.",
-    "viewInvoices": "Voir les factures"
+    "viewInvoices": "Voir les factures",
+    "failureReasons": {
+      "Declined": "Le prestataire de paiement a refusé le paiement sans en préciser la raison. Veuillez réessayer ou choisir un autre moyen de paiement.",
+      "InsufficientFunds": "Le moyen de paiement ne dispose pas de fonds suffisants. Veuillez choisir un autre moyen de paiement ou contacter votre banque.",
+      "ExpiredPaymentMethod": "La carte ou le moyen de paiement a expiré. Veuillez choisir un autre moyen de paiement.",
+      "InvalidPaymentDetails": "Les informations de paiement n'ont pas été acceptées. Veuillez les vérifier et réessayer.",
+      "AuthenticationFailed": "Le paiement n'a pas pu être authentifié auprès de votre banque. Veuillez réessayer et terminer l'étape de vérification.",
+      "FraudSuspected": "Le paiement a été bloqué par un contrôle de sécurité. Veuillez choisir un autre moyen de paiement ou contacter votre banque.",
+      "LimitExceeded": "Un plafond de dépenses ou de transactions a été atteint. Veuillez contacter votre banque ou choisir un autre moyen de paiement.",
+      "PaymentMethodNotSupported": "Ce moyen de paiement n'est pas pris en charge pour ce paiement. Veuillez choisir un autre moyen de paiement.",
+      "PaymentMethodBlocked": "Le moyen de paiement est bloqué. Veuillez contacter votre banque ou choisir un autre moyen de paiement.",
+      "ProcessingError": "Une erreur technique s'est produite lors du traitement du paiement. Veuillez réessayer dans quelques minutes."
+    }
   }
 }

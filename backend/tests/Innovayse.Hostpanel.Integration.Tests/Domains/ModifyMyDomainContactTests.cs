@@ -25,7 +25,7 @@ public sealed class ModifyMyDomainContactTests(IntegrationTestFactory factory) :
                 firstName = "Jane",
                 lastName = "Doe",
                 email = "jane@example.com",
-                phone = "+10000000000",
+                phone = "+12025550123",
                 address1 = "1 Example St",
                 city = "Example City",
                 state = "EX",

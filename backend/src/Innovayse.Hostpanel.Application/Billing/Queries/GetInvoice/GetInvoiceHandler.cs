@@ -48,10 +48,16 @@ public sealed class GetInvoiceHandler
             return Result<InvoiceDto>.FailureCode(HostpanelErrorCodes.INVOICE_NOT_FOUND);
         }
 
+        var pendingRefunds = await _context.PendingGatewayRefunds
+            .AsNoTracking()
+            .Where(r => r.InvoiceId == invoice.Id)
+            .OrderBy(r => r.Id)
+            .ToListAsync(ct);
+
         // FK_Invoices_Clients_ClientId restricts deleting a client that has invoices, so a missing
         // client is a broken database, not an answer to render.
         var client = await _bus.GetRequiredClientBriefAsync(invoice.ClientId, withEmail: false, ct);
 
-        return Result<InvoiceDto>.Success(InvoiceMapper.MapToDto(invoice, client.FullName));
+        return Result<InvoiceDto>.Success(InvoiceMapper.MapToDto(invoice, client.FullName, pendingRefunds));
     }
 }

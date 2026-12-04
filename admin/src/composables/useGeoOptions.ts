@@ -64,8 +64,45 @@ export const useGeoOptions = () => {
         return { countryIso2: String(found.iso2), number: match[2] ?? phone }
       }
     }
+    // E.164, the form the server stores ("+37410123456"): calling codes are prefix-free, so the
+    // first one to three digits that name a country are its code and the rest is the national number.
+    const e164 = phone.match(/^\+(\d{2,15})$/)
+    if (e164?.[1]) {
+      const digits = e164[1]
+      for (let length = 1; length <= 3; length++) {
+        const code = digits.slice(0, length)
+        const found = geoCountries.find(g => g.iso2 && g.phone && String(g.phone) === code)
+        if (found?.iso2) {
+          return { countryIso2: String(found.iso2), number: digits.slice(length) }
+        }
+      }
+    }
     return { countryIso2: 'US', number: phone }
   }
 
-  return { geoCountries, countryOptions, phoneCodeOptions, resolvePhoneCode, parsePhone }
+  /**
+   * Builds the phone value a form sends. When the country and number still read exactly as the
+   * stored value was split, the stored value is sent back untouched, so a legacy number the server
+   * cannot parse never blocks saving the other fields; any edit sends the newly typed number.
+   *
+   * @param countryIso2 - The selected phone country.
+   * @param number - The national number as typed.
+   * @param stored - The value the record holds today, or null when it has none.
+   * @returns The value to send, or null when the number is blank.
+   */
+  const composePhone = (countryIso2: string, number: string, stored: string | null): string | null => {
+    const typed = number.trim()
+    if (!typed) {
+      return null
+    }
+    if (stored) {
+      const parsed = parsePhone(stored)
+      if (parsed.countryIso2 === countryIso2 && parsed.number.trim() === typed) {
+        return stored
+      }
+    }
+    return `${resolvePhoneCode(countryIso2)} ${typed}`
+  }
+
+  return { geoCountries, countryOptions, phoneCodeOptions, resolvePhoneCode, parsePhone, composePhone }
 }

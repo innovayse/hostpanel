@@ -89,6 +89,6 @@ public sealed class GetServiceCredentialsHandler
 
         var value = credentials.Value!;
         return Result<ServiceCredentialsDto>.Success(new ServiceCredentialsDto(
-            value.Username, value.Password, value.Domain, value.ServerIp, value.CpanelUrl));
+            value.Username, value.Password, value.Domain, value.ServerIp, value.PanelUrl));
     }
 }

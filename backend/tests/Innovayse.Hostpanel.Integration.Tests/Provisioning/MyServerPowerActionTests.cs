@@ -51,6 +51,55 @@ public sealed class MyServerPowerActionTests(IntegrationTestFactory factory) : I
         (await ActivityOfAsync(owner.ClientId)).Should().BeEmpty();
     }
 
+    /// <summary>The forced power off runs its own operation when the plugin supports it and the product allows it.</summary>
+    /// <returns>A task that completes when the assertions have run.</returns>
+    [Fact]
+    public async Task ForcePowerOff_WhenPluginAndProductAllow_RunsThePowerOffAsync()
+    {
+        var gateway = new FakeVirtualServerGateway();
+        var owner = await VirtualServerTestSeeds.OwnerWithServerAsync(
+            factory, VirtualServerTestSeeds.Host(factory, gateway), "srv-poweroff-ok", FakeVirtualServerModules.WithForcePowerOff);
+        await VirtualServerTestSeeds.AllowClientForcePowerOffAsync(factory, owner.ServiceId);
+
+        var response = await owner.Http.PostAsync($"{owner.Route}/force-power-off", null);
+
+        response.StatusCode.Should().Be(HttpStatusCode.NoContent);
+        var reference = await VirtualServerTestSeeds.ReferenceOfAsync(factory, owner.ServiceId);
+        gateway.Received.Should().ContainSingle().Which.Should().Be(new VirtualServerOrder(owner.ServiceId, reference));
+        (await ActivityOfAsync(owner.ClientId)).Should().ContainSingle(d => d.StartsWith("Forced the power off", StringComparison.Ordinal) && d.Contains($"#{owner.ServiceId}", StringComparison.Ordinal));
+    }
+
+    /// <summary>A product that does not allow its clients the forced power off refuses it, and the platform is never asked.</summary>
+    /// <returns>A task that completes when the assertions have run.</returns>
+    [Fact]
+    public async Task ForcePowerOff_WhenTheProductDoesNotAllowIt_IsRefusedAsync()
+    {
+        var gateway = new FakeVirtualServerGateway();
+        var owner = await VirtualServerTestSeeds.OwnerWithServerAsync(
+            factory, VirtualServerTestSeeds.Host(factory, gateway), "srv-poweroff-product", FakeVirtualServerModules.WithForcePowerOff);
+
+        var response = await owner.Http.PostAsync($"{owner.Route}/force-power-off", null);
+
+        response.StatusCode.Should().Be(HttpStatusCode.Conflict);
+        gateway.Received.Should().BeEmpty();
+        (await ActivityOfAsync(owner.ClientId)).Should().BeEmpty();
+    }
+
+    /// <summary>A plugin that does not declare the capability refuses the forced power off even when the product allows it.</summary>
+    /// <returns>A task that completes when the assertions have run.</returns>
+    [Fact]
+    public async Task ForcePowerOff_WhenThePluginDoesNotSupportIt_IsRefusedAsync()
+    {
+        var gateway = new FakeVirtualServerGateway();
+        var owner = await VirtualServerTestSeeds.OwnerWithServerAsync(factory, VirtualServerTestSeeds.Host(factory, gateway), "srv-poweroff-plugin");
+        await VirtualServerTestSeeds.AllowClientForcePowerOffAsync(factory, owner.ServiceId);
+
+        var response = await owner.Http.PostAsync($"{owner.Route}/force-power-off", null);
+
+        response.StatusCode.Should().Be(HttpStatusCode.Conflict);
+        gateway.Received.Should().BeEmpty();
+    }
+
     /// <summary>Reads what the client's activity log says about their virtual server.</summary>
     /// <param name="clientId">The client.</param>
     /// <returns>The descriptions of the entries about a virtual server.</returns>

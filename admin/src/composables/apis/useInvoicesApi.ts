@@ -19,6 +19,7 @@ import type {
   InvoiceOptionsPayload,
   InvoicePaymentPayload,
   InvoiceRefundPayload,
+  PendingGatewayRefund,
 } from '@/types/invoice'
 import type { PaginatedList } from '@/types/paginatedlist'
 import { ApiPath } from '@/lib/apiPaths'
@@ -164,6 +165,16 @@ export const useInvoicesApi = () => {
     request<void>(`${ApiPath.Billing}/${id}/refund`, { method: HttpMethod.Post, body: JSON.stringify(payload) })
 
   /**
+   * Asks the payment plugin now where a pending gateway refund stands.
+   *
+   * @param id - The invoice id.
+   * @param refundId - The pending refund id.
+   * @returns The refund as it stands after the check.
+   */
+  const checkPendingRefund = (id: number, refundId: number): Promise<PendingGatewayRefund> =>
+    request<PendingGatewayRefund>(`${ApiPath.Billing}/${id}/pending-refunds/${refundId}/check`, { method: HttpMethod.Post })
+
+  /**
    * Duplicates an invoice.
    *
    * @param id - The invoice id to duplicate.
@@ -232,6 +243,7 @@ export const useInvoicesApi = () => {
     applyCredit,
     removeCredit,
     refund,
+    checkPendingRefund,
     duplicate,
     remove,
     bulk,

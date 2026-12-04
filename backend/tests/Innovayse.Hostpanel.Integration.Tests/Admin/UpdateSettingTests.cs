@@ -183,6 +183,82 @@ public sealed class UpdateSettingTests(IntegrationTestFactory factory) : IClassF
         response.StatusCode.Should().Be(HttpStatusCode.BadRequest);
     }
 
+    /// <summary>The contact channel list is stored in its canonical compact form, with the texts trimmed.</summary>
+    /// <returns>A task that completes when the test has run.</returns>
+    [Fact]
+    public async Task ContactChannels_ValidList_IsStoredCanonicalAsync()
+    {
+        var client = await AdminTestSeeds.AdminClientAsync(factory);
+        var id = await AdminTestSeeds.FindSettingIdAsync(client, PortalSettingKeys.ContactChannels);
+        const string input = "[ { \"label\": \" Chat \", \"icon\": \"Chat\", \"url\": \"https://chat.example.com/acme\" } ]";
+
+        try
+        {
+            (await client.PutAsJsonAsync($"/api/admin/settings/{id}", new { value = input })).StatusCode
+                .Should().Be(HttpStatusCode.NoContent);
+
+            var read = await client.GetFromJsonAsync<JsonElement>($"/api/admin/settings/{id}");
+            read.GetProperty("value").GetString()
+                .Should().Be("[{\"label\":\"Chat\",\"icon\":\"chat\",\"url\":\"https://chat.example.com/acme\"}]");
+        }
+        finally
+        {
+            await client.PutAsJsonAsync($"/api/admin/settings/{id}", new { value = string.Empty });
+        }
+    }
+
+    /// <summary>
+    /// The contact channel list refuses an address that is not https, mailto or tel, an icon outside the set and text
+    /// that is not a list, with <c>INVALID_SETTING_VALUE</c> and a per-key message; the stored value stays.
+    /// </summary>
+    /// <param name="value">A value the list refuses.</param>
+    /// <returns>A task that completes when the test has run.</returns>
+    [Theory]
+    [InlineData("[{\"label\":\"X\",\"icon\":\"chat\",\"url\":\"javascript:alert(1)\"}]")]
+    [InlineData("[{\"label\":\"X\",\"icon\":\"chat\",\"url\":\"http://example.com\"}]")]
+    [InlineData("[{\"label\":\"X\",\"icon\":\"brand-logo\",\"url\":\"https://example.com\"}]")]
+    [InlineData("not a list")]
+    public async Task ContactChannels_InvalidList_RefusesWithDetailAndErrorsAsync(string value)
+    {
+        var client = await AdminTestSeeds.AdminClientAsync(factory);
+        var id = await AdminTestSeeds.FindSettingIdAsync(client, PortalSettingKeys.ContactChannels);
+        var before = (await client.GetFromJsonAsync<JsonElement>($"/api/admin/settings/{id}")).GetProperty("value").GetString();
+
+        var response = await client.PutAsJsonAsync($"/api/admin/settings/{id}", new { value });
+
+        response.StatusCode.Should().Be(HttpStatusCode.BadRequest);
+        using var body = JsonDocument.Parse(await response.Content.ReadAsStringAsync());
+        body.RootElement.GetProperty("type").GetString().Should().Be(HostpanelErrorCodes.INVALID_SETTING_VALUE);
+        body.RootElement.GetProperty("errors").GetProperty(PortalSettingKeys.ContactChannels).GetArrayLength().Should().BeGreaterThan(0);
+        var after = (await client.GetFromJsonAsync<JsonElement>($"/api/admin/settings/{id}")).GetProperty("value").GetString();
+        after.Should().Be(before);
+    }
+
+    /// <summary>
+    /// A full list of ten entries at the length limits is longer than an ordinary setting may be and is still stored.
+    /// </summary>
+    /// <returns>A task that completes when the test has run.</returns>
+    [Fact]
+    public async Task ContactChannels_FullList_IsLongerThanAnOrdinarySettingAndStoredAsync()
+    {
+        var client = await AdminTestSeeds.AdminClientAsync(factory);
+        var id = await AdminTestSeeds.FindSettingIdAsync(client, PortalSettingKeys.ContactChannels);
+        var url = "https://example.com/" + new string('p', ContactChannelList.MaxUrlLength - "https://example.com/".Length);
+        var entry = new { label = new string('l', ContactChannelList.MaxLabelLength), icon = "chat", url, hint = new string('h', ContactChannelList.MaxHintLength) };
+        var list = JsonSerializer.Serialize(Enumerable.Repeat(entry, ContactChannelList.MaxEntries));
+        list.Length.Should().BeGreaterThan(ProtectedValueLimits.SettingValue);
+
+        try
+        {
+            (await client.PutAsJsonAsync($"/api/admin/settings/{id}", new { value = list })).StatusCode
+                .Should().Be(HttpStatusCode.NoContent);
+        }
+        finally
+        {
+            await client.PutAsJsonAsync($"/api/admin/settings/{id}", new { value = string.Empty });
+        }
+    }
+
     /// <summary>A per-language address is free text, stored trimmed like the default one.</summary>
     /// <returns>A task that completes when the test has run.</returns>
     [Fact]

@@ -45,6 +45,7 @@ public sealed class ListGatewayLogsHandler
                 DebugData = "Invoice #" + t.InvoiceId.ToString() + " ref " + t.TransactionId + " " + (t.Notes ?? string.Empty),
                 Result = t.Type == InvoiceTransactionType.Payment ? GatewayLogResult.Payment
                     : t.Type == InvoiceTransactionType.Refund ? GatewayLogResult.Refund
+                    : t.Type == InvoiceTransactionType.Reversal ? GatewayLogResult.Reversal
                     : GatewayLogResult.Credit,
                 InvoiceId = t.InvoiceId,
             });

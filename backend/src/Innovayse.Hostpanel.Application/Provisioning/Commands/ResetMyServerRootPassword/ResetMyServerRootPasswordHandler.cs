@@ -4,6 +4,7 @@ using Innovayse.Hostpanel.Application.Common.Interfaces;
 using Innovayse.Hostpanel.Application.Provisioning.Common;
 using Innovayse.Hostpanel.Domain.Provisioning;
 using Innovayse.Hostpanel.Shared.Models;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
 
 namespace Innovayse.Hostpanel.Application.Provisioning.Commands.ResetMyServerRootPassword;
@@ -65,7 +66,8 @@ public sealed class ResetMyServerRootPasswordHandler
     /// <returns>
     /// The new root password, or <c>SERVICE_NOT_FOUND</c> when the service is not the caller's, when no such service exists, or when the
     /// caller has no client record, <c>SERVICE_NOT_ACTIVE</c>, <c>SERVICE_NOT_VIRTUAL_SERVER</c>, <c>SERVICE_NOT_PROVISIONED</c>,
-    /// <c>SERVICE_HOSTING_ACCOUNT_REMOVED</c> or <c>SERVICE_NO_SERVER_ASSIGNED</c> when the service is not a server to act on, the
+    /// <c>SERVICE_HOSTING_ACCOUNT_REMOVED</c> or <c>SERVICE_NO_SERVER_ASSIGNED</c> when the service is not a server to act on,
+    /// <c>SERVICE_SSH_KEY_ONLY</c> when the server has no root password to reset, the
     /// platform's own refusal code (<see cref="PanelErrorCodes"/>), or <c>SERVICE_VIRTUAL_SERVER_UPSTREAM_FAILED</c>.
     /// </returns>
     /// <exception cref="UnauthorizedAccessException">Thrown when the request carries no subject.</exception>
@@ -84,6 +86,13 @@ public sealed class ResetMyServerRootPasswordHandler
         }
 
         var server = target.Value!;
+
+        // A server with no root password has none to reset: the client reaches it with the SSH key it ordered the server with.
+        if (server.SshKeyOnly)
+        {
+            return Result<VirtualServerPasswordDto>.FailureCode(HostpanelErrorCodes.SERVICE_SSH_KEY_ONLY);
+        }
+
         var order = new ChangeAccountPasswordOrder(server.ServiceId, server.ProvisioningRef, HostingPasswordGenerator.Generate());
         var reset = await PanelCall.RunAsync(
             () => _gateways.CreateFor(server.Server).ResetRootPasswordAsync(order, ct),
@@ -94,9 +103,28 @@ public sealed class ResetMyServerRootPasswordHandler
             return reset;
         }
 
+        // The platform gave root no password, so the requested one was not applied: the service keeps no password from here on.
+        if (reset.Value!.SshKeyOnly)
+        {
+            await MarkSshKeyOnlyAsync(server.ServiceId, ct);
+        }
+
         await _activity.RecordAsync(
             new ActivityLogEntry(server.ClientId, $"Reset the root password of the virtual server of service #{server.ServiceId}"), ct);
         await _context.SaveChangesAsync(ct);
         return reset;
+    }
+
+    /// <summary>
+    /// Records that the platform answered the server has no root password and is reached only with its SSH key: the service drops any
+    /// password it holds and keeps none from here on, as on a create that answered the same.
+    /// </summary>
+    /// <param name="serviceId">The service of the server.</param>
+    /// <param name="ct">Cancellation token.</param>
+    /// <returns>A task that completes once the service is marked; the caller saves it.</returns>
+    private async Task MarkSshKeyOnlyAsync(int serviceId, CancellationToken ct)
+    {
+        var service = await _context.ClientServices.FirstAsync(s => s.Id == serviceId, ct);
+        service.MarkSshKeyOnly();
     }
 }

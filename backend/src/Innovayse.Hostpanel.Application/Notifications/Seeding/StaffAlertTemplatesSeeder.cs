@@ -25,6 +25,15 @@ public static class StaffAlertTemplatesSeeder
     /// <summary>Slug of the staff alert about a gateway payment reported as no longer paid after the invoice was settled through it.</summary>
     public const string GatewayPaymentReversedSlug = "gateway-payment-reversed-admin";
 
+    /// <summary>Slug of the staff alert about a reversed payment whose credited surplus the client's balance no longer fully holds.</summary>
+    public const string GatewayReversalSurplusShortfallSlug = "gateway-reversal-surplus-shortfall-admin";
+
+    /// <summary>Slug of the staff alert about a gateway refund the gateway paid out but the invoice refused to record.</summary>
+    public const string PendingGatewayRefundAttentionSlug = "pending-gateway-refund-attention-admin";
+
+    /// <summary>Slug of the staff alert about a gateway refund still waiting for its payout after an unusual time.</summary>
+    public const string PendingGatewayRefundOverdueSlug = "pending-gateway-refund-overdue-admin";
+
     /// <summary>Slug of the staff alert about a plugin change the host applied in the background and that has ended.</summary>
     public const string PluginChangeEndedSlug = "plugin-change-ended-admin";
 
@@ -36,7 +45,7 @@ public static class StaffAlertTemplatesSeeder
     {
         return EmailTemplateSeeding.AddMissingAsync(
             context,
-            [.. ServiceTerminationFailed(), .. GatewayPaymentStalled(), .. GatewayPaymentCredited(), .. GatewayPaymentWithoutReference(), .. GatewayPaymentReversed(), .. PluginChangeEnded()],
+            [.. ServiceTerminationFailed(), .. GatewayPaymentStalled(), .. GatewayPaymentCredited(), .. GatewayPaymentWithoutReference(), .. GatewayPaymentReversed(), .. GatewayReversalSurplusShortfall(), .. PluginChangeEnded(), .. PendingGatewayRefundAttention(), .. PendingGatewayRefundOverdue()],
             ct);
     }
 
@@ -240,17 +249,19 @@ public static class StaffAlertTemplatesSeeder
 
     /// <summary>
     /// The staff alert about a gateway payment reported as no longer paid after the invoice was settled through it, one
-    /// version per language. It says nothing was changed on the invoice or the ledger.
+    /// version per language. With <c>invoice_reopened</c> it says the host recorded the reversal and reopened the invoice;
+    /// without it, that nothing was changed on the invoice or the ledger. Copy already stored is moved to this text by the
+    /// <c>UpdateGatewayPaymentReversedTemplate</c> migration, which must be kept in step with any change here.
     /// </summary>
     /// <returns>The versions.</returns>
     private static IReadOnlyList<EmailTemplate> GatewayPaymentReversed() => EmailTemplateSeeding.Branded(
         GatewayPaymentReversedSlug,
-        "Sent to staff once per payment session when a gateway reports the payment an invoice was settled through as no longer paid (refunded, reversed or charged back); the invoice and the ledger are left as they were.",
+        "Sent to staff once per payment session when a gateway reports the payment an invoice was settled through as no longer paid. When the gateway confirmed a reversal the invoice was reopened; otherwise the invoice and the ledger are left as they were.",
         [
             new SeededEmailVersion("Gateway payment reported as reversed: invoice #{{ invoice.id }}", new SeededEmailCopy(
                 "en",
                 "Gateway payment reported as reversed",
-                ["The {{ module }} gateway no longer reports the payment of invoice #{{ invoice.id }} (client #{{ client.id }}) as paid. It may have been refunded, reversed or charged back at the gateway. The invoice and the ledger were not changed. An operator has to check the payment at the gateway and, if the money went back, record the refund."],
+                ["{% if invoice_reopened %}The {{ module }} gateway reported the payment of invoice #{{ invoice.id }} (client #{{ client.id }}) as reversed: it failed after confirmation or was charged back. The reversal was recorded and the invoice was reopened, so the client owes the amount again. Check the payment at the gateway if the client disputes it.{% else %}The {{ module }} gateway no longer reports the payment of invoice #{{ invoice.id }} (client #{{ client.id }}) as paid. It may have been refunded, reversed or charged back at the gateway. The invoice and the ledger were not changed. An operator has to check the payment at the gateway and, if the money went back, record the refund.{% endif %}"],
                 ButtonUrl: null,
                 ButtonText: null,
                 Note: null,
@@ -258,7 +269,7 @@ public static class StaffAlertTemplatesSeeder
             new SeededEmailVersion("Платёж через шлюз отмечен как возвращённый: счёт №{{ invoice.id }}", new SeededEmailCopy(
                 "ru",
                 "Платёж через шлюз отмечен как возвращённый",
-                ["Шлюз {{ module }} больше не сообщает об оплате по счёту №{{ invoice.id }} (клиент №{{ client.id }}). Платёж мог быть возвращён, отменён или оспорен в шлюзе. Счёт и учёт платежей не менялись. Оператору нужно проверить платёж в шлюзе и, если деньги вернулись, записать возврат."],
+                ["{% if invoice_reopened %}Шлюз {{ module }} сообщил, что платёж по счёту №{{ invoice.id }} (клиент №{{ client.id }}) отменён: он не прошёл после подтверждения или был оспорен. Отмена записана, счёт снова открыт, и клиент снова должен эту сумму. Если клиент оспаривает отмену, проверьте платёж в шлюзе.{% else %}Шлюз {{ module }} больше не сообщает об оплате по счёту №{{ invoice.id }} (клиент №{{ client.id }}). Платёж мог быть возвращён, отменён или оспорен в шлюзе. Счёт и учёт платежей не менялись. Оператору нужно проверить платёж в шлюзе и, если деньги вернулись, записать возврат.{% endif %}"],
                 ButtonUrl: null,
                 ButtonText: null,
                 Note: null,
@@ -266,7 +277,7 @@ public static class StaffAlertTemplatesSeeder
             new SeededEmailVersion("Դարպասի վճարումը նշված է որպես հետ վերադարձված՝ հաշիվ №{{ invoice.id }}", new SeededEmailCopy(
                 "hy",
                 "Դարպասի վճարումը նշված է որպես հետ վերադարձված",
-                ["{{ module }} դարպասն այլևս չի հայտնում №{{ invoice.id }} հաշվի (հաճախորդ №{{ client.id }}) վճարման մասին։ Վճարումը կարող էր հետ վերադարձվել, չեղարկվել կամ վիճարկվել դարպասում։ Հաշիվը և վճարումների հաշվառումը չեն փոխվել։ Օպերատորը պետք է ստուգի վճարումը դարպասում և, եթե գումարը վերադարձվել է, գրանցի վերադարձը։"],
+                ["{% if invoice_reopened %}{{ module }} դարպասը հայտնեց, որ №{{ invoice.id }} հաշվի (հաճախորդ №{{ client.id }}) վճարումը չեղարկվել է՝ այն ձախողվել է հաստատումից հետո կամ վիճարկվել է։ Չեղարկումը գրանցվել է, և հաշիվը վերաբացվել է, ուստի հաճախորդը կրկին պարտք է այդ գումարը։ Եթե հաճախորդը վիճարկում է չեղարկումը, ստուգեք վճարումը դարպասում։{% else %}{{ module }} դարպասն այլևս չի հայտնում №{{ invoice.id }} հաշվի (հաճախորդ №{{ client.id }}) վճարման մասին։ Վճարումը կարող էր հետ վերադարձվել, չեղարկվել կամ վիճարկվել դարպասում։ Հաշիվը և վճարումների հաշվառումը չեն փոխվել։ Օպերատորը պետք է ստուգի վճարումը դարպասում և, եթե գումարը վերադարձվել է, գրանցի վերադարձը։{% endif %}"],
                 ButtonUrl: null,
                 ButtonText: null,
                 Note: null,
@@ -274,7 +285,7 @@ public static class StaffAlertTemplatesSeeder
             new SeededEmailVersion("Gateway-Zahlung als zurückgebucht gemeldet: Rechnung Nr. {{ invoice.id }}", new SeededEmailCopy(
                 "de",
                 "Gateway-Zahlung als zurückgebucht gemeldet",
-                ["Das Gateway {{ module }} meldet die Zahlung der Rechnung Nr. {{ invoice.id }} (Kunde Nr. {{ client.id }}) nicht mehr als bezahlt. Sie wurde möglicherweise im Gateway erstattet, storniert oder zurückgebucht. Rechnung und Buchungen wurden nicht geändert. Ein Mitarbeiter muss die Zahlung im Gateway prüfen und die Erstattung verbuchen, falls das Geld zurückgeflossen ist."],
+                ["{% if invoice_reopened %}Das Gateway {{ module }} hat die Zahlung der Rechnung Nr. {{ invoice.id }} (Kunde Nr. {{ client.id }}) als rückgängig gemeldet: Sie ist nach der Bestätigung fehlgeschlagen oder wurde zurückgebucht. Die Rückbuchung wurde verbucht und die Rechnung wieder geöffnet; der Kunde schuldet den Betrag erneut. Prüfen Sie die Zahlung im Gateway, falls der Kunde widerspricht.{% else %}Das Gateway {{ module }} meldet die Zahlung der Rechnung Nr. {{ invoice.id }} (Kunde Nr. {{ client.id }}) nicht mehr als bezahlt. Sie wurde möglicherweise im Gateway erstattet, storniert oder zurückgebucht. Rechnung und Buchungen wurden nicht geändert. Ein Mitarbeiter muss die Zahlung im Gateway prüfen und die Erstattung verbuchen, falls das Geld zurückgeflossen ist.{% endif %}"],
                 ButtonUrl: null,
                 ButtonText: null,
                 Note: null,
@@ -282,7 +293,58 @@ public static class StaffAlertTemplatesSeeder
             new SeededEmailVersion("Pago de pasarela notificado como revertido: factura n.º {{ invoice.id }}", new SeededEmailCopy(
                 "es",
                 "Pago de pasarela notificado como revertido",
-                ["La pasarela {{ module }} ya no informa del pago de la factura n.º {{ invoice.id }} (cliente n.º {{ client.id }}) como abonado. Puede haberse reembolsado, revertido o devuelto en la pasarela. La factura y el libro de movimientos no se modificaron. Un operador debe comprobar el pago en la pasarela y, si el dinero se devolvió, registrar el reembolso."],
+                ["{% if invoice_reopened %}La pasarela {{ module }} informó de que el pago de la factura n.º {{ invoice.id }} (cliente n.º {{ client.id }}) se revirtió: falló tras la confirmación o se devolvió por contracargo. La reversión se registró y la factura se reabrió, así que el cliente vuelve a deber el importe. Compruebe el pago en la pasarela si el cliente lo discute.{% else %}La pasarela {{ module }} ya no informa del pago de la factura n.º {{ invoice.id }} (cliente n.º {{ client.id }}) como abonado. Puede haberse reembolsado, revertido o devuelto en la pasarela. La factura y el libro de movimientos no se modificaron. Un operador debe comprobar el pago en la pasarela y, si el dinero se devolvió, registrar el reembolso.{% endif %}"],
+                ButtonUrl: null,
+                ButtonText: null,
+                Note: null,
+                EchoButtonUrl: false)),
+        ]);
+
+    /// <summary>
+    /// The staff alert about a reversed gateway payment whose part beyond the invoice had gone to the client's balance and
+    /// could not all be taken back off it, one version per language.
+    /// </summary>
+    /// <returns>The versions.</returns>
+    private static IReadOnlyList<EmailTemplate> GatewayReversalSurplusShortfall() => EmailTemplateSeeding.Branded(
+        GatewayReversalSurplusShortfallSlug,
+        "Sent to staff once when a gateway reverses a payment that had taken more than its invoice owed, and the client's credit balance no longer holds all of the part beyond the invoice, so staff settle the rest with the client.",
+        [
+            new SeededEmailVersion("Reversed payment not fully recovered from credit: invoice #{{ invoice.id }}", new SeededEmailCopy(
+                "en",
+                "Reversed payment not fully recovered from credit",
+                ["The {{ module }} gateway reversed the payment of invoice #{{ invoice.id }} (client #{{ client.id }}). The payment had taken more than the invoice owed and the rest went to the client's credit balance. {{ taken_from_credit }} {{ currency }} of it was taken back off the balance, but {{ shortfall }} {{ currency }} could not be, because the balance no longer holds it. The invoice was reopened. An operator has to settle the {{ shortfall }} {{ currency }} with the client."],
+                ButtonUrl: null,
+                ButtonText: null,
+                Note: null,
+                EchoButtonUrl: false)),
+            new SeededEmailVersion("Отменённый платёж не полностью возвращён с баланса: счёт №{{ invoice.id }}", new SeededEmailCopy(
+                "ru",
+                "Отменённый платёж не полностью возвращён с баланса",
+                ["Шлюз {{ module }} отменил платёж по счёту №{{ invoice.id }} (клиент №{{ client.id }}). Платёж превышал сумму счёта, и остаток был зачислен на кредитный баланс клиента. С баланса списано {{ taken_from_credit }} {{ currency }}, но {{ shortfall }} {{ currency }} списать не удалось, так как на балансе их больше нет. Счёт снова открыт. Оператору нужно урегулировать {{ shortfall }} {{ currency }} с клиентом."],
+                ButtonUrl: null,
+                ButtonText: null,
+                Note: null,
+                EchoButtonUrl: false)),
+            new SeededEmailVersion("Չեղարկված վճարումը ամբողջությամբ չի վերադարձվել մնացորդից՝ հաշիվ №{{ invoice.id }}", new SeededEmailCopy(
+                "hy",
+                "Չեղարկված վճարումը ամբողջությամբ չի վերադարձվել մնացորդից",
+                ["{{ module }} դարպասը չեղարկեց №{{ invoice.id }} հաշվի (հաճախորդ №{{ client.id }}) վճարումը։ Վճարումը գերազանցում էր հաշվի գումարը, և մնացորդը ավելացվել էր հաճախորդի վարկային մնացորդին։ Մնացորդից հանվել է {{ taken_from_credit }} {{ currency }}, բայց {{ shortfall }} {{ currency }} հնարավոր չեղավ հանել, քանի որ մնացորդում այն այլևս չկա։ Հաշիվը վերաբացվել է։ Օպերատորը պետք է կարգավորի {{ shortfall }} {{ currency }}-ը հաճախորդի հետ։"],
+                ButtonUrl: null,
+                ButtonText: null,
+                Note: null,
+                EchoButtonUrl: false)),
+            new SeededEmailVersion("Rückgebuchte Zahlung nicht vollständig vom Guthaben zurückgeholt: Rechnung Nr. {{ invoice.id }}", new SeededEmailCopy(
+                "de",
+                "Rückgebuchte Zahlung nicht vollständig vom Guthaben zurückgeholt",
+                ["Das Gateway {{ module }} hat die Zahlung der Rechnung Nr. {{ invoice.id }} (Kunde Nr. {{ client.id }}) zurückgebucht. Die Zahlung war höher als der Rechnungsbetrag, der Rest ging auf das Guthaben des Kunden. {{ taken_from_credit }} {{ currency }} davon wurden vom Guthaben zurückgeholt, {{ shortfall }} {{ currency }} jedoch nicht, weil das Guthaben sie nicht mehr enthält. Die Rechnung wurde wieder geöffnet. Ein Mitarbeiter muss die {{ shortfall }} {{ currency }} mit dem Kunden klären."],
+                ButtonUrl: null,
+                ButtonText: null,
+                Note: null,
+                EchoButtonUrl: false)),
+            new SeededEmailVersion("Pago revertido no recuperado por completo del saldo: factura n.º {{ invoice.id }}", new SeededEmailCopy(
+                "es",
+                "Pago revertido no recuperado por completo del saldo",
+                ["La pasarela {{ module }} revirtió el pago de la factura n.º {{ invoice.id }} (cliente n.º {{ client.id }}). El pago superaba el importe de la factura y el resto se abonó al saldo de crédito del cliente. Se retiraron {{ taken_from_credit }} {{ currency }} del saldo, pero {{ shortfall }} {{ currency }} no se pudieron retirar porque el saldo ya no los contiene. La factura se reabrió. Un operador debe resolver los {{ shortfall }} {{ currency }} con el cliente."],
                 ButtonUrl: null,
                 ButtonText: null,
                 Note: null,
@@ -335,6 +397,102 @@ public static class StaffAlertTemplatesSeeder
                 "es",
                 "Cambio de plugin finalizado",
                 ["El cambio del plugin {{ plugin_id }} a la versión {{ to_version }}{% if from_version %} (funcionaba la versión {{ from_version }}){% endif %} ha finalizado. {% if applied %}La nueva versión está cargada y en funcionamiento.{% else %}La nueva versión no se pudo cargar: {{ error }}. {% if restored_version %}Se restauró la versión {{ restored_version }} y está en funcionamiento.{% else %}El plugin no está instalado.{% endif %}{% endif %}"],
+                ButtonUrl: null,
+                ButtonText: null,
+                Note: null,
+                EchoButtonUrl: false)),
+        ]);
+
+    /// <summary>The staff alert about a paid-out gateway refund the invoice refused to record, one version per language.</summary>
+    /// <returns>The versions.</returns>
+    private static IReadOnlyList<EmailTemplate> PendingGatewayRefundAttention() => EmailTemplateSeeding.Branded(
+        PendingGatewayRefundAttentionSlug,
+        "Sent to staff when a gateway paid out a refund that the invoice could not record; the amount stays reserved until staff resolve it.",
+        [
+            new SeededEmailVersion("Refund needs attention: invoice #{{ invoice.id }}", new SeededEmailCopy(
+                "en",
+                "Refund needs attention",
+                ["The {{ module }} gateway paid out a refund of {{ amount }} for invoice #{{ invoice.id }}, but the invoice could not record it: {{ reason }}. The amount stays reserved and the refund is not retried. Record it by hand once the invoice can take it, or correct the invoice."],
+                ButtonUrl: null,
+                ButtonText: null,
+                Note: null,
+                EchoButtonUrl: false)),
+            new SeededEmailVersion("Возврат требует внимания: счёт №{{ invoice.id }}", new SeededEmailCopy(
+                "ru",
+                "Возврат требует внимания",
+                ["Шлюз {{ module }} выплатил возврат {{ amount }} по счёту №{{ invoice.id }}, но счёт не смог его записать: {{ reason }}. Сумма остаётся зарезервированной, повторных попыток не будет. Запишите возврат вручную, когда счёт сможет его принять, или исправьте счёт."],
+                ButtonUrl: null,
+                ButtonText: null,
+                Note: null,
+                EchoButtonUrl: false)),
+            new SeededEmailVersion("Վերադարձը պահանջում է ուշադրություն՝ հաշիվ №{{ invoice.id }}", new SeededEmailCopy(
+                "hy",
+                "Վերադարձը պահանջում է ուշադրություն",
+                ["{{ module }} դարպասը վճարել է {{ amount }} վերադարձը №{{ invoice.id }} հաշվի համար, բայց հաշիվը չկարողացավ այն գրանցել՝ {{ reason }}։ Գումարը մնում է ամրագրված, և վերադարձը կրկին չի փորձվի։ Գրանցեք այն ձեռքով, երբ հաշիվը կկարողանա ընդունել, կամ ուղղեք հաշիվը։"],
+                ButtonUrl: null,
+                ButtonText: null,
+                Note: null,
+                EchoButtonUrl: false)),
+            new SeededEmailVersion("Erstattung erfordert Aufmerksamkeit: Rechnung Nr. {{ invoice.id }}", new SeededEmailCopy(
+                "de",
+                "Erstattung erfordert Aufmerksamkeit",
+                ["Das Gateway {{ module }} hat eine Erstattung von {{ amount }} für Rechnung Nr. {{ invoice.id }} ausgezahlt, aber die Rechnung konnte sie nicht erfassen: {{ reason }}. Der Betrag bleibt reserviert und die Erstattung wird nicht erneut versucht. Erfassen Sie sie manuell, sobald die Rechnung sie annehmen kann, oder korrigieren Sie die Rechnung."],
+                ButtonUrl: null,
+                ButtonText: null,
+                Note: null,
+                EchoButtonUrl: false)),
+            new SeededEmailVersion("Reembolso que requiere atención: factura n.º {{ invoice.id }}", new SeededEmailCopy(
+                "es",
+                "Reembolso que requiere atención",
+                ["La pasarela {{ module }} pagó un reembolso de {{ amount }} de la factura n.º {{ invoice.id }}, pero la factura no pudo registrarlo: {{ reason }}. El importe sigue reservado y el reembolso no se reintenta. Regístrelo a mano cuando la factura pueda aceptarlo, o corrija la factura."],
+                ButtonUrl: null,
+                ButtonText: null,
+                Note: null,
+                EchoButtonUrl: false)),
+        ]);
+
+    /// <summary>The staff alert about a gateway refund pending for an unusual time, one version per language.</summary>
+    /// <returns>The versions.</returns>
+    private static IReadOnlyList<EmailTemplate> PendingGatewayRefundOverdue() => EmailTemplateSeeding.Branded(
+        PendingGatewayRefundOverdueSlug,
+        "Sent to staff once per refund when a gateway refund is still waiting for its payout after an unusual time.",
+        [
+            new SeededEmailVersion("Refund still pending: invoice #{{ invoice.id }}", new SeededEmailCopy(
+                "en",
+                "Refund still pending",
+                ["A {{ module }} refund of {{ amount }} for invoice #{{ invoice.id }} has been waiting for its payout for {{ pending_hours }} hours. The system keeps asking the gateway; check the refund with the gateway or the payee."],
+                ButtonUrl: null,
+                ButtonText: null,
+                Note: null,
+                EchoButtonUrl: false)),
+            new SeededEmailVersion("Возврат всё ещё ожидает: счёт №{{ invoice.id }}", new SeededEmailCopy(
+                "ru",
+                "Возврат всё ещё ожидает",
+                ["Возврат {{ module }} на {{ amount }} по счёту №{{ invoice.id }} ожидает выплаты уже {{ pending_hours }} ч. Система продолжает опрашивать шлюз; проверьте возврат у шлюза или получателя."],
+                ButtonUrl: null,
+                ButtonText: null,
+                Note: null,
+                EchoButtonUrl: false)),
+            new SeededEmailVersion("Վերադարձը դեռ սպասման մեջ է՝ հաշիվ №{{ invoice.id }}", new SeededEmailCopy(
+                "hy",
+                "Վերադարձը դեռ սպասման մեջ է",
+                ["№{{ invoice.id }} հաշվի {{ amount }} {{ module }} վերադարձը վճարման է սպասում արդեն {{ pending_hours }} ժամ։ Համակարգը շարունակում է հարցում անել դարպասին․ ստուգեք վերադարձը դարպասի կամ ստացողի մոտ։"],
+                ButtonUrl: null,
+                ButtonText: null,
+                Note: null,
+                EchoButtonUrl: false)),
+            new SeededEmailVersion("Erstattung weiterhin ausstehend: Rechnung Nr. {{ invoice.id }}", new SeededEmailCopy(
+                "de",
+                "Erstattung weiterhin ausstehend",
+                ["Eine {{ module }}-Erstattung von {{ amount }} für Rechnung Nr. {{ invoice.id }} wartet seit {{ pending_hours }} Stunden auf ihre Auszahlung. Das System fragt das Gateway weiter ab; prüfen Sie die Erstattung beim Gateway oder beim Empfänger."],
+                ButtonUrl: null,
+                ButtonText: null,
+                Note: null,
+                EchoButtonUrl: false)),
+            new SeededEmailVersion("Reembolso aún pendiente: factura n.º {{ invoice.id }}", new SeededEmailCopy(
+                "es",
+                "Reembolso aún pendiente",
+                ["Un reembolso {{ module }} de {{ amount }} de la factura n.º {{ invoice.id }} lleva {{ pending_hours }} horas esperando su pago. El sistema sigue consultando la pasarela; compruebe el reembolso con la pasarela o el beneficiario."],
                 ButtonUrl: null,
                 ButtonText: null,
                 Note: null,

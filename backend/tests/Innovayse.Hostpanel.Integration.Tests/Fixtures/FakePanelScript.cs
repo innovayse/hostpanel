@@ -21,6 +21,9 @@ public sealed class FakePanelScript
     /// <summary>Gets what the create operation answers.</summary>
     public PanelCreateResult Create { get; set; } = PanelCreateResult.Created("acct-1");
 
+    /// <summary>Gets what the create reseller operation answers.</summary>
+    public PanelCreateResult CreateReseller { get; set; } = PanelCreateResult.Created("reseller-1");
+
     /// <summary>Gets what suspend, unsuspend, terminate, change package and change password answer.</summary>
     public PanelActionResult Action { get; set; } = PanelActionResult.Done();
 

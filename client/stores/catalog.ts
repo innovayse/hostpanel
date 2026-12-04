@@ -29,6 +29,8 @@ import type { DomainProduct } from '~/types/domainproduct'
 import type { PortalProduct } from '~/types/portalproduct'
 import type { PortalProductGroup } from '~/types/portalproductgroup'
 import type { ProductFeature } from '~/types/productfeature'
+import type { ProductLocation } from '~/types/productlocation'
+import type { ProductOrderRequirements } from '~/types/productrequirements'
 import type { SlidePublic } from '~/types/slidepublic'
 import type { TldPricing } from '~/types/tldpricing'
 import { isFamilyGroup, parseDescription } from '~/utils/catalogGroups'
@@ -387,6 +389,36 @@ export const useCatalogStore = defineStore('catalog', () => {
     return tldPricing.value
   }
 
+  /**
+   * Reads the locations a product lets the client choose from. Kept apart from {@link error}: the configure page says on its
+   * own that the choice could not be read.
+   *
+   * @param productId - Product id.
+   * @returns The locations (empty when the product lets the client choose none); null when the read failed.
+   */
+  const loadProductLocations = async (productId: number): Promise<ProductLocation[] | null> => {
+    try {
+      return await api.fetchProductLocations(productId)
+    } catch {
+      return null
+    }
+  }
+
+  /**
+   * Reads what an order for a product must carry. A failed read answers "nothing extra" rather than blocking the order: the
+   * backend refuses an order that lacks what it needs, with its own sentence at checkout.
+   *
+   * @param productId - Product id.
+   * @returns The requirements; none required after a failure.
+   */
+  const loadOrderRequirements = async (productId: number): Promise<ProductOrderRequirements> => {
+    try {
+      return await api.fetchProductOrderRequirements(productId)
+    } catch {
+      return { sshKeyRequired: false }
+    }
+  }
+
   return {
     productGroups,
     bundles,
@@ -416,6 +448,8 @@ export const useCatalogStore = defineStore('catalog', () => {
     featuresFor,
     loadSlides,
     loadCountries,
-    loadTldPricing
+    loadTldPricing,
+    loadProductLocations,
+    loadOrderRequirements
   }
 })

@@ -52,8 +52,6 @@
       },
       "quickConnect": {
         "title": "Быстрая связь",
-        "telegram": "Telegram",
-        "whatsapp": "WhatsApp",
         "liveChat": "Живой чат",
         "toggle": "Связаться с нами"
       }

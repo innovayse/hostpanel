@@ -1,8 +1,8 @@
 namespace Innovayse.Hostpanel.Infrastructure.Monitoring;
 
 /// <summary>
-/// Disk and bandwidth usage of one hosting account in megabytes, whichever panel reported it: the one shape the disk usage report
-/// reads from the host's own cPanel client and from a panel plugin alike. A limit of zero means unlimited.
+/// Disk and bandwidth usage of one hosting account in megabytes, whichever panel plugin reported it: the one shape the disk usage
+/// report reads. A limit of zero means unlimited.
 /// </summary>
 /// <param name="Username">The account's panel username.</param>
 /// <param name="Domain">The account's primary domain.</param>

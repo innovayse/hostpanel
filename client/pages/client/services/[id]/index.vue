@@ -53,6 +53,12 @@
             <ClientServicesServiceServerCard :service="service" :hosting-info="hostingInfo" />
             <!-- Asks for the server's capabilities, so only a service that can be active is shown it; the card draws nothing for any other kind. -->
             <ClientServicesServiceServerActionsCard v-if="service.status === ServiceStatus.Active" :service-id="serviceId" />
+            <!-- A licence service carries the address it is bound to, also while it is pending; every other service has none. -->
+            <ClientServicesServiceLicencePanel v-if="service.licenceBinding" :service="service" />
+            <!-- Only an SSL service has a certificate, so no other service asks the certificate endpoint. -->
+            <ClientServicesServiceCertificatePanel v-if="service.productType === ProductType.Ssl" :service="service" />
+            <!-- Only a service whose product lets a client reinstall it; the backend checks it again. -->
+            <ClientServicesServiceReinstallCard v-if="service.mayReinstall" :service-id="serviceId" />
             <ClientServicesServiceQuickActions
               :service="service"
               :sso-loading="ssoLoading"
@@ -89,7 +95,7 @@
 <script setup lang="ts">
 /**
  * Service detail: header and notices, a side menu and the panel it selects (overview with
- * the suspension reason, details, server and usage, the virtual server's controls for an active service, and invoices; change password; change plan; request cancellation). Every
+ * the suspension reason, details, server and usage, the virtual server's controls for an active service, the licence panel of a licence service, the certificate panel of a certificate service, and invoices; change password; change plan; request cancellation). Every
  * in-flight flag and refusal sentence belongs to the service management store; the panels read
  * them there. A service that has no control-panel account yet is sent to its setup wizard. The
  * tabs plugins add follow the host's own, each an isolated widget.
@@ -104,6 +110,7 @@ import { useServiceManagementStore } from '~/stores/servicemanagement'
 import { usePluginSlot } from '~/composables/usePluginSlot'
 import type { PluginSlotWidget as PluginSlotEntry } from '~/types/pluginslotwidget'
 import { PluginSlotId } from '~/types/pluginslotid'
+import { ProductType } from '~/types/producttype'
 import { ServiceStatus } from '~/types/servicestatus'
 import { ServiceTab } from '~/types/servicetab'
 import { SuspensionSource } from '~/types/suspensionsource'

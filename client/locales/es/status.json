@@ -1,0 +1,37 @@
+{
+  "status": {
+    "badge": "Estado del sistema",
+    "title": "Estado del servicio",
+    "seoTitle": "Estado del servicio | {site}",
+    "subtitle": "Estado actual de nuestros servidores y servicios, historial de disponibilidad e incidencias.",
+    "errorDesc": "No se pudo cargar el estado. Inténtelo de nuevo en breve.",
+    "allOperational": "Todos los sistemas operativos",
+    "someAffected": "Algunos sistemas están afectados",
+    "activeIncidents": "Incidencias activas",
+    "components": "Componentes",
+    "windowLabel": "Periodo de disponibilidad",
+    "windowDays": "{days} días",
+    "noComponents": "Aún no hay componentes.",
+    "daysAgo": "Hace {days} días",
+    "today": "Hoy",
+    "uptime": "{percent} de disponibilidad",
+    "noData": "Sin datos",
+    "uptimeAria": "Disponibilidad de los últimos {days} días: {summary}",
+    "history": "Incidencias anteriores",
+    "noIncidents": "Sin incidencias en los últimos {days} días.",
+    "period": "{start} – {end}",
+    "since": "Desde {start}",
+    "componentState": {
+      "Operational": "Operativo",
+      "Maintenance": "Mantenimiento",
+      "Degraded": "Degradado",
+      "Outage": "Caída"
+    },
+    "incidentState": {
+      "Investigating": "Investigando",
+      "Identified": "Identificado",
+      "Monitoring": "En observación",
+      "Resolved": "Resuelto"
+    }
+  }
+}

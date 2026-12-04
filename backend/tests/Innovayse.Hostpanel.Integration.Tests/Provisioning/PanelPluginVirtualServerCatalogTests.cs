@@ -31,6 +31,20 @@ public sealed class PanelPluginVirtualServerCatalogTests(IntegrationTestFactory 
             .Which.Server.ServerId.Should().Be(harness.Server.Id);
     }
 
+    /// <summary>A plan's display name reaches the admin beside its name, which stays the value a product stores; a plan without one has none.</summary>
+    /// <returns>A task that completes when the assertions have run.</returns>
+    [Fact]
+    public async Task Plans_CarryTheirDisplayNameBesideTheNameAsync()
+    {
+        using var harness = await PanelPluginHarness.CreateAsync(factory, typeof(FakeVirtualServerPlugin));
+        harness.VirtualServerScript.Plans = ValueResult<IReadOnlyList<VirtualServerPlan>, PanelRefusalReason>.Done(
+            [new VirtualServerPlan("plan-17", 2, null, null) { DisplayName = "Small" }, new VirtualServerPlan("plan-18", null, null, null)]);
+
+        var plans = await harness.Gateway().ListPlansAsync(CancellationToken.None);
+
+        plans.Select(p => (p.Name, p.DisplayName)).Should().Equal(("plan-17", "Small"), ("plan-18", null));
+    }
+
     /// <summary>A platform with no plan is an empty list, not a refusal.</summary>
     /// <returns>A task that completes when the assertions have run.</returns>
     [Fact]
@@ -55,6 +69,50 @@ public sealed class PanelPluginVirtualServerCatalogTests(IntegrationTestFactory 
         var act = () => harness.Gateway().ListPlansAsync(CancellationToken.None);
 
         (await act.Should().ThrowAsync<DomainRuleException>()).Which.Code.Should().Be(HostpanelErrorCodes.PANEL_OPERATION_NOT_SUPPORTED);
+    }
+
+    /// <summary>The locations the plugin lists reach the admin with their country, city and plans.</summary>
+    /// <returns>A task that completes when the assertions have run.</returns>
+    [Fact]
+    public async Task Locations_AreListedForTheStoredServerAsync()
+    {
+        using var harness = await PanelPluginHarness.CreateAsync(factory, typeof(FakeVirtualServerLocationPlugin));
+
+        var locations = await harness.Gateway().ListLocationsAsync(CancellationToken.None);
+
+        locations.Select(l => (l.Id, l.Name, l.CountryCode, l.City)).Should().Equal(
+            ("eu-1", "Frankfurt, DE", "DE", "Frankfurt"), ("us-1", "Newark, US", null, null));
+        locations[0].AvailablePlans.Should().Equal("Small");
+        locations[1].AvailablePlans.Should().BeNull();
+        harness.VirtualServerScript.Received.Should().ContainSingle().Which.Should().BeOfType<VirtualServerCatalogContext>()
+            .Which.Server.ServerId.Should().Be(harness.Server.Id);
+    }
+
+    /// <summary>A plugin that does not declare the location catalogue is never asked for it: the answer is the not supported code.</summary>
+    /// <returns>A task that completes when the assertions have run.</returns>
+    [Fact]
+    public async Task Locations_PluginDoesNotDeclareTheCatalogue_IsNotSupportedAndNotAskedAsync()
+    {
+        using var harness = await PanelPluginHarness.CreateAsync(factory, typeof(FakeVirtualServerPlugin));
+
+        var act = () => harness.Gateway().ListLocationsAsync(CancellationToken.None);
+
+        (await act.Should().ThrowAsync<DomainRuleException>()).Which.Code.Should().Be(HostpanelErrorCodes.PANEL_OPERATION_NOT_SUPPORTED);
+        harness.VirtualServerScript.Received.Should().BeEmpty();
+    }
+
+    /// <summary>A refusal of the location catalogue carries the platform's own code.</summary>
+    /// <returns>A task that completes when the assertions have run.</returns>
+    [Fact]
+    public async Task Locations_PluginRefuses_CarriesItsCodeAsync()
+    {
+        using var harness = await PanelPluginHarness.CreateAsync(factory, typeof(FakeVirtualServerLocationPlugin));
+        harness.VirtualServerScript.Locations =
+            ValueResult<IReadOnlyList<VirtualServerLocation>, PanelRefusalReason>.Refused(PanelRefusalReason.AccessDenied);
+
+        var act = () => harness.Gateway().ListLocationsAsync(CancellationToken.None);
+
+        (await act.Should().ThrowAsync<DomainRuleException>()).Which.Code.Should().Be(HostpanelErrorCodes.PANEL_ACCESS_DENIED);
     }
 
     /// <summary>A plugin that does not declare the listing is never asked for it: the answer is the not supported code.</summary>

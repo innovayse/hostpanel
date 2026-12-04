@@ -6,7 +6,9 @@ using Innovayse.Hostpanel.Application.Common.Interfaces;
 using Innovayse.Hostpanel.Application.Products.Common;
 using Innovayse.Hostpanel.Application.Products.Queries.GetProductsByIds;
 using Innovayse.Hostpanel.Application.Provisioning.Common;
+using Innovayse.Hostpanel.Application.Provisioning.Common.Enums;
 using Innovayse.Hostpanel.Application.Provisioning.Extensions;
+using Innovayse.Hostpanel.Application.Provisioning.Queries.ResolveOrderLocation;
 using Innovayse.Hostpanel.Domain.Provisioning;
 using Innovayse.Hostpanel.Domain.Services;
 using Innovayse.Hostpanel.Domain.Services.Enums;
@@ -70,7 +72,8 @@ public sealed class AddExistingServiceHandler
     /// <param name="ct">Cancellation token.</param>
     /// <returns>
     /// The new service's id; <c>CLIENT_NOT_FOUND</c>, <c>PRODUCT_NOT_FOUND</c> or <c>SERVER_NOT_FOUND</c>;
-    /// <c>CPANEL_USERNAME_INVALID</c> when the server's panel cannot be addressed by that username;
+    /// <c>PRODUCT_LOCATION_INVALID</c> when the location is not one the product allows;
+    /// <c>PANEL_USERNAME_INVALID</c> or <c>PANEL_DOMAIN_INVALID</c> when the server's panel cannot be addressed by that username or domain;
     /// <c>SERVICE_HOSTING_ACCOUNT_EXISTS</c> when a service that is not terminated already holds that
     /// username on that server; <c>SERVICE_DOMAIN_ALREADY_SERVED</c> when another such service holds the domain and the admin has not
     /// confirmed it; <c>SERVICE_HOSTING_ACCOUNT_NOT_ON_SERVER</c> when the panel says it has no such account;
@@ -86,9 +89,25 @@ public sealed class AddExistingServiceHandler
 
         var products = await _bus.InvokeAsync<Result<IReadOnlyList<ProductDto>>>(
             new GetProductsByIdsQuery([cmd.ProductId]), ct);
-        if (products.Value?.FirstOrDefault() is null)
+        var product = products.Value?.FirstOrDefault();
+        if (product is null)
         {
             return Result<int>.FailureCode(HostpanelErrorCodes.PRODUCT_NOT_FOUND);
+        }
+
+        // A product with locations places the service in its fixed location, or the chosen one when the product allows it. The
+        // server already exists, so a retired product is accepted and the platform is not asked what it offers right now.
+        string? location = null;
+        if (product.LocationIds.Count > 0 || cmd.LocationId is not null)
+        {
+            var resolved = await _bus.InvokeAsync<Result<string?>>(
+                new ResolveOrderLocationQuery(product.Id, cmd.LocationId, LocationResolutionMode.StaffImport), ct);
+            if (resolved.IsFailure)
+            {
+                return Result<int>.FailureCode(resolved.ErrorCode!);
+            }
+
+            location = resolved.Value;
         }
 
         var server = await _bus.InvokeAsync<Result<ServerConnectionDto>>(new GetServerConnectionQuery(cmd.ServerId), ct);
@@ -99,9 +118,9 @@ public sealed class AddExistingServiceHandler
 
         // The account already exists, so the looser rule applies: the name only has to be one the panel can be asked about.
         var username = cmd.Username.Trim();
-        if (!_panelRules.AcceptsAccountUsername(server.Value!.Module, username))
+        if (await _panelRules.RefusalAsync(new PanelAccountNamesToCheck(server.Value!.Module, username, cmd.Domain, IsNewAccount: false), ct) is { } nameRefusal)
         {
-            return Result<int>.FailureCode(HostpanelErrorCodes.CPANEL_USERNAME_INVALID);
+            return Result<int>.FailureCode(nameRefusal);
         }
 
         // One account, one live service: a second would suspend, bill and terminate the same account twice.
@@ -148,7 +167,8 @@ public sealed class AddExistingServiceHandler
             StatusChangedAt: now,
             SuspensionSource: SuspensionSource.Other,
             HostingAccount: new ServiceHostingAccount(
-                ServerId: cmd.ServerId, Domain: domain, ProvisioningRef: username, DedicatedIp: verified.Value, Username: username, Password: null)));
+                ServerId: cmd.ServerId, Domain: domain, ProvisioningRef: username, DedicatedIp: verified.Value, Username: username, Password: null),
+            LocationId: location));
 
         // Import anchors the renewal one cycle after the start; only the amounts are added here.
         svc.ChangeBillingTerms(new ServiceBillingTerms(

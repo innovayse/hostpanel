@@ -53,13 +53,37 @@
       "label": "Teléfono de contacto",
       "hint": "1 555 000 0000"
     },
-    "contactWhatsapp": {
-      "label": "Número de WhatsApp",
-      "hint": "1 555 000 0000"
-    },
-    "contactTelegram": {
-      "label": "Usuario de Telegram",
-      "hint": "{'@'}example"
+    "contactChannels": {
+      "description": "Formas de que los visitantes se pongan en contacto: botones flotantes, la página de contacto y el pie de página. Hasta {max} entradas. La dirección debe empezar por https://, mailto: o tel:. El texto que quiera rellenar de antemano en un chat va dentro de la dirección que le da su servicio.",
+      "empty": "Aún no hay canales. Añada uno para mostrarlo en la tienda.",
+      "label": "Etiqueta",
+      "labelHint": "Chatee con nosotros",
+      "icon": "Icono",
+      "icons": {
+        "chat": "Chat",
+        "phone": "Teléfono",
+        "mail": "Correo",
+        "message": "Mensaje",
+        "send": "Enviar",
+        "globe": "Globo",
+        "map-pin": "Marcador de mapa",
+        "calendar": "Calendario"
+      },
+      "url": "Dirección",
+      "urlHint": "https://example.com/chat",
+      "hint": "Pista (opcional)",
+      "hintHint": "Se muestra al pasar el cursor y la leen los lectores de pantalla",
+      "moveUp": "Subir",
+      "moveDown": "Bajar",
+      "remove": "Quitar canal",
+      "add": "Añadir canal",
+      "full": "La lista admite como máximo {max} canales.",
+      "problems": {
+        "label": "Introduzca una etiqueta de 60 caracteres como máximo.",
+        "url": "Introduzca una dirección que empiece por https://, mailto: o tel:, sin espacios.",
+        "urlTooLong": "La dirección es demasiado larga (500 caracteres como máximo).",
+        "hint": "La pista puede tener 200 caracteres como máximo."
+      }
     },
     "contactAddress": {
       "label": "Dirección",
@@ -89,7 +113,7 @@
     "groups": {
       "figures": "Cifras",
       "contacts": "Contactos",
-      "messengers": "Mensajería",
+      "channels": "Canales de contacto",
       "address": "Dirección y horario",
       "company": "Empresa"
     },
@@ -344,10 +368,10 @@
   "trackingChat": {
     "title": "Seguimiento y chat",
     "description": "Servicios de terceros con los que se comunica la tienda. Nada se carga hasta que se configura aquí.",
-    "gtm": {
-      "title": "Gestor de etiquetas",
-      "label": "Contenedor de Google Tag Manager",
-      "hint": "Se carga solo después de que un visitante acepta todas las cookies. Vacío no carga ninguna etiqueta."
+    "analytics": {
+      "title": "Script de analítica",
+      "label": "Dirección del script de analítica",
+      "hint": "Dirección https:// del script. Se carga solo después de que un visitante acepta todas las cookies, y su origen debe estar permitido en la CSP del edge (EDGE_CLIENT_CSP_SOURCES). Vacío no carga nada."
     },
     "chat": {
       "title": "Chat en vivo",
@@ -441,6 +465,15 @@
     "maxActiveServicesPlaceholder": "Ilimitado",
     "onePerClient": "Uno por cliente",
     "onePerClientHint": "Un cliente que ya tiene un servicio activo de este producto no puede volver a pedirlo.",
+    "panelOptions": "Opciones del panel",
+    "panelOptionsHint": "Valores que se pasan al plugin del panel de control con cada cuenta nueva, una clave=valor por línea, con las claves que documenta el plugin (por ejemplo una plantilla o límites).",
+    "panelOptionsPlaceholder": "template=5",
+    "clientMayReinstall": "El cliente puede reinstalar",
+    "clientMayReinstallHint": "Muestra una acción de reinstalación en el área de cliente. Una reinstalación borra los datos de la cuenta.",
+    "allowClientForcePowerOff": "El cliente puede forzar el apagado",
+    "allowClientForcePowerOffHint": "Muestra la acción de forzar el apagado en el área de cliente, si la plataforma la admite. Corta la alimentación sin cerrar el sistema invitado, por lo que los datos sin guardar pueden perderse. El personal siempre puede usarla.",
+    "provisionAsReseller": "Aprovisionar como revendedor",
+    "provisionAsResellerHint": "Crea una cuenta de revendedor, que puede tener cuentas de usuario propias, en lugar de una cuenta normal. Solo disponible en paneles que admiten revendedores.",
     "trial": "Prueba gratuita",
     "trialHint": "Permite a los clientes empezar este producto gratis durante un tiempo limitado, sin pagar.",
     "trialDays": "Duración de la prueba (días)",
@@ -474,7 +507,32 @@
     "imageHint": "La imagen del sistema operativo con la que se crea un servidor nuevo.",
     "noImage": "Sin imagen",
     "rebuildImages": "Imágenes desde las que un cliente puede reinstalar",
-    "rebuildImagesHint": "Marque las imágenes desde las que un cliente puede reinstalar su servidor. Si no marca ninguna, se permiten todas las de la plataforma."
+    "rebuildImagesHint": "Marque las imágenes desde las que un cliente puede reinstalar su servidor. Si no marca ninguna, se permiten todas las de la plataforma.",
+    "locations": "Ubicaciones",
+    "locationsHint": "Marque dónde se puede crear un servidor. Ninguna lo deja en manos de la plataforma, una lo fija y varias permiten que el cliente elija al pedir. No se puede marcar una ubicación que no ofrece el plan elegido.",
+    "certificate": "Certificado TLS",
+    "certificateProduct": "Producto de certificado",
+    "certificateProductHint": "El producto de la autoridad que recibe el cliente. El grupo de servidores de arriba contiene las cuentas de la autoridad de certificación con las que se compran los certificados.",
+    "selectACertificateProduct": "Seleccione un producto de certificado",
+    "certificateProductId": "ID del producto de certificado",
+    "certificateProductIdHint": "El ID del producto de la autoridad. Se escribe a mano porque no se pudieron listar los productos del grupo de servidores.",
+    "certificateNeedsServerGroup": "Elija un grupo de servidores con cuentas de una autoridad de certificación para seleccionar el producto de su lista.",
+    "certificateServer": "Servidor de certificados",
+    "certificateServerHint": "La cuenta de la autoridad de certificación en la que este producto pide sus certificados.",
+    "selectACertificateServer": "Seleccione un servidor de certificados",
+    "certificateServerMissing": "Servidor #{id} (ya no está en este grupo)",
+    "certificateChooseServerFirst": "Elija el servidor de certificados para escoger el producto de la lista de la autoridad.",
+    "certificateMaxSans": "Hasta {count} nombres",
+    "certificateTerms": "Plazos en meses: {terms}",
+    "certificateCost": "Coste: {amount}",
+    "licence": "Licencia",
+    "licenceProduct": "Producto de licencia",
+    "licenceProductHint": "El producto del proveedor que recibe el cliente. El grupo de servidores de arriba contiene las cuentas de revendedor con las que se compran las licencias.",
+    "selectALicenceProduct": "Seleccione un producto de licencia",
+    "licenceProductId": "ID del producto de licencia",
+    "licenceProductIdHint": "El id del producto del proveedor. Se escribe a mano porque no se pudieron listar los productos del grupo de servidores.",
+    "licenceBindings": "Se puede vincular a: {kinds}",
+    "licenceNeedsServerGroup": "Elija un grupo de servidores con cuentas de revendedor de licencias para escoger el producto de la lista del proveedor."
   },
   "currencies": {},
   "emailTemplates": {
@@ -516,10 +574,17 @@
       "email-campaign": "Campaña de correo",
       "gateway-payment-credited-admin": "Pago de pasarela abonado (personal)",
       "gateway-payment-reversed-admin": "Pago de la pasarela revertido (personal)",
+      "gateway-reversal-surplus-shortfall-admin": "Pago revertido no recuperado del saldo (personal)",
       "gateway-payment-stalled-admin": "Pago de pasarela bloqueado (personal)",
       "gateway-payment-without-reference-admin": "Pago de pasarela sin referencia (personal)",
+      "invoice-payment-reversed": "Pago de factura revertido",
       "invoice-renewal-reminder": "Recordatorio de renovación de factura",
       "order-rejected": "Pedido rechazado",
+      "pending-gateway-refund-attention-admin": "Reembolso requiere atención (personal)",
+      "pending-gateway-refund-completed": "Reembolso abonado",
+      "pending-gateway-refund-created": "Reembolso en camino",
+      "pending-gateway-refund-failed": "Reembolso no abonado",
+      "pending-gateway-refund-overdue-admin": "Reembolso atrasado (personal)",
       "plugin-change-ended-admin": "Cambio de plugin finalizado (personal)",
       "service-termination-failed-admin": "Error al dar de baja el servicio (personal)",
       "user-email-change": "Confirmación de cambio de correo",
@@ -550,7 +615,8 @@
     "typeDigital": "Digital",
     "typeOther": "Otro",
     "typeVps": "VPS",
-    "typeSsl": "SSL"
+    "typeSsl": "SSL",
+    "typeLicence": "Licencia"
   },
   "productBundles": {
     "subtitle": "Vende productos juntos como una sola oferta, con un registro de dominio opcional y un descuento.",
@@ -764,6 +830,10 @@
         "title": "Plantillas de correo",
         "description": "Los mensajes que el panel envía a clientes y personal."
       },
+      "notificationChannels": {
+        "title": "Canales de notificación",
+        "description": "Qué eventos llegan a los canales del personal y en qué idioma."
+      },
       "fraud": {
         "title": "Protección antifraude",
         "description": "Cribado de pedidos, listas de bloqueo y registro de fraude."
@@ -801,5 +871,36 @@
   "saveBar": {
     "unsaved": "{count} cambio sin guardar | {count} cambios sin guardar",
     "clean": "Sin cambios sin guardar"
+  },
+  "certificates": {
+    "title": "Certificados",
+    "description": "Cómo trata el host los certificados SSL que vende cuando se da de baja un servicio de certificado. Un pedido aún no emitido siempre se cancela.",
+    "revokeOnTermination": {
+      "label": "Certificado emitido al dar de baja",
+      "warning": "Una revocación no se puede deshacer y la autoridad de certificación normalmente no reembolsa nada. Cada cambio de esta opción se registra en el registro de actividad.",
+      "options": {
+        "default": "Predeterminado del servidor",
+        "revoke": "Revocar",
+        "keep": "Conservar"
+      },
+      "optionDescriptions": {
+        "default": "Sigue la configuración del servidor (Certificates:RevokeOnTermination), que conserva el certificado si no se define.",
+        "revoke": "El certificado emitido se revoca en la autoridad.",
+        "keep": "El certificado emitido sigue siendo válido hasta que caduque."
+      }
+    }
+  },
+  "notSeededNoEnv": "La configuración {key} no se ha sembrado todavía, por lo que no se puede cambiar aquí.",
+  "externalSignIn": {
+    "title": "Inicio de sesión con proveedores externos",
+    "description": "Cómo pueden iniciar sesión los clientes con un proveedor de identidad que aporta un plugin. Ambas opciones están desactivadas hasta que las active.",
+    "registration": {
+      "label": "Crear cuentas al iniciar sesión",
+      "hint": "Permitir que un visitante nuevo cree una cuenta al iniciar sesión con un proveedor, cuando este haya verificado el correo."
+    },
+    "emailLink": {
+      "label": "Vincular cuentas por correo coincidente",
+      "hint": "Permitir que un inicio de sesión se vincule a la cuenta existente con el mismo correo, cuando el proveedor haya verificado la dirección. Actívelo solo para proveedores en cuya verificación confíe."
+    }
   }
 }

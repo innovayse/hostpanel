@@ -97,6 +97,7 @@ keywords: "шаблоны писем, плейсхолдеры, транзакц
   { name: 'gateway-payment-credited-admin', type: 'string', default: '', description: 'Отправляется сотрудникам, когда шлюз принял платёж, который счёт не смог записать, и сумма была добавлена на кредитный баланс клиента или оставлена для ручного разбора. Плейсхолдеры: invoice.id, client.id, module, reference, amount, currency, credited' },
   { name: 'gateway-payment-without-reference-admin', type: 'string', default: '', description: 'Отправляется сотрудникам, когда шлюз сообщает о платеже как об оплаченном, но не присылает ссылку на платёж. Ничего не записывается; оператор должен найти и записать платёж вручную. Плейсхолдеры: invoice.id, client.id, module, amount, currency' },
   { name: 'gateway-payment-reversed-admin', type: 'string', default: '', description: 'Отправляется сотрудникам, когда шлюз сообщает, что платёж, которым был закрыт счёт, больше не оплачен (возврат, отмена или оспаривание в шлюзе). Счёт и учёт платежей не меняются; оператор проверяет платёж в шлюзе. Плейсхолдеры: invoice.id, client.id, module' },
+  { name: 'gateway-reversal-surplus-shortfall-admin', type: 'string', default: '', description: 'Отправляется сотрудникам один раз, когда шлюз отменяет платёж, превышавший сумму счёта, а на кредитном балансе клиента уже нет всего зачисленного остатка; доступная часть списана, остальное оператор урегулирует с клиентом. Плейсхолдеры: invoice.id, client.id, module, currency, taken_from_credit, shortfall' },
 ]" />
 
 ### Услуги {#services}
@@ -115,6 +116,8 @@ keywords: "шаблоны писем, плейсхолдеры, транзакц
 
 <SettingTable :settings="[
   { name: 'plugin-change-ended-admin', type: 'string', default: '', description: 'Отправляется сотрудникам, когда завершилось изменение плагина, применённое панелью в фоне: новая версия загружена и работает, либо её не удалось загрузить, и предыдущая версия восстановлена или плагин остался не установлен. Плейсхолдеры: plugin_id, from_version, to_version, applied, error, restored_version' },
+  { name: 'pending-gateway-refund-attention-admin', type: 'string', default: '', description: 'Отправляется сотрудникам, когда шлюз выплатил возврат, который счёт не смог записать; сумма остаётся зарезервированной, пока сотрудники не разберутся. Плейсхолдеры: invoice.id, module, amount, reason' },
+  { name: 'pending-gateway-refund-overdue-admin', type: 'string', default: '', description: 'Отправляется сотрудникам один раз на возврат, когда возврат через шлюз ожидает выплаты дольше ScheduledJobs.PendingRefundAlertAfterHours (по умолчанию 72). Плейсхолдеры: invoice.id, module, amount, pending_hours' },
 ]" />
 
 ### Тикеты поддержки {#support-tickets}

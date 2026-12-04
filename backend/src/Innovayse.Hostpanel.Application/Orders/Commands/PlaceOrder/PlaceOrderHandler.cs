@@ -13,6 +13,7 @@ using Innovayse.Hostpanel.Application.Clients.Common;
 using Innovayse.Hostpanel.Application.Clients.Extensions;
 using Innovayse.Hostpanel.Application.Common.Enums;
 using Innovayse.Hostpanel.Application.Common.Errors;
+using Innovayse.Hostpanel.Application.Common.Extensions;
 using Innovayse.Hostpanel.Application.Common.Interfaces;
 using Innovayse.Hostpanel.Application.Common.Limits;
 using Innovayse.Hostpanel.Application.Common.Settings;
@@ -30,6 +31,9 @@ using Innovayse.Hostpanel.Application.Products.Extensions;
 using Innovayse.Hostpanel.Application.Products.Queries.CheckProductLimits;
 using Innovayse.Hostpanel.Application.Products.Queries.GetOrderableProducts;
 using Innovayse.Hostpanel.Application.Products.Queries.GetProductBundle;
+using Innovayse.Hostpanel.Application.Provisioning.Queries.ResolveOrderLocation;
+using Innovayse.Hostpanel.Application.Provisioning.Queries.ResolveOrderSshKey;
+using Innovayse.Hostpanel.Domain;
 using Innovayse.Hostpanel.Domain.Auth.Enums;
 using Innovayse.Hostpanel.Domain.Billing;
 using Innovayse.Hostpanel.Domain.Clients;
@@ -105,6 +109,9 @@ public sealed class PlaceOrderHandler
     /// <summary>Refuses the client record of a first order when the installation already holds as many clients as the operator allows.</summary>
     private readonly InstanceLimitGuard _limits;
 
+    /// <summary>Parses the checkout's phone number into the form it is stored in.</summary>
+    private readonly IPhoneNumberNormalizer _phones;
+
     /// <summary>Initializes the handler.</summary>
     /// <param name="context">The module's data context.</param>
     /// <param name="provisioning">Creates the account for guest checkout registration.</param>
@@ -120,6 +127,7 @@ public sealed class PlaceOrderHandler
     /// <param name="clock">Reads the current moment.</param>
     /// <param name="fieldsValidation">Checks the registry's extra values of a domain line against the fields the registrar plugin declares.</param>
     /// <param name="limits">Refuses the client record of a first order when the installation already holds as many clients as the operator allows.</param>
+    /// <param name="phones">Parses the checkout's phone number into the form it is stored in.</param>
     public PlaceOrderHandler(
         IHostpanelDbContext context,
         IUserProvisioning provisioning,
@@ -134,8 +142,10 @@ public sealed class PlaceOrderHandler
         ILogger<PlaceOrderHandler> logger,
         IClock clock,
         DomainFieldsValidation fieldsValidation,
-        InstanceLimitGuard limits)
+        InstanceLimitGuard limits,
+        IPhoneNumberNormalizer phones)
     {
+        _phones = phones;
         _limits = limits;
         _context = context;
         _provisioning = provisioning;
@@ -406,7 +416,8 @@ public sealed class PlaceOrderHandler
             var item = line.Item;
             order.AddItem(item.ProductId, line.ProductName, item.BillingCycle, line.Price, line.Price,
                 item.Domain, item.Hostname, item.DomainAction, item.EppCode, item.Years,
-                DomainExtendedAttributes.From(item.ExtendedAttributes));
+                DomainExtendedAttributes.From(item.ExtendedAttributes), line.ChosenOptions, line.LocationId, line.LicenceBinding,
+                line.SshPublicKey);
         }
 
         // Held before the first save, so the order is never stored as Pending: a payment can arrive any moment after the
@@ -419,8 +430,7 @@ public sealed class PlaceOrderHandler
         // Raised before the order is saved: an invoice whose order then fails to save is cancelled
         // below, while an order saved without its invoice was a Pending order nobody could pay.
         var invoiceItems = lines
-            .Select(line => new OrderInvoiceItemDto(
-                line.Describe(bundle?.Name), line.Price, 1, line.Snapshot, line.DiscountPercent))
+            .SelectMany(line => line.ToInvoiceItems(bundle?.Name))
             .ToList();
         var invoice = await _bus.InvokeAsync<Result<int>>(
             new CreateOrderInvoiceCommand(clientId.Value, currency.Value!, invoiceItems), ct);
@@ -444,7 +454,7 @@ public sealed class PlaceOrderHandler
 
         // Nothing is owed (a free plan): no gateway takes a payment of zero, so the invoice is
         // settled and the order fulfilled here, or it would wait forever for a payment.
-        var total = lines.Sum(line => line.Price);
+        var total = lines.Sum(line => line.Total);
         if (total == 0)
         {
             await SettleFreeOrderAsync(order.Id, invoice.Value, ct);
@@ -500,8 +510,12 @@ public sealed class PlaceOrderHandler
     /// <param name="ct">Cancellation token.</param>
     /// <returns>
     /// The priced lines, or <c>PRODUCT_NOT_FOUND</c>, <c>PRODUCT_NOT_AVAILABLE</c>,
-    /// <c>ORDER_PRODUCT_PRICE_UNAVAILABLE</c> or <c>ORDER_DOMAIN_PRICING_INVALID</c>.
+    /// <c>ORDER_PRODUCT_PRICE_UNAVAILABLE</c>, <c>ORDER_DOMAIN_PRICING_INVALID</c>, or <c>PRODUCT_LOCATION_INVALID</c> and the
+    /// platform failures of <see cref="ResolveOrderLocationQuery"/> when a product line's location cannot be resolved.
     /// </returns>
+    /// <exception cref="DomainRuleException">
+    /// <c>PRODUCT_OPTION_ANSWER_INVALID</c> when a product line's option answers do not fit its product (see <see cref="PriceOptionsAsync"/>).
+    /// </exception>
     private async Task<Result<IReadOnlyList<PricedOrderLine>>> PriceLinesAsync(
         IReadOnlyList<PlaceOrderItemDto> items, string currencyCode, CancellationToken ct)
     {
@@ -551,18 +565,122 @@ public sealed class PlaceOrderHandler
                 return Result<IReadOnlyList<PricedOrderLine>>.FailureCode(priceOutcome.ErrorCode!);
             }
 
+            // A product line's location is resolved against the product's allowed set and, when the client chose it, the
+            // platform's current list, so an order never carries a location the server could not be created in.
+            string? location = null;
+            if (item.DomainAction is null)
+            {
+                var resolved = await _bus.InvokeAsync<Result<string?>>(
+                    new ResolveOrderLocationQuery(item.ProductId, item.LocationId), ct);
+                if (resolved.IsFailure)
+                {
+                    return Result<IReadOnlyList<PricedOrderLine>>.FailureCode(resolved.ErrorCode!);
+                }
+
+                location = resolved.Value;
+            }
+
+            // A virtual server's SSH key is checked against the product's platform: a platform that creates servers only with a key
+            // refuses a line without one here, before the payer pays, and only the canonical form of a valid public key is kept.
+            string? sshKey = null;
+            if (item.DomainAction is null)
+            {
+                var resolvedKey = await _bus.InvokeAsync<Result<string?>>(
+                    new ResolveOrderSshKeyQuery(item.ProductId, item.SshPublicKey), ct);
+                if (resolvedKey.IsFailure)
+                {
+                    return Result<IReadOnlyList<PricedOrderLine>>.FailureCode(resolvedKey.ErrorCode!);
+                }
+
+                sshKey = resolvedKey.Value;
+            }
+
+            // A licence is bound to the client's server, so the line must name one and the shared validator (the one plugins use)
+            // normalises it; any other product keeps no binding.
+            string? licenceBinding = null;
+            if (item.DomainAction is null && product.Type is ProductType.Licence)
+            {
+                if (!global::Hostpanel.Sdk.Plugins.Licences.LicenceBinding.TryParse(item.LicenceBinding, out var parsed))
+                {
+                    return Result<IReadOnlyList<PricedOrderLine>>.FailureCode(HostpanelErrorCodes.LICENCE_BINDING_INVALID);
+                }
+
+                licenceBinding = parsed.Value;
+            }
+
             // A domain line charges for a domain, not for the catalogue product it names, so it keeps no snapshot.
             var snapshot = item.DomainAction is null ? product.Fulfilment.ToSnapshot(item.BillingCycle) : null;
             var placeLimited = item.DomainAction is null && Product.IsPlaceLimited(product.MaxActiveServices, product.OnePerClient);
-            lines.Add(new PricedOrderLine(item, product.Name, priceOutcome.Value, snapshot, PlaceLimited: placeLimited));
+            lines.Add(new PricedOrderLine(
+                item, product.Name, priceOutcome.Value, snapshot, PlaceLimited: placeLimited, LocationId: location, LicenceBinding: licenceBinding,
+                SshPublicKey: sshKey));
         }
 
-        return Result<IReadOnlyList<PricedOrderLine>>.Success(lines);
+        return Result<IReadOnlyList<PricedOrderLine>>.Success(await PriceOptionsAsync(lines, currencyCode, ct));
     }
 
     /// <summary>
-    /// Takes the discount of the ordering client's group off every product line. A domain line keeps its price: a
-    /// domain is not a catalogue product, and its price is the registry's rate for the extension.
+    /// Checks every product line's option answers against its product's option groups and prices what was chosen, at
+    /// the product's list price for the line's cycle. A product line that sent no answers is checked too, so a product
+    /// with a required group is never ordered without it.
+    /// </summary>
+    /// <param name="lines">The priced lines, at list price and with no options yet.</param>
+    /// <param name="currencyCode">ISO 4217 alpha code the order bills in.</param>
+    /// <param name="ct">Cancellation token.</param>
+    /// <returns>The lines, each product line carrying its priced options.</returns>
+    /// <exception cref="DomainRuleException">
+    /// <c>PRODUCT_OPTION_ANSWER_INVALID</c> when a line's answers do not fit its product's groups; thrown before anything
+    /// is created, so a refused order leaves nothing behind.
+    /// </exception>
+    private async Task<IReadOnlyList<PricedOrderLine>> PriceOptionsAsync(
+        IReadOnlyList<PricedOrderLine> lines, string currencyCode, CancellationToken ct)
+    {
+        var productIds = lines.Where(l => l.Item.DomainAction is null).Select(l => l.Item.ProductId).Distinct().ToList();
+        if (productIds.Count == 0)
+        {
+            return lines;
+        }
+
+        var groups = await _context.LoadProductOptionGroupsAsync(productIds, ct);
+        IReadOnlyCollection<ProductOptionGroup> noGroups = [];
+        Currency? baseCurrency = null;
+        Currency? orderCurrency = null;
+
+        var priced = new List<PricedOrderLine>(lines.Count);
+        foreach (var line in lines)
+        {
+            if (line.Item.DomainAction is not null)
+            {
+                priced.Add(line);
+                continue;
+            }
+
+            var answers = (line.Item.Options ?? [])
+                .Select(a => new ProductOptionAnswer(a.GroupId, a.OptionId, a.Quantity, a.Text))
+                .ToList();
+            var chosen = ProductOptionSelection.Resolve(groups.GetValueOrDefault(line.Item.ProductId, noGroups), answers);
+            if (chosen.Count == 0)
+            {
+                priced.Add(line);
+                continue;
+            }
+
+            baseCurrency ??= await _context.GetBaseCurrencyAsync(ct);
+            orderCurrency ??= await _context.FindCurrencyAsync(currencyCode, ct)
+                ?? throw new InvalidOperationException($"The order's currency {currencyCode} is not stored.");
+            var options = chosen
+                .Select(choice => new OrderOptionLine(
+                    choice, choice.Price(line.Price, line.Item.BillingCycle, baseCurrency, orderCurrency)))
+                .ToList();
+            priced.Add(line with { Options = options });
+        }
+
+        return priced;
+    }
+
+    /// <summary>
+    /// Takes the discount of the ordering client's group off every product line and the options chosen on it. A domain
+    /// line keeps its price: a domain is not a catalogue product, and its price is the registry's rate for the extension.
     /// </summary>
     /// <param name="lines">The priced lines at list price.</param>
     /// <param name="clientId">The ordering client.</param>
@@ -587,6 +705,14 @@ public sealed class PlaceOrderHandler
                 {
                     Price = PriceDiscount.Apply(line.Price, discountPercent, currencyCode),
                     DiscountPercent = discountPercent,
+                    Options = line.ChosenOptions
+                        .Select(o => o with
+                        {
+                            Charge = new ProductOptionCharge(
+                                PriceDiscount.Apply(o.Charge.Recurring, discountPercent, currencyCode),
+                                PriceDiscount.Apply(o.Charge.Setup, discountPercent, currencyCode)),
+                        })
+                        .ToList(),
                 }
                 : line)
             .ToList();
@@ -631,12 +757,13 @@ public sealed class PlaceOrderHandler
     }
 
     /// <summary>
-    /// Takes the bundle's discount off the prices of the order's lines, domain line included: the bundle sells them
-    /// together, so its discount is spread over what the payer is charged for all of them.
+    /// Takes the bundle's discount off what the order's lines charge, domain line included: the bundle sells them
+    /// together, so its discount is spread over what the payer is charged for all of them, each product's price and the
+    /// recurring amounts and setup fees of its chosen options alike, as the client group's discount covers both.
     /// </summary>
     /// <remarks>
     /// The prices already carry the client group's discount, so the bundle discount comes on top of it; the spreading
-    /// itself is <see cref="BundleDiscountAllocator"/>. The line keeps only the group's percent as its
+    /// itself is <see cref="BundleDiscountAllocator.AllocateLines"/>. The line keeps only the group's percent as its
     /// <see cref="PricedOrderLine.DiscountPercent"/>: the bundle's share is told apart by the bundle's name in the
     /// line's description, not by a second percent that would not describe a fixed amount.
     /// </remarks>
@@ -648,11 +775,7 @@ public sealed class PlaceOrderHandler
     private static IReadOnlyList<PricedOrderLine> ApplyBundleDiscount(
         ProductBundleDto bundle, decimal discount, IReadOnlyList<PricedOrderLine> lines, string currencyCode)
     {
-        var discounted = BundleDiscountAllocator.Allocate(
-            lines.Select(line => line.Price).ToList(), bundle.DiscountType, discount, currencyCode);
-        return lines
-            .Select((line, index) => line with { Price = discounted[index] })
-            .ToList();
+        return BundleDiscountAllocator.AllocateLines(lines, bundle.DiscountType, discount, currencyCode);
     }
 
     /// <summary>
@@ -930,7 +1053,7 @@ public sealed class PlaceOrderHandler
         await _roles.AddAsync(userId, Role.Client, ct);
 
         var newClient = Client.Create(userId, cmd.FirstName!, cmd.LastName!, cmd.Email!, now);
-        newClient.Update(cmd.FirstName!, cmd.LastName!, companyName: null, phone: cmd.PhoneNumber);
+        newClient.Update(cmd.FirstName!, cmd.LastName!, companyName: null, phone: _phones.ToStoredPhone(cmd.PhoneNumber, country: null), now: _clock.UtcNow);
         newClient.SetCurrency(currencyCode);
 
         // Like a client who registers, a guest has no say in groups: the default one, when there is one.
@@ -1033,7 +1156,7 @@ public sealed class PlaceOrderHandler
 
         // The checkout's phone number is kept the same way a guest's is, so a signed-in buyer's
         // first order does not lose it.
-        client.Update(client.FirstName, client.LastName, companyName: null, phone: cmd.PhoneNumber);
+        client.Update(client.FirstName, client.LastName, companyName: null, phone: _phones.ToStoredPhone(cmd.PhoneNumber, country: null), now: _clock.UtcNow);
 
         // A new row, so this order is the one that chooses its currency: the same rule as a
         // guest's, because the caller is choosing at the same checkout.

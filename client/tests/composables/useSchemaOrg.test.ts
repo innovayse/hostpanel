@@ -122,13 +122,16 @@ describe('useSchemaOrg', () => {
     await stubRuntime({
       [PortalSettingKey.ContactEmail]: 'hello@acme.test',
       [PortalSettingKey.ContactPhone]: '+1 555 0100',
-      [PortalSettingKey.ContactTelegram]: '@acme',
+      [PortalSettingKey.ContactChannels]: JSON.stringify([
+        { label: 'Chat', icon: 'chat', url: 'https://chat.example.test/acme' },
+        { label: 'Write', icon: 'mail', url: 'mailto:hello@acme.test' },
+      ]),
       [PortalSettingKey.ContactAddress]: '1 Example Street',
     })
 
     const schema = useSchemaOrg().organizationSchema()
 
-    expect(schema.sameAs).toEqual(['https://t.me/acme'])
+    expect(schema.sameAs).toEqual(['https://chat.example.test/acme'])
     expect(schema.email).toBe('hello@acme.test')
     expect(schema.contactPoint?.telephone).toBe('+1 555 0100')
     expect(schema.address?.streetAddress).toBe('1 Example Street')

@@ -84,6 +84,9 @@
 <data name="INVOICE_NOT_FOUND" xml:space="preserve">
     <value>Такой счёт не найден.</value>
   </data>
+<data name="PENDING_GATEWAY_REFUND_NOT_FOUND" xml:space="preserve">
+    <value>У этого счёта нет такого ожидающего возврата.</value>
+  </data>
 <data name="INVOICE_PDF_EXCEEDS_LIMIT" xml:space="preserve">
     <value>В этом документе больше строк, чем допускает лимит PDF, поэтому скачать его в PDF нельзя. Просмотрите его на экране или попросите администратора увеличить лимит строк для PDF.</value>
   </data>
@@ -396,6 +399,9 @@
 <data name="NO_ELIGIBLE_SERVER" xml:space="preserve">
     <value>Сейчас ни на одном сервере этого продукта нет места для услуги. Повторите попытку после освобождения места или добавления сервера для этого продукта.</value>
   </data>
+<data name="PROVISIONING_PINNED_SERVER_MISSING" xml:space="preserve">
+    <value>Сервер, к которому была привязана эта услуга, больше не существует, поэтому её нельзя настроить автоматически. Наши сотрудники должны восстановить сервер или перенести услугу на другой.</value>
+  </data>
 <data name="PROVISIONING_UPSTREAM_FAILED" xml:space="preserve">
     <value>Сервер хостинга не завершил создание аккаунта, поэтому услуга всё ещё в ожидании. Повторите попытку через несколько минут, а если ошибка повторяется, обратитесь в поддержку.</value>
   </data>
@@ -471,6 +477,11 @@
   <data name="PRODUCT_BUNDLE_DOMAIN_PRODUCT_NOT_ALLOWED" xml:space="preserve">
     <value>Доменный продукт нельзя включить в набор. Включите опцию домена в наборе.</value>
   </data>
+  <data name="PRODUCT_LOCATION_INVALID" xml:space="preserve"><value>Это расположение недоступно для этого продукта. Выберите одно из перечисленных расположений.</value></data>
+  <data name="PRODUCT_SSH_KEY_REQUIRED" xml:space="preserve"><value>Для создания сервера этому продукту нужен публичный SSH-ключ. Добавьте его, чтобы продолжить.</value></data>
+  <data name="PRODUCT_SSH_KEY_INVALID" xml:space="preserve"><value>Публичный SSH-ключ недействителен. Вставьте строку публичного ключа (ssh-ed25519 ...), но не закрытый ключ.</value></data>
+  <data name="PRODUCT_RESELLER_NOT_SUPPORTED" xml:space="preserve"><value>Этот продукт не может создавать реселлерские аккаунты: у панели его группы серверов нет плагина, который их поддерживает.</value></data>
+  <data name="SERVICE_SSH_KEY_ONLY" xml:space="preserve"><value>У этого сервера нет пароля root: доступ только по SSH-ключу, с которым он был создан.</value></data>
   <data name="PRODUCT_DOMAIN_SHAPE_INVALID" xml:space="preserve">
     <value>У доменного продукта нет пакета хостинга, группы серверов и пробного периода: на нём ничего не подключается, а цену домена задаёт прайс-лист доменов.</value>
   </data>
@@ -495,6 +506,9 @@
 <data name="PRODUCT_OPTION_COUNT_NOT_ALLOWED" xml:space="preserve">
     <value>Эта группа опций содержит одну опцию, и она уже есть.</value>
   </data>
+<data name="PRODUCT_OPTION_REQUIRED_NEEDS_OPTION" xml:space="preserve">
+    <value>Обязательная группа опций должна сохранить хотя бы одну опцию. Сначала сделайте группу необязательной или удалите её.</value>
+  </data>
 <data name="PRODUCT_OPTION_PRICE_NOT_ALLOWED" xml:space="preserve">
     <value>Текстовая опция является свободным значением и не может иметь цену.</value>
   </data>
@@ -509,6 +523,9 @@
   </data>
 <data name="PRODUCT_OPTION_GROUP_ORDER_MISMATCH" xml:space="preserve">
     <value>В новом порядке не указана каждая группа опций этого продукта ровно один раз, возможно, группы изменились. Обновите страницу продукта и расположите группы заново.</value>
+  </data>
+<data name="PRODUCT_OPTION_ANSWER_INVALID" xml:space="preserve">
+    <value>Выбранные опции не соответствуют тому, что этот продукт предлагает сейчас. Обновите страницу продукта, проверьте все обязательные опции и допустимые количества и оформите заказ заново.</value>
   </data>
 <data name="SLIDE_NOT_FOUND" xml:space="preserve">
     <value>Этот слайд больше не существует, возможно, он был удалён. Обновите список и повторите попытку.</value>
@@ -577,7 +594,7 @@
     <value>Для этого сервера не сохранён хеш доступа, поэтому проверить соединение нельзя. Добавьте хеш доступа в настройках сервера и повторите проверку.</value>
   </data>
 <data name="SERVER_CONNECTION_NO_API_KEY" xml:space="preserve">
-    <value>Для этого сервера не сохранены ключ API или хеш доступа, поэтому проверить соединение нельзя. Добавьте один из них в настройках сервера и повторите проверку.</value>
+    <value>У сервера нет учётных данных API.</value>
   </data>
 <data name="SERVER_GROUP_NOT_FOUND" xml:space="preserve">
     <value>Эта группа серверов больше не существует, возможно, она была удалена. Обновите список групп серверов и повторите попытку.</value>
@@ -1204,6 +1221,9 @@
   <data name="GATEWAY_REFUND_REFUSED" xml:space="preserve">
     <value>Платёжный шлюз отклонил возврат или не смог его выполнить. Через него ничего не возвращено.</value>
   </data>
+  <data name="GATEWAY_REFUND_CONVERSION_AMBIGUOUS" xml:space="preserve">
+    <value>Платёж был списан в другой валюте, и этот возврат нельзя однозначно пересчитать в неё. Ничего не возвращено; оформите возврат вручную.</value>
+  </data>
   <data name="REFUND_ADVICE_UNAVAILABLE" xml:space="preserve">
     <value>Плагин выполнения не смог сообщить, какую сумму по этому счёту можно вернуть, поэтому возврат не выполнен. Повторите позже.</value>
   </data>
@@ -1212,6 +1232,12 @@
   </data>
   <data name="GATEWAY_PAYMENT_MISMATCH" xml:space="preserve">
     <value>Платёжный шлюз сообщил сумму или валюту, не совпадающую со счётом, поэтому счёт остаётся неоплаченным. Проверьте платёж в аккаунте шлюза.</value>
+  </data>
+  <data name="GATEWAY_ORDER_ID_REUSED" xml:space="preserve">
+    <value>Платёжный шлюз ответил платежом, который уже относится к другому списанию, поэтому платёж не начат. Попробуйте ещё раз чуть позже или выберите другой способ оплаты.</value>
+  </data>
+  <data name="GATEWAY_PAYMENT_DUE_CHANGED" xml:space="preserve">
+    <value>Сумма к оплате по этому счёту выросла после начала вашего платежа, поэтому платёж не удалось применить к нему. Списанные деньги сохранены на вашем аккаунте (зачислены на кредитный баланс или удержаны для проверки нашими сотрудниками), сотрудники уведомлены. Свяжитесь с нами, чтобы погасить остаток счёта.</value>
   </data>
   <data name="INVOICE_NOT_DELETABLE" xml:space="preserve">
     <value>Удалить можно только черновик или отменённый счёт, а у этого счёта другой статус, поэтому ничего не удалено.</value>
@@ -1233,12 +1259,6 @@
   </data>
   <data name="SERVICE_PANEL_SSO_URL_UPSTREAM_FAILED" xml:space="preserve">
     <value>Не удалось начать сеанс панели управления: панель вернула адрес, которого нет на её сервере, и он не был использован. Повторите попытку, а если повторится, проверьте настройки панели на сервере.</value>
-  </data>
-  <data name="CPANEL_USERNAME_INVALID" xml:space="preserve">
-    <value>Имя пользователя хостинг-аккаунта недопустимо для cPanel. Используйте строчные латинские буквы и цифры, начните с буквы, не более 16 символов.</value>
-  </data>
-  <data name="CPANEL_DOMAIN_INVALID" xml:space="preserve">
-    <value>Домен не является допустимым доменным именем. Проверьте его и повторите попытку.</value>
   </data>
   <data name="SERVICE_HOSTING_DETAILS_MISSING" xml:space="preserve">
     <value>У услуги ещё нет домена или имени пользователя. Сначала настройте хостинг-аккаунт.</value>
@@ -1314,6 +1334,21 @@
   </data>
   <data name="PRODUCT_METADATA_INVALID" xml:space="preserve">
     <value>Метаданные продукта должны быть объектом JSON размером не более 16 КБ.</value>
+  </data>
+  <data name="PRODUCT_PANEL_OPTIONS_INVALID" xml:space="preserve">
+    <value>Опция панели у продукта содержит недопустимый ключ или значение, либо их слишком много. Ключи состоят из букв, цифр, точек, дефисов, двоеточий или подчёркиваний.</value>
+  </data>
+  <data name="SERVICE_REINSTALL_UPSTREAM_FAILED" xml:space="preserve">
+    <value>Панель управления не смогла переустановить аккаунт. Повторите попытку позже.</value>
+  </data>
+  <data name="SERVICE_REINSTALL_FORBIDDEN" xml:space="preserve">
+    <value>Эту услугу нельзя переустановить из клиентской зоны. Обратитесь в поддержку.</value>
+  </data>
+  <data name="SERVICE_WIPE_ALREADY_RUNNING" xml:space="preserve">
+    <value>Переустановка этой услуги уже выполняется или только что завершилась. Подождите несколько минут и повторите попытку.</value>
+  </data>
+  <data name="SERVICE_LIFECYCLE_ALREADY_RUNNING" xml:space="preserve">
+    <value>С этой услугой уже выполняется другая операция (создание, смена тарифа, переустановка, приостановка или удаление). Дождитесь её завершения и повторите попытку.</value>
   </data>
   <data name="PRODUCT_GRACE_PERIOD_OUT_OF_RANGE" xml:space="preserve">
     <value>Льготный период должен быть от 0 до 365 дней.</value>
@@ -1669,6 +1704,12 @@
   <data name="SERVER_SELF_SIGNED_REQUIRES_SSL" xml:space="preserve">
     <value>Сервер без SSL не может принимать самоподписанный сертификат. Включите SSL или снимите отметку о самоподписанном сертификате.</value>
   </data>
+  <data name="SERVER_PLUGIN_SETTINGS_TOO_LONG" xml:space="preserve">
+    <value>Настройки сервера для плагина слишком длинные для сохранения. Сократите значения и сохраните снова.</value>
+  </data>
+  <data name="SERVER_PLUGIN_SETTING_INVALID" xml:space="preserve">
+    <value>Настройка сервера для плагина неизвестна, отсутствует или имеет недопустимое значение. Проверьте поля плагина на сервере и сохраните снова.</value>
+  </data>
   <data name="SERVER_MODULE_UNKNOWN" xml:space="preserve">
     <value>Этот тип панели управления недоступен. Сначала установите для него плагин или выберите другой тип.</value>
   </data>
@@ -1778,10 +1819,10 @@
     <value>У поля домена отрицательная граница длины или минимальная длина больше максимальной.</value>
   </data>
   <data name="PLUGIN_MANIFEST_SERVER_SETTINGS_NOT_ALLOWED" xml:space="preserve">
-    <value>Объявлять настройки сервера может только плагин панели управления или виртуального сервера.</value>
+    <value>Плагин, который не объявляет ни возможность панели провижининга, ни возможность виртуального сервера, объявляет настройки сервера.</value>
   </data>
   <data name="PLUGIN_MANIFEST_SERVER_SETTING_KEY_INVALID" xml:space="preserve">
-    <value>Ключ настройки сервера имеет неверный формат или повторяется, либо настройка сервера указывает роль подключения.</value>
+    <value>Ключ настройки сервера сформирован неверно, две настройки сервера используют один ключ или настройка сервера указывает роль подключения.</value>
   </data>
   <data name="INTEGRATION_TEST_CONFIGURED" xml:space="preserve">
     <value>Все обязательные поля заполнены. Эта проверка не обращается к провайдеру, поэтому убедитесь, что данные доступа верны, выполнив реальное действие, прежде чем на них полагаться.</value>
@@ -1845,5 +1886,143 @@
   </data>
   <data name="INVOICE_CREDIT_NOTED_EXCEEDED" xml:space="preserve">
     <value>В счёте учтено меньше кредитных нот, чем сумма, которую нужно снять, поэтому кредитную ноту не удалось аннулировать. Обновите счёт, чтобы увидеть его кредитные ноты, и обратитесь в поддержку, если итоги выглядят неверно.</value>
+  </data>
+  <data name="PHONE_NUMBER_INVALID" xml:space="preserve">
+    <value>Введите действительный номер телефона: с кодом страны (например, +374 10 123456) или в национальном формате страны адреса.</value>
+  </data>
+  <data name="LICENCE_BINDING_INVALID" xml:space="preserve">
+    <value>Введите публичный IP-адрес или полное имя хоста, например server.example.com. Частные, локальные и зарезервированные адреса не могут получить лицензию.</value>
+  </data>
+  <data name="LICENCE_PRODUCT_MISSING" xml:space="preserve">
+    <value>Для этого лицензионного продукта ещё не выбран продукт поставщика. Выберите его в настройках продукта.</value>
+  </data>
+  <data name="SERVICE_LICENCE_NO_SETUP" xml:space="preserve">
+    <value>У лицензии нет данных хостинга для настройки. Она выпускается автоматически после оплаты заказа.</value>
+  </data>
+  <data name="SERVICE_NOT_LICENCE" xml:space="preserve">
+    <value>Эта услуга не является лицензией, поэтому действие к ней не применимо.</value>
+  </data>
+  <data name="SERVER_NOT_LICENCE" xml:space="preserve">
+    <value>Этот сервер не является аккаунтом реселлера лицензий, поэтому его лицензионные продукты не применимы.</value>
+  </data>
+  <data name="SERVICE_LICENCE_UPSTREAM_FAILED" xml:space="preserve">
+    <value>Поставщик лицензий не выполнил действие. Повторите через несколько минут и обратитесь в поддержку, если ошибка сохраняется.</value>
+  </data>
+  <data name="PANEL_ADDRESS_INVALID" xml:space="preserve">
+    <value>Поставщик лицензий не принимает этот адрес. Проверьте IP-адрес или имя хоста.</value>
+  </data>
+  <data name="PANEL_ADDRESS_TAKEN" xml:space="preserve">
+    <value>У поставщика лицензий уже есть лицензия на этот адрес. Используйте другой адрес или обратитесь в поддержку.</value>
+  </data>
+  <data name="NOTIFICATION_CONSENT_ADDRESS_MISSING" xml:space="preserve">
+    <value>В вашем профиле нет адреса этого типа, на который можно отправлять уведомления. Сначала добавьте его.</value>
+  </data>
+  <data name="NOTIFICATION_CHANNEL_NOT_FOUND" xml:space="preserve">
+    <value>Плагин канала уведомлений с таким идентификатором не установлен.</value>
+  </data>
+  <data name="NOTIFICATION_DELIVERY_NOT_FOUND" xml:space="preserve">
+    <value>Доставки уведомления с таким идентификатором нет.</value>
+  </data>
+  <data name="NOTIFICATION_DELIVERY_RETRY_CONFLICT" xml:space="preserve">
+    <value>Повторить можно только неудавшуюся доставку уведомления. Эта ожидает отправки, отправляется, доставлена или пропущена.</value>
+  </data>
+  <data name="PANEL_CSR_INVALID" xml:space="preserve">
+    <value>Удостоверяющий центр отклонил запрос на подпись сертификата (CSR). Создайте новый CSR и отправьте его снова.</value>
+  </data>
+  <data name="PANEL_DCV_METHOD_NOT_ALLOWED" xml:space="preserve">
+    <value>Удостоверяющий центр не допускает этот способ проверки или адрес подтверждения. Выберите другой.</value>
+  </data>
+  <data name="PANEL_PRODUCT_UNKNOWN" xml:space="preserve">
+    <value>Удостоверяющий центр не продаёт этот сертификат или срок. Обратитесь в поддержку.</value>
+  </data>
+  <data name="PANEL_VALIDATION_FAILED" xml:space="preserve">
+    <value>Удостоверяющий центр не смог проверить заказ. Проверьте шаги проверки и отправьте снова.</value>
+  </data>
+  <data name="PANEL_NOT_ISSUED_YET" xml:space="preserve">
+    <value>Сертификат ещё не выпущен. Повторите после завершения проверки.</value>
+  </data>
+  <data name="SERVICE_NOT_CERTIFICATE" xml:space="preserve">
+    <value>Эта услуга не является сертификатом.</value>
+  </data>
+  <data name="SERVER_NOT_CERTIFICATE" xml:space="preserve">
+    <value>Ни один установленный плагин сертификатов не обслуживает этот сервер. Установите или включите плагин для его модуля.</value>
+  </data>
+  <data name="SERVICE_CERTIFICATE_UPSTREAM_FAILED" xml:space="preserve">
+    <value>Не удалось связаться с удостоверяющим центром. Ничего не куплено дважды; повторите через несколько минут.</value>
+  </data>
+  <data name="CERTIFICATE_CSR_INVALID" xml:space="preserve">
+    <value>Текст не является корректным запросом на подпись сертификата. Вставьте ровно один CSR вместе со строками BEGIN и END.</value>
+  </data>
+  <data name="CERTIFICATE_CSR_KEY_WEAK" xml:space="preserve">
+    <value>Ключ CSR слишком слабый. Используйте ключ RSA не менее 2048 бит или ECDSA не менее 256 бит.</value>
+  </data>
+  <data name="CERTIFICATE_CSR_SIGNATURE_WEAK" xml:space="preserve">
+    <value>CSR подписан SHA-1 или более слабым алгоритмом. Создайте новый CSR с подписью SHA-256 или сильнее.</value>
+  </data>
+  <data name="CERTIFICATE_PRIVATE_KEY_REFUSED" xml:space="preserve">
+    <value>Текст содержит закрытый ключ. Никогда не передавайте закрытый ключ: вставьте только запрос на подпись. Текст не сохранён.</value>
+  </data>
+  <data name="CERTIFICATE_CSR_SANS_MISMATCH" xml:space="preserve">
+    <value>Указанные дополнительные имена отличаются от имён в CSR. Укажите ровно те имена, что есть в CSR.</value>
+  </data>
+  <data name="CERTIFICATE_NAME_INVALID" xml:space="preserve">
+    <value>Одно из имён сертификата не является корректным доменом, или wildcard-имя не подходит для этого продукта.</value>
+  </data>
+  <data name="CERTIFICATE_TOO_MANY_NAMES" xml:space="preserve">
+    <value>В сертификате больше имён, чем допускает этот продукт.</value>
+  </data>
+  <data name="CERTIFICATE_DCV_METHOD_NOT_ALLOWED" xml:space="preserve">
+    <value>Этот способ проверки не подтверждает владение этими именами. Для wildcard-имён нужна проверка по e-mail или DNS (CNAME).</value>
+  </data>
+  <data name="CERTIFICATE_DCV_APPROVER_INVALID" xml:space="preserve">
+    <value>Адрес подтверждения должен быть почтой на домене сертификата, например admin@ ваш домен.</value>
+  </data>
+  <data name="CERTIFICATE_ORGANIZATION_REQUIRED" xml:space="preserve">
+    <value>Этот сертификат проверяет вашу организацию. Заполните данные организации и контактного лица.</value>
+  </data>
+  <data name="CERTIFICATE_REQUEST_INVALID" xml:space="preserve">
+    <value>Запрос сертификата неполный. Проверьте форму и отправьте снова.</value>
+  </data>
+  <data name="CERTIFICATE_ORDER_STATE_INVALID" xml:space="preserve">
+    <value>Состояние сертификата не позволяет выполнить это действие. Обновите страницу, чтобы увидеть его состояние.</value>
+  </data>
+  <data name="CERTIFICATE_ORDER_INVALID" xml:space="preserve">
+    <value>Продукт сертификата не настроен: не указан продукт или срок. Обратитесь в поддержку.</value>
+  </data>
+  <data name="CERTIFICATE_NOT_ISSUED" xml:space="preserve">
+    <value>Для этой услуги ещё нет выпущенного сертификата.</value>
+  </data>
+  <data name="CERTIFICATE_PRODUCT_UNKNOWN" xml:space="preserve">
+    <value>Удостоверяющий центр не предлагает продукт этой услуги. Проверьте настройку продукта.</value>
+  </data>
+  <data name="CERTIFICATE_ISSUED_INVALID" xml:space="preserve">
+    <value>Плагин сертификатов вернул сертификат, который нельзя сохранить. Он будет запрошен снова.</value>
+  </data>
+  <data name="ACCOUNTING_EVENT_NOT_FOUND" xml:space="preserve">
+    <value>Бухгалтерская доставка не найдена. Обновите список и повторите попытку.</value>
+  </data>
+  <data name="ACCOUNTING_EVENT_NOT_RETRYABLE" xml:space="preserve">
+    <value>Повторить можно только неудавшуюся бухгалтерскую доставку, а эта не завершилась ошибкой, поэтому ничего не повторено.</value>
+  </data>
+  <data name="EXTERNAL_SIGN_IN_UNAUTHORIZED" xml:space="preserve">
+    <value>Не удалось войти через этого провайдера. Попробуйте ещё раз.</value>
+  </data>
+  <data name="EXTERNAL_SIGN_IN_ACCOUNT_NOT_FOUND" xml:space="preserve">
+    <value>К этому способу входа не привязана учётная запись. Войдите с паролем и привяжите его в профиле.</value>
+  </data>
+  <data name="EXTERNAL_LOGIN_ALREADY_LINKED" xml:space="preserve">
+    <value>Этот способ входа уже привязан к другой учётной записи.</value>
+  </data>
+  <data name="EXTERNAL_SIGN_IN_REGISTRATION_FAILED" xml:space="preserve">
+    <value>Не удалось создать учётную запись с этим способом входа.</value>
+  </data>
+  <data name="EXTERNAL_SIGN_IN_PROVIDER_NOT_FOUND" xml:space="preserve">
+    <value>Этот способ входа недоступен.</value>
+  </data>
+  <data name="EXTERNAL_LOGIN_NOT_FOUND" xml:space="preserve">
+    <value>К вашей учётной записи не привязан вход через этого провайдера.</value>
+  </data>
+  <data name="EXTERNAL_LOGIN_LAST_METHOD_CONFLICT" xml:space="preserve">
+    <value>Это ваш единственный способ входа. Сначала задайте пароль или привяжите другой способ входа.</value>
   </data>
 </root>

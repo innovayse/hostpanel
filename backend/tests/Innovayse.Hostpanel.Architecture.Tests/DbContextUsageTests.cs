@@ -62,6 +62,37 @@ public sealed class DbContextUsageTests
         offenders.Should().BeEmpty("a bulk write skips the entity's methods, the interceptors and the domain events");
     }
 
+    /// <summary>
+    /// No code in any layer bulk-writes a billing document or its lines and transactions. Such a write would change a
+    /// document without bumping its <c>UpdatedAt</c> version and without the accounting event a ledger is owed, since both
+    /// are written by save interceptors from the change tracker. Schema migrations are not code under this rule.
+    /// </summary>
+    [Fact]
+    public void NoLayer_BulkWritesBillingDocuments()
+    {
+        Type[] documents =
+        [
+            typeof(Innovayse.Hostpanel.Domain.Billing.Invoice),
+            typeof(Innovayse.Hostpanel.Domain.Billing.InvoiceItem),
+            typeof(Innovayse.Hostpanel.Domain.Billing.InvoiceTransaction),
+            typeof(Innovayse.Hostpanel.Domain.Billing.CreditNote),
+            typeof(Innovayse.Hostpanel.Domain.Billing.CreditNoteItem),
+        ];
+
+        var offenders = new[] { Layers.Application, Layers.Infrastructure, Layers.Api }
+            .SelectMany(Layers.AuthoredTypesOf)
+            .Where(type => !type.IsNested)
+            .SelectMany(type => MethodBodyReader.CallsMadeBy(type)
+                .Where(called => BulkWrites.Contains(called.Name)
+                    && called.IsGenericMethod
+                    && called.GetGenericArguments().Any(argument => documents.Contains(argument)))
+                .Select(called => $"{type.FullName} -> {called.Name}"))
+            .Distinct(StringComparer.Ordinal)
+            .ToList();
+
+        offenders.Should().BeEmpty("a billing document changes only through the change tracker, which versions it and records its accounting events");
+    }
+
     /// <summary>The save detector sees a call made inside an async command handler.</summary>
     [Fact]
     public void Detector_SeesSaveInsideAsyncHandlers()

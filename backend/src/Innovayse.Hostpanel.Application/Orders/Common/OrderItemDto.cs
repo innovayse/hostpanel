@@ -22,6 +22,10 @@ namespace Innovayse.Hostpanel.Application.Orders.Common;
 /// (<c>Orders:RetryLeaseMinutes</c>), so the admin never works it out with a lease of its own.
 /// </param>
 /// <param name="CanClose">Whether staff may close the line as refunded by hand: it failed, its refund has been stuck for longer than the retry lease, or it was only partly refunded.</param>
+/// <param name="LocationId">
+/// The id of the location the virtual server is (or will be) created in, as the platform's location catalogue lists it, or
+/// <see langword="null"/> for none or the platform's default. A screen shows the name the product's location list gives it.
+/// </param>
 public sealed record OrderItemDto(
     int Id,
     int ProductId,
@@ -37,4 +41,5 @@ public sealed record OrderItemDto(
     int FulfilmentAttempts,
     DateTimeOffset? LastFulfilmentAttemptAt,
     bool CanRetry,
-    bool CanClose);
+    bool CanClose,
+    string? LocationId = null);

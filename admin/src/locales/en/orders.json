@@ -1,5 +1,6 @@
 {
   "orderDetail": {
+    "location": "Location",
     "orderInfo": "Order Info",
     "overview": "Overview",
     "created": "Created",

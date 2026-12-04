@@ -74,7 +74,7 @@ const totalLabel = computed(() => {
  * @param item The line the visitor removed.
  */
 const removeItem = (item: CartItem): void => {
-  cart.removeItem(item.pid, item.billingcycle, item.domain, item.domainAction)
+  cart.removeItem(item.pid, item.billingcycle, item.domain, item.domainAction, item.locationId)
 }
 
 useHead({ title: computed(() => detailTitle(t('cart.title'), siteName.value)) })

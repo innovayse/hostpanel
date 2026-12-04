@@ -412,7 +412,8 @@ public sealed class GetOssReportTests(IntegrationTestFactory factory) : IClassFi
             [CreditNoteItem.Create("Credit for hosting", price, 1, invoice.Currency)],
             method,
             "Service was down",
-            issuedAt);
+            issuedAt,
+            0m);
         if (status != CreditNoteStatus.Draft)
         {
             note.Issue($"CN-T{Guid.NewGuid():N}"[..20], issuedAt);
@@ -432,11 +433,11 @@ public sealed class GetOssReportTests(IntegrationTestFactory factory) : IClassFi
         else if (status == CreditNoteStatus.Applied)
         {
             note.MarkApplied(issuedAt, null);
-            invoice.AddCreditNoted(note.Total, issuedAt);
+            invoice.AddCreditNoted(note.Total, issuedAt, 0m);
         }
         else if (status == CreditNoteStatus.Issued)
         {
-            invoice.AddCreditNoted(note.Total, issuedAt);
+            invoice.AddCreditNoted(note.Total, issuedAt, 0m);
         }
 
         db.CreditNotes.Add(note);

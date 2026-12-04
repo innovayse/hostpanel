@@ -16,7 +16,7 @@ const props = withDefaults(defineProps<{
   tone?: UiTextTone
   /** Type size. */
   size?: UiTextSize
-  /** Element the text is drawn as; a paragraph by default, a `span` where only phrasing content is allowed (inside a button), a `time` for a moment (its `datetime` attribute falls through). */
+  /** Element the text is drawn as; a paragraph by default, a `span` where only phrasing content is allowed (inside a button), a `time` for a moment (its `datetime` attribute falls through), a `code` for a literal such as an error code or a reason string. */
   as?: UiTextTag
   /** Cuts a line that does not fit with an ellipsis instead of wrapping it; the text may then shrink inside a flex row. */
   truncate?: boolean

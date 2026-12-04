@@ -21,5 +21,6 @@ public static class CreditMovementTypeExtensions
             or CreditMovementType.TopUp
             or CreditMovementType.TopUpRefunded
             or CreditMovementType.PaymentSurplus
+            or CreditMovementType.PaymentSurplusReversed
             or CreditMovementType.PlanChangeCredit;
 }

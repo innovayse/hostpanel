@@ -21,7 +21,7 @@ public sealed class DemoRegistrarProvider : IRegistrarProvider
 
     /// <summary>The sample contact the fake registry returns for any domain.</summary>
     private static readonly DomainContact SampleContact = new(
-        "Demo", "Registrant", "Demo Registrant LLC", "registrant@demo.example", "+1 555 0100",
+        "Demo", "Registrant", "Demo Registrant LLC", "registrant@demo.example", "+12025550100",
         "1 Demo Street", null, "Northvale", "Northvale", "00001", "US");
 
     /// <summary>The source of the current moment the fake registry dates its answers from.</summary>

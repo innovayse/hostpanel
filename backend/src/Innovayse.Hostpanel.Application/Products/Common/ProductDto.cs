@@ -26,9 +26,19 @@ namespace Innovayse.Hostpanel.Application.Products.Common;
 /// <param name="IsDigitalService">Whether the product is an electronic service for VAT, taxed at the rate of the client's country when sold to a consumer in another EU member state.</param>
 /// <param name="MaxActiveServices">How many services of the product may be live at once, or null when unlimited.</param>
 /// <param name="OnePerClient">Whether a client may hold only one live service of the product.</param>
+/// <param name="PanelOptions">The choices handed to the provisioning panel's plugin with every create, by the keys the plugin documents.</param>
+/// <param name="ClientMayReinstall">Whether a client may reinstall a service of the product from the client area.</param>
+/// <param name="AllowClientForcePowerOff">Whether a client may cut the power of a virtual server of the product at once, without a guest shutdown.</param>
+/// <param name="ProvisionAsReseller">Whether a service of the product is provisioned as a reseller account on the panel instead of an ordinary account.</param>
 /// <param name="Trial">The free-trial settings; the trial is off for a product that has none.</param>
 /// <param name="ImageId">The id of the image a virtual server of the product is created from, or null when it names none.</param>
 /// <param name="RebuildImageIds">The ids of the images a client may rebuild from; empty means every image the platform lists.</param>
+/// <param name="LocationIds">
+/// The ids of the locations a virtual server of the product may be created in: empty for the platform's default, one fixed, or more
+/// for the client to choose from.
+/// </param>
+/// <param name="LicenceProductId">The vendor product a <c>Licence</c> product sells through its licence provider plugin, or null for any other type.</param>
+/// <param name="CertificateServerId">The certificate authority account an <c>Ssl</c> product orders on, or null when none is chosen.</param>
 public sealed record ProductDto(
     int Id,
     int GroupId,
@@ -52,4 +62,11 @@ public sealed record ProductDto(
     bool OnePerClient,
     ProductTrialDto Trial,
     string? ImageId,
-    IReadOnlyList<string> RebuildImageIds);
+    IReadOnlyList<string> RebuildImageIds,
+    IReadOnlyList<string> LocationIds,
+    string? LicenceProductId = null,
+    IReadOnlyDictionary<string, string>? PanelOptions = null,
+    bool ClientMayReinstall = false,
+    bool AllowClientForcePowerOff = false,
+    bool ProvisionAsReseller = false,
+    int? CertificateServerId = null);

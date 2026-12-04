@@ -132,6 +132,8 @@ public sealed class StatusMappingTests
     [InlineData(HostpanelErrorCodes.EXTERNAL_ACCOUNT_ALREADY_LINKED, 409)]
     [InlineData(HostpanelErrorCodes.FULFILMENT_RECORD_NOT_FOUND, 404)]
     [InlineData(HostpanelErrorCodes.FULFILMENT_RECORD_NOT_RETRYABLE, 409)]
+    [InlineData(HostpanelErrorCodes.ACCOUNTING_EVENT_NOT_RETRYABLE, 409)]
+    [InlineData(HostpanelErrorCodes.ACCOUNTING_EVENT_NOT_FOUND, 404)]
     [InlineData(HostpanelErrorCodes.ORDER_LINE_NOT_RETRYABLE, 409)]
     [InlineData(HostpanelErrorCodes.ORDER_LINE_CHANGED, 409)]
     [InlineData(HostpanelErrorCodes.ORDER_LINE_NOT_REFUNDABLE, 409)]

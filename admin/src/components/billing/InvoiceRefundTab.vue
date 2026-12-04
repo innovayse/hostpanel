@@ -9,6 +9,7 @@
 import { computed, onMounted, ref, watch } from 'vue'
 import { formatPlainAmount } from '@/lib/money'
 import { useI18n } from 'vue-i18n'
+import InvoicePendingRefunds from '@/components/billing/InvoicePendingRefunds.vue'
 import UiAlert from '@/components/ui/UiAlert.vue'
 import UiButton from '@/components/ui/UiButton.vue'
 import UiCard from '@/components/ui/UiCard.vue'
@@ -27,7 +28,7 @@ import { useOutcomeToast } from '@/composables/useOutcomeToast'
 import { useBillingStore } from '@/stores/billing'
 import { usePluginsStore } from '@/stores/plugins'
 import { Icon } from '@/lib/icons'
-import { InvoiceRefundType, InvoiceTransactionType, InvoiceStatus } from '@/types/invoice'
+import { InvoiceRefundType, InvoiceTransactionType, InvoiceStatus, PendingGatewayRefundStatus } from '@/types/invoice'
 import type { InvoiceDetail, InvoiceTransaction } from '@/types/invoice'
 import { UiButtonType, UiButtonVariant } from '@/utils/ui/button'
 import { UiCardPadding } from '@/utils/ui/card'
@@ -100,20 +101,28 @@ const payments = computed<InvoiceTransaction[]>(() =>
   (props.invoice.transactions ?? []).filter((transaction) => transaction.type === InvoiceTransactionType.Payment),
 )
 
+/** What the gateway refunds still waiting for their payout hold, so the same money is not proposed twice. */
+const reserved = computed<number>(() =>
+  (props.invoice.pendingRefunds ?? [])
+    .filter((refund) => refund.status === PendingGatewayRefundStatus.Pending)
+    .reduce((sum, refund) => sum + refund.amount, 0),
+)
+
 /**
  * What can still be refunded: the payments recorded against the invoice less the refunds already
- * made. The API refuses a larger amount; this only proposes a starting value.
+ * made, the payments a gateway took back and what pending gateway refunds hold. The API refuses a larger
+ * amount; this only proposes a starting value.
  */
 const refundable = computed<number>(() =>
-  (props.invoice.transactions ?? []).reduce((sum, transaction) => {
+  Math.max(0, (props.invoice.transactions ?? []).reduce((sum, transaction) => {
     if (transaction.type === InvoiceTransactionType.Payment) {
       return sum + transaction.amount
     }
-    if (transaction.type === InvoiceTransactionType.Refund) {
+    if (transaction.type === InvoiceTransactionType.Refund || transaction.type === InvoiceTransactionType.Reversal) {
       return sum - Math.abs(transaction.amount)
     }
     return sum
-  }, 0),
+  }, 0) - reserved.value),
 )
 
 /** The picked payment, if any. */
@@ -253,6 +262,8 @@ const refund = async (): Promise<void> => {
 
 <template>
   <UiStack data-testid="billing-invoice-refund">
+    <InvoicePendingRefunds :invoice="invoice" :readonly="readonly" />
+
     <UiAlert v-if="readonly && payments.length === 0" :variant="UiTone.Warning" data-testid="billing-invoice-refund-none">
       {{ t('billing.invoiceRefundTab.thereAreNoTransactionsThat') }}
     </UiAlert>

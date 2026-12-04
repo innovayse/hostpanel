@@ -44,6 +44,26 @@ describe('InvoiceTransactionsSection', () => {
     expect(paymentsTable.text()).not.toContain('$')
   })
 
+  it('marks a payment its gateway reversed, and only that one', () => {
+    const wrapper = mountWithApp(InvoiceTransactionsSection, {
+      props: {
+        invoice: invoiceFixture({
+          transactions: [
+            { id: 31, date: '2026-10-15T00:00:00Z', gateway: 'gw', transactionId: 'tx_1', amount: 40, fees: 0, type: 'Payment' },
+            { id: 32, date: '2026-10-16T00:00:00Z', gateway: 'gw', transactionId: 'tx_2', amount: 10, fees: 0, type: 'Payment' },
+            { id: 33, date: '2026-10-17T00:00:00Z', gateway: 'gw', transactionId: 'tx_1', amount: 40, fees: 0, type: 'Reversal' },
+          ],
+        }),
+      },
+    })
+
+    const rows = wrapper.findAll('[data-testid="billing-invoice-payments-table"] tbody tr')
+    expect(rows).toHaveLength(2)
+    expect(rows[0]?.find('[data-testid="billing-invoice-payment-reversed"]').exists()).toBe(true)
+    expect(rows[0]?.text()).toContain('Reversed')
+    expect(rows[1]?.find('[data-testid="billing-invoice-payment-reversed"]').exists()).toBe(false)
+  })
+
   it('shows the empty message in both ledgers when there are no transactions', () => {
     const wrapper = mountWithApp(InvoiceTransactionsSection, { props: { invoice: invoiceFixture({ transactions: [] }) } })
 

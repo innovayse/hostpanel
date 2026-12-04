@@ -284,6 +284,17 @@ export const useBillingStore = defineStore('billing', () => {
     mutateInvoice(id, () => api.refund(id, refund))
 
   /**
+   * Asks the payment plugin now where a pending gateway refund stands, then reloads the invoice so the row, the
+   * refundable amount and, when the refund was paid out, the transactions show the result.
+   *
+   * @param id - The invoice id.
+   * @param refundId - The pending refund id.
+   * @returns True when checked; false when refused (see `error`).
+   */
+  const checkPendingRefund = (id: number, refundId: number): Promise<boolean> =>
+    mutateInvoice(id, () => api.checkPendingRefund(id, refundId))
+
+  /**
    * Duplicates an existing invoice.
    *
    * @param id - The invoice id to duplicate.
@@ -413,6 +424,7 @@ export const useBillingStore = defineStore('billing', () => {
     applyCredit,
     removeCredit,
     refundPayment,
+    checkPendingRefund,
     duplicateInvoice,
     deleteInvoice,
     bulkAction,

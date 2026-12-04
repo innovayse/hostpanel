@@ -53,12 +53,12 @@ public sealed partial class ApiEndpointHostTests
     {
         var planted = new (string Name, string Text)[]
         {
-            ("Bad.cs", "var c = new WhmConnection(HostingPanelAddress.BaseUrl(server.Hostname, options.CPanelWhmPort), u, t);"),
-            ("BadApi.cs", "api = CpanelWhmApi.Create(server.Hostname, server.Username, token, factory);"),
-            ("BadHash.cs", "api = CpanelWhmApi.CreateWithHash(server.Hostname, server.Username, hash, factory);"),
+            ("Bad.cs", "var c = new PanelConnection(HostingPanelAddress.BaseUrl(server.Hostname, options.PanelApiPort), u, t);"),
+            ("BadApi.cs", "api = PanelApi.Create(server.Hostname, server.Username, token, factory);"),
+            ("BadHash.cs", "api = PanelApi.CreateWithHash(server.Hostname, server.Username, hash, factory);"),
             ("BadConnection.cs", "new(server.Hostname, IHostingPanelApiClient.DefaultApiPort, apiKey);"),
-            ("Good.cs", "var c = new WhmConnection(HostingPanelAddress.BaseUrl(server.ApiEndpointHost, options.CPanelWhmPort), u, t);"),
-            ("Link.cs", "var panelUrl = HostingPanelAddress.BaseUrl(server.Hostname, options.CPanelUserPort);"),
+            ("Good.cs", "var c = new PanelConnection(HostingPanelAddress.BaseUrl(server.ApiEndpointHost, options.PanelApiPort), u, t);"),
+            ("Link.cs", "var panelUrl = HostingPanelAddress.BaseUrl(server.Hostname, options.PanelUserPort);"),
         };
 
         Offenders(planted).Should().Equal("Bad.cs:1", "BadApi.cs:1", "BadHash.cs:1", "BadConnection.cs:1");
@@ -66,6 +66,6 @@ public sealed partial class ApiEndpointHostTests
 
     /// <summary>A panel address or connection whose first argument is some variable's plain <c>Hostname</c>.</summary>
     /// <returns>The compiled pattern.</returns>
-    [GeneratedRegex(@"(HostingPanelAddress\.BaseUrl|CpanelWhmApi\.Create(WithHash)?|new WhmConnection|new HostingPanelConnection|\bnew)\(\s*\w+\.Hostname\b", RegexOptions.CultureInvariant)]
+    [GeneratedRegex(@"(HostingPanelAddress\.BaseUrl|\w+Api\.Create(WithHash)?|new \w*Connection|\bnew)\(\s*\w+\.Hostname\b", RegexOptions.CultureInvariant)]
     private static partial Regex PlainHostnameDial();
 }

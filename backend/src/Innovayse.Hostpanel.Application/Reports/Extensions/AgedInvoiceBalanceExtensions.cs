@@ -55,9 +55,10 @@ public static class AgedInvoiceBalanceExtensions
                 ClientId = i.ClientId,
                 Currency = i.Currency,
                 DueDate = i.DueDate,
+                // Net of reversals, as Invoice.PaymentsRecorded: a payment the gateway took back is owed again.
                 AmountDue = i.Total - i.Transactions
-                    .Where(t => t.Type == InvoiceTransactionType.Payment)
-                    .Sum(t => t.Amount),
+                    .Where(t => t.Type == InvoiceTransactionType.Payment || t.Type == InvoiceTransactionType.Reversal)
+                    .Sum(t => t.Type == InvoiceTransactionType.Payment ? t.Amount : -t.Amount),
                 Bucket = i.DueDate >= within30 ? AgingBucket.Days0To30
                     : i.DueDate >= within60 ? AgingBucket.Days30To60
                     : i.DueDate >= within90 ? AgingBucket.Days60To90

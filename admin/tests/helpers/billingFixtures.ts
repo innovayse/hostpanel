@@ -27,6 +27,7 @@ export const invoiceFixture = (overrides: Partial<InvoiceDetail> = {}): InvoiceD
   },
   amounts: { subTotal: 100, credit: 5, tax: 0, taxRate: 0, total: 100 },
   amountDue: 60,
+  refundableAmount: 30,
   creditableAmount: 0,
   isCreditTopUp: false,
   reverseCharge: false,
@@ -38,6 +39,7 @@ export const invoiceFixture = (overrides: Partial<InvoiceDetail> = {}): InvoiceD
     { id: 21, date: '2026-10-15T00:00:00Z', gateway: 'Example Gateway', transactionId: 'ch_1', amount: 40, fees: 1.5, type: 'Payment' },
     { id: 22, date: '2026-10-16T00:00:00Z', gateway: 'Example Gateway', transactionId: 'rf_1', amount: 10, fees: 0, type: 'Refund', notes: 'Goodwill' },
   ],
+  pendingRefunds: [],
   ...overrides,
 })
 

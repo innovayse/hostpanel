@@ -26,6 +26,11 @@ namespace Innovayse.Hostpanel.Application.Admin.Servers.Commands.UpdateServer;
 /// <param name="Hosting">Datacenter, status page and monthly cost.</param>
 /// <param name="NameServers">Nameservers the server's accounts are delegated to.</param>
 /// <param name="Clears">Stored secrets to remove; a clear wins over a value sent alongside it. Null removes nothing.</param>
+/// <param name="PluginSettings">
+/// The values of the per-server fields the module's plugin declares, by key, or <see langword="null"/> for none. A blank value
+/// keeps the stored one, so a stored secret the form never holds is not wiped.
+/// </param>
+/// <param name="ClearedPluginSettings">The keys of the per-server fields whose stored value is removed, or <see langword="null"/> for none.</param>
 public sealed record UpdateServerCommand(
     int Id,
     string Name,
@@ -36,4 +41,6 @@ public sealed record UpdateServerCommand(
     [property: JsonRequired] ServerLimitsDto Limits,
     [property: JsonRequired] ServerHostingDto Hosting,
     [property: JsonRequired] ServerNameServers NameServers,
-    ServerCredentialClears? Clears = null);
+    ServerCredentialClears? Clears = null,
+    IReadOnlyDictionary<string, string>? PluginSettings = null,
+    IReadOnlyList<string>? ClearedPluginSettings = null);

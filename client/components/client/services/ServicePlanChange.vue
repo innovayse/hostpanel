@@ -67,7 +67,7 @@ import { clientInvoicePayPath } from '~/constants/clientRoutes'
 import { useServicePlanChangeStore } from '~/stores/serviceplanchange'
 import { ServiceChangeStatus } from '~/types/servicechangestatus'
 import { ServiceChangeType } from '~/types/servicechangetype'
-import type { ServicePlanChangeOption } from '~/types/serviceplanchangeoption'
+import type { ServicePlanChangeOption, ServicePlanChangeOptionLine } from '~/types/serviceplanchangeoption'
 import { formatCurrency } from '~/utils/formatCurrency'
 
 /** Props of ServicePlanChange. */
@@ -120,16 +120,49 @@ const selectedProductId = ref<number | null>(null)
 const money = (amount: number, code: string): string => formatCurrency(amount, { code })
 
 /**
- * The line under a plan's name: upgrade or downgrade, the prorated amount and the new price.
+ * Names one configurable option with its value and amount, e.g. "Disk: 50 GB x2 (5.00 USD)".
+ *
+ * @param line - The option.
+ * @param code - ISO 4217 code of the currency.
+ * @returns The option as the client reads it.
+ */
+const optionLabel = (line: ServicePlanChangeOptionLine, code: string): string => {
+  const value = line.textValue ?? line.optionName
+  const quantity = line.quantity > 1 ? ` x${line.quantity}` : ''
+  const name = value ? `${line.groupName}: ${value}${quantity}` : `${line.groupName}${quantity}`
+  return `${name} (${money(line.recurringAmount, code)})`
+}
+
+/**
+ * The line under a plan's name: upgrade or downgrade, the prorated amount and the new price, then the
+ * configurable options the move keeps at the plan's prices and the ones it drops.
  *
  * @param option - The plan.
  * @returns The sentence.
  */
-const optionDescription = (option: ServicePlanChangeOption): string =>
-  t(OPTION_KEYS[option.type], {
-    amount: money(option.prorationAmount, option.currencyCode),
-    price: money(option.newRecurringAmount, option.currencyCode),
-  })
+const optionDescription = (option: ServicePlanChangeOption): string => {
+  const parts = [
+    t(OPTION_KEYS[option.type], {
+      amount: money(option.prorationAmount, option.currencyCode),
+      price: money(option.newRecurringAmount, option.currencyCode),
+    }),
+  ]
+  if (option.carriedOptions.length > 0) {
+    parts.push(
+      t('client.services.planChangeOptionsKept', {
+        options: option.carriedOptions.map((line) => optionLabel(line, option.currencyCode)).join(', '),
+      }),
+    )
+  }
+  if (option.droppedOptions.length > 0) {
+    parts.push(
+      t('client.services.planChangeOptionsDropped', {
+        options: option.droppedOptions.map((line) => optionLabel(line, option.currencyCode)).join(', '),
+      }),
+    )
+  }
+  return parts.join(' ')
+}
 
 /**
  * Sends the chosen plan.

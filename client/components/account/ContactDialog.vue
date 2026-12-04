@@ -51,6 +51,7 @@
           :label="$t('client.profile.phone')"
           :placeholder="$t('client.account.placeholders.phone')"
           :error="fieldErrors.phone"
+          :hint="phoneNeedsUpdate ? $t('client.profile.phoneNeedsUpdate') : undefined"
           size="sm"
           class="sm:col-span-2"
         />
@@ -99,6 +100,7 @@ import type { AccountContactInput } from '~/types/accountcontactinput'
 import { ContactType } from '~/types/contacttype'
 import { ContactDialogMode } from '~/types/contactdialogmode'
 import { ContactSaveOutcome } from '~/types/contactsaveoutcome'
+import { needsPhoneUpdate } from '~/utils/storedPhone'
 
 /** Props of {@link ContactDialog}. */
 interface Props {
@@ -133,6 +135,9 @@ const mode = computed<ContactDialogMode>(() => props.contact === null ? ContactD
 
 /** Convenience flag for the template's title. */
 const isAdd = computed<boolean>(() => mode.value === ContactDialogMode.Add)
+
+/** Whether the edited contact's stored phone is a legacy value the server could not read; saving is not blocked. */
+const phoneNeedsUpdate = computed<boolean>(() => needsPhoneUpdate(props.contact?.phone))
 
 /**
  * The draft of the contact's fields. Text fields hold empty strings rather than null so the

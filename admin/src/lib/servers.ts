@@ -267,6 +267,19 @@ export const isPluginServer = (server: Pick<ServerDto, 'module'>, modules: reado
   modules.some(option => option.source === ServerModuleSource.Plugin && option.id.toLowerCase() === server.module.toLowerCase())
 
 /**
+ * Whether a product on these servers may provision reseller accounts: the group holds at least one server and the plugin that serves
+ * each server's module declares reseller support. The API checks the same rule and refuses a product that breaks it.
+ *
+ * @param servers - The servers of the product's group.
+ * @param modules - The module options the API declares.
+ * @returns True when every server's module is served by a plugin with reseller support.
+ */
+export const supportsReseller = (servers: readonly Pick<ServerDto, 'module'>[], modules: readonly ServerModuleOptionDto[]): boolean =>
+  servers.length > 0
+  && servers.every(server => modules.some(option =>
+    option.source === ServerModuleSource.Plugin && option.supportsReseller === true && option.id.toLowerCase() === server.module.toLowerCase()))
+
+/**
  * The server to ask for the plans and images of a group's platform: the first one whose module a plugin declares.
  *
  * @param servers - The servers of a group.
@@ -277,7 +290,15 @@ export const platformServerOf = (servers: readonly Pick<ServerDto, 'id' | 'modul
   servers.find(server => isPluginServer(server, modules))?.id ?? null
 
 /**
- * The words of a plan: its name, then the processors, the memory and the disk the platform reported.
+ * The name people see for a plan: its display name when the platform gives one, else its name (the value a product stores).
+ *
+ * @param plan - The plan.
+ * @returns The name to show.
+ */
+export const virtualServerPlanName = (plan: Pick<VirtualServerPlanDto, 'name' | 'displayName'>): string => plan.displayName || plan.name
+
+/**
+ * The words of a plan: its shown name, then the processors, the memory and the disk the platform reported.
  *
  * @param plan - The plan.
  * @param locale - Locale code the sizes are written in.
@@ -285,7 +306,7 @@ export const platformServerOf = (servers: readonly Pick<ServerDto, 'id' | 'modul
  */
 export const virtualServerPlanLabel = (plan: VirtualServerPlanDto, locale: string): string =>
   joinParts([
-    plan.name,
+    virtualServerPlanName(plan),
     plan.cpuCores === null ? null : translate('servers.remote.planCpu', { count: plan.cpuCores }),
     plan.memoryBytes === null ? null : translate('servers.remote.planMemory', { size: formatSizeBytes(plan.memoryBytes, locale) }),
     plan.diskBytes === null ? null : translate('servers.remote.planDisk', { size: formatSizeBytes(plan.diskBytes, locale) }),

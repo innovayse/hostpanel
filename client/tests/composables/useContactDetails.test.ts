@@ -15,12 +15,14 @@ import { stubLocale } from '~/tests/helpers/runtimeStubs'
 const { replies } = usePortalSettingsServer()
 
 describe('useContactDetails', () => {
-  it('builds the phone, Telegram and WhatsApp links from the configured values', async () => {
+  it('builds the phone link and reads the contact channels from the configured values', async () => {
     await loadPortalSettings(replies, {
       [PortalSettingKey.ContactEmail]: 'hello@acme.test',
       [PortalSettingKey.ContactPhone]: '+1 (555) 010-200',
-      [PortalSettingKey.ContactTelegram]: '@acme',
-      [PortalSettingKey.ContactWhatsapp]: '+1 555 010 200',
+      [PortalSettingKey.ContactChannels]: JSON.stringify([
+        { label: ' Chat with us ', icon: 'chat', url: 'https://chat.example.test/acme', hint: 'We reply within an hour' },
+        { label: 'Write', icon: 'mail', url: 'mailto:hello@acme.test' },
+      ]),
       [PortalSettingKey.ContactAddress]: '1 Example Street',
       [PortalSettingKey.ContactMapUrl]: 'https://maps.example.test/embed',
     })
@@ -30,8 +32,10 @@ describe('useContactDetails', () => {
     expect(details.email.value).toBe('hello@acme.test')
     expect(details.phone.value).toBe('+1 (555) 010-200')
     expect(details.phoneLink.value).toBe('+1555010200')
-    expect(details.telegramUrl.value).toBe('https://t.me/acme')
-    expect(details.whatsappUrl.value).toBe('https://wa.me/1555010200')
+    expect(details.channels.value).toEqual([
+      { label: 'Chat with us', icon: 'chat', url: 'https://chat.example.test/acme', hint: 'We reply within an hour', external: true },
+      { label: 'Write', icon: 'mail', url: 'mailto:hello@acme.test', hint: '', external: false },
+    ])
     expect(details.address.value).toBe('1 Example Street')
     expect(details.mapUrl.value).toBe('https://maps.example.test/embed')
   })
@@ -43,8 +47,7 @@ describe('useContactDetails', () => {
 
     expect(details.email.value).toBe('')
     expect(details.phoneLink.value).toBe('')
-    expect(details.telegramUrl.value).toBe('')
-    expect(details.whatsappUrl.value).toBe('')
+    expect(details.channels.value).toEqual([])
     expect(details.address.value).toBe('')
     expect(details.mapUrl.value).toBe('')
   })

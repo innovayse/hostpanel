@@ -108,6 +108,8 @@ export enum ServiceAction {
   PanelLogin = 'panel-login',
   /** The service invoices. */
   Invoices = 'invoices',
+  /** Reinstalls the account from its package. */
+  Reinstall = 'reinstall',
   /** Changes the plan. */
   PlanChange = 'plan-change',
   /** The plans it can change to. */

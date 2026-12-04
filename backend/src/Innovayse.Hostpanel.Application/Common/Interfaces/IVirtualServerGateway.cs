@@ -50,15 +50,18 @@ public interface IVirtualServerGateway
     /// <returns>A task that completes when the server is active again.</returns>
     public Task UnsuspendAsync(UnsuspendAccountOrder req, CancellationToken ct);
 
-    /// <summary>Permanently removes a virtual server; one the platform no longer has is success, so a retry is safe.</summary>
+    /// <summary>
+    /// Removes a virtual server, or has the platform remove it later when it can only cancel the contract. One the platform no longer
+    /// has is success, so a retry is safe. The caller never repeats a terminate whose answer it has recorded.
+    /// </summary>
     /// <param name="req">The service, the platform's reference for the server and the reason.</param>
     /// <param name="ct">Cancellation token.</param>
     /// <exception cref="Innovayse.Hostpanel.Domain.DomainRuleException">
     /// Thrown with the platform's code when it does not support the action or refuses, and with <c>PANEL_PLUGIN_UNAVAILABLE</c> when
     /// the plugin cannot be used.
     /// </exception>
-    /// <returns>A task that completes when the server is removed.</returns>
-    public Task TerminateAsync(TerminateAccountOrder req, CancellationToken ct);
+    /// <returns>When the platform removes the server, or no date when it is removed already.</returns>
+    public Task<AccountTermination> TerminateAsync(TerminateAccountOrder req, CancellationToken ct);
 
     /// <summary>Moves a virtual server to another plan; one already on the plan is success, so a retry is safe.</summary>
     /// <param name="req">The service, the platform's reference for the server and the name of the new plan.</param>
@@ -79,6 +82,19 @@ public interface IVirtualServerGateway
     /// </exception>
     /// <returns>A task that completes when the platform did the work, found it done or accepted it.</returns>
     public Task PowerAsync(VirtualServerPowerOrder req, CancellationToken ct);
+
+    /// <summary>
+    /// Cuts the power of a virtual server at once, without letting the guest shut down; one already off is success, so a retry is safe.
+    /// <see cref="PowerAsync"/> with <see cref="VirtualServerPowerAction.Stop"/> is the graceful shutdown.
+    /// </summary>
+    /// <param name="req">The service and the platform's reference for the server.</param>
+    /// <param name="ct">Cancellation token.</param>
+    /// <exception cref="Innovayse.Hostpanel.Domain.DomainRuleException">
+    /// Thrown with <c>PANEL_OPERATION_NOT_SUPPORTED</c> when the plugin does not declare the capability, with the platform's code when it
+    /// does not have the server or refuses, and with <c>PANEL_PLUGIN_UNAVAILABLE</c> when the plugin cannot be used.
+    /// </exception>
+    /// <returns>A task that completes when the platform did the work, found it done or accepted it.</returns>
+    public Task PowerOffAsync(VirtualServerOrder req, CancellationToken ct);
 
     /// <summary>Reinstalls a virtual server from an image, which erases its disk. Not idempotent: every call erases the disk again.</summary>
     /// <param name="req">The service, the platform's reference for the server, the image and the root password to set.</param>
@@ -138,6 +154,15 @@ public interface IVirtualServerGateway
     /// </exception>
     /// <returns>The plans, each listed once.</returns>
     public Task<IReadOnlyList<VirtualServerPlanDto>> ListPlansAsync(CancellationToken ct);
+
+    /// <summary>Lists the locations a virtual server on this platform can be created in, with the plans each one offers when the platform says.</summary>
+    /// <param name="ct">Cancellation token.</param>
+    /// <exception cref="Innovayse.Hostpanel.Domain.DomainRuleException">
+    /// Thrown with <c>PANEL_OPERATION_NOT_SUPPORTED</c> when the plugin does not declare the location catalogue or says it cannot list,
+    /// with the platform's refusal code when it refuses, and with <c>PANEL_PLUGIN_UNAVAILABLE</c> when the plugin cannot be used.
+    /// </exception>
+    /// <returns>The locations, each listed once.</returns>
+    public Task<IReadOnlyList<VirtualServerLocationDto>> ListLocationsAsync(CancellationToken ct);
 
     /// <summary>Lists every virtual server the platform holds, for reconciling the host's services against it. Read only.</summary>
     /// <param name="ct">Cancellation token.</param>

@@ -5,7 +5,8 @@
  * State lives in the calling component's scope, not in a store: the one-time root password a
  * rebuild or a reset answers with must not outlive the screen that shows it, so it is cleared when
  * the scope ends and is never written to a store, to storage, to the address or to a log. The same
- * holds for the console address, which is opened at once and kept nowhere.
+ * holds for the console address, which is opened at once and kept nowhere, and for a console endpoint's password, which is
+ * kept for one showing and cleared with the scope.
  *
  * Call it from `setup`; it registers its own cleanup with the current effect scope.
  *
@@ -16,7 +17,9 @@ import { computed, onScopeDispose, readonly, ref } from 'vue'
 import { useClientApi } from '~/composables/apis/useClientApi'
 import { apiErrorCode, apiErrorMessage, PortalErrorCode } from '~/lib/errorHandler'
 import { ActionOutcome } from '~/types/actionoutcome'
-import type { VirtualServerCapabilities, VirtualServerImage, VirtualServerUsage } from '~/types/virtualserver'
+import type {
+  ServerPowerAction, VirtualServerCapabilities, VirtualServerConsoleEndpoint, VirtualServerImage, VirtualServerUsage
+} from '~/types/virtualserver'
 import { VirtualServerAction } from '~/types/virtualserver'
 
 /** The features of the window opened onto the console: no `window.opener`, no `Referer`. */
@@ -51,6 +54,9 @@ export const useMyServerActions = (serviceId: string) => {
   /** The new root password of the last rebuild or reset, until dismissed; kept nowhere else. */
   const rootPassword = ref<string | null>(null)
 
+  /** The host, port and password of the last console opened in endpoint form, until dismissed; kept nowhere else. */
+  const consoleEndpoint = ref<VirtualServerConsoleEndpoint | null>(null)
+
   /** The API's sentence when the last action was refused. */
   const error = ref('')
 
@@ -79,6 +85,7 @@ export const useMyServerActions = (serviceId: string) => {
     [VirtualServerAction.Start]: isOffered(VirtualServerAction.Start),
     [VirtualServerAction.Stop]: isOffered(VirtualServerAction.Stop),
     [VirtualServerAction.Reboot]: isOffered(VirtualServerAction.Reboot),
+    [VirtualServerAction.ForcePowerOff]: isOffered(VirtualServerAction.ForcePowerOff),
     [VirtualServerAction.Rebuild]: isOffered(VirtualServerAction.Rebuild),
     [VirtualServerAction.ResetRootPassword]: isOffered(VirtualServerAction.ResetRootPassword),
     [VirtualServerAction.Console]: isOffered(VirtualServerAction.Console),
@@ -87,6 +94,9 @@ export const useMyServerActions = (serviceId: string) => {
 
   /** Whether the service is a virtual server the client may control or watch. */
   const isVirtualServer = computed(() => capabilities.value?.isVirtualServer === true)
+
+  /** Whether the server has no root password and is reached only with the SSH key it was ordered with. */
+  const sshKeyOnly = computed(() => capabilities.value?.sshKeyOnly === true)
 
   /** Whether live usage may be read. */
   const canViewUsage = computed(() => offered.value[VirtualServerAction.Usage])
@@ -176,11 +186,11 @@ export const useMyServerActions = (serviceId: string) => {
   /**
    * Runs a power action and, when it worked, reads the usage again to show the new state.
    *
-   * @param action - Start, stop or reboot.
+   * @param action - Start, stop, reboot or force power off.
    * @returns How the attempt ended.
    */
   const power = async (
-    action: VirtualServerAction.Start | VirtualServerAction.Stop | VirtualServerAction.Reboot
+    action: ServerPowerAction
   ): Promise<ActionOutcome> => {
     const outcome = await perform(action, async () => {
       await api.runServerPowerAction(serviceId, action)
@@ -199,11 +209,18 @@ export const useMyServerActions = (serviceId: string) => {
   const start = (): Promise<ActionOutcome> => power(VirtualServerAction.Start)
 
   /**
-   * Powers the server off.
+   * Shuts the server down gracefully.
    *
    * @returns How the attempt ended.
    */
   const stop = (): Promise<ActionOutcome> => power(VirtualServerAction.Stop)
+
+  /**
+   * Cuts the server's power at once, without a guest shutdown. Only offered when the plugin supports it and the product allows it.
+   *
+   * @returns How the attempt ended.
+   */
+  const forcePowerOff = (): Promise<ActionOutcome> => power(VirtualServerAction.ForcePowerOff)
 
   /**
    * Restarts the server.
@@ -241,17 +258,31 @@ export const useMyServerActions = (serviceId: string) => {
     })
 
   /**
-   * Opens the one-time web console in a new window. The address is used for that one call and kept nowhere.
+   * Opens the console. The address form opens in a new window at once and is kept nowhere; the endpoint form (host, port and
+   * password to connect to with a client of the reader's own) is kept for one showing, until dismissed or the scope ends.
    *
    * @returns How the attempt ended.
    */
   const openConsole = (): Promise<ActionOutcome> =>
     perform(VirtualServerAction.Console, async () => {
-      const { url } = await api.openServerConsole(serviceId)
-      if (!disposed) {
+      const { url, endpoint } = await api.openServerConsole(serviceId)
+      if (disposed) {
+        return
+      }
+      consoleEndpoint.value = endpoint ?? null
+      if (url) {
         window.open(url, '_blank', CONSOLE_WINDOW_FEATURES)
       }
     })
+
+  /**
+   * Forgets the console endpoint, and its password, on screen.
+   *
+   * @returns Nothing.
+   */
+  const dismissConsoleEndpoint = (): void => {
+    consoleEndpoint.value = null
+  }
 
   /**
    * Forgets the root password on screen.
@@ -265,11 +296,13 @@ export const useMyServerActions = (serviceId: string) => {
   onScopeDispose(() => {
     disposed = true
     rootPassword.value = null
+    consoleEndpoint.value = null
   })
 
   return {
     capabilities,
     isVirtualServer,
+    sshKeyOnly,
     canViewUsage,
     offered,
     usage,
@@ -277,6 +310,7 @@ export const useMyServerActions = (serviceId: string) => {
     usageLoading,
     images,
     rootPassword: readonly(rootPassword),
+    consoleEndpoint: readonly(consoleEndpoint),
     error,
     running,
     loadCapabilities,
@@ -284,10 +318,12 @@ export const useMyServerActions = (serviceId: string) => {
     loadImages,
     start,
     stop,
+    forcePowerOff,
     reboot,
     rebuild,
     resetRootPassword,
     openConsole,
-    dismissRootPassword
+    dismissRootPassword,
+    dismissConsoleEndpoint
   }
 }

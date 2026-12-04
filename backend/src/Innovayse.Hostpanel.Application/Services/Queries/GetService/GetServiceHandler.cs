@@ -83,10 +83,11 @@ public sealed class GetServiceHandler
             svc.AllowedStatuses,
             svc.CreatedAt,
             svc.TerminatedAt,
+            svc.PlatformRemovalScheduledAt,
             svc.AdminNotes,
             svc.ServerId,
             assignedServer,
-            new ServiceAccountDto(svc.DedicatedIp, svc.Username, svc.Password, svc.ProvisioningRef),
+            new ServiceAccountDto(svc.DedicatedIp, svc.Username, svc.Password, svc.ProvisioningRef, svc.SshKeyOnly, svc.SshPublicKey),
             new ServiceBillingTermsDto(
                 svc.Quantity,
                 svc.FirstPaymentAmount,
@@ -104,7 +105,9 @@ public sealed class GetServiceHandler
                 svc.AutoTerminateReason),
             svc.TrialStatus,
             svc.TrialEndsAt,
-            svc.TrialDaysLeft(_clock.UtcNow));
+            svc.TrialDaysLeft(_clock.UtcNow),
+            svc.LocationId,
+            svc.LicenceBinding);
 
         return Result<ServiceDetailDto>.Success(dto);
     }

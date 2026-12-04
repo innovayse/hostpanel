@@ -188,10 +188,140 @@ public sealed class ProductOptionGroup : BaseEntity, IAggregateRoot
 
     /// <summary>Removes one of the group's options.</summary>
     /// <param name="optionId">The option to remove.</param>
-    /// <exception cref="DomainRuleException">The group has no such option.</exception>
+    /// <remarks>
+    /// A required group cannot lose its last option: a group with no option is not offered to a client,
+    /// so it would silently stop being required. Make the group optional first, or delete it.
+    /// </remarks>
+    /// <exception cref="DomainRuleException">
+    /// The group has no such option, or it is the last option of a required group
+    /// (<see cref="ProductsErrors.ProductOptionRequiredNeedsOption"/>).
+    /// </exception>
     public void RemoveOption(int optionId)
     {
-        _options.Remove(FindOption(optionId));
+        var option = FindOption(optionId);
+
+        if (IsRequired && _options.Count == 1)
+        {
+            throw new DomainRuleException(
+                ProductsErrors.ProductOptionRequiredNeedsOption,
+                "A required group must keep at least one option.");
+        }
+
+        _options.Remove(option);
+    }
+
+    /// <summary>Checks a client's answer to this group and snapshots what it chose.</summary>
+    /// <remarks>
+    /// <list type="bullet">
+    /// <item>A dropdown or radio answer names one of the group's options, and nothing else.</item>
+    /// <item>A checkbox answer names the group's option to switch it on, or none to leave it off.</item>
+    /// <item>A quantity answer gives an amount within the group's range; zero takes nothing.</item>
+    /// <item>A text answer gives a value of at most <see cref="ChosenProductOption.TextMaxLength"/> characters; blank takes nothing.</item>
+    /// </list>
+    /// A required group must take something: a checkbox switched on, a non-blank text. A required quantity group is
+    /// answered by any amount in its range, the range being where the admin sets the least amount.
+    /// </remarks>
+    /// <param name="answer">The client's answer, which must name this group.</param>
+    /// <returns>The choice, or <see langword="null"/> when the answer takes nothing.</returns>
+    /// <exception cref="DomainRuleException">
+    /// <see cref="ProductsErrors.ProductOptionAnswerInvalid"/> when the answer does not fit the group.
+    /// </exception>
+    public ChosenProductOption? Answer(ProductOptionAnswer answer)
+    {
+        ArgumentNullException.ThrowIfNull(answer);
+
+        if (answer.GroupId != Id)
+        {
+            throw ProductOptionSelection.Invalid($"The answer names group {answer.GroupId}, not group {Id}.");
+        }
+
+        if ((Type != ProductOptionType.Quantity && answer.Quantity is not null)
+            || (Type != ProductOptionType.Text && answer.Text is not null))
+        {
+            throw ProductOptionSelection.Invalid($"A {Type} group takes no quantity or text.");
+        }
+
+        var option = answer.OptionId is { } optionId
+            ? _options.FirstOrDefault(o => o.Id == optionId)
+                ?? throw ProductOptionSelection.Invalid($"Group {Id} has no option {optionId}.")
+            : null;
+
+        return Type switch
+        {
+            ProductOptionType.Dropdown or ProductOptionType.Radio => AnswerList(option),
+            ProductOptionType.Checkbox => AnswerCheckbox(option),
+            ProductOptionType.Quantity => AnswerQuantity(answer.Quantity),
+            ProductOptionType.Text => AnswerText(answer.Text),
+            _ => throw ProductOptionSelection.Invalid($"Group {Id} has an unknown type {Type}."),
+        };
+    }
+
+    /// <summary>Checks a dropdown or radio answer, which must name one of the group's options.</summary>
+    /// <param name="option">The option named, or <see langword="null"/> when none was.</param>
+    /// <returns>The choice of that option.</returns>
+    private ChosenProductOption AnswerList(ProductOption? option)
+    {
+        if (option is null)
+        {
+            throw ProductOptionSelection.Invalid($"Group {Id} needs one of its options.");
+        }
+
+        return new ChosenProductOption(this, option, 1, null);
+    }
+
+    /// <summary>Checks a checkbox answer: the group's option switches it on, none leaves it off.</summary>
+    /// <param name="option">The option named, or <see langword="null"/> for off.</param>
+    /// <returns>The choice, or <see langword="null"/> when left off.</returns>
+    private ChosenProductOption? AnswerCheckbox(ProductOption? option)
+    {
+        if (option is not null)
+        {
+            return new ChosenProductOption(this, option, 1, null);
+        }
+
+        if (IsRequired)
+        {
+            throw ProductOptionSelection.Invalid($"Group {Id} must be switched on.");
+        }
+
+        return null;
+    }
+
+    /// <summary>Checks the amount of a quantity answer.</summary>
+    /// <param name="quantity">The amount entered.</param>
+    /// <returns>The choice of the group's option at that amount, or <see langword="null"/> for zero.</returns>
+    private ChosenProductOption? AnswerQuantity(int? quantity)
+    {
+        if (quantity is not { } amount || amount < MinQuantity || amount > MaxQuantity)
+        {
+            throw ProductOptionSelection.Invalid($"Group {Id} takes an amount from {MinQuantity} to {MaxQuantity}.");
+        }
+
+        return amount == 0 ? null : new ChosenProductOption(this, _options.FirstOrDefault(), amount, null);
+    }
+
+    /// <summary>Checks the value of a text answer.</summary>
+    /// <param name="text">The value typed.</param>
+    /// <returns>The choice carrying the trimmed value, or <see langword="null"/> for a blank one.</returns>
+    private ChosenProductOption? AnswerText(string? text)
+    {
+        var trimmed = text?.Trim();
+        if (string.IsNullOrEmpty(trimmed))
+        {
+            if (IsRequired)
+            {
+                throw ProductOptionSelection.Invalid($"Group {Id} needs a value.");
+            }
+
+            return null;
+        }
+
+        if (trimmed.Length > ChosenProductOption.TextMaxLength || trimmed.Any(char.IsControl))
+        {
+            throw ProductOptionSelection.Invalid($"Group {Id} takes at most {ChosenProductOption.TextMaxLength} printable characters.");
+        }
+
+        return new ChosenProductOption(this, _options.FirstOrDefault(), 1, trimmed);
     }
 
     /// <summary>Checks the fields shared by creation and update, then writes them.</summary>

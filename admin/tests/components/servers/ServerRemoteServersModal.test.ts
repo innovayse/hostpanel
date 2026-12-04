@@ -9,6 +9,7 @@ import type { VirtualServerReconciliationRowDto } from '@/types/server'
 import { VirtualServerLinkState, VirtualServerRemoteStatus } from '@/types/serverenums'
 import { callOf, json, problem, stubFetch } from '../../helpers/fetch'
 import { mountWithApp } from '../../helpers/mount'
+import { stubRouteTable } from '../../helpers/routes'
 
 /** One server of each state. */
 const ROWS: VirtualServerReconciliationRowDto[] = [
@@ -54,6 +55,25 @@ describe('ServerRemoteServersModal', () => {
     expect(wrapper.get('[data-testid="server-remote-row-vm-1"]').text()).toContain('Small')
     expect(wrapper.get('[data-testid="server-remote-row-vm-2"]').text()).toContain('Suspended')
     expect(wrapper.get('[data-testid="server-remote-row-vm-3"]').text()).toContain('vm-3')
+  })
+
+  it('shows the display name of a server\'s plan, and the plan as listed when the platform gives none', async () => {
+    stubRouteTable({
+      'GET /admin/servers/4/virtual-server/remote-servers': () => json([
+        { ...ROWS[0], plan: 'plan-17' },
+        { ...ROWS[1], plan: 'plan-99' },
+      ]),
+      'GET /admin/servers/4/virtual-server/plans': () => json([
+        { name: 'plan-17', displayName: 'Small', cpuCores: null, memoryBytes: null, diskBytes: null },
+        { name: 'plan-99', displayName: null, cpuCores: null, memoryBytes: null, diskBytes: null },
+      ]),
+      'GET /admin/servers/4/virtual-server/images': () => json([]),
+    })
+    const wrapper = await mountDialog()
+
+    expect(wrapper.get('[data-testid="server-remote-row-vm-1"]').text()).toContain('Small')
+    expect(wrapper.get('[data-testid="server-remote-row-vm-1"]').text()).not.toContain('plan-17')
+    expect(wrapper.get('[data-testid="server-remote-row-vm-2"]').text()).toContain('plan-99')
   })
 
   it('draws a loader until the platform answers', async () => {

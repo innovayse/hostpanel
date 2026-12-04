@@ -25,6 +25,7 @@ import { InvoiceTransactionType } from '@/types/invoice'
 import type { InvoiceDetail, InvoiceTransaction } from '@/types/invoice'
 import { UiTableDensity } from '@/utils/ui/injection'
 import { UiHeadingVariant, UiTextTone } from '@/utils/ui/text'
+import { UiTone } from '@/utils/ui/tone'
 
 /** Names a stored payment method: a built-in one translated, a gateway plugin's id by the plugin's name. */
 const { paymentMethodLabel, loadPaymentMethodNames } = usePluginsStore()
@@ -46,6 +47,36 @@ const allTransactions = computed<InvoiceTransaction[]>(() => props.invoice.trans
 const payments = computed<InvoiceTransaction[]>(() =>
   allTransactions.value.filter((transaction) => transaction.type === InvoiceTransactionType.Payment),
 )
+
+/**
+ * Identifies a payment by its gateway and its reference there; the two parts are joined by a character neither can contain.
+ *
+ * @param transaction - The payment, or the reversal that names it.
+ * @returns The key a reversal and the payment it reverses share.
+ */
+const paymentKey = (transaction: InvoiceTransaction): string => `${transaction.gateway}\u0000${transaction.transactionId}`
+
+/**
+ * The payments the gateway took back: a reversal row carries the gateway and the reference of the payment it reverses,
+ * so a payment is marked when a reversal with the same gateway and reference exists.
+ */
+const reversedPaymentKeys = computed<Set<string>>(
+  () =>
+    new Set(
+      allTransactions.value
+        .filter((transaction) => transaction.type === InvoiceTransactionType.Reversal && transaction.transactionId)
+        .map(paymentKey),
+    ),
+)
+
+/**
+ * Whether a payment was reversed by its gateway afterwards.
+ *
+ * @param payment - The payment.
+ * @returns True when a reversal of it exists.
+ */
+const isReversed = (payment: InvoiceTransaction): boolean =>
+  !!payment.transactionId && reversedPaymentKeys.value.has(paymentKey(payment))
 
 </script>
 
@@ -75,7 +106,14 @@ const payments = computed<InvoiceTransaction[]>(() =>
           <UiTableCell>{{ paymentMethodLabel(transaction.gateway) }}</UiTableCell>
           <UiTableCell muted>{{ transaction.transactionId || EMPTY_VALUE }}</UiTableCell>
           <UiTableCell numeric>
-            <UiText :tone="UiTextTone.Success">{{ formatPlainAmount(transaction.amount, invoice.currency) }}</UiText>
+            <UiText :tone="isReversed(transaction) ? UiTextTone.Muted : UiTextTone.Success">{{
+              formatPlainAmount(transaction.amount, invoice.currency)
+            }}</UiText>
+            <UiBadge
+              v-if="isReversed(transaction)"
+              :tone="UiTone.Danger"
+              data-testid="billing-invoice-payment-reversed"
+            >{{ t('billing.invoiceTransactions.reversed') }}</UiBadge>
           </UiTableCell>
           <UiTableCell numeric muted>{{ formatPlainAmount(transaction.fees, invoice.currency) }}</UiTableCell>
         </UiTableRow>

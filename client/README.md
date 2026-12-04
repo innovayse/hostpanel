@@ -35,7 +35,7 @@ yarn build && yarn preview
 ```
 
 Copy `.env.example` to `.env`. The client holds no credential for an external service: the contact
-form posts to the API, which sends the mail and the chat message (`EMAIL_TO`, `TELEGRAM_*` live in
+form posts to the API, which sends the mail and hands the enquiry to any installed notification plugin (`EMAIL_TO` lives in
 `docker/.env`). `BILLING_PORTAL_URL` is the address of the billing portal that the
 "add a payment method" and "announcements" links point at; leave it unset and those links are
 hidden. In a deployed image the same value is read as `NUXT_PUBLIC_BILLING_PORTAL_URL`.

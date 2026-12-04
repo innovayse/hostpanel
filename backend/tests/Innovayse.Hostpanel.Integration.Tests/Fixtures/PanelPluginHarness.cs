@@ -1,5 +1,6 @@
 using System.Security.Cryptography;
 using Hostpanel.Sdk.Plugins.Enums;
+using Hostpanel.Sdk.Plugins.Licences;
 using Hostpanel.Sdk.Plugins.Manifest;
 using Hostpanel.Sdk.Plugins.Provisioning;
 using Hostpanel.Sdk.Plugins.VirtualServers;
@@ -71,6 +72,9 @@ internal sealed class PanelPluginHarness : IDisposable
         Db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
     }
 
+    /// <summary>Gets what a <see cref="FakeLicencePlugin"/> answers for the harness's server, and what it received.</summary>
+    public FakeLicenceScript LicenceScript => FakeLicenceScript.Of(Server.Name);
+
     /// <summary>Gets the installed plugin's id.</summary>
     public string PluginId { get; }
 
@@ -133,9 +137,29 @@ internal sealed class PanelPluginHarness : IDisposable
             capabilities.Add(PluginCapabilities.VirtualServer);
         }
 
+        if (typeof(ILicenceProviderPlugin).IsAssignableFrom(implementation))
+        {
+            capabilities.Add(PluginCapabilities.Licence);
+        }
+
         if (typeof(IVirtualServerListPlugin).IsAssignableFrom(implementation))
         {
             capabilities.Add(PluginCapabilities.VirtualServerList);
+        }
+
+        if (typeof(IVirtualServerLocationPlugin).IsAssignableFrom(implementation))
+        {
+            capabilities.Add(PluginCapabilities.VirtualServerLocations);
+        }
+
+        if (typeof(IVirtualServerPowerOffPlugin).IsAssignableFrom(implementation))
+        {
+            capabilities.Add(PluginCapabilities.VirtualServerPowerOff);
+        }
+
+        if (typeof(IVirtualServerScheduledTerminatePlugin).IsAssignableFrom(implementation))
+        {
+            capabilities.Add(PluginCapabilities.VirtualServerScheduledTerminate);
         }
 
         if (typeof(IProvisioningPanelLoginPlugin).IsAssignableFrom(implementation))
@@ -172,6 +196,7 @@ internal sealed class PanelPluginHarness : IDisposable
 
         var script = FakePanelScript.Register(server.Name);
         var virtualServerScript = FakeVirtualServerScript.Register(server.Name);
+        FakeLicenceScript.Register(server.Name);
         var activator = PluginActivationTestSeeds.Activator(factory, db, scope.ServiceProvider, registry);
         return new PanelPluginHarness(scope, pluginId, module, server, script, virtualServerScript, registry, activator);
     }
@@ -260,12 +285,41 @@ internal sealed class PanelPluginHarness : IDisposable
             NullLoggerFactory.Instance);
     }
 
-    /// <summary>Builds the router over the harness's real panel factory and virtual server factory.</summary>
+    /// <summary>Builds the gateway the host's licence factory would hand out for the stored server.</summary>
+    /// <param name="logger">The logger the gateway writes to, or <see langword="null"/> to discard what it writes.</param>
+    /// <returns>A gateway that reaches the plugin through the real caller.</returns>
+    public PanelPluginLicenceGateway LicenceGateway(ILogger<PanelPluginLicenceGateway>? logger = null)
+    {
+        return new PanelPluginLicenceGateway(
+            PluginId,
+            Connection,
+            Caller,
+            new PanelConnectionReader(Db),
+            _references,
+            logger ?? NullLogger<PanelPluginLicenceGateway>.Instance);
+    }
+
+    /// <summary>Builds the licence gateway factory over the harness's registry, activator and caller.</summary>
+    /// <param name="resolver">The resolver to use instead of the harness's own, or null.</param>
+    /// <returns>The factory.</returns>
+    public LicenceGatewayFactory LicenceFactory(ServerModulePluginResolver? resolver = null)
+    {
+        return new LicenceGatewayFactory(
+            resolver ?? Resolver,
+            Registry,
+            Activator,
+            Caller,
+            new PanelConnectionReader(Db),
+            _references,
+            NullLoggerFactory.Instance);
+    }
+
+    /// <summary>Builds the router over the harness's real panel factory, virtual server factory and licence factory.</summary>
     /// <param name="resolver">The resolver to use instead of the harness's own, or null.</param>
     /// <returns>The router the provisioning handlers call.</returns>
     public ServiceProvisioningRouter Router(ServerModulePluginResolver? resolver = null)
     {
-        return new ServiceProvisioningRouter(resolver ?? Resolver, Factory(resolver: resolver), GatewayFactory(resolver));
+        return new ServiceProvisioningRouter(resolver ?? Resolver, Factory(resolver: resolver), GatewayFactory(resolver), LicenceFactory(resolver));
     }
 
     /// <summary>Builds the host's provisioning factory over the harness's registry, activator and caller.</summary>
@@ -275,7 +329,6 @@ internal sealed class PanelPluginHarness : IDisposable
     public ProvisioningProviderFactory Factory(ProvisioningOptions? options = null, ServerModulePluginResolver? resolver = null)
     {
         return new ProvisioningProviderFactory(
-            _scope.ServiceProvider.GetRequiredService<IHttpClientFactory>(),
             NullLoggerFactory.Instance,
             Options.Create(options ?? new ProvisioningOptions()),
             resolver ?? Resolver,

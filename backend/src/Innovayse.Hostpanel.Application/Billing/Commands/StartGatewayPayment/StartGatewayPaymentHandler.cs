@@ -73,6 +73,9 @@ public sealed class StartGatewayPaymentHandler
     /// <summary>Ends the consent of the session this attempt replaces.</summary>
     private readonly UnboundConsentRevoker _consents;
 
+    /// <summary>Picks the currency and rate a gateway charges when it cannot charge the invoice currency.</summary>
+    private readonly GatewayCurrencyConversion _conversion;
+
     /// <summary>Initializes the handler.</summary>
     /// <param name="context">The module's data context.</param>
     /// <param name="pluginResolver">Resolves the configured payment plugin for a module id.</param>
@@ -85,6 +88,7 @@ public sealed class StartGatewayPaymentHandler
     /// <param name="access">Resolves which client the caller acts for.</param>
     /// <param name="customers">Finds or creates the client's customer at the gateway module.</param>
     /// <param name="consents">Ends the consent of the session this attempt replaces.</param>
+    /// <param name="conversion">Picks the currency and rate a gateway charges when it cannot charge the invoice currency.</param>
     public StartGatewayPaymentHandler(
         IHostpanelDbContext context,
         IPaymentPluginResolver pluginResolver,
@@ -96,7 +100,8 @@ public sealed class StartGatewayPaymentHandler
         ICurrentUserService caller,
         IClientAccess access,
         GatewayCustomerEnsurer customers,
-        UnboundConsentRevoker consents)
+        UnboundConsentRevoker consents,
+        GatewayCurrencyConversion conversion)
     {
         _context = context;
         _pluginResolver = pluginResolver;
@@ -109,6 +114,7 @@ public sealed class StartGatewayPaymentHandler
         _access = access;
         _customers = customers;
         _consents = consents;
+        _conversion = conversion;
     }
 
     /// <summary>Handles the command.</summary>
@@ -199,9 +205,16 @@ public sealed class StartGatewayPaymentHandler
             return Result<RedirectDto>.FailureCode(HostpanelErrorCodes.CURRENCY_NOT_FOUND);
         }
 
+        // A gateway that cannot charge the invoice currency charges another currency the panel offers, when the operator
+        // allows the module to convert; the rate of this moment is locked with the session below.
+        GatewayChargeConversion? conversion = null;
         if (!plugin.AcceptsCurrency(invoiceCurrency.Numeric))
         {
-            return Result<RedirectDto>.FailureCode(HostpanelErrorCodes.GATEWAY_CURRENCY_MISMATCH);
+            conversion = await _conversion.ChooseAsync(plugin, cmd.Module, invoiceCurrency, ct);
+            if (conversion is null)
+            {
+                return Result<RedirectDto>.FailureCode(HostpanelErrorCodes.GATEWAY_CURRENCY_MISMATCH);
+            }
         }
 
         // The checks and the customer come before the payment is registered: a payment the gateway registered for a
@@ -222,7 +235,11 @@ public sealed class StartGatewayPaymentHandler
         var orderNumber = $"INV{invoice.Id}-{now.ToUnixTimeSeconds()}";
 
         // The Application layer owns the major to minor conversion, by the currency's ISO 4217 exponent.
-        var amountMinor = CurrencyCode.ToMinorUnits(invoice.AmountDue, invoice.Currency);
+        // A converted charge is rounded up to the charge currency's minor unit, so it always covers the invoice amount.
+        var amountMinor = conversion is null
+            ? CurrencyCode.ToMinorUnits(invoice.AmountDue, invoice.Currency)
+            : GatewayChargeQuote.ChargeMinorFor(invoice.AmountDue, invoice.Currency, conversion.Code, conversion.Rate);
+        var chargeNumeric = conversion?.Numeric ?? invoiceCurrency.Numeric;
 
         // The payer's address and language go to the plugin for gateways that refuse a payment without them; a client the
         // Clients module cannot give an address for still starts the payment, with both left null.
@@ -239,7 +256,12 @@ public sealed class StartGatewayPaymentHandler
                     $"Invoice #{invoice.Id}",
                     payer?.Language,
                     cmd.SavePaymentMethod,
-                    PayerEmail: payer?.Email),
+                    PayerEmail: payer?.Email)
+                {
+                    // The currency AcceptsCurrency answered for above (the converted one when the invoice's is not accepted),
+                    // so a multi-currency plugin charges in it.
+                    Currency = chargeNumeric,
+                },
                 ct);
         }
         catch (Exception ex) when (JobFailure.IsFailure(ex, ct))
@@ -266,10 +288,33 @@ public sealed class StartGatewayPaymentHandler
             return Result<RedirectDto>.FailureCode(HostpanelErrorCodes.PAYMENT_GATEWAY_SERVICE_UNAVAILABLE);
         }
 
+        // A plugin may answer a retry with the order it registered before. Its quote is then already locked: reused when it
+        // quotes exactly this charge for this invoice, refused otherwise, since one gateway order can never stand for two
+        // different charges (the unique quote index would refuse the save anyway, without saying why).
+        var existingQuote = conversion is null
+            ? null
+            : await _context.GatewayChargeQuotes
+                .AsNoTracking()
+                .FirstOrDefaultAsync(q => q.GatewayModuleId == cmd.Module && q.GatewayOrderId == session.GatewayOrderId, ct);
+        if (existingQuote is not null
+            && !(existingQuote.InvoiceId == invoice.Id
+                && string.Equals(existingQuote.InvoiceCurrency, invoice.Currency, StringComparison.OrdinalIgnoreCase)
+                && string.Equals(existingQuote.ChargeCurrency, conversion!.Code, StringComparison.OrdinalIgnoreCase)
+                && existingQuote.ChargeAmountMinor == amountMinor
+                && existingQuote.InvoiceAmountMinor == CurrencyCode.ToMinorUnits(invoice.AmountDue, invoice.Currency)))
+        {
+            // Not voided: the order is already another charge's, which cancelling would break.
+            _logger.LogWarning(
+                "Payment plugin {Module} answered invoice {InvoiceId} with a gateway order that already stands for another charge; the payment is refused.",
+                cmd.Module, invoice.Id);
+            return Result<RedirectDto>.FailureCode(HostpanelErrorCodes.GATEWAY_ORDER_ID_REUSED);
+        }
+
         // The session this attempt replaces is abandoned. Read before it is overwritten; a session that took money is a
-        // settled payment, not an abandoned one, so it is left alone.
+        // settled payment, not an abandoned one, so it is left alone, and so is the very order the plugin answered again.
         var abandoned = invoice is { GatewayModule: { } previousModule, GatewayOrderId: { } previousOrderId }
             && !invoice.WasPaidThrough(previousModule)
+            && !(previousModule == cmd.Module && previousOrderId == session.GatewayOrderId)
                 ? (Module: previousModule, OrderId: previousOrderId)
                 : ((string Module, string OrderId)?)null;
 
@@ -290,6 +335,15 @@ public sealed class StartGatewayPaymentHandler
             _context.CardChargeConsents.Add(
                 CardChargeConsent.Grant(
                     customer.ClientId, cmd.Module, session.GatewayOrderId, now, cmd.ConsentTextVersion, cmd.IpAddress, cmd.UserAgent));
+        }
+
+        // The rate snapshot is saved with the session it belongs to, so settlement weighs the payment against exactly what
+        // was quoted and records it in the invoice currency at this rate.
+        if (conversion is { } converted && existingQuote is null)
+        {
+            _context.GatewayChargeQuotes.Add(GatewayChargeQuote.Lock(
+                invoice.Id, cmd.Module, session.GatewayOrderId, invoice.Currency, invoice.AmountDue,
+                converted.Code, converted.Numeric, converted.Rate, now));
         }
 
         await _customers.SaveAsync(consenting, ct);
@@ -405,7 +459,7 @@ public sealed class StartGatewayPaymentHandler
                 try
                 {
                     var status = await previousPlugin.GetStatusAsync(invoice.GatewayOrderId, ct);
-                    isDeclined = status.State == GatewayPaymentState.Declined;
+                    isDeclined = status.State is GatewayPaymentState.Declined or GatewayPaymentState.Reversed;
                 }
                 catch (OperationCanceledException)
                 {

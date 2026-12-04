@@ -158,7 +158,7 @@ describe('ServiceServerActionsCard', () => {
   it('offers every action the service allows', async () => {
     const wrapper = await mountCard()
 
-    for (const testid of ['server-action-start', 'server-action-stop', 'server-action-reboot', 'server-action-rebuild', 'server-action-root-password', 'server-action-console']) {
+    for (const testid of ['server-action-start', 'server-action-stop', 'server-action-reboot', 'server-action-force-power-off', 'server-action-rebuild', 'server-action-root-password', 'server-action-console']) {
       expect(has(wrapper, testid)).toBe(true)
     }
   })
@@ -171,6 +171,13 @@ describe('ServiceServerActionsCard', () => {
     expect(has(wrapper, 'server-action-console')).toBe(false)
     expect(has(wrapper, 'server-action-start')).toBe(true)
     expect(has(wrapper, 'server-action-reboot')).toBe(true)
+  })
+
+  it('hides the forced power off when the backend does not offer it', async () => {
+    const wrapper = await mountCard(allBut(VirtualServerAction.ForcePowerOff))
+
+    expect(has(wrapper, 'server-action-force-power-off')).toBe(false)
+    expect(has(wrapper, 'server-action-stop')).toBe(true)
   })
 
   it('starts the server at once, with no body', async () => {
@@ -186,6 +193,7 @@ describe('ServiceServerActionsCard', () => {
   it.each([
     ['server-action-stop', 'stop', 'client.services.serverActions.confirm.stop.title'],
     ['server-action-reboot', 'reboot', 'client.services.serverActions.confirm.reboot.title'],
+    ['server-action-force-power-off', 'force-power-off', 'client.services.serverActions.confirm.forcePowerOff.title'],
     ['server-action-root-password', 'root-password', 'client.services.serverActions.confirm.resetRootPassword.title']
   ])('asks before %s and sends nothing until it is confirmed', async (testid, resource, title) => {
     table[`POST ${serverPath(resource)}`] = { body: { password: PASSWORD } }
@@ -290,6 +298,31 @@ describe('ServiceServerActionsCard', () => {
 
     await waitUntil(() => expect(open).toHaveBeenCalledExactlyOnceWith(CONSOLE_URL, '_blank', 'noopener,noreferrer'))
     expect(wrapper.html()).not.toContain(CONSOLE_URL)
+    expect(has(wrapper, 'server-console-endpoint')).toBe(false)
+  })
+
+  it('opens no window and shows the endpoint card when the console has no address', async () => {
+    table[`POST ${serverPath('console')}`] = {
+      body: {
+        url: '',
+        expiresAt: '2030-01-01T00:05:00Z',
+        endpoint: { protocol: 'Vnc', host: 'console.example.test', port: 5901, password: PASSWORD }
+      }
+    }
+    const wrapper = await mountCard()
+
+    await press(wrapper, 'server-action-console')
+
+    await waitUntil(() => expect(has(wrapper, 'server-console-endpoint')).toBe(true))
+    expect(open).not.toHaveBeenCalled()
+    expect(wrapper.find('[data-testid="server-console-host"]').text()).toContain('console.example.test')
+    expect(wrapper.find('[data-testid="server-console-port"]').text()).toContain('5901')
+    // The password is masked until revealed.
+    expect(wrapper.find('[data-testid="server-console-password"]').text()).not.toContain(PASSWORD)
+    expect(has(wrapper, 'server-console-password-copy')).toBe(true)
+
+    await press(wrapper, 'server-console-endpoint-dismiss')
+    expect(has(wrapper, 'server-console-endpoint')).toBe(false)
   })
 
   it('shows the state and only the figures the provider reported', async () => {

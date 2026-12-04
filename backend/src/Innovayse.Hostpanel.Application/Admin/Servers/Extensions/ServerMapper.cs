@@ -15,7 +15,10 @@ public static class ServerMapper
     /// <param name="s">The server entity.</param>
     /// <returns>The connection details.</returns>
     public static ServerConnectionDto ToConnection(this Server s) =>
-        new(s.Id, s.Name, s.Module, s.Hostname, s.IpAddress, s.AccessHash, s.Username, s.ApiToken, s.UseSSL, s.ApiHost);
+        new(s.Id, s.Name, s.Module, s.Hostname, s.IpAddress, s.AccessHash, s.Username, s.ApiToken, s.UseSSL, s.ApiHost)
+        {
+            PluginSettings = s.PluginSettings.Values,
+        };
 
     /// <summary>
     /// Maps a <see cref="Server"/> to a <see cref="ServerDto"/>.

@@ -23,7 +23,8 @@
     "paymentClaims": "Zahlungsmeldungen",
     "bankTransfers": "Ausstehende Banküberweisungen",
     "creditNotes": "Gutschriften",
-    "renewals": "Anstehende Verlängerungen"
+    "renewals": "Anstehende Verlängerungen",
+    "accountingFailures": "Fehlgeschlagene Buchhaltungsübertragungen"
   },
   "reports": "Berichte",
   "orders": "Bestellungen",
@@ -58,6 +59,7 @@
     "tldPricing": "TLD-Preise",
     "slides": "Slides",
     "emailTemplates": "E-Mail-Vorlagen",
+    "notificationChannels": "Benachrichtigungskanäle",
     "gateways": "Zahlungs-Gateways",
     "currencies": "Währungen",
     "taxRules": "Steuerregeln",

@@ -16,9 +16,10 @@ namespace Innovayse.Hostpanel.Application.Services.Common;
 /// day its paid period starts.
 /// </param>
 /// <param name="NextRenewalAt">Start of the next period to bill.</param>
-/// <param name="RecurringAmount">The recurring price of one period.</param>
+/// <param name="RecurringAmount">The recurring price of one period, the configurable options' amounts included.</param>
 /// <param name="AutoTerminateEndOfCycle">Whether the service is set to terminate when its period ends.</param>
 /// <param name="HasOpenCancellation">Whether an open cancellation request covers the service.</param>
+/// <param name="Options">The configurable options the service runs with, in the order they were chosen; their amounts are part of <paramref name="RecurringAmount"/>.</param>
 public sealed record RenewableServiceDto(
     int Id,
     int ClientId,
@@ -28,4 +29,5 @@ public sealed record RenewableServiceDto(
     DateTimeOffset NextRenewalAt,
     decimal RecurringAmount,
     bool AutoTerminateEndOfCycle,
-    bool HasOpenCancellation);
+    bool HasOpenCancellation,
+    IReadOnlyList<ServiceOptionDto> Options);

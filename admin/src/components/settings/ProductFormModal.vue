@@ -40,10 +40,13 @@ import { UiCardRole, UiColumnSize } from '@/utils/ui/table'
 import UiText from '@/components/ui/UiText.vue'
 import UiTextarea from '@/components/ui/UiTextarea.vue'
 import UiToggle from '@/components/ui/UiToggle.vue'
+import ProductCertificateFields from '@/components/settings/ProductCertificateFields.vue'
+import ProductLicenceFields from '@/components/settings/ProductLicenceFields.vue'
 import ProductVirtualServerFields from '@/components/settings/ProductVirtualServerFields.vue'
 import { Icon } from '@/lib/icons'
 import { useCurrenciesStore } from '@/stores/currencies'
 import { useProductTrialStore } from '@/stores/productTrial'
+import { supportsReseller } from '@/lib/servers'
 import { useServersStore } from '@/stores/servers'
 import { PRODUCT_PRICE_CYCLES } from '@/types/product'
 import type { CreateProductPayload, Product, ProductGroup, ProductPrice, ProductPriceAmounts, ProductPriceCycle, ProductTrial, ProductTrialDefaults } from '@/types/product'
@@ -129,6 +132,8 @@ const productTypes = computed(() => [
   { value: ProductType.Addon, label: t('settings.productForm.addon'), icon: Icon.Puzzle },
   { value: ProductType.Backup, label: t('settings.productForm.backup'), icon: Icon.Archive },
   { value: ProductType.Digital, label: t('settings.productForm.digital'), icon: Icon.Download },
+  { value: ProductType.Licence, label: t('settings.productForm.licence'), icon: Icon.Key },
+  { value: ProductType.Ssl, label: t('settings.productForm.certificate'), icon: Icon.ShieldCheck },
   { value: ProductType.Other, label: t('settings.productForm.other'), icon: Icon.Box },
 ])
 
@@ -140,6 +145,12 @@ const type = ref<string>(ProductType.SharedHosting)
  * hosting fields, the trial and the pricing grid do not apply, and the domain price list prices a domain.
  */
 const isDomain = computed<boolean>(() => type.value === ProductType.Domain)
+
+/** Whether the product is a licence: it names a vendor product, and has no package, image or location. */
+const isLicence = computed<boolean>(() => type.value === ProductType.Licence)
+
+/** Whether the product is a TLS certificate: its package name is the authority's product id, and it has no image or location. */
+const isCertificate = computed<boolean>(() => type.value === ProductType.Ssl)
 
 /** Selected product group ID. */
 const groupId = ref(0)
@@ -158,6 +169,15 @@ const imageId = ref('')
 
 /** Ids of the images a client may rebuild from; empty allows every image the platform lists. */
 const rebuildImageIds = ref<string[]>([])
+
+/** Ids of the locations a virtual server may be created in: none for the platform's default, one fixed, more for the client to choose. */
+const locationIds = ref<string[]>([])
+
+/** Id of the vendor product a licence product sells; empty for none. */
+const licenceProductId = ref('')
+
+/** The certificate authority account (CA server) a certificate product orders on; null while none is chosen. */
+const certificateServerId = ref<number | null>(null)
 
 /** Whether the user has manually edited the slug field. */
 const slugManuallyEdited = ref(false)
@@ -197,6 +217,48 @@ const maxActiveServices = ref<number | null>(null)
 
 /** Whether a client may hold only one live service of the product. */
 const onePerClient = ref(false)
+
+/** Panel options textarea value: one `key=value` per line, handed to the provisioning panel's plugin. */
+const panelOptions = ref('')
+
+/** Whether a client may reinstall a service of the product from the client area. */
+const clientMayReinstall = ref(false)
+
+/** Whether a service of the product is provisioned as a reseller account. */
+const provisionAsReseller = ref(false)
+
+/** Whether a client may cut the power of a virtual server of the product at once, without a guest shutdown. */
+const allowClientForcePowerOff = ref(false)
+
+/**
+ * Writes panel options as the textarea shows them, one `key=value` per line in key order.
+ * @param options - The options by key, or null for none.
+ * @returns The textarea text.
+ */
+const formatPanelOptions = (options: Record<string, string> | null): string => {
+  return Object.entries(options ?? {})
+    .sort(([left], [right]) => (left < right ? -1 : left > right ? 1 : 0))
+    .map(([key, value]) => `${key}=${value}`)
+    .join('\n')
+}
+
+/**
+ * Reads the textarea into options: a line without `=` or with an empty key is skipped, the value is the rest of the line
+ * after the first `=`; the API checks the keys and values and answers a field error for one it refuses.
+ * @param text - The textarea text.
+ * @returns The options by key.
+ */
+const parsePanelOptions = (text: string): Record<string, string> => {
+  const options: Record<string, string> = {}
+  for (const line of text.split('\n')) {
+    const at = line.indexOf('=')
+    const key = at > 0 ? line.slice(0, at).trim() : ''
+    if (key) {
+      options[key] = line.slice(at + 1).trim()
+    }
+  }
+  return options
+}
 /** Whether the product is offered as a free trial. */
 const trialEnabled = ref(false)
 
@@ -235,6 +297,9 @@ const serverGroups = computed(() => serversStore.groups)
 
 /** The servers of the chosen server group, whose platform offers the plans and images; empty when no group is chosen. */
 const groupServers = computed(() => serverGroups.value.find((g) => g.id === serverGroupId.value)?.servers ?? [])
+
+/** Whether the panel behind the chosen server group has plugins that declare reseller support; the reseller choice is shown only then. */
+const resellerAvailable = computed(() => supportsReseller(groupServers.value, serversStore.moduleOptions))
 
 /**
  * Rebuilds the pricing rows from the configured currencies and, when editing, the product's
@@ -289,6 +354,9 @@ watch(() => props.product, (p) => {
     packageName.value = p.packageName ?? ''
     imageId.value = p.imageId ?? ''
     rebuildImageIds.value = [...p.rebuildImageIds]
+    locationIds.value = [...p.locationIds]
+    licenceProductId.value = p.licenceProductId ?? ''
+    certificateServerId.value = p.certificateServerId ?? null
     description.value = p.description ?? ''
     serverGroupId.value = p.serverGroupId ?? null
     isHidden.value = p.status === ProductStatus.Inactive
@@ -300,6 +368,10 @@ watch(() => props.product, (p) => {
     gracePeriodDays.value = p.gracePeriodDays
     maxActiveServices.value = p.maxActiveServices
     onePerClient.value = p.onePerClient
+    panelOptions.value = formatPanelOptions(p.panelOptions)
+    clientMayReinstall.value = p.clientMayReinstall
+    provisionAsReseller.value = p.provisionAsReseller
+    allowClientForcePowerOff.value = p.allowClientForcePowerOff
     trialEnabled.value = p.trial.enabled
     trialDays.value = p.trial.days
     trialAutoConvert.value = p.trial.autoConvert
@@ -315,6 +387,9 @@ watch(() => props.product, (p) => {
     packageName.value = ''
     imageId.value = ''
     rebuildImageIds.value = []
+    locationIds.value = []
+    licenceProductId.value = ''
+    certificateServerId.value = null
     description.value = ''
     serverGroupId.value = null
     isHidden.value = false
@@ -326,6 +401,10 @@ watch(() => props.product, (p) => {
     gracePeriodDays.value = DEFAULT_GRACE_PERIOD_DAYS
     maxActiveServices.value = null
     onePerClient.value = false
+    panelOptions.value = ''
+    clientMayReinstall.value = false
+    provisionAsReseller.value = false
+    allowClientForcePowerOff.value = false
     trialEnabled.value = false
     applyTrialDefaults()
     resetPriceRows()
@@ -537,6 +616,8 @@ useFieldErrorClear(
     [ProductField.Trial, trialAutoConvert],
     [ProductField.Trial, trialReminders],
     [ProductField.Trial, trialGracePeriodDays],
+    [ProductField.PanelOptions, panelOptions],
+    [ProductField.ProvisionAsReseller, provisionAsReseller],
   ],
 )
 
@@ -585,12 +666,45 @@ const handleSubmit = (): void => {
     })
     return
   }
+  if (isLicence.value) {
+    // A licence has no package, image or location: it names a vendor product instead.
+    emit('save', {
+      ...shared,
+      packageName: null,
+      licenceProductId: licenceProductId.value.trim(),
+      prices: buildPricesPayload(),
+      serverGroupId: serverGroupId.value || null,
+      isFeatured: isFeatured.value,
+      gracePeriodDays: Number(gracePeriodDays.value),
+      maxActiveServices: Math.max(0, Math.trunc(Number(maxActiveServices.value)) || 0),
+      onePerClient: onePerClient.value,
+      trial: buildTrialPayload(),
+    })
+    return
+  }
+  if (isCertificate.value) {
+    // A certificate has no image or location: its package name is the authority's product id.
+    emit('save', {
+      ...shared,
+      packageName: packageName.value.trim() || null,
+      certificateServerId: certificateServerId.value,
+      prices: buildPricesPayload(),
+      serverGroupId: serverGroupId.value || null,
+      isFeatured: isFeatured.value,
+      gracePeriodDays: Number(gracePeriodDays.value),
+      maxActiveServices: Math.max(0, Math.trunc(Number(maxActiveServices.value)) || 0),
+      onePerClient: onePerClient.value,
+      trial: buildTrialPayload(),
+    })
+    return
+  }
   emit('save', {
     ...shared,
     packageName: packageName.value || null,
     // Always sent: an empty image or list clears what the product stored, so choosing none on update takes effect.
     imageId: imageId.value,
     rebuildImageIds: rebuildImageIds.value,
+    locationIds: locationIds.value,
     prices: buildPricesPayload(),
     serverGroupId: serverGroupId.value || null,
     isFeatured: isFeatured.value,
@@ -598,6 +712,12 @@ const handleSubmit = (): void => {
     // 0 is unlimited: always sent, so clearing the field on update clears the stored cap.
     maxActiveServices: Math.max(0, Math.trunc(Number(maxActiveServices.value)) || 0),
     onePerClient: onePerClient.value,
+    // Always sent: an empty map clears the stored options on update.
+    panelOptions: parsePanelOptions(panelOptions.value),
+    clientMayReinstall: clientMayReinstall.value,
+    // Always sent: a group without reseller support leaves it off, so a stale choice never reaches the API.
+    provisionAsReseller: resellerAvailable.value && provisionAsReseller.value,
+    allowClientForcePowerOff: allowClientForcePowerOff.value,
     trial: buildTrialPayload(),
   })
 }
@@ -673,11 +793,26 @@ const handleSubmit = (): void => {
         />
       </UiField>
 
+      <ProductLicenceFields
+        v-if="isLicence"
+        v-model:licence-product-id="licenceProductId"
+        :servers="groupServers"
+      />
+
+      <ProductCertificateFields
+        v-else-if="isCertificate"
+        v-model:package-name="packageName"
+        v-model:certificate-server-id="certificateServerId"
+        :servers="groupServers"
+      />
+
       <ProductVirtualServerFields
-        v-if="!isDomain"
+        v-else-if="!isDomain"
         v-model:package-name="packageName"
         v-model:image-id="imageId"
         v-model:rebuild-image-ids="rebuildImageIds"
+        v-model:location-ids="locationIds"
+        v-model:allow-client-force-power-off="allowClientForcePowerOff"
         :servers="groupServers"
       />
 
@@ -885,6 +1020,41 @@ const handleSubmit = (): void => {
         </UiStack>
         <UiToggle v-model="onePerClient" data-testid="product-form-one-per-client" />
       </UiStack>
+
+      <template v-if="!isDomain && !isLicence && !isCertificate">
+        <UiField :label="t('settings.productForm.panelOptions')" :hint="t('settings.productForm.panelOptionsHint')" :error="props.fieldErrors[ProductField.PanelOptions]">
+          <template #default="{ id, invalid, describedby }">
+            <UiTextarea
+              :id="id"
+              v-model="panelOptions"
+              rows="4"
+              :invalid="invalid"
+              :aria-describedby="describedby"
+              :placeholder="t('settings.productForm.panelOptionsPlaceholder')"
+              data-testid="product-form-panel-options"
+              class="resize-none font-mono"
+            />
+          </template>
+        </UiField>
+
+        <UiStack :direction="UiDirection.Row" :align="UiAlignItems.Center" :justify="UiJustify.Between">
+          <UiStack :gap="UiGap.Xs">
+            <UiText :tone="UiTextTone.Primary" :size="UiTextSize.Md">{{ t('settings.productForm.clientMayReinstall') }}</UiText>
+            <UiText :tone="UiTextTone.Muted" :size="UiTextSize.Sm">{{ t('settings.productForm.clientMayReinstallHint') }}</UiText>
+          </UiStack>
+          <UiToggle v-model="clientMayReinstall" data-testid="product-form-client-may-reinstall" />
+        </UiStack>
+
+        <UiField v-if="resellerAvailable" :error="props.fieldErrors[ProductField.ProvisionAsReseller]">
+          <UiStack :direction="UiDirection.Row" :align="UiAlignItems.Center" :justify="UiJustify.Between">
+            <UiStack :gap="UiGap.Xs">
+              <UiText :tone="UiTextTone.Primary" :size="UiTextSize.Md">{{ t('settings.productForm.provisionAsReseller') }}</UiText>
+              <UiText :tone="UiTextTone.Muted" :size="UiTextSize.Sm">{{ t('settings.productForm.provisionAsResellerHint') }}</UiText>
+            </UiStack>
+            <UiToggle v-model="provisionAsReseller" data-testid="product-form-provision-as-reseller" />
+          </UiStack>
+        </UiField>
+      </template>
 
       <UiFormActions>
         <UiButton :action="UiActionKind.Cancel" :type="UiButtonType.Button" :variant="UiButtonVariant.Secondary" data-testid="product-form-cancel" @click="emit('close')">

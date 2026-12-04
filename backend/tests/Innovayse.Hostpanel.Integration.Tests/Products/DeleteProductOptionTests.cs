@@ -67,6 +67,33 @@ public sealed class DeleteProductOptionTests(IntegrationTestFactory factory) : I
             .Select(o => o.GetProperty("id").GetInt32()).Should().Equal(kept);
     }
 
+    /// <summary>The last option of a required group is refused with <c>PRODUCT_OPTION_REQUIRED_NEEDS_OPTION</c> and kept.</summary>
+    /// <returns>A task that completes when the test has run.</returns>
+    [Fact]
+    public async Task LastOptionOfRequiredGroup_RefusesBadRequest()
+    {
+        var client = await ProductsTestSeeds.AdminClientAsync(factory);
+        var productId = await ProductsTestSeeds.CreateProductAsync(client);
+        var created = await client.PostAsJsonAsync("/api/product-option-groups", new
+        {
+            productId,
+            name = $"group-{Guid.NewGuid():N}",
+            type = ProductOptionType.Dropdown.ToString(),
+            isRequired = true,
+            displayOrder = 0,
+        });
+        created.StatusCode.Should().Be(HttpStatusCode.Created);
+        var groupId = await created.Content.ReadFromJsonAsync<int>();
+        var only = await ProductsTestSeeds.AddOptionAsync(client, groupId, "Linux", 0m, 0);
+
+        var response = await client.DeleteAsync($"/api/product-options/{only}");
+
+        response.StatusCode.Should().Be(HttpStatusCode.BadRequest);
+        await ProductsTestSeeds.AssertCodeAsync(response, HostpanelErrorCodes.PRODUCT_OPTION_REQUIRED_NEEDS_OPTION);
+        var list = await client.GetFromJsonAsync<JsonElement[]>($"/api/product-option-groups?productId={productId}");
+        list!.Single().GetProperty("options").GetArrayLength().Should().Be(1);
+    }
+
     /// <summary>A checkbox group accepts a new option once its only one is removed.</summary>
     /// <returns>A task that completes when the test has run.</returns>
     [Fact]

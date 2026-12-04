@@ -98,7 +98,6 @@ public sealed class UpdateDiskUsagePluginTests(IntegrationTestFactory factory) :
     {
         return new DiskUsageService(
             harness.Db,
-            harness.Service<IHttpClientFactory>(),
             NullLogger<DiskUsageService>.Instance,
             harness.Service<IClock>(),
             harness.Resolver,

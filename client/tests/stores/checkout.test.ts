@@ -252,9 +252,49 @@ describe('useCheckoutStore.placeOrder', () => {
     const body = bodyOf(requestsTo(stub.requests, BillingEndpoint.OrderCreate)[0]) as Record<string, unknown>
     expect(body.bundleId).toBe(7)
     expect(body.items).toEqual([
-      { productId: 5, billingcycle: PricingCycle.Monthly, domain: 'example.com' },
-      { productId: 9, billingcycle: PricingCycle.Annual, domain: 'example.com', domainAction: DomainOrderAction.Transfer, eppCode: 'abc', years: 2 },
+      { productId: 5, billingcycle: PricingCycle.Monthly, domain: 'example.com', licenceBinding: null },
+      { productId: 9, billingcycle: PricingCycle.Annual, domain: 'example.com', domainAction: DomainOrderAction.Transfer, eppCode: 'abc', years: 2, licenceBinding: null },
     ])
+  })
+
+  it('sends the address a licence line is bound to, and null for every other line', async () => {
+    const cart = useCartStore()
+    cart.items = [{ ...cartLine(5, 12), licenceBinding: '203.0.113.7' }, cartLine(6, 20)]
+    const store = useCheckoutStore()
+    store.selectedMethod = 'bank_transfer'
+
+    await store.placeOrder(input(() => true))
+
+    const body = bodyOf(requestsTo(stub.requests, BillingEndpoint.OrderCreate)[0]) as { items: Record<string, unknown>[] }
+    expect(body.items[0]?.licenceBinding).toBe('203.0.113.7')
+    expect(body.items[1]?.licenceBinding).toBeNull()
+  })
+
+  it('sends the SSH public key a virtual server line was configured with, and none for a line without one', async () => {
+    const key = 'ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIG6EJIHRxsxge2aZnl+clPBfoX0nmvD7FfHXM2QQ3+3b'
+    const cart = useCartStore()
+    cart.items = [{ ...cartLine(5, 12), sshPublicKey: key }, cartLine(6, 20)]
+    const store = useCheckoutStore()
+    store.selectedMethod = 'bank_transfer'
+
+    await store.placeOrder(input(() => true))
+
+    const body = bodyOf(requestsTo(stub.requests, BillingEndpoint.OrderCreate)[0]) as { items: Record<string, unknown>[] }
+    expect(body.items[0]?.sshPublicKey).toBe(key)
+    expect(body.items[1]).not.toHaveProperty('sshPublicKey')
+  })
+
+  it('sends the location a virtual server line was configured with, and none for a line without one', async () => {
+    const cart = useCartStore()
+    cart.items = [{ ...cartLine(5, 12), locationId: 'loc-fra' }, cartLine(6, 20)]
+    const store = useCheckoutStore()
+    store.selectedMethod = 'bank_transfer'
+
+    await store.placeOrder(input(() => true))
+
+    const body = bodyOf(requestsTo(stub.requests, BillingEndpoint.OrderCreate)[0]) as { items: Record<string, unknown>[] }
+    expect(body.items[0]?.locationId).toBe('loc-fra')
+    expect(body.items[1]).not.toHaveProperty('locationId')
   })
 
   it('sends the registry values a domain line carries, and none for a line without them', async () => {

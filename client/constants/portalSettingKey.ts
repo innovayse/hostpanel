@@ -33,17 +33,15 @@ export enum PortalSettingKey {
   /** Body font. */
   BrandFontBody = 'portal.brand.font_body',
   /** Tag manager id. */
-  AnalyticsGtmId = 'portal.analytics.gtm_id',
+  AnalyticsScriptUrl = 'portal.analytics.script_url',
   /** Live chat base URL. */
   ChatBaseUrl = 'portal.chat.base_url',
   /** Live chat website token. */
   ChatWebsiteToken = 'portal.chat.website_token',
   /** Live chat provider. */
   ChatProvider = 'portal.chat.provider',
-  /** WhatsApp number. */
-  ContactWhatsapp = 'portal.contact.whatsapp',
-  /** Telegram handle. */
-  ContactTelegram = 'portal.contact.telegram',
+  /** The operator's contact channels: a JSON list of `{label, icon, url, hint?}` entries. */
+  ContactChannels = 'portal.contact.channels',
   /** Contact email. */
   ContactEmail = 'portal.contact.email',
   /** Contact phone. */

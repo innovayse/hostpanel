@@ -207,26 +207,26 @@ public sealed class DevDataSeeder
         // ── Clients ──────────────────────────────────────────────────────────
         var clientDefs = new List<(string Email, string First, string Last, string? Company, string? Phone, string? Street, string? City, string? State, string? PostCode, string? Country, ClientStatus Status)>
         {
-            ("owner@example.test",     "Owner",     "One",     "Owner Enterprises",    "+1-555-0101", "123 Main St",        "New York",      "NY",  "10001",    "US", ClientStatus.Active),
-            ("owner2@example.test",    "Owner",     "Two",     "Owner & Co",           "+1-555-0102", "456 Oak Ave",        "San Francisco", "CA",  "94102",    "US", ClientStatus.Active),
-            ("owner3@example.test",    "Owner",     "Three",   "DigiTech Solutions",   "+1-555-0141", "1 Harbour St",  "Fairhaven",       null,  "0001",     "AM", ClientStatus.Active),
-            ("customer@example.test",  "Customer",  "One",     null,                   "+1-555-0142", "2 Harbour St",  "Fairhaven",        null,  "28013",    "ES", ClientStatus.Active),
-            ("customer2@example.test", "Customer",  "Two",     "Customer Web Solutions", "+1-555-0143", "3 Harbour St", "Fairhaven",     null,  "SW1A 2AA", "GB", ClientStatus.Active),
-            ("customer3@example.test", "Customer",  "Three",   null,                   "+1-555-0106", "789 Pine Ln",        "Chicago",       "IL",  "60601",    "US", ClientStatus.Suspended),
-            ("customer4@example.test", "Customer",  "Four",    "Customer Hosting",     "+1-555-0107", "321 Elm St",         "Austin",        "TX",  "73301",    "US", ClientStatus.Active),
-            ("customer5@example.test", "Customer",  "Five",    "Customer Digital",     "+1-555-0144", "4 Harbour St",  "Fairhaven",         null,  "06000",    "KR", ClientStatus.Active),
-            ("developer@example.test", "Developer", "One",     null,                   "+1-555-0145", "5 Harbour St", "Fairhaven",     null,  "75001",    "FR", ClientStatus.Inactive),
-            ("developer2@example.test", "Developer", "Two",     "Dev Media",            "+1-555-0146", "6 Harbour St",   "Fairhaven",        "NSW", "2000",     "AU", ClientStatus.Active),
+            ("owner@example.test",     "Owner",     "One",     "Owner Enterprises",    "+12025550101", "123 Main St",        "New York",      "NY",  "10001",    "US", ClientStatus.Active),
+            ("owner2@example.test",    "Owner",     "Two",     "Owner & Co",           "+12025550102", "456 Oak Ave",        "San Francisco", "CA",  "94102",    "US", ClientStatus.Active),
+            ("owner3@example.test",    "Owner",     "Three",   "DigiTech Solutions",   "+37410550141", "1 Harbour St",  "Fairhaven",       null,  "0001",     "AM", ClientStatus.Active),
+            ("customer@example.test",  "Customer",  "One",     null,                   "+34915550142", "2 Harbour St",  "Fairhaven",        null,  "28013",    "ES", ClientStatus.Active),
+            ("customer2@example.test", "Customer",  "Two",     "Customer Web Solutions", "+442079460143", "3 Harbour St", "Fairhaven",     null,  "SW1A 2AA", "GB", ClientStatus.Active),
+            ("customer3@example.test", "Customer",  "Three",   null,                   "+12025550106", "789 Pine Ln",        "Chicago",       "IL",  "60601",    "US", ClientStatus.Suspended),
+            ("customer4@example.test", "Customer",  "Four",    "Customer Hosting",     "+12025550107", "321 Elm St",         "Austin",        "TX",  "73301",    "US", ClientStatus.Active),
+            ("customer5@example.test", "Customer",  "Five",    "Customer Digital",     "+8225550144", "4 Harbour St",  "Fairhaven",         null,  "06000",    "KR", ClientStatus.Active),
+            ("developer@example.test", "Developer", "One",     null,                   "+33199000145", "5 Harbour St", "Fairhaven",     null,  "75001",    "FR", ClientStatus.Inactive),
+            ("developer2@example.test", "Developer", "Two",     "Dev Media",            "+61255500146", "6 Harbour St",   "Fairhaven",        "NSW", "2000",     "AU", ClientStatus.Active),
             ("manager@example.test",   "Manager",   "One",     null,                   null,          null,                 null,            null,  null,       null, ClientStatus.Active),
-            ("manager2@example.test",  "Manager",   "Two",     "Manager Corp",         "+1-555-0112", "555 Broadway",       "New York",      "NY",  "10012",    "US", ClientStatus.Active),
-            ("partner@example.test",   "Partner",   "One",     null,                   "+1-555-0147", "7 Harbour St", "Fairhaven",   null,  "10117",    "DE", ClientStatus.Active),
-            ("reseller@example.test",  "Reseller",  "One",     "Reseller Cloud Hosting", "+1-555-0114", "900 Cloud Dr",   "Seattle",       "WA",  "98101",    "US", ClientStatus.Closed),
-            ("reseller2@example.test", "Reseller",  "Two",     null,                   "+1-555-0115", "77 Sunset Blvd",     "Los Angeles",   "CA",  "90028",    "US", ClientStatus.Active),
-            ("customer6@example.test", "Customer",  "Six",     "Six Tech Ltd",         "+1-555-0148", "8 Harbour St",     "Fairhaven",       "ON",  "M5J 2J3",  "CA", ClientStatus.Active),
-            ("customer7@example.test", "Customer",  "Seven",   null,                   "+1-555-0149", "9 Harbour St", "Fairhaven", null, "01310-100", "BR", ClientStatus.Active),
-            ("developer3@example.test", "Developer", "Three",   "Dev Studio AM",        "+1-555-0150", "10 Harbour St", "Fairhaven",       null,  "0019",     "AM", ClientStatus.Active),
-            ("partner2@example.test",  "Partner",   "Two",     "Partner Solutions",    "+1-555-0151", "11 Harbour St", "Fairhaven",      null,  "00000",    "AE", ClientStatus.Active),
-            ("reseller3@example.test", "Reseller",  "Three",   "Reseller Networks",    "+1-555-0152", "12 Harbour St",  "Fairhaven",     null,  "048616",   "SG", ClientStatus.Suspended),
+            ("manager2@example.test",  "Manager",   "Two",     "Manager Corp",         "+12025550112", "555 Broadway",       "New York",      "NY",  "10012",    "US", ClientStatus.Active),
+            ("partner@example.test",   "Partner",   "One",     null,                   "+493055500147", "7 Harbour St", "Fairhaven",   null,  "10117",    "DE", ClientStatus.Active),
+            ("reseller@example.test",  "Reseller",  "One",     "Reseller Cloud Hosting", "+12025550114", "900 Cloud Dr",   "Seattle",       "WA",  "98101",    "US", ClientStatus.Closed),
+            ("reseller2@example.test", "Reseller",  "Two",     null,                   "+12025550115", "77 Sunset Blvd",     "Los Angeles",   "CA",  "90028",    "US", ClientStatus.Active),
+            ("customer6@example.test", "Customer",  "Six",     "Six Tech Ltd",         "+14165550148", "8 Harbour St",     "Fairhaven",       "ON",  "M5J 2J3",  "CA", ClientStatus.Active),
+            ("customer7@example.test", "Customer",  "Seven",   null,                   "+551155500149", "9 Harbour St", "Fairhaven", null, "01310-100", "BR", ClientStatus.Active),
+            ("developer3@example.test", "Developer", "Three",   "Dev Studio AM",        "+37410550150", "10 Harbour St", "Fairhaven",       null,  "0019",     "AM", ClientStatus.Active),
+            ("partner2@example.test",  "Partner",   "Two",     "Partner Solutions",    "+97145550151", "11 Harbour St", "Fairhaven",      null,  "00000",    "AE", ClientStatus.Active),
+            ("reseller3@example.test", "Reseller",  "Three",   "Reseller Networks",    "+6565550152", "12 Harbour St",  "Fairhaven",     null,  "048616",   "SG", ClientStatus.Suspended),
         };
 
         if (!await _db.Clients.AnyAsync(ct))
@@ -252,7 +252,7 @@ public sealed class DevDataSeeder
                 var client = Client.Create(user.Id, first, last, email, _now, company);
                 if (phone is not null)
                 {
-                    client.Update(first, last, company, phone);
+                    client.Update(first, last, company, phone, _now);
                 }
 
                 if (street is not null)
@@ -768,7 +768,7 @@ public sealed class DevDataSeeder
 
         (string Subject, string Message, TicketPriority Priority, int DeptIndex, bool HasReply, bool IsClosed)[] ticketDefs =
         [
-            ("Unable to access my control panel", "I have been trying to log into cPanel for the past hour but I keep getting an invalid password error. I have already reset my password but still cannot log in.", TicketPriority.High, 0, true, false),
+            ("Unable to access my control panel", "I have been trying to log into my control panel for the past hour but I keep getting an invalid password error. I have already reset my password but still cannot log in.", TicketPriority.High, 0, true, false),
             ("Invoice #1042 shows incorrect amount", "My latest invoice shows a charge for Dedicated Server Pro but I am subscribed to Business Hosting. Please review and correct this.", TicketPriority.Medium, 1, true, true),
             ("Request to upgrade to VPS Pro", "I would like to upgrade my current Starter Hosting plan to VPS Pro. Could you provide the steps and confirm the new monthly pricing?", TicketPriority.Low, 2, true, false),
             ("Website loading very slowly", "My website has been loading extremely slowly since yesterday. I have not made any changes on my end. Please investigate.", TicketPriority.High, 0, true, false),
@@ -878,37 +878,37 @@ public sealed class DevDataSeeder
         var serverDefs = new[]
         {
             new ServerDetails("Shared US-01", "shared01.example.test", "192.168.1.10", null,
-                ServerModules.CPanel, "root", new ServerCredentials("changeme", null, null),
+                ServerModules.Sandbox, "root", new ServerCredentials("changeme", null, null),
                 true, 500, true, false, 150m, "US-East DC", null,
                 new ServerNameServers(
                     "ns1.example.test", "192.168.1.1", "ns2.example.test", "192.168.1.2", null, null, null, null, null, null),
                 AcceptsSelfSignedCertificate: false),
 
             new ServerDetails("Shared EU-01", "shared01-eu.example.test", "10.0.0.10", null,
-                ServerModules.CPanel, "root", new ServerCredentials("changeme", null, null),
+                ServerModules.Sandbox, "root", new ServerCredentials("changeme", null, null),
                 true, 500, false, false, 150m, "EU-West DC", null,
                 new ServerNameServers(
                     "ns1.example.test", "192.168.1.1", "ns2.example.test", "192.168.1.2", null, null, null, null, null, null),
                 AcceptsSelfSignedCertificate: false),
 
             new ServerDetails("VPS US-01", "vps01.example.test", "172.16.0.10", null,
-                ServerModules.CPanel, "admin", new ServerCredentials("changeme", null, null),
+                ServerModules.Sandbox, "admin", new ServerCredentials("changeme", null, null),
                 true, 100, true, false, 350m, "US-East DC", null,
                 new ServerNameServers(
                     "ns1.example.test", "192.168.1.1", "ns2.example.test", "192.168.1.2", null, null, null, null, null, null),
                 AcceptsSelfSignedCertificate: false),
 
             new ServerDetails("Dedicated US-01", "dedicated01.example.test", "203.0.113.10", null,
-                ServerModules.CPanel, "admin", new ServerCredentials("changeme", null, null),
+                ServerModules.Sandbox, "admin", new ServerCredentials("changeme", null, null),
                 true, 50, false, false, 800m, "US-West DC", null,
                 new ServerNameServers(
                     "ns1.example.test", "192.168.1.1", "ns2.example.test", "192.168.1.2", null, null, null, null, null, null),
                 AcceptsSelfSignedCertificate: false),
 
-            // A second cPanel server, so the server selector has a choice in the dev stack. The credentials are dev
+            // A second shared server, so the server selector has a choice in the dev stack. The credentials are dev
             // placeholders: the real panel call is short-circuited by the fake provider (Provisioning:UseFakeProvider).
-            new ServerDetails("cPanel US-02", "cpanel02.example.test", "203.0.113.20", null,
-                ServerModules.CPanel, "root", new ServerCredentials("changeme", "dev-api-token", null),
+            new ServerDetails("Shared US-02", "shared02.example.test", "203.0.113.20", null,
+                ServerModules.Sandbox, "root", new ServerCredentials("changeme", "dev-api-token", null),
                 true, 200, true, false, 300m, "US-East DC", null,
                 new ServerNameServers(
                     "ns1.example.test", "192.168.1.1", "ns2.example.test", "192.168.1.2", null, null, null, null, null, null),
@@ -941,7 +941,7 @@ public sealed class DevDataSeeder
         [
             ("company.name",              "HostPanel",                       "Company display name"),
             ("company.email",             "hello@example.test",             "Primary contact email"),
-            ("company.phone",             "+1-555-0100",                "Primary support phone number"),
+            ("company.phone",             "+12025550100",               "Primary support phone number"),
             ("company.address",           "1 Market Street, Fairhaven", "Company mailing address"),
             ("company.logo",              "/images/logo.png",                "Path to company logo"),
             ("billing.currency",          SeedInvoiceCurrency,                           "Default billing currency"),

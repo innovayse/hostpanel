@@ -49,6 +49,21 @@ describe('CartContent', () => {
     expect(wrapper.find('[data-testid="cart-item"]').exists()).toBe(false)
   })
 
+  it('shows the chosen location by name, by id on a line saved before names were kept, and not at all without one', () => {
+    const wrapper = mountContent({
+      items: [
+        { ...items[0], locationId: 'loc-fra', locationName: 'Frankfurt' },
+        { ...items[0], pid: 3, locationId: 'loc-ams' },
+        items[0],
+      ],
+    })
+
+    const rows = wrapper.findAll('[data-testid="cart-item"]')
+    expect(rows[0]?.find('[data-testid="cart-item-location"]').text()).toContain('Frankfurt')
+    expect(rows[1]?.find('[data-testid="cart-item-location"]').text()).toContain('loc-ams')
+    expect(rows[2]?.find('[data-testid="cart-item-location"]').exists()).toBe(false)
+  })
+
   it('lists every line with its name and its price in the currency it was added in', () => {
     const wrapper = mountContent()
 

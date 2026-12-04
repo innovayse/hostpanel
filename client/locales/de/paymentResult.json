@@ -11,6 +11,18 @@
     "unknownBody": "Wir konnten die Bank derzeit nicht erreichen, um den Status Ihrer Zahlung zu bestätigen. Falls sie durchgegangen ist, werden Ihre Bestellung oder Rechnung in Kürze automatisch aktualisiert. Bitte zahlen Sie bis dahin nicht erneut. Prüfen Sie unten erneut.",
     "missingTitle": "Keine Zahlung zu prüfen",
     "missingBody": "Diese Seite hat keine Zahlungsreferenz erhalten, daher gibt es hier nichts zu prüfen. Wenn Sie nach einer Zahlung hierher geleitet wurden, sehen Sie unten Ihre Rechnungen ein.",
-    "viewInvoices": "Rechnungen ansehen"
+    "viewInvoices": "Rechnungen ansehen",
+    "failureReasons": {
+      "Declined": "Der Zahlungsanbieter hat die Zahlung ohne Angabe eines Grundes abgelehnt. Bitte versuchen Sie es erneut oder wählen Sie eine andere Zahlungsmethode.",
+      "InsufficientFunds": "Das Zahlungsmittel ist nicht ausreichend gedeckt. Bitte wählen Sie eine andere Zahlungsmethode oder wenden Sie sich an Ihre Bank.",
+      "ExpiredPaymentMethod": "Die Karte oder das Zahlungsmittel ist abgelaufen. Bitte wählen Sie eine andere Zahlungsmethode.",
+      "InvalidPaymentDetails": "Die Zahlungsdaten wurden nicht akzeptiert. Bitte prüfen Sie sie und versuchen Sie es erneut.",
+      "AuthenticationFailed": "Die Zahlung konnte bei Ihrer Bank nicht bestätigt werden. Bitte versuchen Sie es erneut und schließen Sie die Verifizierung ab.",
+      "FraudSuspected": "Die Zahlung wurde durch eine Sicherheitsprüfung blockiert. Bitte wählen Sie eine andere Zahlungsmethode oder wenden Sie sich an Ihre Bank.",
+      "LimitExceeded": "Ein Ausgaben- oder Transaktionslimit wurde erreicht. Bitte wenden Sie sich an Ihre Bank oder wählen Sie eine andere Zahlungsmethode.",
+      "PaymentMethodNotSupported": "Diese Zahlungsmethode wird für diese Zahlung nicht unterstützt. Bitte wählen Sie eine andere Zahlungsmethode.",
+      "PaymentMethodBlocked": "Das Zahlungsmittel ist gesperrt. Bitte wenden Sie sich an Ihre Bank oder wählen Sie eine andere Zahlungsmethode.",
+      "ProcessingError": "Bei der Verarbeitung der Zahlung ist ein technischer Fehler aufgetreten. Bitte versuchen Sie es in einigen Minuten erneut."
+    }
   }
 }

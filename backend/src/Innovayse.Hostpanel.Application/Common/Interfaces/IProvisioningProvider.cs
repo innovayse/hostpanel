@@ -101,6 +101,18 @@ public interface IProvisioningProvider
     public Task ChangePackageAsync(ChangeAccountPackageOrder req, CancellationToken ct);
 
     /// <summary>
+    /// Reinstalls a provisioned account from its package, keeping the account and its reference. A repeat while the panel is
+    /// still reinstalling does not start a second run.
+    /// </summary>
+    /// <param name="req">The service and the account reference.</param>
+    /// <param name="ct">Cancellation token.</param>
+    /// <exception cref="Innovayse.Hostpanel.Domain.DomainRuleException">
+    /// Thrown with <c>PANEL_OPERATION_NOT_SUPPORTED</c> when the panel cannot reinstall, or with the panel's refusal code.
+    /// </exception>
+    /// <returns>A task that completes when the panel reinstalled the account or accepted the reinstall.</returns>
+    public Task ReinstallAsync(ReinstallAccountOrder req, CancellationToken ct);
+
+    /// <summary>
     /// Reads what the panel reports about one hosting account: whether it is active or suspended, its domain, its package and
     /// the IP address it is served on. Read only: nothing is changed on the panel.
     /// </summary>

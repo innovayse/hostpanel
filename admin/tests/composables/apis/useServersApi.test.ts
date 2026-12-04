@@ -35,15 +35,15 @@ describe('useServersApi servers', () => {
     const api = useServersApi()
 
     expect(await api.listServerOptions()).toEqual([{ id: 1 }])
-    await api.listServerOptions(ServerModule.CPanel)
+    await api.listServerOptions(ServerModule.Linux)
     expect(callOf(mock, 0)).toMatchObject({ url: '/api/admin/servers/options', method: 'GET' })
-    expect(callOf(mock, 1)).toMatchObject({ url: '/api/admin/servers/options?module=CPanel', method: 'GET' })
+    expect(callOf(mock, 1)).toMatchObject({ url: '/api/admin/servers/options?module=Linux', method: 'GET' })
   })
 
   it('listServerModules reads the control panel modules a server can be given', async () => {
     const modules = [
-      { id: 'CPanel', name: 'CPanel', source: ServerModuleSource.BuiltIn },
-      { id: 'hestiacp', name: 'Hestia Control Panel', source: ServerModuleSource.Plugin },
+      { id: 'Linux', name: 'Linux', source: ServerModuleSource.BuiltIn, supportsReseller: false },
+      { id: 'hestiacp', name: 'Hestia Control Panel', source: ServerModuleSource.Plugin, supportsReseller: false },
     ]
     const mock = stubFetch(json(modules))
 
@@ -109,6 +109,14 @@ describe('useServersApi virtual server reads', () => {
     expect(callOf(mock, 0)).toMatchObject({ url: '/api/admin/servers/7/virtual-server/plans', method: 'GET' })
     expect(callOf(mock, 1)).toMatchObject({ url: '/api/admin/servers/7/virtual-server/images', method: 'GET' })
     expect(callOf(mock, 2)).toMatchObject({ url: '/api/admin/servers/7/virtual-server/remote-servers', method: 'GET' })
+  })
+
+  it('lists the locations of the platform behind a server', async () => {
+    const location = { id: 'eu-1', name: 'Frankfurt, DE', countryCode: 'DE', city: 'Frankfurt', availablePlans: null }
+    const mock = stubFetch(json([location]))
+
+    expect(await useServersApi().listVirtualServerLocations(7)).toEqual([location])
+    expect(callOf(mock, 0)).toMatchObject({ url: '/api/admin/servers/7/virtual-server/locations', method: 'GET' })
   })
 
   it('rejects when the server is no virtual server platform', async () => {

@@ -1,14 +1,19 @@
 /**
- * Tag-manager loader: loads Google Tag Manager once the operator has configured a
- * container **and** the visitor has accepted all cookies.
+ * Analytics loader: loads the operator's analytics script once one is configured **and** the
+ * visitor has accepted all cookies.
  *
- * The container id is the operator's own setting, never a literal, so an install sends its
- * visitors' data only where its operator chose.
+ * The script address is the operator's own setting, never a literal, so an install sends its
+ * visitors' data only where its operator chose. Only a plain `https:` address is loaded (the API
+ * enforces the same shape; this is the second check, for an address that came from the
+ * environment). Nothing is ever written inline: the script is an external element, which the
+ * edge's CSP allows by the origin the operator lists in `EDGE_CLIENT_CSP_SOURCES`.
+ *
+ * Withdrawing consent (from all cookies back to essential) removes the script element and reloads
+ * the app: a script that already ran keeps its timers, listeners and globals, which only a fresh
+ * page load clears, so no tracking continues after the visitor said no.
  *
  * Client-only by design: there is nothing to render on the server, and a tag that runs
- * before the visitor answered is the thing consent exists to prevent. There is no
- * `<noscript>` iframe fallback: it cannot be gated on consent, and a visitor with
- * scripts off is not one who can be tracked anyway.
+ * before the visitor answered is the thing consent exists to prevent.
  *
  * @module plugins/tracking.client
  */
@@ -16,16 +21,23 @@
 import { PortalSettingKey } from '~/constants/portalSettingKey'
 import { CookieConsent } from '~/types/cookieconsent'
 
-/** Address of the tag-manager loader script; the container id is appended as `id`. */
-const GTM_SCRIPT_URL = 'https://www.googletagmanager.com/gtm.js'
-
-/** The `window` as the tag manager extends it. */
-interface WindowWithDataLayer {
-  /** The queue the tag manager reads events from. */
-  dataLayer?: unknown[]
+/**
+ * Whether an address may be loaded as the analytics script: an absolute `https:` URL with no credentials.
+ *
+ * @param address - The configured address.
+ * @returns True when it is safe to hand to a script element.
+ */
+const isLoadable = (address: string): boolean => {
+  try {
+    const url = new URL(address)
+    return url.protocol === 'https:' && url.username === '' && url.password === ''
+  }
+  catch {
+    return false
+  }
 }
 
-/** Loads the tag manager once a container is configured and the visitor accepted all cookies. */
+/** Loads the analytics script once an address is configured and the visitor accepted all cookies. */
 export default defineNuxtPlugin({
   name: 'tracking',
   dependsOn: ['portal-settings'],
@@ -33,27 +45,33 @@ export default defineNuxtPlugin({
     const { get } = usePortalSettings()
     const { consent } = useCookieConsent()
 
-    /** The tag manager container id from the settings; empty when tracking is not configured. */
-    const containerId = computed(() => get(PortalSettingKey.AnalyticsGtmId, 'portalGtmId'))
+    /** The analytics script address from the settings; empty when tracking is not configured. */
+    const scriptUrl = computed(() => get(PortalSettingKey.AnalyticsScriptUrl, 'portalAnalyticsScriptUrl'))
 
-    /** True once the snippet has been injected. */
-    let loaded = false
+    /** The injected script element; null while none is. */
+    let loaded: HTMLScriptElement | null = null
 
-    /** Injects the standard GTM snippet for the configured container, once. */
+    /** Injects the script element for the configured address, once. */
     const load = (): void => {
-      if (loaded || !containerId.value) {
+      if (loaded || !scriptUrl.value || !isLoadable(scriptUrl.value)) {
         return
       }
-      loaded = true
-
-      const w = window as unknown as WindowWithDataLayer
-      w.dataLayer = w.dataLayer ?? []
-      w.dataLayer.push({ 'gtm.start': Date.now(), event: 'gtm.js' })
 
       const script = document.createElement('script')
       script.async = true
-      script.src = `${GTM_SCRIPT_URL}?id=${encodeURIComponent(containerId.value)}`
+      script.src = scriptUrl.value
       document.head.appendChild(script)
+      loaded = script
+    }
+
+    /** Removes the injected script and reloads the app so nothing it started keeps running. */
+    const unload = (): void => {
+      if (!loaded) {
+        return
+      }
+      loaded.remove()
+      loaded = null
+      reloadNuxtApp({ force: true })
     }
 
     // Immediately for a returning visitor who already agreed, and again whenever the
@@ -61,6 +79,9 @@ export default defineNuxtPlugin({
     watch(consent, (value) => {
       if (value === CookieConsent.All) {
         load()
+      }
+      else {
+        unload()
       }
     }, { immediate: true })
   },

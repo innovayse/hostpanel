@@ -120,7 +120,7 @@ public sealed class CreateServerTests(IntegrationTestFactory factory) : IClassFi
         {
             name,
             endpoint = new { hostname = $"{name}.example.com", ipAddress = (string?)null, assignedIpAddresses = (string?)null, useSSL = true },
-            module = ServerModules.CPanel,
+            module = TestPanelModules.Primary,
             username = "root",
             credentials = new { },
             limits = new { isDefault = false, isDisabled = false },
@@ -134,14 +134,14 @@ public sealed class CreateServerTests(IntegrationTestFactory factory) : IClassFi
             .GetProperty("acceptsSelfSignedCertificate").GetBoolean().Should().BeFalse();
     }
 
-    /// <summary>A built in module id is stored in the host's own spelling whatever case the body used.</summary>
+    /// <summary>A known module id is stored in the catalog's own spelling whatever case the body used.</summary>
     /// <param name="sent">The module id as sent.</param>
     /// <param name="stored">The spelling the server is stored and listed with.</param>
     /// <returns>A task that completes when the test has run.</returns>
     [Theory]
-    [InlineData("cpanel", ServerModules.CPanel)]
-    [InlineData("CPANEL", ServerModules.CPanel)]
-    public async Task Module_BuiltInId_IsStoredInTheBuiltInSpellingAsync(string sent, string stored)
+    [InlineData("linux", ServerModules.Linux)]
+    [InlineData("FAKE-PANEL", TestPanelModules.Primary)]
+    public async Task Module_KnownId_IsStoredInTheCatalogSpellingAsync(string sent, string stored)
     {
         var client = await ServersTestSeeds.AdminClientAsync(factory);
         var name = $"Server-{Guid.NewGuid():N}";
@@ -194,7 +194,8 @@ public sealed class CreateServerTests(IntegrationTestFactory factory) : IClassFi
         using var scope = factory.Services.CreateScope();
         var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
         var catalog = new ServerModuleCatalog(harness.Registry);
-        var handler = new CreateServerHandler(db, scope.ServiceProvider.GetRequiredService<IClock>(), catalog);
+        var handler = new CreateServerHandler(
+            db, scope.ServiceProvider.GetRequiredService<IClock>(), catalog, new ServerPluginSettingsSchema(harness.Resolver, harness.Registry));
         var name = $"Server-{Guid.NewGuid():N}";
 
         var created = await handler.HandleAsync(
@@ -237,7 +238,7 @@ public sealed class CreateServerTests(IntegrationTestFactory factory) : IClassFi
         var response = await client.PostAsJsonAsync("/api/admin/servers", new
         {
             name = "Missing-groups",
-            module = ServerModules.CPanel,
+            module = TestPanelModules.Primary,
             username = "root",
         });
 

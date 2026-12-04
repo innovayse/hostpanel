@@ -28,6 +28,12 @@ import { HttpMethod } from '~/types/httpmethod'
 /** Methods that never change state, and so are never checked. */
 const SAFE_METHODS: ReadonlySet<string> = new Set([HttpMethod.Get, HttpMethod.Head, HttpMethod.Options])
 
+/**
+ * The external sign-in callback. A provider's `form_post` return is a cross-site POST that cannot carry the custom header; it is
+ * authenticated by the HttpOnly binding cookie and the provider's `state` instead (see `server/utils/externalBinding.ts`).
+ */
+const EXTERNAL_CALLBACK_PATH = /^\/api\/portal\/auth\/external\/[A-Za-z0-9_-]{1,128}\/callback$/
+
 /** Refuses a state-changing `/api/` request that lacks the custom header. */
 export default defineEventHandler((event) => {
   if (SAFE_METHODS.has(event.method)) {
@@ -36,6 +42,10 @@ export default defineEventHandler((event) => {
 
   // Only this app's own API. Everything else Nitro serves is a page render.
   if (!(event.path ?? '').startsWith('/api/')) {
+    return
+  }
+
+  if (EXTERNAL_CALLBACK_PATH.test((event.path ?? '').split('?')[0] ?? '')) {
     return
   }
 

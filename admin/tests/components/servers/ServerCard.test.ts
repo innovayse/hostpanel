@@ -20,7 +20,7 @@ describe('ServerCard', () => {
     const wrapper = mountWithApp(ServerCard, { props: { server: serverDto({ lastTestedAt: '2026-01-02T10:00:00Z' }), actions } })
 
     expect(wrapper.get('[data-testid="server-row-1"]').text()).toContain('host1')
-    expect(wrapper.find('[data-testid="servers-module-CPanel"]').exists()).toBe(true)
+    expect(wrapper.find('[data-testid="servers-module-Linux"]').exists()).toBe(true)
     expect(wrapper.text()).toContain('203.0.113.10')
     expect(wrapper.get('[data-testid="ui-progress-value"]').text()).toBe('12 / 100')
     expect(wrapper.get('[data-testid="server-state-1"]').text()).toBe('Online')
@@ -31,7 +31,7 @@ describe('ServerCard', () => {
     const wrapper = mountWithApp(ServerCard, {
       props: {
         server: serverDto({ module: 'ExamplePanel' }),
-        moduleOptions: [{ id: 'ExamplePanel', name: 'Example Panel', source: ServerModuleSource.Plugin }],
+        moduleOptions: [{ id: 'ExamplePanel', name: 'Example Panel', source: ServerModuleSource.Plugin, supportsReseller: false }],
       },
     })
 
@@ -52,7 +52,7 @@ describe('ServerCard', () => {
     const wrapper = mountWithApp(ServerCard, { props: { server: serverDto() } })
 
     expect(wrapper.get('[data-testid="server-default-badge"]').text()).toBe('Default')
-    expect(wrapper.find('[role="tooltip"]').text()).toBe('The default server for cPanel / WHM.')
+    expect(wrapper.find('[role="tooltip"]').text()).toBe('The default server for Linux server (no control panel).')
   })
 
   it('shows the last check as relative time with the full date in a tooltip', () => {

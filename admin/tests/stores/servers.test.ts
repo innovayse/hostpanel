@@ -56,12 +56,12 @@ describe('serversStore', () => {
     const mock = stubFetch(json([{ id: 1, name: 'host1' }]))
     const store = useServersStore()
 
-    const pending = store.fetchServerOptions(ServerModule.CPanel)
+    const pending = store.fetchServerOptions(ServerModule.Linux)
     expect(store.optionsLoading).toBe(true)
     expect(store.loading).toBe(false)
     await pending
     expect(store.optionsLoading).toBe(false)
-    expect(urlOf(mock)).toBe('/api/admin/servers/options?module=CPanel')
+    expect(urlOf(mock)).toBe('/api/admin/servers/options?module=Linux')
     expect(store.serverOptions).toEqual([{ id: 1, name: 'host1' }])
 
     const every = stubFetch(json([]))
@@ -71,7 +71,7 @@ describe('serversStore', () => {
   })
 
   it('fetchModuleOptions fills the control panel modules a server can be given', async () => {
-    const modules = [{ id: 'hestiacp', name: 'Hestia Control Panel', source: ServerModuleSource.Plugin }]
+    const modules = [{ id: 'hestiacp', name: 'Hestia Control Panel', source: ServerModuleSource.Plugin, supportsReseller: false }]
     const mock = stubFetch(json(modules))
     const store = useServersStore()
 
@@ -83,7 +83,7 @@ describe('serversStore', () => {
 
   it('fetchModuleOptions keeps the API sentence on refusal and leaves the modules as they were', async () => {
     const store = useServersStore()
-    stubFetch(json([{ id: 'CPanel', name: 'CPanel', source: ServerModuleSource.BuiltIn }]))
+    stubFetch(json([{ id: 'Linux', name: 'Linux', source: ServerModuleSource.BuiltIn, supportsReseller: false }]))
     await store.fetchModuleOptions()
 
     stubFetch(problem('Not allowed.', 403))
@@ -193,14 +193,14 @@ describe('serversStore virtual server reads', () => {
   const refused = (code: string): Response => json({ type: code, title: 'Refused', status: 409, detail: 'Cannot.' }, 409)
 
   it('fetchVirtualServerCatalog answers the plans and the images of the platform', async () => {
-    const mock = stubFetch(json([{ name: 'Small', cpuCores: 1, memoryBytes: null, diskBytes: null }]), json([{ id: 'img-1', name: 'Ubuntu' }]))
+    const mock = stubFetch(json([{ name: 'Small', displayName: null, cpuCores: 1, memoryBytes: null, diskBytes: null }]), json([{ id: 'img-1', name: 'Ubuntu' }]))
     const store = useServersStore()
 
     const pending = store.fetchVirtualServerCatalog(3)
     expect(store.virtualServerLoading).toBe(true)
     const catalog = await pending
 
-    expect(catalog).toEqual({ plans: [{ name: 'Small', cpuCores: 1, memoryBytes: null, diskBytes: null }], images: [{ id: 'img-1', name: 'Ubuntu' }] })
+    expect(catalog).toEqual({ plans: [{ name: 'Small', displayName: null, cpuCores: 1, memoryBytes: null, diskBytes: null }], images: [{ id: 'img-1', name: 'Ubuntu' }] })
     expect(mock.mock.calls.map(([url]) => String(url))).toEqual(['/api/admin/servers/3/virtual-server/plans', '/api/admin/servers/3/virtual-server/images'])
     expect(store.virtualServerLoading).toBe(false)
     expect(store.virtualServerError).toBeNull()
@@ -213,6 +213,20 @@ describe('serversStore virtual server reads', () => {
     expect(await store.fetchVirtualServerCatalog(3)).toBeNull()
     expect(store.virtualServerCode).toBe('SERVER_NOT_VIRTUAL_SERVER')
     expect(store.virtualServerError).toBe('Cannot.')
+  })
+
+  it('fetchVirtualServerLocations answers the locations, or null with its own error and the catalog error untouched', async () => {
+    const locations = [{ id: 'loc-fra', name: 'Frankfurt', countryCode: 'DE', city: null, availablePlans: null }]
+    const store = useServersStore()
+
+    const mock = stubFetch(json(locations))
+    expect(await store.fetchVirtualServerLocations(3)).toEqual(locations)
+    expect(mock.mock.calls.map(([url]) => String(url))).toEqual(['/api/admin/servers/3/virtual-server/locations'])
+
+    stubFetch(refused('PANEL_OPERATION_NOT_SUPPORTED'))
+    expect(await store.fetchVirtualServerLocations(3)).toBeNull()
+    expect(store.virtualServerLocationsError).toBe('Cannot.')
+    expect(store.virtualServerError).toBeNull()
   })
 
   it('fetchVirtualServerRemoteServers answers the comparison rows or null with the code of the refusal', async () => {

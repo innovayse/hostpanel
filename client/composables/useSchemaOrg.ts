@@ -102,7 +102,7 @@ export const useSchemaOrg = () => {
   // contact channels and address from `portal.contact.*`, the logo from `portal.logo`. A value
   // that is not set is omitted from the document instead of being published empty.
   const { name: siteName, tagline: siteTagline } = useSiteIdentity()
-  const { email, phone, telegramUrl, whatsappUrl, address } = useContactDetails()
+  const { email, phone, channels, address } = useContactDetails()
 
   /**
    * The operator's logo when uploaded, otherwise the bundled neutral one.
@@ -139,7 +139,8 @@ export const useSchemaOrg = () => {
       ...(siteTagline.value ? { description: siteTagline.value } : {}),
       ...(phone.value ? { contactPoint: { '@type': 'ContactPoint', telephone: phone.value, contactType: 'customer service' } } : {}),
       ...postalAddress(),
-      sameAs: [telegramUrl.value, whatsappUrl.value].filter(Boolean),
+      // Only the operator's https channels are public profiles; a mailto or tel address is not a page.
+      sameAs: channels.value.filter(channel => channel.external).map(channel => channel.url),
       ...(email.value ? { email: email.value } : {})
     }
   }

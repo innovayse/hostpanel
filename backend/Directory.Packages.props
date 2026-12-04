@@ -136,6 +136,11 @@
     <PackageVersion Include="Fluid.Core" Version="2.40.0" />
     <PackageVersion Include="MailKit" Version="4.18.1" />
     <!--
+      Phone numbers: parses what a person typed and answers E.164 (Infrastructure/Phones/PhoneNumberNormalizer), from the
+      numbering-plan metadata Google maintains, so the host keeps no calling-code table of its own. Managed, no native part.
+    -->
+    <PackageVersion Include="libphonenumber-csharp" Version="9.0.0" />
+    <!--
       Ed25519, which .NET 9 does not ship: it checks the detached signature of a plugin package
       (Infrastructure/Plugins/PluginSignatureVerifier). Already in the closure through MailKit, so this pins the
       version the host resolves anyway, and it is a managed library with no native part.

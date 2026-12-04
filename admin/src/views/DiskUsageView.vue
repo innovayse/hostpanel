@@ -52,7 +52,6 @@ const failures = computed<ReportDiskUsageFailure[]>(() => data.value?.failures ?
 /** The sentence of each reason a server gave no figures, by locale key. */
 const FAILURE_TEXT_KEYS: Readonly<Record<DiskUsageFailureReason, string>> = {
   [DiskUsageFailureReason.UnsupportedModule]: 'reports.diskUsage.failure.unsupportedModule',
-  [DiskUsageFailureReason.MissingCredentials]: 'reports.diskUsage.failure.missingCredentials',
   [DiskUsageFailureReason.Unreachable]: 'reports.diskUsage.failure.unreachable',
 }
 

@@ -46,6 +46,19 @@ internal sealed class DemoSalesSeeder
     /// </summary>
     private const double RecentOrderBias = 1.4;
 
+    /// <summary>
+    /// The oldest an order can be, in days, and still wait for review. Staff review new orders within days, so an older
+    /// order handed the pending state is accepted instead and the dashboard's pending count stays a handful of fresh ones.
+    /// </summary>
+    private const int PendingOrderMaxAgeDays = 3;
+
+    /// <summary>
+    /// The most orders left pending in the whole seed: a handful, one in twenty, whatever dates the orders fall on. The table
+    /// and the order dates are fixed, but how many orders land within the fresh days depends on the customers' sign-up dates, so the
+    /// count is capped here instead of left to fall out of them.
+    /// </summary>
+    private const int MaxPendingOrders = OrderCount / 20;
+
     /// <summary>The quote stages handed out in turn; every stage the entity can reach appears.</summary>
     private static readonly QuoteStage[] QuoteStages =
     [
@@ -86,6 +99,9 @@ internal sealed class DemoSalesSeeder
 
     /// <summary>The data context the rows are added to and saved through.</summary>
     private readonly AppDbContext _db;
+
+    /// <summary>How many orders have been seeded as pending so far.</summary>
+    private int _pendingOrders;
 
     /// <summary>The anchor dates are measured from.</summary>
     private readonly DateTimeOffset _today;
@@ -128,6 +144,31 @@ internal sealed class DemoSalesSeeder
         {
             await SeedOrdersAsync(clients, invoiceIds, ct);
         }
+    }
+
+    /// <summary>
+    /// The state an order is seeded in: the one the table hands out in turn, except that only a fresh order still waits
+    /// for review, and only up to <see cref="MaxPendingOrders"/> of them; an older one, or one past the cap, that the table marks
+    /// pending was accepted long ago.
+    /// </summary>
+    /// <param name="n">The order's position in the seed.</param>
+    /// <param name="placedAt">When the order was placed.</param>
+    /// <returns>The status to move the order to.</returns>
+    private OrderStatus StatusFor(int n, DateTimeOffset placedAt)
+    {
+        var status = OrderStatuses[n % OrderStatuses.Length];
+        if (status != OrderStatus.Pending)
+        {
+            return status;
+        }
+
+        if ((_today - placedAt).TotalDays > PendingOrderMaxAgeDays || _pendingOrders >= MaxPendingOrders)
+        {
+            return OrderStatus.Active;
+        }
+
+        _pendingOrders++;
+        return OrderStatus.Pending;
     }
 
     /// <summary>Converts a dollar figure to the customer's currency.</summary>
@@ -272,7 +313,17 @@ internal sealed class DemoSalesSeeder
             var product = products[((n * 3) + 1) % products.Count];
             var cycle = n % 3 == 0 ? BillingCycle.Annual : BillingCycle.Monthly;
             var price = product.PriceFor(currency, cycle) ?? 0m;
-            var status = OrderStatuses[n % OrderStatuses.Length];
+
+            // Spread over the last ninety days with a rise towards today, plus an older tail, so both dashboard periods and the
+            // yearly order report have a trend. At least a day before the anchor, so no order is dated after the reset.
+            var daysAgo = n % OlderOrderEvery == OlderOrderEvery - 1
+                ? RecentOrderDays + random.Next(OlderOrderDays)
+                : Math.Max(1, (int)(RecentOrderDays * Math.Pow(random.NextDouble(), RecentOrderBias)));
+            var placed = _today.AddDays(-daysAgo).AddHours(random.Next(8, 20));
+
+            // An order is never older than the account that placed it, and never later than the anchor.
+            var placedAt = DemoAnchor.Clamp(placed, client.CreatedAt.AddDays(1 + (n % 5)), _today);
+            var status = StatusFor(n, placedAt);
 
             var order = Order.Create(
                 $"DEMO-{1000 + n}", client.Id, PaymentMethodNames.Card, $"203.0.113.{10 + n}", currency, _today);
@@ -309,15 +360,7 @@ internal sealed class DemoSalesSeeder
                     break;
             }
 
-            // Spread over the last ninety days with a rise towards today, plus an older tail, so both dashboard periods and the
-            // yearly order report have a trend. At least a day before the anchor, so no order is dated after the reset.
-            var daysAgo = n % OlderOrderEvery == OlderOrderEvery - 1
-                ? RecentOrderDays + random.Next(OlderOrderDays)
-                : Math.Max(1, (int)(RecentOrderDays * Math.Pow(random.NextDouble(), RecentOrderBias)));
-            var placed = _today.AddDays(-daysAgo).AddHours(random.Next(8, 20));
-
-            // An order is never older than the account that placed it, and never later than the anchor.
-            order.Backdate(DemoAnchor.Clamp(placed, client.CreatedAt.AddDays(1 + (n % 5)), _today));
+            order.Backdate(placedAt);
             _db.Orders.Add(order);
         }
 

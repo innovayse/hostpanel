@@ -88,7 +88,7 @@ public static class ClientsTestSeeds
         var client = Client.Create(userId, firstName, lastName, $"{firstName.ToLowerInvariant()}-{Guid.NewGuid():N}@example.test", TestMoments.Seeded, companyName);
         if (phone is not null)
         {
-            client.Update(firstName, lastName, companyName, phone);
+            client.Update(firstName, lastName, companyName, phone, TestMoments.Seeded);
         }
 
         db.Clients.Add(client);

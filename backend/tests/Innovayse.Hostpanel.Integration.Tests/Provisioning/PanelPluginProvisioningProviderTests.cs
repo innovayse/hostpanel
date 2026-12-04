@@ -412,7 +412,7 @@ public sealed class PanelPluginProvisioningProviderTests(IntegrationTestFactory 
         credentials.Password.Should().Be("panel-password");
         credentials.Domain.Should().Be("one.example.test");
         credentials.ServerIp.Should().Be("203.0.113.9");
-        credentials.CpanelUrl.Should().Be("https://panel.example.test:2087");
+        credentials.PanelUrl.Should().Be("https://panel.example.test:2087");
         harness.Script.Received.Single().Should().BeOfType<PanelAccountContext>().Which.Service.Should().Be(new PanelService(7, "acct-7"));
     }
 

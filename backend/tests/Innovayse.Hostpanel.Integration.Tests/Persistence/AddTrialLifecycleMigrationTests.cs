@@ -76,14 +76,16 @@ public sealed class AddTrialLifecycleMigrationTests
             var serviceId = await SeedTrialAsync(connectionString);
             await MigrateAsync(connectionString, TargetMigration);
 
-            await using var read = NewContext(connectionString);
-            var service = await read.ClientServices.AsNoTracking().SingleAsync(s => s.Id == serviceId);
+            // Read by SQL, not through the current model: later migrations add columns the schema at this point lacks.
+            var row = await RowAsync(
+                connectionString,
+                $"""SELECT "TrialStatus", "TrialEndsAt", "TrialAutoConvert", "TrialGracePeriodDays", "TrialPaymentDueAt" FROM "ClientServices" WHERE "Id" = {serviceId}""");
 
-            service.TrialStatus.Should().Be(TrialStatus.Active);
-            service.TrialEndsAt.Should().Be(TestMoments.Seeded.AddDays(14));
-            service.TrialAutoConvert.Should().BeTrue();
-            service.TrialGracePeriodDays.Should().Be(5);
-            service.TrialPaymentDueAt.Should().BeNull();
+            row[0].Should().Be(nameof(TrialStatus.Active));
+            ((DateTime)row[1]!).Should().Be(TestMoments.Seeded.AddDays(14).UtcDateTime);
+            row[2].Should().Be(true);
+            row[3].Should().Be(5);
+            row[4].Should().BeNull();
         }
         finally
         {
@@ -109,11 +111,8 @@ public sealed class AddTrialLifecycleMigrationTests
             var liveId = await SeedTrialAsync(connectionString);
             await MigrateAsync(connectionString, TargetMigration);
 
-            await using var read = NewContext(connectionString);
-            (await read.ClientServices.AsNoTracking().SingleAsync(s => s.Id == terminatedId)).TrialStatus
-                .Should().Be(TrialStatus.Terminated);
-            (await read.ClientServices.AsNoTracking().SingleAsync(s => s.Id == liveId)).TrialStatus
-                .Should().Be(TrialStatus.Active);
+            (await TrialStatusAsync(connectionString, terminatedId)).Should().Be(nameof(TrialStatus.Terminated));
+            (await TrialStatusAsync(connectionString, liveId)).Should().Be(nameof(TrialStatus.Active));
 
             await MigrateAsync(connectionString, PreviousMigration);
             (await ScalarAsync(connectionString, $"""SELECT count(*) FROM "ClientServices" WHERE "Id" = {terminatedId} AND "TrialStatus" = 'Active'"""))
@@ -146,9 +145,7 @@ public sealed class AddTrialLifecycleMigrationTests
                 await command.ExecuteNonQueryAsync();
             }
 
-            await using var read = NewContext(connectionString);
-            (await read.ClientServices.AsNoTracking().SingleAsync(s => s.Id == serviceId)).TrialStatus
-                .Should().Be(TrialStatus.AwaitingPayment);
+            (await TrialStatusAsync(connectionString, serviceId)).Should().Be(nameof(TrialStatus.AwaitingPayment));
         }
         finally
         {
@@ -183,6 +180,34 @@ public sealed class AddTrialLifecycleMigrationTests
         await using var command = connection.CreateCommand();
         command.CommandText = sql;
         return (long)(await command.ExecuteScalarAsync())!;
+    }
+
+    /// <summary>Reads the stored trial status of a service, as text.</summary>
+    /// <param name="connectionString">The connection string.</param>
+    /// <param name="serviceId">The service.</param>
+    /// <returns>The stored status.</returns>
+    private static async Task<object?> TrialStatusAsync(string connectionString, int serviceId) =>
+        (await RowAsync(connectionString, $"""SELECT "TrialStatus" FROM "ClientServices" WHERE "Id" = {serviceId}"""))[0];
+
+    /// <summary>Reads the one row a query answers, with database nulls as <see langword="null"/>.</summary>
+    /// <param name="connectionString">The connection string.</param>
+    /// <param name="sql">The query.</param>
+    /// <returns>The row's values, in column order.</returns>
+    private static async Task<object?[]> RowAsync(string connectionString, string sql)
+    {
+        await using var connection = new NpgsqlConnection(connectionString);
+        await connection.OpenAsync();
+        await using var command = connection.CreateCommand();
+        command.CommandText = sql;
+        await using var reader = await command.ExecuteReaderAsync();
+        (await reader.ReadAsync()).Should().BeTrue("the row was seeded");
+        var values = new object?[reader.FieldCount];
+        for (var i = 0; i < values.Length; i++)
+        {
+            values[i] = await reader.IsDBNullAsync(i) ? null : reader.GetValue(i);
+        }
+
+        return values;
     }
 
     /// <summary>Inserts an active trial row with foreign keys not enforced.</summary>

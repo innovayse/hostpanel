@@ -13,6 +13,7 @@ public static class VirtualServerCapabilitiesDtoExtensions
     {
         ArgumentNullException.ThrowIfNull(capabilities);
 
-        return new VirtualServerCapabilitiesResponse(capabilities.IsVirtualServer, capabilities.Actions.Select(action => action.ToWire()).ToList());
+        return new VirtualServerCapabilitiesResponse(
+            capabilities.IsVirtualServer, capabilities.Actions.Select(action => action.ToWire()).ToList(), capabilities.SshKeyOnly);
     }
 }

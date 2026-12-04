@@ -12,6 +12,8 @@
   "proration": "Anteilige Berechnung",
   "invoice": "Rechnung #{id}",
   "note": "Notiz",
+  "optionsKept": "Beibehaltene Optionen: {options}",
+  "optionsDropped": "Entfallende Optionen: {options}",
   "empty": "Keine Tarifwechsel-Anfragen gefunden",
   "approve": "Genehmigen",
   "reject": "Ablehnen",

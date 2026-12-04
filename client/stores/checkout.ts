@@ -275,6 +275,11 @@ export const useCheckoutStore = defineStore('checkout', () => {
         billingcycle: i.billingcycle,
         domain: i.domain || undefined,
         hostname: i.hostname || undefined,
+        locationId: i.locationId || undefined,
+        // Required by the backend for a licence product, null for every other line.
+        licenceBinding: i.licenceBinding ?? null,
+        // Required by the backend for a virtual server whose platform creates servers only with a key; the key is public, not a secret.
+        sshPublicKey: i.sshPublicKey || undefined,
         domainAction: i.domainAction || undefined,
         eppCode: i.eppCode || undefined,
         years: i.years || undefined,

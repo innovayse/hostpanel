@@ -1,0 +1,132 @@
+{
+  "title": "Canales de notificación",
+  "subtitle": "A dónde van las notificaciones del personal, qué eventos recibe cada canal y en qué idioma.",
+  "language": "Idioma",
+  "languageHint": "El idioma en el que el canal escribe sus mensajes.",
+  "events": "Eventos",
+  "saved": "{name} guardado.",
+  "unavailable": "No disponible",
+  "unavailableHint": "Este canal está desactivado o no está configurado del todo, por lo que aún no puede entregar mensajes. Aun así puedes cambiar sus opciones.",
+  "openIntegrations": "Abrir Integraciones",
+  "sendTest": "Enviar mensaje de prueba",
+  "testHint": "La prueba se envía con las opciones guardadas. Guarda primero tus cambios.",
+  "testRefused": "No se pudo enviar el mensaje de prueba.",
+  "empty": {
+    "title": "No hay ningún canal de notificación instalado",
+    "description": "Instala un plugin de canal de notificación desde Plugins para recibir aquí las notificaciones del personal.",
+    "action": "Abrir Plugins"
+  },
+  "outcomes": {
+    "Delivered": "Mensaje de prueba entregado.",
+    "RetryLater": "El canal no pudo aceptar el mensaje ahora. Inténtalo de nuevo más tarde.",
+    "Failed": "El canal rechazó el mensaje.",
+    "Skipped": "No se envió nada para este canal.",
+    "Unavailable": "El canal está desactivado o sin configurar."
+  },
+  "languages": {
+    "en": "Inglés",
+    "ru": "Ruso",
+    "hy": "Armenio",
+    "de": "Alemán",
+    "es": "Español"
+  },
+  "kinds": {
+    "order": {
+      "created": {
+        "label": "Nuevo pedido",
+        "hint": "Se hizo un pedido en la tienda."
+      }
+    },
+    "invoice": {
+      "paid": {
+        "label": "Factura pagada",
+        "hint": "Un cliente pagó una factura."
+      },
+      "overdue": {
+        "label": "Factura vencida",
+        "hint": "Una factura pasó su fecha de vencimiento sin pagarse."
+      }
+    },
+    "ticket": {
+      "opened": {
+        "label": "Ticket abierto",
+        "hint": "Un cliente abrió un nuevo ticket de soporte."
+      },
+      "client_replied": {
+        "label": "Un cliente respondió a un ticket",
+        "hint": "Un cliente respondió a un ticket abierto."
+      }
+    },
+    "service": {
+      "suspended": {
+        "label": "Servicio suspendido",
+        "hint": "Se suspendió un servicio."
+      },
+      "provisioning_failed": {
+        "label": "Falló el aprovisionamiento del servicio",
+        "hint": "No se pudo configurar automáticamente un servicio pagado."
+      }
+    },
+    "domain": {
+      "registration_failed": {
+        "label": "Falló el registro de un dominio",
+        "hint": "El registro rechazó o no pudo completar el registro de un dominio."
+      }
+    },
+    "contact": {
+      "message": {
+        "label": "Mensaje de contacto",
+        "hint": "Alguien envió el formulario de contacto."
+      }
+    }
+  },
+  "clients": {
+    "title": "Clientes",
+    "reachBy": "Avisar a los clientes por",
+    "hint": "Solo se avisa a los clientes después de que lo acepten en el portal del cliente.",
+    "none": "Nadie",
+    "phone": "Teléfono",
+    "email": "Correo electrónico"
+  },
+  "clientKinds": {
+    "invoice": {
+      "paid": "Factura pagada",
+      "overdue": "Factura vencida"
+    },
+    "service": {
+      "suspended": "Servicio suspendido"
+    },
+    "ticket": {
+      "staff_replied": "Soporte respondió a un ticket"
+    }
+  },
+  "history": {
+    "title": "Historial de envíos",
+    "subtitle": "Todos los mensajes que se pidió enviar a los canales, los más recientes primero.",
+    "channel": "Canal",
+    "allChannels": "Todos los canales",
+    "allStatuses": "Todos los estados",
+    "event": "Evento",
+    "audience": "Destinatario",
+    "reference": "Referencia",
+    "attempts": "Intentos",
+    "error": "Último error",
+    "created": "Creado",
+    "completed": "Completado",
+    "text": "Mensaje",
+    "notKept": "No se conserva",
+    "empty": "Aún no hay mensajes.",
+    "retried": "El mensaje se volvió a poner en cola.",
+    "statuses": {
+      "Pending": "Pendiente",
+      "Processing": "Enviando",
+      "Delivered": "Entregado",
+      "Skipped": "Omitido",
+      "Failed": "Fallido"
+    },
+    "audiences": {
+      "Staff": "Personal",
+      "Client": "Cliente"
+    }
+  }
+}

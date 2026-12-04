@@ -263,14 +263,13 @@ export default defineNuxtConfig({
       portalBrandFontBody: process.env.NUXT_PUBLIC_PORTAL_BRAND_FONT_BODY || '',
       // Tracking and live chat. Nothing loads until these are set, and the tag only after
       // the visitor accepts all cookies (plugins/tracking.client.ts).
-      portalGtmId: process.env.NUXT_PUBLIC_PORTAL_GTM_ID || '',
+      portalAnalyticsScriptUrl: process.env.NUXT_PUBLIC_PORTAL_ANALYTICS_SCRIPT_URL || '',
       portalChatBaseUrl: process.env.NUXT_PUBLIC_PORTAL_CHAT_BASE_URL || '',
       portalChatWebsiteToken: process.env.NUXT_PUBLIC_PORTAL_CHAT_WEBSITE_TOKEN || '',
       ...localizedRuntimeConfig('portalChatWebsiteToken', 'NUXT_PUBLIC_PORTAL_CHAT_WEBSITE_TOKEN', process.env),
       // Contact and widget configuration. Each is hidden when empty: a fresh
       // install with none of these set still renders a complete site.
-      portalWhatsapp: process.env.NUXT_PUBLIC_PORTAL_WHATSAPP || '',
-      portalTelegram: process.env.NUXT_PUBLIC_PORTAL_TELEGRAM || '',
+      portalContactChannels: process.env.NUXT_PUBLIC_PORTAL_CONTACT_CHANNELS || '',
       portalChatProvider: process.env.NUXT_PUBLIC_PORTAL_CHAT_PROVIDER || '',
       portalNewsletterUrl: process.env.NUXT_PUBLIC_PORTAL_NEWSLETTER_URL || '',
       portalContactEmail: process.env.NUXT_PUBLIC_PORTAL_CONTACT_EMAIL || '',

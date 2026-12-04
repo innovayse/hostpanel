@@ -427,3 +427,15 @@ The **Fulfilment** tab on an invoice shows the fulfilment status of any digital 
 When a client pays online, the payment appears automatically on the invoice once the gateway confirms it. To see the raw gateway events, go to **Billing → Gateway Log**.
 
 For details on configuring payment gateways, see [Payment gateways and plugins](/payments/gateways).
+
+### Paying through a gateway in another currency {#gateway-currency-conversion}
+
+A gateway that cannot charge the invoice currency is normally not offered for that invoice. On **Currencies, Currency conversion at payment** you can allow chosen gateways to charge another enabled currency instead (`billing.gateway.currency_conversion_modules`). The client then sees the gateway with the converted amount, and when they start the payment:
+
+- the invoice amount is converted at the panel's exchange rate of that moment and rounded up to the charge currency's smallest unit, so the money taken always covers the invoice;
+- that rate is locked with the payment session, and the payment is recorded on the invoice in the invoice currency at the locked rate, however the rates change before the gateway confirms it;
+- a payment below the quoted amount, or in a currency other than the quoted one, never marks the invoice paid.
+
+A conversion needs fresh rates. When the invoice currency's or the charge currency's rate was last updated longer ago than **Oldest exchange rate (hours)** (`billing.gateway.currency_conversion_max_rate_age_hours`, 1 to 720, 48 by default), or never, the conversion is refused and the gateway is not offered for that invoice. The base currency and a rate you set by hand (pinned) never count as stale.
+
+Automatic charges of a saved card or other stored method are never converted: a stored method whose gateway cannot charge the invoice currency is refused (`GATEWAY_CURRENCY_MISMATCH`), and the client pays through the invoice's pay link instead, where a converting gateway is offered.

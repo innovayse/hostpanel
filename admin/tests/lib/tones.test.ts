@@ -155,6 +155,7 @@ describe('billing tones', () => {
   it('maps transaction types to tones', () => {
     expect(transactionTypeTone(InvoiceTransactionType.Payment)).toBe(UiTone.Success)
     expect(transactionTypeTone(InvoiceTransactionType.Refund)).toBe(UiTone.Danger)
+    expect(transactionTypeTone(InvoiceTransactionType.Reversal)).toBe(UiTone.Danger)
   })
 
   it('maps fulfilment statuses to tones', () => {
@@ -186,6 +187,7 @@ describe('billing tones', () => {
     expect(gatewayLogResultTone(GatewayLogResult.Refund)).toBe(UiTone.Danger)
     expect(gatewayLogResultTone(GatewayLogResult.Credit)).toBe(UiTone.Warning)
     expect(gatewayLogResultTone(GatewayLogResult.Pending)).toBe(UiTone.Info)
+    expect(gatewayLogResultTone(GatewayLogResult.Reversal)).toBe(UiTone.Danger)
   })
 })
 

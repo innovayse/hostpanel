@@ -2,7 +2,6 @@ using System.Net;
 using System.Net.Http.Json;
 using Innovayse.Hostpanel.Application.Common.Errors;
 using Innovayse.Hostpanel.Domain;
-using Innovayse.Hostpanel.Domain.Servers;
 using Innovayse.Hostpanel.Domain.Services.Enums;
 using Innovayse.Hostpanel.Shared.Constants;
 
@@ -25,6 +24,7 @@ public sealed class MyServerRoutesTests(IntegrationTestFactory factory) : IClass
             ["start"] = (http, route) => http.PostAsync($"{route}/start", null),
             ["stop"] = (http, route) => http.PostAsync($"{route}/stop", null),
             ["reboot"] = (http, route) => http.PostAsync($"{route}/reboot", null),
+            ["force-power-off"] = (http, route) => http.PostAsync($"{route}/force-power-off", null),
             ["rebuild"] = (http, route) => http.PostAsJsonAsync($"{route}/rebuild", new { imageId = "img-debian" }),
             ["root-password"] = (http, route) => http.PostAsync($"{route}/root-password", null),
             ["console"] = (http, route) => http.PostAsync($"{route}/console", null),
@@ -141,7 +141,7 @@ public sealed class MyServerRoutesTests(IntegrationTestFactory factory) : IClass
     {
         var gateway = new FakeVirtualServerGateway();
         var host = VirtualServerTestSeeds.Host(factory, gateway);
-        var owner = await VirtualServerTestSeeds.OwnerWithServerAsync(factory, host, $"srv-hosting-{route}", ServerModules.CPanel);
+        var owner = await VirtualServerTestSeeds.OwnerWithServerAsync(factory, host, $"srv-hosting-{route}", TestPanelModules.Primary);
 
         var response = await SendAsync(owner.Http, route, owner.Route);
 
@@ -188,7 +188,7 @@ public sealed class MyServerRoutesTests(IntegrationTestFactory factory) : IClass
         ];
         var gateway = new FakeVirtualServerGateway();
         var host = VirtualServerTestSeeds.Host(factory, gateway);
-        var owner = await VirtualServerTestSeeds.OwnerWithServerAsync(factory, host, $"srv-refused-{route}", FakeVirtualServerModules.WithConsole);
+        var owner = await OwnerOfAServerThatOffersEveryRouteAsync(host, route, $"srv-refused-{route}");
 
         foreach (var (code, status) in refusals)
         {
@@ -210,7 +210,7 @@ public sealed class MyServerRoutesTests(IntegrationTestFactory factory) : IClass
     {
         var gateway = new FakeVirtualServerGateway { FailWith = new InvalidOperationException("secret-detail from api.platform.internal token=abc") };
         var host = VirtualServerTestSeeds.Host(factory, gateway);
-        var owner = await VirtualServerTestSeeds.OwnerWithServerAsync(factory, host, $"srv-failed-{route}", FakeVirtualServerModules.WithConsole);
+        var owner = await OwnerOfAServerThatOffersEveryRouteAsync(host, route, $"srv-failed-{route}");
 
         var response = await SendAsync(owner.Http, route, owner.Route);
 
@@ -218,5 +218,27 @@ public sealed class MyServerRoutesTests(IntegrationTestFactory factory) : IClass
         (await ProvisioningTestSeeds.CodeOfAsync(response)).Should().Be(HostpanelErrorCodes.SERVICE_VIRTUAL_SERVER_UPSTREAM_FAILED);
         var body = await response.Content.ReadAsStringAsync();
         body.Should().NotContain("secret-detail").And.NotContain("api.platform.internal").And.NotContain("token=abc");
+    }
+
+    /// <summary>
+    /// Seeds an owner whose server the route under test is offered for: the console route needs a plugin that declares the console,
+    /// and the forced power off needs one that declares it and a product that lets the client use it (both are asked before the
+    /// platform is, so a server without them refuses with <c>PANEL_OPERATION_NOT_SUPPORTED</c> and never reaches the platform).
+    /// </summary>
+    /// <param name="host">The host serving the scripted gateway.</param>
+    /// <param name="route">The route name.</param>
+    /// <param name="label">The owner's label.</param>
+    /// <returns>The signed-in client, its id, the server and the service.</returns>
+    private async Task<VirtualServerScenario> OwnerOfAServerThatOffersEveryRouteAsync(VirtualServerHost host, string route, string label)
+    {
+        var forcePowerOff = route is "force-power-off";
+        var owner = await VirtualServerTestSeeds.OwnerWithServerAsync(
+            factory, host, label, forcePowerOff ? FakeVirtualServerModules.WithForcePowerOff : FakeVirtualServerModules.WithConsole);
+        if (forcePowerOff)
+        {
+            await VirtualServerTestSeeds.AllowClientForcePowerOffAsync(factory, owner.ServiceId);
+        }
+
+        return owner;
     }
 }

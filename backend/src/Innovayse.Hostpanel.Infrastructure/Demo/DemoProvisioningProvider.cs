@@ -45,6 +45,9 @@ public sealed class DemoProvisioningProvider : IProvisioningProvider
     public Task ChangePackageAsync(ChangeAccountPackageOrder req, CancellationToken ct) => Task.CompletedTask;
 
     /// <inheritdoc/>
+    public Task ReinstallAsync(ReinstallAccountOrder req, CancellationToken ct) => Task.CompletedTask;
+
+    /// <inheritdoc/>
     public Task<HostedAccountState> GetAccountAsync(AccountStateOrder req, CancellationToken ct) =>
         Task.FromResult(new HostedAccountState(HostedAccountStatus.Active, null, null, ServerIp));
 

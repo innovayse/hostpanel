@@ -55,7 +55,7 @@ SDK նախագիծը գտնվում է պահոցի `backend/src/Hostpanel.Sdk` 
 
 `AcceptsCurrency(string currencyNumeric)`-ն ունի լռելյայն իրականացում, որը համեմատում է արժեքը `CurrencyCode`-ի հետ. վերասահմանեք այն միայն այն դեպքում, երբ վճարային համակարգը ընդունում է իր հաշվարկային արժույթից տարբեր արժույթներ։
 
-**`GatewayPaymentState`** թվարկում՝ `Pending` (0), `Paid` (1), `Declined` (2)։
+**`GatewayPaymentState`** թվարկում՝ `Pending` (0), `Paid` (1), `Declined` (2), `Reversed` (3)։ Վերադարձրեք `Reversed` միայն այն դեպքում, երբ դարպասն ինքը հայտնում է, որ վճարված նշված վճարումը հետ է վերցվել (ձախողվել է հաստատումից հետո կամ վճարողը վիճարկել է այն)․ վերադարձը, չեղարկումը կամ անհայտ սեսիան մնում են `Declined`։ Այն վճարման համար, որը հոսթը չի գրանցել, `Reversed`-ը կարդացվում է որպես `Declined`։
 
 ### Սեսիայի տեսակի ընտրություն {#session-kinds}
 
@@ -413,7 +413,7 @@ if (call.Host is IPluginHostPaymentApi payment)
 
 Կարգավիճակի ընթերցումը երբեք գումար չի շարժում։ Եթե հոսթը կարդում է պլագինի միջոցով արդեն փակված հաշիվ-ապրանքագրի պատվերը, և դարպասն այժմ պատասխանում է `Declined` (պայմանագիրը այն օգտագործում է նաև վերադարձի, չեղարկման և վիճարկված վճարման համար), նա հաշիվ-ապրանքագրում և վճարումների հաշվառման մեջ ոչինչ չի փոխում և վճարման սեսիայի համար մեկ անգամ էլ. փոստով տեղեկացնում է անձնակազմին, եթե հաշիվ-ապրանքագիրն ինքը չի ցույց տալիս այդ դարպասով վերադարձ։
 
-SDK 3.19.0 կամ ավելի նոր տարբերակով պլագինը կարող է պատասխանել `GatewayPaymentState.Reversed` հաստատված վճարման համար, որը շլյուզը հետ է վերցրել։ Փակված հաշիվ-ապրանքագրի համար հոսթը այն մշակում է ինչպես `Declined`. աշխատակիցներին տեղեկացվում է մեկ անգամ, իսկ հաշիվ-ապրանքագիրը և մատյանը մնում են անփոփոխ։
+`Reversed` պատասխանը միակ բացառությունն է։ Հոսթը երբեք չի գործում միայն հետկանչի կամ վեբհուքի հիման վրա․ նա ինքն է կանչում `GetStatusAsync` և չեղարկում է միայն այն դեպքում, երբ պատասխանը `Reversed` է, իսկ հաշիվ-ապրանքագիրը պարզապես վճարված է (չկա վերադարձ, կրեդիտ նոտա կամ ընթացքի մեջ գտնվող վերադարձ, և դա հաշվեկշռի համալրում չէ)։ Այդ դեպքում նա գրանցում է այն գումարի չեղարկումը, որը դարպասը դեռ պահում է որպես վճարված, ավելացնում է համապատասխան գրառումը հաշվառման մեջ, հաշիվ-ապրանքագիրը վերաբացում է որպես չվճարված, նամակ է ուղարկում անձնակազմին և հաճախորդին և փակում է վճարման սեսիան, այնպես որ կրկնվող հետկանչը, երկրորդ ընթերցումը կամ համադրման առաջադրանքը չեն կարող նույն վճարումը երկու անգամ չեղարկել։ Երբ հաշիվ-ապրանքագիրը միանշանակ չէ, `Reversed`-ը մշակվում է ինչպես `Declined`-ը վերևում․ ոչինչ չի փոխվում, և անձնակազմը տեղեկացվում է մեկ անգամ։
 
 Հոսթի պահանջած վերադարձը կրում է `RefundInstruction.TransactionId` (SDK 3.11.0 կամ ավելի նոր). այն գործարքի id-ն, որը պլագինն ինքն է հայտնել, երբ վճարումը դարձել է վճարված, կամ `null`, եթե հոսթը ունի միայն պատվերի id-ն։
 
@@ -437,6 +437,9 @@ SDK 3.19.0 կամ ավելի նոր տարբերակով պլագինը կարո
 | `virtualServerBackups` | միայն `Provisioning` | `virtualServer` | `IVirtualServerBackupPlugin` |
 | `virtualServerFirewall` | միայն `Provisioning` | `virtualServer` | `IVirtualServerFirewallPlugin` |
 | `virtualServerConsole` | միայն `Provisioning` | `virtualServer` | `IVirtualServerPlugin`՝ `CreateConsoleSessionAsync`-ի աջակցությամբ |
+| `virtualServerSshKeyRequired` | միայն `Provisioning` | `virtualServer` | `IVirtualServerPlugin`. հոսթը պատվերի ժամանակ պահանջում է SSH հանրային բանալի և միշտ փոխանցում է այն `CreateServerAsync`-ին։ Առանց root գաղտնաբառի սերվերը պատասխանում է `SshKeyOnly` |
+| `virtualServerPowerOff` | միայն `Provisioning` | `virtualServer` | `IVirtualServerPowerOffPlugin`. `StopServerAsync`-ը դառնում է մեղմ անջատում, իսկ `PowerOffServerAsync`-ը՝ սնուցման կոշտ անջատում |
+| `virtualServerScheduledTerminate` | միայն `Provisioning` | `virtualServer` | `IVirtualServerScheduledTerminatePlugin`. հոսթը կանչում է `TerminateOrScheduleServerAsync`՝ `TerminateServerAsync`-ի փոխարեն |
 | `registrarOperations` | միայն `Registrar` |  | `IRegistrarOperationsPlugin` |
 | `registrarEmailForwarding`, `registrarDnsManagement`, `registrarWhois`, `registrarChildNameservers`, `registrarDnssec`, `registrarRestore`, `registrarDomainList`, `registrarSuggestions`, `registrarBalance` | միայն `Registrar` |  | համապատասխան ինտերֆեյսը, օրինակ՝ `IRegistrarWhoisPlugin` `registrarWhois`-ի համար |
 
@@ -453,7 +456,7 @@ SDK 3.19.0 կամ ավելի նոր տարբերակով պլագինը կարո
 (`storedCredentials`՝ `Payment`-ից տարբեր տեսակի վրա, `virtualServer`՝ `Registrar`-ի վրա) կամ capability-ն առանց այն capability-ի, որ նա
 պահանջում է (`virtualServerSnapshots` առանց `virtualServer`-ի), մերժվում է նույն կերպ (`PLUGIN_CAPABILITY_NOT_ALLOWED`)։
 
-SDK 3.19.0-ում ավելացված capability-ները հոսթին հայտնի են, բայց դեռ չեն աջակցվում՝ `provisioningPanelAccountRules`, `provisioningPanelReseller`, `provisioningPanelReinstall`, `certificate`, `certificateRevoke`, `licence`, `virtualServerLocations`, `virtualServerSshKeyRequired`, `virtualServerPowerOff`, `virtualServerScheduledTerminate`, `fraudScoring`, `notificationChannel`, `accountingSync`, `signIn`։ Դրանցից մեկը հայտարարող մանիֆեստը մերժվում է `PLUGIN_CAPABILITY_NOT_ALLOWED`-ով և «does not support yet» բացատրությամբ, այնպես որ հոսթը երբեք չի տեղադրում խոստում, որը չէր կատարի։ `serverSettings` հայտարարող մանիֆեստը առանց `provisioningPanel`-ի կամ `virtualServer`-ի մերժվում է `PLUGIN_MANIFEST_SERVER_SETTINGS_NOT_ALLOWED`-ով, իսկ սերվերի կարգավորման սխալ կամ կրկնվող բանալին կամ `connectionRole` նշող կարգավորումը՝ `PLUGIN_MANIFEST_SERVER_SETTING_KEY_INVALID`-ով։
+`serverSettings` հայտարարող մանիֆեստը առանց `provisioningPanel`-ի կամ `virtualServer`-ի մերժվում է `PLUGIN_MANIFEST_SERVER_SETTINGS_NOT_ALLOWED`-ով, իսկ սերվերի կարգավորման սխալ կամ կրկնվող բանալին կամ `connectionRole` նշող կարգավորումը՝ `PLUGIN_MANIFEST_SERVER_SETTING_KEY_INVALID`-ով։
 
 Հայտարարված capability-ն ստուգվում է դասի դեմ պլագինը ակտիվացնելիս։ Եթե դասը չի իրականացնում
 capability-ի խոստացած ինտերֆեյսը, պլագինը ոչ մի բանի համար չի ակտիվանում, ներառյալ իր սեփական տեսակի կանչերը. վճարային
@@ -573,15 +576,17 @@ fulfilment պլագինը, որը հայտարարում է `endpoints`՝ առա
 | `CreateServerAsync` | պատվերի պրովիժինինգը։ Ծառայության դոմենը սերվերի անունն ու հոսթի անունն է (պահվում է առաջին կանչից առաջ, ուստի կրկնությունը նույն անունն է ուղարկում, իսկ պլագինը պատասխանում է `AlreadyApplied` նույն հղումով), ապրանքի փաթեթի անունը պլանն է, ծառայության գաղտնաբառը՝ root-ի գաղտնաբառը։ Ապրանքը դեռ պատկեր չի նշում, ուստի պատկերի ID-ն դատարկ է։ |
 | `SuspendServerAsync`, `UnsuspendServerAsync` | աշխատակիցը կամ բիլինգի ցիկլը կասեցնում կամ վերսկսում է ծառայությունը։ |
 | `TerminateServerAsync` | ծառայությունը դադարեցվում է։ Սերվերը, որ հարթակում այլևս չկա, համարվում է ջնջված։ |
+| `TerminateOrScheduleServerAsync` (`IVirtualServerScheduledTerminatePlugin`, հայտարարվում է որպես `virtualServerScheduledTerminate`) | ծառայությունը դադարեցվում է՝ `TerminateServerAsync`-ի փոխարեն այն հարթակի համար, որը սերվերը ջնջում է միայն ավելի ուշ (օրինակ՝ վճարված ժամկետի վերջում)։ Պլագինը պատասխանում է `VirtualServerTermination.RemovalScheduledAt`, հոսթը դադարեցնում է ծառայությունը, պահում է ամսաթիվը և այլևս չի ուղարկում դադարեցումը. կրկնությունը պատասխանում է `AlreadyApplied` նույն ամսաթվով։ |
 | `ChangePlanAsync` | ծառայության **Change package**։ |
 | `TestServerConnectionAsync` | սերվերի **Test connection**՝ ադմինի վահանակում։ |
 | `StartServerAsync`, `StopServerAsync`, `RebootServerAsync` | հաճախորդը սեղմում է **Միացնել**, **Անջատել** կամ **Վերագործարկել** ակտիվ ծառայության **Սերվերի կառավարում** քարտում։ |
-| `RebuildServerAsync` | հաճախորդը վերակառուցում է սերվերը։ Հոսթը նախ կարդում է `ListImagesAsync`-ը և մերժում է պատկերի ID, որը ցանկում չկա (`PANEL_IMAGE_UNKNOWN`), նախքան պլագինին կանչելը։ Այն ուղարկում է հոսթի ստեղծած root գաղտնաբառը։ |
+| `PowerOffServerAsync` (`IVirtualServerPowerOffPlugin`, հայտարարվում է որպես `virtualServerPowerOff`) | աշխատակիցը սեղմում է **Ստիպողաբար անջատել**, կամ հաճախորդը, եթե ապրանքը թույլ է տալիս (`allowClientForcePowerOff`)։ Կոճակը ցուցադրվում է միայն եթե պլագինը հայտարարում է այդ հնարավորությունը։ Իդեմպոտենտ է, ինչպես կանգնեցումը։ |
+| `RebuildServerAsync` | հաճախորդը վերակառուցում է սերվերը։ Հոսթը նախ կարդում է `ListImagesAsync`-ը և մերժում է պատկերի ID, որը ցանկում չկա (`PANEL_IMAGE_UNKNOWN`), նախքան պլագինին կանչելը։ Այն ուղարկում է հոսթի ստեղծած root գաղտնաբառը։ Այն նաև ուղարկում է ծառայության SSH հանրային բանալին `SshPublicKey`-ում, քանի որ վերակառուցումը ջնջում է նախորդ տեղադրման բանալիները. `virtualServerSshKeyRequired` հայտարարող պլագինի համար այն երբեք `null` չէ, իսկ առանց բանալու ծառայությունը մերժվում է `PRODUCT_SSH_KEY_REQUIRED`-ով՝ նախքան պլագինին կանչելը։ |
 | `ResetRootPasswordAsync` | հաճախորդը խնդրում է root-ի նոր գաղտնաբառ. հոսթն ուղարկում է իր ստեղծածը։ |
-| `CreateConsoleSessionAsync` | հաճախորդը բացում է կոնսոլը։ Կանչվում է միայն եթե պլագինը հայտարարում է `virtualServerConsole`։ |
+| `CreateConsoleSessionAsync` | հաճախորդը բացում է կոնսոլը։ Կանչվում է միայն եթե պլագինը հայտարարում է `virtualServerConsole`։ Կոնսոլը հասցե է (`Url`) կամ, կառուցվածքային ձևով, վերջնակետ (`VirtualServerConsole.FromEndpoint`. `Protocol` `Vnc`, `Serial` կամ `Web`, `Host`, `Port` և գաղտնի `Password`), որը հաճախորդը բացում է իր սեփական կլիենտով. հոսթը ստուգում է այն, տալիս է մեկ անգամ և երբեք չի գրանցում գաղտնաբառը։ Այդ ձևով պատասխանող պլագինը `minHostVersion`-ը դնում է հոսթի առաջին թողարկմանը, որը այն ցուցադրում է։ |
 | `GetServerUsageAsync` | քարտը կարդում է սերվերի վիճակը և օգտագործումը։ |
 | `ListImagesAsync` | քարտը թվարկում է վերակառուցման համար հասանելի պատկերները, իսկ ապրանքի ձևը թվարկում է պատկերները, որոնցից սերվերը կարելի է ստեղծել և վերակառուցել։ |
-| `ListPlansAsync` | ապրանքի ձևը թվարկում է պլանները, որոնցով կարելի է որոշել ապրանքի չափը. ընտրված պլանը պահվում է որպես ապրանքի փաթեթ և ստեղծման ժամանակ ուղարկվում է որպես պլան։ |
+| `ListPlansAsync` | ապրանքի ձևը թվարկում է պլանները, որոնցով կարելի է որոշել ապրանքի չափը. ընտրված պլանը պահվում է որպես ապրանքի փաթեթ և ստեղծման ժամանակ ուղարկվում է որպես պլան։ Պլանը կարող է ունենալ `DisplayName`, երբ հարթակի պլանների անունները եզակի չեն և `Name`-ը պարունակում է պլանի ID-ն. ձևը ցուցադրում է `DisplayName ?? Name`, իսկ հոսթը շարունակում է պահել և ուղարկել `Name`-ը։ |
 | `ListServersAsync` (`IVirtualServerListPlugin`, հայտարարվում է որպես `virtualServerList`) | Սերվերների ցանկի **Հարթակի սերվերները** էջ առ էջ կարդում է հարթակի սերվերները կուրսորով՝ դրանք հոսթի ծառայությունների հետ համեմատելու համար։ Պլագինը, որը չի հայտարարել այն, պատասխանում է `PANEL_OPERATION_NOT_SUPPORTED`։ |
 
 Պատասխանները նույնն են, ինչ հոսթինգի վահանակինը. `Succeeded`, `AlreadyApplied` և `Pending` նշանակում են կատարված, `NotFound`՝
@@ -596,6 +601,8 @@ fulfilment պլագինը, որը հայտարարում է `endpoints`՝ առա
 `SERVICE_VIRTUAL_SERVER_UPSTREAM_FAILED`-ով), և այն երբեք չի գրանցվում լոգում։ Հասցեն կարող է լինել ցանկացած հոսթում, քանի որ հարթակները կոնսոլները
 մատուցում են իրենց հոսթերից, ուստի ժամկետը կարճ պահեք։ Բացասական կամ թիվ չհանդիսացող օգտագործման թվանշանը դեն է նետվում, իսկ 100-ից բարձր
 պրոցեսորի օգտագործումը ցուցադրվում է որպես 100։ Պլանների ցանկը և սերվերների ցուցակը կարդում է ադմինիստրատորը. ցուցակը հետևվում է մինչև վերջին էջը (առավելագույնը 1000 էջ), և դրանից ոչինչ չի փոխվում։
+
+**Միայն SSH բանալի։** Հարթակը, որը root-ին գաղտնաբառ չի տալիս, ստեղծման ժամանակ պատասխանում է `VirtualServerInstance.SshKeyOnly`՝ առանց `GeneratedPassword`-ի և `PasswordUnknown`-ի։ Հոսթը ծառայությունը նշում է որպես միայն SSH բանալիով հասանելի, գաղտնաբառ չի պահում, ցուցադրում է «Մուտք միայն SSH բանալիով» և root գաղտնաբառի վերակայում չի առաջարկում (`SERVICE_SSH_KEY_ONLY`)։ Պլագինը, որի հարթակը չի կարող սերվեր ստեղծել առանց բանալու, հայտարարում է `virtualServerSshKeyRequired`. պատվերը, փորձաշրջանը և աշխատակցի ստեղծումը պահանջում են ED25519 հանրային բանալի, մերժում են բացակայող կամ սխալ բանալին (`PRODUCT_SSH_KEY_REQUIRED`, `PRODUCT_SSH_KEY_INVALID`) և միշտ այն ուղարկում են `VirtualServerCreateContext.SshPublicKey`-ում. պլագինը առանց բանալու ստեղծումը մերժում է `PanelRefusalReason.Other`-ով։ Պատասխանը ստուգում է `VirtualServerContract.AssertSshKeyOnlyIsReportedAsync`-ը։
 
 ### Հոսթինգի վահանակի պլագինի SSH-գործակալի պրոֆիլը {#ssh-agent-profile}
 

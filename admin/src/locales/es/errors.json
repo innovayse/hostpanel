@@ -1,4 +1,17 @@
 {
   "noAnswer": "No se puede conectar con el servidor. Revisa tu conexión e inténtalo de nuevo.",
-  "signInLoop": "Sesión iniciada, pero la sesión no fue aceptada. Inténtalo de nuevo."
+  "signInLoop": "Sesión iniciada, pero la sesión no fue aceptada. Inténtalo de nuevo.",
+  "certificate": {
+    "serviceNotCertificate": "Este servicio no es un certificado.",
+    "serverNotCertificate": "Los servidores de este grupo no son cuentas de una autoridad de certificación."
+  },
+  "licence": {
+    "bindingInvalid": "Esta dirección no se puede usar para la licencia. Introduzca una dirección IP o un nombre de host válido para el producto.",
+    "serviceNotLicence": "Este servicio no es una licencia.",
+    "serverNotLicence": "Los servidores de este grupo no son cuentas de revendedor de licencias.",
+    "productMissing": "El producto de licencia no indica ningún producto del proveedor. Elija uno en los ajustes del producto.",
+    "addressInvalid": "El proveedor no acepta esta dirección.",
+    "addressTaken": "Otra licencia ya usa esta dirección.",
+    "upstreamFailed": "El proveedor de licencias no respondió. Inténtelo de nuevo en un momento."
+  }
 }

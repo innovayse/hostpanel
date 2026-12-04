@@ -211,8 +211,8 @@ A key added to `.env.example` needs its GitLab variable before the next deploy, 
   `$upstream_http_referrer_policy` (defined in the edge template and in `admin.conf`) and Caddy uses the
   `?Referrer-Policy` form, so a response that sets its own policy is never given a second one. The admin image sends its own policy (`snippets/admin-csp.conf`:
   same-origin scripts and connections). The client portal's policy is written in the edge config; it allows
-  the payment provider's script, frames and API and the optional tag manager, and
-  `EDGE_CLIENT_CSP_SOURCES` adds a deployment's own origins (a chat server). Uploaded files are served with
+  the payment provider's script, frames and API, and
+  `EDGE_CLIENT_CSP_SOURCES` adds a deployment's own origins (a chat server, the origin of the analytics script). Uploaded files are served with
   `default-src 'none'; sandbox`. `/uploads/` is one snippet (`snippets/uploads-location.conf`) shared by both
   hosts.
 

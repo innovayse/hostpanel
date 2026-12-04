@@ -28,7 +28,7 @@ public sealed class ServiceProvisioningRouterTests(IntegrationTestFactory factor
     {
         using var harness = await PanelPluginHarness.CreateAsync(factory, typeof(FakeVirtualServerPlugin));
 
-        var result = await harness.Router().ProvisionAsync(harness.Connection, Order(), null, CancellationToken.None);
+        var result = await harness.Router().ProvisionAsync(harness.Connection, Order(), null, null, CancellationToken.None);
 
         result.Outcome.Should().Be(ProvisioningOutcome.Created);
         result.ProvisioningRef.Should().Be("vm-1");
@@ -49,11 +49,26 @@ public sealed class ServiceProvisioningRouterTests(IntegrationTestFactory factor
         using var harness = await PanelPluginHarness.CreateAsync(factory, typeof(FakeVirtualServerPlugin));
         var router = harness.Router();
 
-        await router.ProvisionAsync(harness.Connection, Order(), "img-debian", CancellationToken.None);
-        await router.ProvisionAsync(harness.Connection, Order(), null, CancellationToken.None);
+        await router.ProvisionAsync(harness.Connection, Order(), "img-debian", null, CancellationToken.None);
+        await router.ProvisionAsync(harness.Connection, Order(), null, null, CancellationToken.None);
 
         harness.VirtualServerScript.Received.OfType<VirtualServerCreateContext>().Select(c => c.ImageId)
             .Should().Equal("img-debian", VirtualServerProvisionOrder.NoImage);
+    }
+
+    /// <summary>The location the service resolved is the location the plugin is asked to create the server in; none leaves it unset.</summary>
+    /// <returns>A task that completes when the assertions have run.</returns>
+    [Fact]
+    public async Task Provision_VirtualServerModule_CreatesTheServerInTheServicesLocationAsync()
+    {
+        using var harness = await PanelPluginHarness.CreateAsync(factory, typeof(FakeVirtualServerPlugin));
+        var router = harness.Router();
+
+        await router.ProvisionAsync(harness.Connection, Order(), null, "loc-fra", CancellationToken.None);
+        await router.ProvisionAsync(harness.Connection, Order(), null, null, CancellationToken.None);
+
+        harness.VirtualServerScript.Received.OfType<VirtualServerCreateContext>().Select(c => c.LocationId)
+            .Should().Equal("loc-fra", null);
     }
 
     /// <summary>Suspend, unsuspend, terminate and change package on a virtual server module each reach the plugin's own operation.</summary>
@@ -99,7 +114,7 @@ public sealed class ServiceProvisioningRouterTests(IntegrationTestFactory factor
         using var harness = await PanelPluginHarness.CreateAsync(factory, typeof(FakePanelPlugin));
         var router = harness.Router();
 
-        await router.ProvisionAsync(harness.Connection, Order(), null, CancellationToken.None);
+        await router.ProvisionAsync(harness.Connection, Order(), null, null, CancellationToken.None);
         await router.SuspendAsync(harness.Connection, new SuspendAccountOrder(7, "acct-7", "Overdue"), CancellationToken.None);
         await router.UnsuspendAsync(harness.Connection, new UnsuspendAccountOrder(7, "acct-7"), CancellationToken.None);
         await router.ChangePackageAsync(harness.Connection, new ChangeAccountPackageOrder(7, "acct-7", "Pro"), CancellationToken.None);
@@ -136,7 +151,7 @@ public sealed class ServiceProvisioningRouterTests(IntegrationTestFactory factor
             PanelPluginHarness.Plugin("first", typeof(FakeVirtualServerPlugin), [harness.Module], [PluginCapabilities.VirtualServer]),
             PanelPluginHarness.Plugin("second", typeof(FakeVirtualServerPlugin), [harness.Module], [PluginCapabilities.VirtualServer]));
 
-        var act = () => harness.Router(doubled).ProvisionAsync(harness.Connection, Order(), null, CancellationToken.None);
+        var act = () => harness.Router(doubled).ProvisionAsync(harness.Connection, Order(), null, null, CancellationToken.None);
 
         (await act.Should().ThrowAsync<DomainRuleException>()).Which.Code.Should().Be(HostpanelErrorCodes.PANEL_PLUGIN_CONFLICT);
         harness.VirtualServerScript.Received.Should().BeEmpty();
@@ -149,12 +164,12 @@ public sealed class ServiceProvisioningRouterTests(IntegrationTestFactory factor
     {
         using var harness = await PanelPluginHarness.CreateAsync(factory, typeof(FakeVirtualServerPlugin), enabled: false);
 
-        var act = () => harness.Router().ProvisionAsync(harness.Connection, Order(), null, CancellationToken.None);
+        var act = () => harness.Router().ProvisionAsync(harness.Connection, Order(), null, null, CancellationToken.None);
 
         (await act.Should().ThrowAsync<DomainRuleException>()).Which.Code.Should().Be(HostpanelErrorCodes.PANEL_PLUGIN_UNAVAILABLE);
     }
 
-    /// <summary>The modules of an activated virtual server plugin are supported beside the host's own, and the plain Linux module still is not.</summary>
+    /// <summary>The modules of an activated virtual server plugin are supported, and the plain Linux module still is not.</summary>
     /// <returns>A task that completes when the assertions have run.</returns>
     [Fact]
     public async Task SupportedModules_IncludeAnActivatedVirtualServerPluginsModulesAsync()
@@ -163,7 +178,7 @@ public sealed class ServiceProvisioningRouterTests(IntegrationTestFactory factor
 
         var supported = await harness.Router().SupportedModulesAsync(CancellationToken.None);
 
-        supported.Should().Contain(ServerModules.Known).And.Contain(harness.Module).And.NotContain(ServerModules.Linux);
+        supported.Should().Contain(harness.Module).And.NotContain(ServerModules.Linux);
     }
 
     /// <summary>A virtual server plugin that is switched off contributes no module.</summary>
@@ -175,7 +190,7 @@ public sealed class ServiceProvisioningRouterTests(IntegrationTestFactory factor
 
         var supported = await harness.Router().SupportedModulesAsync(CancellationToken.None);
 
-        supported.Should().BeEquivalentTo(ServerModules.Known);
+        supported.Should().BeEmpty();
     }
 
     /// <summary>Builds the order every create test sends: a service whose domain, package and password a virtual server uses as name, plan and root password.</summary>

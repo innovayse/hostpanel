@@ -109,6 +109,11 @@ import {
   SERVICE_PANEL,
   SERVICE_PANEL_BY_HAND,
   SERVICE_VIRTUAL_SERVER,
+  SERVICE_CERTIFICATE,
+  SERVICE_CERTIFICATE_ISSUED,
+  CERTIFICATE_PRODUCT_DOMAIN,
+  CERTIFICATE_PRODUCT_ORGANIZATION,
+  CERTIFICATE_FILES,
   SSH_ACCESS,
   SERVICE_PENDING,
   SERVICE_SUSPENDED,
@@ -272,7 +277,62 @@ let profile = { ...CLIENT }
  *
  * @returns {Record<string, unknown>[]} A fresh list: the set-up service with a domain, the set-up one without, the one that needs setup, the suspended one, the one on a plugin served server, the one whose panel cannot sign anybody in and the virtual server.
  */
-const seedServices = () => [{ ...SERVICE }, { ...SERVICE_MANAGED }, { ...SERVICE_PENDING }, { ...SERVICE_SUSPENDED }, { ...SERVICE_PANEL }, { ...SERVICE_PANEL_BY_HAND }, { ...SERVICE_VIRTUAL_SERVER }]
+const seedServices = () => [{ ...SERVICE }, { ...SERVICE_MANAGED }, { ...SERVICE_PENDING }, { ...SERVICE_SUSPENDED }, { ...SERVICE_PANEL }, { ...SERVICE_PANEL_BY_HAND }, { ...SERVICE_VIRTUAL_SERVER }, { ...SERVICE_CERTIFICATE }, { ...SERVICE_CERTIFICATE_ISSUED }]
+
+/**
+ * Builds a certificate as `CertificateDetailsDto` carries it.
+ *
+ * @param {number} serviceId The service the certificate belongs to.
+ * @param {Record<string, unknown>} fields Fields that differ from an unconfigured certificate.
+ * @returns {Record<string, unknown>} The certificate.
+ */
+const certificateOf = (serviceId, fields) => ({
+  serviceId,
+  status: 'AwaitingConfiguration',
+  productCode: 'tls',
+  product: CERTIFICATE_PRODUCT_DOMAIN,
+  termMonths: 12,
+  commonName: null,
+  sans: [],
+  dcvMethod: null,
+  approverEmail: null,
+  organizationName: null,
+  validationSteps: [],
+  hasCertificate: false,
+  serialNumber: null,
+  notBefore: null,
+  notAfter: null,
+  failureCode: null,
+  submittedAt: null,
+  checkedAt: null,
+  provisioningRef: null,
+  previousProvisioningRef: null,
+  ...fields,
+})
+
+/**
+ * The certificates the stub starts with: one that waits for its order (organization validated, so the order asks for
+ * the organization) and one that is issued.
+ *
+ * @returns {Record<number, Record<string, unknown>>} The certificates by service id.
+ */
+const seedCertificates = () => ({
+  [SERVICE_CERTIFICATE.id]: certificateOf(SERVICE_CERTIFICATE.id, { product: CERTIFICATE_PRODUCT_ORGANIZATION }),
+  [SERVICE_CERTIFICATE_ISSUED.id]: certificateOf(SERVICE_CERTIFICATE_ISSUED.id, {
+    status: 'Issued',
+    commonName: 'example.com',
+    sans: ['www.example.com'],
+    dcvMethod: 'Email',
+    approverEmail: 'admin@example.com',
+    hasCertificate: true,
+    serialNumber: CERTIFICATE_FILES.serialNumber,
+    notBefore: CERTIFICATE_FILES.notBefore,
+    notAfter: CERTIFICATE_FILES.notAfter,
+  }),
+})
+
+/** @type {Record<number, Record<string, unknown>>} The certificates by service id; an order and a reissue change them, a reset restores them. */
+let certificates = seedCertificates()
 
 /** @type {Record<string, unknown>[]} The customer's services; a finished setup gives one a control-panel user, a reset restores them. */
 let services = seedServices()
@@ -581,6 +641,16 @@ const route = (method, path, body, res, query = new URLSearchParams(), language 
       .filter((product) => groupId === null || String(product.groupId) === groupId)
       .filter((product) => productId === null || String(product.id) === productId)
     send(res, 200, wanted)
+    return true
+  }
+  // What the configure page reads next to the product: a plain product lets the client choose no location and asks for
+  // nothing beyond the cycle.
+  if (isGet && /^\/api\/public\/products\/\d+\/locations$/.test(path)) {
+    send(res, 200, [])
+    return true
+  }
+  if (isGet && /^\/api\/public\/products\/\d+\/order-requirements$/.test(path)) {
+    send(res, 200, { sshKeyRequired: false })
     return true
   }
   if (isGet && path === '/api/public/product-bundles') {
@@ -1086,6 +1156,76 @@ const routeManagement = (method, path, body, res) => {
     }
   }
 
+  // The TLS certificate of one service: the read, the first order, a reissue and the issued files. A service that is
+  // not a certificate answers the API's own refusal, which the panel turns into no panel at all.
+  const certificateMatch = path.match(/^\/api\/me\/services\/(\d+)\/certificate(?:\/(reissue|download))?$/)
+  if (certificateMatch) {
+    const serviceId = Number(certificateMatch[1])
+    const action = certificateMatch[2]
+    if (!services.some((s) => s.id === serviceId)) {
+      sendProblem(res, 404, 'SERVICE_NOT_FOUND', 'No such client service.')
+      return true
+    }
+    const current = certificates[serviceId]
+    if (!current) {
+      sendProblem(res, 409, 'SERVICE_NOT_CERTIFICATE', 'This service is not a certificate.')
+      return true
+    }
+    if (isGet && !action) {
+      send(res, 200, current)
+      return true
+    }
+    if (isGet && action === 'download') {
+      if (current.status !== 'Issued') {
+        sendProblem(res, 409, 'CERTIFICATE_NOT_ISSUED', 'The certificate is not issued yet.')
+        return true
+      }
+      send(res, 200, CERTIFICATE_FILES)
+      return true
+    }
+    if (method === 'POST' && (!action || action === 'reissue')) {
+      const wanted = action === 'reissue' ? 'Issued' : 'AwaitingConfiguration'
+      if (current.status !== wanted) {
+        sendProblem(res, 409, 'CERTIFICATE_ORDER_STATE_INVALID', 'The certificate cannot be ordered in its current state.')
+        return true
+      }
+      if (String(body?.csrPem ?? '').includes('PRIVATE KEY')) {
+        sendProblem(res, 400, 'CERTIFICATE_PRIVATE_KEY_REFUSED', 'Never send a private key. Send only the certificate signing request.')
+        return true
+      }
+      if (!String(body?.csrPem ?? '').includes('CERTIFICATE REQUEST')) {
+        sendProblem(res, 400, 'CERTIFICATE_CSR_INVALID', 'The certificate signing request is not valid.')
+        return true
+      }
+      const sans = Array.isArray(body?.sans) ? body.sans : []
+      const names = ['example.com', ...sans]
+      certificates[serviceId] = {
+        ...current,
+        status: 'Validating',
+        commonName: 'example.com',
+        sans,
+        dcvMethod: body.dcvMethod,
+        approverEmail: body.approverEmail ?? null,
+        organizationName: body.organization?.organizationName ?? null,
+        hasCertificate: false,
+        validationSteps: names.map((name) => ({
+          name,
+          method: body.dcvMethod,
+          status: 'Pending',
+          approverEmail: body.dcvMethod === 'Email' ? body.approverEmail ?? null : null,
+          httpUrl: body.dcvMethod === 'Http' ? `http://${name}/.well-known/pki-validation/e2e.txt` : null,
+          httpContent: body.dcvMethod === 'Http' ? 'e2e-validation-token' : null,
+          cnameHost: body.dcvMethod === 'Cname' ? `_e2e.${name}` : null,
+          cnameTarget: body.dcvMethod === 'Cname' ? 'dcv.e2e.test' : null,
+          txtRecordName: body.dcvMethod === 'DnsTxt' ? `_dnsauth.${name}` : null,
+          txtRecordValue: body.dcvMethod === 'DnsTxt' ? 'e2e-txt-token' : null,
+        })),
+      }
+      send(res, 200, certificates[serviceId])
+      return true
+    }
+  }
+
   // One service: cancellation state, related invoices, password, cancellation and first-time setup.
   const serviceMatch = path.match(/^\/api\/me\/services\/(\d+)\/(cancellation-status|hosting-info|invoices|change-password|cancel|setup)$/)
   if (serviceMatch) {
@@ -1338,6 +1478,7 @@ on('forge-unknown', { event: 'toggle', id: 'pages.9.title' })
     tickets = seedTickets()
     profile = { ...CLIENT }
     services = seedServices()
+    certificates = seedCertificates()
     domainState = { ...DOMAIN }
     nameservers = seedNameservers()
     contacts = [{ ...SEEDED_CONTACT }]

@@ -1,5 +1,6 @@
 using System.Security.Claims;
 using Innovayse.Hostpanel.API.Auth;
+using Innovayse.Hostpanel.Application.Notifications.Channels;
 using Innovayse.Hostpanel.Shared.Constants;
 using Innovayse.Hostpanel.Shared.Settings;
 using Microsoft.AspNetCore.Authentication;
@@ -142,11 +143,18 @@ public static class OidcAuthenticationRegistration
 
                         return Task.CompletedTask;
                     },
-                    OnTokenValidated = ctx =>
+                    OnTokenValidated = async ctx =>
                     {
                         ctx.Principal = BuildSessionPrincipal(ctx, oidc.RolesClaim);
                         ctx.Properties!.IsPersistent = true;
-                        return Task.CompletedTask;
+
+                        // The provider owns the address, so a change made there is first seen here: a consent given for
+                        // the old address is withdrawn, as for a change made in this product. Best effort: sending never
+                        // depends on it, so a failure is logged and never fails the sign-in.
+                        await ctx.HttpContext.RequestServices.GetRequiredService<SignOnEmailChangeDetector>().DetectBestEffortAsync(
+                            ctx.Principal.FindFirst(JwtClaims.Sub)?.Value,
+                            ctx.Principal.FindFirst(JwtClaims.Email)?.Value,
+                            ctx.HttpContext.RequestAborted);
                     },
                     OnRemoteFailure = ctx =>
                     {

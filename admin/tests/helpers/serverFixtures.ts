@@ -19,7 +19,7 @@ export const serverDto = (overrides: Partial<ServerDto> = {}): ServerDto => ({
   id: 1,
   name: 'host1',
   endpoint: { hostname: 'host1.example.com', apiHost: null, ipAddress: '203.0.113.10', assignedIpAddresses: null, useSSL: true, acceptsSelfSignedCertificate: false },
-  module: 'CPanel',
+  module: 'Linux',
   username: 'root',
   limits: { maxAccounts: 100, isDefault: true, isDisabled: false },
   hosting: { datacenter: null, serverStatusAddress: null, monthlyCost: 20 },
@@ -53,8 +53,8 @@ export const serverDto = (overrides: Partial<ServerDto> = {}): ServerDto => ({
  * @returns The modules.
  */
 export const serverModuleOptionDtos = (overrides: ServerModuleOptionDto[] = []): ServerModuleOptionDto[] => [
-  { id: 'CPanel', name: 'CPanel', source: ServerModuleSource.BuiltIn },
-  { id: 'hestiacp', name: 'Hestia Control Panel', source: ServerModuleSource.Plugin },
+  { id: 'Linux', name: 'Linux', source: ServerModuleSource.BuiltIn, supportsReseller: false },
+  { id: 'hestiacp', name: 'Hestia Control Panel', source: ServerModuleSource.Plugin, supportsReseller: false },
   ...overrides,
 ]
 

@@ -43,6 +43,38 @@ public sealed class UpdateMyProfileTests(IntegrationTestFactory factory) : IClas
     }
 
     /// <summary>
+    /// A stored phone saved before numbers were validated does not block the profile: a change to another field saves,
+    /// and the legacy value is kept as it is.
+    /// </summary>
+    /// <returns>A task that completes when the test has run.</returns>
+    [Fact]
+    public async Task UpdateMyProfileKeepsAnUnchangedLegacyPhone()
+    {
+        var (client, clientId, _) = await ClientsTestSeeds.RegisterClientAsync(factory, "patch-my-profile-legacy-phone");
+        await SetStoredValuesAsync(clientId, phone: "ask reception", adminNotes: "keep me", taxExempt: false);
+
+        var response = await client.PatchAsJsonAsync(Route, new { firstName = "Renamed" });
+
+        response.StatusCode.Should().Be(HttpStatusCode.OK);
+        (await ReadStoredAsync(clientId)).Phone.Should().Be("ask reception");
+    }
+
+    /// <summary>A phone changed to one that is not a valid number is refused with 400 <c>PHONE_NUMBER_INVALID</c>.</summary>
+    /// <returns>A task that completes when the test has run.</returns>
+    [Fact]
+    public async Task UpdateMyProfileRefusesAChangedInvalidPhone()
+    {
+        var (client, clientId, _) = await ClientsTestSeeds.RegisterClientAsync(factory, "patch-my-profile-bad-phone");
+        await SetStoredValuesAsync(clientId, phone: "ask reception", adminNotes: "keep me", taxExempt: false);
+
+        var response = await client.PatchAsJsonAsync(Route, new { phone = "call me later" });
+
+        response.StatusCode.Should().Be(HttpStatusCode.BadRequest);
+        await ClientsTestSeeds.AssertCodeAsync(response, HostpanelErrorCodes.PHONE_NUMBER_INVALID);
+        (await ReadStoredAsync(clientId)).Phone.Should().Be("ask reception");
+    }
+
+    /// <summary>
     /// The sign-in address is not part of the profile update: an email in the body changes nothing,
     /// so the account keeps signing in with the address it has.
     /// </summary>

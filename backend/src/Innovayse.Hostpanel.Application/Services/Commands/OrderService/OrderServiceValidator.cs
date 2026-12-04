@@ -1,6 +1,7 @@
 using FluentValidation;
 using Innovayse.Hostpanel.Application.Common.Validators;
 using Innovayse.Hostpanel.Application.Resources;
+using Innovayse.Hostpanel.Application.Services.Common;
 using Microsoft.Extensions.Localization;
 
 namespace Innovayse.Hostpanel.Application.Services.Commands.OrderService;
@@ -27,5 +28,9 @@ public sealed class OrderServiceValidator : LocalizedValidator<OrderServiceComma
             .GreaterThanOrEqualTo(0)
             .WithMessage(L["OrderServiceAmountInvalid"])
             .When(x => x.RecurringAmount is not null);
+
+        // Shape only: whether it is a public key, and whether the product's platform needs one, is the handler's call.
+        RuleFor(x => x.SshPublicKey)
+            .MaximumLength(SshLimits.MaxPublicKeyLength).WithMessage(L["SshPublicKeyTooLong"]);
     }
 }

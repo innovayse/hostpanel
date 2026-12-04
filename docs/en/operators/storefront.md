@@ -118,7 +118,7 @@ they are set:
 
 | Setting | Env fallback | What it does |
 |---|---|---|
-| `portal.analytics.gtm_id` | `NUXT_PUBLIC_PORTAL_GTM_ID` | Google Tag Manager container (`GTM-…`). Loads only after a visitor accepts all cookies in the banner. |
+| `portal.analytics.script_url` | `NUXT_PUBLIC_PORTAL_ANALYTICS_SCRIPT_URL` | `https://` address of the analytics script. Loads only after a visitor accepts all cookies in the banner; add its origin to `EDGE_CLIENT_CSP_SOURCES`. |
 | `portal.chat.provider` | `NUXT_PUBLIC_PORTAL_CHAT_PROVIDER` | `chatwoot`, `innochat`, or empty for no widget. |
 | `portal.chat.base_url` | `NUXT_PUBLIC_PORTAL_CHAT_BASE_URL` | The chat server, `https://` only. |
 | `portal.chat.website_token` | `NUXT_PUBLIC_PORTAL_CHAT_WEBSITE_TOKEN` | The website token from the chat inbox. `.ru` / `.hy` variants override it per language. |
@@ -131,7 +131,7 @@ with a fresh install uses them; an install that already has that row keeps its s
 until it is re-saved in **Admin → Settings → Email Templates**.
 
 Related operator settings, all optional and hidden when empty:
-`portal.contact.whatsapp`, `portal.contact.telegram`, `portal.contact.email`,
+`portal.contact.channels`, `portal.contact.email`,
 `portal.contact.phone`, `portal.contact.address`, `portal.contact.map_url` (https only),
 `portal.stats.clients`, `portal.stats.uptime`, `portal.stats.regions`, `portal.hero.badge`,
 `portal.chat.provider`, `portal.newsletter.action_url`,
@@ -142,6 +142,34 @@ The email, phone, address, map, hours and zone are all editable in **Admin → S
 the email and the map address are checked when saved. The address and the hours can also be set
 per language with the `.ru` and `.hy` variants (`portal.contact.address.ru`, `portal.contact.hours.hy`, and so on);
 a language without its own value shows the default one.
+
+**Contact channels.** The ways visitors can reach you (a chat, a phone number, a booking page) are one
+list in **Admin → Settings → Storefront → Contact channels**, stored as `portal.contact.channels`. Each entry
+has a label, an icon, an address and an optional hint, and up to 10 entries are kept. They appear as the floating
+contact button, as tiles on the contact page and as icons in the footer, in the order you set. The panel
+and the storefront name no service: you write the label and use whatever address your service gives you.
+
+| Field | Rule |
+|---|---|
+| Label | Required, at most 60 characters. |
+| Icon | One of `chat`, `phone`, `mail`, `message`, `send`, `globe`, `map-pin`, `calendar`. Generic symbols only. |
+| Address | Required, at most 500 characters, starting with `https://`, `mailto:` or `tel:`. Any other scheme is refused. |
+| Hint | Optional, at most 200 characters. Shown on hover and read out by screen readers. |
+
+Text that should be prefilled in a chat is not a separate field: put it inside the address in the form your
+service documents, for example `https://chat.example.com/acme?text=Hello`. The list is stored as JSON, which
+is also what the API takes for `portal.contact.channels` and what `NUXT_PUBLIC_PORTAL_CONTACT_CHANNELS` can hold
+until the row exists:
+
+```json
+[
+  { "label": "Chat with us", "icon": "chat", "url": "https://chat.example.com/acme" },
+  { "label": "Call", "icon": "phone", "url": "tel:+15550100200", "hint": "Weekdays 09:00-18:00" }
+]
+```
+
+An install that stored the old `portal.contact.whatsapp` and `portal.contact.telegram` values has them converted
+into two entries of this list on upgrade; those two settings no longer exist.
 
 **Your own legal texts.** The terms of service, privacy policy, refund policy, acceptable use policy and
 cookie policy pages ship with general wording. To state your own (the seller name, the payment processor,

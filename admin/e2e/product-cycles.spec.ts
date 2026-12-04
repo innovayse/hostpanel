@@ -36,9 +36,16 @@ const listed: Product = {
   isDigitalService: false,
   maxActiveServices: null,
   onePerClient: false,
+  panelOptions: null,
+  clientMayReinstall: false,
+  provisionAsReseller: false,
+  allowClientForcePowerOff: false,
   trial: { enabled: false, days: 14, autoConvert: true, reminderDays: [3, 1], gracePeriodDays: 3 },
   imageId: null,
   rebuildImageIds: [],
+  locationIds: [],
+  licenceProductId: null,
+  certificateServerId: null,
 }
 
 test('the operator prices a product for a quarterly and a biennial cycle', async ({ page }) => {

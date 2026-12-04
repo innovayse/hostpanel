@@ -35,7 +35,7 @@
         >
           <UiCard
             v-for="item in items"
-            :key="item.pid"
+            :key="cartLineKey(item)"
             hover
             :padding="UiCardPadding.Sm"
             class="flex items-center justify-between gap-4"
@@ -46,6 +46,12 @@
               <UiStack :gap="UiGap.None" class="min-w-0">
                 <UiText :weight="UiTextWeight.Semibold" truncate data-testid="cart-item-name">{{ item.name }}</UiText>
                 <UiText :size="UiTextSize.Xs" :tone="UiTextTone.Muted" class="mt-0.5">{{ item.cycleLabel }}</UiText>
+                <UiText
+                  v-if="cartLineLocation(item)"
+                  :size="UiTextSize.Xs"
+                  :tone="UiTextTone.Muted"
+                  data-testid="cart-item-location"
+                >{{ $t('configure.location') }}: {{ cartLineLocation(item) }}</UiText>
               </UiStack>
             </UiStack>
 
@@ -69,7 +75,7 @@
         <!-- Order summary -->
         <UiCard :title="$t('cart.summary')" data-testid="cart-summary">
           <UiStack :gap="UiGap.Xs">
-            <UiKeyValue v-for="item in items" :key="item.pid" :label="item.name" :value="priceOf(item)" />
+            <UiKeyValue v-for="item in items" :key="cartLineKey(item)" :label="item.name" :value="priceOf(item)" />
             <CheckoutBundleSummary :name="bundleName" :offer="bundleOffer" :discount="bundleDiscount" class="pt-1" />
             <UiDivider class="mt-3" />
             <UiStack :direction="UiDirection.Row" :justify="UiJustify.Between" :gap="UiGap.None" class="pt-3">
@@ -118,6 +124,7 @@
 import { UiAlertVariant, UiButtonVariant, UiCardPadding, UiCrossAlign, UiDirection, UiGap, UiIconButtonVariant, UiJustify, UiSectionPadding, UiSize, UiTextSize, UiTextTag, UiTextTone, UiTextWeight } from '~/utils/ui/enums'
 import { Lock, ShoppingCart, Trash2 } from 'lucide-vue-next'
 import type { CartItem } from '~/types/cartitem'
+import { cartLineKey, cartLineLocation } from '~/stores/cart'
 import { SITE_CHECKOUT_PATH, SITE_HOSTING_PATH } from '~/constants/siteRoutes'
 
 /** Props of CartContent. */

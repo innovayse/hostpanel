@@ -93,6 +93,7 @@
   "companyName": "Firmenname",
   "acmeInc": "Acme GmbH",
   "phone": "Telefon",
+  "phoneNeedsUpdate": "Diese Telefonnummer hat kein gültiges internationales Format. Bitte aktualisieren Sie sie; das Formular lässt sich weiterhin speichern, solange sie unverändert bleibt.",
   "language": "Sprache",
   "default": "Standard",
   "suite100": "Etage 100",
@@ -196,7 +197,7 @@
     "hostingUser": "account_user",
     "tld": "com",
     "internalPath": "/order/product",
-    "tagManagerId": "GTM-XXXXXXX",
+    "analyticsScriptUrl": "https://analytics.example.com/script.js",
     "colorHex": "#06b6d4"
   },
   "recordDeleted": "Datensatz gelöscht.",

@@ -14,6 +14,7 @@ public sealed class VirtualServerActionExtensionsTests
     [InlineData(VirtualServerAction.Start, "start")]
     [InlineData(VirtualServerAction.Stop, "stop")]
     [InlineData(VirtualServerAction.Reboot, "reboot")]
+    [InlineData(VirtualServerAction.ForcePowerOff, "force-power-off")]
     [InlineData(VirtualServerAction.Rebuild, "rebuild")]
     [InlineData(VirtualServerAction.ResetRootPassword, "root-password")]
     [InlineData(VirtualServerAction.Console, "console")]
@@ -29,7 +30,7 @@ public sealed class VirtualServerActionExtensionsTests
     {
         var names = Enum.GetValues<VirtualServerAction>().Select(action => action.ToWire()).ToList();
 
-        names.Should().OnlyHaveUniqueItems().And.HaveCount(7);
+        names.Should().OnlyHaveUniqueItems().And.HaveCount(8);
     }
 
     /// <summary>A value the API does not know is refused rather than named.</summary>

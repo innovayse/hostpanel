@@ -69,6 +69,9 @@ namespace Innovayse.Hostpanel.Application.Products.Commands.UpdateProduct;
 /// The free-trial settings of the product. Null keeps the stored settings, so a caller that does not know
 /// the field never changes them.
 /// </param>
+/// <param name="LicenceProductId">
+/// The vendor's licence product a <c>Licence</c> product sells. Null keeps the stored one; a blank value clears it.
+/// </param>
 /// <param name="ImageId">
 /// Id of the image a virtual server of the product is created from, as the platform lists it. Null keeps the stored image and an
 /// empty string clears it.
@@ -76,6 +79,24 @@ namespace Innovayse.Hostpanel.Application.Products.Commands.UpdateProduct;
 /// <param name="RebuildImageIds">
 /// Ids of the images a client may rebuild a virtual server of the product from. Null keeps the stored list and an empty list clears
 /// it, which allows every image the platform lists.
+/// </param>
+/// <param name="LocationIds">
+/// Ids of the locations a virtual server of the product may be created in. Null keeps the stored list and an empty list clears it,
+/// which leaves the location to the platform's default; one fixes it, more lets the client choose at order time.
+/// </param>
+/// <param name="PanelOptions">
+/// The choices handed to the provisioning panel's plugin with every create, by the keys the plugin documents. Null keeps the
+/// stored options and an empty map clears them.
+/// </param>
+/// <param name="ClientMayReinstall">Whether a client may reinstall a service of the product; null keeps the stored setting.</param>
+/// <param name="AllowClientForcePowerOff">Whether a client may cut the power of a virtual server of the product at once; null keeps the stored setting.</param>
+/// <param name="ProvisionAsReseller">
+/// Whether a service of the product is provisioned as a reseller account; null keeps the stored setting. A product that is a reseller product
+/// after the update must have a server group whose panel plugin declares reseller support (<c>PRODUCT_RESELLER_NOT_SUPPORTED</c> otherwise).
+/// </param>
+/// <param name="CertificateServerId">
+/// The certificate authority account an <c>Ssl</c> product orders its certificates on, chosen by the operator from the product's
+/// server group. Null leaves it unset (the stored one is kept); ignored for every other type.
 /// </param>
 public sealed record UpdateProductCommand(
     int Id,
@@ -99,4 +120,11 @@ public sealed record UpdateProductCommand(
     bool? OnePerClient = null,
     ProductTrialDto? Trial = null,
     string? ImageId = null,
-    IReadOnlyList<string>? RebuildImageIds = null);
+    IReadOnlyList<string>? RebuildImageIds = null,
+    IReadOnlyList<string>? LocationIds = null,
+    string? LicenceProductId = null,
+    IReadOnlyDictionary<string, string>? PanelOptions = null,
+    bool? ClientMayReinstall = null,
+    bool? AllowClientForcePowerOff = null,
+    bool? ProvisionAsReseller = null,
+    int? CertificateServerId = null);

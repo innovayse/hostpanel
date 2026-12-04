@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="order.created" xml:space="preserve">
+    <value>New order {0}</value>
+  </data>
+  <data name="invoice.paid" xml:space="preserve">
+    <value>Invoice #{0} was paid</value>
+  </data>
+  <data name="invoice.overdue" xml:space="preserve">
+    <value>Invoice #{0} is overdue</value>
+  </data>
+  <data name="ticket.opened" xml:space="preserve">
+    <value>New ticket #{0}: {1}</value>
+  </data>
+  <data name="ticket.client_replied" xml:space="preserve">
+    <value>The client replied to ticket #{0}</value>
+  </data>
+  <data name="service.suspended" xml:space="preserve">
+    <value>Service #{0} was suspended</value>
+  </data>
+  <data name="service.provisioning_failed" xml:space="preserve">
+    <value>Creating service #{0} failed ({1})</value>
+  </data>
+  <data name="client.invoice.paid" xml:space="preserve">
+    <value>Thank you: your invoice #{0} is paid</value>
+  </data>
+  <data name="client.invoice.overdue" xml:space="preserve">
+    <value>Your invoice #{0} is overdue</value>
+  </data>
+  <data name="client.service.suspended" xml:space="preserve">
+    <value>Your service #{0} was suspended</value>
+  </data>
+  <data name="client.ticket.staff_replied" xml:space="preserve">
+    <value>We replied to your ticket #{0}</value>
+  </data>
+  <data name="domain.registration_failed" xml:space="preserve">
+    <value>Registering the domain {0} failed</value>
+  </data>
+  <data name="contact.message" xml:space="preserve">
+    <value>New website enquiry from {0} ({1}):
+{2}</value>
+  </data>
+  <data name="channel.test" xml:space="preserve">
+    <value>Test message: this notification channel is set up.</value>
+  </data>
+</root>

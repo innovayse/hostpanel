@@ -20,7 +20,11 @@ public sealed partial class SourceLayoutTests
     /// whose file names carry a timestamp the class name does not, and <c>tests</c>, the SDK's own test
     /// project inside its submodule, which keeps the layout of its own repository.
     /// </summary>
-    private static readonly string[] SkippedFolders = ["bin", "obj", "Migrations", "tests"];
+    /// <remarks>
+    /// <c>Hostpanel.Sdk</c> is the SDK submodule: it keeps its own conventions and is left out, as the style rules are in
+    /// <c>backend/Directory.Build.props</c>; its published shape is pinned by the SDK contract tests instead.
+    /// </remarks>
+    private static readonly string[] SkippedFolders = ["bin", "obj", "Migrations", "tests", "Hostpanel.Sdk"];
 
     /// <summary>A file-scoped namespace declaration.</summary>
     /// <returns>The regex; group <c>name</c> is the namespace.</returns>

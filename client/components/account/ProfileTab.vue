@@ -37,7 +37,11 @@
         />
         <AccountEmailChangeCard v-if="canEdit && ownsAccount" :email="user.email" />
         <AccountTwoFactorCard :enabled="twoFactorEnabled" />
+        <AccountExternalLoginsCard v-if="ownsAccount" />
       </template>
+
+      <!-- Each switch saves by itself, so it is offered beside the form as well as the view. -->
+      <AccountProfileConsents v-if="canEdit" />
     </UiStack>
 
     <UiEmptyState

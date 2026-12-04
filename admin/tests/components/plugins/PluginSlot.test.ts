@@ -136,9 +136,12 @@ describe('PluginSlot', () => {
     const old = new Promise<Response>((resolve) => {
       releaseOld = resolve
     })
-    const mock = vi.fn((url: string) =>
-      url.includes('clientId=1') ? old : Promise.resolve(json(clientPanels(widget('two')))),
-    )
+    const mock = vi.fn((url: string) => {
+      if (url.includes('/widgets/')) {
+        return Promise.resolve(json(widgetView('two is fine')))
+      }
+      return url.includes('clientId=1') ? old : Promise.resolve(json(clientPanels(widget('two'))))
+    })
     vi.stubGlobal('fetch', mock)
     const wrapper = mountWithApp(Page, { props: { clientId: 1 } })
     await flushPromises()

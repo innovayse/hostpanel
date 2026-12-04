@@ -1,4 +1,5 @@
 using Innovayse.Hostpanel.Application.Clients.Extensions;
+using Innovayse.Hostpanel.Application.Common.Extensions;
 using Innovayse.Hostpanel.Application.Common.Interfaces;
 using Innovayse.Hostpanel.Application.Migration.Importers.Records;
 using Innovayse.Hostpanel.Domain.Clients;
@@ -23,15 +24,21 @@ public sealed class ContactsImporter : IMigrationEntityImporter
     /// <summary>Resolves each record's client email to a local client id.</summary>
     private readonly MigrationClientResolver _clientResolver;
 
+    /// <summary>Stores a source phone number in E.164 when it parses, and keeps it as it was when it does not.</summary>
+    private readonly IPhoneNumberNormalizer _phones;
+
     /// <summary>Initializes a new instance of the <see cref="ContactsImporter"/> class.</summary>
     /// <param name="context">The module's data context.</param>
     /// <param name="runner">Pages through each record dataset and records each record's outcome.</param>
     /// <param name="clientResolver">Resolves each record's client email to a local client id.</param>
+    /// <param name="phones">Stores a source phone number in E.164 when it parses, and keeps it as it was when it does not.</param>
     public ContactsImporter(
         IHostpanelDbContext context,
         MigrationRecordRunner runner,
-        MigrationClientResolver clientResolver)
+        MigrationClientResolver clientResolver,
+        IPhoneNumberNormalizer phones)
     {
+        _phones = phones;
         _context = context;
         _runner = runner;
         _clientResolver = clientResolver;
@@ -73,7 +80,7 @@ public sealed class ContactsImporter : IMigrationEntityImporter
         // and importing history is not a change the closed guard is there to stop.
         client2.ImportContact(new ContactDetails(
             rec.FirstName, rec.LastName, rec.Company,
-            rec.Email, rec.Phone, ContactType.General,
+            rec.Email, _phones.ToStoredPhone(rec.Phone, rec.Country), ContactType.General,
             new PostalAddress(rec.Address, null, rec.City, rec.State, rec.PostCode, rec.Country),
             new ContactNotifications(true, true, true, true, true, false)));
 

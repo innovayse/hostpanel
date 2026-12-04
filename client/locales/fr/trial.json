@@ -23,6 +23,8 @@
     "seo": {
       "title": "Démarrer l'essai gratuit : {product}",
       "description": "Essayez {product} gratuitement."
-    }
+    },
+    "length": "Essai gratuit de {days} jours",
+    "nothingDue": "Rien à payer aujourd’hui."
   }
 }

@@ -24,6 +24,7 @@ import { APP_LOCALES } from '~/constants/appLocales'
 import { productTypeIcon } from '~/constants/productTypeIcon'
 import { SCHEMA_ORG_CONTEXT } from '~/constants/schemaOrg'
 import { useBundleDiscountLabel } from '~/composables/useBundleDiscountLabel'
+import { usePayerAsyncData } from '~/composables/usePayerAsyncData'
 import { useCartStore } from '~/stores/cart'
 import { useCatalogStore } from '~/stores/catalog'
 import { useCurrencyStore } from '~/stores/currency'
@@ -61,7 +62,7 @@ const discountLabel = useBundleDiscountLabel()
 /** The payer's currency to format prices with, never chosen by the page's language. */
 const payerCurrency = computed(() => currencyStore.moneyCurrencyFor(currencyStore.payerCode))
 
-await useAsyncData('products:families', async () => {
+await usePayerAsyncData('products:families', async () => {
   const list = await catalogStore.loadFamilies()
   // Specification lines back the bullets of a family whose descriptions list none.
   await Promise.all([
@@ -70,7 +71,7 @@ await useAsyncData('products:families', async () => {
   ])
   return list
 }, {
-  watch: [() => currencyStore.payerCode, locale],
+  watch: [locale],
 })
 
 /** The static domains card, the one family that is not a catalogue group. */

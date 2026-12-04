@@ -94,13 +94,17 @@ repositories. What is specific to this project is short:
   `ConvertedToPaid` or `Terminated`; `TrialPaymentDueAt` is the due date of the conversion invoice. A reminder is a
   `TrialReminders` row, unique per service and day, saved with the mail its event queues. Routes:
   `POST api/me/services/{id}/upgrade-trial` (client), `POST api/services/{id}/convert-trial` and `.../terminate-trial`
-  (staff). Codes: `SERVICE_NOT_IN_TRIAL`, `SERVICE_TRIAL_DUE_DATE_FIXED` (both 409). Renewal, reminder, suspension and
+  (staff), `GET api/services/trials/expiring` (staff) and the `trialStatus` filter of the staff service list. Codes: `SERVICE_NOT_IN_TRIAL`, `SERVICE_TRIAL_DUE_DATE_FIXED` (both 409). Renewal, reminder, suspension and
   termination sweeps leave running trials out (`NotInTrial`). `CancelInvoice` and `TerminateService` answer a refusal and
   a lost race as a `Result`, never as an exception; `TerminateService` re-applies a termination that lost a race after the
   panel removed the account, and logs an error when that fails too. `BeginTrialConversion` raises no event: the
   `ConvertTrial` call whose `RaiseClientRenewalInvoices` raised the invoice calls `AnnounceTrialConversion`, so the
   `trial-converted` mail follows the invoice, once. An early upgrade is due no earlier than the original trial end; a
   converted trial renews on the day its paid period started; `ProcessTrial` skips a terminated service.
+- **Portal catalogue cache.** `CatalogChangeInterceptor` raises the Redis counter `hostpanel:portal-catalog-version`
+  (`PortalCatalogVersion`, port `ICatalogVersionStamp`) after a committed change to products, prices, groups, specification
+  lines or currencies; the portal puts that number in its guest cache keys (`client/server/utils/catalog-version.ts`).
+  The key is a contract between the two: change both together.
 - **Recurring jobs run on one instance at a time and are caught up after downtime.** The `JobRuns` table
   (`JobRun` in Domain, `IJobLease` in Application, `Infrastructure/Scheduling/JobLease`) holds a lease per job:
   a pass takes it first, an instance that does not get it skips the pass and keeps its own chain, and a lease

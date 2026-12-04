@@ -510,6 +510,19 @@
       "whatToday": "What would you like to do today?",
       "quickViewInvoices": "View invoices",
       "passwordTitle": "Change Password",
+      "trial": {
+        "title": "Free trial",
+        "badge": "Trial",
+        "badgeDays": "Trial · days left: {days}",
+        "awaiting": "Awaiting payment",
+        "endsOn": "Trial ends",
+        "notice": "You are using this service free of charge during the trial.",
+        "awaitingNotice": "The trial has ended. Pay the invoice to keep the service.",
+        "upgrade": "Upgrade to Paid",
+        "confirmTitle": "End the trial now?",
+        "confirmDescription": "The remaining free days are given up and paid billing starts now.",
+        "success": "Your trial has ended and paid billing has started. Check your invoices."
+      },
       "reinstall": {
         "title": "Reinstall",
         "hint": "Reinstalls the service from its package. Everything stored on it is erased and cannot be recovered.",

@@ -23,4 +23,8 @@ export interface ProductPlan {
   isFeatured: boolean
   /** The catalogue product's type, when the API sent one; the cart keeps it to tell digital goods from hosting. */
   type?: ProductType
+  /** True when the product offers a free trial. */
+  trialEnabled?: boolean
+  /** Length of the free trial in days; 0 when the product offers none. */
+  trialDays?: number
 }

@@ -19,6 +19,12 @@ Go to **My Services**. Each service shows its status:
 | Suspended | The service is paused. You cannot use it until it is reactivated. |
 | Ended | The service period is over (also shown as Terminated) |
 
+## Free trial {#free-trial}
+
+A plan that offers a free trial has the **Start free trial** button. Starting it creates the service at once: nothing is paid and no billing cycle is chosen. Sign in first, and confirm your email address if the portal asks. Each product can be tried once. A hosting trial still has to be set up, and its days count from the moment the service is activated.
+
+Your service list and the service page show that the service is on trial and how many days are left. **Upgrade to paid** ends the trial at once after you confirm it: the remaining free days are lost, the first paid period starts and an invoice is raised. When a trial ends and waits for payment, pay the invoice to keep the service.
+
 ## Set up a new service
 
 When a service needs setup, it shows **Setup Required**.

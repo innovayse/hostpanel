@@ -20,7 +20,11 @@
     :locations-unavailable="locationsUnavailable"
     :requires-licence-binding="isLicence"
     :requires-ssh-key="requiresSshKey"
-    @continue="addToCart"
+    :trial-days="trialDays"
+    :starting="trialStart.starting"
+    :trial-error="trialStart.error"
+    :needs-verified-email="trialStart.needsVerifiedEmail"
+    @continue="onContinue"
   />
 </template>
 
@@ -36,6 +40,9 @@
  * A virtual server product may let the client choose where the server is created: the page reads the locations the product
  * offers (empty for every other product) and puts the chosen one on the cart line; the order checks it again.
  *
+ * With `?trial=1`, on a product that offers a free trial, the page starts the trial instead: no cycle, no cart. A guest is
+ * sent to sign in and comes back here; nothing starts by itself.
+ *
  * A licence product is bound to the customer's server: the page asks for its IP address or host name and puts it on the
  * cart line; the order validates it again.
  *
@@ -43,9 +50,15 @@
  * product's order requirements say so); the order checks it again.
  */
 import { PRICING_CYCLES, PRICING_CYCLE_I18N_KEY } from '~/constants/pricingCycle'
+import { usePayerAsyncData } from '~/composables/usePayerAsyncData'
 import { useCartStore } from '~/stores/cart'
 import { useCatalogStore } from '~/stores/catalog'
 import { useCurrencyStore } from '~/stores/currency'
+import { useAuthStore } from '~/stores/auth'
+import { useTrialStartStore } from '~/stores/trialstart'
+import { AuthMode } from '~/types/authmode'
+import { loginPathWithReturn, signInPath } from '~/utils/returnPath'
+import { clientServicePath } from '~/constants/clientRoutes'
 import { PricingCycle } from '~/types/pricingcycle'
 import type { PortalProduct } from '~/types/portalproduct'
 import { ProductType } from '~/types/producttype'
@@ -56,7 +69,7 @@ import { familyConfig, parseDescription } from '~/utils/catalogGroups'
 import { formatMoney } from '~/utils/formatMoney'
 import { cycleAmount } from '~/utils/productFamilies'
 import { detailTitle } from '~/utils/seoTitle'
-import { SITE_CHECKOUT_PATH, siteConfigurePath } from '~/constants/siteRoutes'
+import { SITE_CHECKOUT_PATH, TRIAL_QUERY, TRIAL_QUERY_VALUE, siteConfigurePath } from '~/constants/siteRoutes'
 
 /** The current route. */
 const route = useRoute()
@@ -66,12 +79,19 @@ const { t, locale } = useI18n()
 const localePath = useLocalePath()
 /** The cart: its lines, totals and persistence. */
 const cart = useCartStore()
+/** The signed-in state. */
+const auth = useAuthStore()
+/** The free-trial start. */
+const trialStart = useTrialStartStore()
+/** The runtime configuration, read for the sign-in mode. */
+const runtime = useRuntimeConfig()
 /** The payer's currency and the currencies prices can be shown in. */
 const currencyStore = useCurrencyStore()
 /** The catalogue: products, plans, slides and TLD prices. */
 const catalogStore = useCatalogStore()
 
 onMounted(() => {
+  trialStart.reset()
   cart.init()
   currencyStore.init()
   currencyStore.load()
@@ -84,11 +104,11 @@ const pid = Number(route.params.pid)
 const pidFilter = { pid }
 
 /** Whether the catalogue read is still running. */
-const { pending } = await useAsyncData(`configure:${pid}`, async () => {
+const { pending } = await usePayerAsyncData(`configure:${pid}`, async () => {
   await catalogStore.loadProductGroups()
   return catalogStore.loadProducts(pidFilter)
 }, {
-  watch: [() => currencyStore.payerCode, locale],
+  watch: [locale],
 })
 
 /** The locations the client may choose from (empty when the product does not let them choose); null when the read failed. */
@@ -191,6 +211,45 @@ const selectedPrice = computed(() =>
  * for one to come from.
  */
 const setupFee = computed(() => formatMoney(0, payerCurrency.value))
+
+/** Length of the free trial being started, or null when this is an ordinary order. */
+const trialDays = computed<number | null>(() =>
+  route.query[TRIAL_QUERY] === TRIAL_QUERY_VALUE && product.value?.trialEnabled === true && !isLicence.value
+    ? product.value.trialDays ?? 0
+    : null)
+
+/** Starts the free trial with the chosen location and key, after sending a guest to sign in. */
+const startTrial = async (): Promise<void> => {
+  if (!auth.isLoggedIn) {
+    if (runtime.public.authMode === AuthMode.Sso) {
+      await navigateTo(signInPath(route.fullPath), { external: true })
+    } else {
+      await navigateTo(localePath(loginPathWithReturn(route.fullPath)))
+    }
+    return
+  }
+  const locationId = locations.value.find((location) => location.id === selectedLocation.value)?.id
+  if (locationsUnavailable.value || (locations.value.length > 0 && locationId === undefined)) {
+    return
+  }
+  const sshKey = sshPublicKey.value.trim()
+  if (requiresSshKey.value && (!isEd25519PublicKey(sshKey) || looksLikePrivateKey(sshKey))) {
+    return
+  }
+  const id = await trialStart.start({ productId: pid, locationId, sshPublicKey: requiresSshKey.value ? sshKey : undefined })
+  if (id !== null) {
+    await navigateTo(localePath(clientServicePath(id)))
+  }
+}
+
+/** Goes on from the screen: starts the trial in trial mode, else puts the product in the cart. */
+const onContinue = async (): Promise<void> => {
+  if (trialDays.value === null) {
+    addToCart()
+    return
+  }
+  await startTrial()
+}
 
 /** Adds the configured product to the cart and moves the visitor to checkout. */
 const addToCart = (): void => {

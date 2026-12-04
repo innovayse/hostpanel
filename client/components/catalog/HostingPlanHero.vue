@@ -57,6 +57,15 @@
             <ShoppingCart :size="20" :stroke-width="2" class="mr-2" />
             {{ inCart ? $t('hosting.inCart') : $t('hosting.orderNow') }}
           </UiButton>
+          <UiButton
+            v-if="plan.trialEnabled"
+            variant="outline"
+            size="lg"
+            :to="localePath(siteTrialConfigurePath(plan.id))"
+            data-testid="hosting-plan-trial"
+          >
+            {{ $t('trial.cta') }}
+          </UiButton>
         </UiStack>
       </UiStack>
     </UiContainer>
@@ -66,13 +75,14 @@
 <script setup lang="ts">
 /**
  * Hero of a hosting plan page: the way back, then (while loading) a skeleton, (when the plan does
- * not exist) a notice, or the plan's name, summary, price and the order button.
+ * not exist) a notice, or the plan's name, summary, price, the order button and, for a plan with a free
+ * trial, the way to start it.
  *
  * Presentational: the page decides which plan this is and what the order button does.
  */
 import { AlertCircle, ArrowLeft, ShoppingCart } from 'lucide-vue-next'
 import type { PortalProduct } from '~/types/portalproduct'
-import { SITE_HOSTING_PATH } from '~/constants/siteRoutes'
+import { SITE_HOSTING_PATH, siteTrialConfigurePath } from '~/constants/siteRoutes'
 import { UiStackTag, UiTextTag } from '~/utils/ui/enums'
 
 /** Props of HostingPlanHero. */

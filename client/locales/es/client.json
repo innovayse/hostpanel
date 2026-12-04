@@ -510,6 +510,19 @@
       "whatToday": "¿Qué desea hacer hoy?",
       "quickViewInvoices": "Ver facturas",
       "passwordTitle": "Cambiar contraseña",
+      "trial": {
+        "title": "Prueba gratuita",
+        "badge": "Prueba",
+        "badgeDays": "Prueba · días restantes: {days}",
+        "awaiting": "Pendiente de pago",
+        "endsOn": "La prueba termina",
+        "notice": "Durante la prueba usa este servicio sin coste.",
+        "awaitingNotice": "La prueba ha terminado. Pague la factura para conservar el servicio.",
+        "upgrade": "Pasar a pago",
+        "confirmTitle": "¿Terminar la prueba ahora?",
+        "confirmDescription": "Se pierden los días gratuitos restantes y la facturación de pago empieza ahora.",
+        "success": "Su prueba ha terminado y ha comenzado la facturación de pago. Revise sus facturas."
+      },
       "reinstall": {
         "title": "Reinstalar",
         "hint": "Reinstala el servicio desde su paquete. Todo lo guardado en él se borra y no se puede recuperar.",

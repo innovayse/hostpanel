@@ -6,6 +6,12 @@
  * @module constants/siteRoutes
  */
 
+/** The query name that puts the configure page in free-trial mode. */
+export const TRIAL_QUERY = 'trial'
+
+/** The query value that puts the configure page in free-trial mode. */
+export const TRIAL_QUERY_VALUE = '1'
+
 /** The home page. */
 export const SITE_HOME_PATH = '/'
 
@@ -89,6 +95,14 @@ export const siteHostingPlanPath = (slug: string): string => `${SITE_HOSTING_PAT
  * @returns `/configure/<id>`.
  */
 export const siteConfigurePath = (id: number | string): string => `/configure/${id}`
+
+/**
+ * Path of the configure page of one plan in free-trial mode.
+ *
+ * @param id - The plan's product id.
+ * @returns `/configure/<id>?trial=1`.
+ */
+export const siteTrialConfigurePath = (id: number | string): string => `${siteConfigurePath(id)}?${TRIAL_QUERY}=${TRIAL_QUERY_VALUE}`
 
 /**
  * Path of one bundle's page.

@@ -9,6 +9,7 @@ import { stubPublicPageRuntime } from '~/tests/helpers/publicPage'
 import ProductPlanCard from '~/components/catalog/ProductPlanCard.vue'
 import { PLAN_FEATURE_LIMIT } from '~/constants/planFeatureLimit'
 import { PricingCycle } from '~/types/pricingcycle'
+import { ProductType } from '~/types/producttype'
 import type { ProductPlan } from '~/types/productplan'
 
 /** A plan with a monthly and a yearly price and two feature lines. */
@@ -42,6 +43,19 @@ const mountCard = (props: Record<string, unknown> = {}) =>
 describe('ProductPlanCard', () => {
   beforeEach(() => {
     stubPublicPageRuntime()
+  })
+
+  it('offers the free trial of a plan that has one, instead of any external order page', () => {
+    const button = mountCard({ plan: { ...basePlan, trialEnabled: true, trialDays: 14 }, trialUrl: 'https://billing.test/x' })
+      .find('[data-testid="product-trial-11"]')
+
+    expect(button.attributes('href')).toContain('/configure/11?trial=1')
+  })
+
+  it('offers no free trial of a licence plan, which cannot be tried', () => {
+    const wrapper = mountCard({ plan: { ...basePlan, trialEnabled: true, trialDays: 14, type: ProductType.Licence } })
+
+    expect(wrapper.find('[data-testid="product-trial-11"]').exists()).toBe(false)
   })
 
   it('shows the plan name, its short description and its feature lines', () => {

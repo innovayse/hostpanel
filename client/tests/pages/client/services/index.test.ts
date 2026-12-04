@@ -19,6 +19,7 @@ import { Permission } from '~/types/permission'
 import { ServiceStatus } from '~/types/servicestatus'
 import type { ClientService } from '~/types/clientservice'
 import { waitUntil } from '~/tests/helpers/waitUntil'
+import { TrialStatus } from '~/types/trialstatus'
 import { SITE_HOSTING_PATH } from '~/constants/siteRoutes'
 
 /** The stub playing the BFF. */
@@ -50,6 +51,15 @@ afterEach(async () => {
 })
 
 describe('service list page', () => {
+  it('offers the trial upgrade beside the card, never inside its link', async () => {
+    table[readOf(AccountEndpoint.Services)] = { body: [{ ...service(1), trialStatus: TrialStatus.Active }] }
+
+    const wrapper = await mountPage(ServicesPage)
+    await waitUntil(() => expect(wrapper.find('[data-testid="service-trial-upgrade-open-1"]').exists()).toBe(true))
+
+    expect(wrapper.get('[data-testid="service-card-1"]').find('button').exists()).toBe(false)
+  })
+
   it('shows one card per service', async () => {
     table[readOf(AccountEndpoint.Services)] = { body: [service(1), service(2)] }
 

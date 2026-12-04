@@ -45,6 +45,7 @@ import { HOME_PRODUCT_FAMILY_LIMIT } from '~/constants/homeProducts'
 import { FAMILY_BULLET_LIMIT } from '~/constants/planFeatureLimit'
 import { productTypeIcon } from '~/constants/productTypeIcon'
 import { SITE_DOMAINS_PATH, SITE_PRODUCTS_PATH } from '~/constants/siteRoutes'
+import { usePayerAsyncData } from '~/composables/usePayerAsyncData'
 import { useCatalogStore } from '~/stores/catalog'
 import { useCurrencyStore } from '~/stores/currency'
 import type { ProductFamily } from '~/types/productfamily'
@@ -107,7 +108,7 @@ const allFamilies = computed<ProductFamily[]>(() => {
 /** The cards shown: the first few of {@link allFamilies}, featured first. */
 const products = computed<ProductFamily[]>(() => topProductFamilies(allFamilies.value))
 
-await useAsyncData('products:families', async () => {
+await usePayerAsyncData('products:families', async () => {
   const loaded = await catalogStore.loadFamilies()
   // Specification lines back the bullets of a family whose descriptions list none. Only the
   // families the home shows need them, so the read stays at a few requests however many groups exist.
@@ -115,6 +116,6 @@ await useAsyncData('products:families', async () => {
   await Promise.all(shownGroupIds.map((groupId) => catalogStore.loadProductFeatures(groupId)))
   return loaded
 }, {
-  watch: [() => currencyStore.payerCode, locale],
+  watch: [locale],
 })
 </script>

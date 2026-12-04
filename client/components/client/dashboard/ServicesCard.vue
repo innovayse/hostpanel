@@ -43,6 +43,7 @@
           >
             <ClientServicesServicePanelIcon v-if="ssoLoading !== service.id" :service="service" :fallback="Monitor" :size="14" />
           </UiIconButton>
+          <ClientServicesTrialBadge :service="service" />
           <UiBadge v-if="serviceAwaitsSetup(service)" variant="info" size="sm">{{ $t('client.dashboard.needsSetup') }}</UiBadge>
           <ClientStatusBadge v-else :status="service.status" />
         </UiStack>

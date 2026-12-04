@@ -47,6 +47,9 @@ export const PLAN_PRO = {
   pricing: { monthly: 15, annual: 144 },
   // The operator's recommended plan, so the pricing pages draw their badge.
   isFeatured: true,
+  // The one plan that can be tried for free.
+  trialEnabled: true,
+  trialDays: 14,
   prices: [
     { currencyCode: 'USD', monthly: 15, annual: 144 },
     { currencyCode: 'AMD', monthly: 6000, annual: 57600 },
@@ -548,6 +551,19 @@ export const SERVICE_MANAGED = {
   createdAt: '2030-01-01T00:00:00Z',
   suspensionSource: null,
   usage: SERVICE_USAGE,
+}
+
+/** The id the stub gives the service a started trial creates. */
+export const STARTED_TRIAL_ID = 62
+
+/** A set-up service whose free trial is running (no domain, for the reason {@link SERVICE_MANAGED} gives). */
+export const SERVICE_TRIAL = {
+  ...SERVICE_MANAGED,
+  id: 71,
+  username: 'e2etrial',
+  trialStatus: 'Active',
+  trialEndsAt: '2030-01-18T00:00:00Z',
+  trialDaysLeft: 3,
 }
 
 /** What the stub answers for the managed service's SSH access; the username and command are filled from the service. */

@@ -2,6 +2,25 @@
 
 What changed in each release, in short. The full list, with every fix, is in [CHANGELOG.md](https://github.com/innovayse/hostpanel/blob/main/CHANGELOG.md) and the [GitHub releases](https://github.com/innovayse/hostpanel/releases).
 
+## 0.12.1 (2026-12-04) {#v0-12-1}
+
+**Added**
+
+- Free trials in the client portal and the admin panel: trial badge, days left, early upgrade, expiring trials on the dashboard.
+
+**Changed**
+
+- The guest catalogue of the portal is cached in Redis and shared by every copy of the portal.
+
+**Fixed**
+
+- Client portal: long Armenian and Russian buttons and headings no longer widen the page on a phone.
+- Client portal: `/client` opens the dashboard; sign-on opens in the visitor's language.
+- Client portal: public pages no longer show the "not signed in" notice or gain `?signin=required` after a background sign-on check.
+- Client portal: error pages carry the right page language; the footer shows **About us** only when an About text is set.
+- Admin: a slow first load says so and offers Reload; the session check retries a stalled request.
+- Admin: plugin categories and a few settings labels are translated.
+
 ## 0.12.0 (2026-12-03) {#v0-12-0}
 
 **Added**

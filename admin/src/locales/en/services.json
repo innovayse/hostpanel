@@ -5,5 +5,16 @@
     "noServicesFound": "No services found",
     "searchServices": "Search by domain, product, client or ID",
     "noServicesMatchYourFilters": "No services match your filters"
+  },
+  "trial": {
+    "status": {
+      "Active": "Running",
+      "AwaitingPayment": "Awaiting payment",
+      "ConvertedToPaid": "Converted to paid",
+      "Terminated": "Ended"
+    },
+    "badge": "Trial",
+    "badgeDays": "Trial · days left: {days}",
+    "badgeAwaiting": "Trial ended · awaiting payment"
   }
 }

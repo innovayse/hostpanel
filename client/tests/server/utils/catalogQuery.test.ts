@@ -97,10 +97,12 @@ describe('readCatalogQuery', () => {
 describe('catalogCacheKey', () => {
   it('has a fixed shape for an empty query', () => {
     expect(catalogCacheKey(read({}))).toBe('products:p-:g-:gs-:base')
+    // Nitro strips every non-word character from a key, so the separator has to be one.
+    expect(catalogCacheKey(read({ gids: '1,2' })).replace(/\W/g, '')).not.toBe(catalogCacheKey(read({ gids: '12' })).replace(/\W/g, ''))
   })
 
   it('carries every validated filter and the currency', () => {
-    expect(catalogCacheKey(read({ pid: '7', gid: '3', gids: '9,2', currency: 'usd' }))).toBe('products:p7:g3:gs2,9:USD')
+    expect(catalogCacheKey(read({ pid: '7', gid: '3', gids: '9,2', currency: 'usd' }))).toBe('products:p7:g3:gs2_9:USD')
   })
 
   it('is the same key for the same set of groups however they were written', () => {

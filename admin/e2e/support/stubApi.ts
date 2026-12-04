@@ -179,6 +179,7 @@ export const stubApi = async (page: Page, options: StubOptions = {}): Promise<St
     },
     json(HttpMethod.Get, '/api/settings/public', []),
     json(HttpMethod.Get, '/api/admin/dashboard/activity', []),
+    json(HttpMethod.Get, '/api/services/trials/expiring', { items: [], pageNumber: 1, pageSize: 4, totalCount: 0, totalPages: 0 }),
   ]
   const routes = [...(options.routes ?? []), ...sessionRoutes]
 

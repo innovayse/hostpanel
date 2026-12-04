@@ -23,6 +23,8 @@
     "seo": {
       "title": "Prueba gratuita: {product}",
       "description": "Pruebe {product} gratis."
-    }
+    },
+    "length": "Prueba gratuita de {days} días",
+    "nothingDue": "Hoy no tienes que pagar nada."
   }
 }

@@ -49,4 +49,13 @@ describe('GET /api/portal/public/product-features', () => {
 
     expect(await route.default(makeEvent())).toEqual([])
   })
+
+  it.each([
+    ['text', { gid: 'abc' }],
+    ['not positive', { pid: '0' }],
+    ['repeated', { gid: ['1', '2'] }]
+  ])('refuses a filter that is %s before it reaches the cache or the backend', async (_label, query) => {
+    await expect(route.default(makeEvent({ query }))).rejects.toMatchObject({ statusCode: 400 })
+    expect(backend.requests).toHaveLength(0)
+  })
 })

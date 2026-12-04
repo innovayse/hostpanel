@@ -10,7 +10,8 @@
           <UiText :as="UiTextTag.Span" size="xs" tone="subtle" truncate>{{ service.domain || $t('client.dashboard.noDomain') }}</UiText>
         </UiStack>
       </UiStack>
-      <UiStack gap="none" class="flex-shrink-0">
+      <UiStack direction="row" align="center" gap="sm" class="flex-shrink-0">
+        <ClientServicesTrialBadge :service="service" />
         <UiBadge v-if="awaitsSetup" variant="info" size="sm" data-testid="service-needs-setup">{{ $t('client.dashboard.needsSetup') }}</UiBadge>
         <ClientStatusBadge v-else :status="service.status" />
       </UiStack>

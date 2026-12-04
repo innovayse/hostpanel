@@ -16,6 +16,7 @@
  */
 
 import type { H3Event } from 'h3'
+import { CATALOG_CACHE_BASE, readCatalogVersion } from '~/server/utils/catalog-version'
 import { catalogCacheKey, readCatalogQuery } from '~/server/utils/catalogQuery'
 import { hasSessionCookie } from '~/server/utils/portal-session'
 import type { PortalProduct } from '~/types/portalproduct'
@@ -60,6 +61,7 @@ const loadProducts = async (event: H3Event): Promise<PortalProduct[]> => {
 /** The shared-cache path, reached only by guests: one entry per (filters, currency) pair. */
 const cachedLoadProducts = defineCachedEventHandler(loadProducts, {
   name: 'backend-products',
+  base: CATALOG_CACHE_BASE,
   maxAge: 3600,
   swr: true,
   // The key carries no locale: a page's language is not the right thing to price by, and
@@ -68,7 +70,12 @@ const cachedLoadProducts = defineCachedEventHandler(loadProducts, {
   // response priced in USD must never be served back to a request that asked for AMD (or vice
   // versa): the entries below are one cache per (filters, currency) pair. Built from the
   // validated query only: integers, a bounded sorted list and a three-letter code.
-  getKey: (event) => catalogCacheKey(readCatalogQuery(event))
+  // The catalogue version leads, so a change saved in the admin panel starts a new entry. The query is
+  // read first: a refused one must not cost a Redis read.
+  getKey: async (event) => {
+    const key = catalogCacheKey(readCatalogQuery(event))
+    return `v${await readCatalogVersion()}-${key}`
+  }
 })
 
 /**

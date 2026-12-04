@@ -23,7 +23,7 @@ const products = [
  */
 const mountFields = () =>
   mount(ServiceFilterFields, {
-    props: { status: '', productId: '', billingCycle: '', products, testidPrefix: 'services-filter' },
+    props: { status: '', productId: '', billingCycle: '', trialStatus: '', products, testidPrefix: 'services-filter' },
     global: { plugins: [createTestI18n()] },
   })
 
@@ -31,7 +31,7 @@ const mountFields = () =>
  * Finds one of the selects by the suffix of its test id.
  *
  * @param wrapper - The mounted fields.
- * @param suffix - `status`, `product` or `billing-cycle`.
+ * @param suffix - `status`, `product`, `billing-cycle` or `trial-status`.
  * @returns The select.
  */
 const selectOf = (wrapper: ReturnType<typeof mountFields>, suffix: string) => {
@@ -81,5 +81,14 @@ describe('ServiceFilterFields', () => {
     expect(wrapper.emitted('update:status')).toEqual([['Active']])
     expect(wrapper.emitted('update:productId')).toEqual([['2']])
     expect(wrapper.emitted('update:billingCycle')).toEqual([['Annual']])
+  })
+
+  it('offers any and the four trial states, and reports the one chosen', () => {
+    const wrapper = mountFields()
+    const select = selectOf(wrapper, 'trial-status')
+
+    expect((select.props() as { options: { value: string }[] }).options.map((option) => option.value)).toEqual(['', 'Active', 'AwaitingPayment', 'ConvertedToPaid', 'Terminated'])
+    select.vm.$emit('update:modelValue', 'Active')
+    expect(wrapper.emitted('update:trialStatus')).toEqual([['Active']])
   })
 })

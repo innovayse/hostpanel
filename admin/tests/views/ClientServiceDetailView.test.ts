@@ -20,6 +20,7 @@ import { callOf, json, problem } from '../helpers/fetch'
 import { mountRouted } from '../helpers/mount'
 import { createTestI18n } from '../helpers/i18n'
 import { stubRoutes } from '../helpers/routes'
+import { TrialStatus } from '@/types/trialstatus'
 import { toastMessages, toastsOnScreen } from '../helpers/toasts'
 
 /** A loaded service, terminated so every section of the page is shown. */
@@ -53,6 +54,9 @@ const detail: ServiceDetail = {
   automation: { overrideAutoSuspend: false, suspendUntil: null, autoTerminateEndOfCycle: false, autoTerminateReason: null },
   locationId: null,
   licenceBinding: null,
+  trialStatus: null,
+  trialEndsAt: null,
+  trialDaysLeft: null,
 }
 
 /** One row of the client's service lookup, a service other than the open one. */
@@ -67,6 +71,9 @@ const listed: ServiceListItem = {
   billingCycle: BillingCycle.Monthly,
   status: ServiceStatus.Active,
   nextDueDate: null,
+  trialStatus: null,
+  trialEndsAt: null,
+  trialDaysLeft: null,
 }
 
 /**
@@ -861,5 +868,61 @@ describe('ClientServiceDetailView', () => {
     const { wrapper } = await mountLoaded({ ...detail, status: ServiceStatus.Active })
 
     expect(wrapper.get('[data-testid="ui-page-header-title-row"]').find('[data-testid="client-service-status-badge"]').exists()).toBe(true)
+  })
+
+  it.each([
+    [null, ServiceStatus.Active, false, false],
+    [TrialStatus.Active, ServiceStatus.Active, true, true],
+    [TrialStatus.Active, ServiceStatus.Pending, false, true],
+    [TrialStatus.AwaitingPayment, ServiceStatus.Suspended, false, true],
+    [TrialStatus.ConvertedToPaid, ServiceStatus.Active, false, false],
+    [TrialStatus.Terminated, ServiceStatus.Terminated, false, false],
+  ])('with trial %s on a %s service offers convert %s and end trial %s', async (trialStatus, status, convert, end) => {
+    const { wrapper } = await mountLoaded({ ...detail, status, trialStatus })
+
+    expect(wrapper.find('[data-testid="client-service-convert-trial"]').exists()).toBe(convert)
+    expect(wrapper.find('[data-testid="client-service-terminate-trial"]').exists()).toBe(end)
+  })
+
+  it('shows the trial beside the status with its end date', async () => {
+    const { wrapper } = await mountLoaded({ ...detail, status: ServiceStatus.Active, trialStatus: TrialStatus.Active, trialDaysLeft: 3, trialEndsAt: '2026-12-07T10:00:00Z' })
+
+    expect(wrapper.get('[data-testid="client-service-trial-badge"]').text()).toBe('Trial · days left: 3')
+    expect(wrapper.get('[data-testid="client-service-trial-end"]').text()).toContain('07/12/2026')
+  })
+
+  it.each([
+    ['client-service-convert-trial', 'convert-trial', 'The trial has been converted.'],
+    ['client-service-terminate-trial', 'terminate-trial', 'The trial has been ended.'],
+  ])('confirming %s posts %s and never the terminate command', async (testid, path, success) => {
+    const { wrapper, mock } = await mountLoaded(
+      { ...detail, status: ServiceStatus.Active, trialStatus: TrialStatus.Active },
+      undefined,
+      { [`POST /api/services/9/${path}`]: () => new Response(null, { status: 204 }) },
+    )
+
+    await wrapper.get(`[data-testid="${testid}"]`).trigger('click')
+    expect(mock.mock.calls.filter((_, index) => callOf(mock, index).method === 'POST')).toHaveLength(0)
+    await wrapper.get('[data-testid="dialog-confirm"]').trigger('click')
+    await flushPromises()
+
+    const posts = mock.mock.calls.map((_, index) => callOf(mock, index)).filter((call) => call.method === 'POST')
+    expect(posts.map((call) => call.url)).toEqual([`/api/services/9/${path}`])
+    expect(toastMessages()).toContain(success)
+    expect(wrapper.find('[data-testid="dialog-confirm"]').exists()).toBe(false)
+  })
+
+  it('toasts the API sentence when ending the trial is refused', async () => {
+    const { wrapper } = await mountLoaded(
+      { ...detail, status: ServiceStatus.Active, trialStatus: TrialStatus.Active },
+      undefined,
+      { 'POST /api/services/9/terminate-trial': () => problem('The panel refused.', 502) },
+    )
+
+    await wrapper.get('[data-testid="client-service-terminate-trial"]').trigger('click')
+    await wrapper.get('[data-testid="dialog-confirm"]').trigger('click')
+    await flushPromises()
+
+    expect(toastMessages()).toContain('The panel refused.')
   })
 })

@@ -8,6 +8,7 @@ using Innovayse.Hostpanel.Application.Notifications.Rendering;
 using Innovayse.Hostpanel.Infrastructure.Auth;
 using Innovayse.Hostpanel.Infrastructure.Auth.Settings;
 using Innovayse.Hostpanel.Infrastructure.Authorization;
+using Innovayse.Hostpanel.Infrastructure.Catalog;
 using Innovayse.Hostpanel.Infrastructure.Currency;
 using Innovayse.Hostpanel.Infrastructure.Currency.Extensions;
 using Innovayse.Hostpanel.Infrastructure.Demo;
@@ -147,6 +148,7 @@ public static class DependencyInjection
         services.AddScoped<FulfilmentRecordInterceptor>();
         services.AddScoped<BillingDocumentVersionInterceptor>();
         services.AddScoped<AccountingEventRecordInterceptor>();
+        services.AddScoped<CatalogChangeInterceptor>();
 
         // Creation and change timestamps are stamped on save from the one clock, never by a factory.
         services.AddSingleton<IClock, SystemClock>();
@@ -161,7 +163,8 @@ public static class DependencyInjection
                 serviceProvider.GetRequiredService<FulfilmentRecordInterceptor>(),
                 serviceProvider.GetRequiredService<AccountingEventRecordInterceptor>(),
                 serviceProvider.GetRequiredService<AuditableEntityInterceptor>(),
-                serviceProvider.GetRequiredService<DomainEventDispatchInterceptor>());
+                serviceProvider.GetRequiredService<DomainEventDispatchInterceptor>(),
+                serviceProvider.GetRequiredService<CatalogChangeInterceptor>());
 
             options.UseNpgsql(
                 configuration.GetConnectionString("DefaultConnection"),
@@ -358,6 +361,8 @@ public static class DependencyInjection
         if (!string.IsNullOrWhiteSpace(configuration[$"{PortalSessionOptions.SectionName}:{nameof(PortalSessionOptions.RedisConnection)}"]))
         {
             services.AddSingleton<ISessionRevoker, PortalSessionRevoker>();
+            // The portal caches the guest catalogue in the same Redis; a saved change moves its version on.
+            services.AddSingleton<ICatalogVersionStamp, PortalCatalogVersion>();
         }
 
         // One provider, never both. In single sign-on mode ASP.NET Identity is not registered at all,

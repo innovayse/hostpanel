@@ -5,5 +5,16 @@
     "noServicesFound": "No se encontraron servicios",
     "searchServices": "Buscar por dominio, producto, cliente o ID",
     "noServicesMatchYourFilters": "Ningún servicio coincide con tus filtros"
+  },
+  "trial": {
+    "status": {
+      "Active": "En curso",
+      "AwaitingPayment": "Pendiente de pago",
+      "ConvertedToPaid": "Convertida en pago",
+      "Terminated": "Finalizada"
+    },
+    "badge": "Prueba",
+    "badgeDays": "Prueba · días restantes: {days}",
+    "badgeAwaiting": "Prueba finalizada · pendiente de pago"
   }
 }

@@ -487,7 +487,16 @@
     "sshKeyOnly": {
       "title": "Zugriff nur per SSH-Schlüssel",
       "notice": "Dieser Server hat kein Root-Passwort. Er ist nur mit dem SSH-Schlüssel erreichbar, mit dem er bestellt wurde; es gibt kein Passwort, das angezeigt oder geändert werden könnte."
-    }
+    },
+    "convertTrial": "In bezahlt umwandeln",
+    "convertTrialTitle": "Testphase in bezahlt umwandeln?",
+    "convertTrialWarning": "Die kostenlose Testphase endet jetzt und der Dienst wird kostenpflichtig abgerechnet.",
+    "trialConverted": "Die Testphase wurde umgewandelt.",
+    "terminateTrial": "Testphase beenden",
+    "terminateTrialTitle": "Kostenlose Testphase beenden?",
+    "terminateTrialWarning": "Die Testphase endet jetzt und der Dienst wird gekündigt. Diese Aktion kann nicht rückgängig gemacht werden.",
+    "trialTerminated": "Die Testphase wurde beendet.",
+    "trialEnds": "Testphase endet"
   },
   "clientServicesList": {
     "nextDue": "Nächste Fälligkeit",

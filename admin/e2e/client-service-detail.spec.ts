@@ -9,6 +9,7 @@ import type { Page } from '@playwright/test'
 import { adaDetail } from './fixtures/clients'
 import { activeServiceDetail, terminatedServiceDetail } from './fixtures/services'
 import { PanelSyncField, PanelSyncOutcome, ServiceSection, ServiceStatus, type ServiceDetail } from '../src/types/service'
+import { TrialStatus } from '../src/types/trialstatus'
 import { fieldOf, toastWith } from './support/locators'
 import { json, stubApi, type RecordedCall, type StubApi, type StubRoute } from './support/stubApi'
 
@@ -288,3 +289,18 @@ test('a panel that offers neither a link nor login details toasts the API senten
   await expect(toastWith(page, sentence)).toBeVisible()
   await expect(page.getByTestId('client-service-panel-login-dialog')).toHaveCount(0)
 })
+
+test('a running trial is converted to paid only after the confirmation', async ({ page }) => {
+  const api = await stubServicePage(page, { ...activeServiceDetail, trialStatus: TrialStatus.Active, trialDaysLeft: 3 }, [
+    { method: HttpMethod.Post, path: `${servicePath}/convert-trial`, respond: () => ({ status: 204 }) },
+  ])
+  await page.goto(pageUrl)
+
+  await page.getByTestId('client-service-convert-trial').click()
+  expect(api.callsTo(HttpMethod.Post, `${servicePath}/convert-trial`)).toHaveLength(0)
+  await page.getByTestId('dialog-confirm').click()
+
+  await expect(toastWith(page, 'The trial has been converted.')).toBeVisible()
+  expect(api.callsTo(HttpMethod.Post, `${servicePath}/convert-trial`)).toHaveLength(1)
+})
+

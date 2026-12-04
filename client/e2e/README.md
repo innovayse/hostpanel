@@ -28,6 +28,8 @@ calls Nitro makes while rendering are invisible to `page.route`.
 | `service-setup.spec.ts` | setup wizard: step validation, finish, backend refusal, already set up |
 | `domain-detail.spec.ts` | domain overview, auto-renew, lock and ID protection (incl. a refused change), authorisation code, nameservers, renewal order |
 | `domain-transfer.spec.ts` | public transfer page hand-off, transfer order, refusal |
+| `free-trial.spec.ts` | a guest's trial started after signing in; a running trial upgraded early behind a confirmation |
+| `catalogue-signed-in.spec.ts` | a signed-in client opens the product, configure, products and classic home pages directly and the catalogue stays |
 | `product-detail.spec.ts` | product page: plans and prices, add to cart, not-found |
 | `order-placement.spec.ts` | checkout by bank transfer: order body, invoice, refused order |
 | `session-expiry.spec.ts` | 401 on a client-side step -> sign-in form -> signing in again |

@@ -2,7 +2,8 @@
 /**
  * Editable service detail page. Each section (hosting account, billing, automation, notes, status and
  * the termination date) saves through its own endpoint with its own, distinctly named button, and
- * toasts its outcome (success, or the API's sentence). Supports lifecycle actions: Suspend, Unsuspend, Terminate; terminating, and
+ * toasts its outcome (success, or the API's sentence). A free trial is shown beside the status and can be converted to paid
+ * or ended from the header. Supports lifecycle actions: Suspend, Unsuspend, Terminate; terminating, ending a trial, and
  * moving the status to Terminated, is confirmed first.
  */
 import { ref, computed, onMounted, watch } from 'vue'
@@ -55,6 +56,8 @@ import { UiTone } from '@/utils/ui/tone'
 import { UiDialogVariant } from '@/utils/ui/dialog'
 import { ClientSection, clientItemPath, servicePlanChangesPath } from '@/lib/routes'
 import schema, { BILLING_COLUMNS, NOTES_COLUMNS } from '@/views/ClientServiceDetailView.schema'
+import ServiceTrialBadge from '@/components/services/ServiceTrialBadge.vue'
+import { TrialStatus } from '@/types/trialstatus'
 import ServiceLocationName from '@/components/services/ServiceLocationName.vue'
 import { UiActionKind } from '@/utils/ui/actions'
 import { headerAction } from '@/utils/ui/actionBar'
@@ -66,10 +69,30 @@ const { t } = useI18n()
 /** Builds the trail the header draws above the title: Clients, the client, the services, the service. */
 const { clientCrumbs } = usePageCrumbs()
 
+/**
+ * Asks to confirm moving the trial to paid billing.
+ *
+ * @returns Nothing.
+ */
+const openConvertTrial = (): void => {
+  showConvertTrialModal.value = true
+}
+
+/**
+ * Asks to confirm ending the trial, which terminates the service.
+ *
+ * @returns Nothing.
+ */
+const askTerminateTrial = (): void => {
+  dangerConfirm.value = DangerAction.TerminateTrial
+}
+
 /** The header actions, each with its icon; on a phone only the primary one stays a button. */
 const headerActions = computed<UiHeaderAction[]>(() => [
   ...(service.value?.status !== ServiceStatus.Terminated ? [headerAction(UiActionKind.Open, { label: t('shared.open'), title: t('clients.clientServiceDetail.loginToControlPanel'), pluginIcon: panelPluginIcon.value, variant: UiButtonVariant.Secondary, testid: 'client-service-panel', disabled: !service.value?.account.provisioningRef, loading: ssoLoading.value, onSelect: handleLoginToPanel })] : []),
   headerAction(UiActionKind.View, { label: t('shared.view'), title: t('serviceChangeRequests.viewHistory'), variant: UiButtonVariant.Secondary, testid: 'client-service-plan-changes', to: servicePlanChangesPath(serviceId.value) }),
+  ...(canConvertTrial.value ? [headerAction(UiActionKind.Confirm, { label: t('clients.clientServiceDetail.convertTrial'), variant: UiButtonVariant.Secondary, testid: 'client-service-convert-trial', loading: commandLoading.value, onSelect: openConvertTrial })] : []),
+  ...(canTerminateTrial.value ? [headerAction(UiActionKind.Delete, { label: t('clients.clientServiceDetail.terminateTrial'), variant: UiButtonVariant.Danger, testid: 'client-service-terminate-trial', loading: commandLoading.value, onSelect: askTerminateTrial })] : []),
   headerAction(UiActionKind.Cancel, { label: t('shared.cancel'), variant: UiButtonVariant.Secondary, testid: 'client-service-cancel', onSelect: handleCancel }),
 ])
 
@@ -113,6 +136,8 @@ enum DangerAction {
   Reinstall = 'reinstall',
   /** Cutting a virtual server's power at once, which risks the guest's unsaved data. */
   ForcePowerOff = 'force-power-off',
+  /** Ending a free trial, which terminates the service. */
+  TerminateTrial = 'terminate-trial',
 }
 
 /** Current route, source of the client and service ids. */
@@ -287,6 +312,17 @@ const panelLoginDetails = ref<PanelLoginDetails | null>(null)
 /** The irreversible change waiting for confirmation, null when the prompt is closed. */
 const dangerConfirm = ref<DangerAction | null>(null)
 
+/** Whether the trial conversion confirmation is visible. */
+const showConvertTrialModal = ref(false)
+
+/** Whether the running trial of an active service can be moved to paid billing now. */
+const canConvertTrial = computed<boolean>(() =>
+  service.value?.trialStatus === TrialStatus.Active && service.value.status === ServiceStatus.Active)
+
+/** Whether there is an unfinished trial to end: a running one, or one waiting for its first payment. */
+const canTerminateTrial = computed<boolean>(() =>
+  service.value?.trialStatus === TrialStatus.Active || service.value?.trialStatus === TrialStatus.AwaitingPayment)
+
 /** Whether SSO URL is loading. */
 const ssoLoading = ref(false)
 
@@ -361,6 +397,8 @@ const dangerTitle = computed<string>(() => {
       return t('clients.clientServiceDetail.reinstallService')
     case DangerAction.ForcePowerOff:
       return t('clients.clientServiceDetail.forcePowerOffTitle')
+    case DangerAction.TerminateTrial:
+      return t('clients.clientServiceDetail.terminateTrialTitle')
     default:
       return t('clients.clientServiceDetail.terminateService')
   }
@@ -373,6 +411,8 @@ const dangerMessage = computed<string>(() => {
       return t('clients.clientServiceDetail.reinstallWarning')
     case DangerAction.ForcePowerOff:
       return t('clients.clientServiceDetail.forcePowerOffWarning')
+    case DangerAction.TerminateTrial:
+      return t('clients.clientServiceDetail.terminateTrialWarning')
     default:
       return t('clients.clientServiceDetail.thisActionCannotBeUndone')
   }
@@ -387,6 +427,8 @@ const dangerConfirmLabel = computed<string>(() => {
       return t('clients.clientServiceDetail.reinstall')
     case DangerAction.ForcePowerOff:
       return t('clients.clientServiceDetail.forcePowerOff')
+    case DangerAction.TerminateTrial:
+      return t('clients.clientServiceDetail.terminateTrial')
     default:
       return t('clients.clientServiceDetail.terminate')
   }
@@ -833,10 +875,22 @@ const confirmDanger = async (): Promise<void> => {
     await runCommand(() => store.reinstall(serviceId.value), 'clients.clientServiceDetail.reinstalled')
   } else if (dangerConfirm.value === DangerAction.ForcePowerOff) {
     await runCommand(() => store.forcePowerOff(serviceId.value), 'clients.clientServiceDetail.forcePoweredOff')
-  } else {
+  } else if (dangerConfirm.value === DangerAction.TerminateTrial) {
+    await runCommand(() => store.terminateTrial(serviceId.value), 'clients.clientServiceDetail.trialTerminated')
+  } else if (dangerConfirm.value === DangerAction.Terminate) {
     await handleTerminate()
   }
   dangerConfirm.value = null
+}
+
+/**
+ * Converts the confirmed trial to paid billing, then closes the prompt.
+ *
+ * @returns Promise that resolves when the change completes.
+ */
+const confirmConvertTrial = async (): Promise<void> => {
+  await runCommand(() => store.convertTrial(serviceId.value), 'clients.clientServiceDetail.trialConverted')
+  showConvertTrialModal.value = false
 }
 
 /** Closes the danger confirmation; ignored while the confirmed change runs. */
@@ -894,9 +948,12 @@ onMounted(() => {
           :data-testid="service ? 'client-service-header' : 'client-service-loading'"
         >
           <template #badge>
-            <UiBadge v-if="service" :tone="serviceStatusTone(service.status)" data-testid="client-service-status-badge">
-              {{ statusLabel(SERVICE_STATUS_OPTIONS, service.status) }}
-            </UiBadge>
+            <UiStack v-if="service" :direction="UiDirection.Row" :gap="UiGap.Xs" :align="UiAlignItems.Center" wrap>
+              <UiBadge :tone="serviceStatusTone(service.status)" data-testid="client-service-status-badge">
+                {{ statusLabel(SERVICE_STATUS_OPTIONS, service.status) }}
+              </UiBadge>
+              <ServiceTrialBadge :status="service.trialStatus" :days-left="service.trialDaysLeft" testid="client-service-trial-badge" />
+            </UiStack>
           </template>
           <UiStack v-if="clientServices.length > 1" :direction="UiDirection.Row" wrap :align="UiAlignItems.Center">
             <UiSelect
@@ -925,6 +982,10 @@ onMounted(() => {
                 <UiStack :gap="UiGap.Xs">
                   <UiLabel :variant="UiLabelVariant.Field">{{ t('clients.clientServiceDetail.order') }}</UiLabel>
                   <UiText :tone="UiTextTone.Secondary">{{ service?.id }}</UiText>
+                </UiStack>
+                <UiStack v-if="service?.trialEndsAt" :gap="UiGap.Xs" data-testid="client-service-trial-end">
+                  <UiLabel :variant="UiLabelVariant.Field">{{ t('clients.clientServiceDetail.trialEnds') }}</UiLabel>
+                  <UiText :tone="UiTextTone.Secondary">{{ formatDate(service.trialEndsAt) }}</UiText>
                 </UiStack>
                 <UiStack v-if="service?.locationId" :gap="UiGap.Xs" data-testid="client-service-location">
                   <UiLabel :variant="UiLabelVariant.Field">{{ t('clients.clientServiceDetail.location') }}</UiLabel>
@@ -1469,6 +1530,18 @@ onMounted(() => {
         :result="store.syncResult"
         @confirm="handleSync"
         @close="showSyncDialog = false"
+      />
+
+      <UiDialog
+        v-if="showConvertTrialModal"
+        :variant="UiDialogVariant.Confirm"
+        :title="t('clients.clientServiceDetail.convertTrialTitle')"
+        :message="t('clients.clientServiceDetail.convertTrialWarning')"
+        :confirm-label="t('clients.clientServiceDetail.convertTrial')"
+        :loading="commandLoading"
+        :tone="UiTone.Warning"
+        @confirm="confirmConvertTrial"
+        @close="showConvertTrialModal = false"
       />
 
       <UiDialog

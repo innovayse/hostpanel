@@ -10,6 +10,7 @@ import { CancellationType } from '~/types/cancellationtype'
 import { makeClientService } from '~/tests/helpers/clientServiceFixture'
 import type { ClientService } from '~/types/clientservice'
 import { ServiceStatus } from '~/types/servicestatus'
+import { TrialStatus } from '~/types/trialstatus'
 import { UiAlertVariant } from '~/utils/ui/enums'
 import { clientServiceSetupPath } from '~/constants/clientRoutes'
 
@@ -22,6 +23,15 @@ import { clientServiceSetupPath } from '~/constants/clientRoutes'
 const service = (status: ServiceStatus): ClientService => makeClientService({ status })
 
 describe('ServiceNotices', () => {
+  it.each([
+    [TrialStatus.Active, 'client.services.trial.notice'],
+    [TrialStatus.AwaitingPayment, 'client.services.trial.awaitingNotice']
+  ])('speaks of a trial that is %s', (trialStatus, words) => {
+    const wrapper = mountClient(ServiceNotices, { props: { service: makeClientService({ status: ServiceStatus.Active, trialStatus }), serviceId: '4', cancelStatus: { pending: false } } })
+
+    expect(wrapper.get('[data-testid="service-trial-notice"]').text()).toContain(words)
+  })
+
   it('shows nothing for an ordinary active service', () => {
     const wrapper = mountClient(ServiceNotices, { props: { service: service(ServiceStatus.Active), serviceId: '4', cancelStatus: { pending: false } } })
 

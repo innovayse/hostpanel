@@ -17,7 +17,7 @@ namespace Innovayse.Hostpanel.Application.Services.Queries.GetServices;
 
 /// <summary>
 /// Returns a paginated list of client services for admin use, narrowed by the search text and by owner, status, product
-/// and billing cycle, all in SQL ahead of paging, enriched with client, domain, and pricing data.
+/// billing cycle and free-trial state, all in SQL ahead of paging, enriched with client, domain, and pricing data.
 /// </summary>
 public sealed class GetServicesHandler
 {
@@ -89,6 +89,11 @@ public sealed class GetServicesHandler
         if (qry.BillingCycle is { } billingCycle)
         {
             servicesQuery = servicesQuery.Where(s => s.BillingCycle == billingCycle);
+        }
+
+        if (qry.TrialStatus is { } trialStatus)
+        {
+            servicesQuery = servicesQuery.Where(s => s.TrialStatus == trialStatus);
         }
 
         // The id ends the order so a page never repeats or skips a row between requests.

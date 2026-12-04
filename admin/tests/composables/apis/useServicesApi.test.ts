@@ -56,6 +56,30 @@ describe('useServicesApi', () => {
     expect(callOf(mock).url).toBe('/api/services?page=1&pageSize=20&search=shop&status=Active&productId=3&billingCycle=Biennial')
   })
 
+  it('listServices sends the trial state when given', async () => {
+    const mock = stubFetch(json({ items: [], totalCount: 0 }))
+
+    await useServicesApi().listServices({ page: 1, pageSize: 20, trialStatus: 'Active' })
+
+    expect(callOf(mock).url).toBe('/api/services?page=1&pageSize=20&trialStatus=Active')
+  })
+
+  it('listExpiringTrials asks for a page of the trials about to end', async () => {
+    const mock = stubFetch(json({ items: [], totalCount: 0 }))
+
+    await useServicesApi().listExpiringTrials(1, 4)
+
+    expect(callOf(mock).url).toBe('/api/services/trials/expiring?page=1&pageSize=4')
+  })
+
+  it.each([['convertTrial', 'convert-trial'], ['terminateTrial', 'terminate-trial']] as const)('%s posts to the service', async (name, path) => {
+    const mock = stubFetch(new Response(null, { status: 204 }))
+
+    await useServicesApi()[name](4)
+
+    expect(callOf(mock)).toMatchObject({ url: `/api/services/4/${path}`, method: 'POST' })
+  })
+
   it('getService reads the detail', async () => {
     const mock = stubFetch(json({ id: 4 }))
 

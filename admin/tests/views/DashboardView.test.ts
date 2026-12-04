@@ -126,7 +126,7 @@ describe('DashboardView', () => {
 
     expect(wrapper.get('[data-testid="dashboard-main"]').classes()).toContain(wideColumnsOf(DASHBOARD_MAIN_ROW.ratio))
     expect(wrapper.get('[data-testid="dashboard-charts"]').element.children).toHaveLength(DASHBOARD_CHARTS_ROW.columns.length)
-    expect(wrapper.get('[data-testid="dashboard-panels"]').classes()).toContain(wideColumnsOf(DASHBOARD_PANELS_ROW.ratio))
+    expect(wrapper.get('[data-testid="dashboard-panels"]').element.children).toHaveLength(DASHBOARD_PANELS_ROW.columns.length)
   })
 
   it('shows the API sentence when the statistics are refused', async () => {

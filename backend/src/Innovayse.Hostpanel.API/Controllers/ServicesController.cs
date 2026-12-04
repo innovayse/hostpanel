@@ -15,6 +15,7 @@ using Innovayse.Hostpanel.Application.Services.Common;
 using Innovayse.Hostpanel.Application.Services.Queries.GetService;
 using Innovayse.Hostpanel.Application.Services.Queries.GetServiceOptions;
 using Innovayse.Hostpanel.Application.Services.Queries.GetServices;
+using Innovayse.Hostpanel.Application.Services.Queries.ListExpiringTrials;
 using Innovayse.Hostpanel.Application.Services.Queries.ListUpcomingServiceRenewals;
 using Innovayse.Hostpanel.Shared.Authorization;
 using Innovayse.Hostpanel.Shared.Controllers;
@@ -40,7 +41,7 @@ public sealed class ServicesController : BaseApiController
         _bus = bus;
     }
 
-    /// <summary>Returns a paginated list of client services with enriched data, narrowed by a search and by owner, status, product and billing cycle.</summary>
+    /// <summary>Returns a paginated list of client services with enriched data, narrowed by a search and by owner, status, product, billing cycle and free-trial state.</summary>
     /// <param name="query">The paging window, the optional search (domain, product name or service id) and the optional filters.</param>
     /// <param name="ct">Cancellation token.</param>
     /// <returns>
@@ -394,6 +395,25 @@ public sealed class ServicesController : BaseApiController
     public async Task<IActionResult> UnsuspendAsync(int id, CancellationToken ct)
     {
         var outcome = await _bus.InvokeAsync<Result>(new UnsuspendServiceCommand(id), ct);
+        return HandleResult(outcome);
+    }
+
+    /// <summary>Lists the running free trials that end within a week, soonest first, including those past their end and not yet processed.</summary>
+    /// <param name="query">The page.</param>
+    /// <param name="ct">Cancellation token.</param>
+    /// <returns>
+    /// 200 with the page; 400 when the page is refused; 401 when the caller is not signed in;
+    /// 403 when the caller role is not allowed; 429 when the rate limit is hit.
+    /// </returns>
+    [HttpGet("trials/expiring")]
+    [Authorize(Policy = Policies.Admin)]
+    [ProducesResponseType(typeof(PaginatedList<ExpiringTrialDto>), StatusCodes.Status200OK)]
+    [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status403Forbidden)]
+    public async Task<IActionResult> ListExpiringTrialsAsync([FromQuery] ListExpiringTrialsQuery query, CancellationToken ct)
+    {
+        var outcome = await _bus.InvokeAsync<Result<PaginatedList<ExpiringTrialDto>>>(query, ct);
         return HandleResult(outcome);
     }
 

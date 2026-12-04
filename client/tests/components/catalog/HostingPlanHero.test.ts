@@ -56,6 +56,12 @@ describe('HostingPlanHero', () => {
     expect(wrapper.find('[data-testid="hosting-plan-price"]').text()).toBe('$5.00')
   })
 
+  it('offers the free trial only for a plan that has one', () => {
+    expect(mountHero().find('[data-testid="hosting-plan-trial"]').exists()).toBe(false)
+    expect(mountHero({ plan: { ...plan, trialEnabled: true, trialDays: 14 } }).find('[data-testid="hosting-plan-trial"]').attributes('href'))
+      .toContain('/configure/2?trial=1')
+  })
+
   it('leaves out the summary when the plan has none', () => {
     expect(mountHero({ summary: '' }).find('[data-testid="hosting-plan-summary"]').exists()).toBe(false)
   })

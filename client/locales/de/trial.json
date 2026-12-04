@@ -23,6 +23,8 @@
     "seo": {
       "title": "Kostenlose Testphase starten: {product}",
       "description": "Testen Sie {product} kostenlos."
-    }
+    },
+    "length": "Kostenlose Testphase: {days} Tage",
+    "nothingDue": "Heute ist nichts zu bezahlen."
   }
 }

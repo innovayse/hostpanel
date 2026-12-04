@@ -4,8 +4,8 @@
  * The greeting is the title and depends on the hour, so a bar stands in for it while the subtitle is real. The revenue tile's
  * caption names its period, so the schema holds the 30 day caption and the screen swaps in the chosen period's one (see
  * {@link PERIOD_REVENUE_STAT_KEY}). The panels are the cards of the screen in three rows, as `DashboardView` lays them out:
- * the revenue chart beside the attention list (wide main), the three small charts side by side, and the server load beside
- * the recent invoices (wide aside). Each row is exported, so the screen takes its ratio and column count from the same
+ * the revenue chart beside the attention list (wide main), the three small charts side by side, and the server load, the expiring
+ * trials and the recent invoices side by side. Each row is exported, so the screen takes its ratio and column count from the same
  * definition the skeleton draws; each panel draws its own body.
  */
 import { PANEL_CHARTS, PanelChart } from '@/lib/panelCharts'
@@ -47,14 +47,17 @@ export const DASHBOARD_CHARTS_ROW: CardsSkeletonPart = {
   ],
 }
 
-/** The third row: the server load beside the recent invoices. */
+/** The third row: the server load, the expiring trials and the recent invoices side by side. */
 export const DASHBOARD_PANELS_ROW: CardsSkeletonPart = {
   kind: SkeletonPartKind.Cards,
-  ratio: UiSplitRatio.WideAside,
-  columns: [[{ key: 'serverLoad', title: 'dashboard.serverLoad.title' }], [{ key: 'recentInvoices', title: 'dashboard.recentInvoices' }]],
+  columns: [
+    [{ key: 'serverLoad', title: 'dashboard.serverLoad.title' }],
+    [{ key: 'expiringTrials', title: 'dashboard.expiringTrials.title' }],
+    [{ key: 'recentInvoices', title: 'dashboard.recentInvoices' }],
+  ],
 }
 
-/** The dashboard: the greeting header with one action (the period toggle), four tiles and seven panels in three rows. */
+/** The dashboard: the greeting header with one action (the period toggle), four tiles and eight panels in three rows. */
 const schema: DashboardSkeletonSchema = {
   kind: SkeletonKind.Dashboard,
   header: { subtitle: 'dashboard.subtitle', actions: 1 },

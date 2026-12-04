@@ -54,6 +54,13 @@ export const useServiceManagementStore = defineStore('serviceManagement', () => 
   /** The sentence for the last refused password change; empty when there is nothing to report. */
   const passwordError = ref('')
 
+  /** The id of the service whose trial upgrade is in flight; null when none is. */
+  const upgradingTrialId = ref<number | null>(null)
+  /** The id of the service whose trial was just ended in favour of paid billing; null when none was. */
+  const upgradedTrialId = ref<number | null>(null)
+  /** The API's sentence for the last refused trial upgrade, with the service it belongs to; null when none. */
+  const upgradeTrialError = ref<{ serviceId: number, message: string } | null>(null)
+
   /** True while a reinstall request is in flight. */
   const reinstalling = ref(false)
 
@@ -115,6 +122,9 @@ export const useServiceManagementStore = defineStore('serviceManagement', () => 
     passwordError.value = ''
     reinstallSuccess.value = false
     reinstallError.value = ''
+    upgradingTrialId.value = null
+    upgradedTrialId.value = null
+    upgradeTrialError.value = null
     cancelSubmitting.value = false
     cancelError.value = ''
     cancelDone.value = false
@@ -184,6 +194,36 @@ export const useServiceManagementStore = defineStore('serviceManagement', () => 
     } catch {
       cancelStatus.value = { pending: false }
     }
+  }
+
+  /**
+   * Ends a service's free trial early and starts paid billing, then reads the services again. A second call
+   * while one is in flight does nothing.
+   *
+   * @param serviceId - Service id.
+   * @returns How the attempt ended; on failure {@link upgradeTrialError} holds the sentence to show.
+   */
+  const upgradeTrial = async (serviceId: number): Promise<ActionOutcome> => {
+    if (upgradingTrialId.value !== null) {
+      return ActionOutcome.Failed
+    }
+    upgradingTrialId.value = serviceId
+    upgradeTrialError.value = null
+    upgradedTrialId.value = null
+    try {
+      await api.upgradeTrial(String(serviceId))
+    } catch (e: unknown) {
+      upgradeTrialError.value = { serviceId, message: apiErrorMessage(e) }
+      upgradingTrialId.value = null
+      return ActionOutcome.Failed
+    }
+    upgradedTrialId.value = serviceId
+    if (service.value?.id === serviceId) {
+      await loadService(String(serviceId), true)
+    }
+    await useClientStore().fetchServices(true)
+    upgradingTrialId.value = null
+    return ActionOutcome.Succeeded
   }
 
   /**
@@ -429,6 +469,10 @@ export const useServiceManagementStore = defineStore('serviceManagement', () => 
     passwordChanging,
     passwordSuccess,
     passwordError,
+    upgradingTrialId,
+    upgradedTrialId,
+    upgradeTrialError,
+    upgradeTrial,
     reinstalling,
     reinstallSuccess,
     reinstallError,

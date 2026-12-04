@@ -12,6 +12,7 @@ import type { ServiceServer } from '~/types/serviceserver'
 import type { ServiceStatus } from '~/types/servicestatus'
 import type { ServiceUsage } from '~/types/serviceusage'
 import type { SuspensionSource } from '~/types/suspensionsource'
+import type { TrialStatus } from '~/types/trialstatus'
 
 /** One hosting service the client owns. */
 export interface ClientService {
@@ -63,4 +64,10 @@ export interface ClientService {
    * the platform's default. Shown by the name the product's location list gives it, else the id.
    */
   locationId?: string | null
+  /** Where the service's free trial stands; null (or absent) for a service that never was a trial. */
+  trialStatus?: TrialStatus | null
+  /** When the free trial ends (ISO 8601); null for none, and for a hosting trial that is not set up yet. */
+  trialEndsAt?: string | null
+  /** Whole days left of a running trial, rounded up; null when no trial runs or it has no end date yet. */
+  trialDaysLeft?: number | null
 }

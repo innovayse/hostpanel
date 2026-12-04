@@ -95,9 +95,20 @@
           {{ inCart ? $t('hosting.inCart') : $t('hosting.addToCart') }}
         </UiButton>
 
-        <!-- Only when this deployment has an external order page to send the visitor to. -->
+        <!-- The product's own free trial. A licence cannot be tried: the trial request carries no licence address. -->
         <UiButton
-          v-if="trialUrl"
+          v-if="offersTrial"
+          :variant="UiButtonVariant.Outline"
+          full-width
+          :to="localePath(siteTrialConfigurePath(plan.id))"
+          :data-testid="`product-trial-${plan.id}`"
+        >
+          {{ $t('trial.cta') }}
+        </UiButton>
+
+        <!-- Otherwise, only when this deployment has an external order page to send the visitor to. -->
+        <UiButton
+          v-else-if="trialUrl"
           :variant="UiButtonVariant.Outline"
           full-width
           :data-testid="`product-trial-${plan.id}`"
@@ -123,7 +134,9 @@
 import { Check, ShoppingCart } from 'lucide-vue-next'
 import { PLAN_FEATURE_LIMIT } from '~/constants/planFeatureLimit'
 import { PRICING_CYCLE_I18N_KEY } from '~/constants/pricingCycle'
+import { siteTrialConfigurePath } from '~/constants/siteRoutes'
 import { PricingCycle } from '~/types/pricingcycle'
+import { ProductType } from '~/types/producttype'
 import type { ProductPlan } from '~/types/productplan'
 import { ACCENT_CLASSES } from '~/utils/ui/accent'
 import { UiButtonVariant, UiHeadingLevel, UiTextTag } from '~/utils/ui/enums'
@@ -170,6 +183,12 @@ const CARD_CLASSES = 'relative flex h-full flex-col'
 
 /** The recommended card's frame; important so it beats the kit's hairline in every template. */
 const POPULAR_CARD_CLASSES = '!border-2 !border-accent-item'
+
+/** Prefixes a path with the active language. */
+const localePath = useLocalePath()
+
+/** Whether the plan has a free trial of its own that the client can start. */
+const offersTrial = computed(() => props.plan.trialEnabled === true && props.plan.type !== ProductType.Licence)
 
 /** The feature lines the card lists. */
 const visibleFeatures = computed(() => props.plan.features.slice(0, props.maxFeatures))

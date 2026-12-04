@@ -13,6 +13,12 @@
       <UiDescriptionItem :label="$t('client.services.status')">
         <ClientStatusBadge :status="service.status" />
       </UiDescriptionItem>
+      <UiDescriptionItem
+        v-if="isTrialShown(service) && service.trialEndsAt"
+        :label="$t('client.services.trial.endsOn')"
+        :value="formatDate(service.trialEndsAt)"
+        data-testid="service-trial-ends"
+      />
       <UiDescriptionItem :label="$t('client.services.billingCycle')" :value="$t(`products.pricing.cycles.${BILLING_CYCLE_I18N_KEY[service.billingCycle]}`)" />
       <UiDescriptionItem :label="$t('client.services.regDate')" :value="formatDate(service.createdAt)" />
       <UiDescriptionItem :label="$t('client.services.nextDueDate')" :value="formatDate(service.nextRenewalAt)" />
@@ -34,6 +40,7 @@ import type { ClientService } from '~/types/clientservice'
 import type { CurrencyInfo } from '~/utils/formatCurrency'
 import { formatCurrency } from '~/utils/formatCurrency'
 import { formatDate } from '~/utils/formatDate'
+import { isTrialShown } from '~/utils/serviceTrial'
 import { UiGridTag } from '~/utils/ui/enums'
 import { usePaymentMethodNamesStore } from '~/stores/paymentmethodnames'
 import { useServiceManagementStore } from '~/stores/servicemanagement'

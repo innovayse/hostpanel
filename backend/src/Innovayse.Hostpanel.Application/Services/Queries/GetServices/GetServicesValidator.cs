@@ -22,5 +22,6 @@ public sealed class GetServicesValidator : ListQueryValidator<GetServicesQuery>
         // IsInEnum: the model binder also accepts a numeric segment and yields a value that is not a member.
         RuleFor(x => x.Status).IsInEnum().WithMessage(L["ServiceListStatusInvalid"]);
         RuleFor(x => x.BillingCycle).IsInEnum().WithMessage(L["ServiceListBillingCycleInvalid"]);
+        RuleFor(x => x.TrialStatus).IsInEnum().WithMessage(L["ServiceListTrialStatusInvalid"]);
     }
 }

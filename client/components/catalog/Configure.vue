@@ -120,8 +120,8 @@
               />
             </UiStack>
 
-            <!-- Billing cycle -->
-            <UiStack :gap="UiGap.None">
+            <!-- Billing cycle: a free trial has none to choose -->
+            <UiStack v-if="trialDays === null" :gap="UiGap.None">
               <UiHeading :level="UiHeadingLevel.H2" :size="UiHeadingSize.Label" class="mb-3 tracking-widest">{{ $t('configure.chooseBillingCycle') }}</UiHeading>
               <UiStack :gap="UiGap.Xs">
                 <UiCard
@@ -160,28 +160,39 @@
               </UiStack>
 
               <UiStack :gap="UiGap.Xs" class="pt-2 border-t border-border">
-                <UiKeyValue :label="productName" :value="selectedPrice" />
-                <UiKeyValue :label="$t('configure.setupFees')" :value="setupFee" />
-                <UiKeyValue :label="selectedCycleLabel" :value="selectedPrice" />
+                <template v-if="trialDays === null">
+                  <UiKeyValue :label="productName" :value="selectedPrice" />
+                  <UiKeyValue :label="$t('configure.setupFees')" :value="setupFee" />
+                  <UiKeyValue :label="selectedCycleLabel" :value="selectedPrice" />
+                </template>
                 <UiKeyValue v-if="requiresLicenceBinding && licenceBinding.trim() !== ''" :label="$t('configure.licenceBinding.summary')" :value="licenceBinding.trim()" data-testid="configure-summary-licence" />
                 <UiKeyValue v-if="requiresSshKey && sshKeyValid" :label="$t('configure.sshKey.summary')" :value="sshKeySummary" data-testid="configure-summary-ssh-key" />
                 <UiKeyValue v-if="selectedLocationName" :label="$t('configure.location')" :value="selectedLocationName" data-testid="configure-summary-location" />
               </UiStack>
 
-              <UiStack :gap="UiGap.None" class="pt-3 border-t border-border">
+              <UiStack v-if="trialDays !== null" :gap="UiGap.None" class="pt-3 border-t border-border">
+                <UiText :weight="UiTextWeight.Bold" data-testid="configure-trial-length">{{ $t('trial.length', { days: trialDays }) }}</UiText>
+                <UiText :size="UiTextSize.Xs" :tone="UiTextTone.Muted">{{ $t('trial.nothingDue') }}</UiText>
+              </UiStack>
+
+              <UiStack v-else :gap="UiGap.None" class="pt-3 border-t border-border">
                 <UiText :as="UiTextTag.Span" :size="UiTextSize.Inherit" :weight="UiTextWeight.Bold" class="text-2xl" data-testid="configure-total">{{ selectedPrice }}</UiText>
                 <UiText :size="UiTextSize.Xs" :tone="UiTextTone.Muted" class="text-right mt-0.5">{{ $t('configure.totalDueToday') }}</UiText>
               </UiStack>
+
+              <ClientVerifyEmailBanner v-if="needsVerifiedEmail" />
+              <UiAlert v-if="trialError" :variant="UiAlertVariant.Error" :title="trialError" data-testid="configure-trial-error" />
 
               <UiButton
                 :variant="UiButtonVariant.Primary"
                 :size="UiSize.Lg"
                 full-width
                 :disabled="!canContinue"
-                data-testid="configure-continue"
+                :loading="starting"
+                :data-testid="trialDays === null ? 'configure-continue' : 'configure-start-trial'"
                 @click="emit('continue')"
               >
-                {{ $t('common.continue') }}
+                {{ trialDays === null ? $t('common.continue') : $t('trial.cta') }}
                 <ArrowRight :size="18" :stroke-width="2.5" class="ml-2" />
               </UiButton>
             </UiStack>
@@ -260,6 +271,14 @@ interface Props {
   requiresSshKey?: boolean
   /** The SSH public key typed for such a product. */
   sshPublicKey?: string
+  /** Length of the free trial being started; null for an ordinary order. */
+  trialDays?: number | null
+  /** Whether the trial start request is in flight. */
+  starting?: boolean
+  /** The backend's sentence for a refused trial start; empty when none. */
+  trialError?: string
+  /** Whether the trial was refused for want of a confirmed email address. */
+  needsVerifiedEmail?: boolean
 }
 
 /** The props. */
@@ -271,6 +290,10 @@ const props = withDefaults(defineProps<Props>(), {
   licenceBinding: '',
   requiresSshKey: false,
   sshPublicKey: '',
+  trialDays: null,
+  starting: false,
+  trialError: '',
+  needsVerifiedEmail: false,
 })
 
 /** Translates a key into the active locale. */

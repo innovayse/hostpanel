@@ -88,6 +88,34 @@ const lists = {
 const slugOf = (wrapper: Awaited<ReturnType<typeof mountScreen>>['wrapper']): string =>
   (wrapper.get('[data-testid="product-form-slug"]').element as HTMLInputElement).value
 
+/**
+ * Reads the reminder chips of the mounted dialog.
+ *
+ * @param wrapper - The mounted dialog.
+ * @returns The chips' test ids, in the order shown.
+ */
+const reminderChips = (wrapper: Awaited<ReturnType<typeof mountScreen>>['wrapper']): string[] =>
+  wrapper.findAll('[data-testid^="trial-reminder-"]')
+    .map((chip) => chip.attributes('data-testid') ?? '')
+    .filter((testid) => /^trial-reminder-\d+$/.test(testid))
+
+/**
+ * Replaces the dialog's reminders the way an operator does: removes every chip, then adds the days one by one.
+ *
+ * @param wrapper - The mounted dialog.
+ * @param days - The reminders to add.
+ * @returns A promise that settles once the days are added.
+ */
+const setReminders = async (wrapper: Awaited<ReturnType<typeof mountScreen>>['wrapper'], days: number[]): Promise<void> => {
+  for (const testid of reminderChips(wrapper)) {
+    await wrapper.get(`[data-testid="${testid.replace('reminder-', 'reminder-remove-')}"]`).trigger('click')
+  }
+  for (const day of days) {
+    await wrapper.get('[data-testid="trial-reminder-input"] input').setValue(String(day))
+    await wrapper.get('[data-testid="trial-reminder-add"]').trigger('click')
+  }
+}
+
 afterEach(() => {
   vi.unstubAllGlobals()
 })
@@ -227,7 +255,7 @@ describe('ProductFormModal', () => {
 
     expect(wrapper.get('[data-testid="product-form-trial-enabled"]').attributes('aria-checked')).toBe('true')
     expect((wrapper.get('[data-testid="product-form-trial-days"] input').element as HTMLInputElement).value).toBe('30')
-    expect((wrapper.get('[data-testid="product-form-trial-reminders"]').element as HTMLInputElement).value).toBe('7, 2')
+    expect(reminderChips(wrapper)).toEqual(['trial-reminder-7', 'trial-reminder-2'])
     expect((wrapper.get('[data-testid="product-form-trial-grace-period"] input').element as HTMLInputElement).value).toBe('5')
     expect(wrapper.get('[data-testid="product-form-trial-auto-convert"]').attributes('aria-checked')).toBe('false')
   })
@@ -240,7 +268,7 @@ describe('ProductFormModal', () => {
     await wrapper.get('[data-testid="product-form-name"]').setValue('Plan')
     await wrapper.get('[data-testid="product-form-trial-enabled"]').trigger('click')
     await wrapper.get('[data-testid="product-form-trial-days"] input').setValue('21')
-    await wrapper.get('[data-testid="product-form-trial-reminders"]').setValue('5; 2, 1')
+    await setReminders(wrapper, [2, 5, 1])
     await wrapper.get('[data-testid="product-form-trial-grace-period"] input').setValue('4')
     await wrapper.get('[data-testid="product-form-trial-auto-convert"]').trigger('click')
     await wrapper.get('[data-testid="product-form"]').trigger('submit')
@@ -256,7 +284,7 @@ describe('ProductFormModal', () => {
     await wrapper.get('[data-testid="product-form-trial-enabled"]').trigger('click')
 
     expect((wrapper.get('[data-testid="product-form-trial-days"] input').element as HTMLInputElement).value).toBe('14')
-    expect((wrapper.get('[data-testid="product-form-trial-reminders"]').element as HTMLInputElement).value).toBe('3, 1')
+    expect(reminderChips(wrapper)).toEqual(['trial-reminder-3', 'trial-reminder-1'])
     expect((wrapper.get('[data-testid="product-form-trial-grace-period"] input').element as HTMLInputElement).value).toBe('3')
   })
 
@@ -266,18 +294,7 @@ describe('ProductFormModal', () => {
     await wrapper.get('[data-testid="product-form-trial-enabled"]').trigger('click')
 
     expect((wrapper.get('[data-testid="product-form-trial-days"] input').element as HTMLInputElement).value).toBe('')
-    expect((wrapper.get('[data-testid="product-form-trial-reminders"]').element as HTMLInputElement).value).toBe('')
-  })
-
-  it('refuses a reminder day that is not a whole number instead of sending 0', async () => {
-    stubRouteTable(lists)
-    const { wrapper } = await mountScreen(ProductFormModal, { product: stored, groups, saving: false })
-
-    await wrapper.get('[data-testid="product-form-trial-reminders"]').setValue('3, abc')
-    await wrapper.get('[data-testid="product-form"]').trigger('submit')
-
-    expect(wrapper.emitted('save')).toBeUndefined()
-    expect(wrapper.get('[data-testid="product-form-trial-error"]').text()).toContain('whole numbers')
+    expect(reminderChips(wrapper)).toEqual([])
   })
 
   it('refuses a trial length outside the range the API gave', async () => {
@@ -291,14 +308,26 @@ describe('ProductFormModal', () => {
     expect(wrapper.get('[data-testid="product-form-trial-error"]').text()).toContain('1 to 365')
   })
 
-  it('refuses a reminder day on or after the last day of the trial', async () => {
+  it('refuses to save when the trial is shortened below one of its reminders', async () => {
     stubRouteTable(lists)
     const { wrapper } = await mountScreen(ProductFormModal, { product: stored, groups, saving: false })
 
-    await wrapper.get('[data-testid="product-form-trial-reminders"]').setValue('30')
+    await wrapper.get('[data-testid="product-form-trial-days"] input').setValue('5')
     await wrapper.get('[data-testid="product-form"]').trigger('submit')
 
     expect(wrapper.emitted('save')).toBeUndefined()
+    expect(wrapper.find('[data-testid="trial-reminder-outside"]').exists()).toBe(true)
+  })
+
+  it('refuses to save while a refused reminder is still in the field, so it is not dropped unnoticed', async () => {
+    stubRouteTable(lists)
+    const { wrapper } = await mountScreen(ProductFormModal, { product: stored, groups, saving: false })
+
+    await setReminders(wrapper, [99])
+    await wrapper.get('[data-testid="product-form"]').trigger('submit')
+
+    expect(wrapper.emitted('save')).toBeUndefined()
+    expect(wrapper.find('[data-testid="trial-reminder-refusal"]').exists()).toBe(true)
   })
 
   it('saves with the trial off even when the hidden trial fields were left invalid, keeping the stored settings', async () => {
@@ -325,13 +354,6 @@ describe('ProductFormModal', () => {
 
     expect(wrapper.find('[data-testid="product-form-trial-days"]').exists()).toBe(false)
     expect(wrapper.get('[data-testid="product-form-trial-error"]').text()).toContain('The trial must last')
-  })
-
-  it('tells the operator that a client cannot start a trial yet', async () => {
-    stubRouteTable(lists)
-    const { wrapper } = await mountScreen(ProductFormModal, { product: null, groups, saving: false })
-
-    expect(wrapper.get('[data-testid="product-form-trial-notice"]').text()).toContain('cannot start a trial yet')
   })
 
   it('shows the API message for the trial settings and clears it when a trial field changes', async () => {
@@ -545,7 +567,7 @@ describe('ProductFormModal', () => {
     const { wrapper } = await mountScreen(ProductFormModal, { product: null, groups, saving: false })
     const hidden = [
       'product-form-package', 'product-form-server-group', 'product-form-grace-period', 'product-form-max-active-services',
-      'product-form-trial-enabled', 'product-form-trial-notice', 'product-form-prices', 'product-form-featured',
+      'product-form-trial-enabled', 'product-form-prices', 'product-form-featured',
       'product-form-one-per-client',
     ]
     for (const testid of hidden) {

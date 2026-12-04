@@ -510,6 +510,19 @@
       "whatToday": "Que souhaitez-vous faire aujourd'hui ?",
       "quickViewInvoices": "Voir les factures associées",
       "passwordTitle": "Changer le mot de passe",
+      "trial": {
+        "title": "Essai gratuit",
+        "badge": "Essai",
+        "badgeDays": "Essai · jours restants : {days}",
+        "awaiting": "En attente de paiement",
+        "endsOn": "Fin de l’essai",
+        "notice": "Pendant l’essai, vous utilisez ce service gratuitement.",
+        "awaitingNotice": "L’essai est terminé. Réglez la facture pour conserver le service.",
+        "upgrade": "Passer au payant",
+        "confirmTitle": "Terminer l’essai maintenant ?",
+        "confirmDescription": "Les jours gratuits restants sont perdus et la facturation payante commence maintenant.",
+        "success": "Votre essai est terminé et la facturation payante a commencé. Consultez vos factures."
+      },
       "reinstall": {
         "title": "Réinstaller",
         "hint": "Réinstalle le service à partir de son offre. Tout ce qui y est stocké est effacé et ne peut pas être récupéré.",

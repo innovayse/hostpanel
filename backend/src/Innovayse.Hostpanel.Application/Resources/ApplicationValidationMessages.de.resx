@@ -840,6 +840,9 @@
   <data name="ServiceListBillingCycleInvalid" xml:space="preserve">
     <value>Der Abrechnungszyklus muss einer der folgenden sein: Monthly, Quarterly, SemiAnnual, Annual, Biennial.</value>
   </data>
+  <data name="ServiceListTrialStatusInvalid" xml:space="preserve">
+    <value>Der Status der Testphase muss einer der folgenden sein: Active, AwaitingPayment, ConvertedToPaid, Terminated.</value>
+  </data>
   <data name="HostingAccountDomainTooLong" xml:space="preserve">
     <value>Die Domain darf nicht länger als 253 Zeichen sein.</value>
   </data>

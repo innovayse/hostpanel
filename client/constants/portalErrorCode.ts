@@ -70,6 +70,9 @@ export const PortalErrorCode = {
    * `Allow` header for anything but `GET` and `HEAD`). Written by the panel's own server, with no sentence.
    */
   MethodNotAllowed: 'METHOD_NOT_ALLOWED',
+
+  /** A free trial needs a confirmed email address, and the account's is not. */
+  TrialEmailNotVerified: 'TRIAL_EMAIL_NOT_VERIFIED',
 } as const
 
 /** Any of the codes in {@link PortalErrorCode}. */

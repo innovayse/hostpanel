@@ -362,6 +362,8 @@ export const findProductDetail = (
     features: parseDescription(plan.description || '').features,
     isFeatured: plan.isFeatured === true,
     type: plan.type,
+    trialEnabled: plan.trialEnabled === true,
+    trialDays: plan.trialDays ?? 0,
   }))
 
   return {

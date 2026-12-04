@@ -7,6 +7,28 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.12.1] - 2026-12-04
+
+### Added
+
+- Free trials in the client portal and the admin panel (#81). A plan that offers a trial has **Start free trial**: the configure page starts it with no billing cycle and nothing to pay, and a guest signs in first and comes back. The portal marks a trial and its days left, and a running trial can be upgraded to paid early behind a confirmation. The admin service lists mark trials and filter them by trial state (`trialStatus` on the service list), a dashboard card lists the trials ending in the next 7 days (`GET /api/services/trials/expiring`), and a client's service page offers **Convert to paid** and **End trial**. The product form takes reminder days one at a time, shown as chips with a summary of the days the emails go out.
+
+### Changed
+
+- The guest catalogue of the portal is cached in Redis, shared by every copy of the portal, under a version the API raises after a committed change to a product, price, group, specification line or currency, so a change saved in the admin panel is on the next page a guest opens instead of up to an hour later. Without Redis the cache stays in the process and follows its lifetime as before; a product sold out by its service cap still follows that lifetime.
+
+### Fixed
+
+- A signed-in client who opened the products list, a product page, a configure page or the classic home page directly lost the products once the page became interactive ("Product not found" on a product): those reads now carry the payer's currency in their key, as the other price reads have since #662.
+- Client portal: on a phone a long button label (an Armenian or Russian call to action at the foot of the legal pages) wraps instead of widening the page, and a long word in a heading breaks; `UiButton` keeps a label on one line from `sm` up.
+- Client portal: `/client` (and its language twins) opens the dashboard instead of answering 404; a visitor with no session is sent to sign in first.
+- Client portal: a silent sign-on probe that finds no session returns the visitor to the page exactly as asked for: a public page no longer grows `?signin=required` or shows the "not signed in" notice. An interactive sign-in that ends without a session still shows it.
+- Client portal: the error page sets `<html lang>` to the active language, so a `/ru/` or `/hy/` 404 is no longer announced as English.
+- Client portal: the footer's **About us** link is shown only when the operator has set an About story; without one the About page forwards to contact, so the link is left out.
+- Client portal: sign-on passes the visitor's language to the identity provider (`ui_locales`), from the page being signed in from, so the sign-in pages open in Russian or Armenian too; the client-area guard sends the page asked for as `returnTo`.
+- Admin: the first-load session probe (`GET /api/auth/me`) gives each attempt 6 seconds and then sends a fresh one, up to three, and the loading screen says the server is slow and offers **Reload** after 5 seconds, instead of an unexplained spinner on a lossy link.
+- Admin: plugin categories declared with the integration group names ("Payment Gateways", "Domain Registrars" and the rest) are translated on the plugin pages; the **Favicon** label is translated in Russian, Armenian and Spanish and the chat **Website token** label in Armenian.
+
 ## [0.12.0] - 2026-12-03
 
 Upgrade notes, read before upgrading:

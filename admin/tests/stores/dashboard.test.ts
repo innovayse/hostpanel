@@ -172,4 +172,17 @@ describe('dashboardStore', () => {
     expect(store.overview.servers).toEqual([])
     expect(store.overview.overdueInvoices).toBeNull()
   })
+
+  it('fetchOverview reads the four soonest ending trials and their total', async () => {
+    const fetchMock = vi.fn((url: string) => Promise.resolve(url.includes('/admin/servers')
+      ? json([])
+      : json({ items: url.includes('/trials/expiring') ? [{ serviceId: 7 }] : [], pageNumber: 1, pageSize: 4, totalCount: url.includes('/trials/expiring') ? 9 : 0, totalPages: 1 })))
+    vi.stubGlobal('fetch', fetchMock)
+    const store = useDashboardStore()
+
+    await store.fetchOverview()
+
+    expect(fetchMock.mock.calls.map(call => String(call[0]))).toContain('/api/services/trials/expiring?page=1&pageSize=4')
+    expect(store.overview.expiringTrials).toEqual({ items: [{ serviceId: 7 }], total: 9 })
+  })
 })

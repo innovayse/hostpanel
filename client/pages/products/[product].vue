@@ -42,6 +42,7 @@
  */
 import { Package } from 'lucide-vue-next'
 import { PRICING_CYCLE_I18N_KEY, PRICING_CYCLE_ISO_DURATION } from '~/constants/pricingCycle'
+import { usePayerAsyncData } from '~/composables/usePayerAsyncData'
 import { useCartStore } from '~/stores/cart'
 import { useCatalogStore } from '~/stores/catalog'
 import { useCurrencyStore } from '~/stores/currency'
@@ -86,7 +87,7 @@ const FAQ_PREVIEW_LIMIT = 5
 const productData = computed(() =>
   findProductDetail(catalogStore.familyGroups, catalogStore.familyProducts, productId, catalogStore.featuresFor))
 
-await useAsyncData(`product:${productId}`, async () => {
+await usePayerAsyncData(`product:${productId}`, async () => {
   const list = await catalogStore.loadFamilies()
   // The specification lines back the key bullets and the comparison of the family's plans.
   const family = findProductDetail(catalogStore.familyGroups, catalogStore.familyProducts, productId)
@@ -95,7 +96,7 @@ await useAsyncData(`product:${productId}`, async () => {
   }
   return list
 }, {
-  watch: [() => currencyStore.payerCode, locale],
+  watch: [locale],
 })
 
 /** The specification rows of the family's plans, aligned to the plan cards; the page shows them when they are comparable. */

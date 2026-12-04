@@ -7,6 +7,23 @@
     data-testid="service-notices"
   >
     <UiHeading :id="headingId" :level="2" class="sr-only">{{ $t('client.services.noticesHeading') }}</UiHeading>
+    <UiAlert v-if="upgraded" variant="success" data-testid="service-trial-upgraded">
+      {{ $t('client.services.trial.success') }}
+    </UiAlert>
+
+    <UiAlert
+      v-if="trialShown"
+      :variant="awaitingPayment ? 'warning' : 'info'"
+      :live="false"
+      :title="$t('client.services.trial.title')"
+      data-testid="service-trial-notice"
+    >
+      <UiStack gap="sm">
+        <UiText size="sm">{{ $t(awaitingPayment ? 'client.services.trial.awaitingNotice' : 'client.services.trial.notice') }}</UiText>
+        <ClientServicesTrialUpgrade :service="service" />
+      </UiStack>
+    </UiAlert>
+
     <UiAlert
       v-if="cancelPending"
       variant="warning"
@@ -37,7 +54,7 @@
 
 <script setup lang="ts">
 /**
- * ServiceNotices. The banners above the service detail: a pending cancellation (with its type
+ * ServiceNotices. The banners above the service detail: the free trial (with the early upgrade), a pending cancellation (with its type
  * when the API named a known one) and a "setup required" call to action for a pending service.
  *
  * The banners are grouped in one section labelled by a visually hidden heading, so a screen reader
@@ -51,6 +68,9 @@ import { CancellationType } from '~/types/cancellationtype'
 import type { CancellationStatus } from '~/types/cancellationstatus'
 import type { ClientService } from '~/types/clientservice'
 import { serviceAwaitsSetup } from '~/utils/serviceSetup'
+import { isTrialShown } from '~/utils/serviceTrial'
+import { useServiceManagementStore } from '~/stores/servicemanagement'
+import { TrialStatus } from '~/types/trialstatus'
 import { UiStackTag } from '~/utils/ui/enums'
 
 /** Props of ServiceNotices. */
@@ -75,8 +95,20 @@ const cancelPending = computed<boolean>(() => Boolean(props.cancelStatus?.pendin
 /** Whether the service still needs its setup finished; a digital service has nothing to set up. */
 const setupRequired = computed<boolean>(() => serviceAwaitsSetup(props.service))
 
+/** Whether the service has a running or unpaid trial to speak of. */
+const trialShown = computed<boolean>(() => isTrialShown(props.service))
+
+/** Whether the trial has ended and waits for its first payment. */
+const awaitingPayment = computed<boolean>(() => props.service.trialStatus === TrialStatus.AwaitingPayment)
+
+/** The service management store, which remembers an upgrade just made. */
+const management = useServiceManagementStore()
+
+/** Whether this service's trial was just ended in favour of paid billing. */
+const upgraded = computed<boolean>(() => management.upgradedTrialId === props.service.id)
+
 /** Whether any notice shows; the region is left out when it would be empty. */
-const hasNotices = computed<boolean>(() => cancelPending.value || setupRequired.value)
+const hasNotices = computed<boolean>(() => cancelPending.value || setupRequired.value || trialShown.value || upgraded.value)
 
 /**
  * i18n key naming the pending cancellation's type, resolved from the enum member the API sends.

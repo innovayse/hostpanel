@@ -16,6 +16,7 @@
   "navigation": "Hauptnavigation",
   "viewLoadFailed": "Diese Seite konnte nicht geladen werden. Prüfen Sie Ihre Verbindung und versuchen Sie es erneut.",
   "reload": "Neu laden",
+  "pageLoadingSlow": "Der Server antwortet langsamer als üblich. Wir versuchen es weiter…",
   "localeLabels": {
     "en": "English",
     "hy": "Հայերեն",

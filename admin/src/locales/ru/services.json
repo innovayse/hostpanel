@@ -5,5 +5,16 @@
     "noServicesFound": "Услуги не найдены",
     "searchServices": "Поиск по домену, продукту, клиенту или ID",
     "noServicesMatchYourFilters": "Нет услуг, соответствующих фильтрам"
+  },
+  "trial": {
+    "status": {
+      "Active": "Идёт",
+      "AwaitingPayment": "Ожидает оплаты",
+      "ConvertedToPaid": "Переведён в платный",
+      "Terminated": "Завершён"
+    },
+    "badge": "Пробный период",
+    "badgeDays": "Пробный · осталось дней: {days}",
+    "badgeAwaiting": "Пробный окончен · ждёт оплаты"
   }
 }

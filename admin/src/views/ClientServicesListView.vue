@@ -18,6 +18,7 @@ import { formatDate, EMPTY_VALUE } from '@/lib/format'
 import { formatPlainAmount } from '@/lib/money'
 import type { ServiceListItem } from '@/types/service'
 import AddExistingServiceModal from '@/components/clients/AddExistingServiceModal.vue'
+import ServiceTrialBadge from '@/components/services/ServiceTrialBadge.vue'
 import ServiceFilterFields from '@/components/services/ServiceFilterFields.vue'
 import UiBadge from '@/components/ui/UiBadge.vue'
 import UiButton from '@/components/ui/UiButton.vue'
@@ -38,6 +39,7 @@ import { ServiceFilterKey, useServiceFilters } from '@/composables/useServiceFil
 import { UiButtonVariant } from '@/utils/ui/button'
 import { UiTableDensity } from '@/utils/ui/injection'
 import { UiActionKind } from '@/utils/ui/actions'
+import { UiDirection, UiGap } from '@/utils/ui/layout'
 import { UiSize } from '@/utils/ui/size'
 
 const { t } = useI18n()
@@ -159,6 +161,7 @@ onMounted(() => settingsStore.fetchProducts())
         v-model:status="draft.status"
         v-model:product-id="draft.productId"
         v-model:billing-cycle="draft.billingCycle"
+        v-model:trial-status="draft.trialStatus"
         :products="settingsStore.products"
         testid-prefix="client-services-filter"
       />
@@ -206,7 +209,10 @@ onMounted(() => settingsStore.fetchProducts())
           <UiTableCell muted>{{ statusLabel(BILLING_CYCLE_OPTIONS, service.billingCycle) }}</UiTableCell>
           <UiTableCell muted>{{ formatDate(service.nextDueDate) }}</UiTableCell>
           <UiTableCell>
-            <UiBadge :tone="serviceStatusTone(service.status)" small>{{ statusLabel(SERVICE_STATUS_OPTIONS, service.status) }}</UiBadge>
+            <UiStack :direction="UiDirection.Row" :gap="UiGap.Xs" wrap>
+              <UiBadge :tone="serviceStatusTone(service.status)" small>{{ statusLabel(SERVICE_STATUS_OPTIONS, service.status) }}</UiBadge>
+              <ServiceTrialBadge :status="service.trialStatus" :days-left="service.trialDaysLeft" :testid="`client-services-trial-${service.id}`" />
+            </UiStack>
           </UiTableCell>
         </UiTableRow>
       </UiTableBody>

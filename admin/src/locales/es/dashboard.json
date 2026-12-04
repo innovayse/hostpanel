@@ -56,5 +56,10 @@
     "title": "Capacidad del servidor",
     "emptyTitle": "Sin datos de carga",
     "emptyDescription": "Los servidores con un límite y una prueba de conexión muestran aquí su carga de cuentas."
+  },
+  "expiringTrials": {
+    "title": "Pruebas que terminan pronto",
+    "empty": "Ninguna prueba termina en los próximos 7 días.",
+    "daysLeft": "Días restantes: {days}"
   }
 }

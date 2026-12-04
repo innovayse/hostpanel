@@ -144,6 +144,8 @@ import {
   SLOT_PLUGIN_ID,
   SLOT_SLOW_VIEW_DELAY_MS,
   SLOT_WIDGET_VIEWS,
+  SERVICE_TRIAL,
+  STARTED_TRIAL_ID,
 } from './fixtures.mjs'
 
 /**
@@ -275,9 +277,9 @@ let profile = { ...CLIENT }
 /**
  * Builds the services the stub starts with, so a reset can restore them.
  *
- * @returns {Record<string, unknown>[]} A fresh list: the set-up service with a domain, the set-up one without, the one that needs setup, the suspended one, the one on a plugin served server, the one whose panel cannot sign anybody in and the virtual server.
+ * @returns {Record<string, unknown>[]} A fresh list: the one on a free trial, the set-up service with a domain, the set-up one without, the one that needs setup, the suspended one, the one on a plugin served server, the one whose panel cannot sign anybody in and the virtual server.
  */
-const seedServices = () => [{ ...SERVICE }, { ...SERVICE_MANAGED }, { ...SERVICE_PENDING }, { ...SERVICE_SUSPENDED }, { ...SERVICE_PANEL }, { ...SERVICE_PANEL_BY_HAND }, { ...SERVICE_VIRTUAL_SERVER }, { ...SERVICE_CERTIFICATE }, { ...SERVICE_CERTIFICATE_ISSUED }]
+const seedServices = () => [{ ...SERVICE }, { ...SERVICE_MANAGED }, { ...SERVICE_PENDING }, { ...SERVICE_SUSPENDED }, { ...SERVICE_PANEL }, { ...SERVICE_PANEL_BY_HAND }, { ...SERVICE_VIRTUAL_SERVER }, { ...SERVICE_CERTIFICATE }, { ...SERVICE_CERTIFICATE_ISSUED }, { ...SERVICE_TRIAL }]
 
 /**
  * Builds a certificate as `CertificateDetailsDto` carries it.
@@ -831,6 +833,11 @@ const route = (method, path, body, res, query = new URLSearchParams(), language 
     send(res, 200, profile)
     return true
   }
+  if (method === 'POST' && path === '/api/me/services/trial') {
+    services.push({ ...SERVICE_TRIAL, id: STARTED_TRIAL_ID, productId: Number(body?.productId), trialDaysLeft: 14 })
+    send(res, 201, STARTED_TRIAL_ID)
+    return true
+  }
   if (isGet && path === '/api/me/services') {
     send(res, 200, services)
     return true
@@ -1227,7 +1234,7 @@ const routeManagement = (method, path, body, res) => {
   }
 
   // One service: cancellation state, related invoices, password, cancellation and first-time setup.
-  const serviceMatch = path.match(/^\/api\/me\/services\/(\d+)\/(cancellation-status|hosting-info|invoices|change-password|cancel|setup)$/)
+  const serviceMatch = path.match(/^\/api\/me\/services\/(\d+)\/(cancellation-status|hosting-info|invoices|change-password|cancel|setup|upgrade-trial)$/)
   if (serviceMatch) {
     const service = services.find((s) => String(s.id) === serviceMatch[1])
     if (!service) {
@@ -1245,6 +1252,12 @@ const routeManagement = (method, path, body, res) => {
     }
     if (isGet && serviceMatch[2] === 'invoices') {
       send(res, 200, { invoices: [SERVICE_INVOICE], unattributedInvoiceCount: 0 })
+      return true
+    }
+    if (method === 'POST' && serviceMatch[2] === 'upgrade-trial') {
+      // Like the real endpoint: the trial ends at once and the service waits for its first payment.
+      Object.assign(service, { trialStatus: 'AwaitingPayment', trialDaysLeft: null })
+      send(res, 204)
       return true
     }
     if (method === 'POST' && serviceMatch[2] === 'setup') {

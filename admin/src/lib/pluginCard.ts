@@ -6,6 +6,7 @@ import { enumValueOf } from '@/lib/enumValue'
 import { INSTALLED_PLUGIN_STATE_LOOK, InstalledPluginState, installedPluginState } from '@/lib/installedPlugins'
 import type { InstalledPluginStateLook } from '@/lib/installedPlugins'
 import { translate } from '@/lib/translate'
+import { INTEGRATION_CATEGORY_OF_NAME, IntegrationCategoryName } from '@/types/integration'
 import { PluginCardBadge, PluginCategory } from '@/types/plugin'
 import type { PluginCardFailure, PluginCardModel, PluginListItemDto, PluginRegistryItemDto } from '@/types/plugin'
 import { failedChangeOf } from '@/lib/pluginChange'
@@ -13,15 +14,20 @@ import { failedChangeOf } from '@/lib/pluginChange'
 /**
  * The words an operator reads for a plugin's category, the same for an installed plugin and a registry listing.
  * A registry category is one of {@link PluginCategory} and is translated; an installed plugin declares its own
- * display label in its manifest (such as "Hosting / Provisioning"), which is shown as written unless it names
- * one of the registry categories.
+ * display label in its manifest (such as "Hosting / Provisioning"), which is translated when it is one of the
+ * names the integrations grid groups under ({@link IntegrationCategoryName}, "Payment Gateways") and shown as
+ * written otherwise.
  *
  * @param category - A registry category name or a manifest's display label.
  * @returns The translated registry category, or the label itself when it is not a registry category.
  */
 export const categoryLabel = (category: string): string => {
   const known = enumValueOf(PluginCategory, category)
-  return known === null ? category : translate(`plugins.pluginRegistry.category.${known}`)
+  if (known !== null) {
+    return translate(`plugins.pluginRegistry.category.${known}`)
+  }
+  const grouped = enumValueOf(IntegrationCategoryName, category)
+  return grouped === null ? category : translate(`integrations.categories.${INTEGRATION_CATEGORY_OF_NAME[grouped]}`)
 }
 
 /** The badge each state of a plugin that was neither refused nor failed wears; the card reads the same state as the filter and the details page. */

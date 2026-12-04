@@ -9,6 +9,7 @@ import { useInvoicesApi } from '@/composables/apis/useInvoicesApi'
 import { useOrdersApi } from '@/composables/apis/useOrdersApi'
 import { useRenewalsApi } from '@/composables/apis/useRenewalsApi'
 import { useServersApi } from '@/composables/apis/useServersApi'
+import { useServicesApi } from '@/composables/apis/useServicesApi'
 import { useSupportApi } from '@/composables/apis/useSupportApi'
 import { runAction } from '@/lib/runAction'
 import { DashboardPeriod } from '@/types/dashboardcharts'
@@ -22,6 +23,9 @@ import { TicketPriority, TicketStatus } from '@/types/ticket'
 
 /** Rows the latest-invoices list shows: the four of the concept, which keep the dashboard within one screen at 1440x1000. */
 const RECENT_PAGE_SIZE = 4
+
+/** Trials the expiring trials card lists. */
+const EXPIRING_TRIALS_PAGE_SIZE = 4
 
 /** Rows an attention request asks for: the list shows only the total count, so one row is enough. */
 const COUNT_PAGE_SIZE = 1
@@ -41,6 +45,7 @@ export const useDashboardStore = defineStore('dashboard', () => {
   const ordersApi = useOrdersApi()
   const renewalsApi = useRenewalsApi()
   const serversApi = useServersApi()
+  const servicesApi = useServicesApi()
   const supportApi = useSupportApi()
 
   /** Dashboard statistics, null until loaded. */
@@ -77,6 +82,7 @@ export const useDashboardStore = defineStore('dashboard', () => {
     pendingOrders: null,
     expiringDomains: null,
     urgentTickets: [],
+    expiringTrials: { items: [], total: 0 },
     servers: [],
   })
 
@@ -176,6 +182,10 @@ export const useDashboardStore = defineStore('dashboard', () => {
       loadSection(
         () => supportApi.listTickets({ page: 1, pageSize: TICKET_SCAN_SIZE, status: TicketStatus.Open }),
         (value) => { overview.value.urgentTickets = value.items.filter((ticket) => ticket.priority === TicketPriority.High) },
+      ),
+      loadSection(
+        () => servicesApi.listExpiringTrials(1, EXPIRING_TRIALS_PAGE_SIZE),
+        (value) => { overview.value.expiringTrials = { items: value.items, total: value.totalCount } },
       ),
       loadSection(
         () => serversApi.listServerOptions(),

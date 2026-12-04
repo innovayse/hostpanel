@@ -23,6 +23,8 @@
     "seo": {
       "title": "Start Free Trial: {product}",
       "description": "Try {product} free."
-    }
+    },
+    "length": "{days}-day free trial",
+    "nothingDue": "Nothing is due today."
   }
 }

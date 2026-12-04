@@ -23,13 +23,16 @@
         {{ $t('client.dashboard.setupAlertSubtitle') }}
       </UiAlert>
 
+      <UiAlert v-if="management.upgradedTrialId !== null" variant="success" data-testid="services-trial-upgraded">
+        {{ $t('client.services.trial.success') }}
+      </UiAlert>
+
       <UiGrid cols="2" data-testid="services-list">
-        <ClientServicesServiceCard
-          v-for="service in store.services"
-          :key="service.id"
-          :service="service"
-          :currency="clientCurrency"
-        />
+        <!-- The card is a link, so the upgrade button sits beside it, never inside. -->
+        <UiStack v-for="service in store.services" :key="service.id" gap="sm">
+          <ClientServicesServiceCard :service="service" :currency="clientCurrency" />
+          <ClientServicesTrialUpgrade :service="service" />
+        </UiStack>
       </UiGrid>
     </template>
   </UiStack>
@@ -43,6 +46,7 @@
  */
 import { Server } from 'lucide-vue-next'
 import { useClientStore } from '~/stores/client'
+import { useServiceManagementStore } from '~/stores/servicemanagement'
 import { serviceAwaitsSetup } from '~/utils/serviceSetup'
 import { SITE_HOSTING_PATH } from '~/constants/siteRoutes'
 
@@ -62,6 +66,10 @@ const store = useClientStore()
  * groups the digits either way.
  */
 const clientCurrency = computed(() => ({ code: store.user?.currency }))
+
+/** The service management store; reset so an earlier upgrade message does not linger. */
+const management = useServiceManagementStore()
+management.reset()
 
 await useAsyncData('client-services', () => store.fetchServices(true))
 

@@ -64,4 +64,8 @@ export interface PortalProduct {
   pricing?: PortalProductPricing | null
   /** The product's price in every currency it is sold in: what the admin pricing grid edits. */
   prices?: PortalProductCurrencyPrice[]
+  /** True when the product offers a free trial. */
+  trialEnabled?: boolean
+  /** Length of the free trial in days; 0 when the product offers none. */
+  trialDays?: number
 }

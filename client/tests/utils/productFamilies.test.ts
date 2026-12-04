@@ -261,6 +261,14 @@ describe('findProductDetail', () => {
     expect(detail?.plans.map((plan) => plan.type)).toEqual([ProductType.Digital, undefined])
   })
 
+  it('carries the free trial of each plan, off with no days when the product offers none', () => {
+    const plans = learnGroup.map((entry) => (entry.id === 11 ? { ...entry, trialEnabled: true, trialDays: 14 } : entry))
+
+    const detail = findProductDetail(groups, plans, 'alpha-suite')
+
+    expect(detail?.plans.map((plan) => [plan.trialEnabled, plan.trialDays])).toEqual([[true, 14], [false, 0]])
+  })
+
   it('names the page after the family, never after the plan the address matched', () => {
     const hosting = [group(1, 'Web Hosting', { description: 'Fast, secure hosting.', productCount: 2 })]
     const plans = [

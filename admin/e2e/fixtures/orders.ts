@@ -45,6 +45,9 @@ export const hostingService: ServiceListItem = {
   billingCycle: BillingCycle.Monthly,
   status: ServiceStatus.Active,
   nextDueDate: '2026-12-01T00:00:00Z',
+  trialStatus: null,
+  trialEndsAt: null,
+  trialDaysLeft: null,
 }
 
 /** `GET /api/services`: one page with the hosting service. */

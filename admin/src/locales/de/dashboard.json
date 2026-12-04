@@ -56,5 +56,10 @@
     "title": "Server-Kapazität",
     "emptyTitle": "Keine Auslastungsdaten",
     "emptyDescription": "Server mit Limit und Verbindungstest zeigen hier ihre Account-Auslastung an."
+  },
+  "expiringTrials": {
+    "title": "Bald endende Testphasen",
+    "empty": "In den nächsten 7 Tagen endet keine Testphase.",
+    "daysLeft": "Verbleibende Tage: {days}"
   }
 }

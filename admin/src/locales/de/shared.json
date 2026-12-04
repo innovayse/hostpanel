@@ -240,5 +240,6 @@
   "entryNotFound": "Eintrag #{key} wurde nicht gefunden.",
   "unsavedChanges": "Ungespeicherte Änderungen",
   "unsavedChangesMessage": "Sie haben ungespeicherte Änderungen. Möchten Sie die Seite wirklich verlassen?",
-  "leave": "Verlassen"
+  "leave": "Verlassen",
+  "freeTrial": "Testphase"
 }

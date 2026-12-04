@@ -5,5 +5,16 @@
     "noServicesFound": "Ծառայություններ չեն գտնվել",
     "searchServices": "Որոնում ըստ դոմենի, արտադրանքի, հաճախորդի կամ ID-ի",
     "noServicesMatchYourFilters": "Ֆիլտրերին համապատասխան ծառայություններ չկան"
+  },
+  "trial": {
+    "status": {
+      "Active": "Ընթացքի մեջ",
+      "AwaitingPayment": "Սպասում է վճարման",
+      "ConvertedToPaid": "Անցել է վճարովիի",
+      "Terminated": "Ավարտված"
+    },
+    "badge": "Փորձաշրջան",
+    "badgeDays": "Փորձաշրջան · մնացել է օր՝ {days}",
+    "badgeAwaiting": "Փորձաշրջանն ավարտվել է · սպասում է վճարման"
   }
 }

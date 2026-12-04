@@ -18,6 +18,7 @@ import { domainStatusTone, serviceStatusTone, statusLabel, clientStatusTone, con
 import ClientExternalAccountCard from '@/components/clients/ClientExternalAccountCard.vue'
 import ClientVatCard from '@/components/clients/ClientVatCard.vue'
 import PluginSlot from '@/components/plugins/PluginSlot.vue'
+import ServiceTrialBadge from '@/components/services/ServiceTrialBadge.vue'
 import UiBadge from '@/components/ui/UiBadge.vue'
 import UiButton from '@/components/ui/UiButton.vue'
 import UiDataTable from '@/components/ui/UiDataTable.vue'
@@ -784,7 +785,10 @@ onMounted(() => {
             <UiTableCell muted>{{ statusLabel(BILLING_CYCLE_OPTIONS, service.billingCycle) }}</UiTableCell>
             <UiTableCell muted>{{ formatDate(service.nextDueDate) }}</UiTableCell>
             <UiTableCell>
-              <UiBadge :tone="serviceStatusTone(service.status)" small>{{ statusLabel(SERVICE_STATUS_OPTIONS, service.status) }}</UiBadge>
+              <UiStack :direction="UiDirection.Row" :gap="UiGap.Xs" wrap>
+                <UiBadge :tone="serviceStatusTone(service.status)" small>{{ statusLabel(SERVICE_STATUS_OPTIONS, service.status) }}</UiBadge>
+                <ServiceTrialBadge :status="service.trialStatus" :days-left="service.trialDaysLeft" :testid="`client-summary-service-trial-${service.id}`" />
+              </UiStack>
             </UiTableCell>
             <UiTableCell actions @click.stop>
               <UiRowActions :actions="serviceActions(service)" :testid="`client-summary-service-actions-${service.id}`" />

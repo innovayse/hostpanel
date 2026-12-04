@@ -510,6 +510,19 @@
       "whatToday": "Was möchten Sie heute tun?",
       "quickViewInvoices": "Rechnungen ansehen",
       "passwordTitle": "Passwort ändern",
+      "trial": {
+        "title": "Kostenlose Testphase",
+        "badge": "Testphase",
+        "badgeDays": "Testphase · verbleibende Tage: {days}",
+        "awaiting": "Zahlung ausstehend",
+        "endsOn": "Testphase endet",
+        "notice": "Während der Testphase nutzen Sie diesen Dienst kostenlos.",
+        "awaitingNotice": "Die Testphase ist beendet. Bezahlen Sie die Rechnung, um den Dienst zu behalten.",
+        "upgrade": "Kostenpflichtig wechseln",
+        "confirmTitle": "Testphase jetzt beenden?",
+        "confirmDescription": "Die verbleibenden Gratistage verfallen und die kostenpflichtige Abrechnung beginnt jetzt.",
+        "success": "Ihre Testphase ist beendet und die kostenpflichtige Abrechnung hat begonnen. Prüfen Sie Ihre Rechnungen."
+      },
       "reinstall": {
         "title": "Neu installieren",
         "hint": "Installiert den Dienst aus seinem Paket neu. Alles, was darauf gespeichert ist, wird gelöscht und kann nicht wiederhergestellt werden.",

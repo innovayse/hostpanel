@@ -44,28 +44,30 @@ const setup = async (url: string) => {
 
 describe('useServiceFilters', () => {
   it('reads the status, the product and the billing cycle from the address as the API takes them', async () => {
-    const filters = await setup('/services?status=Suspended&productId=2&billingCycle=Annual')
+    const filters = await setup('/services?status=Suspended&productId=2&billingCycle=Annual&trialStatus=Active')
 
     expect(filters().filters.value).toEqual({
       status: ServiceStatus.Suspended,
       productId: 2,
       billingCycle: BillingCycle.Annual,
+      trialStatus: 'Active',
     })
   })
 
   it('leaves out a filter that is not set or holds a value that is not a member', async () => {
-    const filters = await setup('/services?status=Gone&productId=abc&billingCycle=Weekly')
+    const filters = await setup('/services?status=Gone&productId=abc&billingCycle=Weekly&trialStatus=Soon')
 
-    expect(filters().filters.value).toEqual({ status: undefined, productId: undefined, billingCycle: undefined })
+    expect(filters().filters.value).toEqual({ status: undefined, productId: undefined, billingCycle: undefined, trialStatus: undefined })
   })
 
   it('describes each applied filter for its chip, naming the product', async () => {
-    const filters = await setup('/services?status=Active&productId=2&billingCycle=Quarterly')
+    const filters = await setup('/services?status=Active&productId=2&billingCycle=Quarterly&trialStatus=AwaitingPayment')
 
     expect(filters().chipSources()).toEqual([
       { key: 'status', label: 'Status', value: 'Active' },
       { key: 'productId', label: 'Product/Service', value: 'VPS Small' },
       { key: 'billingCycle', label: 'Billing Cycle', value: 'Quarterly' },
+      { key: 'trialStatus', label: 'Free trial', value: 'Awaiting payment' },
     ])
   })
 

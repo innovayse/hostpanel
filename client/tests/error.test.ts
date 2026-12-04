@@ -2,22 +2,36 @@
  * Tests for the error page: wording and icon per status, the generic fallback, the way home, and
  * the way back that falls home when there is no history.
  */
+import { ref } from 'vue'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { documentHead } from '~/tests/helpers/documentHead'
 import { mountWithKit } from '~/tests/helpers/mountWithKit'
 import ErrorPage from '~/error.vue'
 
 /** Spy for `navigateTo`, to read where the back button sends a visitor with no history. */
 const navigateTo = vi.fn()
 
+/** Spy for `useHead`, to read the language the page puts on `<html>`. */
+const useHead = vi.fn()
+
 describe('error.vue', () => {
   beforeEach(() => {
     navigateTo.mockReset()
     vi.stubGlobal('navigateTo', navigateTo)
+    vi.stubGlobal('useHead', useHead)
     vi.stubGlobal('useLocalePath', () => (path: string) => `/en${path}`)
     // Echoes the key, but honours the fallback `t(key, fallback)` takes for an unknown status.
     vi.stubGlobal('useI18n', () => ({
       t: (key: string, fallback?: string) => (/^error\.(403|404|500)\./.test(key) || fallback === undefined ? key : fallback),
+      locale: ref('hy'),
     }))
+  })
+
+  it('sets the document language to the active locale, as app.vue is not rendered around it', () => {
+    useHead.mockReset()
+    mountWithKit(ErrorPage, { props: { error: { statusCode: 404 } } })
+
+    expect(documentHead<{ htmlAttrs: { lang: () => string } }>(useHead).htmlAttrs.lang()).toBe('hy')
   })
 
   it('shows the status code as the h1', () => {

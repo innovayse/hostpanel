@@ -111,5 +111,5 @@ export const readCatalogQuery = (event: H3Event): CatalogQuery => {
  */
 export const catalogCacheKey = (query: CatalogQuery): string => {
   const { pid, gid, gids, currency } = query
-  return `products:p${pid ?? '-'}:g${gid ?? '-'}:gs${gids?.join(',') ?? '-'}:${currency ?? 'base'}`
+  return `products:p${pid ?? '-'}:g${gid ?? '-'}:gs${gids?.join('_') ?? '-'}:${currency ?? 'base'}`
 }

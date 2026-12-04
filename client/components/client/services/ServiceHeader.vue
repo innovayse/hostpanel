@@ -20,6 +20,7 @@
         <ClientServicesServicePanelIcon v-if="!ssoLoading" :service="service" :fallback="Monitor" class="mr-1.5" />
         {{ $t('client.services.actionOpenPanel') }}
       </UiButton>
+      <ClientServicesTrialBadge :service="service" />
       <ClientStatusBadge :status="service.status" />
     </UiStack>
   </UiStack>

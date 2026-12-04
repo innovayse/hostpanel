@@ -63,7 +63,7 @@ your own machine and extend.
 | **Client portal** | **Client area** |
 | <img src="docs/public/screenshots/portal-home.png" alt="Client portal home page" width="420"> | <img src="docs/public/screenshots/portal-client-area.png" alt="Client area dashboard" width="420"> |
 
-Taken from the local development stack with its seeded sample data.
+Taken from the [public demo](https://demo-hostpanel.innovayse.com) with its sample data.
 
 ## Features
 

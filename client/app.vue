@@ -11,10 +11,10 @@
  */
 import { PortalSettingKey } from '~/constants/portalSettingKey'
 import type { HeadIconLink } from '~/types/headiconlink'
-import { resolveLanguage } from '~/utils/transportLanguage'
+import { useDocumentLanguage } from '~/composables/useDocumentLanguage'
 
-/** Active UI locale; drives the `lang` attribute on `<html>`. */
-const { locale } = useI18n()
+// `<html lang>` follows the active locale; error.vue does the same for the error page.
+useDocumentLanguage()
 
 /** Builders for the global structured data, and the function that injects them into the head. */
 const { organizationSchema, localBusinessSchema, websiteSchema, injectSchema } = useSchemaOrg()
@@ -65,9 +65,6 @@ useSeoMeta({
 })
 
 useHead({
-  htmlAttrs: {
-    lang: () => resolveLanguage(locale.value)
-  },
   link: faviconLinks,
   // The colour-mode class on <html> is owned by plugins/color-mode.ts; the live-chat
   // loader by plugins/live-chat.ts; the tag manager by plugins/tracking.client.ts.

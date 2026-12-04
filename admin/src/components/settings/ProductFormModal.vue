@@ -17,6 +17,7 @@
 import { computed, onMounted, provide, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useFieldErrorClear } from '@/composables/useFieldErrorClear'
+import TrialReminderDays from '@/components/settings/TrialReminderDays.vue'
 import UiButton from '@/components/ui/UiButton.vue'
 import UiCheckbox from '@/components/ui/UiCheckbox.vue'
 import UiDialog from '@/components/ui/UiDialog.vue'
@@ -268,8 +269,10 @@ const trialDays = ref<number | null>(null)
 /** Whether the trial turns into a paid service at its end. */
 const trialAutoConvert = ref(true)
 
-/** Reminder days as the operator types them: whole numbers separated by commas. */
-const trialReminders = ref('')
+/** Reminder days, in days before the end of the trial. */
+const trialReminders = ref<number[]>([])
+/** Whether a number typed in the reminder field is not a reminder yet: refused, so saving would drop it. */
+const trialReminderPending = ref(false)
 
 /** Days the invoice of a converted trial may stay unpaid. */
 const trialGracePeriodDays = ref<number | null>(null)
@@ -288,7 +291,7 @@ const applyTrialDefaults = (): void => {
   const d = trialDefaults.value
   trialDays.value = d?.days ?? null
   trialAutoConvert.value = d?.autoConvert ?? true
-  trialReminders.value = d?.reminderDays.join(', ') ?? ''
+  trialReminders.value = [...(d?.reminderDays ?? [])]
   trialGracePeriodDays.value = d?.gracePeriodDays ?? null
 }
 
@@ -375,7 +378,7 @@ watch(() => props.product, (p) => {
     trialEnabled.value = p.trial.enabled
     trialDays.value = p.trial.days
     trialAutoConvert.value = p.trial.autoConvert
-    trialReminders.value = p.trial.reminderDays.join(', ')
+    trialReminders.value = [...p.trial.reminderDays]
     trialGracePeriodDays.value = p.trial.gracePeriodDays
     resetPriceRows(p.prices)
   } else {
@@ -523,26 +526,13 @@ const buildDomainPricesPayload = (): ProductPrice[] => {
 }
 
 /**
- * Reads the reminder days the operator typed.
- *
- * @returns The days, or null when any entry is not a whole number.
- */
-const parseReminders = (): number[] | null => {
-  const parts = trialReminders.value.split(/[\s,;]+/).filter((part) => part !== '')
-  return parts.every((part) => /^\d+$/.test(part)) ? parts.map(Number) : null
-}
-
-/**
  * Checks the trial fields against the same rules the API applies: the length and grace period inside their ranges,
  * and each reminder day a distinct whole number before the end of the trial, at most the allowed count.
  *
  * @returns The message to show, or null when the fields are acceptable.
  */
 const validateTrial = (): string | null => {
-  const reminders = parseReminders()
-  if (reminders === null) {
-    return t('settings.productForm.trialReminderDaysInvalid')
-  }
+  const reminders = trialReminders.value
   const d = trialDefaults.value
   const days = trialDays.value
   const grace = trialGracePeriodDays.value
@@ -559,6 +549,7 @@ const validateTrial = (): string | null => {
   const daysOk = range(days, d?.minDays ?? 1, d?.maxDays ?? Number.MAX_SAFE_INTEGER)
   const graceOk = range(grace, d?.minGracePeriodDays ?? 0, d?.maxGracePeriodDays ?? Number.MAX_SAFE_INTEGER)
   const remindersOk = daysOk
+    && !(trialEnabled.value && trialReminderPending.value)
     && new Set(reminders).size === reminders.length
     && reminders.length <= (d?.maxReminders ?? Number.MAX_SAFE_INTEGER)
     && reminders.every((day) => day >= 1 && day < (days ?? 0))
@@ -586,7 +577,7 @@ const buildTrialPayload = (): ProductTrial | undefined => {
       enabled: trialEnabled.value,
       days: trialDays.value ?? 0,
       autoConvert: trialAutoConvert.value,
-      reminderDays: parseReminders() ?? [],
+      reminderDays: [...trialReminders.value],
       gracePeriodDays: trialGracePeriodDays.value ?? 0,
     }
   }
@@ -912,12 +903,13 @@ const handleSubmit = (): void => {
 
           <UiField :label="t('settings.productForm.trialReminderDays')" :hint="t('settings.productForm.trialReminderDaysHint')">
             <template #default="{ id, describedby }">
-              <UiInput
+              <TrialReminderDays
                 :id="id"
                 v-model="trialReminders"
-                :type="UiInputType.Text"
-                :aria-describedby="describedby"
-                :placeholder="t('settings.productForm.trialReminderDaysPlaceholder')"
+                v-model:pending="trialReminderPending"
+                :trial-days="trialDays"
+                :max="trialDefaults?.maxReminders ?? null"
+                :describedby="describedby"
                 data-testid="product-form-trial-reminders"
               />
             </template>
@@ -943,7 +935,6 @@ const handleSubmit = (): void => {
           </UiStack>
         </template>
 
-        <UiText :tone="UiTextTone.Muted" :size="UiTextSize.Sm" data-testid="product-form-trial-notice">{{ t('settings.productForm.trialNotice') }}</UiText>
         <UiStatusMessage :message="trialMessage ?? props.fieldErrors[ProductField.Trial] ?? null" :tone="UiTone.Danger" data-testid="product-form-trial-error" />
       </template>
 

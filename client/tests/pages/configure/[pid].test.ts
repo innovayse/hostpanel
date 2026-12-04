@@ -74,6 +74,29 @@ describe('configure page', () => {
     await stub.close()
   })
 
+  it('starts nothing for a guest on the trial address: it sends them to sign in and back here', async () => {
+    table[`GET ${CatalogPath.Products}`] = { body: [{ ...starter, trialEnabled: true, trialDays: 14 }] }
+    stubPublicPageRuntime({ params: { pid: '2' }, query: { trial: '1' } })
+    const wrapper = await mountPage(ConfigurePage, { components: { CatalogConfigure } })
+    await awaitCatalogue()
+
+    expect(wrapper.find('[data-testid="configure-trial-length"]').exists()).toBe(true)
+    expect(wrapper.find('[data-testid="configure-cycle-monthly"]').exists()).toBe(false)
+    await wrapper.find('[data-testid="configure-start-trial"]').trigger('click')
+
+    expect(navigate).toHaveBeenCalledTimes(1)
+    expect(requestsTo(stub.requests, '/api/portal/client/services/trial')).toHaveLength(0)
+    expect(useCartStore().items).toHaveLength(0)
+  })
+
+  it('orders as usual on the trial address of a product without a trial', async () => {
+    stubPublicPageRuntime({ params: { pid: '2' }, query: { trial: '1' } })
+    const wrapper = await mountPage(ConfigurePage, { components: { CatalogConfigure } })
+    await awaitCatalogue()
+
+    expect(wrapper.find('[data-testid="configure-continue"]').exists()).toBe(true)
+  })
+
   it('reads the product by its id', async () => {
     await mountConfigure()
 

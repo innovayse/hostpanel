@@ -514,6 +514,22 @@ export const useServicesStore = defineStore('services', () => {
   const terminate = (id: number | string, reason: string): Promise<boolean> =>
     mutate(() => api.terminateService(id, { reason }))
 
+  /**
+   * Ends a running free trial now and moves the service to paid billing.
+   *
+   * @param id - Service primary key.
+   * @returns True when accepted; false when refused (see `actionError`).
+   */
+  const convertTrial = (id: number | string): Promise<boolean> => mutate(() => api.convertTrial(id))
+
+  /**
+   * Ends a free trial without turning it into a paid service.
+   *
+   * @param id - Service primary key.
+   * @returns True when accepted; false when refused (see `actionError`).
+   */
+  const terminateTrial = (id: number | string): Promise<boolean> => mutate(() => api.terminateTrial(id))
+
   return {
     services, current, pageSize, totalCount, loading, error, actionError, fieldErrors, addExistingCode, syncResult,
     licence, licenceLoading, licenceError, licenceCode, fetchLicence, rebindLicence, clearLicence, clearLicenceError,
@@ -521,6 +537,6 @@ export const useServicesStore = defineStore('services', () => {
     fetchCertificate, refreshCertificate, renewCertificate, cancelCertificate, revokeCertificate, clearCertificate, clearCertificateError,
     fetchAll, fetchClientPage, fetchById, fetchClientServices,
     addExisting, updateBillingTerms, updateHostingAccount, updateAutomation, updateNotes, changeStatus, correctTerminationDate,
-    fetchPanelEntry, provision, changePassword, changePackage, reinstall, fetchPackages, syncWithPanel, clearSyncResult, suspend, forcePowerOff, unsuspend, terminate,
+    fetchPanelEntry, provision, changePassword, changePackage, reinstall, fetchPackages, syncWithPanel, clearSyncResult, suspend, forcePowerOff, unsuspend, terminate, convertTrial, terminateTrial,
   }
 })

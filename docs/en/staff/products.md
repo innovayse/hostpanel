@@ -24,6 +24,10 @@ Go to **Settings → Products**. Subtitle: "Manage hosting plans and services av
 
 Type part of a name, SKU or slug in the search box to find a product. The **Filters** button narrows the list by group, type and status (active or hidden); applied filters show as chips you can remove. The list is paged, 20 products to a page, in the order you set with the sort order, and the search, the filters and the page stay in the address, so a link or a reload opens the same list. Search treats `%` and `_` as ordinary characters.
 
+### When a change reaches the storefront
+
+A saved change to a product, its prices, its group, its specification lines or a currency is on the next page a guest opens. The portal keeps the guest catalogue in its Redis (`REDIS_CONNECTION`) under a version the API raises after each such change. Without Redis the cache stays in the portal process and is refreshed only by its own lifetime (an hour for products, a minute for specification lines). While a configured Redis cannot be reached, guest pages are read from the API each time. A product that sells out because it reached its service cap also follows that lifetime. Signed-in clients are never served from this cache.
+
 ## Product types
 
 | Type | What it represents |
@@ -216,6 +220,13 @@ A certificate product sells an SSL/TLS certificate from a certificate authority 
 A product that has a free trial can be tried by a client without an order or an invoice. The client's portal calls `POST /api/me/services/trial` with `{"productId": 12}`; the answer is `201` with the new service id. The service is created at once: a product without a hosting module is activated immediately (if that activation fails the trial still counts and the service stays Pending for staff to retry), and a hosting trial is set up by the client afterwards, as for any order. A client gets one trial per product; a second try is refused (`ORDER_TRIAL_ALREADY_USED`, 409), and so is a product whose trial is off (`PRODUCT_TRIAL_NOT_AVAILABLE`, 409). An inactive or missing product and a suspended client are refused as for an ordinary order. A trial is given only to a verified email address; a caller whose email is not verified is refused (`TRIAL_EMAIL_NOT_VERIFIED`, 403), so throwaway accounts cannot take the same trial again. The trial days count from the activation of the service, not from the start: a hosting trial the client has not set up yet shows no `trialEndsAt`, and the end is set when the setup activates the service.
 
 The service lists and the service detail show `trialStatus`, `trialEndsAt` and `trialDaysLeft`, and the public catalogue (`GET /api/public/products`) shows `trialEnabled` and `trialDays`. A trial service is left out of renewal invoicing, renewal reminders, overdue suspension and automatic termination. A trial service is ended by the daily **Process Trials** job (see <a href="./currencies#the-daily-billing-jobs">the daily billing jobs</a>), which runs at 06:00 UTC.
+
+### Setting up a trial and where it shows
+
+The product form has a **Free trial** section: whether it is on, **Trial length (days)**, **Email reminders before the trial ends**, the grace period after the trial and whether the trial converts to a paid service. Reminders are added one at a time as a number of days before the end, at most five; each shows as a chip you can remove, and a line under the field says on which days of the trial the emails go out.
+
+- **Client portal**: a plan that offers a trial has the **Start free trial** button. It opens the configure page without a billing cycle or a price to pay; a guest signs in first and comes back. The service list, the dashboard and the service page mark a trial and its remaining days, and a running trial of a set-up service has **Upgrade to paid**, behind a confirmation.
+- **Admin panel**: the service lists mark trials and can be filtered by trial state, the dashboard card **Trials ending soon** lists the trials that end in the next 7 days, and those just ended that wait for the daily job (`GET /api/services/trials/expiring`), and a client's service page has **Convert to paid** and **End trial**, each behind a confirmation.
 
 ### How a trial ends
 

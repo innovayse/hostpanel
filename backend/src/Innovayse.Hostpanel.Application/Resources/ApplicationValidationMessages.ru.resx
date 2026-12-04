@@ -846,6 +846,9 @@
   <data name="ServiceListBillingCycleInvalid" xml:space="preserve">
     <value>Период оплаты должен быть одним из: Monthly, Quarterly, SemiAnnual, Annual, Biennial.</value>
   </data>
+  <data name="ServiceListTrialStatusInvalid" xml:space="preserve">
+    <value>Состояние пробного периода должно быть одним из: Active, AwaitingPayment, ConvertedToPaid, Terminated.</value>
+  </data>
   <data name="HostingAccountDomainTooLong" xml:space="preserve">
     <value>Домен не может быть длиннее 253 символов.</value>
   </data>

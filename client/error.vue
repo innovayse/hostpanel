@@ -111,6 +111,7 @@ import type { Component } from 'vue'
 import { ArrowLeft, Home, Search, AlertTriangle, Lock, XCircle } from 'lucide-vue-next'
 import { ErrorStatus } from '~/types/errorstatus'
 import { SITE_CONTACT_PATH, SITE_HOME_PATH } from '~/constants/siteRoutes'
+import { useDocumentLanguage } from '~/composables/useDocumentLanguage'
 
 /** The error Nuxt hands the page. */
 interface ErrorDetails {
@@ -134,6 +135,9 @@ const { t } = useI18n()
 
 /** Localised path builder from the i18n module. */
 const localePath = useLocalePath()
+
+// Nuxt renders this page instead of app.vue, so it sets `<html lang>` itself.
+useDocumentLanguage()
 
 /** Icon per status; any other status uses the generic cross. */
 const STATUS_ICONS: Record<ErrorStatus, Component> = {

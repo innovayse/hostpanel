@@ -12,6 +12,7 @@
 import { computed, onMounted, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import AddExistingServiceModal from '@/components/clients/AddExistingServiceModal.vue'
+import ServiceTrialBadge from '@/components/services/ServiceTrialBadge.vue'
 import ServiceFilterFields from '@/components/services/ServiceFilterFields.vue'
 import UiErrorState from '@/components/ui/UiErrorState.vue'
 import UiBadge from '@/components/ui/UiBadge.vue'
@@ -46,6 +47,7 @@ import { headerAction } from '@/utils/ui/actionBar'
 import type { UiHeaderAction } from '@/utils/ui/actionBar'
 import type { UiMenuAction } from '@/utils/ui/menu'
 import { UiButtonVariant } from '@/utils/ui/button'
+import { UiDirection, UiGap } from '@/utils/ui/layout'
 import { UiSize } from '@/utils/ui/size'
 import { UiTableDensity } from '@/utils/ui/injection'
 
@@ -154,6 +156,7 @@ onMounted(() => settingsStore.fetchProducts())
         v-model:status="draft.status"
         v-model:product-id="draft.productId"
         v-model:billing-cycle="draft.billingCycle"
+        v-model:trial-status="draft.trialStatus"
         :products="settingsStore.products"
         testid-prefix="services-filter"
       />
@@ -199,9 +202,12 @@ onMounted(() => settingsStore.fetchProducts())
           <UiTableCell>{{ statusLabel(BILLING_CYCLE_OPTIONS, service.billingCycle) }}</UiTableCell>
           <UiTableCell muted>{{ formatDate(service.nextDueDate) }}</UiTableCell>
           <UiTableCell>
-            <UiBadge :tone="serviceStatusTone(service.status)" small>
-              {{ statusLabel(SERVICE_STATUS_OPTIONS, service.status) }}
-            </UiBadge>
+            <UiStack :direction="UiDirection.Row" :gap="UiGap.Xs" wrap>
+              <UiBadge :tone="serviceStatusTone(service.status)" small>
+                {{ statusLabel(SERVICE_STATUS_OPTIONS, service.status) }}
+              </UiBadge>
+              <ServiceTrialBadge :status="service.trialStatus" :days-left="service.trialDaysLeft" :testid="`services-trial-${service.id}`" />
+            </UiStack>
           </UiTableCell>
           <UiTableCell actions>
             <UiRowActions :actions="serviceActions(service)" :testid="`services-actions-${service.id}`" />

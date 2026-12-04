@@ -10,6 +10,7 @@
  */
 
 import { apiFetch } from '~/composables/useApi'
+import type { TrialStartRequest } from '~/types/trialstartrequest'
 import type { ClientEmail } from '~/types/clientemail'
 import type { ClientEmailSummary } from '~/types/clientemailsummary'
 import type { PaginatedList } from '~/types/paginatedlist'
@@ -311,6 +312,26 @@ export const useClientApi = () => {
     apiFetch(`/api/portal/client/services/${id}/reinstall`, { method: HttpMethod.Post })
 
   /**
+   * Starts the signed-in client's free trial of a product.
+   *
+   * @param body - The product, and the location and SSH public key when the product asks for them.
+   * @returns The id of the new service.
+   * @throws Whatever `apiFetch` throws.
+   */
+  const startTrial = (body: TrialStartRequest): Promise<number> =>
+    apiFetch<number>('/api/portal/client/services/trial', { method: HttpMethod.Post, body })
+
+  /**
+   * Ends the running free trial of a service and starts its paid billing now.
+   *
+   * @param id - Service id.
+   * @returns Whatever the endpoint answers with.
+   * @throws Whatever `apiFetch` throws.
+   */
+  const upgradeTrial = (id: string): Promise<unknown> =>
+    apiFetch(`/api/portal/client/services/${id}/upgrade-trial`, { method: HttpMethod.Post })
+
+  /**
    * Reads the SSH access summary of one hosting service.
    *
    * @param id - Service id.
@@ -546,6 +567,8 @@ export const useClientApi = () => {
     fetchServiceInvoices,
     changeServicePassword,
     reinstallService,
+    startTrial,
+    upgradeTrial,
     cancelService,
     fetchPlanChangeOptions,
     fetchServiceLocations,

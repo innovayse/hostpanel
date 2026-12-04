@@ -56,5 +56,10 @@
     "title": "Server capacity",
     "emptyTitle": "No load data",
     "emptyDescription": "Servers with a limit and a connection test show their account load here."
+  },
+  "expiringTrials": {
+    "title": "Trials ending soon",
+    "empty": "No trials end in the next 7 days.",
+    "daysLeft": "Days left: {days}"
   }
 }

@@ -840,6 +840,9 @@
   <data name="ServiceListBillingCycleInvalid" xml:space="preserve">
     <value>El ciclo de facturación debe ser uno de: Monthly, Quarterly, SemiAnnual, Annual, Biennial.</value>
   </data>
+  <data name="ServiceListTrialStatusInvalid" xml:space="preserve">
+    <value>El estado de la prueba debe ser uno de: Active, AwaitingPayment, ConvertedToPaid, Terminated.</value>
+  </data>
   <data name="HostingAccountDomainTooLong" xml:space="preserve">
     <value>El dominio no puede superar los 253 caracteres.</value>
   </data>

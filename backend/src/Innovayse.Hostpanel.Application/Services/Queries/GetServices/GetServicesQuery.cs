@@ -15,6 +15,7 @@ namespace Innovayse.Hostpanel.Application.Services.Queries.GetServices;
 /// <param name="Status">Optional lifecycle status, bound by name from the query string; null returns every status.</param>
 /// <param name="ProductId">Optional id of the ordered product; null returns every product.</param>
 /// <param name="BillingCycle">Optional billing cycle, bound by name from the query string; null returns every cycle.</param>
+/// <param name="TrialStatus">Optional free-trial state, bound by name from the query string; null returns every service, with or without a trial.</param>
 public sealed record GetServicesQuery(
     int Page,
     int PageSize,
@@ -22,4 +23,5 @@ public sealed record GetServicesQuery(
     int? ClientId = null,
     ServiceStatus? Status = null,
     int? ProductId = null,
-    BillingCycle? BillingCycle = null) : IListQuery;
+    BillingCycle? BillingCycle = null,
+    TrialStatus? TrialStatus = null) : IListQuery;

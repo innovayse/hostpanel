@@ -846,6 +846,9 @@
   <data name="ServiceListBillingCycleInvalid" xml:space="preserve">
     <value>Le cycle de facturation doit être l'un des suivants : Monthly, Quarterly, SemiAnnual, Annual, Biennial.</value>
   </data>
+  <data name="ServiceListTrialStatusInvalid" xml:space="preserve">
+    <value>L’état de l’essai doit être l’une des valeurs suivantes : Active, AwaitingPayment, ConvertedToPaid, Terminated.</value>
+  </data>
   <data name="HostingAccountDomainTooLong" xml:space="preserve">
     <value>Le domaine ne peut pas dépasser 253 caractères.</value>
   </data>

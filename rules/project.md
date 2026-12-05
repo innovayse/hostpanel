@@ -2857,7 +2857,11 @@ reference numbers in `BrandPaletteTests`. Change the client file first; then the
 **Third-party scripts come from settings and never from a literal.** The analytics script
 (`portal.analytics.script_url`, an `https://` address, never inline code) loads in `plugins/tracking.client.ts` only when set **and** the
 visitor's `cookie-consent` is `all`: `useCookieConsent()` is the one owner of that cookie, the
-banner writes it, the loader watches it. The live-chat widget (`portal.chat.provider`,
+banner writes it, the loader watches it. A tag container loader (an address whose path ends in `/gtm.js`)
+runs no tag until it finds its start event on `window.dataLayer`, which the vendor's snippet pushes
+inline; the loader pushes that one event (`{ 'gtm.start', event: 'gtm.js' }`) just before it adds
+such a script and nothing for any other address. The check is on the path, so a first-party tag
+gateway works too and no vendor host is named in the code. The live-chat widget (`portal.chat.provider`,
 `.base_url`, `.website_token[.<language>]`) loads in `plugins/live-chat.ts` when all three are set,
 without waiting for consent, because it is how a visitor reaches a person. `app.vue` adds no
 script at all; vendor ids and hosts never live in the repository, they belong in the deployment `.env`; the script's origin is allowed by the edge CSP through `EDGE_CLIENT_CSP_SOURCES`, not by a named host.

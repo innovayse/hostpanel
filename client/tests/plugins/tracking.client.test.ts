@@ -74,7 +74,17 @@ afterEach(() => {
   for (const script of injected()) {
     script.remove()
   }
+  delete (window as unknown as { dataLayer?: unknown }).dataLayer
 })
+
+/**
+ * Reads the events pushed for a tag container.
+ *
+ * @returns The page's `dataLayer`, or undefined when none was created.
+ */
+const dataLayer = (): Record<string, unknown>[] | undefined => {
+  return (window as unknown as { dataLayer?: Record<string, unknown>[] }).dataLayer
+}
 
 describe('tracking plugin', () => {
   it('waits for the portal settings to load', async () => {
@@ -147,6 +157,25 @@ describe('tracking plugin', () => {
 
     expect(injected()).toHaveLength(0)
     expect(reload).not.toHaveBeenCalled()
+  })
+
+  it('pushes the container start event before a /gtm.js loader', async () => {
+    settings = { [PortalSettingKey.AnalyticsScriptUrl]: 'https://analytics.test/gtm.js?id=C-1' }
+    consent.value = CookieConsent.All
+    await loadPlugin()
+
+    expect(injected()).toHaveLength(1)
+    expect(dataLayer()).toHaveLength(1)
+    expect(dataLayer()![0]).toMatchObject({ event: 'gtm.js' })
+    expect(typeof dataLayer()![0]!['gtm.start']).toBe('number')
+  })
+
+  it('pushes no start event for any other script', async () => {
+    consent.value = CookieConsent.All
+    await loadPlugin()
+
+    expect(injected()).toHaveLength(1)
+    expect(dataLayer()).toBeUndefined()
   })
 
   it.each([

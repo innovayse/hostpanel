@@ -8,6 +8,12 @@
  * environment). Nothing is ever written inline: the script is an external element, which the
  * edge's CSP allows by the origin the operator lists in `EDGE_CLIENT_CSP_SOURCES`.
  *
+ * A tag container loader (an address whose path ends in `/gtm.js`, from the vendor's host or the
+ * operator's own first-party tag gateway) only runs its tags after it finds its start event on
+ * `window.dataLayer`; the vendor's snippet pushes that event inline, which this loader never runs.
+ * So the loader pushes the same event itself, just before it adds such a script, and adds nothing
+ * for any other address. The check is on the path, not on a host, so no vendor host is named here.
+ *
  * Withdrawing consent (from all cookies back to essential) removes the script element and reloads
  * the app: a script that already ran keeps its timers, listeners and globals, which only a fresh
  * page load clears, so no tracking continues after the visitor said no.
@@ -37,6 +43,31 @@ const isLoadable = (address: string): boolean => {
   }
 }
 
+/** The global queue a tag container reads its events from. */
+interface TagContainerWindow {
+  /** Events pushed for the container; created here when the page has none yet. */
+  dataLayer?: Record<string, unknown>[]
+}
+
+/**
+ * Whether an address loads a tag container that waits for its start event (a `/gtm.js` path).
+ *
+ * @param address - A loadable analytics address.
+ * @returns True when the start event has to be pushed before the script runs.
+ */
+const isTagContainer = (address: string): boolean => {
+  return new URL(address).pathname.endsWith('/gtm.js')
+}
+
+/**
+ * Pushes a tag container's start event, which its loader needs before it runs any tag.
+ */
+const pushContainerStart = (): void => {
+  const target = window as unknown as TagContainerWindow
+  target.dataLayer = target.dataLayer ?? []
+  target.dataLayer.push({ 'gtm.start': Date.now(), event: 'gtm.js' })
+}
+
 /** Loads the analytics script once an address is configured and the visitor accepted all cookies. */
 export default defineNuxtPlugin({
   name: 'tracking',
@@ -55,6 +86,10 @@ export default defineNuxtPlugin({
     const load = (): void => {
       if (loaded || !scriptUrl.value || !isLoadable(scriptUrl.value)) {
         return
+      }
+
+      if (isTagContainer(scriptUrl.value)) {
+        pushContainerStart()
       }
 
       const script = document.createElement('script')

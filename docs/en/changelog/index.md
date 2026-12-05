@@ -18,6 +18,7 @@ What changed in each release, in short. The full list, with every fix, is in [CH
 
 **Fixed**
 
+- Client portal: an analytics script address that loads a tag container (a `/gtm.js` path) sends data again; the loader pushes the container start event first.
 - Documentation: the Get started, Requirements, Operators guide, Customer guide, Developers, Contributing and Integrations pages had only a "Work in progress" notice; they now have real content in English, Russian and Armenian and are indexed by search engines again.
 - Documentation: on tablets (768 to 1279 px wide) the top bar no longer makes the page wider than the window; its links move into the hamburger menu together with the language picker, theme toggle and social links, and the full bar is shown from 1280 px.
 

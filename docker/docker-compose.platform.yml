@@ -7,7 +7,7 @@ networks:
   # Replaces the stack network of dev.yml / prod.yml: the platform network exists already, so its subnet
   # is not ours to set. STACK_NETWORK_SUBNET then names that network's subnet.
   default: !override
-    name: innovayse_network
+    name: ${PLATFORM_NETWORK:-hostpanel_network}
     external: true
 
 services:

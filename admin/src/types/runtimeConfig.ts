@@ -12,7 +12,7 @@ export interface AppRuntimeConfig {
    */
   clientBaseUrl: string
   /**
-   * Public address of the documentation website, e.g. `https://hostpanel.innovayse.com/docs/`.
+   * Public address of the documentation website, e.g. `https://docs.example.com/hostpanel/`.
    * Empty string means documentation links are hidden.
    */
   docsUrl: string

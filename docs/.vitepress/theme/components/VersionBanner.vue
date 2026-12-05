@@ -41,7 +41,8 @@ const visible = computed<boolean>(() => settings.value?.kind === VersionKind.Rel
       <template v-else>
         {{ format(ui.components.versionBanner.release, { version: settings?.label ?? '' }) }}
       </template>
-      <a :href="latestHref">{{ ui.components.versionBanner.link }}</a>
+      <!-- `target` keeps the router of the theme out: the latest docs are another build with their own base, so the link must load a new document, or this build answers it with its own 404. -->
+      <a :href="latestHref" target="_self">{{ ui.components.versionBanner.link }}</a>
     </span>
   </div>
 </template>

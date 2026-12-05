@@ -110,11 +110,11 @@ describe('useCurrencyStore.isFixed and select', () => {
 
     expect(store.selectedCode).toBe('USD')
     expect(store.payerCode).toBe('USD')
-    expect(localStorage.getItem('innovayse_currency')).toBe('USD')
+    expect(localStorage.getItem('hostpanel_currency')).toBe('USD')
   })
 
   it('restores the persisted selection on init', () => {
-    localStorage.setItem('innovayse_currency', 'USD')
+    localStorage.setItem('hostpanel_currency', 'USD')
     const store = useCurrencyStore()
     store.init()
 
@@ -122,7 +122,7 @@ describe('useCurrencyStore.isFixed and select', () => {
   })
 
   it('waits for the app to be ready before restoring while it hydrates', () => {
-    localStorage.setItem('innovayse_currency', 'USD')
+    localStorage.setItem('hostpanel_currency', 'USD')
     let ready: () => void = () => undefined
     vi.stubGlobal('useNuxtApp', () => ({ isHydrating: true }))
     vi.stubGlobal('onNuxtReady', (callback: () => void) => {
@@ -145,6 +145,6 @@ describe('useCurrencyStore.isFixed and select', () => {
 
     expect(store.selectedCode).toBeNull()
     expect(store.payerCode).toBe('AMD')
-    expect(localStorage.getItem('innovayse_currency')).toBeNull()
+    expect(localStorage.getItem('hostpanel_currency')).toBeNull()
   })
 })

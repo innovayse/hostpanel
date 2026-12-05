@@ -265,7 +265,7 @@ cp .env.example .env && chmod 600 .env
 ```
 
 **3. Edit `.env`.** The example ships with `IMAGE_TAG=local`, `ALLOWED_HOSTS=panel.example.test`,
-`POSTGRES_DB=innovayse_dev`, a placeholder `ENCRYPTION_KEY` and `SMTP_HOST=hostpanel-mailhog`,
+`POSTGRES_DB=hostpanel_dev`, a placeholder `ENCRYPTION_KEY` and `SMTP_HOST=hostpanel-mailhog`,
 leaving these unchanged will fail the pull or be refused on startup. Set at least:
 
 | Setting | Example value |

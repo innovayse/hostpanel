@@ -50,7 +50,7 @@ const HOSTED_GATEWAY = 'card_gateway'
 const INVOICE_PAYMENT_PATH = clientInvoicePayPath(77)
 
 /** localStorage key the cart persists under, which the page restores when it opens. */
-const CART_STORAGE_KEY = 'innovayse_cart'
+const CART_STORAGE_KEY = 'hostpanel_cart'
 
 /** A hosting line priced in dollars. */
 const HOSTING: CartItem = cartLine(5, 12)

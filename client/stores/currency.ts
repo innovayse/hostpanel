@@ -12,13 +12,11 @@
  */
 
 import { defineStore } from 'pinia'
+import { CURRENCY_STORAGE_KEY } from '~/constants/storageKeys'
 import { useCurrencyApi } from '~/composables/apis/useCurrencyApi'
 import { useClientStore } from '~/stores/client'
 import type { BillingCurrency } from '~/types/currency'
 import type { MoneyCurrency } from '~/utils/formatMoney'
-
-/** localStorage key the guest's chosen currency is persisted under. */
-const STORAGE_KEY = 'innovayse_currency'
 
 /**
  * Central store for the billing currencies and the payer's chosen one.
@@ -114,7 +112,7 @@ export const useCurrencyStore = defineStore('currency', {
       }
       const restore = (): void => {
         try {
-          this.selectedCode = localStorage.getItem(STORAGE_KEY)
+          this.selectedCode = localStorage.getItem(CURRENCY_STORAGE_KEY)
         } catch {
           // ignore corrupt/blocked storage
         }
@@ -141,7 +139,7 @@ export const useCurrencyStore = defineStore('currency', {
         return
       }
       try {
-        localStorage.setItem(STORAGE_KEY, code)
+        localStorage.setItem(CURRENCY_STORAGE_KEY, code)
       } catch {
         // ignore quota/blocked storage
       }

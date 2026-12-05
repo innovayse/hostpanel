@@ -158,8 +158,8 @@ ENCRYPTION_KEY-ը պաշտպանում է սերվերների գաղտնաբա�
   { name: 'ENCRYPTION_KEY', type: 'secret', default: 'see .env.example', description: 'Պետք է վերծանվի ուղիղ 32 բայթի։ Պաշտպանում է տվյալների բազայի գաղտնագրված սյունակները։ Ստեղծեք՝ openssl rand -base64 32։ Օրինակի արժեքը տեղապահ է և Development-ից դուրս մերժվում է։ Պարտադիր է prod-ում, hub-ում, demo-ում։ Մակարդակներ՝ prod, hub, demo։' },
   { name: 'SESSION_ENCRYPTION_KEY', type: 'secret', default: '', description: 'Հաճախորդի պորտալի սեսիաների բանալին (AES-256-GCM)։ 32 պատահական բայթ, base64։ Փոխելը բոլորին դուրս է բերում համակարգից։ Պարտադիր է prod-ում, hub-ում, demo-ում։ Մակարդակներ՝ prod, hub, demo։' },
   { name: 'JWT_SECRET', type: 'secret', default: 'see .env.example', description: 'Առնվազն 32 նիշ։ Տեղապահը Development-ից դուրս մերժվում է։ Ստեղծեք՝ openssl rand -hex 32։ Մակարդակներ՝ բոլորը։' },
-  { name: 'JWT_ISSUER', type: 'string', default: 'innovayse-api', description: 'Issuer claim-ը, որը դրոշմվում է յուրաքանչյուր թոքենի մեջ։ Մակարդակներ՝ բոլորը։' },
-  { name: 'JWT_AUDIENCE', type: 'string', default: 'innovayse-clients', description: 'Audience claim-ը, որը ստուգվում է յուրաքանչյուր թոքենի վրա։ Մակարդակներ՝ բոլորը։' },
+  { name: 'JWT_ISSUER', type: 'string', default: 'hostpanel-api', description: 'Issuer claim-ը, որը դրոշմվում է յուրաքանչյուր թոքենի մեջ։ Մակարդակներ՝ բոլորը։' },
+  { name: 'JWT_AUDIENCE', type: 'string', default: 'hostpanel-clients', description: 'Audience claim-ը, որը ստուգվում է յուրաքանչյուր թոքենի վրա։ Մակարդակներ՝ բոլորը։' },
 ]" />
 
 ## Տվյալների բազա, հաղորդագրությունների հերթ և քեշ {#database-message-queue-and-cache}
@@ -169,7 +169,7 @@ ENCRYPTION_KEY-ը պաշտպանում է սերվերների գաղտնաբա�
   { name: 'POSTGRES_PORT', type: 'string', default: '5432', description: 'Տվյալների բազայի նավահանգիստը։ Մակարդակներ՝ բոլորը։' },
   { name: 'POSTGRES_USER', type: 'string', default: 'postgres', description: 'Տվյալների բազայի օգտատերը։ Մակարդակներ՝ բոլորը։' },
   { name: 'POSTGRES_PASSWORD', type: 'secret', default: 'CHANGE_ME', description: 'Տվյալների բազայի գաղտնաբառը։ Տեղապահը Development-ից դուրս մերժվում է։ Պարտադիր է։ Մակարդակներ՝ բոլորը։' },
-  { name: 'POSTGRES_DB', type: 'string', default: 'innovayse_dev', description: 'Տվյալների բազայի անունը։ Մակարդակներ՝ բոլորը։' },
+  { name: 'POSTGRES_DB', type: 'string', default: 'hostpanel_dev', description: 'Տվյալների բազայի անունը։ Մակարդակներ՝ բոլորը։' },
   { name: 'RABBITMQ_HOST', type: 'string', default: 'hostpanel-rabbitmq', description: 'Հաղորդագրությունների հերթի հոսթ-անունը։ Մակարդակներ՝ բոլորը։' },
   { name: 'RABBITMQ_PORT', type: 'string', default: '5672', description: 'Հաղորդագրությունների հերթի նավահանգիստը։ Մակարդակներ՝ բոլորը։' },
   { name: 'RABBITMQ_USER', type: 'string', default: 'guest', description: 'Հաղորդագրությունների հերթի օգտատերը։ Մակարդակներ՝ բոլորը։' },

@@ -264,7 +264,7 @@ cp .env.example .env && chmod 600 .env
 ```
 
 **3. Отредактируйте `.env`.** В примере указаны `IMAGE_TAG=local`, `ALLOWED_HOSTS=panel.example.test`,
-`POSTGRES_DB=innovayse_dev`, шаблонный `ENCRYPTION_KEY` и `SMTP_HOST=hostpanel-mailhog`.
+`POSTGRES_DB=hostpanel_dev`, шаблонный `ENCRYPTION_KEY` и `SMTP_HOST=hostpanel-mailhog`.
 Если оставить их без изменений, загрузка образов завершится ошибкой, а при запуске значения будут отклонены.
 Задайте как минимум:
 

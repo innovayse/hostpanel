@@ -952,8 +952,7 @@ deploy:prod:
     - |
       for svc in hostpanel-api hostpanel-client hostpanel-admin; do
         cids=$(docker compose ps -q "$svc")
-        count=$(printf '%s
-' "$cids" | grep -c .)
+        count=$(echo "$cids" | grep -c . || true)
         if [ "$count" -ne 1 ]; then echo "ERROR: $svc runs $count containers, not one"; exit 1; fi
         tag=$(docker inspect "$cids" --format '{{.Config.Image}}')
         want=$(docker image inspect "$tag" --format '{{.Id}}')

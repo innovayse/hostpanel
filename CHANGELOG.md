@@ -34,6 +34,7 @@ Upgrade notes, read before upgrading:
 
 - Documentation: the Get started, Requirements, Operators guide, Customer guide, Developers, Contributing and Integrations (linking the demo, admin panel and client portal) pages had only a "Work in progress" notice; they now have real content in English, Russian and Armenian, taken from the installer, the compose files, `docker/.env.example` and `CONTRIBUTING.md`, and are indexed by search engines again.
 - Documentation: on tablets (768 to 1279px wide) the top bar no longer pushes the page wider than the window (up to 324px in Russian and Armenian); the links move into the hamburger menu, which also holds the language picker, theme toggle and social links, and the full bar is shown from 1280px.
+- Client portal: an analytics address that loads a tag container (a `/gtm.js` path) now sends data. The loader pushes the container's start event before adding the script; without it the container loaded but ran no tags.
 
 ## [0.12.2] - 2026-12-05
 

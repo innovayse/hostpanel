@@ -15,6 +15,7 @@
  */
 
 import { defineStore } from 'pinia'
+import { CART_BUNDLE_STORAGE_KEY, CART_STORAGE_KEY } from '~/constants/storageKeys'
 import { RECENTLY_ADDED_MS } from '~/constants/uiDefaults'
 import { BundleDiscountType } from '~/types/bundlediscounttype'
 import type { CartBundle } from '~/types/cartbundle'
@@ -25,13 +26,8 @@ import { DomainOrderAction } from '~/types/domainorderaction'
 import type { PortalProduct } from '~/types/portalproduct'
 import { PricingCycle } from '~/types/pricingcycle'
 import { bundleDiscount } from '~/utils/bundlePricing'
+import { migrateLegacyStorageKey } from '~/utils/legacyStorage'
 import { cycleAmount } from '~/utils/productFamilies'
-
-/** localStorage key the cart is persisted under. */
-const STORAGE_KEY = 'innovayse_cart'
-
-/** localStorage key the bundle the cart was filled from is persisted under. */
-const BUNDLE_STORAGE_KEY = 'innovayse_cart_bundle'
 
 /**
  * True when `value` is one of the members of the string enum `values`.
@@ -161,7 +157,7 @@ const sumInCurrency = (items: readonly CartItem[], payerCode: string | null): nu
  * @returns The stored bundle, or null when there is none or it is malformed.
  */
 const readStoredBundle = (): CartBundle | null => {
-  const raw = localStorage.getItem(BUNDLE_STORAGE_KEY)
+  const raw = localStorage.getItem(CART_BUNDLE_STORAGE_KEY)
   const parsed: unknown = raw ? JSON.parse(raw) : null
   return isValidBundle(parsed) ? parsed : null
 }
@@ -292,8 +288,10 @@ export const useCartStore = defineStore('cart', {
       if (!import.meta.client) {
         return
       }
+      migrateLegacyStorageKey(CART_STORAGE_KEY)
+      migrateLegacyStorageKey(CART_BUNDLE_STORAGE_KEY)
       try {
-        const saved = localStorage.getItem(STORAGE_KEY)
+        const saved = localStorage.getItem(CART_STORAGE_KEY)
         if (!saved) {
           return
         }
@@ -318,11 +316,11 @@ export const useCartStore = defineStore('cart', {
         return
       }
       try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(this.items.map(withoutExtendedAttributes)))
+        localStorage.setItem(CART_STORAGE_KEY, JSON.stringify(this.items.map(withoutExtendedAttributes)))
         if (this.bundle) {
-          localStorage.setItem(BUNDLE_STORAGE_KEY, JSON.stringify(this.bundle))
+          localStorage.setItem(CART_BUNDLE_STORAGE_KEY, JSON.stringify(this.bundle))
         } else {
-          localStorage.removeItem(BUNDLE_STORAGE_KEY)
+          localStorage.removeItem(CART_BUNDLE_STORAGE_KEY)
         }
       } catch {
         // ignore quota errors

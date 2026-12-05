@@ -107,12 +107,12 @@ describe('UiCurrencySwitcher', () => {
     await wrapper.find('[data-testid="currency-option-AMD"]').trigger('click')
 
     expect(wrapper.find('[data-testid="currency-switcher-current"]').text()).toBe('AMD')
-    expect(localStorage.getItem('innovayse_currency')).toBe('AMD')
+    expect(localStorage.getItem('hostpanel_currency')).toBe('AMD')
     expect(wrapper.find('[role="menu"]').exists()).toBe(false)
   })
 
   it('restores a persisted choice on mount', async () => {
-    localStorage.setItem('innovayse_currency', 'AMD')
+    localStorage.setItem('hostpanel_currency', 'AMD')
 
     const wrapper = await mountSwitcher()
 

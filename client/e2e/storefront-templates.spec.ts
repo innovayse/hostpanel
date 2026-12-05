@@ -10,6 +10,7 @@ import { expect, test } from './support/test'
 import { PortalSettingKey } from '../constants/portalSettingKey'
 import { PLAN } from './support/fixtures.mjs'
 import { resetStub, setPortalSetting, waitForHydration } from './support/helpers'
+import { CART_STORAGE_KEY as CART_KEY } from '../constants/storageKeys'
 
 /** Every template with the test id of its home page. */
 const TEMPLATES = [
@@ -17,9 +18,6 @@ const TEMPLATES = [
   { name: 'nova', home: 'nova-home' },
   { name: 'classic', home: 'classic-home' },
 ]
-
-/** localStorage key the cart is persisted under (`stores/cart.ts`). */
-const CART_KEY = 'innovayse_cart'
 
 for (const { name, home } of TEMPLATES) {
   test.describe(`${name} template`, () => {

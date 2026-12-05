@@ -13,9 +13,7 @@ import { GATEWAY_PAGE_URL, HOSTED_GATEWAY, ORDER, PLAIN_GATEWAY, PLAN } from './
 import { enableHostedGateway, resetStub, signIn, stubRequests, waitForHydration } from './support/helpers'
 import { ConsentTextVersion } from '../types/consenttextversion'
 import { HttpMethod } from '../types/httpmethod'
-
-/** localStorage key the cart is persisted under (`stores/cart.ts`). */
-const CART_KEY = 'innovayse_cart'
+import { CART_STORAGE_KEY as CART_KEY } from '../constants/storageKeys'
 
 /** Path of the stub route that starts the gateway payment of the placed order. */
 const START_PATH = `/api/orders/${ORDER.orderId}/gateway-payment/start`

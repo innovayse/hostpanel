@@ -31,7 +31,7 @@ import { buildComparisonRows } from '~/utils/comparisonRows'
 const { default: Page } = await import('~/pages/index.vue')
 
 /** The currency store's storage key, which the guest's choice is kept under. */
-const CURRENCY_STORAGE_KEY = 'innovayse_currency'
+const CURRENCY_STORAGE_KEY = 'hostpanel_currency'
 
 /** The one hosting plan the catalogue answers with. */
 const PLAN = { id: 7, groupId: 1, name: 'Starter', description: 'Small sites', pricing: { monthly: 5, annual: 50 } }

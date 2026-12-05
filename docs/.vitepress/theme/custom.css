@@ -351,3 +351,29 @@
 .callout__body {
   min-width: 0;
 }
+
+/* Top bar on tablets ---------------------------------------------------------------------------
+   VitePress shows the full link menu from 768px up, but with the version list, the search button
+   and the "more" menu beside it the Russian and Armenian labels do not fit until the bar is wide
+   again: at 768-900px the bar pushed the page up to 324px past the window. Below 1280px, where the
+   default theme already folds the language picker, theme toggle and social links into the "more"
+   menu, the links move into the hamburger and its full-screen menu instead, the same one phones get,
+   which holds the links, the language picker, the theme toggle and the social links. From 1280px
+   the bar shows everything as before. The two class selectors outrank the scoped rules of the
+   default theme without !important.
+   ------------------------------------------------------------------------------------------- */
+
+@media (min-width: 768px) and (max-width: 1279px) {
+  .VPNavBar .VPNavBarMenu,
+  .VPNavBar .VPNavBarExtra {
+    display: none;
+  }
+
+  .VPNavBar .VPNavBarHamburger {
+    display: flex;
+  }
+
+  .VPNav .VPNavScreen {
+    display: block;
+  }
+}

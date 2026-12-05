@@ -10,6 +10,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Fixed
 
 - Documentation: the Get started, Requirements, Operators guide, Customer guide, Developers, Contributing and Integrations (linking the demo, admin panel and client portal) pages had only a "Work in progress" notice; they now have real content in English, Russian and Armenian, taken from the installer, the compose files, `docker/.env.example` and `CONTRIBUTING.md`, and are indexed by search engines again.
+- Documentation: on tablets (768 to 1279px wide) the top bar no longer pushes the page wider than the window (up to 324px in Russian and Armenian); the links move into the hamburger menu, which also holds the language picker, theme toggle and social links, and the full bar is shown from 1280px.
 
 ## [0.12.2] - 2026-12-05
 

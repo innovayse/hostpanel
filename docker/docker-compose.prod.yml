@@ -41,8 +41,9 @@ services:
     restart: "no"
 
   hostpanel-api:
+    # No container_name: a rolling update (scripts/rolling-update.sh) runs the new container beside the old one,
+    # and both answer under the service name, which is the name every proxy and service uses to reach this one.
     logging: *logging
-    container_name: hostpanel-api
     # Memory limit: the GC heap cap in the environment (DOTNET_GCHeapHardLimitPercent) is a percentage of this;
     # with no limit it is taken from the host's RAM and the heap keeps whatever it grew to.
     # The demo API extends this service and inherits the limit.
@@ -169,6 +170,9 @@ services:
       timeout: 5s
       retries: 3
       start_period: 40s
+      # Checked every 2 s while starting, so a new container counts as healthy within seconds rather than after
+      # the first 30 s interval, and a rolling update (scripts/rolling-update.sh) moves on to it that soon.
+      start_interval: 2s
     security_opt:
       - no-new-privileges:true
     cap_drop:
@@ -188,8 +192,9 @@ services:
     stop_grace_period: ${API_STOP_GRACE_PERIOD:-45s}
 
   hostpanel-client:
+    # No container_name: a rolling update (scripts/rolling-update.sh) runs the new container beside the old one,
+    # and both answer under the service name, which is the name every proxy and service uses to reach this one.
     logging: *logging
-    container_name: hostpanel-client
     # Memory limit: with none, the runtime sizes itself against the host's RAM and one container
     # can take the whole box. A hard cap; over it the kernel kills the container (exit 137).
     # CPU guard: `cpus` is a runaway ceiling only; normal use stays far below it.
@@ -273,6 +278,7 @@ services:
       timeout: 5s
       retries: 3
       start_period: 30s
+      start_interval: 2s
     security_opt:
       - no-new-privileges:true
     cap_drop:
@@ -283,8 +289,9 @@ services:
     restart: unless-stopped
 
   hostpanel-admin:
+    # No container_name: a rolling update (scripts/rolling-update.sh) runs the new container beside the old one,
+    # and both answer under the service name, which is the name every proxy and service uses to reach this one.
     logging: *logging
-    container_name: hostpanel-admin
     # Memory limit: with none, the runtime sizes itself against the host's RAM and one container
     # can take the whole box. A hard cap; over it the kernel kills the container (exit 137).
     # CPU guard: `cpus` is a runaway ceiling only; normal use stays far below it.
@@ -316,6 +323,7 @@ services:
       timeout: 5s
       retries: 3
       start_period: 10s
+      start_interval: 2s
     # The image runs nginx as an unprivileged user on port 80: a container may bind it once this is 0.
     sysctls:
       net.ipv4.ip_unprivileged_port_start: 0

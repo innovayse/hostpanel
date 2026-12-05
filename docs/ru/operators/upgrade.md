@@ -195,6 +195,58 @@ docker compose -f docker-compose.hub.yml up -d
 например `innovayse/hostpanel:api-0.4.0`. Плавающие теги `latest`
 (`api-latest`, `client-latest`, `admin-latest`) всегда указывают на текущий релиз.
 
+## Обновление без простоя {#upgrade-without-downtime}
+
+`docker compose up -d` заменяет каждый контейнер на месте: старый останавливается раньше, чем стартует новый,
+поэтому панель отвечает `502` или `504`, пока запускаются новые API, клиент и админка. Чтобы этого не было,
+заменяйте их скриптом `scripts/rolling-update.sh`. Для каждого сервиса он запускает контейнер новой версии рядом
+с работающим, ждёт, пока новый станет healthy, и только потом останавливает старый. Новый контейнер, который так
+и не стал healthy, удаляется, а старый продолжает работать.
+
+```bash
+cd /opt/hostpanel
+curl -fsSL -o rolling-update.sh \
+  https://raw.githubusercontent.com/innovayse/hostpanel/main/scripts/rolling-update.sh
+# сначала укажите новую версию в IMAGE_TAG в .env
+docker compose -f docker-compose.hub.yml pull
+docker compose -f docker-compose.hub.yml run --rm --no-deps hostpanel-volume-init
+COMPOSE_FILE=docker-compose.hub.yml sh rolling-update.sh hostpanel-api hostpanel-client hostpanel-admin
+```
+
+Когда новый контейнер становится healthy, обе версии работают ещё `ROLLOUT_DRAIN_SECONDS` секунд (по умолчанию 10), и только потом старая останавливается: за это время прокси, кэширующий адрес сервиса, успевает запросить его заново.
+
+Что для этого нужно:
+
+- Актуальный `docker-compose.hub.yml`. В нём у трёх сервисов нет фиксированного `container_name`, а при старте их
+  состояние проверяется каждые 2 секунды. Скрипт отказывается работать с сервисом, у которого есть
+  `container_name`, опубликованный порт или нет healthcheck. Первый `up -d` после загрузки нового файла один раз
+  переименует контейнеры.
+- Прокси, который заново находит сервисы по имени и повторяет отклонённое соединение. Встроенные Caddy и
+  `docker/nginx` уже так делают. Если перед панелью стоит ваш собственный nginx, см. ниже.
+- Релиз, с миграциями базы которого ещё может работать предыдущая версия. Новый API применяет их, пока старый ещё
+  обслуживает запросы. Если в журнале изменений релиза сказано, что нужен перезапуск, обновляйтесь на него через
+  `up -d`.
+
+### Собственный nginx перед панелью
+
+nginx определяет адрес по имени один раз, при запуске, и продолжает слать запросы на этот адрес, когда контейнера
+уже нет. Направьте его к сервисам через DNS Docker и разрешите повтор на другой адрес:
+
+```nginx
+resolver 127.0.0.11 valid=5s ipv6=off;   # DNS Docker; контейнер nginx должен быть в сети стека
+proxy_connect_timeout 3s;
+proxy_next_upstream error timeout;
+
+upstream hostpanel_api {
+    zone hostpanel_api 64k;
+    server hostpanel-api:5148 resolve;   # nginx 1.27.3 или новее
+}
+```
+
+В более старом nginx задайте адрес через переменную (`set $api hostpanel-api:5148; proxy_pass http://$api;`):
+тогда nginx снова определяет адрес, когда истекает время `valid`. Полный пример —
+`docker/nginx/templates/default.conf.template`.
+
 ## Проверка установки {#check-the-installation}
 
 Запустите установщик с `--check`, чтобы проверить существующую установку, ничего не меняя:

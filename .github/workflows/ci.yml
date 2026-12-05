@@ -131,6 +131,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
       - run: sh scripts/test-retry-bounded.sh
       - run: sh scripts/test-deploy-rollback.sh
+      - run: sh scripts/test-rolling-update.sh
       - run: sh scripts/test-image-tags.sh
       - run: sh scripts/check-image-tags.sh
 

@@ -26,7 +26,8 @@
 #
 # The compose file and project are chosen the usual way (COMPOSE_FILE, COMPOSE_PROJECT_NAME, the current
 # folder). --timeout is how long each new container gets to become healthy, 300 seconds by default
-# (ROLLOUT_HEALTH_TIMEOUT). Exit status: 0 every service rolled, 1 a service failed (the ones before it stay
+# (ROLLOUT_HEALTH_TIMEOUT); ROLLOUT_DRAIN_SECONDS (10 by default) is how long the old container keeps serving
+# after the new one is healthy. Exit status: 0 every service rolled, 1 a service failed (the ones before it stay
 # rolled, the failed one and those after it are left as they were), 2 usage.
 
 set -eu
@@ -34,6 +35,10 @@ set -eu
 timeout="${ROLLOUT_HEALTH_TIMEOUT:-300}"
 # Seconds between two looks at the health of a new container. The tests set it to 0.
 interval="${ROLLOUT_POLL_SECONDS:-2}"
+# Seconds both versions serve side by side before the old one is stopped. A proxy that resolves the service name
+# keeps the answer for a while (docker/nginx 5 s, a host edge with `resolver ... valid=5s` as long), so the old
+# container stays until every proxy has looked the name up again and sends new connections to the new one.
+drain="${ROLLOUT_DRAIN_SECONDS:-10}"
 
 usage() {
   echo "Usage: $0 [--timeout <seconds>] <service>..." >&2
@@ -198,6 +203,10 @@ roll() {
   # The old containers stop with the grace period their service sets (stop_grace_period), so the requests they
   # are serving finish; a container that stopped accepting refuses new connections, which the proxy retries on
   # the new one.
+  if [ -n "$old" ] && [ "$drain" -gt 0 ]; then
+    echo "Waiting ${drain}s for proxies to resolve $svc to the new container."
+    sleep "$drain"
+  fi
   for cid in $old; do
     echo "Stopping the old $svc container ${cid}."
     docker stop "$cid" >/dev/null

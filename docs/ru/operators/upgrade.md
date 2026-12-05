@@ -213,6 +213,8 @@ docker compose -f docker-compose.hub.yml run --rm --no-deps hostpanel-volume-ini
 COMPOSE_FILE=docker-compose.hub.yml sh rolling-update.sh hostpanel-api hostpanel-client hostpanel-admin
 ```
 
+Когда новый контейнер становится healthy, обе версии работают ещё `ROLLOUT_DRAIN_SECONDS` секунд (по умолчанию 10), и только потом старая останавливается: за это время прокси, кэширующий адрес сервиса, успевает запросить его заново.
+
 Что для этого нужно:
 
 - Актуальный `docker-compose.hub.yml`. В нём у трёх сервисов нет фиксированного `container_name`, а при старте их

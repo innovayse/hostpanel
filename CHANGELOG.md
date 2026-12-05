@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- Rolling update: after the new container is healthy, the old one keeps serving for `ROLLOUT_DRAIN_SECONDS` (10 by default) before it is stopped, so a proxy that caches the service address for a few seconds has resolved it to the new container.
 - Deploys no longer take the panel down: `scripts/rolling-update.sh` starts the new API, client and admin next to the running ones and stops the old containers only once the new ones are healthy; a new container that never becomes healthy is removed and the old one keeps serving. The production deploy uses it (`DEPLOY_STRATEGY=recreate` keeps the old in-place recreate for a release whose migration the previous release cannot run against), and operators of the Docker Hub stack can use it too, see Operators → Upgrade → Upgrade without downtime. For this the API, client and admin services in `docker-compose.prod.yml` and `docker-compose.hub.yml` no longer have a fixed `container_name` (the first `up -d` with the new file renames their containers once; they are still reached as `hostpanel-api`, `hostpanel-client` and `hostpanel-admin`) and check their health every 2 seconds while starting, and the bundled nginx and Caddy edges look the services up again and retry a refused connection instead of keeping the address they saw at startup.
 
 ### Fixed

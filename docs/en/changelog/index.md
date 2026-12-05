@@ -2,6 +2,25 @@
 
 What changed in each release, in short. The full list, with every fix, is in [CHANGELOG.md](https://github.com/innovayse/hostpanel/blob/main/CHANGELOG.md) and the [GitHub releases](https://github.com/innovayse/hostpanel/releases).
 
+## 0.12.2 (2026-12-05) {#v0-12-2}
+
+**Changed**
+
+- Vendor-neutral defaults: storefront browser keys are `hostpanel_cart`, `hostpanel_cart_bundle` and `hostpanel_currency` (a saved cart and currency are not carried over), and `JWT_ISSUER`/`JWT_AUDIENCE` default to `hostpanel-api`/`hostpanel-clients`. Set these in `.env` to keep earlier values.
+- The example environment names the database `hostpanel_dev` (`POSTGRES_DB`).
+- The platform overlay joins the Docker network named by `PLATFORM_NETWORK` (default `hostpanel_network`).
+- The admin documentation link examples use a neutral `docs.example.com` address.
+
+**Fixed**
+
+- Documentation: the content of a step stays in one column, and wide code no longer makes the page scroll sideways (checked on all pages at 1920, 1280 and 390 px).
+
+**Upgrade notes**
+
+- Visitors lose a saved cart and chosen currency once after the upgrade.
+- If `JWT_ISSUER` and `JWT_AUDIENCE` are not set in `.env`, everyone signs in again once; set them to the old values to avoid that.
+- If you use the platform overlay, set `PLATFORM_NETWORK` to the network your services already use.
+
 ## 0.12.1 (2026-12-04) {#v0-12-1}
 
 **Added**

@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- Browser storage keys and defaults are vendor-neutral: the storefront keeps its cart and chosen currency under `hostpanel_cart`, `hostpanel_cart_bundle` and `hostpanel_currency` (a visitor's saved cart and currency from before are not carried over), `JWT_ISSUER`/`JWT_AUDIENCE` default to `hostpanel-api`/`hostpanel-clients`, `POSTGRES_DB` in the example environment is `hostpanel_dev`, and the platform overlay joins the network named by `PLATFORM_NETWORK` (default `hostpanel_network`). A host with these set in its `.env` is unaffected.
+
 ## [0.12.1] - 2026-12-04
 
 ### Added

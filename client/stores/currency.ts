@@ -17,7 +17,6 @@ import { useCurrencyApi } from '~/composables/apis/useCurrencyApi'
 import { useClientStore } from '~/stores/client'
 import type { BillingCurrency } from '~/types/currency'
 import type { MoneyCurrency } from '~/utils/formatMoney'
-import { migrateLegacyStorageKey } from '~/utils/legacyStorage'
 
 /**
  * Central store for the billing currencies and the payer's chosen one.
@@ -112,7 +111,6 @@ export const useCurrencyStore = defineStore('currency', {
         return
       }
       const restore = (): void => {
-        migrateLegacyStorageKey(CURRENCY_STORAGE_KEY)
         try {
           this.selectedCode = localStorage.getItem(CURRENCY_STORAGE_KEY)
         } catch {

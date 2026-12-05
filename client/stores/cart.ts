@@ -26,7 +26,6 @@ import { DomainOrderAction } from '~/types/domainorderaction'
 import type { PortalProduct } from '~/types/portalproduct'
 import { PricingCycle } from '~/types/pricingcycle'
 import { bundleDiscount } from '~/utils/bundlePricing'
-import { migrateLegacyStorageKey } from '~/utils/legacyStorage'
 import { cycleAmount } from '~/utils/productFamilies'
 
 /**
@@ -288,8 +287,6 @@ export const useCartStore = defineStore('cart', {
       if (!import.meta.client) {
         return
       }
-      migrateLegacyStorageKey(CART_STORAGE_KEY)
-      migrateLegacyStorageKey(CART_BUNDLE_STORAGE_KEY)
       try {
         const saved = localStorage.getItem(CART_STORAGE_KEY)
         if (!saved) {

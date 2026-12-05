@@ -56,10 +56,10 @@ public sealed class JwtTokenService : IJwtService
     /// set carries issuer/audience: null and gets rejected by validators expecting these
     /// defaults, which is a 401 on every request with an otherwise-valid token.
     /// </summary>
-    public const string DefaultIssuer = "innovayse-api";
+    public const string DefaultIssuer = "hostpanel-api";
 
     /// <summary>See <see cref="DefaultIssuer"/>.</summary>
-    public const string DefaultAudience = "innovayse-clients";
+    public const string DefaultAudience = "hostpanel-clients";
 
     /// <summary>Claim holding the Unix time of the original sign-in; kept across renewals so the absolute maximum age can be enforced.</summary>
     public const string SessionStartClaim = "session_start";

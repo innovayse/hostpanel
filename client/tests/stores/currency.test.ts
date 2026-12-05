@@ -121,16 +121,6 @@ describe('useCurrencyStore.isFixed and select', () => {
     expect(store.selectedCode).toBe('USD')
   })
 
-  it('migrates a legacy selection to the neutral key on init', () => {
-    localStorage.setItem('innovayse_currency', 'USD')
-    const store = useCurrencyStore()
-    store.init()
-
-    expect(store.selectedCode).toBe('USD')
-    expect(localStorage.getItem('hostpanel_currency')).toBe('USD')
-    expect(localStorage.getItem('innovayse_currency')).toBeNull()
-  })
-
   it('waits for the app to be ready before restoring while it hydrates', () => {
     localStorage.setItem('hostpanel_currency', 'USD')
     let ready: () => void = () => undefined

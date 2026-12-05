@@ -549,32 +549,3 @@ describe('cartLineLocation', () => {
   })
 })
 
-describe('legacy storage migration', () => {
-  beforeEach(() => {
-    localStorage.clear()
-    setActivePinia(createPinia())
-  })
-
-  it('moves a legacy cart and bundle to the neutral keys on init', () => {
-    const line = hostingItem({ pid: 1, amount: 5, currency: 'USD' })
-    localStorage.setItem('innovayse_cart', JSON.stringify([line]))
-    localStorage.setItem('innovayse_cart_bundle', 'null')
-    const store = useCartStore()
-    store.init()
-
-    expect(store.items).toHaveLength(1)
-    expect(JSON.parse(localStorage.getItem('hostpanel_cart') ?? '[]')).toHaveLength(1)
-    expect(localStorage.getItem('innovayse_cart')).toBeNull()
-    expect(localStorage.getItem('innovayse_cart_bundle')).toBeNull()
-  })
-
-  it('keeps the neutral cart and drops the legacy one when both exist', () => {
-    localStorage.setItem('hostpanel_cart', JSON.stringify([hostingItem({ pid: 1, amount: 5, currency: 'USD' })]))
-    localStorage.setItem('innovayse_cart', JSON.stringify([hostingItem({ pid: 2, amount: 9, currency: 'USD' }), hostingItem({ pid: 3, amount: 9, currency: 'USD' })]))
-    const store = useCartStore()
-    store.init()
-
-    expect(store.items).toHaveLength(1)
-    expect(localStorage.getItem('innovayse_cart')).toBeNull()
-  })
-})

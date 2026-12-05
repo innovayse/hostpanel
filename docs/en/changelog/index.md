@@ -11,6 +11,10 @@ What changed in each release, in short. The full list, with every fix, is in [CH
 - The platform overlay joins the Docker network named by `PLATFORM_NETWORK` (default `hostpanel_network`).
 - The admin documentation link examples use a neutral `docs.example.com` address.
 
+**Fixed**
+
+- Documentation: the content of a step stays in one column, and wide code no longer makes the page scroll sideways (checked on all pages at 1920, 1280 and 390 px).
+
 **Upgrade notes**
 
 - Visitors lose a saved cart and chosen currency once after the upgrade.

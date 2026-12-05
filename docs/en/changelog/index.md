@@ -13,6 +13,7 @@ What changed in each release, in short. The full list, with every fix, is in [CH
 
 **Fixed**
 
+- Documentation: the notice on an older version now opens the latest docs instead of a "page does not exist" error (the docs of 0.12 and later; older versions keep the old notice).
 - Documentation: the content of a step stays in one column, and wide code no longer makes the page scroll sideways (checked on all pages at 1920, 1280 and 390 px).
 
 **Upgrade notes**

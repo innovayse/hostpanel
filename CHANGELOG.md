@@ -7,10 +7,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
-### Fixed
-
-- Documentation: the notice on an older version links to the latest docs with a full page load; the old build used to open the link in its own router and show "This page does not exist".
-
 ## [0.12.2] - 2026-12-05
 
 ### Changed
@@ -19,6 +15,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- Documentation: the notice on an older version links to the latest docs with a full page load; the old build used to open the link in its own router and show "This page does not exist".
 - Documentation: the content of a step stays in one column (the step was a flex row, so each paragraph, table and callout became its own column), and code blocks without a language, long inline code and code inside callouts no longer widen the page; checked on all pages at 1920, 1280 and 390 px.
 
 ## [0.12.1] - 2026-12-04

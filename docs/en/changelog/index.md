@@ -2,6 +2,31 @@
 
 What changed in each release, in short. The full list, with every fix, is in [CHANGELOG.md](https://github.com/innovayse/hostpanel/blob/main/CHANGELOG.md) and the [GitHub releases](https://github.com/innovayse/hostpanel/releases).
 
+## 0.12.3 (2026-12-05) {#v0-12-3}
+
+**Added**
+
+- Zero-downtime updates: `scripts/rolling-update.sh` starts the new API, client and admin next to the running ones and stops the old containers only once the new ones are healthy; a new container that never becomes healthy is removed and the old one keeps serving. See Operators → Upgrade → Upgrade without downtime.
+- Developers: database migrations follow the expand/contract rule, so the previous release keeps working against the migrated schema during a rolling deploy.
+
+**Changed**
+
+- The production deploy uses the rolling update; `DEPLOY_STRATEGY=recreate` keeps the old in-place recreate for a release whose migration the previous release cannot run against.
+- In `docker-compose.prod.yml` and `docker-compose.hub.yml` the API, client and admin no longer have a fixed `container_name` and check their health every 2 seconds while starting; they are still reached as `hostpanel-api`, `hostpanel-client` and `hostpanel-admin`.
+- The bundled nginx and Caddy edges look the services up again and retry a refused connection instead of keeping the address they saw at startup.
+
+**Fixed**
+
+- Documentation: the Get started, Requirements, Operators guide, Customer guide, Developers, Contributing and Integrations pages had only a "Work in progress" notice; they now have real content in English, Russian and Armenian and are indexed by search engines again.
+- Documentation: on tablets (768 to 1279 px wide) the top bar no longer makes the page wider than the window; its links move into the hamburger menu together with the language picker, theme toggle and social links, and the full bar is shown from 1280 px.
+
+**Upgrade notes**
+
+- The first rolling deploy changes the API, client and admin container names. Anything that uses `docker exec hostpanel-api` (or the client and admin names) must use `docker compose exec api` (and so on) instead.
+- A release whose migration is not expand/contract must be deployed with `DEPLOY_STRATEGY=recreate`.
+- If you run your own nginx in front of the stack, add `resolver` and `proxy_next_upstream` as shown on the Upgrade page (Upgrade without downtime).
+- The installer still recreates the containers in place.
+
 ## 0.12.2 (2026-12-05) {#v0-12-2}
 
 **Changed**

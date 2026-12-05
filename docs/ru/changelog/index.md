@@ -2,6 +2,12 @@
 
 Кратко о том, что изменилось в каждом выпуске. Полный список со всеми исправлениями — в [CHANGELOG.md](https://github.com/innovayse/hostpanel/blob/main/CHANGELOG.md) и в [релизах на GitHub](https://github.com/innovayse/hostpanel/releases).
 
+## 0.12.2 (2026-12-05) {#v0-12-2}
+
+**Изменено**
+
+- Нейтральные значения по умолчанию: ключи браузера витрины — `hostpanel_cart`, `hostpanel_cart_bundle` и `hostpanel_currency` (сохранённая корзина и валюта не переносятся), `JWT_ISSUER`/`JWT_AUDIENCE` по умолчанию — `hostpanel-api`/`hostpanel-clients`. Чтобы сохранить прежние значения, задайте их в `.env`.
+
 ## 0.12.1 (2026-12-04) {#v0-12-1}
 
 **Добавлено**

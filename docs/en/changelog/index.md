@@ -2,6 +2,12 @@
 
 What changed in each release, in short. The full list, with every fix, is in [CHANGELOG.md](https://github.com/innovayse/hostpanel/blob/main/CHANGELOG.md) and the [GitHub releases](https://github.com/innovayse/hostpanel/releases).
 
+## 0.12.2 (2026-12-05) {#v0-12-2}
+
+**Changed**
+
+- Vendor-neutral defaults: storefront browser keys are `hostpanel_cart`, `hostpanel_cart_bundle` and `hostpanel_currency` (a saved cart and currency are not carried over), and `JWT_ISSUER`/`JWT_AUDIENCE` default to `hostpanel-api`/`hostpanel-clients`. Set these in `.env` to keep earlier values.
+
 ## 0.12.1 (2026-12-04) {#v0-12-1}
 
 **Added**

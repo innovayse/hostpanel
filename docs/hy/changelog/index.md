@@ -2,6 +2,12 @@
 
 Ամեն թողարկման փոփոխությունները՝ համառոտ։ Ամբողջական ցանկը՝ բոլոր ուղղումներով, [CHANGELOG.md](https://github.com/innovayse/hostpanel/blob/main/CHANGELOG.md)-ում և [GitHub-ի թողարկումներում](https://github.com/innovayse/hostpanel/releases) է։
 
+## 0.12.2 (2026-12-05) {#v0-12-2}
+
+**Փոփոխված**
+
+- Չեզոք լռելյայն արժեքներ. խանութի browser-ի բանալիներն են `hostpanel_cart`, `hostpanel_cart_bundle` և `hostpanel_currency` (պահված զամբյուղը և արժույթը չեն տեղափոխվում), իսկ `JWT_ISSUER`/`JWT_AUDIENCE`-ի լռելյայն արժեքներն են `hostpanel-api`/`hostpanel-clients`։ Նախկին արժեքները պահելու համար նշեք դրանք `.env`-ում։
+
 ## 0.12.1 (2026-12-04) {#v0-12-1}
 
 **Ավելացված**

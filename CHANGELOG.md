@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- Documentation: the Get started, Requirements, Operators guide, Customer guide, Developers, Contributing and Integrations (linking the demo, admin panel and client portal) pages had only a "Work in progress" notice; they now have real content in English, Russian and Armenian, taken from the installer, the compose files, `docker/.env.example` and `CONTRIBUTING.md`, and are indexed by search engines again.
+
 ## [0.12.2] - 2026-12-05
 
 ### Changed

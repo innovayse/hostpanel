@@ -84,7 +84,8 @@ case "$1 $2" in
 esac
 exit 0
 FAKE
-printf '#!/usr/bin/env sh\nexit 0\n' > "$WORK/bin/sleep"
+# Records the waits instead of waiting, so a test can see the drain before the old container stops.
+printf '#!/usr/bin/env sh\necho "sleep $*" >> "%s/calls"\nexit 0\n' "$WORK" > "$WORK/bin/sleep"
 chmod +x "$WORK/bin/docker" "$WORK/bin/sleep"
 
 # Prepares the fake service hostpanel-api. $1 the extra config lines of the service (default: a healthcheck),
@@ -140,6 +141,7 @@ expect "only the new container runs afterwards" "new1" "$(running)"
 expect "the old container is stopped" "1" "$(calls_matching '^docker stop old1$')"
 expect "the old container is stopped only after the new one was seen healthy" "yes" \
   "$([ "$(line_of 'inspect .*new1')" -gt 0 ] && [ "$(line_of 'inspect .*new1')" -lt "$(line_of '^docker stop old1')" ] && echo yes || echo no)"
+expect "both versions serve for the drain time before the old one stops" "yes"   "$([ "$(line_of '^sleep 10$')" -gt "$(line_of 'inspect .*new1')" ] && [ "$(line_of '^sleep 10$')" -lt "$(line_of '^docker stop old1')" ] && echo yes || echo no)"
 expect "the old container is removed after it stopped" "yes" \
   "$([ "$(line_of '^docker stop old1')" -lt "$(line_of '^docker rm old1')" ] && echo yes || echo no)"
 

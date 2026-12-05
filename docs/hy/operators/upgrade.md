@@ -211,6 +211,8 @@ docker compose -f docker-compose.hub.yml run --rm --no-deps hostpanel-volume-ini
 COMPOSE_FILE=docker-compose.hub.yml sh rolling-update.sh hostpanel-api hostpanel-client hostpanel-admin
 ```
 
+Երբ նոր container-ը healthy է դառնում, երկու տարբերակներն էլ աշխատում են ևս `ROLLOUT_DRAIN_SECONDS` վայրկյան (լռելյայն՝ 10), և միայն հետո է հինը կանգնեցվում. այդ ընթացքում service-ի հասցեն cache անող proxy-ն հասցնում է այն նորից ստանալ։
+
 Ինչ է անհրաժեշտ.
 
 - Ընթացիկ `docker-compose.hub.yml`-ը։ Դրանում երեք ծառայությունները ֆիքսված `container_name` չունեն, և

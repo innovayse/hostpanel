@@ -193,6 +193,56 @@ Docker Hub-ի պատկերների թեգերը հետևում են `<namespace>
 օրինակ՝ `innovayse/hostpanel:api-0.4.0`։ Շարժվող `latest` թեգերը
 (`api-latest`, `client-latest`, `admin-latest`) միշտ ցույց են տալիս ընթացիկ թողարկումը։
 
+## Թարմացում առանց անջատման {#upgrade-without-downtime}
+
+`docker compose up -d`-ը յուրաքանչյուր կոնտեյներ փոխարինում է տեղում. հինը կանգնում է նախքան նորը կգործարկվի,
+ուստի վահանակը պատասխանում է `502` կամ `504`, քանի դեռ նոր API-ն, հաճախորդի մասը և ադմինը գործարկվում են։ Դրանից
+խուսափելու համար փոխարինեք դրանք `scripts/rolling-update.sh` սկրիպտով։ Յուրաքանչյուր ծառայության համար այն
+գործարկում է նոր տարբերակի կոնտեյներ աշխատողի կողքին, սպասում է, մինչև նորը դառնա healthy, և միայն դրանից հետո
+կանգնեցնում է հինը։ Նոր կոնտեյները, որը այդպես էլ healthy չի դառնում, հեռացվում է, իսկ հինը շարունակում է աշխատել։
+
+```bash
+cd /opt/hostpanel
+curl -fsSL -o rolling-update.sh \
+  https://raw.githubusercontent.com/innovayse/hostpanel/main/scripts/rolling-update.sh
+# նախ .env-ում IMAGE_TAG-ին տվեք նոր տարբերակը
+docker compose -f docker-compose.hub.yml pull
+docker compose -f docker-compose.hub.yml run --rm --no-deps hostpanel-volume-init
+COMPOSE_FILE=docker-compose.hub.yml sh rolling-update.sh hostpanel-api hostpanel-client hostpanel-admin
+```
+
+Ինչ է անհրաժեշտ.
+
+- Ընթացիկ `docker-compose.hub.yml`-ը։ Դրանում երեք ծառայությունները ֆիքսված `container_name` չունեն, և
+  գործարկվելիս նրանց վիճակը ստուգվում է 2 վայրկյանը մեկ։ Սկրիպտը մերժում է այն ծառայությունը, որն ունի
+  `container_name`, հրապարակված պորտ կամ չունի healthcheck։ Նոր ֆայլը ներբեռնելուց հետո առաջին `up -d`-ը մեկ անգամ
+  կվերանվանի կոնտեյներները։
+- Պրոքսի, որը ծառայությունները նորից գտնում է անունով և կրկնում է մերժված միացումը։ Ներկառուցված Caddy-ն և
+  `docker/nginx`-ը արդեն այդպես են անում։ Եթե վահանակի առջև ձեր սեփական nginx-ն է, տես ստորև։
+- Թողարկում, որի տվյալների բազայի միգրացիաների հետ նախորդ տարբերակը դեռ կարող է աշխատել։ Նոր API-ն կիրառում է
+  դրանք, մինչ հինը դեռ սպասարկում է հարցումները։ Երբ թողարկման փոփոխությունների մատյանում ասված է, որ
+  վերագործարկում է պետք, այդ մեկին թարմացեք `up -d`-ով։
+
+### Ձեր սեփական nginx-ը վահանակի առջև
+
+nginx-ը անունով հասցեն որոշում է մեկ անգամ՝ գործարկվելիս, և շարունակում է հարցումներ ուղարկել այդ հասցեին, երբ
+կոնտեյներն արդեն չկա։ Ուղղեք այն ծառայություններին Docker-ի DNS-ի միջոցով և թույլ տվեք կրկնել մյուս հասցեով.
+
+```nginx
+resolver 127.0.0.11 valid=5s ipv6=off;   # Docker-ի DNS; nginx-ի կոնտեյները պետք է լինի համակարգի ցանցում
+proxy_connect_timeout 3s;
+proxy_next_upstream error timeout;
+
+upstream hostpanel_api {
+    zone hostpanel_api 64k;
+    server hostpanel-api:5148 resolve;   # nginx 1.27.3 կամ ավելի նոր
+}
+```
+
+Ավելի հին nginx-ում հասցեն տվեք փոփոխականով (`set $api hostpanel-api:5148; proxy_pass http://$api;`). այդ դեպքում
+nginx-ը անունը նորից որոշում է `valid` ժամանակն անցնելուց հետո։ Ամբողջական օրինակը
+`docker/nginx/templates/default.conf.template`-ն է։
+
 ## Տեղադրման ստուգում {#check-the-installation}
 
 Գործարկեք տեղադրիչը `--check`-ով՝ գոյություն ունեցող տեղադրումը ստուգելու համար՝ առանց որևէ բան փոխելու.

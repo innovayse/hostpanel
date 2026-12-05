@@ -52,6 +52,8 @@ Entity configurations live in `Infrastructure/Persistence/Configurations/`. Ever
 
 Every model change requires a migration. `ModelDiffBaselineTests` fails if the model and the latest migration are out of sync.
 
+A migration must leave the schema usable by the previous release: the production deploy starts the new API, which applies it, while the old one still serves. Add a column as nullable or with a default, and drop or rename what the old code reads only in a later release (expand, then contract). A release that cannot follow this says so in its changelog entry and is deployed with `DEPLOY_STRATEGY=recreate`.
+
 ## Ports and adapters
 
 A port is an `I<Port>` interface. All ports live in `Application/Common/Interfaces/`. Nowhere else. `PortPlacementTests` enforces this.

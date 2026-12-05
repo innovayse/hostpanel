@@ -13,6 +13,15 @@
 	}
 }
 
+# Retries a request whose connection to the service failed (refused, or not opened in time) for up to 10 s, on the
+# address the name resolves to then: during a rolling update (scripts/rolling-update.sh) the old container stops
+# while the new one already answers under the same name, so a deploy never shows a 502. Only a dial failure is
+# retried, so a request the service has started on is never sent twice.
+(upstream_retry) {
+	lb_try_duration 10s
+	lb_try_interval 250ms
+}
+
 # Operator-uploaded branding is served on BOTH origins on purpose: the setting rows store
 # root-relative URLs, so the same path must mean the same file wherever it is read. nosniff stops a
 # browser deciding that a stored file is something executable.
@@ -21,7 +30,9 @@
 		import security_headers
 		# A file opened on its own may load nothing and run nothing.
 		header Content-Security-Policy "default-src 'none'; sandbox"
-		reverse_proxy hostpanel-api:{$API_PORT}
+		reverse_proxy hostpanel-api:{$API_PORT} {
+			import upstream_retry
+		}
 	}
 }
 
@@ -62,6 +73,7 @@
 	@pluginCalls path /api/client/plugins/* /api/admin/plugins/*
 	handle @pluginCalls {
 		reverse_proxy hostpanel-api:{$API_PORT} {
+			import upstream_retry
 			flush_interval -1
 			header_up X-Real-IP {client_ip}
 			# Replaced, never appended: a value the visitor sent must not reach the client or the API.
@@ -73,6 +85,7 @@
 	# served by Nuxt, not the API, so they are matched before the API prefix.
 	handle /api/portal/* {
 		reverse_proxy hostpanel-client:{$CLIENT_PORT} {
+			import upstream_retry
 			header_up X-Real-IP {client_ip}
 			# Replaced, never appended: a value the visitor sent must not reach the client or the API.
 			header_up X-Forwarded-For {remote_host}
@@ -81,6 +94,7 @@
 
 	handle /api/* {
 		reverse_proxy hostpanel-api:{$API_PORT} {
+			import upstream_retry
 			header_up X-Real-IP {client_ip}
 			# Replaced, never appended: a value the visitor sent must not reach the client or the API.
 			header_up X-Forwarded-For {remote_host}
@@ -91,12 +105,15 @@
 
 	# Liveness probe; the API serves it at the root, outside /api/.
 	handle /health {
-		reverse_proxy hostpanel-api:{$API_PORT}
+		reverse_proxy hostpanel-api:{$API_PORT} {
+			import upstream_retry
+		}
 	}
 
 	# The plugin registry reads a confirmation text from here to verify this installation; the API answers it.
 	handle /.well-known/hostpanel-registry/* {
 		reverse_proxy hostpanel-api:{$API_PORT} {
+			import upstream_retry
 			header_up X-Real-IP {client_ip}
 			header_up X-Forwarded-For {remote_host}
 		}
@@ -105,6 +122,7 @@
 	# Everything else: Nuxt SSR (WebSocket upgrades are proxied automatically)
 	handle {
 		reverse_proxy hostpanel-client:{$CLIENT_PORT} {
+			import upstream_retry
 			header_up X-Real-IP {client_ip}
 			# Replaced, never appended: a value the visitor sent must not reach the client or the API.
 			header_up X-Forwarded-For {remote_host}
@@ -125,6 +143,7 @@
 
 	handle {
 		reverse_proxy hostpanel-admin:80 {
+			import upstream_retry
 			header_up X-Real-IP {client_ip}
 		}
 	}

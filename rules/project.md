@@ -2652,6 +2652,19 @@ carries on, so the containers are still put back to the recorded images. The who
 `after_script` limit, which is separate from the job `timeout:` (5 minutes unless the runner sets another), so the
 rollback, its health wait included, has to fit in it.
 
+**Rolling deploys (`scripts/rolling-update.sh`).** `deploy:prod` replaces the API, client and admin with
+`scripts/rolling-update.sh` (after `docker compose run --rm --no-deps hostpanel-volume-init`): per service, a new container
+is started beside the old one (`up -d --no-deps --no-recreate --scale <svc>=n+1`), the old one is stopped and removed only
+when the new one is healthy, and a new one that turns unhealthy, stops or misses the timeout is removed with the old one
+left serving. A service already on its image id and compose config hash is left alone. So the three services carry no
+`container_name` (the service name is their DNS name, which every proxy uses), publish no port, and have a healthcheck with
+`start_interval: 2s`; the script refuses a service that breaks one of these. The edges re-resolve the names and retry a
+failed connection (`docker/nginx` upstreams with `resolve` and `proxy_next_upstream error timeout`, the Caddyfile's
+`upstream_retry` snippet). Because the new API migrates while the old one serves, **every migration must keep the schema
+usable by the previous release** (expand, then contract in a later release); a release that cannot says so in its
+changelog and is deployed with `DEPLOY_STRATEGY=recreate` on the pipeline run, which recreates in place. The failure
+handler still recreates the recorded images in place. `scripts/test-rolling-update.sh` tests the script against a fake docker.
+
 **The host version is the release tag, never the Dockerfile placeholder.** The API image takes its version from the
 `VERSION` build argument (`HostVersion` in `backend/src/Directory.Build.props`), and the host reports it as its own
 version (`InstalledVersionProvider`), which every plugin range (`minHostVersion`, `maxHostVersion`) is checked against.

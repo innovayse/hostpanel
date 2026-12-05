@@ -193,6 +193,55 @@ Image tags on Docker Hub follow the pattern `<namespace>/hostpanel:<component>-<
 for example `innovayse/hostpanel:api-0.4.0`. The moving `latest` tags
 (`api-latest`, `client-latest`, `admin-latest`) always point at the current release.
 
+## Upgrade without downtime {#upgrade-without-downtime}
+
+`docker compose up -d` replaces each container in place: the old one stops before the new one starts, so the
+panel answers `502` or `504` for the seconds it takes the new API, client and admin to start. To avoid that, let
+`scripts/rolling-update.sh` replace them instead. For each service it starts a container of the new version next
+to the running one, waits until the new one is healthy, and only then stops the old one. A new container that
+never becomes healthy is removed and the old one keeps serving.
+
+```bash
+cd /opt/hostpanel
+curl -fsSL -o rolling-update.sh \
+  https://raw.githubusercontent.com/innovayse/hostpanel/main/scripts/rolling-update.sh
+# set IMAGE_TAG in .env to the new version first
+docker compose -f docker-compose.hub.yml pull
+docker compose -f docker-compose.hub.yml run --rm --no-deps hostpanel-volume-init
+COMPOSE_FILE=docker-compose.hub.yml sh rolling-update.sh hostpanel-api hostpanel-client hostpanel-admin
+```
+
+What it needs:
+
+- The current `docker-compose.hub.yml`. It gives the three services no fixed `container_name` and checks their
+  health every 2 seconds while they start. The script refuses a service with a `container_name`, a published port
+  or no healthcheck. The first `up -d` after you download the new file renames the containers once.
+- A proxy that finds the services by name again and retries a refused connection. The bundled Caddy and
+  `docker/nginx` already do. If you run your own nginx in front, see below.
+- A release whose database migrations the previous version can still run against. The new API applies them while
+  the old one still serves. When the changelog of a release says it needs a restart, upgrade that one with
+  `up -d`.
+
+### Your own nginx in front
+
+nginx looks a host name up once, when it starts, and keeps sending to that address after the container is gone.
+Point it at the services through Docker's resolver and let it retry the other address:
+
+```nginx
+resolver 127.0.0.11 valid=5s ipv6=off;   # Docker's DNS; the nginx container must be on the stack network
+proxy_connect_timeout 3s;
+proxy_next_upstream error timeout;
+
+upstream hostpanel_api {
+    zone hostpanel_api 64k;
+    server hostpanel-api:5148 resolve;   # nginx 1.27.3 or newer
+}
+```
+
+On an older nginx, put the address in a variable instead (`set $api hostpanel-api:5148; proxy_pass http://$api;`):
+nginx then looks the name up again when the `valid` time has passed. `docker/nginx/templates/default.conf.template`
+is a complete example.
+
 ## Check the installation
 
 Run the installer with `--check` to check an existing installation without changing anything:

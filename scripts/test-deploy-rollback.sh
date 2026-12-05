@@ -93,8 +93,8 @@ in_order() {
 block script deploy:prod all > "$WORK/script.txt"
 expect "the deploy script writes the fetched marker between the fetch and the checkout" "yes" \
   "$(in_order "$WORK/script.txt" '!reference [.fetch-target-commit, script]' 'touch "$DEPLOY_DIR/.deploy/fetched"' 'checkout -f "$CI_COMMIT_SHA"')"
-expect "the deploy script writes the recreating marker between the retried pull and the start" "yes" \
-  "$(in_order "$WORK/script.txt" 'scripts/retry-bounded.sh docker compose pull' 'touch "$DEPLOY_DIR/.deploy/recreating"' 'compose up -d --no-build')"
+expect "the deploy script writes the recreating marker between the retried pull and the rolling update" "yes" \
+  "$(in_order "$WORK/script.txt" 'scripts/retry-bounded.sh docker compose pull' 'touch "$DEPLOY_DIR/.deploy/recreating"' 'scripts/rolling-update.sh')"
 
 # Runs block() on the job text $2 as if it were the .gitlab-ci.yml, with the key $1. Prints yes when it found
 # exactly one `- |` item. Called inside $(...), so the changed ROOT never leaks out.

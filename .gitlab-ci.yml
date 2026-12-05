@@ -435,6 +435,7 @@ deploy-scripts:test:
   script:
     - sh scripts/test-retry-bounded.sh
     - sh scripts/test-deploy-rollback.sh
+    - sh scripts/test-rolling-update.sh
     - sh scripts/test-image-tags.sh
     - sh scripts/check-image-tags.sh
   rules:
@@ -444,6 +445,8 @@ deploy-scripts:test:
         - scripts/retry-bounded.sh
         - scripts/test-retry-bounded.sh
         - scripts/test-deploy-rollback.sh
+        - scripts/rolling-update.sh
+        - scripts/test-rolling-update.sh
         - scripts/image-tags.sh
         - scripts/check-image.sh
         - scripts/check-image-tags.sh
@@ -847,6 +850,9 @@ deploy:prod:
     BACKUP_KEEP: "10"
     # The public health endpoint, waited for after the deploy.
     HEALTH_URL: $PROD_PUBLIC_URL/health
+    # rolling: new containers beside the old ones, no gap (scripts/rolling-update.sh). recreate: in place, for a
+    # release whose migration the previous release cannot run against; set it on the pipeline run.
+    DEPLOY_STRATEGY: rolling
   # The deploy leaves two markers in $DEPLOY_DIR/.deploy for the failure handler below: `fetched` once the target
   # commit is fetched and `recreating` right before the containers are recreated. Markers of an earlier deploy
   # must not count, so the very first thing this job does, before any check and before the registry login, is to
@@ -926,26 +932,35 @@ deploy:prod:
     # containers are touched: from there on the failure handler also recreates the recorded ones.
     - sh scripts/retry-bounded.sh docker compose pull hostpanel-api hostpanel-client hostpanel-admin
     - touch "$DEPLOY_DIR/.deploy/recreating"
-    - docker compose up -d --no-build hostpanel-api hostpanel-client hostpanel-admin
-    # A deploy that reports success has not necessarily recreated a container. Compare the image
-    # each container was created from against the one its tag points at now, and recreate only where
-    # they differ, so a redeploy of the same commit does not restart containers that already run it.
+    # The one-shot that hands the API volumes to the app user runs first, on the new image: the rolling update starts
+    # each service on its own (--no-deps), so it would not run otherwise.
+    - docker compose run --rm --no-deps hostpanel-volume-init
+    # The new containers start next to the running ones and replace them only once healthy (scripts/rolling-update.sh),
+    # API first, so the site never has a moment without a container behind it; a new container that never turns
+    # healthy is removed and the old one keeps serving. The API applies its migrations while the old one still
+    # serves, which is why a migration must keep the schema usable by the previous release (rules/project.md,
+    # rolling deploys). A release whose migration cannot do that is deployed with DEPLOY_STRATEGY=recreate set on
+    # the pipeline run: the containers are then recreated in place, with the short gap that brings.
+    - |
+      case "$DEPLOY_STRATEGY" in
+        rolling) sh scripts/rolling-update.sh --timeout "$HEALTH_TIMEOUT_SECONDS" hostpanel-api hostpanel-client hostpanel-admin ;;
+        recreate) docker compose up -d --no-build hostpanel-api hostpanel-client hostpanel-admin ;;
+        *) echo "DEPLOY_STRATEGY must be rolling or recreate, got '$DEPLOY_STRATEGY'" >&2; exit 1 ;;
+      esac
+    # A deploy that reports success has not necessarily replaced a container. Each service must run exactly one
+    # container, created from the image its tag points at now.
     - |
       for svc in hostpanel-api hostpanel-client hostpanel-admin; do
-        cid=$(docker compose ps -q "$svc")
-        if [ -z "$cid" ]; then echo "ERROR: $svc is not running after up -d"; exit 1; fi
-        tag=$(docker inspect "$cid" --format '{{.Config.Image}}')
+        cids=$(docker compose ps -q "$svc")
+        count=$(printf '%s
+' "$cids" | grep -c .)
+        if [ "$count" -ne 1 ]; then echo "ERROR: $svc runs $count containers, not one"; exit 1; fi
+        tag=$(docker inspect "$cids" --format '{{.Config.Image}}')
         want=$(docker image inspect "$tag" --format '{{.Id}}')
-        have=$(docker inspect "$cid" --format '{{.Image}}')
+        have=$(docker inspect "$cids" --format '{{.Image}}')
         if [ "$have" != "$want" ]; then
-          echo "$svc runs ${have#sha256:} but its image is now ${want#sha256:} - recreating."
-          docker compose up -d --force-recreate --no-build --no-deps "$svc"
-          cid=$(docker compose ps -q "$svc")
-          have=$(docker inspect "$cid" --format '{{.Image}}')
-          if [ "$have" != "$want" ]; then
-            echo "ERROR: $svc is still on ${have#sha256:} after --force-recreate"
-            exit 1
-          fi
+          echo "ERROR: $svc runs ${have#sha256:} but its image is now ${want#sha256:}"
+          exit 1
         fi
         echo "$svc is on image ${have#sha256:}"
       done
@@ -994,7 +1009,7 @@ deploy:prod:
       [ -s "$state/previous-images" ] || { echo "Nothing recorded to roll back to."; exit 0; }
       for svc in hostpanel-api hostpanel-client hostpanel-admin; do
         echo "──── last 80 log lines of $svc ────"
-        docker logs --tail 80 "$svc" 2>&1 || true
+        docker compose logs --no-color --tail 80 "$svc" 2>&1 || true
       done
       echo "──── rolling back to $(cat "$state/previous-commit") ────"
       restore_checkout

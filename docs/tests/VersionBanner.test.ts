@@ -48,6 +48,8 @@ describe('VersionBanner', () => {
     expect(banner.attributes('role')).toBe('note')
     expect(banner.text()).toContain('This is the documentation of v0.3, not the latest release.')
     expect(banner.get('a').attributes('href')).toBe(`${LATEST_URL}/staff/orders`)
+    // Another build: the theme's router must not answer it with this build's 404.
+    expect(banner.get('a').attributes('target')).toBe('_self')
     expect(banner.get('a').text()).toBe('Read the latest version')
   })
 

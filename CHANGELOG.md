@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- Documentation: the notice on an older version links to the latest docs with a full page load; the old build used to open the link in its own router and show "This page does not exist".
+
 ## [0.12.2] - 2026-12-05
 
 ### Changed

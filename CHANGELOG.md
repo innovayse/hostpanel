@@ -743,6 +743,61 @@ Upgrade notes, read before upgrading:
 - Test-host leaks in the backend test suite.
 - The client portal now sends the CSRF header on state-changing requests.
 
+## [0.2.0] - 2026-10-15
+
+### Added
+
+- Multi-currency pricing: a configured base currency plus rated currencies, a stored price per currency and billing cycle for every product, and every invoice created in its payer's currency.
+- Currency administration in the admin panel: exchange rates fetched from the Central Bank of Armenia and bulk price update.
+- A client's billing currency is chosen once and locked after the first invoice; orders are priced from the payer's currency and refused when no price exists for it.
+- Redirect payment plugin contract in the SDK and the Inecobank hosted-page payment gateway plugin, with hosted-gateway payment endpoints, dynamic payment methods, payment session tracking on invoices and a reconciliation job.
+- Saved payment methods against Stripe; orders, Stripe payments and a support module across the full stack.
+- Billing system with billable items, quotes, client transactions, provisioning commands and service management; a Reports module with 37 reports and reusable filters.
+- Downloads module in the Support section; admin slide management with translations and drag-and-drop.
+- CWP7 provisioning, control-panel auto-login and domain management; TLD pricing management with dynamic client pricing; Name.am test-mode toggle.
+- Single sign-on: client portal and admin panel sign in through the identity provider (OpenIddict/JWKS), with account chooser, switch-account, an `AUTH_MODE` toggle between SSO and local sign-in, dual authentication (local JWT for the admin panel, SSO for the client portal) and identity behind a provider with roles behind a subject.
+- TOTP two-factor authentication for the client portal, with its status shown in the admin client list.
+- WHMCS migration system with a pull architecture and a WHMCS plugin, skipped counters and new entity types.
+- Switchable storefront template system with the aurora and nova templates (domains page, footer, hero, pricing, comparison, FAQ), a free-plan block, a plan comparison table built from product specifications and starting TLD prices under the homepage domain search.
+- Branding: brand colours and typefaces as CSS tokens, light/dark logo pair, a four-image branding card, a generated storefront icon set, site identity and server-rendered colour mode; every e-mail renders with the storefront's brand.
+- Tracking and live chat configured from settings, with the tracking tag behind cookie consent.
+- App launcher in the portal header that fetches the app list from the main API, and the Innovayse header widget.
+- Admin panel: vue-i18n translations, real notification feed with clickable items and a "View all notifications" page, connection-test progress and result display, and editing of seeded settings from the settings table.
+- Client portal: one shared outstanding-invoice rule across the dashboard and invoices; setup input validation and a development provisioning fake.
+- `/health` endpoint and API healthcheck; production deployment setup and install script; hostpanel logo and SVG favicon; a live demo link in the README.
+- Ticket notifications and Namecheap e-mail, contact and DNS APIs; business e-mail with Mailcow integration (later removed).
+
+### Changed
+
+- The default billing currency is configuration-driven and defaults to AMD.
+- Docker Compose services are named after the containers they create, and every browser-facing address uses a hostname instead of a port.
+- Create endpoints return 201.
+- The admin panel session is authenticated through the platform session and receives its configuration in every deployment.
+- Responsive breakpoints and mobile viewport handling are standardised.
+- Dev client builds keep Nuxt build directories in named volumes and render client-side.
+- Auth no longer guesses `Auth:Mode`; it must be set explicitly.
+- EF Core multi-collection queries are split by default.
+- Migrations were reset to a single `InitialSchema`.
+
+### Removed
+
+- Business e-mail domain and mailbox management.
+- Local authentication and 2FA frontend in SSO mode.
+
+### Fixed
+
+- Security: five unauthorised routes closed, free renewals stopped, client-facing security holes closed, validation wired and refusals localised; OAuth state CSRF protection added; the CSRF header is required.
+- Billing: a gateway is no longer offered when it charges in a currency the payer is not billed in; checkout offers only gateways the admin switched on; payments are refused on currency mismatch, refunds go through the gateway that took the money, concurrent completion no longer records a payment twice and the reconciler stays alive.
+- Branding: favicons no longer alias at small sizes, ImageSharp replaced with SkiaSharp.
+- Name.am settings are read from the admin page and probed live; domain workflow fixes (duplicate prevention, setup pre-fill, pricing currency).
+- Client portal: forgot-password goes to the SSO under `sso` mode, SSO profile merges billing fields and 2FA status, first order from a signed-in caller without a client row works, the announcements list no longer returns 500, live chat works with the provider's SDK, plan descriptions render as text and features, plan specifications are no longer cached for an hour, the sitemap has a canonical origin.
+- Admin: noindex in its own HTML, integration logos and glyphs render, an unsaved setting is kept when saving fails, auth URLs use the app's base path, the typecheck bugs were cleared.
+- Support ticket department picker was always empty; the client list and SSL report no longer use one DbContext concurrently.
+- CWP7 control-panel auto-login uses the route CWP7 serves and the URL is returned in the shape the portal reads.
+- Inecobank: live gateway handled, plugin id renamed, transport failures stay inside the provider's exception type.
+- WHMCS migration maps hosting products to SharedHosting; registrar module accepted in any casing; a second specification line under the same label is refused.
+- API image crash-loop (no ICU) and docker build/quick-start corrections; deploy fixes for SSO and stage domains, and the staging deploy now rebuilds.
+
 ## [0.1.0] - 2026-05-15
 
 ### Added

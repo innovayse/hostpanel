@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- Client portal: an analytics address that loads a tag container (a `/gtm.js` path) now sends data. The loader pushes the container's start event before adding the script; without it the container loaded but ran no tags.
+
 ## [0.12.3] - 2026-12-05
 
 Upgrade notes, read before upgrading:

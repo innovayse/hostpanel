@@ -25,7 +25,7 @@ public sealed class AppDbContextFactory : IDesignTimeDbContextFactory<AppDbConte
     {
         var options = new DbContextOptionsBuilder<AppDbContext>()
             .UseNpgsql(
-                "Host=postgres;Database=innovayse_dev;Username=postgres;Password=postgres",
+                "Host=postgres;Database=hostpanel_dev;Username=postgres;Password=postgres",
                 npgsql => npgsql.MigrationsAssembly(typeof(AppDbContext).Assembly.FullName))
             .Options;
 

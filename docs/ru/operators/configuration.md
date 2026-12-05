@@ -158,8 +158,8 @@ ENCRYPTION_KEY защищает пароли серверов, API-токены 
   { name: 'ENCRYPTION_KEY', type: 'secret', default: 'see .env.example', description: 'Должен декодироваться ровно в 32 байта. Защищает зашифрованные столбцы базы данных. Создание: openssl rand -base64 32. Значение из примера служит шаблоном, вне Development оно отклоняется. Обязательна в prod, hub, demo. Уровни: prod, hub, demo.' },
   { name: 'SESSION_ENCRYPTION_KEY', type: 'secret', default: '', description: 'Ключ сессий клиентского портала (AES-256-GCM). 32 случайных байта в base64. При смене все пользователи выходят из системы. Обязательна в prod, hub, demo. Уровни: prod, hub, demo.' },
   { name: 'JWT_SECRET', type: 'secret', default: 'see .env.example', description: 'Не менее 32 символов. Шаблон вне Development отклоняется. Создание: openssl rand -hex 32. Уровни: все.' },
-  { name: 'JWT_ISSUER', type: 'string', default: 'innovayse-api', description: 'Утверждение об издателе, записываемое в каждый токен. Уровни: все.' },
-  { name: 'JWT_AUDIENCE', type: 'string', default: 'innovayse-clients', description: 'Утверждение об аудитории, проверяемое в каждом токене. Уровни: все.' },
+  { name: 'JWT_ISSUER', type: 'string', default: 'hostpanel-api', description: 'Утверждение об издателе, записываемое в каждый токен. Уровни: все.' },
+  { name: 'JWT_AUDIENCE', type: 'string', default: 'hostpanel-clients', description: 'Утверждение об аудитории, проверяемое в каждом токене. Уровни: все.' },
 ]" />
 
 ## База данных, очередь сообщений и кеш {#database-message-queue-and-cache}
@@ -169,7 +169,7 @@ ENCRYPTION_KEY защищает пароли серверов, API-токены 
   { name: 'POSTGRES_PORT', type: 'string', default: '5432', description: 'Порт базы данных. Уровни: все.' },
   { name: 'POSTGRES_USER', type: 'string', default: 'postgres', description: 'Пользователь базы данных. Уровни: все.' },
   { name: 'POSTGRES_PASSWORD', type: 'secret', default: 'CHANGE_ME', description: 'Пароль базы данных. Шаблон вне Development отклоняется. Обязательна. Уровни: все.' },
-  { name: 'POSTGRES_DB', type: 'string', default: 'innovayse_dev', description: 'Имя базы данных. Уровни: все.' },
+  { name: 'POSTGRES_DB', type: 'string', default: 'hostpanel_dev', description: 'Имя базы данных. Уровни: все.' },
   { name: 'RABBITMQ_HOST', type: 'string', default: 'hostpanel-rabbitmq', description: 'Имя хоста очереди сообщений. Уровни: все.' },
   { name: 'RABBITMQ_PORT', type: 'string', default: '5672', description: 'Порт очереди сообщений. Уровни: все.' },
   { name: 'RABBITMQ_USER', type: 'string', default: 'guest', description: 'Пользователь очереди сообщений. Уровни: все.' },

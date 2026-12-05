@@ -121,13 +121,13 @@ describe('useCartStore', () => {
 
       cart.addItem({ ...domainLine(), pid: 10, name: 'other.alpha', domain: 'other.alpha' })
 
-      expect(localStorage.getItem('innovayse_cart')).not.toContain('N-SECRET')
-      expect(localStorage.getItem('innovayse_cart')).not.toContain('extendedAttributes')
+      expect(localStorage.getItem('hostpanel_cart')).not.toContain('N-SECRET')
+      expect(localStorage.getItem('hostpanel_cart')).not.toContain('extendedAttributes')
       expect(cart.items[0]?.extendedAttributes).toEqual({ 'holder-number': 'N-SECRET' })
     })
 
     it('drops a stored line that carries the values', () => {
-      localStorage.setItem('innovayse_cart', JSON.stringify([{ ...domainLine(), extendedAttributes: { 'holder-number': 'N-1' } }, domainLine()]))
+      localStorage.setItem('hostpanel_cart', JSON.stringify([{ ...domainLine(), extendedAttributes: { 'holder-number': 'N-1' } }, domainLine()]))
       const cart = useCartStore()
 
       cart.init()
@@ -222,7 +222,7 @@ describe('useCartStore', () => {
       cart.refreshPrices([product(1, 12, 120), product(2, 8, 90)], 'USD')
 
       expect(cart.items.map(i => i.amount)).toEqual([12, 90])
-      expect(JSON.parse(localStorage.getItem('innovayse_cart') ?? '[]')).toHaveLength(2)
+      expect(JSON.parse(localStorage.getItem('hostpanel_cart') ?? '[]')).toHaveLength(2)
     })
 
     it('leaves domain lines, other-currency lines and lines without a catalogue price alone', () => {
@@ -286,7 +286,7 @@ describe('useCartStore', () => {
 
     it('loads a saved line with its product type', () => {
       const saved = [hostingItem({ pid: 1, amount: 10, currency: 'USD', productType: ProductType.Digital })]
-      localStorage.setItem('innovayse_cart', JSON.stringify(saved))
+      localStorage.setItem('hostpanel_cart', JSON.stringify(saved))
       const cart = useCartStore()
 
       cart.init()
@@ -296,7 +296,7 @@ describe('useCartStore', () => {
 
     it('still loads a line saved before the product type existed', () => {
       const saved = [hostingItem({ pid: 1, amount: 10, currency: 'USD' })]
-      localStorage.setItem('innovayse_cart', JSON.stringify(saved))
+      localStorage.setItem('hostpanel_cart', JSON.stringify(saved))
       const cart = useCartStore()
 
       cart.init()
@@ -307,7 +307,7 @@ describe('useCartStore', () => {
 
     it('drops a saved line whose product type is not one the catalogue knows', () => {
       const valid = hostingItem({ pid: 1, amount: 12, currency: 'USD' })
-      localStorage.setItem('innovayse_cart', JSON.stringify([valid, { ...hostingItem({ pid: 2, amount: 5, currency: 'USD' }), productType: 'Mystery' }]))
+      localStorage.setItem('hostpanel_cart', JSON.stringify([valid, { ...hostingItem({ pid: 2, amount: 5, currency: 'USD' }), productType: 'Mystery' }]))
       const cart = useCartStore()
 
       cart.init()
@@ -317,7 +317,7 @@ describe('useCartStore', () => {
 
     it('loads a saved line with the location the client chose', () => {
       const saved = [hostingItem({ pid: 1, amount: 10, currency: 'USD', locationId: 'loc-fra' })]
-      localStorage.setItem('innovayse_cart', JSON.stringify(saved))
+      localStorage.setItem('hostpanel_cart', JSON.stringify(saved))
       const cart = useCartStore()
 
       cart.init()
@@ -327,7 +327,7 @@ describe('useCartStore', () => {
 
     it('loads a saved line with the chosen location and its name', () => {
       const saved = [hostingItem({ pid: 1, amount: 10, currency: 'USD', locationId: 'loc-fra', locationName: 'Frankfurt' })]
-      localStorage.setItem('innovayse_cart', JSON.stringify(saved))
+      localStorage.setItem('hostpanel_cart', JSON.stringify(saved))
       const cart = useCartStore()
 
       cart.init()
@@ -337,7 +337,7 @@ describe('useCartStore', () => {
 
     it('drops a saved line whose location name is not a string', () => {
       const valid = hostingItem({ pid: 1, amount: 12, currency: 'USD' })
-      localStorage.setItem('innovayse_cart', JSON.stringify([
+      localStorage.setItem('hostpanel_cart', JSON.stringify([
         valid,
         { ...hostingItem({ pid: 2, amount: 5, currency: 'USD', locationId: 'loc-fra' }), locationName: 42 },
       ]))
@@ -350,7 +350,7 @@ describe('useCartStore', () => {
 
     it('drops a saved line whose location is not a string', () => {
       const valid = hostingItem({ pid: 1, amount: 12, currency: 'USD' })
-      localStorage.setItem('innovayse_cart', JSON.stringify([valid, { ...hostingItem({ pid: 2, amount: 5, currency: 'USD' }), locationId: 42 }]))
+      localStorage.setItem('hostpanel_cart', JSON.stringify([valid, { ...hostingItem({ pid: 2, amount: 5, currency: 'USD' }), locationId: 42 }]))
       const cart = useCartStore()
 
       cart.init()
@@ -360,7 +360,7 @@ describe('useCartStore', () => {
 
     it('loads a saved licence line with the address it is bound to', () => {
       const saved = [hostingItem({ pid: 1, amount: 10, currency: 'USD', licenceBinding: '203.0.113.7' })]
-      localStorage.setItem('innovayse_cart', JSON.stringify(saved))
+      localStorage.setItem('hostpanel_cart', JSON.stringify(saved))
       const cart = useCartStore()
 
       cart.init()
@@ -370,7 +370,7 @@ describe('useCartStore', () => {
 
     it('loads a saved virtual server line with the SSH public key it was configured with', () => {
       const saved = [hostingItem({ pid: 1, amount: 10, currency: 'USD', sshPublicKey: 'ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIG6EJIHRxsxge2aZnl+clPBfoX0nmvD7FfHXM2QQ3+3b' })]
-      localStorage.setItem('innovayse_cart', JSON.stringify(saved))
+      localStorage.setItem('hostpanel_cart', JSON.stringify(saved))
       const cart = useCartStore()
 
       cart.init()
@@ -380,7 +380,7 @@ describe('useCartStore', () => {
 
     it('drops a saved line whose SSH public key is not a string', () => {
       const valid = hostingItem({ pid: 1, amount: 12, currency: 'USD' })
-      localStorage.setItem('innovayse_cart', JSON.stringify([valid, { ...hostingItem({ pid: 2, amount: 5, currency: 'USD' }), sshPublicKey: 7 }]))
+      localStorage.setItem('hostpanel_cart', JSON.stringify([valid, { ...hostingItem({ pid: 2, amount: 5, currency: 'USD' }), sshPublicKey: 7 }]))
       const cart = useCartStore()
 
       cart.init()
@@ -390,7 +390,7 @@ describe('useCartStore', () => {
 
     it('drops a saved line whose licence address is not a string', () => {
       const valid = hostingItem({ pid: 1, amount: 12, currency: 'USD' })
-      localStorage.setItem('innovayse_cart', JSON.stringify([valid, { ...hostingItem({ pid: 2, amount: 5, currency: 'USD' }), licenceBinding: 7 }]))
+      localStorage.setItem('hostpanel_cart', JSON.stringify([valid, { ...hostingItem({ pid: 2, amount: 5, currency: 'USD' }), licenceBinding: 7 }]))
       const cart = useCartStore()
 
       cart.init()
@@ -400,7 +400,7 @@ describe('useCartStore', () => {
 
     it('loads a valid saved cart unchanged', () => {
       const saved = [hostingItem({ pid: 1, amount: 10, currency: 'USD', billingcycle: PricingCycle.Annual })]
-      localStorage.setItem('innovayse_cart', JSON.stringify(saved))
+      localStorage.setItem('hostpanel_cart', JSON.stringify(saved))
       const cart = useCartStore()
 
       cart.init()
@@ -413,7 +413,7 @@ describe('useCartStore', () => {
         pid: 9, amount: 10, currency: 'USD', billingcycle: PricingCycle.Annual,
         itemType: CartItemType.Domain, domain: 'a.com', domainAction: DomainOrderAction.Transfer, years: 1
       })]
-      localStorage.setItem('innovayse_cart', JSON.stringify(saved))
+      localStorage.setItem('hostpanel_cart', JSON.stringify(saved))
       const cart = useCartStore()
 
       cart.init()
@@ -423,7 +423,7 @@ describe('useCartStore', () => {
 
     it('drops a saved line that carries account credentials', () => {
       const valid = hostingItem({ pid: 1, amount: 12, currency: 'USD' })
-      localStorage.setItem('innovayse_cart', JSON.stringify([
+      localStorage.setItem('hostpanel_cart', JSON.stringify([
         valid,
         { ...hostingItem({ pid: 2, amount: 5, currency: 'USD' }), username: 'u' },
         { ...hostingItem({ pid: 3, amount: 5, currency: 'USD' }), password: 'p' },
@@ -433,12 +433,12 @@ describe('useCartStore', () => {
       cart.init()
 
       expect(cart.items).toEqual([valid])
-      expect(localStorage.getItem('innovayse_cart')).not.toContain('password')
+      expect(localStorage.getItem('hostpanel_cart')).not.toContain('password')
     })
 
     it('drops items with an unknown cycle or a broken shape and saves the cleaned cart', () => {
       const valid = hostingItem({ pid: 1, amount: 12, currency: 'USD' })
-      localStorage.setItem('innovayse_cart', JSON.stringify([
+      localStorage.setItem('hostpanel_cart', JSON.stringify([
         valid,
         { ...hostingItem({ pid: 2, amount: 5, currency: 'USD' }), billingcycle: 'weekly' },
         { ...hostingItem({ pid: 3, amount: 5, currency: 'USD' }), pid: '3' },
@@ -450,7 +450,7 @@ describe('useCartStore', () => {
       cart.init()
 
       expect(cart.items).toEqual([valid])
-      const stored = JSON.parse(localStorage.getItem('innovayse_cart') ?? '[]') as CartItem[]
+      const stored = JSON.parse(localStorage.getItem('hostpanel_cart') ?? '[]') as CartItem[]
       expect(stored).toEqual([valid])
     })
   })
@@ -508,7 +508,7 @@ describe('useCartStore', () => {
       cart.clear()
 
       expect(cart.bundle).toBeNull()
-      expect(localStorage.getItem('innovayse_cart_bundle')).toBeNull()
+      expect(localStorage.getItem('hostpanel_cart_bundle')).toBeNull()
     })
 
     it('keeps the bundle across a reload', () => {
@@ -523,7 +523,7 @@ describe('useCartStore', () => {
     })
 
     it('drops bundle lines whose bundle was not stored', () => {
-      localStorage.setItem('innovayse_cart', JSON.stringify([...lines(), hostingItem({ pid: 5, amount: 3, currency: 'USD' })]))
+      localStorage.setItem('hostpanel_cart', JSON.stringify([...lines(), hostingItem({ pid: 5, amount: 3, currency: 'USD' })]))
       const cart = useCartStore()
 
       cart.init()
@@ -548,3 +548,4 @@ describe('cartLineLocation', () => {
     expect(cartLineLocation(hostingItem({ pid: 1, amount: 10, currency: 'USD' }))).toBeUndefined()
   })
 })
+

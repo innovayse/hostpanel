@@ -27,7 +27,7 @@ const runEntrypoint = (env: Record<string, string | undefined>): { status: numbe
   const merged: Record<string, string | undefined> = {
     PATH: process.env.PATH,
     CLIENT_BASE_URL: 'https://host.example.com',
-    DOCS_URL: 'https://hostpanel.innovayse.com/docs',
+    DOCS_URL: 'https://docs.example.com/hostpanel',
     ...env
   }
   const result = spawnSync('sh', [SCRIPT], {
@@ -52,7 +52,7 @@ describe('docker/nginx/admin-entrypoint.sh', () => {
   })
 
   it('accepts an http(s) address for both', () => {
-    const { stderr } = runEntrypoint({ DOCS_URL: 'https://hostpanel.innovayse.com/docs/', CLIENT_BASE_URL: 'https://host.example.com' })
+    const { stderr } = runEntrypoint({ DOCS_URL: 'https://docs.example.com/hostpanel/', CLIENT_BASE_URL: 'https://host.example.com' })
 
     expect(stderr).not.toContain('DOCS_URL must be')
     expect(stderr).not.toContain('CLIENT_BASE_URL must be')

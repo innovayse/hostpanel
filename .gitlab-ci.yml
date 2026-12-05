@@ -44,6 +44,8 @@ variables:
   # The compose chain every deployed tier runs; the demo adds its overlay. Colon-separated, the format
   # of Compose's own COMPOSE_FILE variable, which each deploy job sets: one value, nothing to word-split.
   COMPOSE_FILES_DEPLOYED: docker/docker-compose.shared.yml:docker/docker-compose.prod.yml:docker/docker-compose.platform.yml
+  # The shared external network the platform overlay joins (docker-compose.platform.yml).
+  PLATFORM_NETWORK: innovayse_network
   # How long a deploy waits for the health endpoint to answer before the job fails.
   HEALTH_TIMEOUT_SECONDS: "180"
   # The plugin SDK (backend/src/Hostpanel.Sdk) is a git submodule from its own public repository,

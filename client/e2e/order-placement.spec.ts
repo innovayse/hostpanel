@@ -13,9 +13,7 @@ import { expect, test } from './support/test'
 import { FIRST_TIME_BUYER_ACCOUNT, MEMBER_WITHOUT_PURCHASE_ACCOUNT, ORDER, PLAN } from './support/fixtures.mjs'
 import { resetStub, scriptStub, setAccount, signIn, stubRequests, waitForHydration } from './support/helpers'
 import { HttpMethod } from '../types/httpmethod'
-
-/** localStorage key the cart is persisted under (`stores/cart.ts`). */
-const CART_KEY = 'innovayse_cart'
+import { CART_STORAGE_KEY as CART_KEY } from '../constants/storageKeys'
 
 test.beforeEach(async ({ page, context, request, baseURL }) => {
   await resetStub(request)

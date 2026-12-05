@@ -159,8 +159,8 @@ ENCRYPTION_KEY protects server passwords, API tokens and access hashes. Never ch
   { name: 'ENCRYPTION_KEY', type: 'secret', default: 'see .env.example', description: 'Must decode to exactly 32 bytes. Protects encrypted database columns. Generate: openssl rand -base64 32. The example value is a placeholder and is refused outside Development. Required in prod, hub, demo. Tiers: prod, hub, demo.' },
   { name: 'SESSION_ENCRYPTION_KEY', type: 'secret', default: '', description: 'Key for client portal sessions (AES-256-GCM). 32 random bytes, base64. Changing it signs everyone out. Required in prod, hub, demo. Tiers: prod, hub, demo.' },
   { name: 'JWT_SECRET', type: 'secret', default: 'see .env.example', description: 'At least 32 characters. Placeholder is refused outside Development. Generate: openssl rand -hex 32. Tiers: all.' },
-  { name: 'JWT_ISSUER', type: 'string', default: 'innovayse-api', description: 'Issuer claim stamped into every token. Tiers: all.' },
-  { name: 'JWT_AUDIENCE', type: 'string', default: 'innovayse-clients', description: 'Audience claim verified on every token. Tiers: all.' },
+  { name: 'JWT_ISSUER', type: 'string', default: 'hostpanel-api', description: 'Issuer claim stamped into every token. Tiers: all.' },
+  { name: 'JWT_AUDIENCE', type: 'string', default: 'hostpanel-clients', description: 'Audience claim verified on every token. Tiers: all.' },
 ]" />
 
 ## Database, message queue and cache
@@ -170,7 +170,7 @@ ENCRYPTION_KEY protects server passwords, API tokens and access hashes. Never ch
   { name: 'POSTGRES_PORT', type: 'string', default: '5432', description: 'Database port. Tiers: all.' },
   { name: 'POSTGRES_USER', type: 'string', default: 'postgres', description: 'Database user. Tiers: all.' },
   { name: 'POSTGRES_PASSWORD', type: 'secret', default: 'CHANGE_ME', description: 'Database password. Placeholder is refused outside Development. Required. Tiers: all.' },
-  { name: 'POSTGRES_DB', type: 'string', default: 'innovayse_dev', description: 'Database name. Tiers: all.' },
+  { name: 'POSTGRES_DB', type: 'string', default: 'hostpanel_dev', description: 'Database name. Tiers: all.' },
   { name: 'RABBITMQ_HOST', type: 'string', default: 'hostpanel-rabbitmq', description: 'Message queue host name. Tiers: all.' },
   { name: 'RABBITMQ_PORT', type: 'string', default: '5672', description: 'Message queue port. Tiers: all.' },
   { name: 'RABBITMQ_USER', type: 'string', default: 'guest', description: 'Message queue user. Tiers: all.' },

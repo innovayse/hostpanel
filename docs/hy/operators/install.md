@@ -264,7 +264,7 @@ cp .env.example .env && chmod 600 .env
 ```
 
 **3. Խմբագրեք `.env`-ը։** Օրինակը գալիս է `IMAGE_TAG=local`, `ALLOWED_HOSTS=panel.example.test`,
-`POSTGRES_DB=innovayse_dev`, `ENCRYPTION_KEY`-ի տեղապահ արժեքով և
+`POSTGRES_DB=hostpanel_dev`, `ENCRYPTION_KEY`-ի տեղապահ արժեքով և
 `SMTP_HOST=hostpanel-mailhog`-ով. դրանք անփոփոխ թողնելու դեպքում պատկերների ներբեռնումը
 կձախողվի կամ գործարկման ժամանակ կմերժվի։ Սահմանեք առնվազն հետևյալը՝
 

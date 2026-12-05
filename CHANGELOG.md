@@ -11,6 +11,31 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Client portal: an analytics address that loads a tag container (a `/gtm.js` path) now sends data. The loader pushes the container's start event before adding the script; without it the container loaded but ran no tags.
 
+## [0.12.3] - 2026-12-05
+
+Upgrade notes, read before upgrading:
+
+- The first rolling deploy renames the API, client and admin containers (they no longer have a fixed `container_name`); scripts or cron jobs that use `docker exec hostpanel-api` (or `hostpanel-client`, `hostpanel-admin`) must use `docker compose exec api` (and so on) instead.
+- A release whose migration is not expand/contract (the previous release cannot run against the migrated schema) must be deployed with `DEPLOY_STRATEGY=recreate`.
+- An operator who runs their own nginx in front of the stack adds `resolver 127.0.0.11 valid=5s ipv6=off;` and `proxy_next_upstream error timeout;` as shown in Operators → Upgrade → Upgrade without downtime.
+- The installer still recreates the containers in place; the rolling update is used by the production deploy and can be run by hand.
+
+### Added
+
+- `scripts/rolling-update.sh` (with `scripts/test-rolling-update.sh`) for a zero-downtime update of the API, client and admin.
+- Contributing rule: database migrations follow expand/contract, so the previous release keeps working against the migrated schema during a rolling deploy (`rules/project.md`, Developers → Backend).
+
+### Changed
+
+- The rolling update waits `ROLLOUT_DRAIN_SECONDS` (default 10) after the new container is healthy before it stops the old one, so the proxies have looked the service up again and no request still goes to the old container.
+- Deploys no longer take the panel down: `scripts/rolling-update.sh` starts the new API, client and admin next to the running ones and stops the old containers only once the new ones are healthy; a new container that never becomes healthy is removed and the old one keeps serving. The production deploy uses it (`DEPLOY_STRATEGY=recreate` keeps the old in-place recreate for a release whose migration the previous release cannot run against), and operators of the Docker Hub stack can use it too, see Operators → Upgrade → Upgrade without downtime. For this the API, client and admin services in `docker-compose.prod.yml` and `docker-compose.hub.yml` no longer have a fixed `container_name` (the first `up -d` with the new file renames their containers once; they are still reached as `hostpanel-api`, `hostpanel-client` and `hostpanel-admin`) and check their health every 2 seconds while starting, and the bundled nginx and Caddy edges look the services up again and retry a refused connection instead of keeping the address they saw at startup.
+
+### Fixed
+
+- Documentation: the Get started, Requirements, Operators guide, Customer guide, Developers, Contributing and Integrations (linking the demo, admin panel and client portal) pages had only a "Work in progress" notice; they now have real content in English, Russian and Armenian, taken from the installer, the compose files, `docker/.env.example` and `CONTRIBUTING.md`, and are indexed by search engines again.
+- Documentation: on tablets (768 to 1279px wide) the top bar no longer pushes the page wider than the window (up to 324px in Russian and Armenian); the links move into the hamburger menu, which also holds the language picker, theme toggle and social links, and the full bar is shown from 1280px.
+- Client portal: an analytics address that loads a tag container (a `/gtm.js` path) now sends data. The loader pushes the container's start event before adding the script; without it the container loaded but ran no tags.
+
 ## [0.12.2] - 2026-12-05
 
 ### Changed

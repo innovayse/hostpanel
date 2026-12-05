@@ -14,6 +14,7 @@ What changed in each release, in short. The full list, with every fix, is in [CH
 - The production deploy uses the rolling update; `DEPLOY_STRATEGY=recreate` keeps the old in-place recreate for a release whose migration the previous release cannot run against.
 - In `docker-compose.prod.yml` and `docker-compose.hub.yml` the API, client and admin no longer have a fixed `container_name` and check their health every 2 seconds while starting; they are still reached as `hostpanel-api`, `hostpanel-client` and `hostpanel-admin`.
 - The bundled nginx and Caddy edges look the services up again and retry a refused connection instead of keeping the address they saw at startup.
+- The rolling update waits `ROLLOUT_DRAIN_SECONDS` (default 10 seconds) after the new container is healthy before it stops the old one, so the proxies have time to look the service up again.
 
 **Fixed**
 

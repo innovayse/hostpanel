@@ -23,6 +23,7 @@ Upgrade notes, read before upgrading:
 
 ### Changed
 
+- The rolling update waits `ROLLOUT_DRAIN_SECONDS` (default 10) after the new container is healthy before it stops the old one, so the proxies have looked the service up again and no request still goes to the old container.
 - Deploys no longer take the panel down: `scripts/rolling-update.sh` starts the new API, client and admin next to the running ones and stops the old containers only once the new ones are healthy; a new container that never becomes healthy is removed and the old one keeps serving. The production deploy uses it (`DEPLOY_STRATEGY=recreate` keeps the old in-place recreate for a release whose migration the previous release cannot run against), and operators of the Docker Hub stack can use it too, see Operators → Upgrade → Upgrade without downtime. For this the API, client and admin services in `docker-compose.prod.yml` and `docker-compose.hub.yml` no longer have a fixed `container_name` (the first `up -d` with the new file renames their containers once; they are still reached as `hostpanel-api`, `hostpanel-client` and `hostpanel-admin`) and check their health every 2 seconds while starting, and the bundled nginx and Caddy edges look the services up again and retry a refused connection instead of keeping the address they saw at startup.
 
 ### Fixed

@@ -103,6 +103,8 @@ If **Read host key** fails:
 
 The agent version is shown as "Agent _version_" or "Agent _version_ (_provider_)". A successful test is required before the server can be enabled. Changing the agent host, port, user, key, or pinned fingerprint clears the test.
 
+**Outdated agent.** When the agent that answers is older (by semantic version) than the agent in the bundle HostPanel serves for the server's profile, the version shown in step 2, the test shows a warning naming both versions. An outdated agent may lack operations that plugins rely on (for example websites and databases, which a plugin sees as unavailable hosting capabilities). Run the install command from step 2 again on the server: it upgrades the agent in place and keeps `agent.conf`. Then test again. An agent whose version is not a semantic version is never reported as outdated. The test answer carries `latestVersion` and `isOutdated`.
+
 If the test fails the reason is shown as "Last check failed: _reason_" (`servers.ssh.failures.*`):
 
 | Reason | Meaning |

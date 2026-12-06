@@ -72,6 +72,10 @@ export interface SshAgentTestResultDto {
   error: SshProviderFailure | null
   /** The profile id the agent runs, when it answered: the id a plugin ships, or the host's default. */
   provider: string | null
+  /** The agent version in the bundle HostPanel serves for this server's profile (what the install command installs). */
+  latestVersion: string
+  /** Whether the answering agent is older than `latestVersion`; running the install command again updates it in place. */
+  isOutdated: boolean
 }
 
 /** What the admin panel needs to build the one-command installer for a server. */

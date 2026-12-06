@@ -122,6 +122,7 @@
     "notTested": "Ստուգված չէ",
     "agentVersion": "Agent {version}",
     "agentVersionWithProvider": "Agent {version} ({provider})",
+    "agentOutdated": "Այս գործակալը ({version}) ավելի հին է, քան HostPanel-ի տրամադրած տարբերակը ({latest}), ուստի նոր գործողությունները այս սերվերում կարող են անհասանելի լինել։ Կրկին գործարկեք 2-րդ քայլի տեղադրման հրամանը՝ այն տեղում թարմացնելու համար, ապա նորից փորձարկեք։",
     "agentError": "Վերջին ստուգումը ձախողվեց՝ {reason}",
     "failures": {
       "Unknown": "անհայտ պատճառ",

@@ -199,6 +199,12 @@ const agentVersionLabel = computed<string | null>(() => {
     : t('servers.ssh.agentVersion', { version: result.agentVersion })
 })
 
+/** Why to update, when the last check reached an agent older than the one the install command installs; null otherwise. */
+const outdatedMessage = computed<string | null>(() => {
+  const result = lastTest.value
+  return result?.isOutdated ? t('servers.ssh.agentOutdated', { version: result.agentVersion ?? '', latest: result.latestVersion }) : null
+})
+
 /** Whether the last check reached an agent installed for another server. */
 const isBindingMismatch = computed<boolean>(() => lastTest.value?.error === SshProviderFailure.BindingMismatch)
 
@@ -447,6 +453,9 @@ watch(settings, (loaded) => {
             <UiBadge :tone="health.tone" dot data-testid="server-ssh-health">{{ health.label }}</UiBadge>
             <UiText v-if="agentVersionLabel" :size="UiTextSize.Sm" :tone="UiTextTone.Muted" data-testid="server-ssh-agent-version">{{ agentVersionLabel }}</UiText>
           </UiStack>
+          <UiAlert v-if="outdatedMessage" :variant="UiTone.Warning" data-testid="server-ssh-agent-outdated">
+            {{ outdatedMessage }}
+          </UiAlert>
           <UiAlert v-if="isBindingMismatch" :variant="UiTone.Danger" data-testid="server-ssh-binding-mismatch">
             {{ t('servers.ssh.bindingMismatch') }}
           </UiAlert>

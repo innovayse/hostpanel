@@ -147,7 +147,7 @@ describe('ServerSshSettingsModal', () => {
     stubFetch(
       json(SETTINGS),
       json(SETUP),
-      json({ isHealthy: true, agentVersion: '1.1.0', error: null, provider: SSH_AGENT_PROFILE }),
+      json({ isHealthy: true, agentVersion: '1.1.0', error: null, provider: SSH_AGENT_PROFILE, latestVersion: '1.1.0', isOutdated: false }),
       json({ ...SETTINGS, isHealthy: true }),
     )
     const wrapper = await mountDialog()
@@ -157,10 +157,29 @@ describe('ServerSshSettingsModal', () => {
 
     expect(wrapper.get('[data-testid="server-ssh-health"]').text()).toBe('Agent reachable')
     expect(wrapper.get('[data-testid="server-ssh-agent-version"]').text()).toBe(`Agent 1.1.0 (${SSH_AGENT_PROFILE})`)
+    expect(wrapper.find('[data-testid="server-ssh-agent-outdated"]').exists()).toBe(false)
+  })
+
+  it('tells the admin to rerun the install command when the agent is outdated', async () => {
+    stubFetch(
+      json(SETTINGS),
+      json(SETUP),
+      json({ isHealthy: true, agentVersion: '1.0.0', error: null, provider: SSH_AGENT_PROFILE, latestVersion: '1.1.0', isOutdated: true }),
+      json({ ...SETTINGS, isHealthy: true }),
+    )
+    const wrapper = await mountDialog()
+
+    await wrapper.get('[data-testid="server-ssh-test"]').trigger('click')
+    await flushPromises()
+
+    const warning = wrapper.get('[data-testid="server-ssh-agent-outdated"]').text()
+    expect(warning).toContain('(1.0.0)')
+    expect(warning).toContain('(1.1.0)')
+    expect(warning).toContain('step 2')
   })
 
   it('shows the version alone when the agent sent no profile', async () => {
-    stubFetch(json(SETTINGS), json(SETUP), json({ isHealthy: true, agentVersion: '1.0.0', error: null, provider: null }), json(SETTINGS))
+    stubFetch(json(SETTINGS), json(SETUP), json({ isHealthy: true, agentVersion: '1.0.0', error: null, provider: null, latestVersion: '1.1.0', isOutdated: false }), json(SETTINGS))
     const wrapper = await mountDialog()
 
     await wrapper.get('[data-testid="server-ssh-test"]').trigger('click')
@@ -173,7 +192,7 @@ describe('ServerSshSettingsModal', () => {
     stubFetch(
       json(SETTINGS),
       json(SETUP),
-      json({ isHealthy: false, agentVersion: '1.1.0', error: SshProviderFailure.BindingMismatch, provider: SSH_AGENT_PROFILE }),
+      json({ isHealthy: false, agentVersion: '1.1.0', error: SshProviderFailure.BindingMismatch, provider: SSH_AGENT_PROFILE, latestVersion: '1.1.0', isOutdated: false }),
       json({ ...SETTINGS, isHealthy: false }),
     )
     const wrapper = await mountDialog()
@@ -190,7 +209,7 @@ describe('ServerSshSettingsModal', () => {
     stubFetch(
       json(SETTINGS),
       json(SETUP),
-      json({ isHealthy: false, agentVersion: null, error: SshProviderFailure.Unreachable, provider: null }),
+      json({ isHealthy: false, agentVersion: null, error: SshProviderFailure.Unreachable, provider: null, latestVersion: '1.1.0', isOutdated: false }),
       json({ ...SETTINGS, isHealthy: false }),
     )
     const wrapper = await mountDialog()
@@ -219,7 +238,7 @@ describe('ServerSshSettingsModal', () => {
     await wrapper.get('[data-testid="server-ssh-save"]').trigger('click')
     expect(pending).toHaveBeenCalledTimes(1)
 
-    release(json({ isHealthy: true, agentVersion: '1.0.0', error: null, provider: null }))
+    release(json({ isHealthy: true, agentVersion: '1.0.0', error: null, provider: null, latestVersion: '1.1.0', isOutdated: false }))
     await flushPromises()
     expect(wrapper.get('[data-testid="server-ssh-save"]').attributes('disabled')).toBeUndefined()
   })

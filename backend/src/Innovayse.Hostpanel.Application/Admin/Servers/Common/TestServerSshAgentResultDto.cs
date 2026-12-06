@@ -13,4 +13,12 @@ namespace Innovayse.Hostpanel.Application.Admin.Servers.Common;
 /// The profile id the agent reports it runs (a plugin's profile id or <c>generic-linux</c>), when it
 /// answered. The agent's own name for its profile, passed through as it was reported.
 /// </param>
-public sealed record TestServerSshAgentResultDto(bool IsHealthy, string? AgentVersion, SshProviderFailure? Error, string? Provider);
+/// <param name="LatestVersion">
+/// The agent version in the bundle this HostPanel serves for the server's profile (the one the install command installs).
+/// </param>
+/// <param name="IsOutdated">
+/// Whether the answering agent is older than <paramref name="LatestVersion"/> by semantic version precedence; false when
+/// it did not answer or either version is not a semantic version. Running the install command again updates it in place.
+/// </param>
+public sealed record TestServerSshAgentResultDto(
+    bool IsHealthy, string? AgentVersion, SshProviderFailure? Error, string? Provider, string LatestVersion, bool IsOutdated);

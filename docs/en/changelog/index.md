@@ -2,6 +2,19 @@
 
 What changed in each release, in short. The full list, with every fix, is in [CHANGELOG.md](https://github.com/innovayse/hostpanel/blob/main/CHANGELOG.md) and the [GitHub releases](https://github.com/innovayse/hostpanel/releases).
 
+## 0.12.4 (2026-12-07) {#v0-12-4}
+
+**Fixed**
+
+- Admin, server SSH settings: testing the agent now says when the agent that answered is older than the one HostPanel serves for the server's profile, and tells you to run the install command again to update it in place. Before, an old agent showed only "Agent reachable" while lacking newer operations, so plugins saw websites and databases as unavailable.
+- SSH key agent bundle of a plugin's profile: after a plugin is updated or reloaded in place, the bundle now holds the new plugin's profile and helpers instead of the one packed on the first request.
+
+**Upgrade notes**
+
+- No database migration and no configuration change; the deploy is the usual rolling update.
+- A server whose SSH agent was installed before this release keeps working. To get the newer agent operations and clear the "agent is older" warning, run the install command shown in the server's SSH settings (step 2) again; it updates the agent in place.
+- A plugin updated or reloaded in place is now picked up by the agent bundle without restarting the API.
+
 ## 0.12.3 (2026-12-05) {#v0-12-3}
 
 **Added**

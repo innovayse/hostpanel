@@ -1,5 +1,5 @@
-using System.Collections.Concurrent;
 using System.Reflection;
+using System.Runtime.CompilerServices;
 using System.Text.RegularExpressions;
 using Hostpanel.Sdk.Plugins.Manifest;
 using Innovayse.Hostpanel.Application.Admin.Plugins.Common;
@@ -11,8 +11,8 @@ namespace Innovayse.Hostpanel.Infrastructure.Integrations.SshAgent;
 /// <see cref="ISshAgentBundles"/> over the agent files embedded in this assembly (<c>backend/agent/ssh-key-agent</c>, tests
 /// excluded) and the profiles the loaded plugins ship. The built in bundle is packed once; the bundle of a plugin's profile
 /// is the same files plus <c>profiles/&lt;id&gt;.conf</c> and <c>providers/&lt;id&gt;/&lt;helper&gt;</c>, packed from the
-/// bytes that were checked at load (once per profile, kept for the life of the process because the loaded plugins do not
-/// change until the next start), so a request reads no file. Nothing here names a plugin or a panel: the profile id and
+/// bytes that were checked at load (once per loaded plugin, so a plugin updated or reloaded in place is packed again from
+/// its new files), so a request reads no file. Nothing here names a plugin or a panel: the profile id and
 /// the helpers all come from the plugin's package.
 /// </summary>
 /// <remarks>
@@ -44,8 +44,12 @@ public sealed partial class SshAgentBundles : ISshAgentBundles
     /// <summary>The files every bundle holds.</summary>
     private readonly IReadOnlyList<SshAgentFile> _builtInFiles;
 
-    /// <summary>The bundles already packed for a plugin's profile, by profile id.</summary>
-    private readonly ConcurrentDictionary<string, ISshAgentBundle> _packed = new(StringComparer.Ordinal);
+    /// <summary>
+    /// The bundles already packed, keyed by the profile instance the loaded plugin holds (by reference, not by id): an in
+    /// place update or reload loads a new instance, so the next request packs the new files, and the entry of the replaced
+    /// plugin goes with it once nothing references that instance.
+    /// </summary>
+    private readonly ConditionalWeakTable<PluginAgentProfileDto, ISshAgentBundle> _packed = [];
 
     /// <summary>Initialises the bundles from the embedded files.</summary>
     /// <param name="plugins">The plugins whose profiles can be bundled.</param>
@@ -75,7 +79,7 @@ public sealed partial class SshAgentBundles : ISshAgentBundles
         }
 
         var shipped = _plugins.FindAgentProfile(profile);
-        return shipped is null ? null : _packed.GetOrAdd(profile, _ => Pack(shipped));
+        return shipped is null ? null : _packed.GetValue(shipped, Pack);
     }
 
     /// <summary>

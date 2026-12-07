@@ -97,7 +97,7 @@ test('a failed agent test says why in words', async ({ page }) => {
       json(HttpMethod.Get, '/api/admin/servers/modules', serverModules),
       json(HttpMethod.Get, SSH_PATH, { ...hostServerSsh, isHealthy: false }),
       json(HttpMethod.Get, SETUP_PATH, hostServerSshSetup),
-      json(HttpMethod.Post, `${SSH_PATH}/test`, { isHealthy: false, agentVersion: null, error: SshProviderFailure.Unreachable, provider: null }),
+      json(HttpMethod.Post, `${SSH_PATH}/test`, { isHealthy: false, agentVersion: null, error: SshProviderFailure.Unreachable, provider: null, latestVersion: '1.1.0', isOutdated: false }),
     ],
   })
 
@@ -124,6 +124,8 @@ test('a test against an agent installed for another server explains the mismatch
         agentVersion: '1.1.0',
         error: SshProviderFailure.BindingMismatch,
         provider: SSH_AGENT_PROFILE,
+        latestVersion: '1.1.0',
+        isOutdated: false,
       }),
     ],
   })

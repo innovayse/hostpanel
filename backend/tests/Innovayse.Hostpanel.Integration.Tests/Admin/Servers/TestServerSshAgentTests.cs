@@ -67,4 +67,47 @@ public sealed class TestServerSshAgentTests(IntegrationTestFactory factory) : IC
         (await admin.GetFromJsonAsync<JsonElement>($"/api/admin/servers/{serverId}/ssh-settings"))
             .GetProperty("isHealthy").GetBoolean().Should().BeFalse();
     }
+
+    /// <summary>
+    /// An agent older than the bundle this HostPanel serves is reported as outdated, with the served version, while
+    /// an agent on the served version is not.
+    /// </summary>
+    /// <returns>A task that completes when the assertions have run.</returns>
+    [Fact]
+    public async Task OlderAgent_IsReportedOutdatedWithTheServedVersionAsync()
+    {
+        var admin = await SshAdminTestSupport.AdminAsync(factory);
+        var serverId = await SshTestSeeds.SeedServerAsync(factory, "old.example.test", 22);
+        var served = (await admin.GetFromJsonAsync<JsonElement>($"/api/admin/servers/{serverId}/ssh-setup"))
+            .GetProperty("bundleVersion").GetString()!;
+        SshTestSeeds.Agents(factory).AgentFor(serverId).Version = "0.1.0";
+
+        var old = await (await admin.PostAsync($"/api/admin/servers/{serverId}/ssh-settings/test", null))
+            .Content.ReadFromJsonAsync<JsonElement>();
+        SshTestSeeds.Agents(factory).AgentFor(serverId).Version = served;
+        var current = await (await admin.PostAsync($"/api/admin/servers/{serverId}/ssh-settings/test", null))
+            .Content.ReadFromJsonAsync<JsonElement>();
+
+        old.GetProperty("isHealthy").GetBoolean().Should().BeTrue();
+        old.GetProperty("isOutdated").GetBoolean().Should().BeTrue();
+        old.GetProperty("latestVersion").GetString().Should().Be(served);
+        current.GetProperty("isOutdated").GetBoolean().Should().BeFalse();
+    }
+
+    /// <summary>An agent whose version is not a semantic version is not reported as outdated.</summary>
+    /// <returns>A task that completes when the assertions have run.</returns>
+    [Fact]
+    public async Task UnparseableAgentVersion_IsNotOutdatedAsync()
+    {
+        var admin = await SshAdminTestSupport.AdminAsync(factory);
+        var serverId = await SshTestSeeds.SeedServerAsync(factory, "unknown.example.test", 22);
+        SshTestSeeds.Agents(factory).AgentFor(serverId).Version = "unknown";
+
+        var body = await (await admin.PostAsync($"/api/admin/servers/{serverId}/ssh-settings/test", null))
+            .Content.ReadFromJsonAsync<JsonElement>();
+
+        body.GetProperty("isHealthy").GetBoolean().Should().BeTrue();
+        body.GetProperty("agentVersion").GetString().Should().Be("unknown");
+        body.GetProperty("isOutdated").GetBoolean().Should().BeFalse();
+    }
 }

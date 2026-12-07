@@ -36,6 +36,9 @@ public sealed class FakeSshAgent : ISshKeyProvider
     /// </summary>
     public Func<Task>? WhileAdding { get; set; }
 
+    /// <summary>The agent version this agent reports on ping.</summary>
+    public string Version { get; set; } = "1.1.0";
+
     /// <summary>The binding this agent reports on ping; null like an install that predates bindings.</summary>
     public Guid? Binding { get; set; }
 
@@ -59,7 +62,7 @@ public sealed class FakeSshAgent : ISshKeyProvider
     public Task<SshAgentInfo> PingAsync(CancellationToken ct)
     {
         Record("ping", null);
-        return Task.FromResult(new SshAgentInfo("1.1.0", "generic-linux", Binding, HostKey));
+        return Task.FromResult(new SshAgentInfo(Version, "generic-linux", Binding, HostKey));
     }
 
     /// <inheritdoc/>

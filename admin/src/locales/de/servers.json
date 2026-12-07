@@ -122,6 +122,7 @@
     "notTested": "Nicht getestet",
     "agentVersion": "Agent {version}",
     "agentVersionWithProvider": "Agent {version} ({provider})",
+    "agentOutdated": "Dieser Agent ({version}) ist älter als die von HostPanel bereitgestellte Version ({latest}), daher sind neuere Operationen auf diesem Server möglicherweise nicht verfügbar. Führen Sie den Installationsbefehl aus Schritt 2 erneut aus, um ihn direkt zu aktualisieren, und testen Sie dann erneut.",
     "agentError": "Letzte Prüfung fehlgeschlagen: {reason}",
     "failures": {
       "Unknown": "unbekannter Grund",

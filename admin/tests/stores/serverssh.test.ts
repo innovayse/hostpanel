@@ -84,7 +84,7 @@ describe('serverSshStore', () => {
   })
 
   it('runs the health check, then reloads to show the recorded outcome', async () => {
-    const mock = stubFetch(json({ isHealthy: false, agentVersion: null, error: SshProviderFailure.Unreachable, provider: null }),
+    const mock = stubFetch(json({ isHealthy: false, agentVersion: null, error: SshProviderFailure.Unreachable, provider: null, latestVersion: '1.1.0', isOutdated: false }),
       json({ ...SETTINGS, isHealthy: false }))
     const store = useServerSshStore()
 

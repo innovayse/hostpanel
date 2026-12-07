@@ -28,13 +28,23 @@ public static class ServerSshSetupExtensions
     public static ServerSshSetupDto ToSetupDto(
         this ServerSshSettings? settings, int serverId, string? profile, ISshAgentBundles bundles, SshAgentOptions network)
     {
-        var bundle = profile is null ? null : bundles.For(profile);
-        var offered = bundle is null ? null : profile;
-        bundle ??= bundles.BuiltIn;
+        var (bundle, offered) = bundles.ServedFor(profile);
         var path = offered is null ? BundlePath : $"{BundlePath}?profile={Uri.EscapeDataString(offered)}";
         return new ServerSshSetupDto(
             serverId, offered, settings?.AgentPublicKey, settings?.AgentBinding,
             string.IsNullOrWhiteSpace(settings?.AgentUsername) ? DefaultAgentUsername : settings.AgentUsername,
             bundle.Version, bundle.Sha256, path, network.Addresses);
+    }
+
+    /// <summary>
+    /// The bundle the setup hands out for a profile: the profile's own when one can be served, else the built in one.
+    /// </summary>
+    /// <param name="bundles">The bundles this build can serve.</param>
+    /// <param name="profile">The agent profile for the server's module, or null when the module has none.</param>
+    /// <returns>The served bundle and the profile it is offered for (null when the built in bundle is served instead).</returns>
+    public static (ISshAgentBundle Bundle, string? Profile) ServedFor(this ISshAgentBundles bundles, string? profile)
+    {
+        var bundle = profile is null ? null : bundles.For(profile);
+        return bundle is null ? (bundles.BuiltIn, null) : (bundle, profile);
     }
 }

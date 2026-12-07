@@ -7,9 +7,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.12.4] - 2026-12-07
+
+Upgrade notes, read before upgrading:
+
+- No database migration and no configuration change; the production deploy is the usual rolling update.
+- A server whose SSH agent was installed before this release keeps working. To get the newer agent operations (and to clear the new "agent is older" warning in the server's SSH settings), run the install command shown there (step 2) again; it updates the agent in place.
+- A plugin updated or reloaded in place is now picked up by the SSH agent bundle without restarting the API.
+
 ### Fixed
 
-- Client portal: an analytics address that loads a tag container (a `/gtm.js` path) now sends data. The loader pushes the container's start event before adding the script; without it the container loaded but ran no tags.
+- Admin, server SSH settings: testing the agent now says when the agent that answered is older than the one HostPanel serves for the server's profile (the version in step 2), and tells the admin to run the install command again to update it in place. Before, an old agent showed only "Agent reachable" while lacking newer operations, so plugins saw websites and databases as unavailable. `POST api/admin/servers/{id}/ssh-settings/test` answers `latestVersion` and `isOutdated` (semantic version comparison; a version that does not parse is never outdated).
+- SSH key agent bundle of a plugin's profile (`GET api/public/ssh-agent/bundle.tar.gz?profile=…`): after a plugin is updated or reloaded in place, the bundle now holds the new plugin's profile and helpers. Before, the bundle packed on the first request was served until the API restarted, so an in-place plugin update did not reach servers that reinstalled the agent.
 
 ## [0.12.3] - 2026-12-05
 

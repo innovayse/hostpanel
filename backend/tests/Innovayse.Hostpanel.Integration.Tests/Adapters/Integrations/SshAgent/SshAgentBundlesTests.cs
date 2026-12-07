@@ -2,6 +2,8 @@ using System.Formats.Tar;
 using System.IO.Compression;
 using System.Text;
 using Innovayse.Hostpanel.Domain.Servers;
+using Innovayse.Hostpanel.Infrastructure.Integrations.SshAgent;
+using Innovayse.Hostpanel.Integration.Tests.Adapters.Plugins;
 
 namespace Innovayse.Hostpanel.Integration.Tests.Adapters.Integrations.SshAgent;
 
@@ -81,6 +83,25 @@ public sealed class SshAgentBundlesTests
 
         again.Should().BeSameAs(first);
         fresh.Sha256.Should().Be(first.Sha256);
+    }
+
+    /// <summary>
+    /// A plugin updated or reloaded in place ships new files, so the next request packs them: the bundle of the replaced
+    /// plugin is not served for the life of the process.
+    /// </summary>
+    [Fact]
+    public void For_APluginProfile_ReplacedInPlace_PacksTheNewFiles()
+    {
+        var registry = PluginActivationTestSeeds.Registry(SshAgentTestSeeds.Plugin("panel-plugin"));
+        var bundles = new SshAgentBundles(registry);
+        var before = bundles.For(SshAgentTestSeeds.ProfileId)!;
+
+        registry.Register(SshAgentTestSeeds.Plugin("panel-plugin", profileText: "[agent]\nprovider = examplepanel\nversion = 2\n"));
+        var after = bundles.For(SshAgentTestSeeds.ProfileId)!;
+
+        after.Sha256.Should().NotBe(before.Sha256);
+        Encoding.UTF8.GetString(Entries(after.Content.ToArray())["profiles/examplepanel.conf"].Bytes)
+            .Should().Be("[agent]\nprovider = examplepanel\nversion = 2\n");
     }
 
     /// <summary>Reads every entry of a bundle by its path below the single root folder.</summary>

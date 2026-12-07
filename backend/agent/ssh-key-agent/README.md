@@ -330,8 +330,8 @@ runs as, the virtual host directory and every PHP version with its CLI.
 |---|---|
 | Install / reinstall | the command HostPanel shows (or `./install.sh --provider P --binding ID "<key>"`) |
 | Preview | add `--dry-run` |
-| Upgrade | run the current installer command again; prints `Agent <old> -> <new>`, keeps `agent.conf`, updates the binding |
-| Diagnose | `./install.sh --check`: user, lock, agent owner/mode, sudoers, forced-command key, config, self-test, host key |
+| Upgrade | run the current installer command again; prints `Agent <old> -> <new>`, keeps `agent.conf`, updates the binding, and appends to its `[agent]` section every key the profile defines that the file lacks (e.g. `jail_sections`, which agent 1.9.0 no longer defaults), under a comment with the agent version and date, printing the keys added. Values already in the file are never changed, so admin overrides win; a second run adds nothing |
+| Diagnose | `./install.sh --check`: user, lock, agent owner/mode, sudoers, forced-command key, config (warns when it lacks a key its profile defines), self-test, host key |
 | Remove / roll back | `./uninstall.sh [--dry-run] [--purge]`: management key first, then sudoers, user and agent; config kept unless `--purge`; audit log always kept |
 
 Neither script touches sshd, the firewall, any VPN, Jailkit or customers' keys. **Before

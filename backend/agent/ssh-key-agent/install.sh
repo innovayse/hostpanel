@@ -5,7 +5,8 @@
 #   ./install.sh --check
 #
 #   --provider P   profile to install (profiles/P.conf) and its provider helper, if any.
-#                  Default generic-linux. An existing agent.conf is kept; only `binding` is updated.
+#                  Default generic-linux. An existing agent.conf is kept: `binding` is updated and every
+#                  key the profile defines but the file lacks is added; keys already there never change.
 #   --binding ID   the HostPanel server record this install belongs to (shown in HostPanel's setup
 #                  dialog). Reported by ping; HostPanel refuses an agent bound to another server.
 #   --config FILE  use FILE instead of a profile (advanced).
@@ -45,6 +46,44 @@ while [[ $# -gt 0 ]]; do
   esac
 done
 
+# --- agent.conf upgrade ----------------------------------------------------------------------
+# An existing agent.conf is kept on upgrade so an admin's overrides win. A newer agent can expect a key that an
+# older profile did not have (1.9.0 dropped the built-in jail_sections default), so every [agent] key the profile
+# defines and the existing file lacks is appended to its [agent] section; keys already present are never changed.
+
+# Prints, verbatim, each `key = value` line of the [agent] section of PROFILE whose key CONF's [agent] section lacks.
+missing_profile_lines() {
+  awk -v conf="$2" '
+    FNR == 1 { s = 0 }
+    /^\[/ { s = ($0 == "[agent]"); next }
+    !s || !/^[A-Za-z0-9_]+[ \t]*=/ { next }
+    { k = $0; sub(/[ \t]*=.*/, "", k) }
+    FILENAME == conf { have[k] = 1; next }
+    !(k in have) && !(k in seen) { seen[k] = 1; print }
+  ' "$2" "$1"
+}
+
+# Appends the lines missing_profile_lines finds to the end of CONF's [agent] section, under a comment naming the
+# profile, the agent version and the date. Rewrites CONF in place, so its mode and owner stay. Prints the keys added.
+add_missing_profile_keys() {
+  local profile="$1" conf="$2" version="$3" dry="${4:-0}" lines keys block
+  lines="$(missing_profile_lines "$profile" "$conf")"
+  [[ -n "$lines" ]] || return 0
+  keys="$(sed 's/[ \t]*=.*//' <<<"$lines" | paste -sd, - | sed 's/,/, /g')"
+  if [[ "$dry" -eq 1 ]]; then echo "would: add to $conf from profile $(basename "$profile"): $keys"; return 0; fi
+  block="# Added by install.sh (agent $version, $(date -u +%F)) from profile $(basename "$profile"): keys this file lacked."$'\n'"$lines"
+  local new; new="$(awk -v block="$block" '
+    /^\[/ { if (s && !done) { print block; done = 1 } s = ($0 == "[agent]") }
+    { print }
+    END { if (!done) { if (!s) print "[agent]"; print block } }
+  ' "$conf")"
+  printf '%s\n' "$new" > "$conf"
+  echo "Added to $conf from profile $(basename "$profile"): $keys"
+}
+
+# Sourced (by the tests) rather than run: define the functions above and stop.
+[[ "${BASH_SOURCE[0]}" == "$0" ]] || return 0
+
 [[ $EUID -eq 0 ]] || { echo "Run as root." >&2; exit 1; }
 
 version_of() { [[ -f "$1" ]] && sed -n 's/^AGENT_VERSION = "\(.*\)"$/\1/p' "$1" || echo none; }
@@ -74,6 +113,12 @@ if [[ $CHECK -eq 1 ]]; then
   [[ -f "$AK" && "$(grep -c . "$AK")" == 1 ]] && grep -q '^restrict,command="sudo -n /usr/local/sbin/hostpanel-ssh-key-agent" ssh-ed25519 ' "$AK" \
     && say OK "one forced-command key, restricted" || say FAIL "management authorized_keys is not exactly one restricted forced-command key"
   [[ -f "$CONF" ]] && say OK "config $(sed -n 's/^provider *= *//p' "$CONF"), binding $(sed -n 's/^binding *= *//p' "$CONF")" || say FAIL "config missing"
+  profile="$HERE/profiles/$(sed -n 's/^provider *= *//p' "$CONF" 2>/dev/null).conf"
+  if [[ -f "$CONF" && -f "$profile" ]]; then
+    missing="$(missing_profile_lines "$profile" "$CONF" | sed 's/[ \t]*=.*//' | paste -sd, - | sed 's/,/, /g')"
+    [[ -z "$missing" ]] && say OK "config has every key of profile $(basename "$profile")" \
+      || say WARN "config lacks keys profile $(basename "$profile") sets: $missing. Run the install command again to add them."
+  fi
   pong="$(echo '{"v":1,"op":"ping"}' | sudo -u "$MGMT_USER" sudo -n "$AGENT_DST" 2>&1 || true)"
   [[ "$pong" == *'"ok": true'* ]] && say OK "self-test: $pong" || say FAIL "self-test: $pong"
   rc=0
@@ -126,6 +171,8 @@ if [[ ! -f "$CONF" ]]; then
   run install -o root -g root -m 0644 "$CONFIG_SRC" "$CONF"
 elif [[ "$(sed -n 's/^provider *= *//p' "$CONF")" != "$PROVIDER" ]]; then
   echo "Note: keeping existing $CONF (provider $(sed -n 's/^provider *= *//p' "$CONF")); remove it to switch to $PROVIDER." >&2
+else
+  add_missing_profile_keys "$CONFIG_SRC" "$CONF" "$NEW" "$DRY"
 fi
 if [[ -n "$BINDING" ]]; then
   if [[ $DRY -eq 1 ]]; then echo "would: set binding = $BINDING in $CONF"

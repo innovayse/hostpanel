@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- SSH key agent installer (`install.sh`): upgrading over an existing `agent.conf` now appends to its `[agent]` section every key the selected profile defines that the file lacks (with a comment naming the profile, agent version and date) and prints the keys added; values already in the file are never changed and a second run adds nothing. Before, only `binding` was updated, so a server upgraded to agent 1.9.0 (which no longer defaults `jail_sections`) with `jail_enrol = true` failed every key `add` with `internal_error` ("jail_sections is empty"), breaking the customer SSH keys page and AI Sites. `install.sh --check` now warns when the config lacks a key its profile defines. To repair an affected server, run the install command shown in its SSH settings again.
+
 ## [0.12.4] - 2026-12-07
 
 Upgrade notes, read before upgrading:

@@ -228,7 +228,7 @@ Two more helpers are not ops. `php-versions` (no arguments, one `N.N` or `N.N<TA
 | `hostname` | a lower case domain name. A helper may accept only the account's own domain or a subdomain of it |
 | `docroot` | relative to the home: 1 to 6 segments of `A-Za-z0-9._-`, no segment starting with a dot (so no `..`, `.ssh`, `.conf`), at most 200 characters. The helper also resolves it and refuses anything that leaves the home through a symlink |
 | `php` (optional) | `8.3` style; the helper maps it to the installed php-fpm of that version. Left out: no php-fpm pool and no handler |
-| `link_root` (optional, boolean) | the document root is a symlink that deploys switch (`current/public`). Needs `php`. Adds the pool lines such a switch needs behind Apache (`opcache.validate_timestamps=1`, `opcache.revalidate_freq=0`, `opcache.revalidate_path=1`, `realpath_cache_size=0`) and leaves the last path component to the deploys instead of creating a directory |
+| `link_root` (optional, boolean) | the deploys switch a symlink that is the PARENT of the document root's last component: with `docroot` `sites/live/current/public` the link point is `sites/live/current` and `public` is a real directory inside each release. Needs `php` and a `docroot` of at least two components (otherwise `invalid_request`). Adds the pool lines such a switch needs behind Apache (`opcache.validate_timestamps=1`, `opcache.revalidate_freq=0`, `opcache.revalidate_path=1`, `realpath_cache_size=0`). Only the directories above the link point (`sites/live`) are created, never the link point or anything below it. A symlink there is accepted. Anything else there is `website_conflict` and left untouched, except an empty directory owned by the account of a website this helper registered earlier with the same `docroot` and `link_root` (what agents before this fix left): that one is removed so the deploys can link it. A directory with content or a file is never removed |
 | `label` | `^[a-z][a-z0-9]{0,14}$`; the database and its user are named `<account>_<label>` |
 
 Any other field, a wrong type, or `link_root` without `php` is `invalid_request`, before any helper runs.
@@ -299,7 +299,7 @@ runs as, the virtual host directory and every PHP version with its CLI.
   `hp-<account>-<NN>.sock` owned by the web user, mode 0660). Websites of the account on one version share it; it goes
   when the last one is removed or moved to another version.
 * **Document root.** The account home is `<home_root>/<account>` (`home_root` of `agent.conf`, default `/home`). The home gets `o+x`, missing directories are created owned by the account with mode 755. With
-  `link_root` the last component is never created (the deployer links it). nginx passes `$realpath_root` as
+  `link_root` only the directories above the link point (the parent of the last component, `current` in `sites/live/current/public`) are created; the link point and what is below it are left to the deployer, and an empty directory an older agent made at the link point is removed (a directory with content or a file there is a `website_conflict`). `remove-website` never removes a document root of a `link_root` website. nginx passes `$realpath_root` as
   `SCRIPT_FILENAME` and `DOCUMENT_ROOT`; behind Apache the pool gets `opcache.validate_timestamps=1`,
   `opcache.revalidate_freq=0`, `opcache.revalidate_path=1` and `realpath_cache_size=0`.
 * **Registry.** `/var/lib/hostpanel-ssh-key-agent/<account>/website.<hostname>`. A remove touches only what is there. A

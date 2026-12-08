@@ -4,7 +4,9 @@
 #       hp-<hostname>.conf in that server's own layout. Missing document root directories are created owned by the
 #       account (mode 755) and the home gets o+x so the web server can enter it. With a php version the account gets
 #       one php-fpm pool per version (hp-<account>.conf, socket hp-<account>-<NN>.sock) and the vhost hands .php
-#       files to it. With link_root the last path component is left to the deploys that make the symlink; behind
+#       files to it. With link_root the link point (the parent of the docroot's last component, current in
+#       sites/live/current/public) is left to the deploys that make the symlink: only the directories above it are made, an
+#       empty directory an older version made there is removed, anything else there that is not a symlink is a conflict; behind
 #       nginx the vhost passes $realpath_root, behind Apache the pool revalidates OPcache and the realpath cache on
 #       every request. A hostname registered to another account is refused, a vhost or pool this helper did not write
 #       is a conflict. Idempotent. Every edited file is copied first; both configurations are tested before a reload
@@ -77,7 +79,7 @@ if [ "$PREV_PHP" != "$PHP" ]; then
 fi
 
 # 1. The home is enterable by the web server; missing document root directories belong to the account. With link_root
-#    the last component is left to the deploys that make the symlink, never created as a directory.
+#    the link point (the parent of the last component) is left to the deploys, never created as a directory.
 HOME_MODE="$(stat -c '%a' "$HOME_REAL")"
 if [ $(( 8#$HOME_MODE & 1 )) -eq 0 ]; then
   chmod o+x "$HOME_REAL"
@@ -85,15 +87,44 @@ if [ $(( 8#$HOME_MODE & 1 )) -eq 0 ]; then
   hp_say "home made enterable"
 fi
 DOCROOT_CREATED="$(hp_reg_get website "$HOSTN" docroot_created)"; DOCROOT_CREATED="${DOCROOT_CREATED:-0}"
+# With link_root the helper never creates the document root, so remove-website has none of it to remove.
+if [ "$LINK" = 1 ]; then
+  DOCROOT_CREATED=0
+fi
 OWNER_IDS="$(stat -c '%u:%g' "$HOME_REAL")"
-IFS=/ read -r -a PARTS <<< "${TARGET#"$HOME_REAL"/}"
+#    The parts come from the requested docroot, not from its resolved path: a deployer's symlink (current) resolves into
+#    a release and would hide where the link point is.
+IFS=/ read -r -a PARTS <<< "$DOCROOT"
+if [ "$LINK" = 1 ]; then
+  [ "${#PARTS[@]}" -ge 2 ] || hp_die "$EXIT_BAD_ARGS" "link_root needs a docroot of at least two components (the link point is the parent of the last one)"
+  # With link_root the LINK POINT is the parent of the docroot's last component (current in sites/live/current/public):
+  # the deploys make it a symlink, so it and everything below it is left alone and only the directories above it are made.
+  LINK_POINT="$HOME_REAL/${DOCROOT%/*}"
+  LINK_INDEX=$(( ${#PARTS[@]} - 2 ))
+  if [ -L "$LINK_POINT" ]; then
+    :  # the deployer's symlink
+  elif [ -e "$LINK_POINT" ]; then
+    # An earlier version of this helper made the link point a real directory, which blocks the deployer's symlink
+    # switch. Only that leftover is removed: an EMPTY directory owned by the account, of a website this helper
+    # registered with the same docroot and link_root. rmdir never removes a directory with content; anything else
+    # (a file, a directory with content, a directory of a stranger or of a site we did not register) is a conflict.
+    if [ -d "$LINK_POINT" ] && [ "$(stat -c '%u:%g' "$LINK_POINT")" = "$(stat -c '%u:%g' "$HOME_REAL")" ] \
+       && [ "$(hp_reg_get website "$HOSTN" link_root)" = 1 ] && [ "$(hp_reg_get website "$HOSTN" docroot)" = "$DOCROOT" ] \
+       && [ -z "$(ls -A -- "$LINK_POINT")" ] && rmdir -- "$LINK_POINT" 2>/dev/null; then
+      CHANGED=1
+      hp_say "empty directory ${DOCROOT%/*} left by an older agent removed, the deploys link it"
+    else
+      hp_die "$EXIT_CONFLICT" "${DOCROOT%/*} is not a symlink; with link_root it is the deploys' link point"
+    fi
+  fi
+fi
 CUR="$HOME_REAL"
 for i in "${!PARTS[@]}"; do
   CUR="$CUR/${PARTS[$i]}"
-  { [ ! -e "$CUR" ] && [ ! -L "$CUR" ]; } || continue
-  if [ "$LINK" = 1 ] && [ "$i" -eq $(( ${#PARTS[@]} - 1 )) ]; then
-    continue
+  if [ "$LINK" = 1 ] && [ "$i" -ge "$LINK_INDEX" ]; then
+    break
   fi
+  { [ ! -e "$CUR" ] && [ ! -L "$CUR" ]; } || continue
   mkdir -- "$CUR"
   hp_track_dir "$CUR"
   "$BIN/chown" -h "$OWNER_IDS" "$CUR"

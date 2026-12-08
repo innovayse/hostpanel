@@ -62,7 +62,7 @@ DIRTY=0
 
 # 4. The document root directory (after the tests: a removed directory is not restored), only when ensure-website made
 #    it and it is empty.
-if [ "$DOCROOT_CREATED" = 1 ] && [[ "$DOCROOT" =~ $DOCROOT_RE ]]; then
+if [ "$DOCROOT_CREATED" = 1 ] && [ "$(hp_reg_get website "$HOSTN" link_root)" != 1 ] && [[ "$DOCROOT" =~ $DOCROOT_RE ]]; then
   HOME_REAL="$(realpath -- "$HOME_DIR")"
   TARGET="$(realpath -m -- "$HOME_DIR/$DOCROOT")"
   if [[ "$TARGET" == "$HOME_REAL"/* ]] && [ -d "$TARGET" ] && [ ! -L "$TARGET" ] && rmdir -- "$TARGET" 2>/dev/null; then

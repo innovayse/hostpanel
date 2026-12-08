@@ -7,6 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.12.5] - 2026-12-08
+
+Upgrade notes, read before upgrading:
+
+- No database migration and no configuration change; the production deploy is the usual rolling update.
+- Both fixes are in the SSH key agent. On every server with the agent, run the install command shown in the server's SSH settings (step 2) again: it updates the agent and its helpers in place and adds to the existing `agent.conf` the `[agent]` keys its profile defines that the file lacks. Values already in `agent.conf` are kept. `install.sh --check` warns about keys still missing.
+
 ### Fixed
 
 - SSH key agent, `ensure-website` with `link_root`: the link point is now the parent of the docroot's last component (`sites/live/current` for `sites/live/current/public`), the symlink the deploys switch with `ln -sfn` and `mv -T`. Only the directories above it are created. Before, the helper created the link point as a real directory and left only `public` uncreated, so the first deploy's `mv -T` failed. A symlink at the link point is accepted; a directory with content or a file there answers `website_conflict` and is untouched; an empty directory owned by the account of a website the agent registered with the same docroot (left by older agents) is removed so existing installs heal on the next call. `link_root` needs a docroot of at least two components. `remove-website` no longer removes a document root of a `link_root` website. To get the fix, run the install command shown in the server's SSH settings again.

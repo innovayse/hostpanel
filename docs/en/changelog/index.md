@@ -2,6 +2,18 @@
 
 What changed in each release, in short. The full list, with every fix, is in [CHANGELOG.md](https://github.com/innovayse/hostpanel/blob/main/CHANGELOG.md) and the [GitHub releases](https://github.com/innovayse/hostpanel/releases).
 
+## 0.12.5 (2026-12-08) {#v0-12-5}
+
+**Fixed**
+
+- SSH key agent, websites with a link root: the link point is now the parent of the docroot's last component (`sites/live/current` for `sites/live/current/public`), the symlink deploys switch. Before, the agent created it as a real directory, so the first deploy failed. An empty directory left there by older agents is removed on the next call, so existing sites heal; a directory with content is never touched. Removing such a website no longer removes the deployer's link.
+- SSH key agent installer: upgrading over an existing `agent.conf` now adds every `[agent]` key the server's profile defines that the file lacks, and prints the keys added; values already in the file are never changed. Before, a server upgraded to agent 1.9.0 with jail enrolment on failed every SSH key add ("jail_sections is empty"), breaking the customer SSH keys page and AI Sites. `install.sh --check` now warns when a key is missing.
+
+**Upgrade notes**
+
+- No database migration and no configuration change; the deploy is the usual rolling update.
+- Both fixes are in the SSH key agent. On every server with the agent, run the install command shown in the server's SSH settings (step 2) again: it updates the agent and its helpers in place and adds the missing `agent.conf` keys, keeping your values.
+
 ## 0.12.4 (2026-12-07) {#v0-12-4}
 
 **Fixed**

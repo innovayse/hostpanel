@@ -259,7 +259,7 @@ class MatrixTests:
 
     def test_remove_takes_back_only_what_ensure_made(self):
         before = self.all_files()
-        self.call(**self.site())
+        self.call(**self.site(docroot="sites/app/public"))
         self.assertEqual(self.call(**WEBSITE_REMOVE), {"v": 1, "ok": True, "changed": True})
         self.assertEqual(self.all_files(), before)
         self.assertTrue(os.path.isdir(os.path.join(self.home_root, "alice", "sites")))
@@ -298,7 +298,7 @@ class MatrixTests:
         self.assertEqual(os.stat(os.path.join(home, "sites")).st_mode & 0o7777, 0o755)
 
     def test_link_root_is_per_server(self):
-        self.call(**self.site())
+        self.call(**self.site(docroot="sites/app/public"))
         # The link point is left to the deployer; only its parent is made.
         self.assertFalse(os.path.lexists(os.path.join(self.home_root, "alice", "sites/app")))
         self.assertTrue(os.path.isdir(os.path.join(self.home_root, "alice", "sites")))
@@ -408,7 +408,7 @@ class SeveralPhpVersionsTests(GenericLinuxCase):
 
     def test_a_sibling_with_link_root_gives_the_shared_pool_the_opcache_lines(self):
         self.call(**self.site(hostname="a.example.com", docroot="sites/a", link_root=False))
-        self.call(**self.site(hostname="b.example.com", docroot="sites/b"))
+        self.call(**self.site(hostname="b.example.com", docroot="sites/b/public"))
         for line in OPCACHE_LINES:
             self.assertEqual(self.read(self.pool_path()).count(line), 1, line)
 

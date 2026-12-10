@@ -41,8 +41,8 @@ describe('LayoutCartButton', () => {
 
     const classes = wrapper.find('[data-testid="layout-cart-button"]').classes()
     expect(classes).toContain('h-10')
-    expect(classes).toContain('rounded-lg')
-    expect(classes).toContain('border-classic-border-strong')
+    expect(classes).toContain('rounded-[10px]')
+    expect(classes).toContain('border-rd-line-strong')
   })
 
   it('shows no badge while the cart is empty', () => {

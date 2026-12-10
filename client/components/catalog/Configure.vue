@@ -1,23 +1,27 @@
 <template>
-  <UiStack :gap="UiGap.None" class="bg-ui-page py-10 md:py-16" :class="ACCENT_CLASSIC_SCOPE_CLASS" data-testid="configure">
-    <UiContainer class="w-full">
-      <UiLink :to="localePath(SITE_PRODUCTS_PATH)" :tone="UiLinkTone.Muted" :underline="false" class="inline-flex items-center gap-2 text-sm mb-8" testid="configure-back">
-        <ArrowLeft :size="16" :stroke-width="2" />
-        {{ $t('common.backToProducts') }}
-      </UiLink>
+  <UiStack :gap="UiGap.None" class="rd-page relative overflow-hidden py-10 md:py-14" :class="ACCENT_CLASSIC_SCOPE_CLASS" data-testid="configure">
+    <UiDecor class="rd-float -right-20 top-10 h-80 w-80 rounded-full bg-rd-accent-soft blur-3xl" />
+    <UiContainer class="relative w-full">
+      <UiStack :direction="UiDirection.Row" wrap :align="UiCrossAlign.Center" justify="between" :gap="UiGap.Md" class="mb-8">
+        <UiLink :to="localePath(SITE_PRODUCTS_PATH)" :tone="UiLinkTone.Muted" :underline="false" class="group inline-flex items-center gap-2 text-sm" testid="configure-back">
+          <ArrowLeft :size="16" :stroke-width="2" class="transition-transform group-hover:-translate-x-1" />
+          {{ $t('common.backToProducts') }}
+        </UiLink>
+        <CheckoutOrderSteps v-if="trialDays === null" :current="0" class="w-full sm:w-auto sm:min-w-[560px]" />
+      </UiStack>
 
       <!-- Loading -->
       <UiAsideLayout v-if="pending" data-testid="configure-loading">
         <template #main>
           <UiStack :gap="UiGap.Md">
-            <UiSkeleton :shape="UiSkeletonShape.Block" :width="UiSkeletonWidth.Heading" class="h-8" />
-            <UiSkeleton :shape="UiSkeletonShape.Block" class="h-4" />
-            <UiSkeleton :shape="UiSkeletonShape.Block" :width="UiSkeletonWidth.ThreeQuarters" class="h-4" />
-            <UiSkeleton :shape="UiSkeletonShape.Block" class="h-48 mt-6" />
+            <UiSkeleton :shape="UiSkeletonShape.Block" :width="UiSkeletonWidth.Heading" class="rd-shimmer h-8" />
+            <UiSkeleton :shape="UiSkeletonShape.Block" class="rd-shimmer h-4" />
+            <UiSkeleton :shape="UiSkeletonShape.Block" :width="UiSkeletonWidth.ThreeQuarters" class="rd-shimmer h-4" />
+            <UiSkeleton :shape="UiSkeletonShape.Block" class="rd-shimmer mt-6 h-48 rounded-2xl" />
           </UiStack>
         </template>
         <template #aside>
-          <UiSkeleton :shape="UiSkeletonShape.Block" class="h-80" />
+          <UiSkeleton :shape="UiSkeletonShape.Block" class="rd-shimmer h-80 rounded-2xl" />
         </template>
       </UiAsideLayout>
 
@@ -31,27 +35,30 @@
         <!-- Product details -->
         <template #main>
           <UiStack :gap="UiGap.Xl">
-            <UiStack :gap="UiGap.None">
+            <UiBlock as="section" class="rd-hero rd-rise px-6 py-8 sm:px-8">
+              <UiBlock as="span" class="rd-grid-bg" aria-hidden="true" />
               <UiStack :direction="UiDirection.Row" :align="UiCrossAlign.Center" :gap="UiGap.Md" class="mb-4">
                 <UiAccent v-if="icon && color" :color="color">
-                  <UiAccentTile :icon="icon" />
+                  <UiAccentTile :icon="icon" class="rd-float shadow-accent-lift" />
                 </UiAccent>
                 <UiStack :gap="UiGap.None">
-                  <UiText :size="UiTextSize.Xs" :tone="UiTextTone.Muted" class="uppercase tracking-widest mb-1">{{ groupName }}</UiText>
-                  <UiHeading :level="UiHeadingLevel.H1" class="text-2xl md:text-3xl" data-testid="configure-product-name">{{ productName }}</UiHeading>
+                  <UiText :size="UiTextSize.Inherit" :tone="UiTextTone.Inherit" class="rd-eyebrow mb-1">{{ groupName }}</UiText>
+                  <UiHeading :level="UiHeadingLevel.H1" :size="UiHeadingSize.Bare" class="font-display text-2xl font-bold tracking-tight text-rd-text md:text-4xl" data-testid="configure-product-name">{{ productName }}</UiHeading>
                 </UiStack>
               </UiStack>
-              <UiText v-if="description" :tone="UiTextTone.Muted" class="leading-relaxed">
-                <UiText :as="UiTextTag.Span" :weight="UiTextWeight.Bold" :size="UiTextSize.Inherit">{{ productName }}</UiText> {{ description }}
+              <UiText v-if="description" :tone="UiTextTone.Inherit" class="leading-relaxed text-rd-muted">
+                <UiText :as="UiTextTag.Span" :weight="UiTextWeight.Bold" :size="UiTextSize.Inherit" :tone="UiTextTone.Inherit" class="text-rd-text">{{ productName }}</UiText> {{ description }}
               </UiText>
-            </UiStack>
+            </UiBlock>
 
             <!-- Features -->
-            <UiCard v-if="features.length > 0" data-testid="configure-features">
-              <UiHeading :level="UiHeadingLevel.H2" :size="UiHeadingSize.Label" class="mb-4 tracking-widest">{{ $t('configure.includedFeatures') }}</UiHeading>
-              <UiList :list-style="UiListStyle.Plain">
-                <UiListItem v-for="feature in features" :key="feature" class="flex items-center gap-2 text-sm">
-                  <CheckCircle :size="15" :stroke-width="2" class="text-status-cyan flex-shrink-0 [.tpl-classic_&]:text-classic-brand" />
+            <UiCard v-if="features.length > 0" :tone="UiCardTone.Bare" :padding="UiCardPadding.Lg" class="rd-card" data-testid="configure-features">
+              <UiHeading :level="UiHeadingLevel.H2" :size="UiHeadingSize.Bare" class="rd-eyebrow mb-4">{{ $t('configure.includedFeatures') }}</UiHeading>
+              <UiList :list-style="UiListStyle.Plain" class="grid gap-2 sm:grid-cols-2">
+                <UiListItem v-for="(feature, index) in features" :key="feature" class="flex items-center gap-2.5 rounded-lg px-2 py-1.5 text-sm text-rd-text animate-reveal-up motion-reduce:animate-none" :class="revealDelay(index * 50)">
+                  <UiStack :as="UiStackTag.Span" :direction="UiDirection.Row" :align="UiCrossAlign.Center" justify="center" :gap="UiGap.None" class="h-6 w-6 shrink-0 rounded-full bg-rd-ok/12">
+                    <CheckCircle :size="14" :stroke-width="2" class="text-rd-ok" />
+                  </UiStack>
                   {{ feature }}
                 </UiListItem>
               </UiList>
@@ -59,7 +66,7 @@
 
             <!-- Location: only for a product that lets the client choose one -->
             <UiStack v-if="locationsUnavailable || locations.length > 0" :gap="UiGap.None" data-testid="configure-locations">
-              <UiHeading :level="UiHeadingLevel.H2" :size="UiHeadingSize.Label" class="mb-3 tracking-widest">{{ $t('configure.chooseLocation') }}</UiHeading>
+              <UiHeading :level="UiHeadingLevel.H2" :size="UiHeadingSize.Bare" class="rd-eyebrow mb-3">{{ $t('configure.chooseLocation') }}</UiHeading>
               <UiAlert
                 v-if="locationsUnavailable"
                 :variant="UiAlertVariant.Warning"
@@ -70,8 +77,9 @@
                 <UiCard
                   v-for="location in locations"
                   :key="location.id"
+                  :tone="UiCardTone.Bare"
                   :padding="UiCardPadding.Sm"
-                  :class="[selectedLocation === location.id ? 'ring-2 ring-status-cyan/60 [.tpl-classic_&]:ring-1 [.tpl-classic_&]:ring-classic-brand [.tpl-classic_&]:border-classic-brand' : '', 'flex items-center justify-between cursor-pointer transition-all duration-200']"
+                  :class="[selectedLocation === location.id ? SELECTED_OPTION : IDLE_OPTION, OPTION_BASE]"
                   :data-testid="`configure-location-${location.id}`"
                   @click="emit('update:selectedLocation', location.id)"
                 >
@@ -91,7 +99,7 @@
 
             <!-- Licence address: only for a licence product, which is bound to the customer's server -->
             <UiStack v-if="requiresLicenceBinding" :gap="UiGap.None" data-testid="configure-licence">
-              <UiHeading :level="UiHeadingLevel.H2" :size="UiHeadingSize.Label" class="mb-3 tracking-widest">{{ $t('configure.licenceBinding.title') }}</UiHeading>
+              <UiHeading :level="UiHeadingLevel.H2" :size="UiHeadingSize.Bare" class="rd-eyebrow mb-3">{{ $t('configure.licenceBinding.title') }}</UiHeading>
               <UiInput
                 :model-value="licenceBinding"
                 :label="$t('configure.licenceBinding.label')"
@@ -106,7 +114,7 @@
 
             <!-- SSH key: only for a virtual server whose platform creates servers only with a key -->
             <UiStack v-if="requiresSshKey" :gap="UiGap.None" data-testid="configure-ssh-key">
-              <UiHeading :level="UiHeadingLevel.H2" :size="UiHeadingSize.Label" class="mb-3 tracking-widest">{{ $t('configure.sshKey.title') }}</UiHeading>
+              <UiHeading :level="UiHeadingLevel.H2" :size="UiHeadingSize.Bare" class="rd-eyebrow mb-3">{{ $t('configure.sshKey.title') }}</UiHeading>
               <UiTextarea
                 :model-value="sshPublicKey"
                 :label="$t('configure.sshKey.label')"
@@ -122,13 +130,14 @@
 
             <!-- Billing cycle: a free trial has none to choose -->
             <UiStack v-if="trialDays === null" :gap="UiGap.None">
-              <UiHeading :level="UiHeadingLevel.H2" :size="UiHeadingSize.Label" class="mb-3 tracking-widest">{{ $t('configure.chooseBillingCycle') }}</UiHeading>
+              <UiHeading :level="UiHeadingLevel.H2" :size="UiHeadingSize.Bare" class="rd-eyebrow mb-3">{{ $t('configure.chooseBillingCycle') }}</UiHeading>
               <UiStack :gap="UiGap.Xs">
                 <UiCard
                   v-for="option in cycles"
                   :key="option.cycle"
+                  :tone="UiCardTone.Bare"
                   :padding="UiCardPadding.Sm"
-                  :class="[selectedCycle === option.cycle ? 'ring-2 ring-status-cyan/60 [.tpl-classic_&]:ring-1 [.tpl-classic_&]:ring-classic-brand [.tpl-classic_&]:border-classic-brand' : '', 'flex items-center justify-between cursor-pointer transition-all duration-200']"
+                  :class="[selectedCycle === option.cycle ? SELECTED_OPTION : IDLE_OPTION, OPTION_BASE]"
                   :data-testid="`configure-cycle-${option.cycle}`"
                   @click="emit('update:selectedCycle', option.cycle)"
                 >
@@ -139,7 +148,7 @@
                     :label="option.label"
                     @update:model-value="emit('update:selectedCycle', option.cycle)"
                   />
-                  <UiText :as="UiTextTag.Span" :weight="UiTextWeight.Bold">{{ option.price }}</UiText>
+                  <UiText :as="UiTextTag.Span" :weight="UiTextWeight.Bold" :tone="UiTextTone.Inherit" :class="['font-display', selectedCycle === option.cycle ? 'rd-grad-text' : 'text-rd-text']">{{ option.price }}</UiText>
                 </UiCard>
               </UiStack>
             </UiStack>
@@ -148,9 +157,9 @@
 
         <!-- Order summary -->
         <template #aside>
-          <UiCard :padding="UiCardPadding.None" class="overflow-hidden" data-testid="configure-summary">
-            <UiStack :gap="UiGap.None" class="px-6 py-4 bg-surface-field border-b border-border [.tpl-classic_&]:border-classic-border [.tpl-classic_&]:bg-classic-surface-2">
-              <UiHeading :level="UiHeadingLevel.H2" :size="UiHeadingSize.Subsection">{{ $t('configure.orderSummary') }}</UiHeading>
+          <UiCard :tone="UiCardTone.Bare" :padding="UiCardPadding.None" class="rd-card rd-gradient-border rd-rise overflow-hidden shadow-[var(--rd-shadow-3)]" data-testid="configure-summary">
+            <UiStack :gap="UiGap.None" class="border-b border-rd-line bg-rd-surface-2 px-6 py-4">
+              <UiHeading :level="UiHeadingLevel.H2" :size="UiHeadingSize.Bare" class="font-display text-lg font-bold text-rd-text">{{ $t('configure.orderSummary') }}</UiHeading>
             </UiStack>
 
             <UiStack :gap="UiGap.Md" class="p-6">
@@ -159,7 +168,7 @@
                 <UiText :size="UiTextSize.Sm" :tone="UiTextTone.Muted" class="italic">{{ groupName }}</UiText>
               </UiStack>
 
-              <UiStack :gap="UiGap.Xs" class="pt-2 border-t border-border">
+              <UiStack :gap="UiGap.Xs" class="border-t border-rd-line pt-2">
                 <template v-if="trialDays === null">
                   <UiKeyValue :label="productName" :value="selectedPrice" />
                   <UiKeyValue :label="$t('configure.setupFees')" :value="setupFee" />
@@ -170,13 +179,13 @@
                 <UiKeyValue v-if="selectedLocationName" :label="$t('configure.location')" :value="selectedLocationName" data-testid="configure-summary-location" />
               </UiStack>
 
-              <UiStack v-if="trialDays !== null" :gap="UiGap.None" class="pt-3 border-t border-border">
-                <UiText :weight="UiTextWeight.Bold" data-testid="configure-trial-length">{{ $t('trial.length', { days: trialDays }) }}</UiText>
+              <UiStack v-if="trialDays !== null" :gap="UiGap.None" class="border-t border-rd-line pt-3">
+                <UiText :weight="UiTextWeight.Bold" :tone="UiTextTone.Inherit" class="rd-grad-text font-display text-xl" data-testid="configure-trial-length">{{ $t('trial.length', { days: trialDays }) }}</UiText>
                 <UiText :size="UiTextSize.Xs" :tone="UiTextTone.Muted">{{ $t('trial.nothingDue') }}</UiText>
               </UiStack>
 
-              <UiStack v-else :gap="UiGap.None" class="pt-3 border-t border-border">
-                <UiText :as="UiTextTag.Span" :size="UiTextSize.Inherit" :weight="UiTextWeight.Bold" class="text-2xl" data-testid="configure-total">{{ selectedPrice }}</UiText>
+              <UiStack v-else :gap="UiGap.None" class="border-t border-rd-line pt-3">
+                <UiText :key="selectedPrice" :as="UiTextTag.Span" :size="UiTextSize.Inherit" :weight="UiTextWeight.Bold" :tone="UiTextTone.Inherit" class="rd-pop rd-grad-text font-display text-3xl tracking-tight" data-testid="configure-total">{{ selectedPrice }}</UiText>
                 <UiText :size="UiTextSize.Xs" :tone="UiTextTone.Muted" class="text-right mt-0.5">{{ $t('configure.totalDueToday') }}</UiText>
               </UiStack>
 
@@ -184,16 +193,17 @@
               <UiAlert v-if="trialError" :variant="UiAlertVariant.Error" :title="trialError" data-testid="configure-trial-error" />
 
               <UiButton
-                :variant="UiButtonVariant.Primary"
+                :variant="UiButtonVariant.Bare"
                 :size="UiSize.Lg"
                 full-width
+                class="rd-btn-brand group rounded-xl font-semibold disabled:opacity-50 disabled:shadow-none"
                 :disabled="!canContinue"
                 :loading="starting"
                 :data-testid="trialDays === null ? 'configure-continue' : 'configure-start-trial'"
                 @click="emit('continue')"
               >
                 {{ trialDays === null ? $t('common.continue') : $t('trial.cta') }}
-                <ArrowRight :size="18" :stroke-width="2.5" class="ml-2" />
+                <ArrowRight :size="18" :stroke-width="2.5" class="ml-2 transition-transform group-hover:translate-x-1" />
               </UiButton>
             </UiStack>
           </UiCard>
@@ -220,7 +230,7 @@
  * Continue waits for one to be chosen; when they could not be read, Continue stays off with a notice.
  * A licence product asks for the IP address or host name of the server it is bound to, and Continue waits for it.
  */
-import { UiAlertVariant, UiButtonVariant, UiCardPadding, UiCrossAlign, UiDirection, UiGap, UiHeadingLevel, UiHeadingSize, UiLinkTone, UiListStyle, UiSize, UiSkeletonShape, UiSkeletonWidth, UiTextSize, UiTextTag, UiTextTone, UiTextWeight } from '~/utils/ui/enums'
+import { UiAlertVariant, UiButtonVariant, UiCardPadding, UiCardTone, UiCrossAlign, UiDirection, UiGap, UiHeadingLevel, UiHeadingSize, UiLinkTone, UiListStyle, UiSize, UiSkeletonShape, UiSkeletonWidth, UiStackTag, UiTextSize, UiTextTag, UiTextTone, UiTextWeight } from '~/utils/ui/enums'
 import { AlertCircle, ArrowLeft, ArrowRight, CheckCircle, HelpCircle } from 'lucide-vue-next'
 import type { PricingCycle } from '~/types/pricingcycle'
 import type { PricingCycleOption } from '~/types/pricingcycleoption'
@@ -228,6 +238,17 @@ import type { ProductLocation } from '~/types/productlocation'
 import { isEd25519PublicKey, looksLikePrivateKey, suggestedLabel } from '~/utils/sshKey'
 import { SITE_CONTACT_PATH, SITE_PRODUCTS_PATH } from '~/constants/siteRoutes'
 import { ACCENT_CLASSIC_SCOPE_CLASS } from '~/utils/ui/accent'
+import { revealDelay } from '~/utils/reveal'
+import CheckoutOrderSteps from '~/components/checkout/OrderSteps.vue'
+
+/** Shape and motion shared by every choosable option card (a location, a billing cycle). */
+const OPTION_BASE = 'rd-card flex cursor-pointer items-center justify-between transition-all duration-200 motion-reduce:transition-none'
+
+/** The chosen option: the brand-gradient hairline, the glow and a small lift. */
+const SELECTED_OPTION = 'rd-gradient-border -translate-y-0.5 shadow-[var(--rd-glow)]'
+
+/** An option not chosen: lifts and tints its edge on hover. */
+const IDLE_OPTION = 'hover:-translate-y-0.5 hover:border-rd-accent-edge'
 
 /** Props of Configure. */
 interface Props {

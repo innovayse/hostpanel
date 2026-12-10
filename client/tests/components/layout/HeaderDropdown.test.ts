@@ -66,7 +66,7 @@ describe('LayoutHeaderDropdown', () => {
     await wrapper.find('[data-testid="header-nav-support-trigger"]').trigger('click')
 
     for (const row of wrapper.findAll('[role="menuitem"]')) {
-      expect(row.classes()).toEqual(expect.arrayContaining(['group', 'min-h-[60px]', 'hover:bg-classic-surface-2', 'focus-visible:bg-classic-surface-2']))
+      expect(row.classes()).toEqual(expect.arrayContaining(['group', 'min-h-[60px]', 'hover:bg-rd-surface-2', 'focus-visible:bg-rd-surface-2']))
     }
   })
 
@@ -76,7 +76,7 @@ describe('LayoutHeaderDropdown', () => {
 
     expect(wrapper.find('[data-testid="header-nav-child-faq"]').attributes('aria-current')).toBe('page')
     expect(wrapper.find('[data-testid="header-nav-child-help"]').attributes('aria-current')).toBeUndefined()
-    expect(wrapper.find('[data-testid="header-nav-support-trigger"]').classes()).toEqual(expect.arrayContaining(['bg-classic-fill', 'text-classic-on-brand']))
+    expect(wrapper.find('[data-testid="header-nav-support-trigger"]').classes()).toEqual(expect.arrayContaining(['bg-rd-surface', 'text-rd-accent-ink']))
   })
 
   it('closes on Escape and gives focus back to the trigger', async () => {
@@ -111,6 +111,6 @@ describe('LayoutHeaderDropdown', () => {
   it('leaves the trigger idle when the parent says another entry is active, even if a child matches', () => {
     const wrapper = mountDropdown('/en/faq', false)
 
-    expect(wrapper.find('[data-testid="header-nav-support-trigger"]').classes()).not.toContain('bg-classic-fill')
+    expect(wrapper.find('[data-testid="header-nav-support-trigger"]').classes()).not.toContain('text-rd-accent-ink')
   })
 })

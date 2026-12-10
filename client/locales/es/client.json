@@ -87,8 +87,10 @@
       "signInRequired": "Una invitación la acepta la cuenta que ha iniciado sesión, por lo que primero debe iniciar sesión. Inicie sesión y volverá directamente aquí."
     },
     "dashboard": {
-      "title": "Panel",
-      "subtitle": "Resumen de su cuenta",
+      "greeting": "Bienvenido de nuevo, {name}",
+      "allClear": "Todo funciona. Ahora mismo no hay nada pendiente.",
+      "needsAttentionSingle": "Una cosa necesita tu atención.",
+      "needsAttentionMultiple": "{count} cosas necesitan tu atención.",
       "statActiveServices": "Servicios activos",
       "statDomains": "Dominios",
       "statUnpaidInvoices": "Facturas impagadas",
@@ -97,7 +99,7 @@
       "unpaidSingle": "Tiene 1 factura impagada",
       "unpaidMultiple": "Tiene {count} facturas impagadas",
       "unpaidSubtitle": "Realice el pago para evitar la interrupción del servicio.",
-      "activeServices": "Servicios activos",
+      "unpaidAction": "Pagar ahora",
       "recentInvoices": "Facturas recientes",
       "myDomains": "Mis dominios",
       "viewAll": "Ver todo",
@@ -495,8 +497,6 @@
         }
       },
       "sectionManage": "Gestionar",
-      "sectionActions": "Acciones",
-      "sectionQuickLinks": "Enlaces rápidos",
       "actionOpenPanel": "Abrir panel de control",
       "panelLoginTitle": "Iniciar sesión en el panel de control",
       "panelLoginIntro": "Este panel no puede iniciar su sesión automáticamente. Abra su página de inicio de sesión y use los datos siguientes.",
@@ -507,7 +507,6 @@
       "panelLoginNoPassword": "La contraseña no se muestra aquí. Use la contraseña que definió para la cuenta.",
       "actionOpenTicket": "Crear ticket",
       "linkWebmail": "Abrir webmail",
-      "whatToday": "¿Qué desea hacer hoy?",
       "quickViewInvoices": "Ver facturas",
       "passwordTitle": "Cambiar contraseña",
       "trial": {
@@ -574,7 +573,6 @@
       "invoiceStatus": "Estado",
       "nameservers": "Servidores de nombres",
       "sslInfo": "Información SSL",
-      "sslStatus": "Estado de SSL",
       "sslValid": "SSL válido detectado",
       "sslInvalid": "SSL no válido",
       "sslNotDetected": "No se detectó SSL",

@@ -1,28 +1,18 @@
 <template>
-  <UiStack :as="UiStackTag.Section" gap="none" class="relative py-12 md:py-28 bg-ui-page overflow-hidden [.tpl-classic_&]:border-b [.tpl-classic_&]:border-classic-border [.tpl-classic_&]:bg-classic-surface-2 [.tpl-classic_&]:py-10 md:[.tpl-classic_&]:py-14" data-testid="hosting-plan-hero">
-    <UiDecor class="inset-0">
-      <UiDecor class="inset-0 bg-gradient-to-br from-primary-500/10 via-transparent to-secondary-500/10" />
-      <UiDecor class="top-0 left-1/4 w-[500px] h-[500px] bg-primary-500/20 rounded-full blur-[150px] animate-blob" />
-      <UiDecor class="bottom-0 right-1/4 w-[400px] h-[400px] bg-secondary-500/20 rounded-full blur-[140px] animate-blob animation-delay-2000" />
-      <UiDecor class="inset-0 opacity-[0.02] pattern-grid-60" />
-      <UiDecor class="top-1/4 left-1/3 w-2 h-2 bg-primary-400/60 rounded-full animate-float [animation-delay:0.5s]" />
-      <UiDecor class="bottom-1/3 right-1/4 w-3 h-3 bg-secondary-500/50 rounded-full animate-float [animation-delay:1.5s]" />
-    </UiDecor>
-    <UiDecor class="top-0 right-0 w-48 h-48 border-r-2 border-t-2 border-secondary-500/30" />
-    <UiDecor class="bottom-0 left-0 w-48 h-48 border-l-2 border-b-2 border-primary-500/30" />
-
-    <UiContainer class="relative z-10 w-full">
-      <UiLink :to="localePath(SITE_HOSTING_PATH)" tone="muted" :underline="false" class="inline-flex items-center gap-2 mb-10" testid="hosting-plan-back">
-        <ArrowLeft :size="16" :stroke-width="2" />
+  <UiStack :as="UiStackTag.Section" gap="none" class="rd-page relative px-4 pt-8 sm:px-6 lg:px-8" data-testid="hosting-plan-hero">
+    <UiContainer class="rd-hero relative w-full px-6 py-10 sm:px-10 sm:py-14">
+      <UiBlock as="span" class="rd-grid-bg" aria-hidden="true" />
+      <UiLink :to="localePath(SITE_HOSTING_PATH)" tone="muted" :underline="false" class="group inline-flex items-center gap-2 mb-8 text-sm" testid="hosting-plan-back">
+        <ArrowLeft :size="16" :stroke-width="2" class="transition-transform group-hover:-translate-x-1" />
         {{ $t('hosting.backToPlans') }}
       </UiLink>
 
       <!-- Loading -->
       <UiStack v-if="pending" gap="md" data-testid="hosting-plan-loading">
-        <UiStack gap="none" class="w-48"><UiSkeleton shape="block" class="h-8" /></UiStack>
-        <UiStack gap="none" class="w-80 max-w-full"><UiSkeleton shape="block" class="h-16" /></UiStack>
-        <UiStack gap="none" class="w-96 max-w-full"><UiSkeleton shape="block" class="h-5" /></UiStack>
-        <UiStack gap="none" class="w-40 pt-4"><UiSkeleton shape="block" class="h-14" /></UiStack>
+        <UiBlock as="span" class="rd-shimmer block h-8 w-48" />
+        <UiBlock as="span" class="rd-shimmer block h-16 w-80 max-w-full" />
+        <UiBlock as="span" class="rd-shimmer block h-5 w-96 max-w-full" />
+        <UiBlock as="span" class="rd-shimmer mt-4 block h-14 w-40" />
       </UiStack>
 
       <!-- Not found -->
@@ -34,23 +24,28 @@
       <UiStack
         v-else
         gap="none"
-        class="animate-reveal-up motion-reduce:animate-none"
+        class="rd-rise"
       >
+        <UiBlock as="span" class="rd-eyebrow mb-3">{{ $t('rdCatalog.hosting.eyebrow') }}</UiBlock>
         <!-- There is no "popular" badge or tagline: `ProductDto` has no field for either. -->
-        <UiHeading :level="1" size="display" class="mb-4 leading-tight [.tpl-classic_&]:text-3xl [.tpl-classic_&]:font-semibold [.tpl-classic_&]:text-classic-ink md:[.tpl-classic_&]:text-4xl" data-testid="hosting-plan-name">{{ plan.name }}</UiHeading>
+        <UiHeading :level="1" size="display" class="mb-4 font-display !text-4xl !font-bold leading-tight tracking-tight md:!text-5xl" data-testid="hosting-plan-name"><UiBlock as="span" class="rd-grad-text">{{ plan.name }}</UiBlock></UiHeading>
 
         <!-- Summary parsed out of the description; interpolated, never HTML. -->
-        <UiText v-if="summary" tone="muted" size="lg" class="mb-8 max-w-[75ch] [.tpl-classic_&]:text-classic-muted" data-testid="hosting-plan-summary">{{ summary }}</UiText>
+        <UiText v-if="summary" tone="inherit" size="lg" class="mb-8 max-w-[75ch] text-rd-muted" data-testid="hosting-plan-summary">{{ summary }}</UiText>
 
         <UiStack direction="row" align="end" gap="lg" wrap>
           <!-- The price and its period share one text line so they sit on one baseline. -->
-          <UiText size="inherit" class="[.tpl-classic_&]:text-classic-ink">
-            <UiText :as="UiTextTag.Span" size="inherit" tone="inherit" weight="bold" class="text-5xl" data-testid="hosting-plan-price">{{ price }}</UiText>
-            <UiText :as="UiTextTag.Span" size="sm" tone="inherit" class="ml-1.5 text-text-muted [.tpl-classic_&]:text-classic-muted">{{ period }}</UiText>
+          <UiText size="inherit" tone="inherit" class="text-rd-text">
+            <Transition enter-active-class="rd-pop" mode="out-in">
+              <UiText :key="price" :as="UiTextTag.Span" size="inherit" tone="inherit" weight="bold" class="inline-block font-display text-5xl tracking-tight" data-testid="hosting-plan-price">{{ price }}</UiText>
+            </Transition>
+            <UiText :as="UiTextTag.Span" size="sm" tone="inherit" class="ml-1.5 text-rd-muted">{{ period }}</UiText>
           </UiText>
           <UiButton
-            variant="primary"
+            :variant="inCart ? 'secondary' : 'bare'"
             size="lg"
+            class="rounded-xl px-6"
+            :class="{ 'rd-btn-brand': !inCart }"
             data-testid="hosting-plan-order"
             @click="emit('order')"
           >

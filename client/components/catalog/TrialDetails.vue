@@ -1,47 +1,55 @@
 <template>
   <UiAccent :color="color">
     <!-- Features -->
-    <UiStack v-if="features.length > 0" :as="UiStackTag.Section" gap="none" :class="[brandFallback, ACCENT_CLASSIC_SCOPE_CLASS, 'py-16 bg-ui-surface [.tpl-classic_&]:bg-classic-surface-2 [.tpl-classic_&]:py-12']" data-testid="trial-features">
+    <UiStack v-if="features.length > 0" :as="UiStackTag.Section" gap="none" :class="[brandFallback, ACCENT_CLASSIC_SCOPE_CLASS, 'rd-page py-16']" data-testid="trial-features">
       <UiContainer class="w-full">
-        <UiHeading :level="2" class="text-center mb-10 [.tpl-classic_&]:font-semibold [.tpl-classic_&]:text-classic-ink">{{ $t('trial.featuresTitle', { product: name }) }}</UiHeading>
+        <UiHeading :level="2" size="bare" class="mb-10 text-center font-display text-3xl font-bold tracking-tight text-rd-text">{{ $t('trial.featuresTitle', { product: name }) }}</UiHeading>
         <UiGrid cols="1" gap="md" class="md:grid-cols-2">
           <UiCard
             v-for="(feature, index) in features"
             :key="index"
+            tone="bare"
             padding="sm"
-            class="flex items-center gap-3 animate-reveal-up motion-reduce:animate-none"
+            class="rd-card rd-lift flex items-center gap-3 animate-reveal-up motion-reduce:animate-none hover:border-accent-item-edge-medium"
             :class="revealDelay(index * 60)"
           >
-            <CheckCircle :size="18" :stroke-width="2" :class="[accent.text, 'flex-shrink-0']" />
-            <UiText :as="UiTextTag.Span" size="sm" tone="inherit" class="text-text-secondary">{{ feature }}</UiText>
+            <UiStack :as="UiStackTag.Span" direction="row" align="center" justify="center" gap="none" :class="[accent.tintStrong, 'h-8 w-8 shrink-0 rounded-full']">
+              <CheckCircle :size="16" :stroke-width="2" :class="accent.text" />
+            </UiStack>
+            <UiText :as="UiTextTag.Span" size="sm" tone="inherit" class="text-rd-text">{{ feature }}</UiText>
           </UiCard>
         </UiGrid>
       </UiContainer>
     </UiStack>
 
     <!-- Perks -->
-    <UiStack :as="UiStackTag.Section" gap="none" :class="[brandFallback, ACCENT_CLASSIC_SCOPE_CLASS, 'py-16 [.tpl-classic_&]:bg-classic-page [.tpl-classic_&]:py-12']" data-testid="trial-perks">
+    <UiStack :as="UiStackTag.Section" gap="none" :class="[brandFallback, ACCENT_CLASSIC_SCOPE_CLASS, 'rd-page pb-20 pt-4']" data-testid="trial-perks">
       <UiContainer class="w-full">
         <UiGrid cols="1" gap="lg" class="md:grid-cols-3">
           <UiCard
             v-for="(perk, index) in perks"
             :key="perk.key"
-            class="text-center animate-reveal-up motion-reduce:animate-none"
+            tone="bare"
+            padding="lg"
+            class="rd-card rd-lift group text-center animate-reveal-up motion-reduce:animate-none"
             :data-testid="`trial-perk-${perk.key}`"
             :class="revealDelay(index * 100)"
           >
-            <component :is="perk.icon" :size="32" :stroke-width="2" :class="[accent.text, 'mx-auto mb-3']" />
-            <UiText weight="semibold" class="mb-1">{{ $t(`trial.perks.${perk.key}.title`) }}</UiText>
-            <UiText size="sm" tone="subtle">{{ $t(`trial.perks.${perk.key}.desc`) }}</UiText>
+            <UiStack direction="row" align="center" justify="center" gap="none" :class="[accent.tintStrong, 'mx-auto mb-4 h-14 w-14 rounded-2xl transition-transform group-hover:-rotate-6 group-hover:scale-110 motion-reduce:transition-none']">
+              <component :is="perk.icon" :size="26" :stroke-width="2" :class="accent.text" />
+            </UiStack>
+            <UiText weight="semibold" tone="inherit" class="mb-1 text-rd-text">{{ $t(`trial.perks.${perk.key}.title`) }}</UiText>
+            <UiText size="sm" tone="inherit" class="text-rd-muted">{{ $t(`trial.perks.${perk.key}.desc`) }}</UiText>
           </UiCard>
         </UiGrid>
 
-        <UiStack gap="none" align="center" class="mt-12 text-center">
-          <UiAccentButton appearance="solid" :href="trialUrl" size="lg" data-testid="trial-cta-bottom">
-            <Rocket :size="20" :stroke-width="2" />
+        <UiStack gap="none" align="center" class="rd-promo mt-12 px-6 py-12 text-center">
+          <UiHeading :level="2" size="bare" class="mb-6 font-display text-2xl font-bold tracking-tight text-on-brand md:text-3xl">{{ $t('trial.title', { product: name }) }}</UiHeading>
+          <UiAccentButton appearance="solid" :href="trialUrl" size="lg" class="group shadow-accent-lift transition-transform hover:-translate-y-0.5" data-testid="trial-cta-bottom">
+            <Rocket :size="20" :stroke-width="2" class="transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
             {{ $t('trial.cta') }}
           </UiAccentButton>
-          <UiText size="sm" tone="subtle" class="mt-3">{{ $t('trial.noCc') }}</UiText>
+          <UiText size="sm" tone="inherit" class="mt-3 text-on-brand/75">{{ $t('trial.noCc') }}</UiText>
         </UiStack>
       </UiContainer>
     </UiStack>

@@ -1,7 +1,7 @@
 <template>
-  <UiStack gap="none" data-testid="contact-page">
+  <UiStack gap="none" class="rd-page" data-testid="contact-page">
     <!-- Hero Section -->
-    <UiPageHero
+    <MarketingPageHero
       :badge="t('contact.hero.badge')"
       :title="t('contact.hero.title')"
       :highlight="t('contact.hero.titleHighlight')"
@@ -14,12 +14,22 @@
       <UiSplit reverse gap="xl" class="w-full">
         <!-- Right: Contact Info -->
         <template #start>
-          <UiStack
-            gap="lg"
-            class="w-full min-w-0 animate-reveal-up motion-reduce:animate-none [.tpl-classic_&]:animate-none"
-          >
+          <UiStack gap="lg" class="w-full min-w-0">
+            <UiText :as="UiTextTag.Span" size="inherit" tone="inherit" class="rd-eyebrow">{{ t('rdHome.contact.channelsEyebrow') }}</UiText>
+
+            <!-- Nothing published yet: say so instead of an empty column -->
+            <UiEmptyState
+              v-if="!address && !contactEmail && !contactPhone && !workingHours && !channels.length && !mapSrc"
+              :icon="Mail"
+              :title="t('contact.info.contactMethods.title')"
+              :description="t('rdHome.contact.empty')"
+              class="rd-card"
+              data-testid="contact-info-empty"
+            />
+
             <!-- Office Info Card -->
-            <UiCard v-if="address" hover data-testid="contact-office">
+            <UiScrollReveal v-if="address" :step="0">
+            <UiCard tone="bare" class="rd-card rd-lift" data-testid="contact-office">
               <UiStack direction="row" align="start" gap="md">
                 <UiTile
                   :icon="Building2"
@@ -36,9 +46,11 @@
                 </UiStack>
               </UiStack>
             </UiCard>
+            </UiScrollReveal>
 
             <!-- Contact Methods; the whole card goes when the operator set none of its rows. -->
-            <UiCard v-if="contactEmail || contactPhone || workingHours" data-testid="contact-methods">
+            <UiScrollReveal v-if="contactEmail || contactPhone || workingHours" :step="1">
+            <UiCard tone="bare" class="rd-card" data-testid="contact-methods">
               <UiHeading :level="3" class="mb-4">
                 {{ t('contact.info.contactMethods.title') }}
               </UiHeading>
@@ -127,9 +139,11 @@
                 </UiStack>
               </UiStack>
             </UiCard>
+            </UiScrollReveal>
 
             <!-- The operator's own contact channels -->
-            <UiCard v-if="channels.length">
+            <UiScrollReveal v-if="channels.length" :step="2">
+            <UiCard tone="bare" class="rd-card">
               <UiHeading :level="3" class="mb-4">
                 {{ t('contact.info.quickConnect.title') }}
               </UiHeading>
@@ -143,14 +157,14 @@
                   tone="inherit"
                   :underline="false"
                   :title="channel.hint || undefined"
-                  class="group flex items-center justify-center gap-2 rounded-xl border border-primary-500/30 bg-primary-500/10 p-4 hover:border-primary-500/50 [.tpl-classic_&]:rounded-md [.tpl-classic_&]:border-classic-border [.tpl-classic_&]:bg-classic-surface-2 hover:[.tpl-classic_&]:border-classic-brand"
+                  class="rd-chip group min-h-[52px] justify-center rounded-xl p-4 transition-transform hover:-translate-y-0.5"
                   :testid="`contact-channel-${index}`"
                 >
                   <component
                     :is="CONTACT_CHANNEL_ICON_COMPONENTS[channel.icon]"
                     :size="24"
                     :stroke-width="2"
-                    class="text-primary-500 [.tpl-classic_&]:text-classic-brand"
+                    class="text-rd-accent"
                     aria-hidden="true"
                   />
                   <UiText :as="UiTextTag.Span" size="sm" weight="semibold">
@@ -162,21 +176,29 @@
                 </UiLink>
               </UiGrid>
             </UiCard>
+            </UiScrollReveal>
 
             <!-- Map widget -->
-            <UiEmbed v-if="mapSrc" :src="mapSrc" :title="t('contact.map.title')" data-testid="contact-map" />
+            <UiScrollReveal v-if="mapSrc" :step="3">
+              <UiEmbed :src="mapSrc" :title="t('contact.map.title')" data-testid="contact-map" />
+            </UiScrollReveal>
           </UiStack>
         </template>
 
         <!-- Left: Contact Form -->
         <template #end>
           <UiCard
+            tone="bare"
             padding="xl"
-            class="relative overflow-hidden animate-reveal-up motion-reduce:animate-none [.tpl-classic_&]:animate-none [.tpl-classic_&]:rounded-lg"
+            class="rd-card rd-gradient-border rd-rise relative overflow-hidden shadow-[var(--rd-shadow-3)]"
           >
-            <UiHeading :level="2" class="mb-6">
+            <UiText :as="UiTextTag.Span" size="inherit" tone="inherit" class="rd-eyebrow">{{ t('rdHome.contact.formEyebrow') }}</UiText>
+            <UiHeading :level="2" size="bare" class="mt-1 font-display text-2xl font-bold tracking-tight text-rd-text">
               {{ t('contact.form.title') }}
             </UiHeading>
+            <UiText size="sm" tone="inherit" class="mb-6 mt-1 text-rd-muted">
+              {{ t('rdHome.contact.formHint') }}
+            </UiText>
 
             <UiForm spacing="lg" data-testid="contact-form" @submit="handleSubmit">
               <!-- Name -->
@@ -257,11 +279,11 @@
                 :title="t('contact.form.submit')"
                 :aria-label="t('contact.form.submit')"
                 data-testid="contact-submit"
-                variant="primary"
+                variant="bare"
                 size="lg"
                 full-width
                 :loading="contactLoading"
-                class="hover:shadow-xl hover:shadow-primary-500/50 hover:[.tpl-classic_&]:shadow-none"
+                class="rd-btn-brand rounded-xl font-semibold"
               >
                 <Send v-if="!contactLoading" :size="18" :stroke-width="2" class="mr-2" />
                 {{ t('common.send') }}
@@ -309,10 +331,13 @@
 
 <script setup lang="ts">
 /**
- * Contact page with form and contact information
+ * Contact page with form and contact information, on the redesign's surfaces: a hero with drifting brand glows, the
+ * form on a gradient-edged card with the brand send button, and the operator's channels on cards that rise into place
+ * one after another. With no channel published the column says so instead of standing empty.
  */
 
 import { Send, Building2, Mail, Phone, Clock } from 'lucide-vue-next'
+import MarketingPageHero from '~/components/marketing/MarketingPageHero.vue'
 import { CONTACT_CHANNEL_ICON_COMPONENTS } from '~/utils/contactChannelIcon'
 import { ColorMode } from '~/types/colormode'
 import { APP_LOCALES } from '~/constants/appLocales'

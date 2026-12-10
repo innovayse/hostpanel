@@ -1,55 +1,67 @@
 <template>
-  <UiStack gap="lg" class="max-w-2xl">
-    <UiPageHeader
+  <UiStack gap="lg" class="max-w-3xl">
+    <UiPageHeroBand
       :title="$t('client.tickets.newTitle')"
       :description="$t('client.tickets.newSubtitle')"
+      :eyebrow="$t('rdPages.tickets.newEyebrow')"
+      :icon="LifeBuoy"
       :back-to="CLIENT_TICKETS_PATH"
       :back-label="$t('client.tickets.backTo')"
       back-testid="ticket-back"
-      class="!mb-0"
     />
 
-    <UiCard v-if="submitted" data-testid="ticket-success">
+    <UiCard v-if="submitted" class="relative overflow-hidden animate-rise" data-testid="ticket-success">
+      <UiDecor class="-top-24 left-1/2 h-56 w-56 -translate-x-1/2 rounded-full bg-status-green/20 blur-3xl" />
       <UiEmptyState :icon="CheckCircle" :title="$t('client.tickets.successTitle')" :description="$t('client.tickets.successSubtitle')">
-        <UiButton variant="primary" :to="CLIENT_TICKETS_PATH" data-testid="ticket-view-all">{{ $t('client.tickets.viewMyTickets') }}</UiButton>
+        <UiButton variant="primary" :to="CLIENT_TICKETS_PATH" class="shadow-glow-primary" data-testid="ticket-view-all">
+          <MessageSquare :size="16" :stroke-width="2" class="mr-2" />
+          {{ $t('client.tickets.viewMyTickets') }}
+        </UiButton>
       </UiEmptyState>
     </UiCard>
 
-    <UiCard v-else>
+    <UiCard v-else class="animate-rise [animation-delay:120ms]">
       <UiForm data-testid="ticket-new-form" :error="ticketError" spacing="lg" @submit="handleSubmit">
-        <UiSelect
-          v-model="form.departmentId"
-          :label="$t('client.tickets.deptLabel')"
-          :placeholder="$t('client.tickets.deptPlaceholder')"
-          :options="deptOptions"
-          :disabled="deptPending"
-          :error="fieldErrors.departmentId"
-          testid="ticket-department"
-          required
-        />
+        <UiGrid cols="2" gap="md">
+          <UiSelect
+            v-model="form.departmentId"
+            :label="$t('client.tickets.deptLabel')"
+            :placeholder="$t('client.tickets.deptPlaceholder')"
+            :options="deptOptions"
+            :disabled="deptPending"
+            :error="fieldErrors.departmentId"
+            testid="ticket-department"
+            required
+          />
 
-        <UiInput
-          v-model="form.subject"
-          :label="$t('client.tickets.subjectLabel')"
-          :placeholder="$t('client.tickets.subjectPlaceholder')"
-          testid="ticket-subject"
-          required
-        />
+          <UiInput
+            v-model="form.subject"
+            :label="$t('client.tickets.subjectLabel')"
+            :placeholder="$t('client.tickets.subjectPlaceholder')"
+            testid="ticket-subject"
+            required
+          />
+        </UiGrid>
 
         <ClientSupportTicketPriorityPicker v-model="form.priority" />
 
-        <UiTextarea
-          v-model="form.message"
-          :label="$t('client.tickets.messageLabel')"
-          :placeholder="$t('client.tickets.messagePlaceholder')"
-          :rows="6"
-          :resize="false"
-          testid="ticket-message"
-          required
-        />
+        <UiStack gap="xs">
+          <UiTextarea
+            v-model="form.message"
+            :label="$t('client.tickets.messageLabel')"
+            :placeholder="$t('client.tickets.messagePlaceholder')"
+            :rows="7"
+            :resize="false"
+            testid="ticket-message"
+            required
+          />
+          <UiText size="xs" tone="subtle" class="text-right tabular-nums" data-testid="ticket-message-count">
+            {{ $t('rdPages.tickets.characters', { count: form.message.length }) }}
+          </UiText>
+        </UiStack>
 
         <template #actions>
-          <UiButton variant="primary" type="submit" :loading="ticketLoading" full-width data-testid="ticket-submit">
+          <UiButton variant="primary" type="submit" :loading="ticketLoading" full-width class="shadow-glow-primary" data-testid="ticket-submit">
             <Send v-if="!ticketLoading" :size="16" :stroke-width="2" class="mr-2" />
             {{ $t('client.tickets.create') }}
           </UiButton>
@@ -61,15 +73,15 @@
 
 <script setup lang="ts">
 /**
- * New support ticket: department, subject, priority and message, sent through the support store.
- * A refusal is rendered from the store's `ticketError`; an accepted ticket swaps the form for a
- * confirmation.
+ * New support ticket: a hero, then department, subject, priority and message (with a running
+ * character count), sent through the support store. A refusal is rendered from the store's
+ * `ticketError`; an accepted ticket swaps the form for a glowing confirmation.
  *
  * The form keeps a short column (a width cap, an allowed exception: form fields are intrinsically
  * narrow, so this is not page layout; the page width itself comes from the shared container).
  */
 import { CLIENT_TICKETS_PATH } from '~/constants/clientRoutes'
-import { CheckCircle, Send } from 'lucide-vue-next'
+import { CheckCircle, LifeBuoy, MessageSquare, Send } from 'lucide-vue-next'
 import { useSupportStore } from '~/stores/support'
 import { SubmitOutcome } from '~/types/submitoutcome'
 import { TicketPriority } from '~/types/ticketpriority'

@@ -1,0 +1,42 @@
+{
+  "rdHome": {
+    "hero": {
+      "searchLabel": "Trouvez votre domaine"
+    },
+    "stats": {
+    },
+    "header": {
+    },
+    "footer": {
+      "eyebrow": "Prêts quand vous l'êtes",
+      "status": "État des systèmes"
+    },
+    "about": {
+      "badge": "À propos",
+      "storyEyebrow": "Notre histoire",
+      "ctaTitle": "Une question ?",
+      "ctaText": "Écrivez-nous, une vraie personne vous répondra.",
+      "ctaButton": "Nous contacter"
+    },
+    "contact": {
+      "formEyebrow": "Écrivez-nous",
+      "formHint": "Remplissez le formulaire, nous vous répondrons par e-mail.",
+      "channelsEyebrow": "Autres moyens de nous joindre",
+      "empty": "Les coordonnées ne sont pas encore publiées. Utilisez le formulaire, nous vous répondrons."
+    },
+    "status": {
+      "live": "En direct",
+      "checkedAt": "Vérifié à {time}",
+      "refresh": "Actualiser",
+      "retry": "Réessayer",
+      "averageUptime": "Disponibilité moyenne",
+      "componentsCount": "Composants surveillés",
+      "incidentsOpen": "Incidents ouverts",
+      "legendUp": "Opérationnel",
+      "legendDegraded": "Dégradé",
+      "legendDown": "Panne",
+      "legendNoData": "Aucune donnée",
+      "allClear": "Tout fonctionne normalement en ce moment."
+    }
+  }
+}

@@ -137,6 +137,12 @@ export default <Partial<Config>>{
           'edge-soft': 'color-mix(in srgb, var(--accent) 25%, transparent)',
           'edge-medium': 'color-mix(in srgb, var(--accent) 40%, transparent)',
         },
+        // Redesign tokens (values and the light/dark pairs in assets/css/redesign.css): text-rd-muted, border-rd-line,
+        // bg-rd-ok/12. Mixed against transparent, so the opacity modifier works on the full-value variables too.
+        rd: Object.fromEntries([
+          'bg', 'surface', 'surface-2', 'surface-3', 'line', 'line-strong', 'text', 'muted', 'faint', 'accent', 'accent-ink',
+          'accent-soft', 'accent-edge', 'primary', 'ok', 'warn', 'bad', 'info', 'promo-bg',
+        ].map(name => [name, `color-mix(in srgb, var(--rd-${name}) calc(<alpha-value> * 100%), transparent)`])),
         // Status colours are `r g b` triplets, so the opacity modifier works: border-status-red/20.
         'status-red': 'rgb(var(--status-red) / <alpha-value>)',
         'status-green': 'rgb(var(--status-green) / <alpha-value>)',
@@ -234,6 +240,8 @@ export default <Partial<Config>>{
         // tints on the dark theme, the saturated 600 shades on the light one. Reads the operator's
         // accent and primary, falling back to the original purple → blue.
         brand: 'var(--brand-grad)',
+        // The panel's own brand gradient (assets/css/ui.css): operator primary to operator accent, in every template.
+        'gradient-brand': 'var(--gradient-brand)',
         // The closing call-to-action card wash, also per colour mode.
         'cta-card': 'var(--cta-card)',
         glow1: 'radial-gradient(closest-side, var(--glow1), transparent)',
@@ -257,6 +265,9 @@ export default <Partial<Config>>{
         'elevation-popover': 'var(--elevation-popover)',
         'elevation-overlay': 'var(--elevation-overlay)',
         'elevation-footer': 'var(--elevation-footer)',
+        // The lift of a hovered card and the glow under the main action (assets/css/ui.css).
+        'elevation-hover': 'var(--elevation-hover)',
+        'glow-primary': 'var(--glow-primary)',
         panel: 'var(--sh)',
         // The glow around, and the lift under, an accent-coloured element (UiAccent).
         'accent-glow': '0 0 30px color-mix(in srgb, var(--accent) 20%, transparent)',
@@ -279,6 +290,24 @@ export default <Partial<Config>>{
         'nova-window': '0 28px 60px -30px rgb(0 0 0 / 0.55)',
         'nova-card': '0 24px 50px -30px rgb(0 0 0 / 0.5)',
       },
+      // Panel radii (assets/css/ui.css): rounded-control, rounded-card, rounded-panel, rounded-pill.
+      borderRadius: {
+        control: 'var(--radius-control)',
+        card: 'var(--radius-card)',
+        panel: 'var(--radius-panel)',
+        pill: 'var(--radius-pill)',
+      },
+      // Panel motion (assets/css/ui.css): duration-fast / base / slow and ease-out / ease-spring. Reduced motion
+      // shortens the durations at the token, so a class that names them needs no motion-reduce partner.
+      transitionDuration: {
+        fast: 'var(--duration-fast)',
+        base: 'var(--duration-base)',
+        slow: 'var(--duration-slow)',
+      },
+      transitionTimingFunction: {
+        out: 'var(--ease-out)',
+        spring: 'var(--ease-spring)',
+      },
       // Marketing motion. `float`, `blob` and `gradient` already exist in assets/styles/animations.css;
       // these are the section-level ones, kept here instead of in a scoped <style>.
       keyframes: {
@@ -298,6 +327,10 @@ export default <Partial<Config>>{
           '0%, 100%': { transform: 'translateY(0)', opacity: '1' },
           '50%': { transform: 'translateY(15px)', opacity: '0.2' },
         },
+        // Panel entrance: a short rise and fade, for cards and rows as they come into view.
+        rise: { '0%': { opacity: '0', transform: 'translateY(10px)' }, '100%': { opacity: '1', transform: 'translateY(0)' } },
+        // The halo of a live status dot.
+        ping: { '0%': { transform: 'scale(1)', opacity: '0.55' }, '80%, 100%': { transform: 'scale(3)', opacity: '0' } },
         'float-particle': {
           '0%, 100%': { transform: 'translate(0, 0)' },
           '33%': { transform: 'translate(30px, -20px)' },
@@ -313,6 +346,8 @@ export default <Partial<Config>>{
         flare: 'flare 1.5s ease-out infinite',
         'scroll-hint': 'scroll-hint 2s ease-in-out infinite',
         'float-particle': 'float-particle 10s ease-in-out infinite',
+        rise: 'rise var(--duration-slow) var(--ease-out) backwards',
+        ping: 'ping 2.2s var(--ease-out) infinite',
       },
       fontFamily: {
         // Each family reads the operator's typeface from :root first (see

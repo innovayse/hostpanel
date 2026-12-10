@@ -3,30 +3,43 @@
     <UiBackLink :to="CLIENT_TICKETS_PATH" :label="$t('client.tickets.backTo')" testid="ticket-back" />
 
     <UiStack v-if="pending">
-      <UiSkeleton shape="block" class="h-32" />
-      <UiSkeleton shape="block" class="h-48" />
+      <UiSkeleton shape="block" class="h-32 !rounded-panel" />
+      <UiSkeleton shape="block" class="h-28 w-3/4 self-end !rounded-panel" />
+      <UiSkeleton shape="block" class="h-28 w-3/4 !rounded-panel" />
     </UiStack>
 
-    <UiEmptyState v-else-if="error || !ticket" :icon="AlertCircle" :title="$t('client.tickets.notFound')" />
+    <UiCard v-else-if="error || !ticket" class="animate-rise">
+      <UiEmptyState :icon="AlertCircle" :title="$t('client.tickets.notFound')" :description="error || undefined">
+        <UiButton :to="CLIENT_TICKETS_PATH" variant="subtle" data-testid="ticket-not-found-back">
+          <ArrowLeft :size="16" :stroke-width="2" class="mr-2" />
+          {{ $t('client.tickets.backTo') }}
+        </UiButton>
+      </UiEmptyState>
+    </UiCard>
 
     <template v-else>
-      <UiCard data-testid="ticket-header">
-        <UiStack direction="row" justify="between" align="start" wrap>
-          <UiStack gap="xs" class="min-w-0">
-            <UiHeading :level="1" size="subsection">{{ ticket.subject }}</UiHeading>
-            <UiStack direction="row" align="center" gap="sm" wrap>
-              <UiText :as="UiTextTag.Span" size="xs" tone="subtle">{{ ticket.departmentName }}</UiText>
-              <UiText :as="UiTextTag.Span" size="xs" tone="subtle">·</UiText>
-              <UiText :as="UiTextTag.Span" size="xs" tone="subtle">{{ formatDateTime(ticket.createdAt) }}</UiText>
-              <UiText :as="UiTextTag.Span" size="xs" tone="subtle">·</UiText>
-              <UiText :as="UiTextTag.Span" size="xs" tone="subtle" class="capitalize">{{ ticket.priority }}</UiText>
+      <UiHeroFrame data-testid="ticket-header">
+        <UiStack direction="row" justify="between" align="start" wrap gap="md">
+          <UiStack direction="row" align="center" class="min-w-0">
+            <UiTile :icon="MessageSquare" size="xl" class="rounded-card bg-gradient-brand text-on-brand shadow-glow-primary" />
+            <UiStack gap="xs" class="min-w-0">
+              <UiHeading :level="1" size="section" class="break-words font-display tracking-tight">{{ ticket.subject }}</UiHeading>
+              <UiStack direction="row" align="center" gap="sm" wrap>
+                <UiText :as="UiTextTag.Span" size="xs" tone="subtle" class="font-mono">#{{ ticket.id }}</UiText>
+                <UiText :as="UiTextTag.Span" size="xs" tone="subtle">·</UiText>
+                <UiText :as="UiTextTag.Span" size="xs" tone="subtle">{{ ticket.departmentName }}</UiText>
+                <UiText :as="UiTextTag.Span" size="xs" tone="subtle">·</UiText>
+                <UiText :as="UiTextTag.Span" size="xs" tone="subtle">{{ formatDateTime(ticket.createdAt) }}</UiText>
+                <UiBadge size="sm" rounded class="capitalize">{{ ticket.priority }}</UiBadge>
+              </UiStack>
             </UiStack>
           </UiStack>
           <ClientStatusBadge :status="ticket.status" />
         </UiStack>
-      </UiCard>
+      </UiHeroFrame>
 
-      <UiStack data-testid="ticket-thread">
+      <!-- The conversation: the client's own messages on the right, staff answers on the left. -->
+      <UiBlock class="flex flex-col gap-4" data-testid="ticket-thread">
         <ClientSupportTicketMessage
           :author="authorName"
           :date="formatDateTime(ticket.createdAt)"
@@ -34,20 +47,34 @@
           :badge="$t('client.tickets.you')"
         />
         <ClientSupportTicketMessage
-          v-for="reply in replies"
+          v-for="(reply, index) in replies"
           :key="reply.id"
           :author="replyAuthor(reply)"
           :date="formatDateTime(reply.createdAt)"
           :message="reply.message"
           :badge="reply.isStaffReply ? $t('client.tickets.staff') : undefined"
           :staff="reply.isStaffReply"
+          :class="riseClass(index + 1)"
         />
-      </UiStack>
+        <!-- While staff owe an answer, a quiet typing line says the ticket is with them. -->
+        <UiBadge
+          v-if="ticket.status !== TicketStatus.Closed && !lastIsStaff"
+          rounded
+          class="gap-2 self-start animate-rise"
+          data-testid="ticket-waiting"
+        >
+          <UiTypingDots :label="$t('rdPages.ticket.waiting')" class="!py-0" />
+          {{ $t('rdPages.ticket.waiting') }}
+        </UiBadge>
+      </UiBlock>
 
-      <UiCard v-if="ticket.status !== TicketStatus.Closed">
-        <UiHeading :level="2" size="subsection" class="mb-4">{{ $t('client.tickets.addReply') }}</UiHeading>
+      <UiCard v-if="ticket.status !== TicketStatus.Closed" class="sticky bottom-4 z-10 border-primary-500/20 shadow-elevation-overlay animate-rise">
+        <UiStack direction="row" align="center" gap="sm" class="mb-3">
+          <UiTile :icon="Reply" :tone="UiTone.Primary" size="md" />
+          <UiHeading :level="2" size="subsection">{{ $t('client.tickets.addReply') }}</UiHeading>
+        </UiStack>
         <UiForm
-data-testid="ticket-reply-form"
+          data-testid="ticket-reply-form"
           :error="replyError"
           :success="replySuccess ? $t('client.tickets.replySent') : undefined"
           spacing="md"
@@ -62,7 +89,7 @@ data-testid="ticket-reply-form"
             required
           />
           <template #actions>
-            <UiButton variant="primary" type="submit" :loading="replyLoading" data-testid="ticket-reply-submit">
+            <UiButton variant="primary" type="submit" :loading="replyLoading" class="shadow-glow-primary" data-testid="ticket-reply-submit">
               <Send v-if="!replyLoading" :size="16" :stroke-width="2" class="mr-2" />
               {{ $t('common.reply') }}
             </UiButton>
@@ -70,11 +97,14 @@ data-testid="ticket-reply-form"
         </UiForm>
       </UiCard>
 
-      <UiCard v-else padding="sm" data-testid="ticket-closed-notice">
-        <UiText size="sm" tone="subtle" class="text-center">
-          {{ $t('client.tickets.closedNotice') }}
-          <UiLink tone="primary" data-testid="ticket-new-link" :to="CLIENT_TICKET_NEW_PATH" :underline="false">{{ $t('client.tickets.create') }}</UiLink>
-        </UiText>
+      <UiCard v-else padding="sm" class="border-dashed" data-testid="ticket-closed-notice">
+        <UiStack direction="row" align="center" justify="center" gap="sm" wrap>
+          <Lock :size="16" :stroke-width="2" class="text-text-muted" aria-hidden="true" />
+          <UiText size="sm" tone="subtle" class="text-center">
+            {{ $t('client.tickets.closedNotice') }}
+            <UiLink tone="primary" data-testid="ticket-new-link" :to="CLIENT_TICKET_NEW_PATH" :underline="false">{{ $t('client.tickets.create') }}</UiLink>
+          </UiText>
+        </UiStack>
       </UiCard>
     </template>
   </UiStack>
@@ -82,19 +112,22 @@ data-testid="ticket-reply-form"
 
 <script setup lang="ts">
 /**
- * One support ticket: its header, the conversation and, while the ticket is open, a reply form.
- * The ticket is read through the support store; the reply flags and refusal sentence are the
- * store's too.
+ * One support ticket: a hero with its subject, number, department, date, priority and status, the
+ * conversation as chat bubbles (the client's own on the right, staff answers on the left), a quiet
+ * "waiting for support" line while staff owe an answer and, while the ticket is open, a reply form
+ * that stays in reach at the bottom of the screen. The ticket is read through the support store;
+ * the reply flags and refusal sentence are the store's too.
  */
 import { CLIENT_TICKETS_PATH, CLIENT_TICKET_NEW_PATH } from '~/constants/clientRoutes'
-import { AlertCircle, Send } from 'lucide-vue-next'
+import { AlertCircle, ArrowLeft, Lock, MessageSquare, Reply, Send } from 'lucide-vue-next'
+import { riseClass } from '~/utils/ui/rowMotion'
 import { useSupportStore } from '~/stores/support'
 import type { TicketReply } from '~/types/ticketreply'
 import { SubmitOutcome } from '~/types/submitoutcome'
 import { TicketStatus } from '~/types/ticketstatus'
 import { nameOrUnknown } from '~/utils/displayFallback'
 import { formatDateTime } from '~/utils/formatDate'
-import { UiTextTag } from '~/utils/ui/enums'
+import { UiTextTag, UiTone } from '~/utils/ui/enums'
 
 definePageMeta({ layout: 'client', middleware: 'client-auth' })
 
@@ -136,6 +169,9 @@ const error = computed(() => supportStore.ticketReadError)
 
 /** The replies of the thread, oldest first. */
 const replies = computed(() => ticket.value?.replies ?? [])
+
+/** Whether the last word in the thread is staff's, so nobody is waiting on them. */
+const lastIsStaff = computed(() => replies.value.at(-1)?.isStaffReply ?? false)
 
 /** Submission state of the reply form; the store owns the loading flag and the refusal. */
 const { replyLoading, replyError } = storeToRefs(supportStore)

@@ -1,0 +1,73 @@
+{
+  "rdService": {
+    "hero": {
+      "since": "seit {date}"
+    },
+    "tabs": {
+      "new": "Neu"
+    },
+    "tools": {
+      "title": "Werkzeuge",
+      "subtitle": "Das Wichtigste mit einem Klick",
+      "panelHint": "Dateien, Datenbanken, E-Mail und mehr",
+      "webmailHint": "E-Mail Ihrer Domain lesen",
+      "passwordHint": "Neues Panel-Passwort setzen",
+      "sshHint": "Schlüssel für sicheren Zugang",
+      "dns": "DNS und Domain",
+      "dnsHint": "Einträge, Nameserver, Verlängerung",
+      "planHint": "Tarif wechseln",
+      "invoicesHint": "Rechnungen dieses Dienstes",
+      "ticketHint": "Unser Team antwortet schnell",
+      "cancelHint": "Diesen Dienst beenden"
+    },
+    "kpi": {
+      "unlimited": "unbegrenzt",
+      "noData": "keine Daten",
+      "used": "bisher genutzt",
+      "noDataHint": "Der Server hat noch nichts gemeldet",
+      "security": "Sicherheit",
+      "sslMissing": "keins",
+      "sslValid": "gültig",
+      "sslInvalid": "ungültig",
+      "sslUntil": "Gültig bis {date}",
+      "sslNone": "Kein Zertifikat für die Domain gefunden",
+      "renewal": "Nächste Verlängerung",
+      "days": "Tage",
+      "renewsOn": "Verlängert am {date}",
+      "noRenewal": "Noch kein Verlängerungsdatum"
+    },
+    "chart": {
+      "title": "Ressourcennutzung",
+      "updated": "Aktualisiert {date}",
+      "emptyTitle": "Noch keine Nutzung gemeldet",
+      "emptyBody": "Speicher und Traffic erscheinen hier, sobald der Server sie meldet, meist innerhalb eines Tages nach der Aktivierung.",
+      "of": "von {limit}"
+    },
+    "plugin": {
+      "badge": "Erweiterung"
+    },
+    "page": {
+      "notFoundBody": "Er wurde vielleicht entfernt oder gehört zu einem anderen Konto."
+    },
+    "list": {
+      "emptyBody": "Bestellen Sie einen Hosting-Tarif, dann erscheint er hier, bereit zur Verwaltung.",
+      "filterLabel": "Dienste nach Status filtern",
+      "search": "Name, Domain oder Server suchen",
+      "viewLabel": "Listenansicht",
+      "viewCards": "Karten",
+      "viewRows": "Zeilen",
+      "noMatch": "Keine Treffer",
+      "noMatchBody": "Kein Dienst passt zu Filter und Suche.",
+      "clear": "Filter zurücksetzen",
+      "colService": "Dienst",
+      "statAll": "Alle Dienste",
+      "statActive": "Aktiv",
+      "statAttention": "Brauchen Aufmerksamkeit",
+      "statEnded": "Beendet",
+      "filterAll": "Alle",
+      "filterActive": "Aktiv",
+      "filterAttention": "Brauchen Aufmerksamkeit",
+      "filterEnded": "Beendet"
+    }
+  }
+}

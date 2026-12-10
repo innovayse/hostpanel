@@ -87,8 +87,10 @@
       "signInRequired": "An invitation is accepted by the account that is signed in, so this link needs you signed in first. Sign in and you will come straight back here."
     },
     "dashboard": {
-      "title": "Dashboard",
-      "subtitle": "Overview of your account",
+      "greeting": "Welcome back, {name}",
+      "allClear": "Everything is running. Nothing needs you right now.",
+      "needsAttentionSingle": "One thing needs your attention.",
+      "needsAttentionMultiple": "{count} things need your attention.",
       "statActiveServices": "Active Services",
       "statDomains": "Domains",
       "statUnpaidInvoices": "Unpaid Invoices",
@@ -97,7 +99,7 @@
       "unpaidSingle": "You have 1 unpaid invoice",
       "unpaidMultiple": "You have {count} unpaid invoices",
       "unpaidSubtitle": "Please pay to avoid service interruption.",
-      "activeServices": "Active Services",
+      "unpaidAction": "Pay now",
       "recentInvoices": "Recent Invoices",
       "myDomains": "My Domains",
       "viewAll": "View all",
@@ -495,8 +497,6 @@
         }
       },
       "sectionManage": "Manage",
-      "sectionActions": "Actions",
-      "sectionQuickLinks": "Quick Links",
       "actionOpenPanel": "Open control panel",
       "panelLoginTitle": "Sign in to the control panel",
       "panelLoginIntro": "This panel cannot sign you in automatically. Open its sign in page and use the details below.",
@@ -507,7 +507,6 @@
       "panelLoginNoPassword": "The password is not shown here. Use the password you set for the account.",
       "actionOpenTicket": "Create ticket",
       "linkWebmail": "Open webmail",
-      "whatToday": "What would you like to do today?",
       "quickViewInvoices": "View invoices",
       "passwordTitle": "Change Password",
       "trial": {
@@ -574,7 +573,6 @@
       "invoiceStatus": "Status",
       "nameservers": "Nameservers",
       "sslInfo": "SSL Information",
-      "sslStatus": "SSL Status",
       "sslValid": "Valid SSL Detected",
       "sslInvalid": "SSL Not Valid",
       "sslNotDetected": "No SSL Detected",

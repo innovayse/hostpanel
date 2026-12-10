@@ -26,6 +26,8 @@
     "chatCopyCode": "Copy code",
     "openUrlBlocked": "This browser blocked the new tab. Allow pop-ups for this site and try again.",
     "openUrlRefused": "The plugin answered with an address that cannot be opened.",
-    "chatWriting": "Writing a reply"
+    "chatWriting": "Writing a reply",
+    "previewAddress": "Page address",
+    "previewSelect": "Select an element"
   }
 }

@@ -1,0 +1,95 @@
+{
+  "rdShell": {
+    "nav": {
+      "groups": {
+        "overview": "Vue d’ensemble",
+        "services": "Mes services",
+        "apps": "Applications",
+        "billing": "Facturation",
+        "help": "Aide",
+        "account": "Compte"
+      },
+      "collapse": "Réduire le menu",
+      "expand": "Déplier le menu",
+      "main": "Menu principal"
+    },
+    "search": {
+      "trigger": "Chercher un service, une facture, un domaine ou une action…",
+      "title": "Recherche rapide",
+      "placeholder": "Saisissez une rubrique ou une action",
+      "empty": "Aucun résultat pour « {query} ».",
+      "pages": "Rubriques",
+      "actions": "Actions",
+      "hint": "↑↓ pour choisir · Entrée pour ouvrir · Échap pour fermer"
+    },
+    "topbar": {
+      "order": "Commander",
+      "notifications": "Notifications",
+      "noNotifications": "Tout est calme. Rien ne vous attend.",
+      "unpaid": "Factures impayées : {count}",
+      "openTickets": "Tickets ouverts : {count}",
+      "setup": "Services à configurer : {count}",
+      "expiring": "Domaines qui expirent bientôt : {count}"
+    },
+    "dashboard": {
+      "greetingNoName": "Bon retour.",
+      "servicesOnline": "Services en ligne : {count}",
+      "nextCharge": "prochain renouvellement le {date}",
+      "noServicesYet": "Pas encore de services : votre première commande commence ici",
+      "healthTitle": "Services en ligne",
+      "healthHint": "{online} sur {total} en marche",
+      "healthNone": "Rien à surveiller pour l’instant",
+      "attention": "Demande votre attention",
+      "services": "Mes services",
+      "allServices": "Tous les services",
+      "quickActions": "Actions rapides",
+      "quick": {
+        "orderHosting": "Commander un hébergement",
+        "registerDomain": "Enregistrer un domaine",
+        "newTicket": "Écrire au support",
+        "addFunds": "Ajouter des fonds",
+        "invoices": "Mes factures",
+        "account": "Paramètres du compte"
+      },
+      "usage": {
+        "disk": "Disque",
+        "bandwidth": "Trafic",
+        "unlimited": "Illimité",
+        "noUsage": "Aucune donnée d’utilisation pour l’instant"
+      },
+      "renews": "Renouvellement le {date}",
+      "perCycle": "par période",
+      "credit": {
+        "title": "Solde",
+        "noHistory": "Aucun mouvement pour l’instant"
+      },
+      "activity": {
+        "title": "Ce qui s’est passé",
+        "all": "Factures",
+        "invoicePaid": "Facture #{id} payée",
+        "invoiceIssued": "Facture #{id} émise",
+        "ticket": "Ticket : {subject}",
+        "serviceOrdered": "{name} commandé",
+        "empty": "Rien ne s’est encore passé. Vos commandes, paiements et tickets apparaîtront ici."
+      },
+      "promo": {
+        "eyebrow": "Domaines",
+        "title": "Votre prochain domaine est à une recherche",
+        "body": "Vérifiez un nom, enregistrez-le en une minute et reliez-le à votre hébergement, depuis ici.",
+        "live": "La recherche se fait pendant la saisie"
+      },
+      "loadFailed": "Une partie du tableau de bord n’a pas pu être chargée.",
+      "retry": "Réessayer"
+    },
+    "auth": {
+      "eyebrow": "Espace client",
+      "headline": "Tout ce que vous hébergez,",
+      "headlineAccent": "au même endroit",
+      "lead": "Services, domaines, factures et support : gérez tout depuis un tableau de bord serein.",
+      "pointServices": "État et usage de chaque service en direct",
+      "pointBilling": "Factures, crédit et paiements en un clic",
+      "pointSupport": "Un support qui répond, jour et nuit",
+      "secure": "Connexion chiffrée"
+    }
+  }
+}

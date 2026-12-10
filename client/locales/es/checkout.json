@@ -37,7 +37,6 @@
       "registration": "Registro",
       "transfer": "Transferencia"
     },
-    "secureCheckout": "Pago seguro",
     "identifyPrompt": "¿Cómo debemos identificarle?",
     "choosePayment": "Seleccione su forma de pago preferida",
     "gatewayKinds": {

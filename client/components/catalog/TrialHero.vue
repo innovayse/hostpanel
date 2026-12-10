@@ -1,39 +1,52 @@
 <template>
   <UiAccent :color="color">
-    <UiStack :as="UiStackTag.Section" gap="none" :class="[brandFallback, ACCENT_CLASSIC_SCOPE_CLASS, 'relative py-20 md:py-32 overflow-hidden [.tpl-classic_&]:border-b [.tpl-classic_&]:border-classic-border [.tpl-classic_&]:bg-classic-surface-2 [.tpl-classic_&]:py-14 md:[.tpl-classic_&]:py-16']" data-testid="trial-hero">
-      <UiDecor class="inset-0">
-        <UiDecor :class="[accent.tintStrong, 'top-0 right-1/4 w-[500px] h-[500px] rounded-full blur-[140px] animate-blob']" />
-        <UiDecor class="bottom-0 left-1/3 w-[400px] h-[400px] bg-status-cyan/10 rounded-full blur-[130px] animate-blob animation-delay-2000" />
-      </UiDecor>
+    <UiStack :as="UiStackTag.Section" gap="none" :class="[brandFallback, ACCENT_CLASSIC_SCOPE_CLASS, 'rd-page relative overflow-hidden px-4 pt-8 sm:px-6 lg:px-8']" data-testid="trial-hero">
+      <UiContainer class="relative z-10 w-full">
+        <UiBlock as="section" class="rd-hero px-6 py-14 text-center sm:px-10 md:py-20">
+          <UiBlock as="span" class="rd-grid-bg" aria-hidden="true" />
+          <UiDecor :class="[accent.tintStrong, 'rd-float left-1/2 top-10 h-64 w-64 -translate-x-1/2 rounded-full blur-3xl']" />
 
-      <UiContainer class="relative z-10 w-full text-center">
-        <UiAccentTile :icon="icon" size="xl" class="mx-auto mb-6" />
+          <UiReveal class="relative flex flex-col items-center">
+            <UiStack gap="none" class="relative mb-6">
+              <UiDecor :class="[accent.tintStrong, 'inset-0 scale-150 rounded-3xl blur-2xl']" />
+              <UiAccentTile :icon="icon" size="xl" class="rd-float relative shadow-accent-lift" />
+            </UiStack>
 
-        <UiStack :as="UiStackTag.Span" direction="row" align="center" gap="xs" :class="[accent.borderSoft, accent.tint, 'mx-auto w-fit px-4 py-2 mb-6 rounded-full border backdrop-blur-sm [.tpl-classic_&]:rounded-md [.tpl-classic_&]:border-0 [.tpl-classic_&]:bg-classic-brand-soft [.tpl-classic_&]:backdrop-blur-none']">
-          <Zap :size="14" :stroke-width="2" :class="accent.text" />
-          <UiText :as="UiTextTag.Span" size="sm" weight="medium" tone="muted">{{ $t('trial.badge') }}</UiText>
-        </UiStack>
+            <UiStack :as="UiStackTag.Span" direction="row" align="center" gap="xs" class="rd-chip mb-6 !text-rd-text">
+              <UiBlock as="span" :class="[accent.text, 'rd-live-dot']" aria-hidden="true" />
+              <Zap :size="14" :stroke-width="2" :class="accent.text" />
+              {{ $t('trial.badge') }}
+            </UiStack>
 
-        <UiHeading :level="1" size="display" class="mb-4 leading-tight [.tpl-classic_&]:text-3xl [.tpl-classic_&]:font-semibold [.tpl-classic_&]:text-classic-ink md:[.tpl-classic_&]:text-4xl" data-testid="trial-title">
-          {{ $t('trial.title', { product: name }) }}
-        </UiHeading>
-        <UiText tone="muted" size="lg" class="mb-10 max-w-[75ch] mx-auto [.tpl-classic_&]:text-classic-muted">{{ $t('trial.subtitle') }}</UiText>
+            <UiHeading
+              :level="1"
+              size="bare"
+              class="mb-4 font-display text-4xl font-bold leading-[1.1] tracking-tight text-rd-text md:text-6xl"
+              data-testid="trial-title"
+            >
+              {{ $t('trial.title', { product: name }) }}
+            </UiHeading>
+            <UiText tone="inherit" size="lg" class="mx-auto mb-10 max-w-[75ch] text-rd-muted">{{ $t('trial.subtitle') }}</UiText>
+          </UiReveal>
 
-        <UiStack align="center" justify="center" class="sm:flex-row">
-          <UiAccentButton appearance="solid" :href="trialUrl" size="lg" data-testid="trial-cta">
-            <Rocket :size="20" :stroke-width="2" />
-            {{ $t('trial.cta') }}
-          </UiAccentButton>
+          <UiReveal :step="2" class="relative flex flex-col items-center justify-center gap-3 sm:flex-row">
+            <UiAccentButton appearance="solid" :href="trialUrl" size="lg" class="group shadow-accent-lift transition-transform hover:-translate-y-0.5" data-testid="trial-cta">
+              <Rocket :size="20" :stroke-width="2" class="transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
+              {{ $t('trial.cta') }}
+            </UiAccentButton>
 
-          <UiAccentButton appearance="outline" size="lg" :to="localePath(learnMoreUrl)" data-testid="trial-learn-more">
-            {{ $t('common.learnMore') }}
-          </UiAccentButton>
-        </UiStack>
+            <UiAccentButton appearance="outline" size="lg" :to="localePath(learnMoreUrl)" data-testid="trial-learn-more">
+              {{ $t('common.learnMore') }}
+            </UiAccentButton>
+          </UiReveal>
 
-        <UiText size="sm" tone="subtle" class="mt-4 flex items-center justify-center gap-2">
-          <ShieldCheck :size="16" :stroke-width="2" class="text-status-green [.tpl-classic_&]:text-classic-brand" />
-          {{ $t('trial.noCc') }}
-        </UiText>
+          <UiReveal :step="3" class="relative mt-6 flex flex-wrap items-center justify-center gap-2">
+            <UiStack :as="UiStackTag.Span" direction="row" align="center" gap="xs" class="rd-chip">
+              <ShieldCheck :size="15" :stroke-width="2" class="text-rd-ok" />
+              {{ $t('trial.noCc') }}
+            </UiStack>
+          </UiReveal>
+        </UiBlock>
       </UiContainer>
     </UiStack>
   </UiAccent>
@@ -41,12 +54,13 @@
 
 <script setup lang="ts">
 /**
- * Hero of the trial page: the product's mark, a badge, the title, the trial and learn-more calls
- * to action and the "no credit card" note, all painted in the product's own accent colour.
+ * Hero of the trial page in the redesigned storefront look: a lifted hero panel with the faded grid and a glow in the
+ * product's own accent colour, the product's floating mark, a live "trial" chip, the title, the trial and learn-more
+ * calls to action and the "no credit card" chip. Everything rises in on draw.
  */
 import { Rocket, ShieldCheck, Zap } from 'lucide-vue-next'
 import { ACCENT_BRAND_CLASS, ACCENT_CLASSES, ACCENT_CLASSIC_SCOPE_CLASS, isAccentColor } from '~/utils/ui/accent'
-import { UiStackTag, UiTextTag } from '~/utils/ui/enums'
+import { UiStackTag } from '~/utils/ui/enums'
 
 /** Props of TrialHero. */
 interface Props {

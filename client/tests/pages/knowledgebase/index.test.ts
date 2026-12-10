@@ -203,8 +203,9 @@ describe('pages/knowledgebase/index', () => {
 
     const wrapper = await mountRenderedPage(Page, ROOT)
 
-    expect(wrapper.find('[data-testid="kb-categories"]').findAll('[data-testid="ui-skeleton"]')).toHaveLength(4)
-    expect(wrapper.find('[data-testid="kb-articles"]').findAll('[data-testid="ui-skeleton"]')).toHaveLength(5)
+    // Six placeholder cards and five placeholder rows, each drawn as a tile and two lines.
+    expect(wrapper.find('[data-testid="kb-categories"]').findAll('[data-testid="ui-skeleton"]')).toHaveLength(6 * 3)
+    expect(wrapper.find('[data-testid="kb-articles"]').findAll('[data-testid="ui-skeleton"]')).toHaveLength(5 * 3)
   })
 
   it('shows the read failure with a retry instead of the empty text, and reads again on retry', async () => {

@@ -152,9 +152,9 @@ describe('LayoutHeader', () => {
     vi.stubGlobal('useRoute', () => ({ params: {}, query: {}, path: CLOUD_SERVERS_PAGE, fullPath: CLOUD_SERVERS_PAGE, hash: '', meta: {} }))
     const wrapper = await mountHeader()
 
-    expect(wrapper.find('[data-testid="header-nav-hosting-trigger"]').classes()).toContain('text-classic-on-brand')
+    expect(wrapper.find('[data-testid="header-nav-hosting-trigger"]').classes()).toContain('text-rd-accent-ink')
     expect(wrapper.find('[data-testid="header-nav-products"]').attributes('aria-current')).toBeUndefined()
-    expect(wrapper.find('[data-testid="header-nav-products"]').classes()).not.toContain('text-classic-on-brand')
+    expect(wrapper.find('[data-testid="header-nav-products"]').classes()).not.toContain('text-rd-accent-ink')
   })
 
   it('offers the light/dark switch and the cart in both the desktop and the small-screen bar', async () => {
@@ -170,8 +170,8 @@ describe('LayoutHeader', () => {
     for (const testid of ['theme-toggle', 'layout-cart-button']) {
       const classes = wrapper.find(`[data-testid="${testid}"]`).classes()
       expect(classes).toContain('h-10')
-      expect(classes).toContain('rounded-lg')
-      expect(classes).toContain('border-classic-border-strong')
+      expect(classes).toContain('rounded-[10px]')
+      expect(classes).toContain('border-rd-line-strong')
     }
     expect(wrapper.find('[data-testid="language-switcher"]').exists()).toBe(true)
     expect(wrapper.find('[data-testid="currency-switcher"]').exists()).toBe(true)

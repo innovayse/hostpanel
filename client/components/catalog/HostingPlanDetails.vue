@@ -1,37 +1,37 @@
 <template>
-  <UiStack :as="UiStackTag.Section" gap="none" class="py-8 md:py-20 bg-ui-surface relative overflow-hidden [.tpl-classic_&]:bg-classic-page md:[.tpl-classic_&]:py-12" data-testid="hosting-plan-details">
-    <UiDecor class="inset-0">
-      <UiDecor class="inset-0 bg-gradient-to-r from-secondary-500/5 via-transparent to-primary-500/5" />
-      <UiDecor class="top-1/3 left-1/4 w-[400px] h-[400px] bg-primary-500/10 rounded-full blur-[130px] animate-blob animation-delay-4000" />
-      <UiDecor class="bottom-1/4 right-1/4 w-[350px] h-[350px] bg-secondary-500/10 rounded-full blur-[120px] animate-blob" />
-      <UiDecor class="top-0 left-1/3 w-px h-full bg-gradient-to-b from-transparent via-primary-500/10 to-transparent" />
-      <UiDecor class="top-0 right-1/3 w-px h-full bg-gradient-to-b from-transparent via-secondary-500/10 to-transparent" />
-      <UiDecor class="inset-0 opacity-[0.015] pattern-grid-60" />
-    </UiDecor>
-    <UiDecor class="top-0 right-0 w-48 h-48 border-r-2 border-t-2 border-secondary-500/25" />
-    <UiDecor class="bottom-0 left-0 w-48 h-48 border-l-2 border-b-2 border-primary-500/25" />
+  <UiStack :as="UiStackTag.Section" gap="none" class="rd-page relative overflow-hidden py-10 md:py-16" data-testid="hosting-plan-details">
+    <UiDecor class="rd-float left-1/4 top-1/3 h-72 w-72 rounded-full bg-rd-accent-soft blur-3xl" />
 
     <UiContainer class="relative z-10 w-full">
       <UiStack gap="lg">
         <!-- Billing cycles -->
         <UiCard
           v-if="cycles.length"
-          :title="$t('hosting.billingCycles')"
+          tone="bare"
+          padding="xl"
           data-testid="hosting-plan-cycles"
-          class="animate-reveal-up motion-reduce:animate-none"
+          class="rd-card animate-reveal-up motion-reduce:animate-none"
         >
-          <UiGrid cols="2" gap="sm" class="md:grid-cols-3 lg:grid-cols-6">
+          <UiText :as="UiTextTag.Span" size="inherit" tone="inherit" class="rd-eyebrow">{{ $t('hosting.billingCycles') }}</UiText>
+          <UiGrid cols="2" gap="sm" class="mt-4 md:grid-cols-3 lg:grid-cols-6">
             <UiButton
               v-for="option in cycles"
               :key="option.cycle"
-              :variant="selectedCycle === option.cycle ? 'outline' : 'subtle'"
+              variant="bare"
               full-width
+              :aria-pressed="selectedCycle === option.cycle"
+              :class="[
+                'rounded-xl border px-3 py-3 transition-all duration-200 motion-reduce:transition-none',
+                selectedCycle === option.cycle
+                  ? 'rd-gradient-border -translate-y-0.5 shadow-[var(--rd-glow)]'
+                  : 'border-rd-line bg-rd-surface-2 hover:-translate-y-0.5 hover:border-rd-accent-edge',
+              ]"
               :data-testid="`hosting-plan-cycle-${option.cycle}`"
               @click="emit('update:selectedCycle', option.cycle)"
             >
               <UiStack :as="UiStackTag.Span" gap="none" align="center">
-                <UiText :as="UiTextTag.Span" size="xs" weight="semibold" tone="inherit">{{ option.label }}</UiText>
-                <UiText :as="UiTextTag.Span" weight="bold" tone="inherit" class="mt-1">{{ option.price }}</UiText>
+                <UiText :as="UiTextTag.Span" size="xs" weight="semibold" tone="inherit" class="text-rd-muted">{{ option.label }}</UiText>
+                <UiText :as="UiTextTag.Span" weight="bold" tone="inherit" :class="['mt-1 font-display', selectedCycle === option.cycle ? 'rd-grad-text' : 'text-rd-text']">{{ option.price }}</UiText>
               </UiStack>
             </UiButton>
           </UiGrid>
@@ -40,21 +40,24 @@
         <!-- Features -->
         <UiCard
           v-if="features.length"
+          tone="bare"
           padding="xl"
           data-testid="hosting-plan-features"
-          class="animate-reveal-up motion-reduce:animate-none"
+          class="rd-card animate-reveal-up motion-reduce:animate-none"
           :class="revealDelay(100)"
         >
-          <UiHeading :level="2" size="subsection" class="text-xl mb-6">{{ $t('hosting.includedFeatures') }}</UiHeading>
+          <UiHeading :level="2" size="bare" class="mb-6 font-display text-2xl font-bold tracking-tight text-rd-text">{{ $t('hosting.includedFeatures') }}</UiHeading>
           <UiGrid :as="UiGridTag.Ul" cols="1" gap="sm" class="md:grid-cols-2">
             <UiListItem
               v-for="(feature, index) in features"
               :key="feature"
-              class="flex items-center gap-3 animate-reveal-up motion-reduce:animate-none"
+              class="flex items-center gap-3 rounded-xl border border-rd-line bg-rd-surface-2 px-4 py-3 transition-colors hover:border-rd-accent-edge animate-reveal-up motion-reduce:animate-none"
               :class="revealDelay(index * 50)"
             >
-              <CheckCircle :size="16" :stroke-width="2" class="text-primary-600 dark:text-primary-400 flex-shrink-0 [.tpl-classic_&]:text-classic-brand" />
-              <UiText :as="UiTextTag.Span" size="sm" tone="inherit">{{ feature }}</UiText>
+              <UiStack :as="UiStackTag.Span" direction="row" align="center" justify="center" gap="none" class="h-7 w-7 shrink-0 rounded-full bg-rd-ok/12">
+                <CheckCircle :size="16" :stroke-width="2" class="text-rd-ok" />
+              </UiStack>
+              <UiText :as="UiTextTag.Span" size="sm" tone="inherit" class="text-rd-text">{{ feature }}</UiText>
             </UiListItem>
           </UiGrid>
         </UiCard>
@@ -67,15 +70,16 @@
           :class="revealDelay(200)"
         >
           <UiButton
-            variant="primary"
+            variant="bare"
             size="lg"
+            class="rd-btn-brand rounded-xl px-8 font-semibold"
             data-testid="hosting-plan-order-bottom"
             @click="emit('order')"
           >
             <ShoppingCart :size="20" :stroke-width="2" class="mr-2" />
             {{ inCart ? $t('hosting.inCart') : $t('hosting.orderNow') }}
           </UiButton>
-          <UiText size="sm" tone="subtle" class="mt-3">
+          <UiText size="sm" tone="inherit" class="mt-3 text-rd-muted">
             <Lock :size="12" :stroke-width="2" class="inline mr-1" />
             {{ $t('cart.secureCheckout') }}
           </UiText>

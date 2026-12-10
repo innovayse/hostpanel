@@ -1,0 +1,550 @@
+/*
+ * Redesign layer of the client portal (`rd-*`): the tokens, surfaces and motion the new shell, dashboard and the other
+ * redesigned screens share. Only adds: no existing class or token changes meaning here, so a screen not redesigned yet
+ * renders exactly as before.
+ *
+ * Colours follow the operator's brand (`--brand-primary-*`, `--brand-accent-*` from plugins/brand-tokens.ts) with the
+ * stock values as fallbacks, so a rebranded install keeps its own colours in the new look. Light values sit on `:root`,
+ * dark ones on `.dark` (the class the colour-mode plugin sets from the visitor's choice or `prefers-color-scheme`).
+ *
+ * Every animation reads `--rd-motion` (1 normally, 0 under reduced motion) or is switched off in the reduced-motion
+ * block at the end, so nothing loops for a reader who asked for less motion.
+ */
+:root {
+  /* Surfaces of the redesigned screens: the page, a card, two quieter steps and the hairlines between them. */
+  --rd-bg: #f5f6fa;
+  --rd-surface: #ffffff;
+  --rd-surface-2: #f0f2f8;
+  --rd-surface-3: #e8ebf3;
+  --rd-line: #e3e6ef;
+  --rd-line-strong: #d3d8e4;
+
+  /* Text: body, supporting and faint (captions, eyebrows). */
+  --rd-text: #0c1120;
+  --rd-muted: #566077;
+  --rd-faint: #6f788d;
+
+  /* The one accent (the operator's primary), its soft tint and the text drawn on it. */
+  --rd-accent: rgb(var(--brand-primary-600, 3 105 161));
+  --rd-accent-ink: rgb(var(--brand-primary-700, 7 89 133));
+  --rd-accent-soft: rgb(var(--brand-primary-500, 2 119 182) / 0.1);
+  --rd-accent-edge: rgb(var(--brand-primary-500, 2 119 182) / 0.35);
+
+  /* The operator's primary at its middle step, the same in both modes: the base of the brand glows and edges. */
+  --rd-primary: rgb(var(--brand-primary-500, 2 119 182));
+
+  /* Brand gradient for brand moments only (the logo mark, the hero word, a featured card): primary → accent. */
+  --rd-grad-from: rgb(var(--brand-primary-400, 56 189 248));
+  --rd-grad-via: rgb(var(--brand-primary-600, 3 105 161));
+  --rd-grad-to: rgb(var(--brand-accent-500, 168 85 247));
+  --rd-grad: linear-gradient(135deg, var(--rd-grad-from) 0%, var(--rd-grad-via) 50%, var(--rd-grad-to) 100%);
+  --rd-grad-soft: linear-gradient(135deg, rgb(var(--brand-primary-400, 56 189 248) / 0.12), rgb(var(--brand-accent-500, 168 85 247) / 0.12));
+
+  /* Status fills for meters, edges and dots. */
+  --rd-ok: #12a150;
+  --rd-warn: #c77a06;
+  --rd-bad: #d63a3a;
+  --rd-info: #0b84c6;
+
+  /* Depth: resting, lifted, floating, and the brand glow under a featured element. */
+  --rd-shadow-1: 0 1px 2px rgb(16 24 40 / 0.05);
+  --rd-shadow-2: 0 1px 2px rgb(16 24 40 / 0.04), 0 8px 24px -8px rgb(16 24 40 / 0.12);
+  --rd-shadow-3: 0 2px 4px rgb(16 24 40 / 0.04), 0 24px 48px -16px rgb(30 27 75 / 0.22);
+  --rd-glow: 0 8px 24px -8px rgb(var(--brand-accent-500, 168 85 247) / 0.55);
+
+  /* Glass: the translucent fill of the sticky top bar and floating panels. */
+  --rd-glass: rgb(245 246 250 / 0.78);
+  --rd-glass-card: rgb(255 255 255 / 0.7);
+  --rd-glass-edge: rgb(255 255 255 / 0.7);
+
+  /* The deep promo card (always dark, in both modes). */
+  --rd-promo-bg: #141043;
+
+  /* Shell geometry. */
+  --rd-sidebar-w: 252px;
+  --rd-sidebar-w-collapsed: 76px;
+  --rd-topbar-h: 64px;
+
+  /* Radii and curves. */
+  --rd-r-lg: 16px;
+  --rd-r: 12px;
+  --rd-r-sm: 8px;
+  --rd-ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --rd-ease-spring: cubic-bezier(0.34, 1.4, 0.64, 1);
+}
+
+.dark {
+  --rd-bg: #090b12;
+  --rd-surface: #10131c;
+  --rd-surface-2: #161a25;
+  --rd-surface-3: #1d2230;
+  --rd-line: #222838;
+  --rd-line-strong: #2e3547;
+  --rd-text: #e9ecf4;
+  --rd-muted: #9ba4b9;
+  --rd-faint: #7c8499;
+  --rd-accent: rgb(var(--brand-primary-400, 56 189 248));
+  --rd-accent-ink: rgb(var(--brand-primary-300, 125 211 252));
+  --rd-accent-soft: rgb(var(--brand-primary-400, 56 189 248) / 0.14);
+  --rd-accent-edge: rgb(var(--brand-primary-400, 56 189 248) / 0.4);
+  --rd-ok: #34d07c;
+  --rd-warn: #f0a63a;
+  --rd-bad: #f16b6b;
+  --rd-info: #45b6ef;
+  --rd-shadow-1: 0 1px 2px rgb(0 0 0 / 0.4);
+  --rd-shadow-2: 0 1px 2px rgb(0 0 0 / 0.3), 0 10px 30px -10px rgb(0 0 0 / 0.6);
+  --rd-shadow-3: 0 30px 60px -20px rgb(0 0 0 / 0.75);
+  --rd-glow: 0 8px 28px -8px rgb(var(--brand-accent-400, 192 132 252) / 0.55);
+  --rd-glass: rgb(9 11 18 / 0.72);
+  --rd-glass-card: rgb(16 19 28 / 0.66);
+  --rd-glass-edge: rgb(255 255 255 / 0.06);
+}
+
+/* ── Page ─────────────────────────────────────────────────────────────────────────────────────────────── */
+
+/* The page behind the redesigned shell: the quiet base with two soft brand glows in the top corners. */
+.rd-page {
+  background-color: var(--rd-bg);
+  background-image:
+    radial-gradient(60rem 28rem at 100% -10%, rgb(var(--brand-accent-500, 168 85 247) / 0.07), transparent 70%),
+    radial-gradient(48rem 24rem at 0% -10%, rgb(var(--brand-primary-400, 56 189 248) / 0.07), transparent 70%);
+  color: var(--rd-text);
+}
+
+/* A soft white glow for an ornament on the dark promo surfaces. */
+.rd-glow-light {
+  background: radial-gradient(closest-side, rgb(255 255 255 / 0.16), transparent);
+}
+
+/* ── Text ─────────────────────────────────────────────────────────────────────────────────────────────── */
+
+/* Text painted with the brand gradient. */
+.rd-grad-text {
+  background: var(--rd-grad);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+/* Small uppercase caption above a heading or a figure. */
+.rd-eyebrow {
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--rd-faint);
+}
+
+/* Keyboard key hint (⌘K). */
+.rd-kbd {
+  font-family: ui-monospace, 'JetBrains Mono', monospace;
+  font-size: 11px;
+  line-height: 1;
+  padding: 3px 6px;
+  border-radius: 6px;
+  border: 1px solid var(--rd-line);
+  background: var(--rd-surface-2);
+  color: var(--rd-muted);
+}
+
+/* ── Surfaces ─────────────────────────────────────────────────────────────────────────────────────────── */
+
+/* The redesigned card: surface, hairline, large radius, resting depth. */
+.rd-card {
+  position: relative;
+  background: var(--rd-surface);
+  border: 1px solid var(--rd-line);
+  border-radius: var(--rd-r-lg);
+  box-shadow: var(--rd-shadow-1);
+}
+
+/* A card that lifts when hovered or focused. */
+.rd-lift {
+  transition: transform 0.25s var(--rd-ease), box-shadow 0.25s var(--rd-ease), border-color 0.25s var(--rd-ease);
+}
+
+.rd-lift:hover,
+.rd-lift:focus-visible {
+  transform: translateY(-2px);
+  box-shadow: var(--rd-shadow-2);
+  border-color: var(--rd-line-strong);
+}
+
+/* A hairline drawn with the brand gradient instead of the grey one. */
+.rd-gradient-border {
+  border: 1px solid transparent;
+  background: linear-gradient(var(--rd-surface), var(--rd-surface)) padding-box, var(--rd-grad) border-box;
+}
+
+/* Frosted glass: the sticky top bar and floating panels. */
+.rd-glass {
+  background: var(--rd-glass);
+  -webkit-backdrop-filter: saturate(1.4) blur(12px);
+  backdrop-filter: saturate(1.4) blur(12px);
+}
+
+/* A frosted card that sits on a gradient or a picture. */
+.rd-glass-card {
+  background: var(--rd-glass-card);
+  border: 1px solid var(--rd-glass-edge);
+  -webkit-backdrop-filter: saturate(1.3) blur(10px);
+  backdrop-filter: saturate(1.3) blur(10px);
+}
+
+/* Soft spotlight that follows the pointer (the component writes --rd-mx / --rd-my). */
+.rd-spot {
+  overflow: hidden;
+}
+
+.rd-spot::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0;
+  border-radius: inherit;
+  transition: opacity 0.3s var(--rd-ease);
+  background: radial-gradient(260px circle at var(--rd-mx, 50%) var(--rd-my, 50%), rgb(var(--brand-accent-500, 168 85 247) / 0.1), transparent 70%);
+}
+
+.rd-spot:hover::after {
+  opacity: 1;
+}
+
+/* Hero panel: a lifted surface with a slowly drifting brand glow and a faded grid in its corner. */
+.rd-hero {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  border-radius: 20px;
+  background: var(--rd-surface);
+  border: 1px solid var(--rd-line);
+  box-shadow: var(--rd-shadow-2);
+}
+
+.rd-hero::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  top: -45%;
+  right: -10%;
+  width: 640px;
+  height: 440px;
+  pointer-events: none;
+  background:
+    radial-gradient(closest-side, rgb(var(--brand-accent-500, 168 85 247) / 0.2), transparent 70%),
+    radial-gradient(closest-side at 70% 60%, rgb(var(--brand-primary-400, 56 189 248) / 0.18), transparent 70%);
+  filter: blur(10px);
+  animation: rd-drift 14s ease-in-out infinite alternate;
+}
+
+/* The faded grid laid over a hero corner. */
+.rd-grid-bg {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  opacity: 0.55;
+  background-image: linear-gradient(var(--rd-line) 1px, transparent 1px), linear-gradient(90deg, var(--rd-line) 1px, transparent 1px);
+  background-size: 32px 32px;
+  -webkit-mask-image: radial-gradient(ellipse at 85% 0%, #000 10%, transparent 60%);
+  mask-image: radial-gradient(ellipse at 85% 0%, #000 10%, transparent 60%);
+}
+
+/* The deep brand promo card: two coloured glows on a dark ground with a fading dot pattern; white text in both modes. */
+.rd-promo {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  color: #fff;
+  border-radius: 18px;
+  box-shadow: var(--rd-shadow-3);
+  background:
+    radial-gradient(120% 140% at 100% 0%, rgb(var(--brand-accent-500, 168 85 247)) 0%, transparent 55%),
+    radial-gradient(120% 140% at 0% 100%, rgb(var(--brand-primary-500, 2 119 182)) 0%, transparent 55%),
+    var(--rd-promo-bg);
+}
+
+.rd-promo::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background-image: radial-gradient(rgb(255 255 255 / 0.18) 1px, transparent 1px);
+  background-size: 18px 18px;
+  -webkit-mask-image: linear-gradient(160deg, #000, transparent 70%);
+  mask-image: linear-gradient(160deg, #000, transparent 70%);
+}
+
+/* ── Controls ─────────────────────────────────────────────────────────────────────────────────────────── */
+
+/* A filled brand-gradient action with a sheen that sweeps across it now and then. */
+.rd-btn-brand {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  background: var(--rd-grad);
+  color: #fff;
+  box-shadow: var(--rd-glow);
+  transition: transform 0.15s var(--rd-ease), box-shadow 0.2s var(--rd-ease), filter 0.2s;
+}
+
+.rd-btn-brand:hover {
+  filter: brightness(1.06);
+  box-shadow: 0 10px 30px -8px rgb(var(--brand-accent-500, 168 85 247) / 0.7);
+}
+
+.rd-btn-brand:active {
+  transform: scale(0.97);
+}
+
+.rd-btn-brand::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  transform: translateX(-120%);
+  background: linear-gradient(100deg, transparent 30%, rgb(255 255 255 / 0.35) 50%, transparent 70%);
+  animation: rd-sheen 3.6s var(--rd-ease) infinite 1.2s;
+}
+
+/* A pill-shaped shortcut (quick actions). */
+.rd-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 36px;
+  padding: 0 14px;
+  border-radius: 999px;
+  border: 1px solid var(--rd-line);
+  background: var(--rd-surface);
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--rd-muted);
+  transition: border-color 0.2s, color 0.2s, background 0.2s, transform 0.15s var(--rd-ease);
+}
+
+.rd-chip:hover {
+  border-color: var(--rd-accent-edge);
+  color: var(--rd-accent);
+  background: var(--rd-accent-soft);
+}
+
+.rd-chip:active {
+  transform: scale(0.97);
+}
+
+/* ── Navigation ───────────────────────────────────────────────────────────────────────────────────────── */
+
+/* The gradient bar that slides along the sidebar's edge to the active link; the sidebar writes --rd-ink-top / --rd-ink-h. */
+.rd-nav-ink {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 3px;
+  height: var(--rd-ink-h, 0);
+  transform: translateY(var(--rd-ink-top, 0));
+  border-radius: 0 3px 3px 0;
+  background: var(--rd-grad);
+  box-shadow: 0 0 12px rgb(var(--brand-accent-500, 168 85 247) / 0.55);
+  pointer-events: none;
+  transition: transform 0.45s var(--rd-ease-spring), height 0.3s var(--rd-ease), opacity 0.2s;
+}
+
+/* ── Status ───────────────────────────────────────────────────────────────────────────────────────────── */
+
+/* A status dot that breathes: a halo grows and fades around it. Colour from `color` / currentColor. */
+.rd-live-dot {
+  position: relative;
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: currentColor;
+  flex: none;
+}
+
+.rd-live-dot::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: currentColor;
+  animation: rd-ping 2.2s var(--rd-ease) infinite;
+}
+
+/* A thin usage bar; the fill grows from 0 to its width the first time it is seen. */
+.rd-meter {
+  height: 6px;
+  border-radius: 999px;
+  background: var(--rd-surface-3);
+  overflow: hidden;
+}
+
+.rd-meter > .rd-meter-fill {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--rd-accent);
+  transition: width 1.2s var(--rd-ease);
+}
+
+.rd-meter.is-ok > .rd-meter-fill { background: var(--rd-ok); }
+.rd-meter.is-warn > .rd-meter-fill { background: var(--rd-warn); }
+.rd-meter.is-bad > .rd-meter-fill { background: var(--rd-bad); }
+.rd-meter.is-grad > .rd-meter-fill { background: var(--rd-grad); }
+
+/* A ring gauge: the track and the value stroke, painted with the gradient the component defines. */
+.rd-ring-track {
+  stroke: var(--rd-surface-3);
+}
+
+.rd-ring-value {
+  transition: stroke-dashoffset 1.4s var(--rd-ease);
+}
+
+/* ── Loading ──────────────────────────────────────────────────────────────────────────────────────────── */
+
+/* Skeleton with a light sweep instead of a pulse. */
+.rd-shimmer {
+  position: relative;
+  overflow: hidden;
+  background: var(--rd-surface-2);
+  border-radius: var(--rd-r-sm);
+}
+
+.rd-shimmer::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  transform: translateX(-100%);
+  background: linear-gradient(90deg, transparent, rgb(255 255 255 / 0.55), transparent);
+  animation: rd-shimmer 1.4s infinite;
+}
+
+.dark .rd-shimmer::after {
+  background: linear-gradient(90deg, transparent, rgb(255 255 255 / 0.06), transparent);
+}
+
+/* Three typing dots. */
+.rd-typing > i {
+  display: inline-block;
+  width: 5px;
+  height: 5px;
+  margin: 0 1px;
+  border-radius: 50%;
+  background: currentColor;
+  animation: rd-blink 1.2s infinite;
+}
+
+.rd-typing > i:nth-child(2) { animation-delay: 0.15s; }
+.rd-typing > i:nth-child(3) { animation-delay: 0.3s; }
+
+/* ── Motion ───────────────────────────────────────────────────────────────────────────────────────────── */
+
+/* Entrance on scroll: hidden until the component marks it `is-in`; --rd-delay staggers siblings. Without script
+   (`.rd-reveal` never gets the observer) the `noscript`-safe default in UiScrollReveal adds `is-in` on the server. */
+.rd-reveal {
+  opacity: 0;
+  transform: translateY(12px);
+  transition: opacity 0.6s var(--rd-ease), transform 0.6s var(--rd-ease);
+  transition-delay: var(--rd-delay, 0ms);
+}
+
+.rd-reveal.is-in {
+  opacity: 1;
+  transform: none;
+}
+
+/* A short pop for content that swaps in (a palette result, a tab pane). */
+.rd-pop {
+  animation: rd-pop 0.35s var(--rd-ease) both;
+}
+
+/* A gentle float for decorative marks. */
+.rd-float {
+  animation: rd-float 6s ease-in-out infinite;
+}
+
+/* Entrance of a view or a state panel: fades in while rising 8px. */
+.rd-rise {
+  animation: rd-rise 0.45s var(--rd-ease) both;
+}
+
+/* A bar or line that grows from its left edge (a meter fill, a renewal bar); set the origin with the element. */
+.rd-grow-x {
+  transform-origin: left center;
+  animation: rd-grow-x 1.2s var(--rd-ease) 0.2s both;
+}
+
+@keyframes rd-ping {
+  0% { transform: scale(1); opacity: 0.55; }
+  80%, 100% { transform: scale(3); opacity: 0; }
+}
+
+@keyframes rd-shimmer {
+  to { transform: translateX(100%); }
+}
+
+@keyframes rd-sheen {
+  0% { transform: translateX(-120%); }
+  40%, 100% { transform: translateX(120%); }
+}
+
+@keyframes rd-drift {
+  from { transform: translate(0, 0) scale(1); }
+  to { transform: translate(-60px, 30px) scale(1.08); }
+}
+
+@keyframes rd-pop {
+  from { opacity: 0; transform: translateY(6px) scale(0.98); }
+  to { opacity: 1; transform: none; }
+}
+
+@keyframes rd-blink {
+  0%, 80%, 100% { opacity: 0.25; transform: translateY(0); }
+  40% { opacity: 1; transform: translateY(-2px); }
+}
+
+@keyframes rd-float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-6px); }
+}
+
+@keyframes rd-rise {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: none; }
+}
+
+@keyframes rd-grow-x {
+  from { transform: scaleX(0); }
+}
+
+/* Asked for less motion: entrances land at once and nothing loops. */
+@media (prefers-reduced-motion: reduce) {
+  .rd-reveal {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+
+  .rd-hero::before,
+  .rd-btn-brand::after,
+  .rd-live-dot::after,
+  .rd-shimmer::after,
+  .rd-typing > i,
+  .rd-pop,
+  .rd-float,
+  .rd-rise,
+  .rd-grow-x {
+    animation: none;
+  }
+
+  .rd-meter > .rd-meter-fill,
+  .rd-ring-value,
+  .rd-nav-ink,
+  .rd-lift {
+    transition: none;
+  }
+}

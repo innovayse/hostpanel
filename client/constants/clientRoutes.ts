@@ -68,6 +68,26 @@ export const CLIENT_DOMAIN_TRANSFER_PATH = '/client/domains/transfer'
 /** The customer's e-mail history; forwards to the account page. */
 export const CLIENT_EMAILS_PATH = '/client/emails'
 
+/** The order section of the client area: the catalogue drawn inside the client shell, so ordering never leaves it. */
+export const CLIENT_ORDER_PATH = '/client/order'
+
+/** The hosting plans, inside the client area. */
+export const CLIENT_ORDER_HOSTING_PATH = `${CLIENT_ORDER_PATH}/hosting`
+
+/** The domain search, inside the client area. */
+export const CLIENT_ORDER_DOMAINS_PATH = `${CLIENT_ORDER_PATH}/domains`
+
+/** The checkout, inside the client area. */
+export const CLIENT_CHECKOUT_PATH = `${CLIENT_ORDER_PATH}/checkout`
+
+/**
+ * Path of one product family's page inside the client area.
+ *
+ * @param key - The family key.
+ * @returns `/client/order/<key>`.
+ */
+export const clientOrderFamilyPath = (key: string): string => `${CLIENT_ORDER_PATH}/${key}`
+
 /** The page shown after an order was placed. */
 export const CLIENT_ORDER_SUCCESS_PATH = '/client/order-success'
 

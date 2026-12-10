@@ -1,26 +1,32 @@
 <template>
-  <UiSection v-if="stats.length" :contained="false" padding="lg" class="bg-classic-surface border-y border-classic-border" data-testid="sections-performance">
+  <UiSection v-if="stats.length" :contained="false" padding="lg" class="relative isolate overflow-hidden border-y border-rd-line bg-rd-surface-2" data-testid="sections-performance">
+    <MarketingGlow :grid="false" />
     <UiContainer>
-      <ClassicSectionHeader
-        class="mb-12"
-        :eyebrow="$t('hostingSections.performance.badge')"
-        :title="$t('hostingSections.performance.title')"
-        :subtitle="$t('hostingSections.performance.subtitle')"
-      />
+      <UiScrollReveal>
+        <ClassicSectionHeader
+          class="mb-12"
+          :eyebrow="$t('hostingSections.performance.badge')"
+          :title="$t('hostingSections.performance.title')"
+          :subtitle="$t('hostingSections.performance.subtitle')"
+        />
+      </UiScrollReveal>
 
       <UiBalancedGrid :count="stats.length" data-testid="sections-performance-grid">
-        <ClassicCard
-          v-for="stat in stats"
-          :key="stat.key"
-          class="text-center"
-          :data-testid="`performance-${stat.key}`"
-        >
-          <UiStack align="center" gap="sm">
-            <ClassicIconTile :icon="STAT_ICONS[stat.key]" />
-            <UiText :as="UiTextTag.P" tone="inherit" weight="bold" class="text-3xl md:text-4xl tabular-nums text-classic-ink" :data-testid="`performance-value-${stat.key}`">{{ stat.value }}</UiText>
-            <UiText tone="inherit" size="sm" class="text-classic-muted">{{ $t(`hostingSections.performance.stats.${stat.key}`) }}</UiText>
-          </UiStack>
-        </ClassicCard>
+        <UiScrollReveal v-for="(stat, index) in stats" :key="stat.key" :step="index + 1" class="h-full">
+          <UiCard
+            tone="bare"
+            class="rd-card rd-lift rd-spot group h-full text-center"
+            :data-testid="`performance-${stat.key}`"
+          >
+            <UiStack align="center" gap="sm">
+              <ClassicIconTile :icon="STAT_ICONS[stat.key]" class="!h-14 !w-14 !rounded-2xl transition-transform duration-300 group-hover:scale-110" />
+              <UiText :as="UiTextTag.P" tone="inherit" size="inherit" weight="bold" class="rd-grad-text font-display text-4xl tracking-tight md:text-5xl" :data-testid="`performance-value-${stat.key}`">
+                <MarketingFigure :value="stat.value" />
+              </UiText>
+              <UiText tone="inherit" size="sm" class="text-rd-muted">{{ $t(`hostingSections.performance.stats.${stat.key}`) }}</UiText>
+            </UiStack>
+          </UiCard>
+        </UiScrollReveal>
       </UiBalancedGrid>
     </UiContainer>
   </UiSection>
@@ -28,9 +34,12 @@
 
 <script setup lang="ts">
 /**
- * Performance section: the figures the operator publishes (uptime, response time, sites hosted,
- * support response) as large numbers. Only set figures show; with none the section renders nothing.
+ * Performance section: the figures the operator publishes (uptime, response time, sites hosted, support response) as
+ * large gradient numbers that count up the first time they are seen, on cards that rise in one after another, lift on
+ * hover and follow the pointer with a soft spotlight. Only set figures show; with none the section renders nothing.
  */
+import MarketingFigure from '~/components/marketing/MarketingFigure.vue'
+import MarketingGlow from '~/components/marketing/MarketingGlow.vue'
 import { PerformanceStatKey } from '~/constants/performanceStatKey'
 import { UiTextTag } from '~/utils/ui/enums'
 

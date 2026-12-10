@@ -37,7 +37,6 @@
       "registration": "Регистрация",
       "transfer": "Перенос"
     },
-    "secureCheckout": "Безопасная оплата",
     "identifyPrompt": "Как нам вас идентифицировать?",
     "choosePayment": "Выберите удобный способ оплаты",
     "gatewayKinds": {

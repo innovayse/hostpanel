@@ -28,7 +28,7 @@
             size="xs"
             weight="semibold"
             tone="inherit"
-            class="px-3 pb-1 pt-2 uppercase tracking-wide text-classic-muted"
+            class="rd-eyebrow px-3 pb-1 pt-2"
           >
             {{ item.label }}
           </UiText>
@@ -56,14 +56,14 @@
     </UiStack>
 
     <!-- Signed in: the client-area links. -->
-    <UiStack v-if="isLoggedIn" gap="none" class="mt-4 border-t border-classic-border pt-4" data-testid="header-drawer-account">
+    <UiStack v-if="isLoggedIn" gap="none" class="mt-4 border-t border-rd-line pt-4" data-testid="header-drawer-account">
       <UiStack direction="row" align="center" gap="sm" class="min-w-0 px-3 pb-2">
         <UiAvatar :first-name="user?.firstName ?? ''" :last-name="user?.lastName ?? ''" :email="user?.email ?? ''" />
         <UiStack gap="none" class="min-w-0">
-          <UiText :as="UiTextTag.Span" size="sm" weight="semibold" tone="inherit" truncate class="text-classic-ink">
+          <UiText :as="UiTextTag.Span" size="sm" weight="semibold" tone="inherit" truncate class="text-rd-text">
             {{ accountName }}
           </UiText>
-          <UiText :as="UiTextTag.Span" size="xs" tone="inherit" truncate class="text-classic-muted">{{ user?.email ?? '' }}</UiText>
+          <UiText :as="UiTextTag.Span" size="xs" tone="inherit" truncate class="text-rd-muted">{{ user?.email ?? '' }}</UiText>
         </UiStack>
       </UiStack>
       <UiLink
@@ -82,8 +82,8 @@
     </UiStack>
 
     <!-- Preferences: language and currency. -->
-    <UiStack gap="sm" class="mt-4 border-t border-classic-border pt-4" data-testid="header-drawer-preferences">
-      <UiText :as="UiTextTag.Span" size="xs" weight="semibold" tone="inherit" class="px-3 uppercase tracking-wide text-classic-muted">
+    <UiStack gap="sm" class="mt-4 border-t border-rd-line pt-4" data-testid="header-drawer-preferences">
+      <UiText :as="UiTextTag.Span" size="xs" weight="semibold" tone="inherit" class="rd-eyebrow px-3">
         {{ t('nav.preferences') }}
       </UiText>
       <UiStack class="px-3" gap="sm">
@@ -113,16 +113,18 @@
           size="md"
           :href="signInHref"
           full-width
+          class="h-11 w-full rounded-[10px]"
           data-testid="header-drawer-sign-in"
           @click="close"
         >
           {{ t('common.signIn') }}
         </UiButton>
         <UiButton
-          variant="primary"
+          variant="bare"
           size="md"
           :to="getStartedTo"
           full-width
+          class="rd-btn-brand h-11 w-full rounded-[10px] font-semibold"
           data-testid="header-drawer-get-started"
           @click="close"
         >
@@ -172,7 +174,7 @@ const emit = defineEmits<{
 const activeKey = computed(() => activeHeaderKey(props.path, props.items))
 
 /** Look of every link row: a tall tap target with the bar's radius. */
-const ROW = 'flex min-h-[44px] items-center rounded-lg px-3 text-base font-medium transition-colors focus-visible:ring-classic-brand'
+const ROW = 'flex min-h-[44px] items-center rounded-[10px] px-3 text-base font-medium transition-colors focus-visible:ring-classic-brand'
 
 /** Translate function. */
 const { t } = useI18n()

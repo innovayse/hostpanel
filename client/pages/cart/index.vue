@@ -1,10 +1,12 @@
 <template>
-  <UiStack gap="none" data-testid="cart-page">
+  <UiStack gap="none" class="rd-page pb-16" data-testid="cart-page">
     <CartHero />
     <CartContent
       :items="cart.items"
       :stale-count="staleItems.length"
       :total-label="totalLabel"
+      :total-amount="cart.items.length ? cart.total(currencyStore.payerCode) : null"
+      :format-total="formatTotal"
       :price-of="itemPrice"
       :bundle-name="bundleName"
       :bundle-offer="bundleOffer"
@@ -56,6 +58,15 @@ onMounted(() => {
  */
 const itemPrice = (item: CartItem): string =>
   formatMoney(item.amount, currencyStore.moneyCurrencyFor(item.currency))
+
+/**
+ * Formats a running total in the payer's currency, for the total's counting animation.
+ *
+ * @param value The amount.
+ * @returns The formatted amount.
+ */
+const formatTotal = (value: number): string =>
+  formatMoney(value, currencyStore.moneyCurrencyFor(currencyStore.payerCode))
 
 /** Lines priced in a currency other than the payer's current one. */
 const staleItems = computed(() => cart.staleItems(currencyStore.payerCode))

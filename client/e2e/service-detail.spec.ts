@@ -29,7 +29,9 @@ test('the overview shows the service, its server and the invoices raised against
   await expect(page.getByTestId('service-setup-required')).toHaveCount(0)
   await expect(page.getByTestId('service-cancel-pending')).toHaveCount(0)
   await expect(page.getByTestId(`service-invoice-${SERVICE_INVOICE.id}`)).toBeVisible()
-  await expect(page.getByTestId('service-usage').getByTestId('usage-bar')).toHaveCount(2)
+  // Disk and bandwidth: the KPI row draws a bar for each limited quota, the chart a ring for each.
+  await expect(page.getByTestId('service-kpis').getByTestId('usage-bar')).toHaveCount(2)
+  await expect(page.getByTestId('service-usage-chart').getByTestId(/^service-usage-ring-/)).toHaveCount(2)
   await expect(page.getByTestId('service-suspension-reason')).toHaveCount(0)
 })
 

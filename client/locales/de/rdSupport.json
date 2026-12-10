@@ -1,0 +1,51 @@
+{
+  "rdSupport": {
+    "search": {
+      "clear": "Suche leeren",
+      "noMatch": "Nichts gefunden für „{q}“",
+      "noMatchHint": "Versuchen Sie andere Wörter oder einen kürzeren Begriff."
+    },
+    "announcements": {
+      "searchPlaceholder": "Ankündigungen nach Titel oder Text filtern",
+      "count": "Ankündigungen: {n}",
+      "freshCount": "Neu: {n}",
+      "emptyHint": "Hier erscheinen Neuigkeiten, Wartungsfenster und Angebote.",
+      "new": "Neu",
+      "more": "Weitere Ankündigungen"
+    },
+    "article": {
+      "readTime": "{n} Min. Lesezeit",
+      "helpfulHint": "Ihre Antwort hilft uns, diesen Artikel zu verbessern.",
+      "thanksYes": "Schön, dass es geholfen hat!",
+      "thanksYesHint": "Danke für Ihr Feedback.",
+      "thanksNo": "Schade, dass es nicht geholfen hat",
+      "thanksNoHint": "Unser Team beantwortet Ihre Frage gern persönlich.",
+      "changeVote": "Antwort ändern",
+      "toc": "Auf dieser Seite",
+      "toTop": "Nach oben",
+      "related": "Ähnliche Artikel"
+    },
+    "help": {
+      "title": "Noch Fragen?",
+      "text": "Schreiben Sie uns, ein Spezialist hilft Ihnen weiter."
+    },
+    "kb": {
+      "instantHint": "Die Ergebnisse grenzen sich beim Tippen ein. Mit Enter durchsuchen Sie die ganze Wissensdatenbank.",
+      "categoryCount": "Kategorien: {n}",
+      "articleCount": "Artikel: {n}",
+      "browseEyebrow": "Nach Thema stöbern",
+      "latestEyebrow": "Beliebt und neu",
+      "browse": "Artikel ansehen",
+      "pressEnter": "Drücken Sie Enter, um alle Artikel zu durchsuchen.",
+      "searchEverywhere": "Ganze Wissensdatenbank durchsuchen",
+      "filterPlaceholder": "Artikel in {category} filtern"
+    },
+    "faq": {
+      "searchPlaceholder": "Frage eingeben, z. B. „Zahlung“ oder „Domain“",
+      "noMatchHint": "Versuchen Sie andere Wörter oder schauen Sie in die Wissensdatenbank.",
+      "searchKb": "In der Wissensdatenbank suchen",
+      "questions": "Fragen: {n}",
+      "openTopic": "Thema öffnen"
+    }
+  }
+}

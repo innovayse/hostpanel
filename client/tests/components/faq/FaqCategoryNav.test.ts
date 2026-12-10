@@ -41,8 +41,8 @@ describe('FaqCategoryNav', () => {
 
     const active = wrapper.find('[data-testid="faq-category-products"]').classes()
     const other = wrapper.find('[data-testid="faq-category-general"]').classes()
-    expect(active).toContain('bg-primary-700')
-    expect(other).not.toContain('bg-primary-700')
+    expect(active).toContain('rd-btn-brand')
+    expect(other).not.toContain('rd-btn-brand')
   })
 
   it('adds the classic chip look to every link, aurora keeping the kit buttons', () => {
@@ -54,6 +54,6 @@ describe('FaqCategoryNav', () => {
     expect(other).toContain('[.tpl-classic_&]:bg-classic-surface')
     expect(other).not.toContain('[.tpl-classic_&]:bg-classic-fill')
     expect(wrapper.find('[data-testid="faq-category-all"]').classes()).toContain('[.tpl-classic_&]:border-classic-border-strong')
-    expect(active).toContain('bg-primary-700')
+    expect(active).toContain('rd-btn-brand')
   })
 })

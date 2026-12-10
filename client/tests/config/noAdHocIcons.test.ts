@@ -52,6 +52,8 @@ interface AllowedFile {
 /** The files that draw a graphic, not an icon. */
 const SVG_ALLOWED: readonly AllowedFile[] = [
   { file: 'components/ui/UiProgress.vue', reason: 'a progress bar drawn as a rectangle, not an icon' },
+  { file: 'components/ui/UiRing.vue', reason: 'a round gauge whose arc is the value, a chart, not an icon' },
+  { file: 'components/ui/UiSparkline.vue', reason: 'a trend line drawn from the values it is given, a chart, not an icon' },
 ]
 
 /** The files that handle a glyph as data, not as an icon. */

@@ -1,5 +1,6 @@
 using System.Globalization;
 using System.Text.RegularExpressions;
+using Hostpanel.Sdk.Plugins.Manifest;
 
 namespace Innovayse.Hostpanel.Application.Plugins.Common;
 
@@ -70,6 +71,39 @@ public static partial class PluginFrameOrigin
         return DnsNamePattern().IsMatch(bare)
             ? [$"{SecureScheme}{Uri.SchemeDelimiter}{bare}", $"{SecureScheme}{Uri.SchemeDelimiter}{WwwPrefix}{bare}"]
             : [$"{SecureScheme}{Uri.SchemeDelimiter}{name}"];
+    }
+
+    /// <summary>
+    /// The origins of the named hosts a plugin declares in <c>frameSubdomains</c> under a site's domain: for each label,
+    /// <c>https://label.domain</c>, where the domain is the bare name <see cref="FromDomain"/> frames (a stored <c>www.</c> is
+    /// dropped first, so a label never lands under <c>www</c>).
+    /// </summary>
+    /// <param name="domain">The domain as stored on a service.</param>
+    /// <param name="labels">The manifest's labels; one that is not a single well formed DNS label is skipped.</param>
+    /// <returns>The origins; empty when the domain is not a plain DNS name or no label is usable.</returns>
+    public static IReadOnlyList<string> FromSubdomains(string domain, IReadOnlyList<string> labels)
+    {
+        if (labels.Count == 0 || !TryToAscii(domain, out var name) || !DnsNamePattern().IsMatch(name))
+        {
+            return [];
+        }
+
+        var bare = name.StartsWith(WwwPrefix, StringComparison.Ordinal) && DnsNamePattern().IsMatch(name[WwwPrefix.Length..])
+            ? name[WwwPrefix.Length..]
+            : name;
+
+        // The manifest is checked at install, but a label is checked again here because it goes into a response header and
+        // the frame policy: anything but one plain label (a dot, a wildcard, a delimiter) could name more than one host.
+        var origins = new List<string>();
+        foreach (var label in labels)
+        {
+            if (PluginFrameSubdomains.IsWellFormed(label) && DnsNamePattern().IsMatch($"{label}.{bare}"))
+            {
+                origins.Add($"{SecureScheme}{Uri.SchemeDelimiter}{label}.{bare}");
+            }
+        }
+
+        return origins;
     }
 
     /// <summary>Parses text that is exactly an origin of one scheme: no user info, path, query or fragment.</summary>

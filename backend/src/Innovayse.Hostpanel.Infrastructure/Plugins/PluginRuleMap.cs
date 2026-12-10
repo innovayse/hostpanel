@@ -68,6 +68,7 @@ internal static class PluginRuleMap
             PackageManifestRule.DomainFieldLengthInvalid => PluginManifestRule.DomainFieldLengthInvalid,
             PackageManifestRule.ServerSettingsNotAllowed => PluginManifestRule.ServerSettingsNotAllowed,
             PackageManifestRule.ServerSettingKeyInvalid => PluginManifestRule.ServerSettingKeyInvalid,
+            PackageManifestRule.FrameSubdomainsInvalid => PluginManifestRule.FrameSubdomainsInvalid,
             _ => throw new ArgumentOutOfRangeException(nameof(rule), rule, "The host has no manifest rule for this package rule."),
         };
     }

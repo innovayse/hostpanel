@@ -1824,6 +1824,9 @@
   <data name="PLUGIN_MANIFEST_SERVER_SETTING_KEY_INVALID" xml:space="preserve">
     <value>A server setting key is not well formed, two server settings share a key, or a server setting names a connection role.</value>
   </data>
+  <data name="PLUGIN_MANIFEST_FRAME_SUBDOMAINS_INVALID" xml:space="preserve">
+    <value>A frameSubdomains entry is not one lowercase DNS label (letters, digits and inner hyphens, no dot or wildcard), is listed twice, or the list has more than 10 entries.</value>
+  </data>
   <data name="INTEGRATION_TEST_CONFIGURED" xml:space="preserve">
     <value>All required fields are filled in. This check does not contact the provider, so confirm the credentials with a real action before you rely on them.</value>
   </data>

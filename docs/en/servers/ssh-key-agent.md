@@ -192,6 +192,8 @@ A bare jailkit tree holds a shell and little else, so a jailed account could not
 
 The agent joins the helper's paths and `jail_extras` into one list and runs the private key check over that list, so one code path guards both: a path that is or contains a private key stops the enrolment with `internal_error`, and `install.sh --check` reports it. The helper only prints paths and never copies anything; run it by hand with `jail-extras /etc/ssl/certs` to see what a server would give a jail.
 
+From agent 1.10.0 `ensure-website` also brings the jail of an account that is already jailed up to date: after the website is set up, the agent copies into the jail every listed path the jail lacks or holds an older copy of, so a PHP version installed after the account got its SSH key (its CLI, such as `/opt/alt/php-fpm85/usr/bin/php`) reaches the jail the customer deploys from. It never jails an account that is not. When this refresh fails (a private key in the list, the jail missing, `jk_cp` failing), `ensure-website` answers `internal_error` and the audit log records it; the website itself is already set up, and running `ensure-website` again repeats both steps.
+
 The jail sections are the profile's choice too. The `generic-linux` profile sets `jail_sections = basicshell,extendedshell,editors,netutils,terminfo` and a panel plugin's profile sets its own sections and extras; the agent has no built in default for either. When `jail_enrol` is on, `install.sh --check` warns for each configured section that `/etc/jailkit/jk_init.ini` does not define, or, when jailkit is not installed, says so in one line: adding a key is then refused (`internal_error`, nothing is written) until jailkit is installed or `jail_enrol` is set to `false`.
 
 ## Websites and databases

@@ -616,7 +616,7 @@ public sealed class SdkContractTests
     public void ManifestV2Types_KeepTheirShape()
     {
         typeof(PluginManifest).GetProperties().Select(p => p.Name).Should().Contain(
-            ["ManifestVersion", "Locales", "Settings", "Api", "Ui", "ExternalOrigins", "Fields", "Capabilities", "HostAccess"]);
+            ["ManifestVersion", "Locales", "Settings", "Api", "Ui", "ExternalOrigins", "FrameSubdomains", "Fields", "Capabilities", "HostAccess"]);
         typeof(PluginManifest).GetMethod(nameof(PluginManifest.GetSettings))!.ReturnType
             .Should().Be(typeof(IReadOnlyList<PluginSetting>));
         typeof(PluginSetting).GetProperties().Select(p => p.Name).Should().BeEquivalentTo(
@@ -659,6 +659,7 @@ public sealed class SdkContractTests
         manifest.Ui.Admin.Menus.Should().BeEmpty();
         manifest.Ui.Slots.Should().BeEmpty();
         manifest.ExternalOrigins.Should().BeEmpty();
+        manifest.FrameSubdomains.Should().BeEmpty();
         manifest.GetSettings().Should().BeEmpty();
     }
 

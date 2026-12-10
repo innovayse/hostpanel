@@ -41,6 +41,9 @@ public sealed class PluginUiFixture : IAsyncLifetime
     /// <summary>The one web origin the primary plugin's manifest declares in <c>externalOrigins</c>.</summary>
     public const string ExternalOrigin = "https://docs.example.org";
 
+    /// <summary>The label the primary plugin declares in <c>frameSubdomains</c>, framed under the caller's own bound domains.</summary>
+    public const string FrameSubdomain = "preview";
+
     /// <summary>The route the views point their action at, declared by the primary plugin's client api.</summary>
     public const string PublishPath = "/services/{serviceId}/site/publish";
 
@@ -305,7 +308,8 @@ public sealed class PluginUiFixture : IAsyncLifetime
                 [$"views/{AccountPage}.json"] = SmallView(),
                 [$"views/{AdminPage}.json"] = RichView("admin"),
             },
-            externalOrigins: [ExternalOrigin]);
+            externalOrigins: [ExternalOrigin],
+            frameSubdomains: [FrameSubdomain]);
     }
 
     /// <summary>The second plugin: one client page and two menus, one of which ties on order with the primary plugin's home menu.</summary>
@@ -359,6 +363,7 @@ public sealed class PluginUiFixture : IAsyncLifetime
     /// <param name="ui">The pages and menus the plugin adds.</param>
     /// <param name="views">The view documents by the path the pages name.</param>
     /// <param name="externalOrigins">The manifest's <c>externalOrigins</c>; <see langword="null"/> leaves the member out.</param>
+    /// <param name="frameSubdomains">The manifest's <c>frameSubdomains</c>; <see langword="null"/> leaves the member out.</param>
     /// <returns>The loaded plugin.</returns>
     private static LoadedPlugin Loaded(
         string id,
@@ -367,7 +372,8 @@ public sealed class PluginUiFixture : IAsyncLifetime
         PluginApi api,
         PluginUi ui,
         IReadOnlyDictionary<string, JsonElement> views,
-        IReadOnlyList<string>? externalOrigins = null)
+        IReadOnlyList<string>? externalOrigins = null,
+        IReadOnlyList<string>? frameSubdomains = null)
     {
         var baseline = PluginActivationTestSeeds.Plugin(id, type, typeof(FakeAppPlugin)).Manifest;
         var manifest = new PluginManifest
@@ -386,6 +392,7 @@ public sealed class PluginUiFixture : IAsyncLifetime
             Api = api,
             Ui = ui,
             ExternalOrigins = externalOrigins!,
+            FrameSubdomains = frameSubdomains!,
         };
 
         return new LoadedPlugin(manifest, typeof(FakeAppPlugin), new PluginViewDocuments(views));

@@ -1823,6 +1823,9 @@
   <data name="PLUGIN_MANIFEST_SERVER_SETTING_KEY_INVALID" xml:space="preserve">
     <value>La clave de un ajuste de servidor no está bien formada, dos ajustes de servidor comparten una clave o un ajuste de servidor indica un rol de conexión.</value>
   </data>
+  <data name="PLUGIN_MANIFEST_FRAME_SUBDOMAINS_INVALID" xml:space="preserve">
+    <value>Una entrada de frameSubdomains no es una sola etiqueta DNS en minúsculas (letras, dígitos y guiones internos, sin punto ni comodín), aparece dos veces o la lista tiene más de 10 entradas.</value>
+  </data>
   <data name="INTEGRATION_TEST_CONFIGURED" xml:space="preserve">
     <value>Todos los campos obligatorios están completos. Esta comprobación no contacta con el proveedor, así que confirme las credenciales con una acción real antes de confiar en ellas.</value>
   </data>

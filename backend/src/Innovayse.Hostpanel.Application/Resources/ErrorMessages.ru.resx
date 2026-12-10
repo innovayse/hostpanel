@@ -1824,6 +1824,9 @@
   <data name="PLUGIN_MANIFEST_SERVER_SETTING_KEY_INVALID" xml:space="preserve">
     <value>Ключ настройки сервера сформирован неверно, две настройки сервера используют один ключ или настройка сервера указывает роль подключения.</value>
   </data>
+  <data name="PLUGIN_MANIFEST_FRAME_SUBDOMAINS_INVALID" xml:space="preserve">
+    <value>Запись frameSubdomains не является одной DNS-меткой в нижнем регистре (буквы, цифры и внутренние дефисы, без точки и подстановочного знака), указана дважды, или в списке больше 10 записей.</value>
+  </data>
   <data name="INTEGRATION_TEST_CONFIGURED" xml:space="preserve">
     <value>Все обязательные поля заполнены. Эта проверка не обращается к провайдеру, поэтому убедитесь, что данные доступа верны, выполнив реальное действие, прежде чем на них полагаться.</value>
   </data>

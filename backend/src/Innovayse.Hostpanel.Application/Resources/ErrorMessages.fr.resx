@@ -1824,6 +1824,9 @@
   <data name="PLUGIN_MANIFEST_SERVER_SETTING_KEY_INVALID" xml:space="preserve">
     <value>La clé d'un paramètre de serveur est mal formée, deux paramètres de serveur partagent une clé, ou un paramètre de serveur désigne un rôle de connexion.</value>
   </data>
+  <data name="PLUGIN_MANIFEST_FRAME_SUBDOMAINS_INVALID" xml:space="preserve">
+    <value>Une entrée de frameSubdomains n'est pas une seule étiquette DNS en minuscules (lettres, chiffres et tirets internes, sans point ni joker), figure deux fois, ou la liste compte plus de 10 entrées.</value>
+  </data>
   <data name="INTEGRATION_TEST_CONFIGURED" xml:space="preserve">
     <value>Tous les champs obligatoires sont remplis. Cette vérification ne contacte pas le fournisseur, confirmez donc les identifiants par une action réelle avant de vous y fier.</value>
   </data>

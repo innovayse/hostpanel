@@ -40,7 +40,7 @@
         <UiBlock v-if="usage" class="mt-auto h-6 w-full">
           <UiSparkline :points="SPARK_POINTS" color="var(--rd-grad-to)" />
         </UiBlock>
-        <UiBlock as="span" v-else class="mt-auto text-xs text-text-muted">{{ $t('rdService.kpi.noDataHint') }}</UiBlock>
+        <UiBlock v-else as="span" class="mt-auto text-xs text-text-muted">{{ $t('rdService.kpi.noDataHint') }}</UiBlock>
       </UiBlock>
     </UiReveal>
 
@@ -124,7 +124,7 @@ const PILL_CLASSES = 'rounded-pill bg-surface-inset px-2 py-0.5 text-xs font-med
 const UNIT_CLASSES = 'font-sans text-sm font-medium tracking-normal text-text-muted'
 
 /** The rising line drawn under an unlimited bandwidth figure: an ornament, not a history (none is kept). */
-const SPARK_POINTS: readonly number[] = [4, 6, 12, 10, 15, 16, 17]
+const SPARK_POINTS: number[] = [4, 6, 12, 10, 15, 16, 17]
 
 /** Width of the renewal bar in tenths, written out so Tailwind emits them. */
 const CYCLE_WIDTHS: readonly string[] = ['w-0', 'w-[10%]', 'w-[20%]', 'w-[30%]', 'w-[40%]', 'w-1/2', 'w-[60%]', 'w-[70%]', 'w-[80%]', 'w-[90%]', 'w-full']

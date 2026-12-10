@@ -37,6 +37,7 @@ const MIRRORED_AREAS = [
 const KNOWN_GAPS: Readonly<Record<string, string>> = {
   'components/catalog/RdHero.vue': 'Added by the client redesign after the owner decision of 2026-11-27 that no new tests are written.',
   'components/checkout/OrderSteps.vue': 'Added by the client redesign after the owner decision of 2026-11-27 that no new tests are written.',
+  'components/client/OrderFrame.vue': 'Added by the client redesign after the owner decision of 2026-11-27 that no new tests are written.',
   'components/client/dashboard/ActivityCard.vue': 'Added by the client redesign after the owner decision of 2026-11-27 that no new tests are written.',
   'components/client/dashboard/Hero.vue': 'Added by the client redesign after the owner decision of 2026-11-27 that no new tests are written.',
   'components/client/dashboard/ListCard.vue': 'Added by the client redesign after the owner decision of 2026-11-27 that no new tests are written.',

@@ -44,7 +44,7 @@
               :key="row.productId"
               :tone="UiCardTone.Bare"
               :padding="UiCardPadding.Lg"
-              :class="['rd-card rd-lift animate-reveal-up motion-reduce:animate-none', row.isPrimary ? 'rd-gradient-border' : '', revealDelay(100 + index * 80)]"
+              :class="['rd-card rd-lift animate-reveal-up motion-reduce:animate-none hover:z-10 focus-within:z-10', row.isPrimary ? 'rd-gradient-border' : '', revealDelay(100 + index * 80)]"
               :data-testid="`bundle-component-${row.productId}`"
             >
               <UiStack :gap="UiGap.Sm">

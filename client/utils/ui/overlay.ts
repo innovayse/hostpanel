@@ -72,7 +72,9 @@ export const useOverlay = (isOpen: () => boolean, close: () => void, panel?: () 
     if (event.key !== 'Tab' || !root) {
       return
     }
-    const items = Array.from(root.querySelectorAll<HTMLElement>(FOCUSABLE))
+    // Only the rendered ones: a control hidden at this width (`hidden lg:flex`) cannot take focus, so it must not be
+    // the edge the trap wraps around, or Tab walks out of the panel past it.
+    const items = Array.from(root.querySelectorAll<HTMLElement>(FOCUSABLE)).filter(item => item.getClientRects().length > 0)
     const first = items[0]
     const last = items[items.length - 1]
     if (!first || !last) {

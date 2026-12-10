@@ -9,9 +9,9 @@ import { resetStub, signInThroughForm, waitForHydration } from './support/helper
 
 /** Each published language with its path prefix and the word on the select button. */
 const LANGUAGES = [
-  { language: 'en', prefix: '', select: 'Select' },
-  { language: 'ru', prefix: '/ru', select: 'Выбрать' },
-  { language: 'hy', prefix: '/hy', select: 'Ընտրել' },
+  { language: 'en', prefix: '', select: 'Select an element' },
+  { language: 'ru', prefix: '/ru', select: 'Выбрать элемент' },
+  { language: 'hy', prefix: '/hy', select: 'Ընտրել տարր' },
 ] as const
 
 /**

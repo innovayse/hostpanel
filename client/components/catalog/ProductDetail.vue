@@ -53,12 +53,32 @@
               <UiText :as="UiTextTag.Span" size="inherit" tone="inherit" class="min-w-0 break-words">{{ feature }}</UiText>
             </UiListItem>
           </UiList>
+
+          <!-- Lowest price and the way to the plans. -->
+          <UiStack direction="row" wrap align="center" gap="md" class="rd-rise mt-8 [animation-delay:160ms]" data-testid="product-hero-actions">
+            <UiButton
+              :variant="UiButtonVariant.Bare"
+              :size="UiSize.Lg"
+              :to="`#${PLANS_ANCHOR}`"
+              class="rd-btn-brand group rounded-xl px-6 font-semibold"
+              data-testid="product-hero-plans"
+            >
+              {{ $t('products.detail.seePlans') }}
+              <ArrowDown :size="18" :stroke-width="2" class="ml-2 transition-transform group-hover:translate-y-0.5" />
+            </UiButton>
+            <UiStack v-if="lowestPrice" gap="none" data-testid="product-hero-from">
+              <UiText :as="UiTextTag.Span" size="xs" tone="inherit" class="text-rd-faint">{{ $t('products.products.from') }}</UiText>
+              <UiText :as="UiTextTag.Span" size="inherit" tone="inherit" weight="bold" class="font-display text-2xl tracking-tight text-rd-text">
+                {{ lowestPrice }}<UiText :as="UiTextTag.Span" size="sm" weight="normal" tone="inherit" class="ml-0.5 text-rd-muted">{{ $t(`products.pricing.period.${PRICING_CYCLE_I18N_KEY[selectedCycle]}`) }}</UiText>
+              </UiText>
+            </UiStack>
+          </UiStack>
           </UiBlock>
         </UiContainer>
       </UiSection>
 
       <!-- Plans block: heading, billing-cycle choice and the balanced grid of plan cards. -->
-      <UiSection :contained="false" padding="lg" :class="ACCENT_CLASSIC_SCOPE_CLASS" data-testid="product-plans">
+      <UiSection :id="PLANS_ANCHOR" :contained="false" padding="lg" :class="[ACCENT_CLASSIC_SCOPE_CLASS, 'scroll-mt-20']" data-testid="product-plans">
         <UiContainer>
           <CatalogProductSectionHeader :title="$t('products.pricing.title')" class="mb-8" />
 
@@ -148,7 +168,7 @@
  * `trialUrlFor`), and reacts to the events. The sections are painted in the family's own accent
  * colour (the brand colour under classic) and share the vertical rhythm of the other pages.
  */
-import { CheckCircle } from 'lucide-vue-next'
+import { ArrowDown, CheckCircle } from 'lucide-vue-next'
 import { PRICING_CYCLE_I18N_KEY } from '~/constants/pricingCycle'
 import { SITE_CONTACT_PATH, SITE_HOSTING_PATH, SITE_PRODUCTS_PATH } from '~/constants/siteRoutes'
 import type { ComparisonRow } from '~/types/comparisonrow'
@@ -160,7 +180,7 @@ import { isComparable } from '~/utils/comparisonRows'
 import { recommendedPlanId } from '~/utils/productFamilies'
 import { revealDelay } from '~/utils/reveal'
 import { ACCENT_CLASSES, ACCENT_CLASSIC_SCOPE_CLASS } from '~/utils/ui/accent'
-import { UiHeadingLevel, UiTextTag } from '~/utils/ui/enums'
+import { UiButtonVariant, UiHeadingLevel, UiSize, UiTextTag } from '~/utils/ui/enums'
 
 /** Props of ProductDetail. */
 interface Props {
@@ -194,6 +214,18 @@ const emit = defineEmits<{
   /** The visitor asked to start a trial of a plan. */
   trial: [plan: ProductPlan]
 }>()
+
+/** Id of the plans block, which the hero's "See plans" button scrolls to. */
+const PLANS_ANCHOR = 'plans'
+
+/** The lowest plan price for the chosen cycle, formatted; empty when no plan is priced for it. */
+const lowestPrice = computed<string>(() => {
+  const priced = props.product.plans
+    .map(plan => ({ plan, amount: plan.pricing?.[props.selectedCycle] }))
+    .filter((row): row is { plan: ProductPlan, amount: number } => typeof row.amount === 'number' && row.amount > 0)
+    .sort((a, b) => a.amount - b.amount)
+  return priced[0] ? props.priceFor(priced[0].plan) : ''
+})
 
 /** Id of the comparison block, which the "Compare plans" link points at. */
 const COMPARE_PLANS_ANCHOR = 'compare-plans'

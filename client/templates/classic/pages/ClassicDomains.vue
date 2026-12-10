@@ -77,7 +77,7 @@
                   <AlertCircle :size="22" />
                 </UiBlock>
                 <UiStack gap="none" class="text-left">
-                  <UiText tone="inherit" weight="bold" class="font-display text-lg text-rd-text">{{ result.domain }}</UiText>
+                  <UiText size="inherit" tone="inherit" weight="bold" class="font-display text-lg text-rd-text">{{ result.domain }}</UiText>
                   <UiText size="xs" tone="inherit" weight="medium" class="mt-0.5 text-rd-warn">
                     {{ $t('domains.tldNotSupported') }}
                   </UiText>
@@ -108,7 +108,7 @@ as="span"
                   <UiText size="xs" tone="inherit" weight="semibold" class="rd-eyebrow">
                     {{ result.available ? $t('rdCatalog.domains.availableLead') : $t('rdCatalog.domains.takenLead') }}
                   </UiText>
-                  <UiText tone="inherit" weight="bold" class="font-display text-xl text-rd-text">{{ result.domain }}</UiText>
+                  <UiText size="inherit" tone="inherit" weight="bold" class="font-display text-xl text-rd-text">{{ result.domain }}</UiText>
                   <UiText
                     size="xs"
                     :tone="result.available ? 'success' : 'danger'"
@@ -120,7 +120,7 @@ as="span"
                 </UiStack>
               </UiStack>
                 <UiStack direction="row" align="center" gap="sm" class="w-full sm:w-auto">
-                  <UiText v-if="result.available && canAddDomain(result.domain)" :as="UiTextTag.Span" tone="inherit" weight="bold" class="font-display text-xl tabular-nums text-rd-text">
+                  <UiText v-if="result.available && canAddDomain(result.domain)" size="inherit" :as="UiTextTag.Span" tone="inherit" weight="bold" class="font-display text-xl tabular-nums text-rd-text">
                     {{ formatPrice(priceForYears(tldPriceEntry(tldPricing, tldOf(result.domain))?.register, DEFAULT_YEARS)) }}
                     <UiText :as="UiTextTag.Span" size="xs" tone="inherit" weight="medium" class="text-rd-faint">{{ $t('rdCatalog.domains.perYear') }}</UiText>
                   </UiText>
@@ -188,11 +188,11 @@ as="span"
               <UiTable flush :density="UiTableDensity.Roomy" :columns="5" :empty="!displayedTlds.length" :empty-text="$t('domains.pricing.noResults')">
                 <template #head>
                   <UiTableHead>
-                    <UiTableRow :hoverable="false" class="bg-classic-surface-2">
-                      <UiTableTh class="text-classic-muted">{{ $t('domains.pricing.extension') }}</UiTableTh>
-                      <UiTableTh align="center" class="text-classic-muted">{{ $t('domains.pricing.register') }}</UiTableTh>
-                      <UiTableTh align="center" class="text-classic-muted">{{ $t('domains.pricing.transfer') }}</UiTableTh>
-                      <UiTableTh align="center" class="text-classic-muted">{{ $t('domains.pricing.renew') }}</UiTableTh>
+                    <UiTableRow :hoverable="false" class="bg-rd-surface-2">
+                      <UiTableTh class="text-rd-muted">{{ $t('domains.pricing.extension') }}</UiTableTh>
+                      <UiTableTh align="center" class="text-rd-muted">{{ $t('domains.pricing.register') }}</UiTableTh>
+                      <UiTableTh align="center" class="text-rd-muted">{{ $t('domains.pricing.transfer') }}</UiTableTh>
+                      <UiTableTh align="center" class="text-rd-muted">{{ $t('domains.pricing.renew') }}</UiTableTh>
                       <UiTableTh actions />
                     </UiTableRow>
                   </UiTableHead>
@@ -200,19 +200,19 @@ as="span"
                 <UiTableBody>
                   <UiTableRow v-for="[ext, tld] in displayedTlds" :key="ext" group data-testid="classic-domains-row">
                     <UiTableTd>
-                      <UiText :as="UiTextTag.Span" tone="inherit" weight="bold" class="inline-block font-display text-xl text-rd-text transition-all duration-300 group-hover:translate-x-1 group-hover:text-rd-accent">.{{ ext }}</UiText>
+                      <UiText size="inherit" :as="UiTextTag.Span" tone="inherit" weight="bold" class="inline-block font-display text-xl text-rd-text transition-all duration-300 group-hover:translate-x-1 group-hover:text-rd-accent">.{{ ext }}</UiText>
                     </UiTableTd>
                     <UiTableTd align="center">
-                      <UiText :as="UiTextTag.Span" tone="inherit" weight="semibold" class="block text-lg tabular-nums text-classic-ink">{{ formatPrice(priceForYears(tld.register, DEFAULT_YEARS)) }}</UiText>
-                      <UiText :as="UiTextTag.Span" size="xs" tone="inherit" class="text-classic-muted">{{ $t('domains.pricing.perYear') }}</UiText>
+                      <UiText size="inherit" :as="UiTextTag.Span" tone="inherit" weight="semibold" class="block text-lg tabular-nums text-rd-text">{{ formatPrice(priceForYears(tld.register, DEFAULT_YEARS)) }}</UiText>
+                      <UiText :as="UiTextTag.Span" size="xs" tone="inherit" class="text-rd-muted">{{ $t('domains.pricing.perYear') }}</UiText>
                     </UiTableTd>
                     <UiTableTd align="center">
-                      <UiText :as="UiTextTag.Span" tone="inherit" weight="semibold" class="block text-lg tabular-nums text-classic-ink">{{ formatPrice(priceForYears(tld.transfer, DEFAULT_YEARS)) }}</UiText>
-                      <UiText :as="UiTextTag.Span" size="xs" tone="inherit" class="text-classic-muted">{{ $t('domains.pricing.perYear') }}</UiText>
+                      <UiText size="inherit" :as="UiTextTag.Span" tone="inherit" weight="semibold" class="block text-lg tabular-nums text-rd-text">{{ formatPrice(priceForYears(tld.transfer, DEFAULT_YEARS)) }}</UiText>
+                      <UiText :as="UiTextTag.Span" size="xs" tone="inherit" class="text-rd-muted">{{ $t('domains.pricing.perYear') }}</UiText>
                     </UiTableTd>
                     <UiTableTd align="center">
-                      <UiText :as="UiTextTag.Span" tone="inherit" weight="semibold" class="block text-lg tabular-nums text-classic-ink">{{ formatPrice(priceForYears(tld.renew, DEFAULT_YEARS)) }}</UiText>
-                      <UiText :as="UiTextTag.Span" size="xs" tone="inherit" class="text-classic-muted">{{ $t('domains.pricing.perYear') }}</UiText>
+                      <UiText size="inherit" :as="UiTextTag.Span" tone="inherit" weight="semibold" class="block text-lg tabular-nums text-rd-text">{{ formatPrice(priceForYears(tld.renew, DEFAULT_YEARS)) }}</UiText>
+                      <UiText :as="UiTextTag.Span" size="xs" tone="inherit" class="text-rd-muted">{{ $t('domains.pricing.perYear') }}</UiText>
                     </UiTableTd>
                     <UiTableTd align="right">
                       <UiButton
@@ -240,22 +240,22 @@ as="span"
                 data-testid="classic-domains-card"
               >
                 <UiStack direction="row" align="center" justify="between" gap="none" class="mb-4">
-                  <UiText :as="UiTextTag.Span" tone="inherit" weight="semibold" class="text-xl text-classic-ink">.{{ ext }}</UiText>
-                  <Globe :size="16" class="text-classic-muted" />
+                  <UiText size="inherit" :as="UiTextTag.Span" tone="inherit" weight="semibold" class="text-xl text-rd-text">.{{ ext }}</UiText>
+                  <Globe :size="16" class="text-rd-muted" />
                 </UiStack>
 
-                <UiStack direction="row" gap="xs" class="mb-4 p-3 rounded-md bg-classic-surface-2 border border-classic-border">
+                <UiStack direction="row" gap="xs" class="mb-4 p-3 rounded-lg bg-rd-surface-2 border border-rd-line">
                   <UiStack gap="none" class="flex-1 text-center">
-                    <UiText :as="UiTextTag.Span" size="xs" tone="inherit" class="block mb-1 text-classic-muted">{{ $t('domains.pricing.register') }}</UiText>
-                    <UiText :as="UiTextTag.Span" size="sm" tone="inherit" weight="semibold" class="block tabular-nums text-classic-ink">{{ formatPrice(priceForYears(tld.register, DEFAULT_YEARS)) }}</UiText>
+                    <UiText :as="UiTextTag.Span" size="xs" tone="inherit" class="block mb-1 text-rd-muted">{{ $t('domains.pricing.register') }}</UiText>
+                    <UiText :as="UiTextTag.Span" size="sm" tone="inherit" weight="semibold" class="block tabular-nums text-rd-text">{{ formatPrice(priceForYears(tld.register, DEFAULT_YEARS)) }}</UiText>
                   </UiStack>
-                  <UiStack gap="none" class="flex-1 text-center border-x border-classic-border">
-                    <UiText :as="UiTextTag.Span" size="xs" tone="inherit" class="block mb-1 text-classic-muted">{{ $t('domains.pricing.transfer') }}</UiText>
-                    <UiText :as="UiTextTag.Span" size="sm" tone="inherit" weight="semibold" class="block tabular-nums text-classic-ink">{{ formatPrice(priceForYears(tld.transfer, DEFAULT_YEARS)) }}</UiText>
+                  <UiStack gap="none" class="flex-1 text-center border-x border-rd-line">
+                    <UiText :as="UiTextTag.Span" size="xs" tone="inherit" class="block mb-1 text-rd-muted">{{ $t('domains.pricing.transfer') }}</UiText>
+                    <UiText :as="UiTextTag.Span" size="sm" tone="inherit" weight="semibold" class="block tabular-nums text-rd-text">{{ formatPrice(priceForYears(tld.transfer, DEFAULT_YEARS)) }}</UiText>
                   </UiStack>
                   <UiStack gap="none" class="flex-1 text-center">
-                    <UiText :as="UiTextTag.Span" size="xs" tone="inherit" class="block mb-1 text-classic-muted">{{ $t('domains.pricing.renew') }}</UiText>
-                    <UiText :as="UiTextTag.Span" size="sm" tone="inherit" weight="semibold" class="block tabular-nums text-classic-ink">{{ formatPrice(priceForYears(tld.renew, DEFAULT_YEARS)) }}</UiText>
+                    <UiText :as="UiTextTag.Span" size="xs" tone="inherit" class="block mb-1 text-rd-muted">{{ $t('domains.pricing.renew') }}</UiText>
+                    <UiText :as="UiTextTag.Span" size="sm" tone="inherit" weight="semibold" class="block tabular-nums text-rd-text">{{ formatPrice(priceForYears(tld.renew, DEFAULT_YEARS)) }}</UiText>
                   </UiStack>
                 </UiStack>
 
@@ -269,7 +269,7 @@ as="span"
                 </UiButton>
               </UiCard>
 
-              <UiText v-if="!displayedTlds.length" tone="inherit" class="py-14 text-center text-classic-muted">
+              <UiText v-if="!displayedTlds.length" tone="inherit" class="py-14 text-center text-rd-muted">
                 {{ $t('domains.pricing.noResults') }}
               </UiText>
             </UiGrid>
@@ -278,14 +278,14 @@ as="span"
           <!-- Promo boxes -->
           <UiGrid cols="2" gap="lg" class="mt-14">
             <!-- Add web hosting -->
-            <UiCard tone="bare" padding="none" class="rd-promo p-8 [&_.text-classic-ink]:!text-on-brand [&_.text-classic-muted]:!text-on-brand/75 [&_.text-classic-brand]:!text-on-brand" data-testid="classic-domains-promo-hosting">
+            <UiCard tone="bare" padding="none" class="rd-promo p-8 [&_.text-rd-text]:!text-on-brand [&_.text-rd-muted]:!text-on-brand/75 [&_.text-rd-accent]:!text-on-brand" data-testid="classic-domains-promo-hosting">
               <UiStack gap="none" class="items-start">
-                <UiStack direction="row" align="center" justify="center" gap="none" class="w-12 h-12 rounded-md bg-classic-brand-soft mb-4">
-                  <Server :size="24" class="text-classic-brand" />
+                <UiStack direction="row" align="center" justify="center" gap="none" class="w-12 h-12 rounded-lg bg-rd-accent-soft mb-4">
+                  <Server :size="24" class="text-rd-accent" />
                 </UiStack>
-                <UiHeading :level="UiHeadingLevel.H3" size="section" class="mb-1 text-xl font-semibold text-classic-ink">{{ $t('domains.promoHostingTitle') }}</UiHeading>
-                <UiText size="sm" tone="inherit" weight="medium" class="mb-3 text-classic-brand">{{ $t('domains.promoHostingSubtitle') }}</UiText>
-                <UiText tone="inherit" class="mb-6 leading-relaxed text-classic-muted">{{ $t('domains.promoHostingDesc') }}</UiText>
+                <UiHeading :level="UiHeadingLevel.H3" size="section" class="mb-1 text-xl font-semibold text-rd-text">{{ $t('domains.promoHostingTitle') }}</UiHeading>
+                <UiText size="sm" tone="inherit" weight="medium" class="mb-3 text-rd-accent">{{ $t('domains.promoHostingSubtitle') }}</UiText>
+                <UiText tone="inherit" class="mb-6 leading-relaxed text-rd-muted">{{ $t('domains.promoHostingDesc') }}</UiText>
                 <UiButton
                   :to="localePath(SITE_HOSTING_PATH)"
                   variant="primary"
@@ -302,11 +302,11 @@ as="span"
             <!-- Transfer -->
             <UiCard tone="bare" padding="none" class="rd-card rd-lift rd-gradient-border p-8" data-testid="classic-domains-promo-transfer">
               <UiStack gap="none" class="items-start h-full">
-                <UiStack direction="row" align="center" justify="center" gap="none" class="w-12 h-12 rounded-md bg-classic-brand-soft mb-4">
-                  <ArrowLeftRight :size="24" class="text-classic-brand" />
+                <UiStack direction="row" align="center" justify="center" gap="none" class="w-12 h-12 rounded-lg bg-rd-accent-soft mb-4">
+                  <ArrowLeftRight :size="24" class="text-rd-accent" />
                 </UiStack>
-                <UiHeading :level="UiHeadingLevel.H3" size="section" class="mb-1 text-xl font-semibold text-classic-ink">{{ $t('domains.promoTransferTitle') }}</UiHeading>
-                <UiText tone="inherit" class="mb-6 leading-relaxed flex-1 text-classic-muted">{{ $t('domains.promoTransferDesc') }}</UiText>
+                <UiHeading :level="UiHeadingLevel.H3" size="section" class="mb-1 text-xl font-semibold text-rd-text">{{ $t('domains.promoTransferTitle') }}</UiHeading>
+                <UiText tone="inherit" class="mb-6 leading-relaxed flex-1 text-rd-muted">{{ $t('domains.promoTransferDesc') }}</UiText>
                 <UiStack gap="none" class="mt-auto items-start">
                   <UiButton
                     :to="localePath(SITE_DOMAINS_TRANSFER_PATH)"
@@ -318,7 +318,7 @@ as="span"
                     <ArrowLeftRight :size="16" class="mr-2" />
                     {{ $t('domains.promoTransferBtn') }}
                   </UiButton>
-                  <UiText size="xs" tone="inherit" class="mt-3 text-classic-muted">{{ $t('domains.promoTransferNote') }}</UiText>
+                  <UiText size="xs" tone="inherit" class="mt-3 text-rd-muted">{{ $t('domains.promoTransferNote') }}</UiText>
                 </UiStack>
               </UiStack>
             </UiCard>

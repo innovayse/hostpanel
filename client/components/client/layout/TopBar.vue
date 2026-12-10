@@ -13,7 +13,7 @@
     <!-- Left: the brand on a phone (the sidebar carries it on desktop), then the quick search. -->
     <UiStack direction="row" align="center" gap="sm" class="min-w-0 flex-1">
       <UiBlock class="shrink-0 lg:hidden">
-        <UiLink :to="SITE_HOME_PATH" tone="inherit" :underline="false" testid="client-topbar-brand" class="flex items-center gap-2">
+        <UiLink :to="localePath(CLIENT_DASHBOARD_PATH)" tone="inherit" :underline="false" testid="client-topbar-brand" class="flex items-center gap-2">
           <LogoLockup img-class="h-8 w-auto object-contain" mark-class="h-8 w-8" name-class="hidden text-lg font-bold sm:inline" />
         </UiLink>
       </UiBlock>
@@ -39,7 +39,7 @@
       />
       <UiButton
         variant="bare"
-        :to="localePath(SITE_HOSTING_PATH)"
+        :to="localePath(CLIENT_ORDER_PATH)"
         class="hidden h-9 items-center gap-1.5 rounded-[10px] border border-rd-line-strong bg-rd-surface px-3 text-[13px] font-semibold text-rd-text transition hover:border-rd-faint hover:shadow-[var(--rd-shadow-1)] sm:inline-flex"
         data-testid="client-topbar-order"
       >
@@ -85,7 +85,7 @@
  * notifications bell, the welcome line, the account menu and, on a phone, the brand and the menu button.
  */
 import { Menu, Plus, Search, X } from 'lucide-vue-next'
-import { SITE_HOME_PATH, SITE_HOSTING_PATH } from '~/constants/siteRoutes'
+import { CLIENT_DASHBOARD_PATH, CLIENT_ORDER_PATH } from '~/constants/clientRoutes'
 import type { ClientNavItem } from '~/types/clientnavitem'
 import type { ShellNotification } from '~/components/client/layout/NotificationsMenu.vue'
 import LogoLockup from '~/components/LogoLockup.vue'

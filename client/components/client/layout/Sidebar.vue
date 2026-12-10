@@ -16,7 +16,7 @@
   >
     <!-- Brand: the top bar carries it on a phone, so the column draws it from `lg` up only. -->
     <UiLink
-      :to="SITE_HOME_PATH"
+      :to="CLIENT_DASHBOARD_PATH"
       tone="inherit"
       :underline="false"
       testid="client-sidebar-logo"
@@ -137,7 +137,7 @@ import type { ComponentPublicInstance } from 'vue'
 import { BookOpen, LogOut, PanelLeftClose, PanelLeftOpen } from 'lucide-vue-next'
 import { useMediaQuery, useMounted, useResizeObserver } from '@vueuse/core'
 import { CLIENT_ACCOUNT_PATH, CLIENT_CREDIT_NOTES_PATH, CLIENT_CREDIT_PATH, CLIENT_DASHBOARD_PATH, CLIENT_DOMAINS_PATH, CLIENT_EMAILS_PATH, CLIENT_INVOICES_PATH, CLIENT_SERVICES_PATH, CLIENT_TICKETS_PATH } from '~/constants/clientRoutes'
-import { SITE_ANNOUNCEMENTS_PATH, SITE_HOME_PATH, SITE_KNOWLEDGEBASE_PATH } from '~/constants/siteRoutes'
+import { SITE_ANNOUNCEMENTS_PATH, SITE_KNOWLEDGEBASE_PATH } from '~/constants/siteRoutes'
 import { DESKTOP_MEDIA_QUERY } from '~/constants/uiDefaults'
 import { useOverlay } from '~/utils/ui/overlay'
 import type { ClientNavItem } from '~/types/clientnavitem'

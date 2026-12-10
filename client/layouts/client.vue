@@ -75,6 +75,9 @@
       </UiStack>
     </UiStack>
 
+    <!-- The cart panel: ordering from the client area opens it here, as it does on the storefront -->
+    <LayoutCartDrawer />
+
     <!-- Quick search (⌘K / Ctrl+K) over the permitted sections -->
     <ClientLayoutCommandPalette v-model="searchOpen" :items="visibleNavItems" />
 

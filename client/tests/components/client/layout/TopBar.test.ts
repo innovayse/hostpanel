@@ -9,7 +9,7 @@ import { beforeEach, describe, expect, it } from 'vitest'
 import { stubAuthRuntime } from '~/tests/helpers/authScreens'
 import { mountClient } from '~/tests/helpers/mountClient'
 import TopBar from '~/components/client/layout/TopBar.vue'
-import { CLIENT_DASHBOARD_PATH } from '~/constants/clientRoutes'
+import { CLIENT_DASHBOARD_PATH, CLIENT_ORDER_PATH } from '~/constants/clientRoutes'
 import { AuthMode } from '~/types/authmode'
 
 /** The profile and links the local menu is built from. */
@@ -41,11 +41,12 @@ describe('ClientLayoutTopBar', () => {
     expect(wrapper.emitted('toggleSidebar')).toHaveLength(1)
   })
 
-  it('links the brand lockup to the home page', () => {
+  it('links the brand lockup to the dashboard and Order to the catalogue inside the client area', () => {
     const wrapper = mountClient(TopBar, { props: { fullName: 'Ada', sidebarOpen: false } })
     const brand = wrapper.find('[data-testid="client-topbar-brand"]')
 
-    expect(brand.attributes('href')).toBe('/')
+    expect(brand.attributes('href')).toBe(CLIENT_DASHBOARD_PATH)
+    expect(wrapper.find('[data-testid="client-topbar-order"]').attributes('href')).toBe(CLIENT_ORDER_PATH)
     expect(brand.classes()).not.toContain('lg:hidden')
   })
 

@@ -61,25 +61,43 @@
             <!-- Only the static domains card carries a tagline; families have no such field. -->
             <UiText v-if="product.tagline" :as="UiTextTag.Span" size="xs" weight="bold" tone="inherit" :class="[accent.text, 'block uppercase tracking-wider mt-1']">{{ product.tagline }}</UiText>
 
-            <!-- Clamped: a long description never makes one card taller than the others in its row. -->
-            <UiText tone="inherit" size="sm" class="mt-2 line-clamp-3 break-words leading-relaxed text-rd-muted">{{ product.description }}</UiText>
+            <!-- Clamped and reserved: a short or long description takes the same two lines in every card. -->
+            <UiText tone="inherit" size="sm" class="mt-2 line-clamp-3 min-h-[4.25rem] break-words leading-relaxed text-rd-muted">{{ product.description }}</UiText>
 
-            <!-- Feature highlights -->
-            <UiStack v-if="bullets.length" gap="xs" class="mt-4" data-testid="product-bullets">
-              <UiStack v-for="(feature, featureIndex) in bullets" :key="featureIndex" direction="row" align="center" gap="xs">
-                <CheckCircle :size="16" :stroke-width="2" :class="[accent.text, 'shrink-0']" />
-                <UiText :as="UiTextTag.Span" size="xs" tone="inherit" class="line-clamp-1 text-rd-text">{{ feature }}</UiText>
+            <!-- Highlights: the family's feature lines, or else its plans with their prices; the block keeps one height either way. -->
+            <UiStack gap="none" class="mt-4 min-h-[5.25rem] border-t border-rd-line pt-4" data-testid="product-highlights">
+              <UiStack v-if="bullets.length" gap="xs" data-testid="product-bullets">
+                <UiStack v-for="(feature, featureIndex) in bullets" :key="featureIndex" direction="row" align="center" gap="xs">
+                  <CheckCircle :size="16" :stroke-width="2" :class="[accent.text, 'shrink-0']" />
+                  <UiText :as="UiTextTag.Span" size="xs" tone="inherit" class="line-clamp-1 text-rd-text">{{ feature }}</UiText>
+                </UiStack>
+              </UiStack>
+              <UiStack v-else-if="planRows.length" gap="xs" data-testid="product-plans">
+                <UiStack v-for="plan in planRows" :key="plan.id" direction="row" align="center" justify="between" gap="sm" data-testid="product-plan-row">
+                  <UiStack :as="UiStackTag.Span" direction="row" align="center" gap="xs" class="min-w-0">
+                    <UiBlock as="span" aria-hidden="true" :class="[accent.fill, 'h-1.5 w-1.5 shrink-0 rounded-full']" />
+                    <UiText :as="UiTextTag.Span" size="xs" tone="inherit" class="line-clamp-1 text-rd-text">{{ plan.tier }}</UiText>
+                  </UiStack>
+                  <UiText v-if="plan.price" :as="UiTextTag.Span" size="xs" weight="semibold" tone="inherit" class="shrink-0 tabular-nums text-rd-muted">{{ plan.price }}</UiText>
+                </UiStack>
               </UiStack>
             </UiStack>
           </UiStack>
 
-          <!-- Action (the whole card is the link) -->
-          <UiStack :as="UiStackTag.Span" direction="row" align="center" justify="center" gap="xs" :class="[accent.tintStrong, accent.borderMedium, 'group/btn relative mt-5 overflow-hidden rounded-xl border px-6 py-3 font-semibold text-rd-text transition-all duration-300']">
-            <UiStack :as="UiStackTag.Span" direction="row" align="center" gap="xs" class="relative z-10 transition-transform group-hover:translate-x-1 motion-reduce:transition-none">
-              {{ $t('products.pricing.cta.learnMore') }}
-              <Icon name="mdi:arrow-right" :size="18" />
+          <!-- Footer: the lowest price and the action (the whole card is the link) -->
+          <UiStack direction="row" align="end" justify="between" gap="sm" class="mt-5" data-testid="product-footer">
+            <UiStack v-if="lowest" gap="none" data-testid="product-from">
+              <UiText :as="UiTextTag.Span" size="xs" tone="inherit" class="text-rd-faint">{{ $t('products.products.from') }}</UiText>
+              <UiText :as="UiTextTag.Span" size="inherit" tone="inherit" weight="bold" class="font-display text-xl tracking-tight text-rd-text">
+                {{ lowest.price }}<UiText :as="UiTextTag.Span" size="xs" weight="normal" tone="inherit" class="ml-0.5 text-rd-muted">{{ periodLabel }}</UiText>
+              </UiText>
             </UiStack>
-            <UiDecor :as="UiDecorTag.Span" class="inset-0 opacity-0 group-hover/btn:opacity-100 transition-opacity duration-300 bg-[linear-gradient(to_right,color-mix(in_srgb,var(--accent)_25%,transparent),color-mix(in_srgb,var(--accent)_12%,transparent))]" />
+            <UiText v-else-if="plansLabel" :as="UiTextTag.Span" size="xs" tone="inherit" class="text-rd-faint">{{ plansLabel }}</UiText>
+            <UiStack v-else :as="UiStackTag.Span" gap="none" />
+            <UiStack :as="UiStackTag.Span" direction="row" align="center" gap="xs" :class="[accent.tintStrong, accent.borderMedium, 'shrink-0 rounded-xl border px-4 py-2.5 text-sm font-semibold text-rd-text transition-[filter] duration-300 group-hover:brightness-105']">
+              {{ $t('products.pricing.cta.learnMore') }}
+              <Icon name="mdi:arrow-right" :size="18" class="transition-transform group-hover:translate-x-1 motion-reduce:transition-none" />
+            </UiStack>
           </UiStack>
         </UiStack>
       </NuxtLink>
@@ -106,7 +124,9 @@ import { revealDelay } from '~/utils/reveal'
 import { ACCENT_CLASSES, ACCENT_CLASSIC_SCOPE_CLASS } from '~/utils/ui/accent'
 import type { ProductFamily } from '~/types/productfamily'
 import { siteProductFamilyPath } from '~/constants/siteRoutes'
-import { UiDecorTag, UiStackTag, UiTextTag } from '~/utils/ui/enums'
+import { UiStackTag, UiTextTag } from '~/utils/ui/enums'
+import { PRICING_CYCLE_I18N_KEY } from '~/constants/pricingCycle'
+import type { ProductPricingRow } from '~/types/productpricingrow'
 
 /** Props of ProductFamilyCard. */
 interface Props {
@@ -146,4 +166,21 @@ const coverClass = computed<string>(() => productTypeCover(props.product.type))
 
 /** The feature lines the card lists, never more than {@link FAMILY_BULLET_LIMIT}. */
 const bullets = computed<string[]>(() => props.product.features.slice(0, FAMILY_BULLET_LIMIT))
+
+/** Translator for the price period and the plan count. */
+const { t } = useI18n()
+
+/** The plans listed when the family has no feature lines, cheapest first, never more than {@link FAMILY_BULLET_LIMIT}. */
+const planRows = computed<ProductPricingRow[]>(() =>
+  [...props.product.pricing].sort((a, b) => (a.amount || Number.POSITIVE_INFINITY) - (b.amount || Number.POSITIVE_INFINITY)).slice(0, FAMILY_BULLET_LIMIT))
+
+/** The cheapest priced plan, which the footer quotes as "from"; undefined when no plan has a price. */
+const lowest = computed<ProductPricingRow | undefined>(() =>
+  props.product.pricing.filter(row => row.price && row.amount > 0).sort((a, b) => a.amount - b.amount)[0])
+
+/** The short period after the lowest price, e.g. "/mo". */
+const periodLabel = computed<string>(() => (lowest.value ? t(`products.pricing.period.${PRICING_CYCLE_I18N_KEY[lowest.value.billingCycle]}`) : ''))
+
+/** "3 plans" when the family has plans but none is priced; empty otherwise. */
+const plansLabel = computed<string>(() => (props.product.pricing.length > 0 ? t('products.products.plans', { count: props.product.pricing.length }, props.product.pricing.length) : ''))
 </script>

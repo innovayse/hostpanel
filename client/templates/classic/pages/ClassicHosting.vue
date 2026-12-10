@@ -65,15 +65,15 @@
             <UiCard tone="bare" padding="none" class="rd-card rd-gradient-border rd-lift p-6 md:p-8">
               <UiStack align="center" justify="between" gap="xl" class="lg:flex-row">
                 <UiStack gap="none" class="flex-1 text-center lg:text-left">
-                  <UiStack direction="row" align="center" gap="xs" class="inline-flex self-center lg:self-start px-2.5 py-1 rounded-md bg-classic-brand-soft mb-4">
-                    <CheckCircle :size="14" class="text-classic-brand" />
-                    <UiText :as="UiTextTag.Span" size="xs" tone="inherit" weight="semibold" class="uppercase tracking-wider text-classic-brand">{{ $t('hosting.getStartedForFree') }}</UiText>
+                  <UiStack direction="row" align="center" gap="xs" class="inline-flex self-center lg:self-start px-2.5 py-1 rounded-lg bg-rd-accent-soft mb-4">
+                    <CheckCircle :size="14" class="text-rd-accent" />
+                    <UiText :as="UiTextTag.Span" size="xs" tone="inherit" weight="semibold" class="uppercase tracking-wider text-rd-accent">{{ $t('hosting.getStartedForFree') }}</UiText>
                   </UiStack>
-                  <UiHeading :level="UiHeadingLevel.H2" size="title" class="mb-3 text-2xl font-semibold text-classic-ink md:text-3xl">
+                  <UiHeading :level="UiHeadingLevel.H2" size="title" class="mb-3 text-2xl font-semibold text-rd-text md:text-3xl">
                     {{ formatPlanName(freePlan.name) }}
                   </UiHeading>
                   <!-- Interpolated, never `v-html`: the raw field is unsanitised operator HTML. -->
-                  <UiText v-if="planSummary(freePlan)" tone="inherit" class="mb-5 max-w-[75ch] mx-auto lg:mx-0 leading-relaxed text-classic-muted">
+                  <UiText v-if="planSummary(freePlan)" tone="inherit" class="mb-5 max-w-[75ch] mx-auto lg:mx-0 leading-relaxed text-rd-muted">
                     {{ planSummary(freePlan) }}
                   </UiText>
                   <UiStack direction="row" wrap justify="center" gap="sm" class="lg:justify-start">
@@ -83,24 +83,24 @@
                       direction="row"
                       align="center"
                       gap="xs"
-                      class="text-xs md:text-sm text-classic-ink bg-classic-surface-2 px-3 py-2 rounded-md border border-classic-border"
+                      class="text-xs md:text-sm text-rd-text bg-rd-surface-2 px-3 py-2 rounded-lg border border-rd-line"
                     >
-                      <Check :size="14" class="text-classic-brand" />
+                      <Check :size="14" class="text-rd-accent" />
                       {{ feature }}
                     </UiStack>
                   </UiStack>
                 </UiStack>
                 <UiStack align="center" gap="md" class="w-full lg:w-[280px] lg:items-end text-center lg:text-right">
                   <UiStack gap="none">
-                    <UiText :as="UiTextTag.Span" tone="inherit" weight="bold" class="block text-4xl text-classic-ink">{{ $t('hosting.free') }}</UiText>
-                    <UiText :as="UiTextTag.Span" size="xs" tone="inherit" weight="medium" class="uppercase tracking-wider text-classic-muted">{{ $t('hosting.foreverFree') }}</UiText>
+                    <UiText size="inherit" :as="UiTextTag.Span" tone="inherit" weight="bold" class="block text-4xl text-rd-text">{{ $t('hosting.free') }}</UiText>
+                    <UiText :as="UiTextTag.Span" size="xs" tone="inherit" weight="medium" class="uppercase tracking-wider text-rd-muted">{{ $t('hosting.foreverFree') }}</UiText>
                   </UiStack>
                   <UiStack gap="sm" class="w-full">
                     <UiButton variant="primary" size="lg" full-width data-testid="classic-hosting-free-add" @click="addToCart(freePlan)">
                       <ShoppingCart :size="18" class="mr-2" />
                       {{ cart.hasItem(freePlan.id, selectedCycle) ? $t('hosting.inCart') : $t('hosting.getStarted') }}
                     </UiButton>
-                    <UiLink data-testid="classic-hosting-free-plan" :to="localePath(siteHostingPlanPath(planSlug(freePlan)))" tone="inherit" :underline="false" class="flex items-center justify-center gap-2 text-sm font-medium text-classic-brand hover:text-classic-brand-hover group">
+                    <UiLink data-testid="classic-hosting-free-plan" :to="localePath(siteHostingPlanPath(planSlug(freePlan)))" tone="inherit" :underline="false" class="flex items-center justify-center gap-2 text-sm font-medium text-rd-accent hover:text-rd-accent group">
                       {{ $t('hosting.viewAllFeatures') }}
                       <ArrowRight :size="14" class="group-hover:translate-x-0.5 transition-transform" />
                     </UiLink>
@@ -161,11 +161,11 @@
                 <UiStack gap="none" class="relative mb-5 border-y border-rd-line py-4">
                   <UiStack v-if="planPrice(plan, selectedCycle) !== null" gap="none" class="mb-3">
                     <UiStack direction="row" align="start" gap="none" class="gap-1 items-baseline">
-                      <UiText v-if="activeCurrencyPrefix" :as="UiTextTag.Span" tone="inherit" weight="semibold" class="text-lg text-rd-muted">{{ activeCurrencyPrefix }}</UiText>
-                      <UiText :as="UiTextTag.Span" tone="inherit" weight="bold" class="font-display text-[44px] leading-none tracking-tight text-rd-text" :class="{ 'rd-grad-text': isFeatured(plan) }" data-testid="classic-hosting-price">
+                      <UiText v-if="activeCurrencyPrefix" :as="UiTextTag.Span" size="inherit" tone="inherit" weight="semibold" class="text-lg text-rd-muted">{{ activeCurrencyPrefix }}</UiText>
+                      <UiText :as="UiTextTag.Span" size="inherit" tone="inherit" weight="bold" class="font-display text-[44px] leading-none tracking-tight text-rd-text" :class="{ 'rd-grad-text': isFeatured(plan) }" data-testid="classic-hosting-price">
                         <UiCountUp :value="planPrice(plan, selectedCycle) ?? 0" :format="formatAmount" :duration="650" />
                       </UiText>
-                      <UiText v-if="payerCurrency.suffix" :as="UiTextTag.Span" tone="inherit" weight="semibold" class="text-lg ml-1 text-rd-muted">{{ payerCurrency.suffix }}</UiText>
+                      <UiText v-if="payerCurrency.suffix" :as="UiTextTag.Span" size="inherit" tone="inherit" weight="semibold" class="text-lg ml-1 text-rd-muted">{{ payerCurrency.suffix }}</UiText>
                       <UiText :as="UiTextTag.Span" size="xs" tone="inherit" weight="medium" class="ml-1 uppercase tracking-wider text-rd-faint">/ {{ cycleLabel(selectedCycle) }}</UiText>
                     </UiStack>
                     <Transition enter-active-class="rd-pop" mode="out-in">
@@ -176,7 +176,7 @@
                     </Transition>
                   </UiStack>
                   <UiStack v-else gap="none" class="mb-3">
-                    <UiText :as="UiTextTag.Span" tone="inherit" weight="bold" class="text-xl text-rd-text">{{ $t('hosting.custom') }}</UiText>
+                    <UiText size="inherit" :as="UiTextTag.Span" tone="inherit" weight="bold" class="text-xl text-rd-text">{{ $t('hosting.custom') }}</UiText>
                     <UiText :as="UiTextTag.Span" size="xs" tone="inherit" class="mt-1 text-rd-muted">{{ $t('hosting.customContact') }}</UiText>
                   </UiStack>
 
@@ -242,21 +242,21 @@
           <!-- Agency section -->
           <UiStack v-if="agencyPlan" gap="none" class="mb-16" data-testid="classic-hosting-agency">
             <UiStack align="center" gap="none" class="text-center mb-6">
-              <UiText :as="UiTextTag.Span" size="xs" tone="inherit" weight="semibold" class="block uppercase tracking-wider text-classic-muted">{{ $t('hosting.enterpriseSolutions') }}</UiText>
+              <UiText :as="UiTextTag.Span" size="xs" tone="inherit" weight="semibold" class="block uppercase tracking-wider text-rd-muted">{{ $t('hosting.enterpriseSolutions') }}</UiText>
             </UiStack>
 
-            <UiCard tone="bare" padding="none" class="rd-promo p-6 md:p-8 [&_.text-classic-ink]:!text-on-brand [&_.text-classic-muted]:!text-on-brand/75">
+            <UiCard tone="bare" padding="none" class="rd-promo p-6 md:p-8 [&_.text-rd-text]:!text-on-brand [&_.text-rd-muted]:!text-on-brand/75">
               <UiStack align="center" justify="between" gap="xl" class="lg:flex-row">
                 <UiStack gap="none" class="flex-1 text-center lg:text-left">
-                  <UiStack direction="row" align="center" gap="xs" class="inline-flex self-center lg:self-start px-2.5 py-1 rounded-md bg-classic-brand-soft mb-4">
-                    <CheckCircle :size="14" class="text-classic-brand" />
-                    <UiText :as="UiTextTag.Span" size="xs" tone="inherit" weight="semibold" class="uppercase tracking-wider text-classic-brand">{{ $t('hosting.agencyBadge') }}</UiText>
+                  <UiStack direction="row" align="center" gap="xs" class="inline-flex self-center lg:self-start px-2.5 py-1 rounded-lg bg-rd-accent-soft mb-4">
+                    <CheckCircle :size="14" class="text-rd-accent" />
+                    <UiText :as="UiTextTag.Span" size="xs" tone="inherit" weight="semibold" class="uppercase tracking-wider text-rd-accent">{{ $t('hosting.agencyBadge') }}</UiText>
                   </UiStack>
-                  <UiHeading :level="UiHeadingLevel.H2" size="title" class="mb-3 text-2xl font-semibold text-classic-ink md:text-3xl">
+                  <UiHeading :level="UiHeadingLevel.H2" size="title" class="mb-3 text-2xl font-semibold text-rd-text md:text-3xl">
                     {{ formatPlanName(agencyPlan.name) }}
                   </UiHeading>
                   <!-- Interpolated, never `v-html`: the raw field is unsanitised operator HTML. -->
-                  <UiText v-if="planSummary(agencyPlan)" tone="inherit" class="mb-5 max-w-[75ch] mx-auto lg:mx-0 leading-relaxed text-classic-muted">
+                  <UiText v-if="planSummary(agencyPlan)" tone="inherit" class="mb-5 max-w-[75ch] mx-auto lg:mx-0 leading-relaxed text-rd-muted">
                     {{ planSummary(agencyPlan) }}
                   </UiText>
                   <UiStack direction="row" wrap justify="center" gap="sm" class="lg:justify-start">
@@ -266,9 +266,9 @@
                       direction="row"
                       align="center"
                       gap="xs"
-                      class="text-xs md:text-sm text-classic-ink bg-classic-surface px-3 py-2 rounded-md border border-classic-border"
+                      class="text-xs md:text-sm text-on-brand bg-on-brand/10 px-3 py-2 rounded-lg border border-on-brand/20"
                     >
-                      <Check :size="14" class="text-classic-brand" />
+                      <Check :size="14" class="text-on-brand" />
                       {{ feature }}
                     </UiStack>
                   </UiStack>
@@ -276,19 +276,19 @@
                 <UiStack align="center" gap="lg" class="w-full lg:w-[280px] lg:items-end text-center lg:text-right">
                   <UiStack gap="none">
                     <UiStack v-if="planPrice(agencyPlan, selectedCycle) !== null" direction="row" align="start" justify="center" gap="none" class="lg:justify-end gap-1 items-baseline">
-                      <UiText v-if="activeCurrencyPrefix" :as="UiTextTag.Span" tone="inherit" weight="semibold" class="text-xl text-classic-muted">{{ activeCurrencyPrefix }}</UiText>
-                      <UiText :as="UiTextTag.Span" tone="inherit" weight="bold" class="text-5xl tabular-nums leading-none text-classic-ink">
+                      <UiText v-if="activeCurrencyPrefix" size="inherit" :as="UiTextTag.Span" tone="inherit" weight="semibold" class="text-xl text-rd-muted">{{ activeCurrencyPrefix }}</UiText>
+                      <UiText size="inherit" :as="UiTextTag.Span" tone="inherit" weight="bold" class="text-5xl tabular-nums leading-none text-rd-text">
                         {{ formatAmount(planPrice(agencyPlan, selectedCycle)) }}
                       </UiText>
-                      <UiText v-if="payerCurrency.suffix" :as="UiTextTag.Span" tone="inherit" weight="semibold" class="text-2xl ml-2 text-classic-muted">{{ payerCurrency.suffix }}</UiText>
+                      <UiText v-if="payerCurrency.suffix" size="inherit" :as="UiTextTag.Span" tone="inherit" weight="semibold" class="text-2xl ml-2 text-rd-muted">{{ payerCurrency.suffix }}</UiText>
                     </UiStack>
-                    <UiText size="xs" tone="inherit" weight="medium" class="mt-2 uppercase tracking-wider text-classic-muted">/ {{ cycleLabel(selectedCycle) }}</UiText>
+                    <UiText size="xs" tone="inherit" weight="medium" class="mt-2 uppercase tracking-wider text-rd-muted">/ {{ cycleLabel(selectedCycle) }}</UiText>
                   </UiStack>
                   <UiStack gap="md" class="w-full">
                     <UiButton variant="primary" size="lg" full-width data-testid="classic-hosting-agency-add" @click="addToCart(agencyPlan)">
                       {{ cart.hasItem(agencyPlan.id, selectedCycle) ? $t('hosting.inCart') : $t('hosting.addToCart') }}
                     </UiButton>
-                    <UiLink data-testid="classic-hosting-agency-plan" :to="localePath(siteHostingPlanPath(planSlug(agencyPlan)))" tone="inherit" :underline="false" class="flex items-center justify-center gap-2 text-sm font-medium text-classic-brand hover:text-classic-brand-hover group">
+                    <UiLink data-testid="classic-hosting-agency-plan" :to="localePath(siteHostingPlanPath(planSlug(agencyPlan)))" tone="inherit" :underline="false" class="flex items-center justify-center gap-2 text-sm font-medium text-rd-accent hover:text-rd-accent group">
                       {{ $t('hosting.viewAllFeatures') }}
                       <ArrowRight :size="14" class="group-hover:translate-x-0.5 transition-transform" />
                     </UiLink>
@@ -303,16 +303,16 @@
             <UiStack align="center" gap="none" class="text-center mb-8">
               <UiBlock as="span" class="rd-eyebrow mb-2">{{ $t('rdCatalog.hosting.compareCta') }}</UiBlock>
               <UiHeading :level="UiHeadingLevel.H2" size="title" class="mb-3 font-display !text-2xl !font-bold tracking-tight !text-rd-text md:!text-4xl">{{ $t('rdCatalog.hosting.compareTitle') }}</UiHeading>
-              <UiText tone="inherit" class="max-w-[75ch] mx-auto text-rd-muted md:text-lg">{{ $t('rdCatalog.hosting.compareSubtitle') }}</UiText>
+              <UiText size="inherit" tone="inherit" class="max-w-[75ch] mx-auto text-rd-muted md:text-lg">{{ $t('rdCatalog.hosting.compareSubtitle') }}</UiText>
             </UiStack>
 
             <UiCard tone="bare" padding="none" class="rd-card relative overflow-hidden shadow-[var(--rd-shadow-2)]">
               <UiTable flush scrollable wide :density="UiTableDensity.Roomy" :label="$t('hosting.comparison.title')">
                 <UiTableHead>
-                  <UiTableRow :hoverable="false" class="bg-classic-surface-2">
-                    <UiTableTh class="!text-xs font-semibold sticky left-0 bg-classic-surface-2 text-classic-ink z-30 min-w-[140px] md:min-w-[260px]">
+                  <UiTableRow :hoverable="false" class="bg-rd-surface-2">
+                    <UiTableTh class="!text-xs font-semibold sticky left-0 bg-rd-surface-2 text-rd-text z-30 min-w-[140px] md:min-w-[260px]">
                       <UiStack direction="row" align="center" gap="xs">
-                        <Server :size="16" class="text-classic-brand" />
+                        <Server :size="16" class="text-rd-accent" />
                         {{ $t('hosting.comparison.feature') }}
                       </UiStack>
                     </UiTableTh>
@@ -320,10 +320,10 @@
                       <UiText v-if="isFeatured(plan)" :as="UiTextTag.Span" size="xs" tone="inherit" weight="semibold" class="mb-1 inline-flex items-center gap-1 text-[10px] uppercase tracking-wider text-rd-accent">
                         <Sparkles :size="10" />{{ $t('hosting.recommended') }}
                       </UiText>
-                      <UiText size="xs" tone="inherit" weight="semibold" class="md:text-sm mb-1 text-classic-ink leading-tight">
+                      <UiText size="xs" tone="inherit" weight="semibold" class="md:text-sm mb-1 text-rd-text leading-tight">
                         {{ formatPlanName(plan.name) }}
                       </UiText>
-                      <UiText v-if="planPrice(plan, selectedCycle) !== null" size="xs" tone="inherit" weight="medium" class="text-xs tabular-nums text-classic-muted">
+                      <UiText v-if="planPrice(plan, selectedCycle) !== null" size="xs" tone="inherit" weight="medium" class="text-xs tabular-nums text-rd-muted">
                         {{ formatMoney(planPrice(plan, selectedCycle), payerCurrency) }}
                       </UiText>
                     </UiTableTh>
@@ -332,7 +332,7 @@
                 <UiTableBody>
                   <!-- One row per specification line, aligned by the shared comparisonRows logic. -->
                   <UiTableRow v-for="row in comparisonRows" :key="row.label" group :data-testid="`classic-hosting-compare-row-${row.label}`">
-                    <UiTableTd class="!text-xs md:!text-sm text-classic-muted font-medium sticky left-0 bg-classic-surface z-20 border-r border-classic-border">
+                    <UiTableTd class="!text-xs md:!text-sm text-rd-muted font-medium sticky left-0 bg-rd-surface z-20 border-r border-rd-line">
                       {{ row.label }}
                     </UiTableTd>
                     <UiTableTd
@@ -340,7 +340,7 @@
                       :key="`${row.label}-${comparedPlans[index]?.id ?? index}`"
                       align="center"
                       class="!text-xs md:!text-sm"
-                      :class="[value ? 'text-classic-ink' : 'text-classic-muted', { 'bg-rd-accent-soft': comparedPlans[index] && isFeatured(comparedPlans[index]) }]"
+                      :class="[value ? 'text-rd-text' : 'text-rd-muted', { 'bg-rd-accent-soft': comparedPlans[index] && isFeatured(comparedPlans[index]) }]"
                     >
                       <!-- A plan that does not carry this line reads as absent, not as zero. -->
                       <UiText v-if="!value" :as="UiTextTag.Span" size="inherit" tone="inherit" class="inline-flex items-center justify-center gap-1 opacity-60">
@@ -352,7 +352,7 @@
                   </UiTableRow>
                   <!-- Bottom action row -->
                   <UiTableRow :hoverable="false">
-                    <UiTableTd class="sticky left-0 bg-classic-surface z-20 border-r border-classic-border" />
+                    <UiTableTd class="sticky left-0 bg-rd-surface z-20 border-r border-rd-line" />
                     <UiTableTd v-for="plan in comparedPlans" :key="plan.id" align="center">
                       <UiButton
                         :variant="cart.hasItem(plan.id, selectedCycle) ? 'secondary' : 'primary'"
@@ -368,9 +368,9 @@
                 </UiTableBody>
               </UiTable>
               <!-- Mobile scroll info -->
-              <UiStack direction="row" align="center" justify="center" gap="xs" class="md:hidden py-3 bg-classic-surface-2 border-t border-classic-border">
-                <ArrowRight :size="10" class="text-classic-muted" />
-                <UiText :as="UiTextTag.Span" size="xs" tone="inherit" weight="medium" class="uppercase tracking-wider text-classic-muted">{{ $t('common.scrollHorizontal') }}</UiText>
+              <UiStack direction="row" align="center" justify="center" gap="xs" class="md:hidden py-3 bg-rd-surface-2 border-t border-rd-line">
+                <ArrowRight :size="10" class="text-rd-muted" />
+                <UiText :as="UiTextTag.Span" size="xs" tone="inherit" weight="medium" class="uppercase tracking-wider text-rd-muted">{{ $t('common.scrollHorizontal') }}</UiText>
               </UiStack>
             </UiCard>
           </UiScrollReveal>

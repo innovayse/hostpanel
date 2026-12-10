@@ -87,6 +87,7 @@
       <UiStack gap="sm" class="mt-auto pt-6">
         <UiButton
           :variant="inCart ? UiButtonVariant.Secondary : UiButtonVariant.Bare"
+          :size="UiSize.Lg"
           full-width
           :class="inCart ? 'rounded-xl' : 'rd-btn-brand rounded-xl font-semibold'"
           :data-testid="`product-add-${plan.id}`"
@@ -101,7 +102,9 @@
         <UiButton
           v-if="offersTrial"
           :variant="UiButtonVariant.Outline"
+          :size="UiSize.Lg"
           full-width
+          class="rounded-xl"
           :to="localePath(siteTrialConfigurePath(plan.id))"
           :data-testid="`product-trial-${plan.id}`"
         >
@@ -112,7 +115,9 @@
         <UiButton
           v-else-if="trialUrl"
           :variant="UiButtonVariant.Outline"
+          :size="UiSize.Lg"
           full-width
+          class="rounded-xl"
           :data-testid="`product-trial-${plan.id}`"
           @click="emit('trial', plan)"
         >
@@ -141,7 +146,7 @@ import { PricingCycle } from '~/types/pricingcycle'
 import { ProductType } from '~/types/producttype'
 import type { ProductPlan } from '~/types/productplan'
 import { ACCENT_CLASSES } from '~/utils/ui/accent'
-import { UiButtonVariant, UiHeadingLevel, UiTextTag } from '~/utils/ui/enums'
+import { UiButtonVariant, UiHeadingLevel, UiSize, UiTextTag } from '~/utils/ui/enums'
 import { yearlySavingPercent } from '~/utils/yearlySaving'
 
 /** Props of ProductPlanCard. */

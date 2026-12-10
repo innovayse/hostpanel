@@ -2,7 +2,7 @@
   <UiStack ref="rootRef" gap="none" class="relative" :data-testid="`header-nav-${item.key}`" @focusout="onFocusOut">
     <UiButton
       variant="bare"
-      :class="[HEADER_NAV_ITEM, active ? HEADER_NAV_ACTIVE : HEADER_NAV_IDLE, open ? 'bg-classic-surface-2' : '']"
+      :class="[HEADER_NAV_ITEM, active ? HEADER_NAV_ACTIVE : HEADER_NAV_IDLE, open && !active ? 'bg-rd-surface text-rd-text' : '']"
       :aria-expanded="open"
       aria-haspopup="menu"
       :aria-controls="panelId"
@@ -25,7 +25,7 @@
       :id="panelId"
       gap="none"
       role="menu"
-      class="absolute left-0 top-full z-50 mt-2 w-72 rounded-lg border border-classic-border bg-classic-surface p-1.5 shadow-lg"
+      :class="[HEADER_PANEL, 'left-0']"
       :data-testid="`header-nav-${item.key}-panel`"
       @keydown.esc="closeAndFocus"
     >
@@ -36,7 +36,7 @@
         tone="inherit"
         :underline="false"
         role="menuitem"
-        :class="[HEADER_ICON_ROW, isHeaderPathActive(path, child.to) ? 'bg-classic-brand-soft' : '']"
+        :class="[HEADER_ICON_ROW, isHeaderPathActive(path, child.to) ? 'bg-rd-accent-soft' : '']"
         :aria-current="isHeaderPathActive(path, child.to) ? 'page' : undefined"
         :testid="`header-nav-child-${child.key}`"
         @click="close"
@@ -52,11 +52,11 @@
             size="sm"
             weight="medium"
             tone="inherit"
-            :class="isHeaderPathActive(path, child.to) ? 'text-classic-brand' : 'text-classic-ink'"
+            :class="isHeaderPathActive(path, child.to) ? 'text-rd-accent-ink' : 'text-rd-text'"
           >
             {{ child.label }}
           </UiText>
-          <UiText v-if="child.desc" :as="UiTextTag.Span" size="xs" tone="inherit" truncate class="mt-0.5 text-classic-muted">
+          <UiText v-if="child.desc" :as="UiTextTag.Span" size="xs" tone="inherit" truncate class="mt-0.5 text-rd-muted">
             {{ child.desc }}
           </UiText>
         </UiStack>
@@ -78,7 +78,7 @@
 import { ChevronDown } from 'lucide-vue-next'
 import type { ComponentPublicInstance } from 'vue'
 import type { HeaderNavItem } from '~/types/headernavitem'
-import { HEADER_ICON_ROW, HEADER_NAV_ACTIVE, HEADER_NAV_IDLE, HEADER_NAV_ITEM } from '~/utils/headerControl'
+import { HEADER_ICON_ROW, HEADER_NAV_ACTIVE, HEADER_NAV_IDLE, HEADER_NAV_ITEM, HEADER_PANEL } from '~/utils/headerControl'
 import { isHeaderPathActive } from '~/utils/headerNav'
 import { UiStackTag, UiTextTag } from '~/utils/ui/enums'
 

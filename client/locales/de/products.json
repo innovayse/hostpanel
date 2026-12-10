@@ -16,7 +16,9 @@
       }
     },
     "products": {
-      "featured": "Empfohlen"
+      "featured": "Empfohlen",
+      "from": "ab",
+      "plans": "{count} Tarif | {count} Tarife"
     },
     "pricing": {
       "title": "Wählen Sie Ihren Tarif",
@@ -102,6 +104,9 @@
       "subtitle": "Echte Ergebnisse von echten Kunden"
     },
     "notFound": "Produkt nicht gefunden",
-    "notFoundDescription": "Das gesuchte Produkt existiert nicht oder wurde entfernt."
+    "notFoundDescription": "Das gesuchte Produkt existiert nicht oder wurde entfernt.",
+    "detail": {
+      "seePlans": "Tarife ansehen"
+    }
   }
 }

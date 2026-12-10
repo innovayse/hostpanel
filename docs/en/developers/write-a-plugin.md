@@ -269,6 +269,7 @@ The fields above cover manifest version 1. A manifest without `manifestVersion` 
   { name: 'sshAgentProfile', type: 'string', default: 'null', description: 'The id of the SSH key agent profile a hosting panel plugin ships in its own package (needs SDK 3.15.0 or later and the provisioningPanel capability), for example examplepanel. See SSH agent profile of a hosting panel plugin. The id is lower case letters and digits joined by single hyphens, at most 32 characters, and generic-linux belongs to the host and cannot be named.' },
   { name: 'tags', type: 'string[]', default: '[]', description: 'Optional keywords a plugin registry uses to let people find the plugin. Needs SDK 3.3.0 or later. At most 10 tags, each 2 to 30 lowercase letters, digits and hyphens with no leading #, and no tag twice. A bad list is refused with PLUGIN_MANIFEST_TAGS_INVALID.' },
   { name: 'externalOrigins', type: 'string[]', default: '[]', description: 'Optional. Web origins (scheme, host and port, such as https://example.com or https://*.example.com) that a link block of a plugin view may point at with an absolute https address, and that a preview block may frame (a pure https origin only). Leave it out when the plugin only links to sites hosted on the installation: see the section on links to sites the reader owns below.' }
+  { name: 'frameSubdomains', type: 'string[]', default: '[]', description: 'Optional. Host labels (such as preview) a preview block may frame under the domains of the active services the reader owns on products bound to the plugin: preview with a site on example.com allows https://preview.example.com. Needs SDK 3.21.0 or later and host 0.13.0 or later. At most 10, each one lowercase DNS label with no dot or wildcard, none repeated; a bad list is refused with PLUGIN_MANIFEST_FRAME_SUBDOMAINS_INVALID.' },
 ]" />
 
 Tags are plain keywords, written in the manifest like this:
@@ -986,6 +987,15 @@ a reader who may see services; your manifest's `productIds` do not count, nothin
 own origin is never on the list). Anything else shows nothing, with no message, and your plugin cannot
 change that: the host writes the list per reader, and the same list narrows the page's `frame-src`, so a browser refuses
 any other frame too.
+
+**A private preview on its own host name.** A plugin that serves a preview under a fixed name below the site's domain,
+such as `preview.example.com` for a site on `example.com`, declares that label in its manifest:
+`"frameSubdomains": ["preview"]` (needs SDK 3.21.0 or later and host 0.13.0 or later). The host then also allows
+`https://preview.<domain>` for each domain on the list above, and only for those: the label is joined to the reader's own
+bound service domains, never to a domain your plugin names (a stored `www.` is dropped first). Each entry is one DNS label,
+1 to 63 lowercase letters, digits and inner hyphens with no dot and no wildcard, at most 10, none repeated; anything else is
+refused at install with `PLUGIN_MANIFEST_FRAME_SUBDOMAINS_INVALID`. These origins are link origins as well. An older host
+ignores the member, so set `minHostVersion` when your preview depends on it.
 
 **The frame is `sandbox="allow-scripts allow-forms"`.** Scripts run, but the frame has an opaque origin: no cookies or
 storage of the site's own, no pop-ups, no top navigation, no access to the panel. A site that needs its own session

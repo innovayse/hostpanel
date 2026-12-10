@@ -101,6 +101,7 @@ public static class PluginPackageErrors
             PluginManifestRule.DomainFieldLengthInvalid => HostpanelErrorCodes.PLUGIN_MANIFEST_DOMAIN_FIELD_LENGTH_INVALID,
             PluginManifestRule.ServerSettingsNotAllowed => HostpanelErrorCodes.PLUGIN_MANIFEST_SERVER_SETTINGS_NOT_ALLOWED,
             PluginManifestRule.ServerSettingKeyInvalid => HostpanelErrorCodes.PLUGIN_MANIFEST_SERVER_SETTING_KEY_INVALID,
+            PluginManifestRule.FrameSubdomainsInvalid => HostpanelErrorCodes.PLUGIN_MANIFEST_FRAME_SUBDOMAINS_INVALID,
             PluginManifestRule.SshAgentProfileMissing => HostpanelErrorCodes.PLUGIN_SSH_AGENT_PROFILE_MISSING,
             PluginManifestRule.SshAgentProfileFileInvalid => HostpanelErrorCodes.PLUGIN_SSH_AGENT_PROFILE_FILE_INVALID,
             PluginManifestRule.SshAgentHelperInvalid => HostpanelErrorCodes.PLUGIN_SSH_AGENT_HELPER_INVALID,

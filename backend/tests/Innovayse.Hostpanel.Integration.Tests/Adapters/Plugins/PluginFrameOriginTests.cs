@@ -91,4 +91,52 @@ public sealed class PluginFrameOriginTests
     {
         PluginFrameOrigin.FromDomain(domain).Should().BeEmpty();
     }
+
+    /// <summary>A declared label goes under the bare name of the service's domain, a stored www included, in the manifest's order.</summary>
+    /// <param name="domain">The stored domain.</param>
+    [Theory]
+    [InlineData("example.com")]
+    [InlineData("EXAMPLE.com")]
+    [InlineData("www.example.com")]
+    public void FromSubdomains_PlainName_GivesOneOriginPerLabel(string domain)
+    {
+        PluginFrameOrigin.FromSubdomains(domain, ["preview", "edit-2"])
+            .Should().Equal("https://preview.example.com", "https://edit-2.example.com");
+    }
+
+    /// <summary>A label that is not one plain DNS label is skipped, so a manifest that slipped past install still frames no other host.</summary>
+    /// <param name="label">The label.</param>
+    [Theory]
+    [InlineData("")]
+    [InlineData("*")]
+    [InlineData("a.evil.example")]
+    [InlineData("Preview")]
+    [InlineData("-preview")]
+    [InlineData("preview:443")]
+    [InlineData("preview; script-src *")]
+    [InlineData("preview evil.example")]
+    public void FromSubdomains_LabelNotPlain_IsSkipped(string label)
+    {
+        PluginFrameOrigin.FromSubdomains("example.com", [label, "preview"]).Should().Equal("https://preview.example.com");
+    }
+
+    /// <summary>A domain that is no plain DNS name gives nothing, whatever the labels.</summary>
+    /// <param name="domain">The stored domain.</param>
+    [Theory]
+    [InlineData("")]
+    [InlineData("localhost")]
+    [InlineData("1.2.3.4")]
+    [InlineData("example.com; script-src *")]
+    [InlineData("*.example.com")]
+    public void FromSubdomains_DomainNotPlain_GivesNothing(string domain)
+    {
+        PluginFrameOrigin.FromSubdomains(domain, ["preview"]).Should().BeEmpty();
+    }
+
+    /// <summary>No labels give no origins.</summary>
+    [Fact]
+    public void FromSubdomains_NoLabels_GivesNothing()
+    {
+        PluginFrameOrigin.FromSubdomains("example.com", []).Should().BeEmpty();
+    }
 }

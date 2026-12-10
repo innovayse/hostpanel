@@ -87,8 +87,6 @@
       "signInRequired": "Eine Einladung wird von dem Konto angenommen, mit dem Sie angemeldet sind. Daher müssen Sie sich zuerst anmelden. Danach gelangen Sie direkt hierher zurück."
     },
     "dashboard": {
-      "title": "Dashboard",
-      "subtitle": "Übersicht über Ihr Konto",
       "greeting": "Willkommen zurück, {name}",
       "allClear": "Alles läuft. Gerade ist nichts zu tun.",
       "needsAttentionSingle": "Eine Sache braucht Ihre Aufmerksamkeit.",
@@ -102,7 +100,6 @@
       "unpaidMultiple": "Sie haben {count} unbezahlte Rechnungen",
       "unpaidSubtitle": "Bitte zahlen Sie, um eine Unterbrechung Ihrer Services zu vermeiden.",
       "unpaidAction": "Jetzt bezahlen",
-      "activeServices": "Aktive Services",
       "recentInvoices": "Letzte Rechnungen",
       "myDomains": "Meine Domains",
       "viewAll": "Alle anzeigen",
@@ -500,8 +497,6 @@
         }
       },
       "sectionManage": "Verwalten",
-      "sectionActions": "Aktionen",
-      "sectionQuickLinks": "Schnellzugriff",
       "actionOpenPanel": "Control Panel öffnen",
       "panelLoginTitle": "Beim Control Panel anmelden",
       "panelLoginIntro": "Dieses Panel kann Sie nicht automatisch anmelden. Öffnen Sie die Anmeldeseite und verwenden Sie die folgenden Angaben.",
@@ -512,7 +507,6 @@
       "panelLoginNoPassword": "Das Passwort wird hier nicht angezeigt. Verwenden Sie das Passwort, das Sie für das Konto festgelegt haben.",
       "actionOpenTicket": "Ticket erstellen",
       "linkWebmail": "Webmail öffnen",
-      "whatToday": "Was möchten Sie heute tun?",
       "quickViewInvoices": "Rechnungen ansehen",
       "passwordTitle": "Passwort ändern",
       "trial": {
@@ -579,7 +573,6 @@
       "invoiceStatus": "Status",
       "nameservers": "Nameserver",
       "sslInfo": "SSL-Informationen",
-      "sslStatus": "SSL-Status",
       "sslValid": "Gültiges SSL erkannt",
       "sslInvalid": "SSL ungültig",
       "sslNotDetected": "Kein SSL erkannt",

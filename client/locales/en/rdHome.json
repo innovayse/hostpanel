@@ -1,19 +1,14 @@
 {
   "rdHome": {
     "hero": {
-      "searchLabel": "Find your domain",
-      "secondary": "See hosting plans",
-      "scroll": "Scroll to explore"
+      "searchLabel": "Find your domain"
     },
     "stats": {
-      "eyebrow": "In numbers"
     },
     "header": {
-      "status": "System status"
     },
     "footer": {
       "eyebrow": "Ready when you are",
-      "backToTop": "Back to top",
       "status": "System status"
     },
     "about": {

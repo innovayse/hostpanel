@@ -1,6 +1,5 @@
 {
   "rdShell": {
-    "brandTag": "Кабинет клиента",
     "nav": {
       "groups": {
         "overview": "Обзор",
@@ -12,12 +11,10 @@
       },
       "collapse": "Свернуть меню",
       "expand": "Развернуть меню",
-      "new": "Новое",
       "main": "Главное меню"
     },
     "search": {
       "trigger": "Найти услугу, счёт, домен или действие…",
-      "triggerShort": "Поиск…",
       "title": "Быстрый поиск",
       "placeholder": "Введите раздел или действие",
       "empty": "Ничего не найдено по запросу «{query}».",
@@ -35,13 +32,7 @@
       "expiring": "Скоро истекают домены: {count}"
     },
     "dashboard": {
-      "greetingMorning": "Доброе утро, {name}.",
-      "greetingAfternoon": "Добрый день, {name}.",
-      "greetingEvening": "Добрый вечер, {name}.",
       "greetingNoName": "С возвращением.",
-      "allRunning": "Всё работает.",
-      "needsOne": "Одно требует внимания.",
-      "needsMany": "Требуют внимания: {count}.",
       "servicesOnline": "Услуг онлайн: {count}",
       "nextCharge": "ближайшее продление {date}",
       "noServicesYet": "Услуг пока нет: первый заказ начинается здесь",
@@ -49,7 +40,6 @@
       "healthHint": "{online} из {total} работают",
       "healthNone": "Пока нечего отслеживать",
       "attention": "Требует внимания",
-      "metrics": "Коротко",
       "services": "Мои услуги",
       "allServices": "Все услуги",
       "quickActions": "Быстрые действия",
@@ -71,7 +61,6 @@
       "perCycle": "за период",
       "credit": {
         "title": "Баланс",
-        "trend": "Баланс по последним операциям",
         "noHistory": "Операций пока не было"
       },
       "activity": {

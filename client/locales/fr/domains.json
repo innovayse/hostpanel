@@ -1,6 +1,5 @@
 {
   "domains": {
-    "badge": "Recherche de domaine",
     "title": "Trouvez le nom de",
     "titleHighlight": "domaine idéal",
     "placeholder": "Saisissez votre nom de domaine (par ex. monsite.com)",
@@ -31,7 +30,6 @@
       "f3": "Options de renouvellement automatique"
     },
     "pricing": {
-      "title": "Tarifs des domaines",
       "extension": "Domaine",
       "register": "Nouveau prix",
       "renew": "Renouvellement",

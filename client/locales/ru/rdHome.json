@@ -1,19 +1,14 @@
 {
   "rdHome": {
     "hero": {
-      "searchLabel": "Найдите свой домен",
-      "secondary": "Тарифы хостинга",
-      "scroll": "Листайте дальше"
+      "searchLabel": "Найдите свой домен"
     },
     "stats": {
-      "eyebrow": "В цифрах"
     },
     "header": {
-      "status": "Статус систем"
     },
     "footer": {
       "eyebrow": "Готовы начать?",
-      "backToTop": "Наверх",
       "status": "Статус систем"
     },
     "about": {

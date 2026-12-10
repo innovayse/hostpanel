@@ -1,6 +1,5 @@
 {
   "domains": {
-    "badge": "Domain-Suche",
     "title": "Finden Sie Ihren perfekten",
     "titleHighlight": "Domainnamen",
     "placeholder": "Geben Sie Ihren Domainnamen ein (z. B. meineseite.de)",
@@ -31,7 +30,6 @@
       "f3": "Optionen für automatische Verlängerung"
     },
     "pricing": {
-      "title": "Domain-Preise",
       "extension": "Domain",
       "register": "Neupreis",
       "renew": "Verlängerung",

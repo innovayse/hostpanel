@@ -1,19 +1,14 @@
 {
   "rdHome": {
     "hero": {
-      "searchLabel": "Գտեք ձեր դոմենը",
-      "secondary": "Հոսթինգի փաթեթներ",
-      "scroll": "Թերթեք ներքև"
+      "searchLabel": "Գտեք ձեր դոմենը"
     },
     "stats": {
-      "eyebrow": "Թվերով"
     },
     "header": {
-      "status": "Համակարգերի կարգավիճակ"
     },
     "footer": {
       "eyebrow": "Պատրա՞ստ եք սկսել",
-      "backToTop": "Վերև",
       "status": "Համակարգերի կարգավիճակ"
     },
     "about": {

@@ -1,19 +1,14 @@
 {
   "rdHome": {
     "hero": {
-      "searchLabel": "Finden Sie Ihre Domain",
-      "secondary": "Hosting-Tarife ansehen",
-      "scroll": "Weiter nach unten"
+      "searchLabel": "Finden Sie Ihre Domain"
     },
     "stats": {
-      "eyebrow": "In Zahlen"
     },
     "header": {
-      "status": "Systemstatus"
     },
     "footer": {
       "eyebrow": "Bereit, wenn Sie es sind",
-      "backToTop": "Nach oben",
       "status": "Systemstatus"
     },
     "about": {

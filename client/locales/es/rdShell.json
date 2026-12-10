@@ -1,6 +1,5 @@
 {
   "rdShell": {
-    "brandTag": "Área de cliente",
     "nav": {
       "groups": {
         "overview": "Resumen",
@@ -12,12 +11,10 @@
       },
       "collapse": "Contraer menú",
       "expand": "Expandir menú",
-      "new": "Nuevo",
       "main": "Menú principal"
     },
     "search": {
       "trigger": "Buscar un servicio, factura, dominio o acción…",
-      "triggerShort": "Buscar…",
       "title": "Búsqueda rápida",
       "placeholder": "Escribe una sección o una acción",
       "empty": "Nada coincide con «{query}».",
@@ -35,13 +32,7 @@
       "expiring": "Dominios que caducan pronto: {count}"
     },
     "dashboard": {
-      "greetingMorning": "Buenos días, {name}.",
-      "greetingAfternoon": "Buenas tardes, {name}.",
-      "greetingEvening": "Buenas noches, {name}.",
       "greetingNoName": "Bienvenido de nuevo.",
-      "allRunning": "Todo funciona.",
-      "needsOne": "Una cosa necesita tu atención.",
-      "needsMany": "{count} cosas necesitan tu atención.",
       "servicesOnline": "Servicios en línea: {count}",
       "nextCharge": "próxima renovación {date}",
       "noServicesYet": "Aún no hay servicios: tu primer pedido empieza aquí",
@@ -49,7 +40,6 @@
       "healthHint": "{online} de {total} funcionando",
       "healthNone": "Aún no hay nada que vigilar",
       "attention": "Requiere tu atención",
-      "metrics": "De un vistazo",
       "services": "Mis servicios",
       "allServices": "Todos los servicios",
       "quickActions": "Acciones rápidas",
@@ -71,7 +61,6 @@
       "perCycle": "por periodo",
       "credit": {
         "title": "Saldo",
-        "trend": "Saldo en los últimos movimientos",
         "noHistory": "Aún no hay movimientos"
       },
       "activity": {

@@ -1,6 +1,5 @@
 {
   "rdShell": {
-    "brandTag": "Client area",
     "nav": {
       "groups": {
         "overview": "Overview",
@@ -12,12 +11,10 @@
       },
       "collapse": "Collapse menu",
       "expand": "Expand menu",
-      "new": "New",
       "main": "Main menu"
     },
     "search": {
       "trigger": "Find a service, invoice, domain or action…",
-      "triggerShort": "Search…",
       "title": "Quick search",
       "placeholder": "Type a page or an action",
       "empty": "Nothing matches “{query}”.",
@@ -35,13 +32,7 @@
       "expiring": "{count} domain(s) expire soon"
     },
     "dashboard": {
-      "greetingMorning": "Good morning, {name}.",
-      "greetingAfternoon": "Good afternoon, {name}.",
-      "greetingEvening": "Good evening, {name}.",
       "greetingNoName": "Welcome back.",
-      "allRunning": "Everything is running.",
-      "needsOne": "One thing needs you.",
-      "needsMany": "{count} things need you.",
       "servicesOnline": "{count} service(s) online",
       "nextCharge": "next renewal {date}",
       "noServicesYet": "No services yet: your first order starts here",
@@ -49,7 +40,6 @@
       "healthHint": "{online} of {total} running",
       "healthNone": "Nothing to watch yet",
       "attention": "Needs your attention",
-      "metrics": "At a glance",
       "services": "My services",
       "allServices": "All services",
       "quickActions": "Quick actions",
@@ -71,7 +61,6 @@
       "perCycle": "per cycle",
       "credit": {
         "title": "Balance",
-        "trend": "Balance over the last movements",
         "noHistory": "No movements yet"
       },
       "activity": {

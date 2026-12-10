@@ -1,6 +1,5 @@
 {
   "rdShell": {
-    "brandTag": "Espace client",
     "nav": {
       "groups": {
         "overview": "Vue d’ensemble",
@@ -12,12 +11,10 @@
       },
       "collapse": "Réduire le menu",
       "expand": "Déplier le menu",
-      "new": "Nouveau",
       "main": "Menu principal"
     },
     "search": {
       "trigger": "Chercher un service, une facture, un domaine ou une action…",
-      "triggerShort": "Rechercher…",
       "title": "Recherche rapide",
       "placeholder": "Saisissez une rubrique ou une action",
       "empty": "Aucun résultat pour « {query} ».",
@@ -35,13 +32,7 @@
       "expiring": "Domaines qui expirent bientôt : {count}"
     },
     "dashboard": {
-      "greetingMorning": "Bonjour, {name}.",
-      "greetingAfternoon": "Bon après-midi, {name}.",
-      "greetingEvening": "Bonsoir, {name}.",
       "greetingNoName": "Bon retour.",
-      "allRunning": "Tout fonctionne.",
-      "needsOne": "Une chose vous attend.",
-      "needsMany": "{count} choses vous attendent.",
       "servicesOnline": "Services en ligne : {count}",
       "nextCharge": "prochain renouvellement le {date}",
       "noServicesYet": "Pas encore de services : votre première commande commence ici",
@@ -49,7 +40,6 @@
       "healthHint": "{online} sur {total} en marche",
       "healthNone": "Rien à surveiller pour l’instant",
       "attention": "Demande votre attention",
-      "metrics": "En un coup d’œil",
       "services": "Mes services",
       "allServices": "Tous les services",
       "quickActions": "Actions rapides",
@@ -71,7 +61,6 @@
       "perCycle": "par période",
       "credit": {
         "title": "Solde",
-        "trend": "Solde au fil des derniers mouvements",
         "noHistory": "Aucun mouvement pour l’instant"
       },
       "activity": {

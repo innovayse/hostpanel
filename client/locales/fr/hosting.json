@@ -1,9 +1,7 @@
 {
   "hosting": {
-    "badge": "Offres d'hébergement web",
     "title": "Un hébergement web",
     "titleHighlight": "rapide et fiable",
-    "subtitle": "Choisissez l'offre d'hébergement idéale pour votre site. Stockage SSD, SSL gratuit, support inclus.",
     "recommended": "Recommandé",
     "getStarted": "Commencer",
     "addToCart": "Ajouter au panier",

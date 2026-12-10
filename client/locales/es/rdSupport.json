@@ -1,0 +1,51 @@
+{
+  "rdSupport": {
+    "search": {
+      "clear": "Borrar búsqueda",
+      "noMatch": "No se encontró nada para «{q}»",
+      "noMatchHint": "Pruebe otras palabras o una frase más corta."
+    },
+    "announcements": {
+      "searchPlaceholder": "Filtrar anuncios por título o texto",
+      "count": "Anuncios: {n}",
+      "freshCount": "Nuevos: {n}",
+      "emptyHint": "Aquí aparecerán noticias, mantenimientos y ofertas.",
+      "new": "Nuevo",
+      "more": "Más anuncios"
+    },
+    "article": {
+      "readTime": "{n} min de lectura",
+      "helpfulHint": "Su respuesta nos ayuda a mejorar este artículo.",
+      "thanksYes": "¡Nos alegra que le haya servido!",
+      "thanksYesHint": "Gracias por su opinión.",
+      "thanksNo": "Lamentamos que no le haya servido",
+      "thanksNoHint": "Nuestro equipo responderá su pregunta personalmente con gusto.",
+      "changeVote": "Cambiar respuesta",
+      "toc": "En esta página",
+      "toTop": "Volver arriba",
+      "related": "Artículos relacionados"
+    },
+    "help": {
+      "title": "¿Sigue con dudas?",
+      "text": "Escríbanos y un especialista le ayudará."
+    },
+    "kb": {
+      "instantHint": "Los resultados se filtran mientras escribe. Pulse Enter para buscar en toda la base de conocimientos.",
+      "categoryCount": "Categorías: {n}",
+      "articleCount": "Artículos: {n}",
+      "browseEyebrow": "Explorar por tema",
+      "latestEyebrow": "Populares y recientes",
+      "browse": "Ver artículos",
+      "pressEnter": "Pulse Enter para buscar en todos los artículos.",
+      "searchEverywhere": "Buscar en toda la base de conocimientos",
+      "filterPlaceholder": "Filtrar artículos en {category}"
+    },
+    "faq": {
+      "searchPlaceholder": "Escriba una pregunta, p. ej. «pago» o «dominio»",
+      "noMatchHint": "Pruebe otras palabras o consulte la base de conocimientos.",
+      "searchKb": "Buscar en la base de conocimientos",
+      "questions": "Preguntas: {n}",
+      "openTopic": "Abrir tema"
+    }
+  }
+}

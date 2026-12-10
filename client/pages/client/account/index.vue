@@ -1,6 +1,39 @@
 <template>
   <UiStack gap="lg" data-testid="account-page">
-    <UiPageHeader :title="$t('client.account.title')" :description="$t('client.account.subtitle')" />
+    <UiHeroFrame>
+      <UiStack direction="row" align="center" justify="between" wrap gap="lg">
+        <UiStack direction="row" align="center" gap="md" class="min-w-0">
+          <!-- The person's initials on the brand gradient, ringed like the mockup's account chip. -->
+          <UiBlock as="span" class="grid h-14 w-14 shrink-0 place-items-center rounded-full bg-gradient-brand font-display text-lg font-bold text-on-brand shadow-glow-primary ring-4 ring-primary-500/15" aria-hidden="true" data-testid="account-initials">
+            <template v-if="initials">{{ initials }}</template>
+            <UserRound v-else :size="24" :stroke-width="2" />
+          </UiBlock>
+          <UiStack gap="none" class="min-w-0">
+            <UiBlock as="span" class="text-xs font-semibold uppercase tracking-wider text-text-accent">{{ $t('rdPages.account.eyebrow') }}</UiBlock>
+            <UiHeading :level="1" :size="UiHeadingSize.Bare" class="break-words font-display text-2xl font-bold tracking-tight text-text-primary sm:text-3xl">{{ $t('client.account.title') }}</UiHeading>
+            <UiText tone="muted" size="sm" class="truncate">{{ displayName || $t('client.account.subtitle') }}</UiText>
+          </UiStack>
+        </UiStack>
+        <UiStack v-if="client.user" direction="row" align="center" gap="xs" wrap>
+          <UiBlock v-if="client.user.email" as="span" class="inline-flex items-center gap-1.5 rounded-pill border border-border bg-surface-glass px-3 py-1 text-xs text-text-secondary backdrop-blur">
+            <Mail :size="13" :stroke-width="2" aria-hidden="true" />
+            {{ client.user.email }}
+          </UiBlock>
+          <UiBlock as="span" class="inline-flex items-center gap-1.5 rounded-pill border border-border bg-surface-glass px-3 py-1 text-xs text-text-secondary backdrop-blur" data-testid="account-2fa-chip">
+            <UiLiveDot :tone="client.user.twoFactorEnabled ? UiTone.Success : UiTone.Warning" :live="client.user.twoFactorEnabled" />
+            {{ client.user.twoFactorEnabled ? $t('rdPages.account.twoFactorOn') : $t('rdPages.account.twoFactorOff') }}
+          </UiBlock>
+        </UiStack>
+      </UiStack>
+
+      <UiBlock v-if="!client.clientProfileMissing" class="mt-6 grid grid-cols-2 gap-3 lg:grid-cols-4" data-testid="account-metrics">
+        <!-- A count only for a tab the person may open: the number would otherwise leak what the tab hides. -->
+        <UiHeroMetric v-if="client.mayDo(Permission.ViewManageContacts)" :label="$t('client.contacts.title')" :value="account.contacts.length" :icon="Contact" :tone="UiTone.Primary" :loading="account.contactsLoading" testid="account-metric-contacts" />
+        <UiHeroMetric v-if="client.mayDo(Permission.All)" :label="$t('client.account.tabUsers')" :value="account.users.length" :icon="Users" :tone="UiTone.Secondary" :loading="account.usersLoading" testid="account-metric-users" />
+        <UiHeroMetric v-if="client.mayDo(Permission.ViewEmails)" :label="$t('client.account.tabEmails')" :value="account.emails.length" :icon="Mail" :tone="UiTone.Info" :loading="account.emailsLoading" testid="account-metric-emails" />
+        <UiHeroMetric :label="$t('client.account.tabPayment')" :value="account.gatewayMethods.length" :icon="CreditCard" :tone="UiTone.Success" testid="account-metric-payment" />
+      </UiBlock>
+    </UiHeroFrame>
 
     <!-- Not a customer account: there is no profile, contact, team or mail to show, only the explanation. -->
     <ClientNoProfileNotice v-if="client.clientProfileMissing" />
@@ -8,18 +41,23 @@
     <template v-else>
       <UiTabs v-model="activeTab" :tabs="tabs" />
 
-      <AccountProfileTab v-if="activeTab === AccountTab.Details" />
-      <AccountContactsTab v-else-if="activeTab === AccountTab.Contacts" />
-      <AccountTeamTab v-else-if="activeTab === AccountTab.Users" />
-      <AccountEmailsTab v-else-if="activeTab === AccountTab.Emails" />
-      <AccountPaymentMethodsTab v-else-if="activeTab === AccountTab.Payment" />
+      <!-- The active tab swaps with a short rise, keyed by the tab so every switch replays it. -->
+      <UiBlock :key="activeTab" class="animate-rise">
+        <AccountProfileTab v-if="activeTab === AccountTab.Details" />
+        <AccountContactsTab v-else-if="activeTab === AccountTab.Contacts" />
+        <AccountTeamTab v-else-if="activeTab === AccountTab.Users" />
+        <AccountEmailsTab v-else-if="activeTab === AccountTab.Emails" />
+        <AccountPaymentMethodsTab v-else-if="activeTab === AccountTab.Payment" />
+      </UiBlock>
     </template>
   </UiStack>
 </template>
 
 <script setup lang="ts">
 /**
- * Client account page: profile, contacts, team, mail history and saved payment methods.
+ * Client account page: a hero with the person's initials, name, email and two-factor state and the
+ * counts of what the tabs hold, then the tabs (profile, contacts, team, mail history and saved
+ * payment methods).
  *
  * The page only chooses the tab and loads what the tabs read; each tab is a component under
  * `components/account/` and every change goes through the account store.
@@ -27,11 +65,13 @@
  * @module pages/client/account/index
  */
 
+import { Contact, CreditCard, Mail, UserRound, Users } from 'lucide-vue-next'
 import { Permission } from '~/types/permission'
 import { useAccountStore } from '~/stores/account'
 import { useCatalogStore } from '~/stores/catalog'
 import { useClientStore } from '~/stores/client'
 import { AccountTab } from '~/types/accounttab'
+import { UiHeadingSize, UiTone } from '~/utils/ui/enums'
 
 definePageMeta({ layout: 'client', middleware: 'client-auth' })
 
@@ -86,6 +126,16 @@ const account = useAccountStore()
 
 /** The catalogue store that holds the country list the forms offer. */
 const catalog = useCatalogStore()
+
+/** The person's full name, empty until the profile is read. */
+const displayName = computed(() => `${client.user?.firstName ?? ''} ${client.user?.lastName ?? ''}`.trim())
+
+/** Up to two initials for the badge, from the name or the email; empty draws a person icon instead. */
+const initials = computed(() => {
+  const source = displayName.value || client.user?.email || ''
+  const letters = source.split(/[\s@.]+/).filter(Boolean).slice(0, 2).map(part => part.charAt(0).toUpperCase())
+  return letters.join('')
+})
 
 await useAsyncData('client-user', () => client.fetchUser())
 await useAsyncData('client-account', () => Promise.all([

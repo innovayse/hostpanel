@@ -132,11 +132,11 @@ describe('ProductPlanCard', () => {
   it('wears the recommended badge and frame only when it is the popular plan', () => {
     const popular = mountCard({ popular: true })
     expect(popular.find('[data-testid="product-plan-popular"]').text()).toContain('products.pricing.popular')
-    expect(popular.find('.ui-card').classes()).toContain('!border-2')
+    expect(popular.find('.ui-card').classes()).toContain('rd-gradient-border')
 
     const plain = mountCard()
     expect(plain.find('[data-testid="product-plan-popular"]').exists()).toBe(false)
-    expect(plain.find('.ui-card').classes()).not.toContain('!border-2')
+    expect(plain.find('.ui-card').classes()).not.toContain('rd-gradient-border')
   })
 
   it('reports the add-to-cart click and shows "in cart" for a plan already there', async () => {

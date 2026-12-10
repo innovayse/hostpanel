@@ -89,6 +89,10 @@
     "dashboard": {
       "title": "Վահանակ",
       "subtitle": "Ձեր հաշվի ընդհանուր տեսքը",
+      "greeting": "Բարի վերադարձ, {name}",
+      "allClear": "Ամեն ինչ աշխատում է։ Հիմա ձեզնից ոչինչ չի պահանջվում։",
+      "needsAttentionSingle": "Մեկ բան պահանջում է ձեր ուշադրությունը։",
+      "needsAttentionMultiple": "Ձեր ուշադրությունն են պահանջում՝ {count}։",
       "statActiveServices": "Ակտիվ ծառայություններ",
       "statDomains": "Դոմեններ",
       "statUnpaidInvoices": "Չվճարված հաշիվներ",
@@ -97,6 +101,7 @@
       "unpaidSingle": "Դուք ունեք 1 չվճարված հաշիվ",
       "unpaidMultiple": "Դուք ունեք {count} չվճարված հաշիվներ",
       "unpaidSubtitle": "Խնդրում ենք վճարել՝ ծառայության ընդհատումից խուսափելու համար։",
+      "unpaidAction": "Վճարել",
       "activeServices": "Ակտիվ ծառայություններ",
       "recentInvoices": "Վերջին հաշիվները",
       "myDomains": "Իմ դոմենները",

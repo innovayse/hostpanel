@@ -1,6 +1,8 @@
 <template>
-  <UiCard data-testid="credit-history">
-    <UiCardHeader :title="$t('client.credit.history.title')" />
+  <UiCard padding="none" class="overflow-hidden rounded-panel animate-rise [animation-delay:120ms]" data-testid="credit-history">
+    <UiBlock class="border-b border-border px-6 pt-6">
+      <UiCardHeader :title="$t('client.credit.history.title')" :icon="History" />
+    </UiBlock>
 
     <UiTable
       flush
@@ -25,12 +27,27 @@
         </UiTableHead>
       </template>
       <UiTableBody>
-        <UiTableRow v-for="entry in entries" :key="entry.id" :to="entryPath(entry)" :data-testid="`credit-entry-${entry.id}`">
+        <UiTableRow
+          v-for="(entry, index) in entries"
+          :key="entry.id"
+          group
+          :to="entryPath(entry)"
+          :class="riseClass(index)"
+          :data-testid="`credit-entry-${entry.id}`"
+        >
           <UiTableTd>
             <UiText :as="UiTextTag.Span" size="sm" :tone="UiTextTone.Subtle">{{ formatDateTime(entry.date) }}</UiText>
           </UiTableTd>
           <UiTableTd>
-            <UiText :as="UiTextTag.Span" size="sm" :data-testid="`credit-entry-type-${entry.id}`">{{ $t(`client.credit.movement.${entry.movement}`) }}</UiText>
+            <UiStack direction="row" align="center" gap="xs">
+              <UiTile
+                :icon="entry.change >= 0 ? ArrowDownLeft : ArrowUpRight"
+                :tone="entry.change >= 0 ? UiTone.Success : UiTone.Warning"
+                size="md"
+                class="transition-transform duration-base ease-spring group-hover:scale-110"
+              />
+              <UiText :as="UiTextTag.Span" size="sm" :data-testid="`credit-entry-type-${entry.id}`">{{ $t(`client.credit.movement.${entry.movement}`) }}</UiText>
+            </UiStack>
           </UiTableTd>
           <UiTableTd>
             <UiLink v-if="entry.invoiceId !== null" tone="primary" :to="clientInvoicePath(entry.invoiceId)" :data-testid="`credit-entry-invoice-${entry.id}`">
@@ -44,13 +61,14 @@
               size="sm"
               weight="semibold"
               :tone="entry.change >= 0 ? UiTextTone.Success : UiTextTone.Danger"
+              class="tabular-nums"
               :data-testid="`credit-entry-change-${entry.id}`"
             >
               {{ signed(entry.change) }}
             </UiText>
           </UiTableTd>
           <UiTableTd align="right">
-            <UiText :as="UiTextTag.Span" size="sm" :data-testid="`credit-entry-balance-${entry.id}`">{{ money(entry.balanceAfter) }}</UiText>
+            <UiText :as="UiTextTag.Span" size="sm" class="tabular-nums" :data-testid="`credit-entry-balance-${entry.id}`">{{ money(entry.balanceAfter) }}</UiText>
           </UiTableTd>
         </UiTableRow>
       </UiTableBody>
@@ -60,17 +78,19 @@
 
 <script setup lang="ts">
 /**
- * HistoryTable. The client's credit history: every movement of the balance with its type, the invoice it concerned, the signed
- * change and the balance it left, newest first as the backend sent it.
+ * HistoryTable. The client's credit history: every movement of the balance with its type (a green tile for money in, an amber
+ * one for money out), the invoice it concerned, the signed change and the balance it left, newest first as the backend sent it.
+ * The rows rise in one after another.
  *
  * Nothing is computed here: the backend records the change and the balance after it, so the table only formats them.
  */
-import { History } from 'lucide-vue-next'
+import { ArrowDownLeft, ArrowUpRight, History } from 'lucide-vue-next'
+import { riseClass } from '~/utils/ui/rowMotion'
 import { clientInvoicePath } from '~/constants/clientRoutes'
 import type { ClientCreditEntry } from '~/types/clientcreditentry'
 import { formatCurrency } from '~/utils/formatCurrency'
 import { EMPTY_DATE, formatDateTime } from '~/utils/formatDate'
-import { UiTextTag, UiTextTone } from '~/utils/ui/enums'
+import { UiTextTag, UiTextTone, UiTone } from '~/utils/ui/enums'
 
 /** Props of HistoryTable. */
 interface Props {

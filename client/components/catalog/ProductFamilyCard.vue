@@ -1,11 +1,12 @@
 <template>
   <UiAccent :color="product.color">
     <UiCard
-      hover
+      tone="bare"
       padding="none"
-      class="group relative flex flex-col self-stretch overflow-hidden hover:-translate-y-1 hover:shadow-lg dark:hover:shadow-none [.tpl-classic_&]:hover:translate-y-0 [.tpl-classic_&]:hover:shadow-md transition-all duration-300 animate-reveal-up motion-reduce:animate-none"
-      :class="[ACCENT_CLASSIC_SCOPE_CLASS, revealDelay(index * 100)]"
+      class="rd-card rd-lift rd-spot group relative flex flex-col self-stretch overflow-hidden animate-reveal-up motion-reduce:animate-none hover:border-accent-item-edge-medium hover:shadow-accent-lift"
+      :class="[ACCENT_CLASSIC_SCOPE_CLASS, revealDelay(index * 100), product.featured ? 'rd-gradient-border shadow-[var(--rd-glow)]' : '']"
       :data-testid="`product-card-${product.id}`"
+      @pointermove="trackPointer"
     >
       <NuxtLink :to="href" class="flex flex-col flex-1" :data-testid="`product-link-${product.id}`">
         <!-- Cover: the operator's group image, or the illustration generated for the family's type -->
@@ -13,7 +14,7 @@
           gap="none"
           :class="[
             accent.tintStrong,
-            'relative h-36 shrink-0 overflow-hidden [.tpl-classic_&]:bg-classic-brand-soft',
+            'relative h-36 shrink-0 overflow-hidden',
           ]"
           data-testid="product-cover"
         >
@@ -23,57 +24,58 @@
             :alt="product.name"
             width="800"
             height="288"
-            class="absolute inset-0 w-full h-full"
+            class="absolute inset-0 h-full w-full transition-transform duration-700 group-hover:scale-105 motion-reduce:transition-none"
             testid="product-cover-image"
           />
           <!-- The cover art stands in for a missing image, so it is content, not a .ui-decor layer the classic template hides. -->
           <UiStack
             v-else
             aria-hidden="true"
-            :class="[accent.fill, coverClass, 'absolute inset-0 opacity-80 [.tpl-classic_&]:bg-classic-fill [.tpl-classic_&]:opacity-60']"
+            :class="[accent.fill, coverClass, 'absolute inset-0 opacity-80 transition-transform duration-700 group-hover:scale-105 motion-reduce:transition-none']"
             data-testid="product-cover-art"
           />
-          <UiBadge
+          <UiText
             v-if="product.featured"
-            variant="primary"
-            size="sm"
-            rounded
-            class="absolute top-3 left-3 shadow-sm"
+            :as="UiTextTag.Span"
+            size="xs"
+            weight="semibold"
+            tone="inherit"
+            class="rd-btn-brand absolute left-3 top-3 rounded-full px-3 py-1"
             data-testid="product-featured"
           >
             {{ $t('products.products.featured') }}
-          </UiBadge>
+          </UiText>
         </UiStack>
 
         <!-- Icon chip, overlapping the cover edge -->
-        <UiStack gap="none" class="relative z-10 -mt-7 ml-5 w-fit rounded-2xl bg-ui-surface p-1 [.tpl-classic_&]:rounded-lg">
-          <UiAccentTile :icon="product.icon" size="sm" class="group-hover:scale-110 [.tpl-classic_&]:group-hover:scale-100" />
+        <UiStack gap="none" class="relative z-10 -mt-7 ml-5 w-fit rounded-2xl bg-rd-surface p-1 shadow-[var(--rd-shadow-2)]">
+          <UiAccentTile :icon="product.icon" size="sm" class="transition-transform group-hover:-rotate-6 group-hover:scale-110 motion-reduce:transition-none" />
         </UiStack>
 
         <!-- Body: text and bullets take the room that is left, the action stays at the bottom -->
         <UiStack gap="none" class="flex-1 px-5 pb-5 pt-3 sm:px-6 sm:pb-6">
           <UiStack gap="none" class="flex-1">
-            <UiHeading :level="3" class="break-words text-xl font-bold group-hover:text-text-accent [.tpl-classic_&]:font-semibold [.tpl-classic_&]:text-classic-ink [.tpl-classic_&]:group-hover:text-classic-brand transition-colors">
+            <UiHeading :level="3" size="bare" class="break-words font-display text-xl font-bold tracking-tight text-rd-text transition-colors group-hover:text-accent-item-text">
               {{ product.name }}
             </UiHeading>
             <!-- Only the static domains card carries a tagline; families have no such field. -->
             <UiText v-if="product.tagline" :as="UiTextTag.Span" size="xs" weight="bold" tone="inherit" :class="[accent.text, 'block uppercase tracking-wider mt-1']">{{ product.tagline }}</UiText>
 
             <!-- Clamped: a long description never makes one card taller than the others in its row. -->
-            <UiText tone="muted" size="sm" class="mt-2 leading-relaxed line-clamp-3 break-words [.tpl-classic_&]:text-classic-muted">{{ product.description }}</UiText>
+            <UiText tone="inherit" size="sm" class="mt-2 line-clamp-3 break-words leading-relaxed text-rd-muted">{{ product.description }}</UiText>
 
             <!-- Feature highlights -->
             <UiStack v-if="bullets.length" gap="xs" class="mt-4" data-testid="product-bullets">
               <UiStack v-for="(feature, featureIndex) in bullets" :key="featureIndex" direction="row" align="center" gap="xs">
-                <CheckCircle :size="16" :stroke-width="2" :class="[accent.text, 'shrink-0 [.tpl-classic_&]:text-classic-brand']" />
-                <UiText :as="UiTextTag.Span" size="xs" tone="inherit" class="text-text-secondary line-clamp-1 [.tpl-classic_&]:text-classic-ink">{{ feature }}</UiText>
+                <CheckCircle :size="16" :stroke-width="2" :class="[accent.text, 'shrink-0']" />
+                <UiText :as="UiTextTag.Span" size="xs" tone="inherit" class="line-clamp-1 text-rd-text">{{ feature }}</UiText>
               </UiStack>
             </UiStack>
           </UiStack>
 
           <!-- Action (the whole card is the link) -->
-          <UiStack :as="UiStackTag.Span" direction="row" align="center" justify="center" gap="xs" :class="[accent.tintStrong, accent.borderMedium, 'relative mt-5 px-6 py-3 rounded-xl font-bold text-text-primary border transition-all duration-300 overflow-hidden group/btn [.tpl-classic_&]:rounded-md [.tpl-classic_&]:border-transparent [.tpl-classic_&]:bg-classic-fill [.tpl-classic_&]:font-semibold [.tpl-classic_&]:text-classic-on-brand [.tpl-classic_&]:group-hover:bg-classic-fill-hover']">
-            <UiStack :as="UiStackTag.Span" direction="row" align="center" gap="xs" class="relative z-10 group-hover/btn:translate-x-1 [.tpl-classic_&]:group-hover/btn:translate-x-0 transition-transform">
+          <UiStack :as="UiStackTag.Span" direction="row" align="center" justify="center" gap="xs" :class="[accent.tintStrong, accent.borderMedium, 'group/btn relative mt-5 overflow-hidden rounded-xl border px-6 py-3 font-semibold text-rd-text transition-all duration-300']">
+            <UiStack :as="UiStackTag.Span" direction="row" align="center" gap="xs" class="relative z-10 transition-transform group-hover:translate-x-1 motion-reduce:transition-none">
               {{ $t('products.pricing.cta.learnMore') }}
               <Icon name="mdi:arrow-right" :size="18" />
             </UiStack>
@@ -127,6 +129,17 @@ const accent = ACCENT_CLASSES
 
 /** The localized address the card links to: the family's learn-more page, or its detail page when it has none. */
 const href = computed<string>(() => localePath(props.product.learnMoreUrl || siteProductFamilyPath(props.product.id)))
+
+/** Writes the pointer position into `--rd-mx` / `--rd-my` so the `.rd-spot` light follows it. */
+const trackPointer = (event: PointerEvent): void => {
+  const card = event.currentTarget as HTMLElement | null
+  if (!card) {
+    return
+  }
+  const box = card.getBoundingClientRect()
+  card.style.setProperty('--rd-mx', `${event.clientX - box.left}px`)
+  card.style.setProperty('--rd-my', `${event.clientY - box.top}px`)
+}
 
 /** Mask classes of the generated cover for the family's product type. */
 const coverClass = computed<string>(() => productTypeCover(props.product.type))

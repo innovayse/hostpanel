@@ -49,7 +49,7 @@ describe('PluginChatMessage', () => {
   it('shows a reply as plain text beside the avatar, signed with the name when there is one', () => {
     const wrapper = mountMessage({ text: 'Done **now**' }, { assistantLabel: 'Site assistant' })
 
-    expect(wrapper.find('[data-testid="ui-chat-avatar"]').exists()).toBe(true)
+    expect(wrapper.find('[data-testid="ui-assistant-mark"]').exists()).toBe(true)
     expect(wrapper.get('[data-testid="plugin-chat-assistant-label"]').text()).toBe('Site assistant')
     expect(wrapper.get('[data-testid="plugin-chat-assistant"] strong').text()).toBe('now')
     expect(wrapper.get('[data-testid="plugin-chat-assistant"]').element.parentElement?.className).toContain('max-w-[75ch]')

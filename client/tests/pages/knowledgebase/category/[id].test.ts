@@ -218,6 +218,7 @@ describe('pages/knowledgebase/category/[id]', () => {
 
     const wrapper = await mountRenderedPage(Page, ROOT)
 
-    expect(wrapper.find('[data-testid="kb-category-loading"]').findAll('[data-testid="ui-skeleton"]')).toHaveLength(6)
+    // Six placeholder rows, each drawn as a tile and two lines.
+    expect(wrapper.find('[data-testid="kb-category-loading"]').findAll('[data-testid="ui-skeleton"]')).toHaveLength(6 * 3)
   })
 })

@@ -1,0 +1,47 @@
+{
+  "rdHome": {
+    "hero": {
+      "searchLabel": "Finden Sie Ihre Domain",
+      "secondary": "Hosting-Tarife ansehen",
+      "scroll": "Weiter nach unten"
+    },
+    "stats": {
+      "eyebrow": "In Zahlen"
+    },
+    "header": {
+      "status": "Systemstatus"
+    },
+    "footer": {
+      "eyebrow": "Bereit, wenn Sie es sind",
+      "backToTop": "Nach oben",
+      "status": "Systemstatus"
+    },
+    "about": {
+      "badge": "Über uns",
+      "storyEyebrow": "Unsere Geschichte",
+      "ctaTitle": "Noch Fragen?",
+      "ctaText": "Schreiben Sie uns, ein Mensch antwortet Ihnen.",
+      "ctaButton": "Kontakt aufnehmen"
+    },
+    "contact": {
+      "formEyebrow": "Schreiben Sie uns",
+      "formHint": "Füllen Sie das Formular aus, wir antworten per E-Mail.",
+      "channelsEyebrow": "Weitere Kontaktwege",
+      "empty": "Die Kontaktdaten sind noch nicht veröffentlicht. Nutzen Sie das Formular, wir melden uns."
+    },
+    "status": {
+      "live": "Live",
+      "checkedAt": "Geprüft um {time}",
+      "refresh": "Aktualisieren",
+      "retry": "Erneut versuchen",
+      "averageUptime": "Durchschnittliche Verfügbarkeit",
+      "componentsCount": "Überwachte Komponenten",
+      "incidentsOpen": "Offene Vorfälle",
+      "legendUp": "Verfügbar",
+      "legendDegraded": "Beeinträchtigt",
+      "legendDown": "Ausfall",
+      "legendNoData": "Keine Daten",
+      "allClear": "Im Moment läuft alles reibungslos."
+    }
+  }
+}

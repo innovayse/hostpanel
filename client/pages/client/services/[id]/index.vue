@@ -2,43 +2,63 @@
   <UiStack gap="lg">
     <UiBackLink :to="CLIENT_SERVICES_PATH" :label="$t('client.services.backTo')" testid="service-back" />
 
-    <UiStack v-if="pending">
-      <UiSkeleton shape="block" class="h-20" />
-      <UiSkeleton shape="block" class="h-80" />
-    </UiStack>
+    <ClientServicesServicePageSkeleton v-if="pending" />
 
-    <UiEmptyState v-else-if="notFound" :icon="AlertCircle" :title="$t('client.services.notFound')" data-testid="service-not-found" />
+    <UiCard v-else-if="notFound" padding="none" class="rounded-panel border-dashed">
+      <UiEmptyState
+        :icon="SearchX"
+        :title="$t('client.services.notFound')"
+        :description="$t('rdService.page.notFoundBody')"
+        data-testid="service-not-found"
+      >
+        <UiButton variant="primary" :to="CLIENT_SERVICES_PATH" data-testid="service-not-found-back">{{ $t('client.services.backTo') }}</UiButton>
+      </UiEmptyState>
+    </UiCard>
 
     <!-- Any other failed read: the API's sentence and a way to read again. -->
-    <UiAlert v-else-if="error || !service" variant="error" data-testid="service-load-error">
-      {{ error }}
-      <template #action>
-        <UiButton variant="outline" size="sm" class="shrink-0" data-testid="service-retry" @click="refreshService()">
-          {{ $t('common.retry') }}
-        </UiButton>
-      </template>
-    </UiAlert>
+    <UiCard v-else-if="error || !service" tone="bare" padding="none" class="flex flex-col items-center gap-4 rounded-panel border-status-red/25 bg-tint-red px-6 py-10 text-center">
+      <UiBlock as="span" class="grid h-12 w-12 place-items-center rounded-full bg-ui-surface text-status-red shadow-elevation-card">
+        <AlertCircle :size="22" :stroke-width="2" />
+      </UiBlock>
+      <UiAlert variant="error" class="w-full max-w-xl text-left" data-testid="service-load-error">
+        {{ error }}
+        <template #action>
+          <UiButton variant="outline" size="sm" class="shrink-0" data-testid="service-retry" @click="refreshService()">
+            <RotateCw :size="14" :stroke-width="2" class="mr-1.5" />
+            {{ $t('common.retry') }}
+          </UiButton>
+        </template>
+      </UiAlert>
+    </UiCard>
 
     <template v-else>
       <ClientServicesServicePanelLoginDialog v-if="panelLogin" :details="panelLogin" @close="mgmt.closePanelLogin()" />
-      <ClientServicesServiceHeader :service="service" :sso-loading="ssoLoading" @panel="openPanel" />
+      <UiReveal :step="0">
+        <ClientServicesServiceHeader
+          :service="service"
+          :sso-loading="ssoLoading"
+          :nameservers="hostingInfo.nameservers"
+          :currency="clientCurrency"
+          @panel="openPanel"
+        />
+      </UiReveal>
       <ClientServicesServiceNotices :service="service" :service-id="serviceId" :cancel-status="cancelStatus" />
 
-      <UiSplit ratio="end-wide" gap="lg">
-        <template #start>
-          <ClientServicesServiceSidebar
-            v-model:active-tab="activeTab"
-            :service="service"
-            :service-id="serviceId"
-            :sso-loading="ssoLoading"
-            :sso-error="ssoError"
-            :plugin-tabs="pluginTabs"
-            @panel="openPanel"
-          />
-        </template>
+      <UiReveal :step="1">
+        <ClientServicesServiceSidebar
+          v-model:active-tab="activeTab"
+          :service="service"
+          :service-id="serviceId"
+          :sso-loading="ssoLoading"
+          :sso-error="ssoError"
+          :plugin-tabs="pluginTabs"
+          @panel="openPanel"
+        />
+      </UiReveal>
 
-        <template #end>
-          <UiStack v-if="activeTab === ServiceTab.Overview" data-testid="service-overview">
+      <!-- Keyed by the open tab, so each panel rises in fresh when it is chosen. -->
+      <UiBlock :key="activeTab" class="animate-rise">
+          <UiStack v-if="activeTab === ServiceTab.Overview" gap="lg" data-testid="service-overview">
             <UiAlert
               v-if="service.status === ServiceStatus.Suspended && service.suspensionSource"
               variant="error"
@@ -49,8 +69,28 @@
             >
               {{ $t(SUSPENSION_SOURCE_KEYS[service.suspensionSource]) }}
             </UiAlert>
-            <ClientServicesServiceDetailsCard :service="service" :currency="clientCurrency" />
-            <ClientServicesServiceServerCard :service="service" :hosting-info="hostingInfo" />
+            <ClientServicesServiceKpis :service="service" :hosting-info="hostingInfo" :currency="clientCurrency" />
+            <UiReveal :step="2">
+              <ClientServicesServiceQuickActions
+                :service="service"
+                :sso-loading="ssoLoading"
+                @panel="openPanel"
+                @invoices="loadInvoices"
+                @cancel="activeTab = ServiceTab.Cancel"
+                @tab="activeTab = $event"
+              />
+            </UiReveal>
+            <UiBlock class="grid grid-cols-1 gap-4 xl:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)]">
+              <UiReveal :step="3" class="min-w-0">
+                <ClientServicesServiceUsageChart :usage="service.usage" />
+              </UiReveal>
+              <UiReveal :step="4" class="min-w-0">
+                <ClientServicesServiceServerCard :service="service" :hosting-info="hostingInfo" :show-usage="false" />
+              </UiReveal>
+            </UiBlock>
+            <UiReveal :step="5">
+              <ClientServicesServiceDetailsCard :service="service" :currency="clientCurrency" />
+            </UiReveal>
             <!-- Asks for the server's capabilities, so only a service that can be active is shown it; the card draws nothing for any other kind. -->
             <ClientServicesServiceServerActionsCard v-if="service.status === ServiceStatus.Active" :service-id="serviceId" />
             <!-- A licence service carries the address it is bound to, also while it is pending; every other service has none. -->
@@ -59,13 +99,6 @@
             <ClientServicesServiceCertificatePanel v-if="service.productType === ProductType.Ssl" :service="service" />
             <!-- Only a service whose product lets a client reinstall it; the backend checks it again. -->
             <ClientServicesServiceReinstallCard v-if="service.mayReinstall" :service-id="serviceId" />
-            <ClientServicesServiceQuickActions
-              :service="service"
-              :sso-loading="ssoLoading"
-              @panel="openPanel"
-              @invoices="loadInvoices"
-              @cancel="activeTab = ServiceTab.Cancel"
-            />
             <ClientServicesServiceInvoicesCard v-if="store.mayDo(Permission.ViewPayInvoices)" />
           </UiStack>
 
@@ -77,7 +110,7 @@
           />
           <ClientServicesServiceCancelForm v-else-if="activeTab === ServiceTab.Cancel" :service-id="serviceId" />
           <ClientServicesServiceSshKeys v-else-if="activeTab === ServiceTab.Ssh" :service-id="serviceId" />
-          <UiCard v-else-if="activePluginWidget" :title="activePluginWidget.title ?? undefined">
+          <ClientServicesServicePluginPane v-else-if="activePluginWidget" :title="activePluginWidget.title ?? activePluginWidget.id">
             <!-- Keyed by tab and service: another tab or another service is a fresh, isolated widget, never a reused one. -->
             <PluginSlotWidget
               :key="`${activeTab}:${serviceId}`"
@@ -85,22 +118,25 @@
               :widget="activePluginWidget"
               :context="slotContext"
             />
-          </UiCard>
-        </template>
-      </UiSplit>
+          </ClientServicesServicePluginPane>
+      </UiBlock>
     </template>
   </UiStack>
 </template>
 
 <script setup lang="ts">
 /**
- * Service detail: header and notices, a side menu and the panel it selects (overview with
- * the suspension reason, details, server and usage, the virtual server's controls for an active service, the licence panel of a licence service, the certificate panel of a certificate service, and invoices; change password; change plan; request cancellation). Every
- * in-flight flag and refusal sentence belongs to the service management store; the panels read
+ * Service detail, rebuilt after the redesign mock-up: a hero (domain, a breathing status, the website and control-panel
+ * actions, access details that copy in a click) and notices, a row of tabs with action chips, and the panel the tab
+ * selects, rising in as it opens (overview with the suspension reason, the metric tiles whose figures count up and bars
+ * grow, the tools grid, the usage rings and the server card, details, the virtual server's controls for an active
+ * service, the licence panel of a licence service, the certificate panel of a certificate service, and invoices; change
+ * password; change plan; request cancellation). A shaped skeleton stands in while it loads, and a missing service or a
+ * failed read each get their own state. Every in-flight flag and refusal sentence belongs to the service management store; the panels read
  * them there. A service that has no control-panel account yet is sent to its setup wizard. The
- * tabs plugins add follow the host's own, each an isolated widget.
+ * tabs plugins add follow the host's own and are marked "new"; each opens an isolated widget in a glowing frame.
  */
-import { AlertCircle } from 'lucide-vue-next'
+import { AlertCircle, RotateCw, SearchX } from 'lucide-vue-next'
 import { storeToRefs } from 'pinia'
 import { CLIENT_SERVICES_PATH, clientServiceSetupPath } from '~/constants/clientRoutes'
 import { serviceAwaitsSetup } from '~/utils/serviceSetup'

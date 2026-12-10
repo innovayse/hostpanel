@@ -1,0 +1,78 @@
+{
+  "rdPages": {
+    "common": { "on": "An", "off": "Aus" },
+    "states": { "errorTitle": "Das konnten wir nicht laden" },
+    "forward": { "label": "Ihr Konto wird geöffnet…" },
+    "invoices": {
+      "eyebrow": "Abrechnung",
+      "outstanding": "Offen",
+      "toPay": "Zu zahlende Rechnungen: {count}",
+      "allSettled": "Alles beglichen",
+      "overdue": "Überfällig",
+      "overdueHint": "Jetzt zahlen, um eine Sperrung zu vermeiden",
+      "paid": "Bezahlt",
+      "total": "Alle Rechnungen",
+      "emptyHint": "Rechnungen erscheinen hier, sobald Sie einen Dienst oder eine Domain bestellen."
+    },
+    "invoice": { "amountDue": "Fälliger Betrag" },
+    "domains": {
+      "eyebrow": "Domains",
+      "total": "Alle Domains",
+      "active": "Aktiv",
+      "activeHint": "Erreichbar und live",
+      "expiringSoon": "Laufen bald ab",
+      "expiringHint": "Innerhalb von 30 Tagen verlängern",
+      "autoRenew": "Automatische Verlängerung",
+      "autoRenewShort": "Auto",
+      "locked": "Gesperrt",
+      "emptyHint": "Finden Sie den perfekten Namen und registrieren Sie ihn in einer Minute."
+    },
+    "domain": {
+      "lifetime": "Verbleibende Laufzeit",
+      "daysLeft": "Verbleibende Tage: {count}",
+      "registered": "Registriert",
+      "nextDue": "Nächste Fälligkeit"
+    },
+    "transfer": {
+      "step1Title": "Entsperren und Code holen",
+      "step1Text": "Entsperren Sie die Domain beim bisherigen Registrar und kopieren Sie den EPP-Code.",
+      "step2Title": "Bestellen und bezahlen",
+      "step2Text": "Füllen Sie das Formular aus und bezahlen Sie die Transferrechnung.",
+      "step3Title": "Den Rest erledigen wir",
+      "step3Text": "Die Registry überträgt die Domain, meist innerhalb von 5 bis 7 Tagen."
+    },
+    "tickets": {
+      "eyebrow": "Support",
+      "newEyebrow": "Neue Anfrage",
+      "open": "Offen",
+      "openHint": "Unser Team kümmert sich",
+      "allQuiet": "Nichts wartet",
+      "answered": "Beantwortet",
+      "answeredHint": "Wartet auf Ihre Antwort",
+      "closed": "Geschlossen",
+      "replies": "Antworten",
+      "emptyHint": "Fragen Sie uns alles: Wir antworten meist innerhalb einer Stunde.",
+      "characters": "Zeichen: {count}"
+    },
+    "ticket": { "waiting": "Wartet auf eine Antwort des Supports" },
+    "credit": {
+      "eyebrow": "Guthaben",
+      "added": "Aufgeladen",
+      "spent": "Verbraucht",
+      "onThisPage": "Auf dieser Verlaufsseite",
+      "movements": "Buchungen"
+    },
+    "creditNotes": {
+      "eyebrow": "Abrechnung",
+      "issued": "Gutschriften",
+      "applied": "Angewendet",
+      "refunded": "Gutgeschrieben",
+      "voided": "Storniert"
+    },
+    "account": {
+      "eyebrow": "Ihr Konto",
+      "twoFactorOn": "2FA aktiv",
+      "twoFactorOff": "2FA inaktiv"
+    }
+  }
+}

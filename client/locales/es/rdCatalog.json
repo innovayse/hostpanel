@@ -1,0 +1,70 @@
+{
+  "rdCatalog": {
+    "trust": {
+      "uptime": "99,9 % de disponibilidad",
+      "support": "Soporte 24/7",
+      "secure": "SSL gratis en todos los planes",
+      "moneyBack": "Cancela cuando quieras"
+    },
+    "hosting": {
+      "eyebrow": "Hosting web",
+      "title": "Hosting que sigue el ritmo",
+      "titleAccent": "de tus ambiciones",
+      "subtitle": "Servidores NVMe rápidos, SSL gratis e instalación en un clic. Elige un plan, cambia el periodo y mira cómo baja el precio.",
+      "save": "Ahorra {pct} %",
+      "perMonth": "≈ {price} / mes",
+      "details": "Detalles",
+      "compareTitle": "Compara todos los planes",
+      "compareSubtitle": "Lado a lado, línea por línea: lo que incluye cada plan.",
+      "compareCta": "Comparar planes",
+      "emptyTitle": "Aún no hay planes",
+      "emptyBody": "Los planes de hosting aparecerán aquí en cuanto se publiquen."
+    },
+    "domains": {
+      "eyebrow": "Dominios",
+      "title": "Encuentra el nombre",
+      "titleAccent": "que tu idea merece",
+      "subtitle": "Escribe un nombre y comprueba todas las extensiones a la vez. Regístralo en segundos, renueva a precios justos.",
+      "checking": "Comprobando disponibilidad…",
+      "availableLead": "Buenas noticias: está libre",
+      "takenLead": "Este dominio ya tiene dueño",
+      "pricesTitle": "Extensiones y precios",
+      "perYear": "/ año"
+    },
+    "steps": {
+      "label": "Progreso del pedido",
+      "cart": "Carrito",
+      "details": "Datos",
+      "payment": "Pago",
+      "done": "Listo"
+    },
+    "cart": {
+      "eyebrow": "Tu pedido",
+      "lines": "{count} artículo | {count} artículos",
+      "continueShopping": "Seguir comprando",
+      "summaryHint": "Los impuestos, si los hay, se añaden a la factura."
+    },
+    "checkout": {
+      "eyebrow": "Pago seguro",
+      "title": "Termina tu pedido",
+      "subtitle": "Dos pasos cortos: quién eres y cómo pagas.",
+      "stepAccount": "Paso 1",
+      "stepPayment": "Paso 2"
+    },
+    "payment": {
+      "paidLead": "Pago recibido",
+      "declinedLead": "El pago no se completó",
+      "verifying": "Confirmando tu pago con el banco…"
+    },
+    "transfer": {
+      "eyebrow": "Transferencia de dominio",
+      "howTitle": "Cómo funciona la transferencia",
+      "unlockTitle": "Desbloquea el dominio",
+      "unlockBody": "Desactiva el bloqueo de transferencia en tu registrador actual.",
+      "codeTitle": "Obtén el código de autorización",
+      "codeBody": "Pide el código EPP a tu registrador y pégalo en el formulario.",
+      "confirmTitle": "Confirma y paga",
+      "confirmBody": "Paga la transferencia: el dominio se renueva un año y tu sitio y correo siguen funcionando."
+    }
+  }
+}

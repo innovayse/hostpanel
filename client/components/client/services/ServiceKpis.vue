@@ -1,0 +1,193 @@
+<template>
+  <UiBlock class="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4" data-testid="service-kpis">
+    <UiReveal :step="0" class="h-full">
+      <ClientServicesUsageBar
+        v-if="usage && hasUsageLimit(usage.diskLimitMb)"
+        :label="$t('client.services.disk')"
+        :used-mb="usage.diskUsedMb"
+        :limit-mb="usage.diskLimitMb"
+      />
+      <UiBlock v-else :class="TILE_CLASSES" data-testid="service-kpi-disk">
+        <UiBlock class="flex items-center justify-between gap-2">
+          <UiBlock as="span" :class="EYEBROW_CLASSES">{{ $t('client.services.disk') }}</UiBlock>
+          <UiBlock as="span" :class="PILL_CLASSES">{{ usage ? $t('rdService.kpi.unlimited') : $t('rdService.kpi.noData') }}</UiBlock>
+        </UiBlock>
+        <UiBlock as="span" class="font-display text-3xl font-bold tracking-tight text-text-primary">
+          <template v-if="usage"><UiCountUp :value="usage.diskUsedMb" :decimals="0" /> <UiBlock as="small" :class="UNIT_CLASSES">MB</UiBlock></template>
+          <template v-else>—</template>
+        </UiBlock>
+        <UiBlock as="span" class="mt-auto text-xs text-text-muted">{{ usage ? $t('rdService.kpi.used') : $t('rdService.kpi.noDataHint') }}</UiBlock>
+      </UiBlock>
+    </UiReveal>
+
+    <UiReveal :step="1" class="h-full">
+      <ClientServicesUsageBar
+        v-if="usage && hasUsageLimit(usage.bandwidthLimitMb)"
+        :label="$t('client.services.bandwidth')"
+        :used-mb="usage.bandwidthUsedMb"
+        :limit-mb="usage.bandwidthLimitMb"
+        tone="secondary"
+      />
+      <UiBlock v-else :class="TILE_CLASSES" data-testid="service-kpi-bandwidth">
+        <UiBlock class="flex items-center justify-between gap-2">
+          <UiBlock as="span" :class="EYEBROW_CLASSES">{{ $t('client.services.bandwidth') }}</UiBlock>
+          <UiBlock as="span" :class="PILL_CLASSES">{{ usage ? $t('rdService.kpi.unlimited') : $t('rdService.kpi.noData') }}</UiBlock>
+        </UiBlock>
+        <UiBlock as="span" class="font-display text-3xl font-bold tracking-tight text-text-primary">
+          <template v-if="usage"><UiCountUp :value="usage.bandwidthUsedMb" :decimals="0" /> <UiBlock as="small" :class="UNIT_CLASSES">MB</UiBlock></template>
+          <template v-else>—</template>
+        </UiBlock>
+        <UiBlock v-if="usage" class="mt-auto h-6 w-full">
+          <UiSparkline :points="SPARK_POINTS" color="var(--rd-grad-to)" />
+        </UiBlock>
+        <UiBlock as="span" v-else class="mt-auto text-xs text-text-muted">{{ $t('rdService.kpi.noDataHint') }}</UiBlock>
+      </UiBlock>
+    </UiReveal>
+
+    <UiReveal :step="2" class="h-full">
+      <UiBlock :class="TILE_CLASSES" data-testid="service-kpi-ssl">
+        <UiBlock class="flex items-center justify-between gap-2">
+          <UiBlock as="span" :class="EYEBROW_CLASSES">{{ $t('rdService.kpi.security') }}</UiBlock>
+          <UiBlock as="span" :class="['rounded-pill px-2 py-0.5 text-xs font-semibold', sslPill.classes]">{{ sslPill.label }}</UiBlock>
+        </UiBlock>
+        <UiBlock as="span" class="flex items-center gap-2 font-display text-3xl font-bold tracking-tight text-text-primary">
+          <component :is="ssl?.valid ? ShieldCheck : ShieldAlert" :size="26" :stroke-width="2" :class="ssl?.valid ? 'text-status-green' : 'text-status-yellow'" />
+          SSL
+        </UiBlock>
+        <UiBlock as="span" class="mt-auto text-xs text-text-muted">{{ sslLine }}</UiBlock>
+      </UiBlock>
+    </UiReveal>
+
+    <UiReveal :step="3" class="h-full">
+      <UiBlock :class="TILE_CLASSES" data-testid="service-kpi-renewal">
+        <UiBlock class="flex items-center justify-between gap-2">
+          <UiBlock as="span" :class="EYEBROW_CLASSES">{{ $t('rdService.kpi.renewal') }}</UiBlock>
+          <UiBlock as="span" :class="PILL_CLASSES">{{ amount }}</UiBlock>
+        </UiBlock>
+        <UiBlock as="span" class="font-display text-3xl font-bold tracking-tight text-text-primary">
+          <template v-if="daysLeft !== null">
+            <UiCountUp :value="daysLeft" :decimals="0" /> <UiBlock as="small" :class="UNIT_CLASSES">{{ $t('rdService.kpi.days') }}</UiBlock>
+          </template>
+          <template v-else>—</template>
+        </UiBlock>
+        <UiBlock v-if="daysLeft !== null" class="mt-auto h-1.5 w-full overflow-hidden rounded-full bg-surface-track" aria-hidden="true">
+          <UiBlock :class="['renew-fill h-full rounded-full', daysLeft <= 7 ? 'bg-status-yellow' : 'bg-gradient-brand', CYCLE_WIDTHS[cycleStep]]" />
+        </UiBlock>
+        <UiBlock as="span" class="text-xs text-text-muted">{{ renewalLine }}</UiBlock>
+      </UiBlock>
+    </UiReveal>
+  </UiBlock>
+</template>
+
+<script setup lang="ts">
+/**
+ * ServiceKpis. The metric row at the top of the service overview, four tiles that rise in one after another: disk and
+ * bandwidth (a quota tile whose figure counts up and whose bar grows when the server reported a limit, otherwise the
+ * amount used with "unlimited", or "no data yet" when the server reported nothing), the certificate (valid, invalid or
+ * missing, with its expiry) and the next renewal (the days left counting up, a bar of how much of the period is gone,
+ * the date and the amount). Every figure is read from the service and its hosting info; nothing is invented.
+ */
+import { computed } from 'vue'
+import { ShieldAlert, ShieldCheck } from 'lucide-vue-next'
+import type { ClientService } from '~/types/clientservice'
+import type { HostingInfo } from '~/types/hostinginfo'
+import type { CurrencyInfo } from '~/utils/formatCurrency'
+import { formatCurrency } from '~/utils/formatCurrency'
+import { formatDate } from '~/utils/formatDate'
+import { hasUsageLimit } from '~/utils/serviceUsage'
+
+/** Props of ServiceKpis. */
+interface Props {
+  /** The service being shown. */
+  service: ClientService
+  /** The service's nameservers and certificate. */
+  hostingInfo: HostingInfo
+  /** What the account says the amounts are denominated in. */
+  currency?: CurrencyInfo
+}
+
+/** The props. */
+const props = withDefaults(defineProps<Props>(), {
+  currency: () => ({}),
+})
+
+/** Frame of a tile, the same as the quota tile's. */
+const TILE_CLASSES = 'group flex h-full flex-col gap-3 rounded-card border border-border bg-ui-surface p-5 shadow-elevation-card transition duration-base ease-out hover:-translate-y-0.5 hover:border-border-strong hover:shadow-elevation-hover'
+
+/** The small uppercase label of a tile. */
+const EYEBROW_CLASSES = 'text-xs font-semibold uppercase tracking-wider text-text-muted'
+
+/** A quiet pill beside the label. */
+const PILL_CLASSES = 'rounded-pill bg-surface-inset px-2 py-0.5 text-xs font-medium text-text-secondary'
+
+/** The unit after a large figure. */
+const UNIT_CLASSES = 'font-sans text-sm font-medium tracking-normal text-text-muted'
+
+/** The rising line drawn under an unlimited bandwidth figure: an ornament, not a history (none is kept). */
+const SPARK_POINTS: readonly number[] = [4, 6, 12, 10, 15, 16, 17]
+
+/** Width of the renewal bar in tenths, written out so Tailwind emits them. */
+const CYCLE_WIDTHS: readonly string[] = ['w-0', 'w-[10%]', 'w-[20%]', 'w-[30%]', 'w-[40%]', 'w-1/2', 'w-[60%]', 'w-[70%]', 'w-[80%]', 'w-[90%]', 'w-full']
+
+/** Milliseconds in a day. */
+const DAY_MS = 86_400_000
+
+/** Days in a renewal period the bar measures against when the cycle is not known in days. */
+const PERIOD_DAYS = 30
+
+/** Translates a key into the active locale. */
+const { t } = useI18n()
+
+/** The usage the server last reported; null when none. */
+const usage = computed(() => props.service.usage)
+
+/** The certificate; null when none was found. */
+const ssl = computed(() => props.hostingInfo.ssl)
+
+/** The pill of the certificate tile. */
+const sslPill = computed(() => {
+  if (!ssl.value) {
+    return { label: t('rdService.kpi.sslMissing'), classes: 'bg-tint-yellow text-status-yellow' }
+  }
+  return ssl.value.valid
+    ? { label: t('rdService.kpi.sslValid'), classes: 'bg-tint-green text-status-green' }
+    : { label: t('rdService.kpi.sslInvalid'), classes: 'bg-tint-red text-status-red' }
+})
+
+/** The line under the certificate: until when it runs, or that none was found. */
+const sslLine = computed(() => (ssl.value ? t('rdService.kpi.sslUntil', { date: formatDate(ssl.value.expiryDate) }) : t('rdService.kpi.sslNone')))
+
+/** Whole days until the next renewal, never below zero; null while the service has no renewal date. */
+const daysLeft = computed<number | null>(() => {
+  if (!props.service.nextRenewalAt) {
+    return null
+  }
+  const due = new Date(props.service.nextRenewalAt).getTime()
+  return Number.isFinite(due) ? Math.max(0, Math.ceil((due - Date.now()) / DAY_MS)) : null
+})
+
+/** How much of a month-long period is gone, in tenths, for the renewal bar. */
+const cycleStep = computed(() => {
+  const left = Math.min(PERIOD_DAYS, daysLeft.value ?? PERIOD_DAYS)
+  return Math.round(((PERIOD_DAYS - left) / PERIOD_DAYS) * 10)
+})
+
+/** The recurring amount. */
+const amount = computed(() => formatCurrency(props.service.price, props.currency))
+
+/** The renewal date line. */
+const renewalLine = computed(() => (props.service.nextRenewalAt ? t('rdService.kpi.renewsOn', { date: formatDate(props.service.nextRenewalAt) }) : t('rdService.kpi.noRenewal')))
+</script>
+
+<style scoped>
+.renew-fill {
+  transform-origin: left center;
+  animation: rd-grow-x 1.2s cubic-bezier(0.2, 0.8, 0.2, 1) 0.3s both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .renew-fill {
+    animation: none;
+  }
+}
+</style>

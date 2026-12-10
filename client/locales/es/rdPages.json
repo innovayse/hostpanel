@@ -1,0 +1,78 @@
+{
+  "rdPages": {
+    "common": { "on": "Activado", "off": "Desactivado" },
+    "states": { "errorTitle": "No pudimos cargar esto" },
+    "forward": { "label": "Abriendo tu cuenta…" },
+    "invoices": {
+      "eyebrow": "Facturación",
+      "outstanding": "Pendiente",
+      "toPay": "Facturas por pagar: {count}",
+      "allSettled": "Todo pagado",
+      "overdue": "Vencidas",
+      "overdueHint": "Paga ahora para evitar la suspensión",
+      "paid": "Pagadas",
+      "total": "Todas las facturas",
+      "emptyHint": "Las facturas aparecerán aquí en cuanto pidas un servicio o un dominio."
+    },
+    "invoice": { "amountDue": "Importe a pagar" },
+    "domains": {
+      "eyebrow": "Dominios",
+      "total": "Todos los dominios",
+      "active": "Activos",
+      "activeHint": "Funcionando",
+      "expiringSoon": "Vencen pronto",
+      "expiringHint": "Renueva en los próximos 30 días",
+      "autoRenew": "Renovación automática",
+      "autoRenewShort": "Auto",
+      "locked": "Bloqueado",
+      "emptyHint": "Encuentra el nombre perfecto y regístralo en un minuto."
+    },
+    "domain": {
+      "lifetime": "Periodo de registro restante",
+      "daysLeft": "Días restantes: {count}",
+      "registered": "Registrado",
+      "nextDue": "Próximo pago"
+    },
+    "transfer": {
+      "step1Title": "Desbloquea y obtén el código",
+      "step1Text": "En tu registrador actual, desbloquea el dominio y copia su código EPP.",
+      "step2Title": "Pide y paga",
+      "step2Text": "Completa el formulario y paga la factura de la transferencia.",
+      "step3Title": "Nosotros nos encargamos",
+      "step3Text": "El registro traslada el dominio, normalmente en 5 a 7 días."
+    },
+    "tickets": {
+      "eyebrow": "Soporte",
+      "newEyebrow": "Nueva solicitud",
+      "open": "Abiertos",
+      "openHint": "Nuestro equipo está en ello",
+      "allQuiet": "Nada pendiente",
+      "answered": "Respondidos",
+      "answeredHint": "Esperan tu respuesta",
+      "closed": "Cerrados",
+      "replies": "Respuestas",
+      "emptyHint": "Pregúntanos lo que quieras: solemos responder en menos de una hora.",
+      "characters": "Caracteres: {count}"
+    },
+    "ticket": { "waiting": "Esperando la respuesta del soporte" },
+    "credit": {
+      "eyebrow": "Monedero",
+      "added": "Añadido",
+      "spent": "Gastado",
+      "onThisPage": "En esta página del historial",
+      "movements": "Movimientos"
+    },
+    "creditNotes": {
+      "eyebrow": "Facturación",
+      "issued": "Notas de crédito",
+      "applied": "Aplicadas",
+      "refunded": "Abonado",
+      "voided": "Anuladas"
+    },
+    "account": {
+      "eyebrow": "Tu cuenta",
+      "twoFactorOn": "2FA activada",
+      "twoFactorOff": "2FA desactivada"
+    }
+  }
+}

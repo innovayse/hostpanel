@@ -1,9 +1,9 @@
 <template>
-  <UiCard data-testid="bundle-domain">
+  <UiCard tone="bare" padding="lg" class="rd-card rd-rise" data-testid="bundle-domain">
     <UiStack>
       <UiStack gap="none">
-        <UiHeading :level="2" size="label" class="tracking-widest">{{ $t('bundles.domain.title') }}</UiHeading>
-        <UiText size="sm" tone="muted" class="mt-1" data-testid="bundle-domain-years">{{ $t('domains.years', years) }}</UiText>
+        <UiHeading :level="2" size="bare" class="rd-eyebrow">{{ $t('bundles.domain.title') }}</UiHeading>
+        <UiText size="sm" tone="inherit" class="mt-1 text-rd-muted" data-testid="bundle-domain-years">{{ $t('domains.years', years) }}</UiText>
       </UiStack>
 
       <UiAlert v-if="error" variant="error" data-testid="bundle-domain-error">{{ error }}</UiAlert>
@@ -38,7 +38,7 @@
                 class="min-w-[200px] flex-1"
                 testid="bundle-domain-input"
               />
-              <UiButton type="submit" variant="primary" icon="mdi:magnify" :disabled="!hasZones" data-testid="bundle-domain-search">{{ $t('domains.search') }}</UiButton>
+              <UiButton type="submit" variant="bare" icon="mdi:magnify" class="rd-btn-brand rounded-xl font-semibold" :disabled="!hasZones" data-testid="bundle-domain-search">{{ $t('domains.search') }}</UiButton>
             </UiStack>
           </UiForm>
 
@@ -48,7 +48,8 @@
             <UiCard
               v-for="result in results"
               :key="result.name"
-              padding="sm" class="flex flex-wrap items-center justify-between gap-3 shadow-none"
+              tone="bare"
+              padding="sm" class="rd-card rd-pop flex flex-wrap items-center justify-between gap-3 shadow-none"
               :data-testid="`bundle-domain-result-${result.name}`"
             >
               <UiStack direction="row" align="center" gap="sm" class="min-w-0">

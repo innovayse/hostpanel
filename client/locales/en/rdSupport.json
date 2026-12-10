@@ -1,0 +1,51 @@
+{
+  "rdSupport": {
+    "search": {
+      "clear": "Clear search",
+      "noMatch": "Nothing found for “{q}”",
+      "noMatchHint": "Try other words or a shorter phrase."
+    },
+    "announcements": {
+      "searchPlaceholder": "Filter announcements by title or text",
+      "count": "Announcements: {n}",
+      "freshCount": "New: {n}",
+      "emptyHint": "News, maintenance windows and offers will appear here.",
+      "new": "New",
+      "more": "More announcements"
+    },
+    "article": {
+      "readTime": "{n} min read",
+      "helpfulHint": "Your answer helps us improve this article.",
+      "thanksYes": "Glad it helped!",
+      "thanksYesHint": "Thank you for the feedback.",
+      "thanksNo": "Sorry it did not help",
+      "thanksNoHint": "Our team will gladly answer your question in person.",
+      "changeVote": "Change answer",
+      "toc": "On this page",
+      "toTop": "Back to top",
+      "related": "Related articles"
+    },
+    "help": {
+      "title": "Still stuck?",
+      "text": "Write to us and a specialist will help you."
+    },
+    "kb": {
+      "instantHint": "Results narrow as you type. Press Enter to search the whole knowledgebase.",
+      "categoryCount": "Categories: {n}",
+      "articleCount": "Articles: {n}",
+      "browseEyebrow": "Browse by topic",
+      "latestEyebrow": "Popular and recent",
+      "browse": "Browse articles",
+      "pressEnter": "Press Enter to search every article.",
+      "searchEverywhere": "Search the whole knowledgebase",
+      "filterPlaceholder": "Filter articles in {category}"
+    },
+    "faq": {
+      "searchPlaceholder": "Type a question, e.g. “payment” or “domain”",
+      "noMatchHint": "Try other words or look in the knowledgebase.",
+      "searchKb": "Search the knowledgebase",
+      "questions": "Questions: {n}",
+      "openTopic": "Open topic"
+    }
+  }
+}

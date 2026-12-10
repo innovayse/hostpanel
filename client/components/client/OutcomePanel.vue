@@ -1,10 +1,10 @@
 <template>
-  <UiStack align="center" gap="sm" class="py-4 text-center" data-testid="outcome-panel">
-    <UiStack align="center" justify="center" gap="none" class="mb-2 h-16 w-16 rounded-2xl" :class="toneClass">
+  <UiStack align="center" gap="sm" class="rd-rise py-4 text-center" data-testid="outcome-panel">
+    <UiStack align="center" justify="center" gap="none" class="rd-pop mb-2 h-16 w-16 rounded-2xl shadow-[var(--rd-shadow-2)] [animation-delay:120ms]" :class="toneClass">
       <component :is="icon" :size="32" :stroke-width="1.5" />
     </UiStack>
-    <UiHeading :level="headingLevel" size="subsection">{{ title }}</UiHeading>
-    <UiText v-if="message" tone="muted" size="sm" class="leading-relaxed">{{ message }}</UiText>
+    <UiHeading :level="headingLevel" size="bare" class="font-display text-xl font-bold tracking-tight text-rd-text">{{ title }}</UiHeading>
+    <UiText v-if="message" tone="inherit" size="sm" class="leading-relaxed text-rd-muted">{{ message }}</UiText>
     <slot />
   </UiStack>
 </template>

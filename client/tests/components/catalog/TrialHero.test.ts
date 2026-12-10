@@ -52,11 +52,12 @@ describe('TrialHero', () => {
     expect(wrapper.find('[data-testid="trial-hero"]').classes().join(' ')).toContain(ACCENT_BRAND_CLASS)
   })
 
-  it('wears the classic look under the classic template and keeps the aurora classes', () => {
-    const classes = mountHero().find('[data-testid="trial-hero"]').classes().join(' ')
+  it('wears the redesigned storefront look and keeps the classic accent scope', () => {
+    const wrapper = mountHero()
+    const classes = wrapper.find('[data-testid="trial-hero"]').classes().join(' ')
 
-    expect(classes).toContain('[.tpl-classic_&]:bg-classic-surface-2')
+    expect(classes).toContain('rd-page')
     expect(classes).toContain(ACCENT_CLASSIC_SCOPE_CLASS)
-    expect(classes).toContain('md:py-32')
+    expect(wrapper.find('.rd-hero').exists()).toBe(true)
   })
 })

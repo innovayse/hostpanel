@@ -2,12 +2,20 @@
   <UiStack
     :as="UiStackTag.Header"
     gap="none"
-    class="sticky top-0 z-40 border-b border-classic-border bg-classic-surface/95 backdrop-blur transition-shadow duration-200"
-    :class="scrolled ? 'shadow-sm' : ''"
+    class="rd-glass sticky top-0 z-40 border-b transition-[box-shadow,border-color,background-color] duration-300"
+    :class="scrolled ? 'shadow-sm border-rd-line [box-shadow:var(--rd-shadow-2)]' : 'border-transparent'"
+    :data-scrolled="scrolled ? 'true' : 'false'"
     data-testid="layout-header"
   >
     <UiContainer class="w-full">
-      <UiStack direction="row" align="center" gap="none" class="h-16 gap-3 xl:h-[72px] xl:gap-6">
+      <!-- The bar shrinks once the page scrolls, so the content gets the room back. -->
+      <UiStack
+        direction="row"
+        align="center"
+        gap="none"
+        class="gap-3 transition-[height] duration-300 ease-out motion-reduce:transition-none xl:gap-6"
+        :class="scrolled ? 'h-14 xl:h-16' : 'h-16 xl:h-[76px]'"
+      >
         <!-- Brand: the operator's uploaded logo, or the mark beside the site name. -->
         <UiLink
           :to="localePath(SITE_HOME_PATH)"
@@ -101,6 +109,12 @@
       </UiStack>
     </UiContainer>
 
+    <!-- A brand-gradient hairline that fades in under the bar once the page scrolls. -->
+    <UiDecor
+      class="inset-x-0 bottom-[-1px] top-auto h-px bg-[image:var(--rd-grad)] transition-opacity duration-300"
+      :class="scrolled ? 'opacity-60' : 'opacity-0'"
+    />
+
     <LayoutHeaderDrawer v-model="menuOpen" :items="navItems" :path="route.path" />
   </UiStack>
 </template>
@@ -109,7 +123,8 @@
 /**
  * LayoutHeader: the classic template's site header.
  *
- * A white bar with one brand colour: the shared logo lockup, the catalogue-driven navigation
+ * A frosted-glass bar (`rd-glass`) that shrinks and gains a hairline, a shadow and a brand-gradient edge once the
+ * page scrolls, with one brand colour: the shared logo lockup, the catalogue-driven navigation
  * (Hosting as a dropdown of the plan groups including VPS and dedicated servers, Domains,
  * Products, Support), then language and currency pickers, theme toggle, cart and either the
  * account menu (signed in) or Sign in plus Get started (signed out). Every control shares one

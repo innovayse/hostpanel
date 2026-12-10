@@ -1,16 +1,28 @@
 <template>
   <UiStack gap="xs" data-testid="plugin-action">
+    <UiBrandButton
+      v-if="emphasized"
+      :loading="running"
+      :disabled="body === null"
+      class="plugin-action-brand"
+      data-testid="plugin-action-button"
+      @click="start"
+    >
+      {{ label }}
+    </UiBrandButton>
     <UiButton
+      v-else
       :variant="variant"
       size="sm"
       :loading="running"
       :disabled="running || body === null"
+      class="transition duration-base ease-out hover:-translate-y-0.5 hover:shadow-elevation-hover motion-reduce:hover:translate-y-0"
       data-testid="plugin-action-button"
       @click="start"
     >
       {{ label }}
     </UiButton>
-    <UiText v-if="message && !outlet" size="xs" :tone="failed ? 'danger' : 'success'" data-testid="plugin-action-message">{{ message }}</UiText>
+    <UiText v-if="message && !outlet" :key="message" size="xs" :tone="failed ? 'danger' : 'success'" class="plugin-action-message" data-testid="plugin-action-message">{{ message }}</UiText>
     <UiConfirmDialog
       v-if="block.confirm"
       :open="confirming"
@@ -40,14 +52,21 @@
  * way the body is fixed at the click, so a refresh under an open confirmation cannot change what was asked, and a refused
  * call reads the data again, since what it carried may be what moved.
  *
+ * In a compact header (the top line of a workspace page) the primary action is the page's one decisive action and is drawn
+ * as the brand button (`UiBrandButton`); everywhere else it is the kit button of its style.
+ *
  * An `openUrlFrom` opens a blank tab in the click itself, reads that field of the reply, and sends the tab to it when it
  * passes the plugin's allowed origins; a failed call or a refused address closes the tab and shows an error.
+ *
+ * The button lifts under the pointer; the brand button carries a soft brand glow. The answered sentence fades in under
+ * it. Motion is off for readers who ask for less.
  */
 import { usePluginActionMessageOutlet, usePluginFollowUp, usePluginSource, usePluginView } from '~/composables/usePluginView'
 import { usePluginsStore } from '~/stores/plugins'
 import type { PluginActionBlock, PluginActionBodyValue, PluginSource } from '~/types/pluginblock'
 import { PluginBlockTone } from '~/types/pluginblocktone'
 import { UiConfirmVariant } from '~/utils/ui/enums'
+import { PLUGIN_COMPACT_HEADER_KEY } from '~/components/plugin/compactHeader'
 import { openBlankTab, pluginActionBody, pluginButtonVariant, pluginOpenUrlTarget, readPluginField } from '~/utils/plugins'
 
 /** Props of PluginActionBlock. */
@@ -100,6 +119,12 @@ const body = computed(() => (props.block.bodySource ? pluginActionBody(props.blo
 
 /** The button's variant. */
 const variant = computed(() => pluginButtonVariant(props.block.style))
+
+/** Whether the action sits in a compact header, which PluginHeaderBlock provides. */
+const inCompactHeader = inject(PLUGIN_COMPACT_HEADER_KEY, false)
+
+/** Whether the action is drawn as the brand button: the primary action of a compact header. */
+const emphasized = computed(() => inCompactHeader && props.block.style === PluginBlockTone.Primary)
 
 /** The confirmation's look: a destructive action is asked as one. */
 const confirmVariant = computed(() =>
@@ -184,3 +209,40 @@ const run = async (): Promise<void> => {
   }
 }
 </script>
+
+<style scoped>
+.plugin-action-brand {
+  transition: transform var(--duration-base, 0.2s) var(--ease-out), box-shadow var(--duration-base, 0.2s) var(--ease-out);
+}
+
+.plugin-action-brand:not(:disabled):hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 24px -8px color-mix(in srgb, var(--rd-primary) 55%, transparent);
+}
+
+.plugin-action-message {
+  animation: plugin-action-in 0.3s var(--ease-out) both;
+}
+
+@keyframes plugin-action-in {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .plugin-action-message {
+    animation: none;
+  }
+
+  .plugin-action-brand:not(:disabled):hover {
+    transform: none;
+  }
+}
+</style>

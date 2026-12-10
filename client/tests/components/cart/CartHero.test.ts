@@ -13,10 +13,10 @@ describe('CartHero', () => {
     expect(wrapper.text()).toContain('cart.subtitle')
   })
 
-  it('hides its glows and goes flat under the classic template', () => {
+  it('sits on the redesigned page ground and hides its glow under the classic template', () => {
     const wrapper = mountWithKit(CartHero)
 
-    expect(wrapper.find('[data-testid="cart-hero"]').classes()).toContain('[.tpl-classic_&]:bg-classic-surface-2')
+    expect(wrapper.find('[data-testid="cart-hero"]').classes()).toContain('rd-page')
     expect(wrapper.find('[data-testid="ui-decor"]').classes()).toContain('[.tpl-classic_&]:hidden')
   })
 })

@@ -561,6 +561,10 @@ export enum UiBlockTag {
   Section = 'section',
   /** A self-contained article. */
   Article = 'article',
+  /** An inline container: a chip, a mark, a figure inside a line. */
+  Span = 'span',
+  /** Fine print inside a line, such as a unit beside a figure. */
+  Small = 'small',
 }
 
 /** Elements a `UiCodeBlock` can be drawn as. */

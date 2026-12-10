@@ -140,6 +140,7 @@ describe('pages/announcements/index', () => {
 
     const wrapper = await mountRenderedPage(Page, ROOT)
 
-    expect(wrapper.find('[data-testid="announcements-loading"]').findAll('[data-testid="ui-skeleton"]')).toHaveLength(4)
+    // Four placeholder cards, each drawn as a date leaf, a title line and a two-line excerpt.
+    expect(wrapper.find('[data-testid="announcements-loading"]').findAll('[data-testid="ui-skeleton"]')).toHaveLength(4 * 3)
   })
 })

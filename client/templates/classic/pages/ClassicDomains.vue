@@ -1,107 +1,135 @@
 <template>
-  <UiStack gap="none" class="overflow-x-hidden bg-classic-page" data-testid="classic-domains">
-    <!-- Hero / search: flat band, left aligned -->
-    <UiSection :contained="false" padding="lg" class="border-b border-classic-border bg-classic-surface-2 py-10 md:py-14">
-      <UiContainer>
-        <UiStack gap="none">
-          <!-- Breadcrumbs -->
-          <UiBreadcrumbs
-            :items="[{ label: $t('domains.badge') }]"
-            container-class="mb-6 flex"
+  <UiStack gap="none" class="rd-page overflow-x-hidden pb-16" data-testid="classic-domains">
+    <!-- Hero / search: drifting glow, gradient headline, the search and its live result -->
+    <CatalogRdHero
+      :eyebrow="$t('rdCatalog.domains.eyebrow')"
+      :title="$t('rdCatalog.domains.title')"
+      :accent="$t('rdCatalog.domains.titleAccent')"
+      :subtitle="$t('rdCatalog.domains.subtitle')"
+      testid="classic-domains-hero"
+    >
+      <UiStack gap="none" class="w-full lg:w-3/4">
+        <UiBlock as="span" class="sr-only" data-testid="classic-domains-title">{{ $t('domains.title') }} <UiBlock as="span" class="text-classic-brand">{{ $t('domains.titleHighlight') }}</UiBlock></UiBlock>
+        <!-- Tab switcher -->
+        <UiStack direction="row" gap="sm" class="mb-4">
+          <UiButton variant="bare" size="sm" class="rd-btn-brand rounded-full px-4" data-testid="classic-domains-tab-register">
+            <Globe :size="14" :stroke-width="2" class="mr-2" />
+            {{ $t('domains.tabRegister') }}
+          </UiButton>
+          <UiButton variant="bare" size="sm" class="rd-chip" :to="localePath(SITE_DOMAINS_TRANSFER_PATH)" data-testid="classic-domains-tab-transfer">
+            <ArrowLeftRight :size="14" :stroke-width="2" />
+            {{ $t('domains.tabTransfer') }}
+          </UiButton>
+        </UiStack>
+
+        <UiCard tone="bare" padding="sm" class="rd-glass-card shadow-[var(--rd-shadow-3)] transition-shadow focus-within:shadow-[var(--rd-glow)]">
+          <UiSearchBar
+            v-model="searchQuery"
+            :placeholder="$t('domains.placeholder')"
+            :loading="searching"
+            :button-label="$t('domains.search')"
+            @search="searchDomain"
           />
+        </UiCard>
 
-          <UiStack direction="row" align="center" gap="xs" class="inline-flex self-start px-3 py-1.5 mb-4 rounded-md bg-classic-brand-soft">
-            <Globe :size="14" :stroke-width="2" class="text-classic-brand" />
-            <UiText :as="UiTextTag.Span" size="xs" tone="inherit" weight="medium" class="uppercase tracking-wider text-classic-brand">{{ $t('domains.badge') }}</UiText>
-          </UiStack>
+        <!-- Popular extensions, one click puts them in the box and searches -->
+        <UiStack v-if="popularTlds.length" direction="row" wrap gap="xs" class="mt-4" data-testid="classic-domains-popular">
+          <UiButton
+            v-for="[ext, tld] in popularTlds"
+            :key="ext"
+            variant="bare"
+            size="sm"
+            class="rd-chip !min-h-[30px] !px-3 !text-xs"
+            @click="quickSearch(ext)"
+          >
+            <UiBlock as="span" class="font-bold text-rd-text">.{{ ext }}</UiBlock>
+            <UiBlock as="span" class="tabular-nums">{{ formatPrice(priceForYears(tld.register, DEFAULT_YEARS)) }}</UiBlock>
+          </UiButton>
+        </UiStack>
 
-          <UiHeading :level="UiHeadingLevel.H1" size="title" class="mb-3 text-3xl font-semibold leading-tight text-classic-ink md:text-4xl" data-testid="classic-domains-title">
-            {{ $t('domains.title') }}
-            <UiText :as="UiTextTag.Span" size="inherit" tone="inherit" weight="semibold" class="text-classic-brand">{{ $t('domains.titleHighlight') }}</UiText>
-          </UiHeading>
-
-          <!-- Register: search bar -->
-          <UiStack gap="none" class="mt-6 w-full">
-            <!-- Tab switcher -->
-            <UiStack direction="row" gap="sm" class="mb-5">
-              <UiButton variant="primary" size="sm" data-testid="classic-domains-tab-register">
-                <Globe :size="14" :stroke-width="2" class="mr-2" />
-                {{ $t('domains.tabRegister') }}
-              </UiButton>
-              <UiButton variant="secondary" size="sm" :to="localePath(SITE_DOMAINS_TRANSFER_PATH)" data-testid="classic-domains-tab-transfer">
-                <ArrowLeftRight :size="14" :stroke-width="2" class="mr-2" />
-                {{ $t('domains.tabTransfer') }}
-              </UiButton>
+        <!-- Checking: a shimmering row in the result's shape -->
+        <UiCard v-if="searching" tone="bare" padding="md" class="rd-card rd-rise mt-6" role="status" data-testid="classic-domains-checking">
+          <UiStack direction="row" align="center" gap="md">
+            <UiBlock as="span" class="rd-shimmer block h-11 w-11 !rounded-xl" />
+            <UiStack gap="xs" class="flex-1">
+              <UiBlock as="span" class="rd-shimmer block h-4 w-48" />
+              <UiText size="xs" tone="inherit" class="inline-flex items-center gap-2 text-rd-muted">
+                <UiBlock as="span" class="rd-typing text-rd-accent" aria-hidden="true"><i /><i /><i /></UiBlock>
+                {{ $t('rdCatalog.domains.checking') }}
+              </UiText>
             </UiStack>
+          </UiStack>
+        </UiCard>
 
-            <UiSearchBar
-              v-model="searchQuery"
-              :placeholder="$t('domains.placeholder')"
-              :loading="searching"
-              :button-label="$t('domains.search')"
-              @search="searchDomain"
-            />
-
-            <!-- Availability result -->
-            <UiStack v-if="result" gap="none" class="mt-6" data-testid="classic-domains-result">
-              <!-- TLD not supported -->
-              <UiCard
-                v-if="!isTldSupported"
-                padding="none"
-                class="p-5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 border-status-yellow/50"
-                data-testid="classic-domains-unsupported"
-              >
-                <UiStack direction="row" align="center" gap="md">
-                  <UiStack direction="row" align="center" justify="center" gap="none" class="w-10 h-10 rounded-md bg-tint-yellow">
-                    <AlertCircle :size="22" class="text-status-yellow" />
-                  </UiStack>
-                  <UiStack gap="none" class="text-left">
-                    <UiText tone="inherit" weight="semibold" class="text-lg text-classic-ink">{{ result.domain }}</UiText>
-                    <UiText size="xs" tone="inherit" weight="medium" class="mt-0.5 text-status-yellow">
-                      {{ $t('domains.tldNotSupported') }}
-                    </UiText>
-                  </UiStack>
+        <!-- Availability result -->
+        <Transition enter-active-class="rd-pop" mode="out-in">
+          <UiStack v-if="result && !searching" :key="result.domain" gap="none" class="mt-6" data-testid="classic-domains-result">
+            <!-- TLD not supported -->
+            <UiCard
+              v-if="!isTldSupported"
+              tone="bare"
+              padding="none"
+              class="rd-card p-5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 !border-rd-warn/50"
+              data-testid="classic-domains-unsupported"
+            >
+              <UiStack direction="row" align="center" gap="md">
+                <UiBlock as="span" class="grid h-11 w-11 place-items-center rounded-xl bg-rd-warn/12 text-rd-warn">
+                  <AlertCircle :size="22" />
+                </UiBlock>
+                <UiStack gap="none" class="text-left">
+                  <UiText tone="inherit" weight="bold" class="font-display text-lg text-rd-text">{{ result.domain }}</UiText>
+                  <UiText size="xs" tone="inherit" weight="medium" class="mt-0.5 text-rd-warn">
+                    {{ $t('domains.tldNotSupported') }}
+                  </UiText>
                 </UiStack>
-              </UiCard>
+              </UiStack>
+            </UiCard>
 
-              <!-- TLD supported: normal result -->
-              <UiCard
-                v-else
-                padding="none"
-                class="p-5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4"
-                :class="result.available ? 'border-status-green/50' : 'border-status-red/50'"
-                data-testid="classic-domains-availability"
-              >
-                <UiStack direction="row" align="center" gap="md">
-                  <UiStack
-                    direction="row"
-                    align="center"
-                    justify="center"
-                    gap="none"
-                    class="w-10 h-10 rounded-md"
-                    :class="result.available ? 'bg-tint-green' : 'bg-tint-red'"
+            <!-- TLD supported: normal result -->
+            <UiCard
+              v-else
+              tone="bare"
+              padding="none"
+              class="rd-card relative overflow-hidden p-5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4"
+              :class="result.available ? '!border-rd-ok/60 shadow-[0_8px_30px_-12px_var(--rd-ok)]' : '!border-rd-bad/40'"
+              data-testid="classic-domains-availability"
+            >
+              <UiBlock v-if="result.available" as="span" class="rd-grow-x pointer-events-none absolute inset-x-0 top-0 h-1 bg-rd-ok" aria-hidden="true" />
+              <UiStack direction="row" align="center" gap="md">
+                <UiBlock
+as="span"
+                  class="grid h-11 w-11 place-items-center rounded-xl"
+                  :class="result.available ? 'bg-rd-ok/12 text-rd-ok' : 'bg-rd-bad/10 text-rd-bad'"
+                >
+                  <CheckCircle v-if="result.available" :size="22" class="rd-pop" />
+                  <XCircle v-else :size="22" class="rd-pop" />
+                </UiBlock>
+                <UiStack gap="none" class="text-left">
+                  <UiText size="xs" tone="inherit" weight="semibold" class="rd-eyebrow">
+                    {{ result.available ? $t('rdCatalog.domains.availableLead') : $t('rdCatalog.domains.takenLead') }}
+                  </UiText>
+                  <UiText tone="inherit" weight="bold" class="font-display text-xl text-rd-text">{{ result.domain }}</UiText>
+                  <UiText
+                    size="xs"
+                    :tone="result.available ? 'success' : 'danger'"
+                    weight="medium"
+                    class="mt-0.5"
                   >
-                    <CheckCircle v-if="result.available" :size="22" class="text-status-green" />
-                    <XCircle v-else :size="22" class="text-status-red" />
-                  </UiStack>
-                  <UiStack gap="none" class="text-left">
-                    <UiText tone="inherit" weight="semibold" class="text-lg text-classic-ink">{{ result.domain }}</UiText>
-                    <UiText
-                      size="xs"
-                      :tone="result.available ? 'success' : 'danger'"
-                      weight="medium"
-                      class="mt-0.5"
-                    >
-                      {{ result.available ? $t('domains.available') : $t('domains.taken') }}
-                    </UiText>
-                  </UiStack>
+                    {{ result.available ? $t('domains.available') : $t('domains.taken') }}
+                  </UiText>
                 </UiStack>
+              </UiStack>
                 <UiStack direction="row" align="center" gap="sm" class="w-full sm:w-auto">
+                  <UiText v-if="result.available && canAddDomain(result.domain)" :as="UiTextTag.Span" tone="inherit" weight="bold" class="font-display text-xl tabular-nums text-rd-text">
+                    {{ formatPrice(priceForYears(tldPriceEntry(tldPricing, tldOf(result.domain))?.register, DEFAULT_YEARS)) }}
+                    <UiText :as="UiTextTag.Span" size="xs" tone="inherit" weight="medium" class="text-rd-faint">{{ $t('rdCatalog.domains.perYear') }}</UiText>
+                  </UiText>
                   <UiButton
                     v-if="result.available"
-                    variant="primary"
+                    :variant="cart.hasDomainItem(result.domain, DomainOrderAction.Register) ? 'secondary' : 'bare'"
                     size="lg"
-                    class="flex-1 sm:flex-none px-8"
+                    class="flex-1 sm:flex-none rounded-xl px-8"
+                    :class="{ 'rd-btn-brand': !cart.hasDomainItem(result.domain, DomainOrderAction.Register) }"
                     :disabled="cart.hasDomainItem(result.domain, DomainOrderAction.Register) || !canAddDomain(result.domain)"
                     data-testid="classic-domains-register"
                     @click="addDomainToCart(result.domain)"
@@ -121,27 +149,26 @@
                 </UiStack>
               </UiCard>
             </UiStack>
+          </Transition>
 
-            <!-- Search error -->
-            <UiAlert v-if="searchError" variant="error" class="mt-6 text-left" data-testid="classic-domains-error">
-              {{ searchError }}
-            </UiAlert>
-          </UiStack>
-        </UiStack>
-      </UiContainer>
-    </UiSection>
+          <!-- Search error -->
+          <UiAlert v-if="searchError" variant="error" class="rd-rise mt-6 text-left" data-testid="classic-domains-error">
+            {{ searchError }}
+          </UiAlert>
+      </UiStack>
+    </CatalogRdHero>
 
     <!-- TLD pricing table -->
     <UiSection :contained="false" padding="md" class="md:py-14">
       <UiContainer>
         <UiStack gap="none">
-          <UiStack gap="none" class="mb-8">
-            <UiText :as="UiTextTag.Span" size="xs" tone="inherit" weight="semibold" class="block mb-2 uppercase tracking-wider text-classic-brand">{{ $t('domains.pricing.browseByCategory') }}</UiText>
-            <UiHeading :level="UiHeadingLevel.H2" size="title" class="text-2xl font-semibold text-classic-ink md:text-3xl">{{ $t('domains.pricing.title') }}</UiHeading>
-          </UiStack>
+          <UiScrollReveal class="mb-8">
+            <UiText :as="UiTextTag.Span" size="xs" tone="inherit" weight="semibold" class="rd-eyebrow block mb-2">{{ $t('domains.pricing.browseByCategory') }}</UiText>
+            <UiHeading :level="UiHeadingLevel.H2" size="title" class="font-display !text-2xl !font-bold tracking-tight !text-rd-text md:!text-4xl">{{ $t('rdCatalog.domains.pricesTitle') }}</UiHeading>
+          </UiScrollReveal>
 
-          <UiGrid v-if="pricingPending" cols="4" gap="lg" class="py-12" data-testid="classic-domains-loading">
-            <UiSkeleton v-for="i in 8" :key="i" shape="block" class="h-28 rounded-lg" />
+          <UiGrid v-if="pricingPending" cols="4" gap="lg" class="py-4" data-testid="classic-domains-loading">
+            <UiBlock v-for="i in 8" :key="i" as="span" class="rd-shimmer block h-28 !rounded-2xl" />
           </UiGrid>
 
           <template v-else-if="tldPricing">
@@ -157,7 +184,7 @@
             />
 
             <!-- Desktop: table -->
-            <UiCard padding="none" class="hidden md:block overflow-hidden">
+            <UiCard tone="bare" padding="none" class="rd-card rd-rise hidden md:block overflow-hidden shadow-[var(--rd-shadow-2)]">
               <UiTable flush :density="UiTableDensity.Roomy" :columns="5" :empty="!displayedTlds.length" :empty-text="$t('domains.pricing.noResults')">
                 <template #head>
                   <UiTableHead>
@@ -173,7 +200,7 @@
                 <UiTableBody>
                   <UiTableRow v-for="[ext, tld] in displayedTlds" :key="ext" group data-testid="classic-domains-row">
                     <UiTableTd>
-                      <UiText :as="UiTextTag.Span" tone="inherit" weight="semibold" class="text-xl text-classic-ink group-hover:text-classic-brand transition-colors">.{{ ext }}</UiText>
+                      <UiText :as="UiTextTag.Span" tone="inherit" weight="bold" class="inline-block font-display text-xl text-rd-text transition-all duration-300 group-hover:translate-x-1 group-hover:text-rd-accent">.{{ ext }}</UiText>
                     </UiTableTd>
                     <UiTableTd align="center">
                       <UiText :as="UiTextTag.Span" tone="inherit" weight="semibold" class="block text-lg tabular-nums text-classic-ink">{{ formatPrice(priceForYears(tld.register, DEFAULT_YEARS)) }}</UiText>
@@ -207,9 +234,9 @@
               <UiCard
                 v-for="[ext, tld] in displayedTlds"
                 :key="ext"
+                tone="bare"
                 padding="none"
-                hover
-                class="p-5 group"
+                class="rd-card rd-lift p-5 group"
                 data-testid="classic-domains-card"
               >
                 <UiStack direction="row" align="center" justify="between" gap="none" class="mb-4">
@@ -251,7 +278,7 @@
           <!-- Promo boxes -->
           <UiGrid cols="2" gap="lg" class="mt-14">
             <!-- Add web hosting -->
-            <UiCard padding="none" class="p-8" data-testid="classic-domains-promo-hosting">
+            <UiCard tone="bare" padding="none" class="rd-promo p-8 [&_.text-classic-ink]:!text-on-brand [&_.text-classic-muted]:!text-on-brand/75 [&_.text-classic-brand]:!text-on-brand" data-testid="classic-domains-promo-hosting">
               <UiStack gap="none" class="items-start">
                 <UiStack direction="row" align="center" justify="center" gap="none" class="w-12 h-12 rounded-md bg-classic-brand-soft mb-4">
                   <Server :size="24" class="text-classic-brand" />
@@ -273,7 +300,7 @@
             </UiCard>
 
             <!-- Transfer -->
-            <UiCard padding="none" class="p-8" data-testid="classic-domains-promo-transfer">
+            <UiCard tone="bare" padding="none" class="rd-card rd-lift rd-gradient-border p-8" data-testid="classic-domains-promo-transfer">
               <UiStack gap="none" class="items-start h-full">
                 <UiStack direction="row" align="center" justify="center" gap="none" class="w-12 h-12 rounded-md bg-classic-brand-soft mb-4">
                   <ArrowLeftRight :size="24" class="text-classic-brand" />
@@ -312,6 +339,7 @@
  * through the catalogue store in the payer's own currency and never converted.
  */
 import { DOMAIN_SEARCH_QUERY_PARAM } from '~/constants/domainSearchQuery'
+import CatalogRdHero from '~/components/catalog/RdHero.vue'
 import { Globe, CheckCircle, XCircle, ArrowLeftRight, Server, ArrowRight, AlertCircle } from 'lucide-vue-next'
 import { usePayerAsyncData } from '~/composables/usePayerAsyncData'
 import { useCartStore } from '~/stores/cart'
@@ -544,6 +572,16 @@ const categoryTabs = computed<ChipTab[]>(() => [
 const chooseCategory = (value: string): void => {
   activeCategory.value = value === ALL_CATEGORY ? null : value
 }
+
+/** How many popular extensions show as quick chips under the search. */
+const POPULAR_TLD_COUNT = 6
+
+/** The first priced extensions of the table, as quick-search chips under the search box. */
+const popularTlds = computed<Array<[string, TldEntry]>>(() =>
+  (tldPricing.value?.pricing ?? [])
+    .filter(entry => priceForYears(entry.register, DEFAULT_YEARS) !== null)
+    .slice(0, POPULAR_TLD_COUNT)
+    .map((entry): [string, TldEntry] => [entry.tld, entry]))
 
 /** How many extensions the table holds before filtering. */
 const totalTldCount = computed(() => tldPricing.value?.pricing.length ?? 0)

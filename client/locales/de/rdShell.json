@@ -1,0 +1,106 @@
+{
+  "rdShell": {
+    "brandTag": "Kundenbereich",
+    "nav": {
+      "groups": {
+        "overview": "Übersicht",
+        "services": "Meine Dienste",
+        "apps": "Apps",
+        "billing": "Abrechnung",
+        "help": "Hilfe",
+        "account": "Konto"
+      },
+      "collapse": "Menü einklappen",
+      "expand": "Menü ausklappen",
+      "new": "Neu",
+      "main": "Hauptmenü"
+    },
+    "search": {
+      "trigger": "Dienst, Rechnung, Domain oder Aktion suchen…",
+      "triggerShort": "Suchen…",
+      "title": "Schnellsuche",
+      "placeholder": "Bereich oder Aktion eingeben",
+      "empty": "Keine Treffer für „{query}“.",
+      "pages": "Bereiche",
+      "actions": "Aktionen",
+      "hint": "↑↓ wählen · Enter öffnen · Esc schließen"
+    },
+    "topbar": {
+      "order": "Bestellen",
+      "notifications": "Benachrichtigungen",
+      "noNotifications": "Alles ruhig. Nichts braucht Sie gerade.",
+      "unpaid": "Offene Rechnungen: {count}",
+      "openTickets": "Offene Tickets: {count}",
+      "setup": "Dienste warten auf Einrichtung: {count}",
+      "expiring": "Bald ablaufende Domains: {count}"
+    },
+    "dashboard": {
+      "greetingMorning": "Guten Morgen, {name}.",
+      "greetingAfternoon": "Guten Tag, {name}.",
+      "greetingEvening": "Guten Abend, {name}.",
+      "greetingNoName": "Willkommen zurück.",
+      "allRunning": "Alles läuft.",
+      "needsOne": "Eine Sache braucht Sie.",
+      "needsMany": "{count} Dinge brauchen Sie.",
+      "servicesOnline": "Dienste online: {count}",
+      "nextCharge": "nächste Verlängerung {date}",
+      "noServicesYet": "Noch keine Dienste: Ihre erste Bestellung beginnt hier",
+      "healthTitle": "Dienste online",
+      "healthHint": "{online} von {total} laufen",
+      "healthNone": "Noch nichts zu beobachten",
+      "attention": "Braucht Ihre Aufmerksamkeit",
+      "metrics": "Auf einen Blick",
+      "services": "Meine Dienste",
+      "allServices": "Alle Dienste",
+      "quickActions": "Schnellaktionen",
+      "quick": {
+        "orderHosting": "Hosting bestellen",
+        "registerDomain": "Domain registrieren",
+        "newTicket": "Support kontaktieren",
+        "addFunds": "Guthaben aufladen",
+        "invoices": "Meine Rechnungen",
+        "account": "Kontoeinstellungen"
+      },
+      "usage": {
+        "disk": "Speicher",
+        "bandwidth": "Traffic",
+        "unlimited": "Unbegrenzt",
+        "noUsage": "Noch keine Nutzungsdaten"
+      },
+      "renews": "Verlängert am {date}",
+      "perCycle": "pro Zeitraum",
+      "credit": {
+        "title": "Guthaben",
+        "trend": "Guthaben nach den letzten Buchungen",
+        "noHistory": "Noch keine Buchungen"
+      },
+      "activity": {
+        "title": "Was passiert ist",
+        "all": "Rechnungen",
+        "invoicePaid": "Rechnung #{id} bezahlt",
+        "invoiceIssued": "Rechnung #{id} ausgestellt",
+        "ticket": "Ticket: {subject}",
+        "serviceOrdered": "{name} bestellt",
+        "empty": "Noch ist nichts passiert. Hier erscheinen Ihre Bestellungen, Zahlungen und Tickets."
+      },
+      "promo": {
+        "eyebrow": "Domains",
+        "title": "Ihre nächste Domain ist nur eine Suche entfernt",
+        "body": "Namen prüfen, in einer Minute registrieren und mit Ihrem Hosting verbinden, alles von hier.",
+        "live": "Die Suche läuft beim Tippen"
+      },
+      "loadFailed": "Ein Teil des Dashboards konnte nicht geladen werden.",
+      "retry": "Erneut versuchen"
+    },
+    "auth": {
+      "eyebrow": "Kundenbereich",
+      "headline": "Alles, was Sie hosten,",
+      "headlineAccent": "an einem Ort",
+      "lead": "Dienste, Domains, Rechnungen und Support: alles in einem ruhigen Dashboard verwalten.",
+      "pointServices": "Status und Auslastung jedes Dienstes live",
+      "pointBilling": "Rechnungen, Guthaben und Zahlungen mit einem Klick",
+      "pointSupport": "Support, der antwortet – rund um die Uhr",
+      "secure": "Verschlüsselte Verbindung"
+    }
+  }
+}

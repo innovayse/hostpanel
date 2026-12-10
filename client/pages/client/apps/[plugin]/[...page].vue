@@ -1,21 +1,37 @@
 <template>
   <UiStack :gap="workspace ? 'sm' : 'lg'" :class="workspace ? 'flex-1 p-3 md:min-h-0' : ''" data-testid="plugin-page">
-    <UiStack v-if="store.pageLoading">
-      <UiSkeleton shape="block" class="h-20" />
-      <UiSkeleton shape="block" class="h-64" />
+    <!-- While the page is read, a ghost of a workspace: a slim bar, then a conversation beside a framed preview. -->
+    <UiStack v-if="store.pageLoading" :gap="workspace ? 'sm' : 'md'" class="flex-1" aria-hidden="true" data-testid="plugin-page-loading">
+      <UiSkeleton shape="block" class="h-16 rounded-panel" />
+      <UiBlock class="grid flex-1 gap-4 md:grid-cols-[minmax(340px,420px)_minmax(0,1fr)]">
+        <UiCard padding="sm" class="flex min-h-80 flex-col gap-3">
+          <UiSkeleton shape="block" class="ml-auto h-10 w-3/5 rounded-card" />
+          <UiBlock class="flex gap-2.5">
+            <UiSkeleton shape="block" class="size-8 shrink-0 rounded-control" />
+            <UiSkeleton shape="block" class="h-20 w-4/5 rounded-card" />
+          </UiBlock>
+          <UiSkeleton shape="block" class="mt-auto h-24 rounded-panel" />
+        </UiCard>
+        <UiSkeleton shape="block" class="hidden min-h-80 rounded-panel md:block" />
+      </UiBlock>
     </UiStack>
 
-    <UiEmptyState v-else-if="store.pageNotFound" :icon="AlertCircle" :title="store.pageError" data-testid="plugin-page-not-found" />
+    <UiCard v-else-if="store.pageNotFound" tone="bare" padding="none" class="plugin-page-state border-dashed border-border-strong bg-surface-card" data-testid="plugin-page-not-found">
+      <UiEmptyState :icon="SearchX" :title="store.pageError" :description="$t('rdPlugins.pageNotFoundHint')">
+        <UiButton variant="outline" size="sm" icon="mdi:arrow-left" :to="backTarget" data-testid="plugin-page-not-found-back">{{ $t('plugins.workspaceBack') }}</UiButton>
+      </UiEmptyState>
+    </UiCard>
 
     <!-- Any other failed read: the API's sentence and a way to read again. -->
-    <UiAlert v-else-if="!store.page" variant="error" data-testid="plugin-page-error">
-      {{ store.pageError }}
-      <template #action>
-        <UiButton variant="outline" size="sm" class="shrink-0" data-testid="plugin-page-retry" @click="refresh()">
-          {{ $t('common.retry') }}
-        </UiButton>
-      </template>
-    </UiAlert>
+    <UiCard v-else-if="!store.page" tone="bare" padding="none" class="plugin-page-state flex flex-col items-center gap-4 border-status-red/30 bg-surface-card px-6 py-12 text-center" data-testid="plugin-page-error">
+      <UiBlock as="span" class="grid size-14 place-items-center rounded-full bg-tint-red text-status-red" aria-hidden="true">
+        <AlertCircle :size="26" :stroke-width="1.75" />
+      </UiBlock>
+      <UiText size="sm" class="max-w-[75ch] text-text-primary" role="alert">{{ store.pageError }}</UiText>
+      <UiButton variant="outline" size="sm" icon="mdi:refresh" class="shrink-0" data-testid="plugin-page-retry" @click="refresh()">
+        {{ $t('common.retry') }}
+      </UiButton>
+    </UiCard>
 
     <UiBackLink v-if="store.page && workspace && !headerHoldsBack" :to="backTarget" :label="$t('plugins.workspaceBack')" compact testid="plugin-page-back" />
 
@@ -26,7 +42,7 @@
       :view="store.page.view"
       :external-origins="store.page.externalOrigins"
       :frame-origins="store.page.frameOrigins"
-      :class="workspace ? 'flex-1 md:min-h-0' : ''"
+      :class="['plugin-page-view', workspace ? 'flex-1 md:min-h-0' : '']"
       :values="store.pageValues"
     />
   </UiStack>
@@ -40,8 +56,11 @@
  * address fill the `{param}` segments of the routes its blocks call. Under `/client/**` the portal renders in the
  * browser only (`ssr: false` in `nuxt.config.ts`), like every client page, so the read runs there. A page declaring the
  * workspace layout fills the area the client layout leaves it, with a slim link back to its service.
+ *
+ * While the page is read a ghost of the workspace shimmers in its place; a page that does not exist is a dashed empty
+ * state with the way back, and any other failed read a red panel with the sentence and a retry. The view fades in.
  */
-import { AlertCircle } from 'lucide-vue-next'
+import { AlertCircle, SearchX } from 'lucide-vue-next'
 import { CLIENT_DASHBOARD_PATH, CLIENT_SERVICES_PATH } from '~/constants/clientRoutes'
 import { providePluginBackLink } from '~/composables/usePluginView'
 import { usePluginsStore } from '~/stores/plugins'
@@ -102,3 +121,17 @@ const { refresh } = await useAsyncData(
 
 useHead(() => ({ title: store.page?.title }))
 </script>
+
+<style scoped>
+.plugin-page-view,
+.plugin-page-state {
+  animation: rd-rise 0.45s var(--ease-out) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .plugin-page-view,
+  .plugin-page-state {
+    animation: none;
+  }
+}
+</style>

@@ -89,6 +89,10 @@
     "dashboard": {
       "title": "Панель управления",
       "subtitle": "Обзор вашего аккаунта",
+      "greeting": "С возвращением, {name}",
+      "allClear": "Всё работает. Сейчас от вас ничего не требуется.",
+      "needsAttentionSingle": "Одна вещь требует вашего внимания.",
+      "needsAttentionMultiple": "Требуют вашего внимания: {count}.",
       "statActiveServices": "Активные услуги",
       "statDomains": "Домены",
       "statUnpaidInvoices": "Неоплаченные счета",
@@ -97,6 +101,7 @@
       "unpaidSingle": "У вас 1 неоплаченный счёт",
       "unpaidMultiple": "У вас {count} неоплаченных счёта",
       "unpaidSubtitle": "Оплатите, чтобы избежать прерывания услуг.",
+      "unpaidAction": "Оплатить",
       "activeServices": "Активные услуги",
       "recentInvoices": "Последние счета",
       "myDomains": "Мои домены",

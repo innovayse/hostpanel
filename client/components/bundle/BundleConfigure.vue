@@ -1,15 +1,19 @@
 <template>
-  <UiSection :padding="UiSectionPadding.Md" :contained="false" class="bg-ui-page" data-testid="bundle-configure">
-    <UiContainer>
-      <UiBackLink :to="localePath(SITE_PRODUCTS_PATH)" :label="$t('common.backToProducts')" testid="bundle-back" class="mb-8" />
+  <UiSection :padding="UiSectionPadding.Md" :contained="false" class="rd-page relative overflow-hidden" data-testid="bundle-configure">
+    <UiDecor class="rd-float -right-20 top-10 h-80 w-80 rounded-full bg-rd-accent-soft blur-3xl" />
+    <UiContainer class="relative">
+      <UiStack :direction="UiDirection.Row" wrap :align="UiCrossAlign.Center" :justify="UiJustify.Between" :gap="UiGap.Md" class="mb-8">
+        <UiBackLink :to="localePath(SITE_PRODUCTS_PATH)" :label="$t('common.backToProducts')" testid="bundle-back" />
+        <CheckoutOrderSteps :current="0" class="w-full sm:w-auto sm:min-w-[560px]" />
+      </UiStack>
 
       <!-- Loading -->
       <UiSplit v-if="pending" :ratio="UiSplitRatio.StartWide" :gap="UiGap.Xl" data-testid="bundle-loading">
         <template #start>
-          <UiSkeleton :shape="UiSkeletonShape.Block" class="h-64" />
+          <UiSkeleton :shape="UiSkeletonShape.Block" class="rd-shimmer h-64 rounded-2xl" />
         </template>
         <template #end>
-          <UiSkeleton :shape="UiSkeletonShape.Block" class="h-80" />
+          <UiSkeleton :shape="UiSkeletonShape.Block" class="rd-shimmer h-80 rounded-2xl" />
         </template>
       </UiSplit>
 
@@ -22,20 +26,35 @@
         <!-- What the bundle is made of -->
         <template #start>
           <UiStack :gap="UiGap.Lg">
-            <UiStack :gap="UiGap.Sm" :align="UiCrossAlign.Start">
-              <UiHeading :level="UiHeadingLevel.H1" :size="UiHeadingSize.Section" data-testid="bundle-name">{{ bundle.name }}</UiHeading>
-              <UiText v-if="bundle.description" :tone="UiTextTone.Muted" class="leading-relaxed">{{ bundle.description }}</UiText>
-              <UiBadge v-if="discountLabel" data-testid="bundle-discount">{{ discountLabel }}</UiBadge>
-            </UiStack>
+            <UiBlock as="section" class="rd-hero rd-rise px-6 py-8 sm:px-8">
+              <UiBlock as="span" class="rd-grid-bg" aria-hidden="true" />
+              <UiStack :gap="UiGap.Sm" :align="UiCrossAlign.Start">
+                <UiStack :as="UiStackTag.Span" :direction="UiDirection.Row" :align="UiCrossAlign.Center" :gap="UiGap.Xs" class="rd-eyebrow">
+                  <Package :size="14" :stroke-width="2" class="text-rd-accent" />
+                  {{ $t('bundles.orderSummary') }}
+                </UiStack>
+                <UiHeading :level="UiHeadingLevel.H1" :size="UiHeadingSize.Bare" class="font-display text-3xl font-bold tracking-tight text-rd-text md:text-4xl" data-testid="bundle-name">{{ bundle.name }}</UiHeading>
+                <UiText v-if="bundle.description" :tone="UiTextTone.Inherit" class="leading-relaxed text-rd-muted">{{ bundle.description }}</UiText>
+                <UiText v-if="discountLabel" :as="UiTextTag.Span" :size="UiTextSize.Sm" :weight="UiTextWeight.Semibold" :tone="UiTextTone.Inherit" class="rd-btn-brand rd-pop rounded-full px-3 py-1" data-testid="bundle-discount">{{ discountLabel }}</UiText>
+              </UiStack>
+            </UiBlock>
 
             <UiCard
-              v-for="row in rows"
+              v-for="(row, index) in rows"
               :key="row.productId"
+              :tone="UiCardTone.Bare"
+              :padding="UiCardPadding.Lg"
+              :class="['rd-card rd-lift animate-reveal-up motion-reduce:animate-none', row.isPrimary ? 'rd-gradient-border' : '', revealDelay(100 + index * 80)]"
               :data-testid="`bundle-component-${row.productId}`"
             >
               <UiStack :gap="UiGap.Sm">
                 <UiStack :direction="UiDirection.Row" wrap :align="UiCrossAlign.Center" :justify="UiJustify.Between" :gap="UiGap.Xs">
-                  <UiHeading :level="UiHeadingLevel.H2" :size="UiHeadingSize.Subsection">{{ row.name }}</UiHeading>
+                  <UiStack :direction="UiDirection.Row" :align="UiCrossAlign.Center" :gap="UiGap.Sm">
+                    <UiStack :as="UiStackTag.Span" :direction="UiDirection.Row" :align="UiCrossAlign.Center" :justify="UiJustify.Center" :gap="UiGap.None" class="h-8 w-8 shrink-0 rounded-full bg-rd-accent-soft font-display text-sm font-bold text-rd-accent">
+                      {{ index + 1 }}
+                    </UiStack>
+                    <UiHeading :level="UiHeadingLevel.H2" :size="UiHeadingSize.Bare" class="font-display text-lg font-bold text-rd-text">{{ row.name }}</UiHeading>
+                  </UiStack>
                   <UiBadge v-if="row.isPrimary" :variant="UiTone.Info">{{ $t('bundles.primary') }}</UiBadge>
                 </UiStack>
                 <UiSelect
@@ -58,7 +77,7 @@
 
         <!-- Order summary -->
         <template #end>
-          <UiCard class="sticky top-24" data-testid="bundle-summary">
+          <UiCard :tone="UiCardTone.Bare" :padding="UiCardPadding.Lg" class="rd-card rd-gradient-border rd-rise sticky top-24 shadow-[var(--rd-shadow-3)]" data-testid="bundle-summary">
             <UiCardHeader :title="$t('bundles.orderSummary')" />
 
             <UiStack>
@@ -83,13 +102,13 @@
 
               <UiStack :gap="UiGap.Xs">
                 <CheckoutBundleSummary :name="bundle.name" :offer="discountLabel" :discount="discount" />
-                <UiText :size="UiTextSize.Inherit" :weight="UiTextWeight.Bold" class="text-2xl" data-testid="bundle-total">{{ total }}</UiText>
+                <UiText :key="total" :size="UiTextSize.Inherit" :weight="UiTextWeight.Bold" :tone="UiTextTone.Inherit" class="rd-pop rd-grad-text font-display text-3xl tracking-tight" data-testid="bundle-total">{{ total }}</UiText>
                 <UiText :size="UiTextSize.Xs" :tone="UiTextTone.Subtle" class="text-right">{{ $t('bundles.summary.estimate') }}</UiText>
               </UiStack>
 
               <UiText v-if="!complete" :size="UiTextSize.Xs" :tone="UiTextTone.Subtle" data-testid="bundle-incomplete">{{ $t('bundles.summary.incomplete') }}</UiText>
 
-              <UiButton :variant="UiButtonVariant.Primary" :size="UiSize.Lg" full-width icon="mdi:arrow-right" :disabled="!complete" data-testid="bundle-continue" @click="emit('continue')">
+              <UiButton :variant="UiButtonVariant.Bare" :size="UiSize.Lg" full-width icon="mdi:arrow-right" class="rd-btn-brand rounded-xl font-semibold disabled:opacity-50 disabled:shadow-none" :disabled="!complete" data-testid="bundle-continue" @click="emit('continue')">
                 {{ $t('common.continue') }}
               </UiButton>
             </UiStack>
@@ -110,8 +129,10 @@
  * component shows a skeleton while `pending`, a notice when the bundle was not found, and the
  * screen otherwise. The total is an estimate; the backend applies the real discount.
  */
-import { UiAlertVariant, UiButtonVariant, UiCrossAlign, UiDirection, UiGap, UiHeadingLevel, UiHeadingSize, UiJustify, UiLinkTone, UiSectionPadding, UiSize, UiSkeletonShape, UiSplitRatio, UiTextSize, UiTextTag, UiTextTone, UiTextWeight, UiTone } from '~/utils/ui/enums'
-import { AlertCircle } from 'lucide-vue-next'
+import { UiAlertVariant, UiButtonVariant, UiCardPadding, UiCardTone, UiCrossAlign, UiDirection, UiGap, UiHeadingLevel, UiHeadingSize, UiJustify, UiLinkTone, UiSectionPadding, UiSize, UiSkeletonShape, UiSplitRatio, UiStackTag, UiTextSize, UiTextTag, UiTextTone, UiTextWeight, UiTone } from '~/utils/ui/enums'
+import { AlertCircle, Package } from 'lucide-vue-next'
+import CheckoutOrderSteps from '~/components/checkout/OrderSteps.vue'
+import { revealDelay } from '~/utils/reveal'
 import type { BundleComponentRow } from '~/types/bundlecomponentrow'
 import type { BundleSummaryLine } from '~/types/bundlesummaryline'
 import type { CatalogBundle } from '~/types/catalogbundle'

@@ -89,6 +89,10 @@
     "dashboard": {
       "title": "Tableau de bord",
       "subtitle": "Vue d'ensemble de votre compte",
+      "greeting": "Bon retour, {name}",
+      "allClear": "Tout fonctionne. Rien ne vous attend pour le moment.",
+      "needsAttentionSingle": "Un point demande votre attention.",
+      "needsAttentionMultiple": "{count} points demandent votre attention.",
       "statActiveServices": "Services actifs",
       "statDomains": "Domaines",
       "statUnpaidInvoices": "Factures impayées",
@@ -97,6 +101,7 @@
       "unpaidSingle": "Vous avez 1 facture impayée",
       "unpaidMultiple": "Vous avez {count} factures impayées",
       "unpaidSubtitle": "Veuillez payer pour éviter une interruption de service.",
+      "unpaidAction": "Payer maintenant",
       "activeServices": "Services actifs",
       "recentInvoices": "Factures récentes",
       "myDomains": "Mes domaines",

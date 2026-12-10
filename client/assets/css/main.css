@@ -16,6 +16,7 @@
 @import './templates/nova.css';
 @import './templates/classic.css';
 @import './ui.css';
+@import './redesign.css';
 @tailwind base;
 @tailwind components;
 @tailwind utilities;

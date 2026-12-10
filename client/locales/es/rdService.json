@@ -1,0 +1,73 @@
+{
+  "rdService": {
+    "hero": {
+      "since": "desde {date}"
+    },
+    "tabs": {
+      "new": "Nuevo"
+    },
+    "tools": {
+      "title": "Herramientas",
+      "subtitle": "Lo que más necesitas, a un clic",
+      "panelHint": "Archivos, bases de datos, correo y más",
+      "webmailHint": "Lee el correo de tu dominio",
+      "passwordHint": "Nueva contraseña del panel",
+      "sshHint": "Claves para acceso seguro",
+      "dns": "DNS y dominio",
+      "dnsHint": "Registros, servidores de nombres, renovación",
+      "planHint": "Cambiar de plan",
+      "invoicesHint": "Lo facturado por este servicio",
+      "ticketHint": "Nuestro equipo responde rápido",
+      "cancelHint": "Terminar este servicio"
+    },
+    "kpi": {
+      "unlimited": "ilimitado",
+      "noData": "sin datos",
+      "used": "usado hasta ahora",
+      "noDataHint": "El servidor aún no ha informado",
+      "security": "Seguridad",
+      "sslMissing": "ninguno",
+      "sslValid": "válido",
+      "sslInvalid": "no válido",
+      "sslUntil": "Válido hasta {date}",
+      "sslNone": "No se encontró certificado para el dominio",
+      "renewal": "Próxima renovación",
+      "days": "días",
+      "renewsOn": "Se renueva el {date}",
+      "noRenewal": "Aún sin fecha de renovación"
+    },
+    "chart": {
+      "title": "Uso de recursos",
+      "updated": "Actualizado {date}",
+      "emptyTitle": "Aún no hay uso informado",
+      "emptyBody": "El disco y el tráfico aparecen aquí cuando el servidor los informa, normalmente en un día tras la activación.",
+      "of": "de {limit}"
+    },
+    "plugin": {
+      "badge": "Complemento"
+    },
+    "page": {
+      "notFoundBody": "Puede que se haya eliminado o que pertenezca a otra cuenta."
+    },
+    "list": {
+      "emptyBody": "Contrata un plan de hosting y aparecerá aquí, listo para gestionar.",
+      "filterLabel": "Filtrar servicios por estado",
+      "search": "Buscar nombre, dominio o servidor",
+      "viewLabel": "Vista de la lista",
+      "viewCards": "Tarjetas",
+      "viewRows": "Filas",
+      "noMatch": "Sin resultados",
+      "noMatchBody": "Ningún servicio coincide con el filtro y la búsqueda.",
+      "clear": "Borrar filtros",
+      "colService": "Servicio",
+      "statAll": "Todos los servicios",
+      "statActive": "Activos",
+      "statAttention": "Requieren atención",
+      "statEnded": "Finalizados",
+      "filterAll": "Todos",
+      "filterActive": "Activos",
+      "filterAttention": "Requieren atención",
+      "filterEnded": "Finalizados"
+    }
+  }
+}

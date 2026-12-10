@@ -26,6 +26,8 @@
     "chatCopyCode": "Copier le code",
     "openUrlBlocked": "Ce navigateur a bloqué le nouvel onglet. Autorisez les fenêtres pop-up pour ce site et réessayez.",
     "openUrlRefused": "Le plugin a renvoyé une adresse qui ne peut pas être ouverte.",
-    "chatWriting": "Rédaction d'une réponse"
+    "chatWriting": "Rédaction d'une réponse",
+    "previewAddress": "Adresse de la page",
+    "previewSelect": "Sélectionner un élément"
   }
 }

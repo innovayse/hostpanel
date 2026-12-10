@@ -1,6 +1,6 @@
 <template>
   <UiAccent :color="product.color">
-    <UiStack gap="none" class="bg-ui-page" data-testid="product-detail">
+    <UiStack gap="none" class="rd-page" data-testid="product-detail">
       <!-- Header block: the family's mark, name, description and key bullets. -->
       <UiSection
         :contained="false"
@@ -8,17 +8,18 @@
         :class="[HEADER_CLASSES, ACCENT_CLASSIC_SCOPE_CLASS]"
         data-testid="product-header"
       >
-        <UiBackdrop variant="aurora" class="[.tpl-classic_&]:hidden" />
-
         <UiContainer class="relative z-10">
           <slot name="breadcrumbs" />
 
-          <UiStack direction="row" align="center" gap="md">
-            <UiAccentTile :icon="product.icon" size="lg" />
+          <UiBlock as="section" class="rd-hero px-6 py-10 sm:px-10 sm:py-14">
+          <UiBlock as="span" class="rd-grid-bg" aria-hidden="true" />
+          <UiDecor class="rd-float -left-10 bottom-0 h-40 w-40 rounded-full bg-accent-item-tint-hover blur-3xl" />
+          <UiStack direction="row" align="center" gap="md" class="rd-rise">
+            <UiAccentTile :icon="product.icon" size="lg" class="rd-float shadow-accent-lift" />
             <UiHeading
               :level="UiHeadingLevel.H1"
-              size="display"
-              class="min-w-0 break-words [.tpl-classic_&]:text-3xl [.tpl-classic_&]:font-semibold [.tpl-classic_&]:text-classic-ink md:[.tpl-classic_&]:text-4xl"
+              size="bare"
+              class="min-w-0 break-words font-display text-3xl font-bold leading-[1.1] tracking-tight text-rd-text sm:text-5xl"
               data-testid="product-name"
             >
               {{ product.name }}
@@ -29,8 +30,8 @@
           <UiText
             v-if="product.description"
             size="lg"
-            tone="muted"
-            class="mt-5 max-w-[75ch] [.tpl-classic_&]:text-classic-muted"
+            tone="inherit"
+            class="rd-rise mt-5 max-w-[75ch] text-rd-muted [animation-delay:80ms]"
             data-testid="product-description"
           >
             {{ product.description }}
@@ -39,18 +40,20 @@
           <UiList
             v-if="product.features.length"
             list-style="bare"
-            class="mt-6 grid gap-x-8 gap-y-3 sm:grid-cols-2 lg:grid-cols-3"
+            class="mt-8 grid gap-3 sm:grid-cols-2 lg:grid-cols-3"
             data-testid="product-features"
           >
             <UiListItem
-              v-for="feature in product.features"
+              v-for="(feature, index) in product.features"
               :key="feature"
-              class="flex items-start gap-3 text-sm text-text-secondary [.tpl-classic_&]:text-classic-ink"
+              class="rd-glass-card flex items-start gap-3 rounded-xl px-4 py-3 text-sm text-rd-text animate-reveal-up motion-reduce:animate-none"
+              :class="revealDelay(150 + index * 60)"
             >
               <CheckCircle :size="18" :stroke-width="2" :class="[ACCENT_CLASSES.text, 'mt-0.5 flex-shrink-0']" />
               <UiText :as="UiTextTag.Span" size="inherit" tone="inherit" class="min-w-0 break-words">{{ feature }}</UiText>
             </UiListItem>
           </UiList>
+          </UiBlock>
         </UiContainer>
       </UiSection>
 
@@ -109,20 +112,20 @@
       <slot name="faq" />
 
       <!-- Bottom band: for a visitor who is still unsure. -->
-      <UiSection :contained="false" padding="lg" :class="[SURFACE_CLASSES, 'border-t border-border [.tpl-classic_&]:border-classic-border']" data-testid="product-help">
+      <UiSection :contained="false" padding="lg" :class="SURFACE_CLASSES" data-testid="product-help">
         <UiContainer>
-          <UiStack align="center" gap="none" class="text-center">
+          <UiStack align="center" gap="none" class="rd-promo px-6 py-12 text-center sm:px-12">
             <UiHeading
               :level="UiHeadingLevel.H2"
               size="bare"
-              class="mb-4 text-3xl font-bold tracking-tight text-text-primary md:text-4xl [.tpl-classic_&]:text-classic-ink"
+              class="mb-4 font-display text-3xl font-bold tracking-tight text-on-brand md:text-4xl"
             >
               {{ $t('products.help.title') }}
             </UiHeading>
-            <UiText size="lg" tone="muted" class="mb-8 max-w-[75ch] [.tpl-classic_&]:text-classic-muted">{{ $t('products.help.subtitle') }}</UiText>
+            <UiText size="lg" tone="inherit" class="mb-8 max-w-[75ch] text-on-brand/80">{{ $t('products.help.subtitle') }}</UiText>
             <UiStack direction="row" wrap justify="center" gap="md">
-              <UiButton :to="compareHref" :variant="UiButtonVariant.Primary" size="lg" data-testid="product-compare-link">{{ $t('products.help.compare') }}</UiButton>
-              <UiButton :to="localePath(SITE_CONTACT_PATH)" :variant="UiButtonVariant.Outline" size="lg" data-testid="product-contact">
+              <UiButton :to="compareHref" variant="bare" size="lg" class="rounded-xl bg-on-brand px-6 font-semibold text-rd-promo-bg transition-transform hover:-translate-y-0.5" data-testid="product-compare-link">{{ $t('products.help.compare') }}</UiButton>
+              <UiButton :to="localePath(SITE_CONTACT_PATH)" variant="bare" size="lg" class="rounded-xl border border-on-brand/40 px-6 font-semibold text-on-brand hover:bg-on-brand/10" data-testid="product-contact">
                 {{ $t('products.help.contact') }}
               </UiButton>
             </UiStack>
@@ -157,7 +160,7 @@ import { isComparable } from '~/utils/comparisonRows'
 import { recommendedPlanId } from '~/utils/productFamilies'
 import { revealDelay } from '~/utils/reveal'
 import { ACCENT_CLASSES, ACCENT_CLASSIC_SCOPE_CLASS } from '~/utils/ui/accent'
-import { UiButtonVariant, UiHeadingLevel, UiTextTag } from '~/utils/ui/enums'
+import { UiHeadingLevel, UiTextTag } from '~/utils/ui/enums'
 
 /** Props of ProductDetail. */
 interface Props {
@@ -196,10 +199,10 @@ const emit = defineEmits<{
 const COMPARE_PLANS_ANCHOR = 'compare-plans'
 
 /** The header band: flat and hairline-ruled under classic, with the aurora backdrop elsewhere. */
-const HEADER_CLASSES = 'relative overflow-hidden [.tpl-classic_&]:border-b [.tpl-classic_&]:border-classic-border [.tpl-classic_&]:bg-classic-surface-2 [.tpl-classic_&]:py-10 md:[.tpl-classic_&]:py-14'
+const HEADER_CLASSES = 'relative !pb-4 !pt-8'
 
 /** The raised band the comparison and the closing band sit on. */
-const SURFACE_CLASSES = 'bg-ui-surface [.tpl-classic_&]:bg-classic-surface-2'
+const SURFACE_CLASSES = 'relative'
 
 /** Translation helpers. */
 const { t } = useI18n()

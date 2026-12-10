@@ -89,6 +89,10 @@
     "dashboard": {
       "title": "Dashboard",
       "subtitle": "Overview of your account",
+      "greeting": "Welcome back, {name}",
+      "allClear": "Everything is running. Nothing needs you right now.",
+      "needsAttentionSingle": "One thing needs your attention.",
+      "needsAttentionMultiple": "{count} things need your attention.",
       "statActiveServices": "Active Services",
       "statDomains": "Domains",
       "statUnpaidInvoices": "Unpaid Invoices",
@@ -97,6 +101,7 @@
       "unpaidSingle": "You have 1 unpaid invoice",
       "unpaidMultiple": "You have {count} unpaid invoices",
       "unpaidSubtitle": "Please pay to avoid service interruption.",
+      "unpaidAction": "Pay now",
       "activeServices": "Active Services",
       "recentInvoices": "Recent Invoices",
       "myDomains": "My Domains",

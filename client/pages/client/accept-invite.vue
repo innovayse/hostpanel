@@ -23,7 +23,7 @@
       :message="error"
       data-testid="invite-sign-in-required"
     >
-      <UiButton variant="primary" size="lg" full-width class="mt-3" data-testid="invite-sign-in" @click="goToSignIn">
+      <UiButton variant="bare" size="lg" full-width class="rd-btn-brand mt-3 rounded-xl font-semibold" data-testid="invite-sign-in" @click="goToSignIn">
         <LogIn :size="18" :stroke-width="2" class="mr-2" />
         {{ $t('common.signIn') }}
       </UiButton>
@@ -32,7 +32,7 @@
     <!-- Form state -->
     <UiForm v-else :error="error" spacing="lg" data-testid="invite-form" @submit="handleSubmit">
       <UiText tone="muted" size="sm" class="leading-relaxed">{{ $t('client.acceptInvite.description') }}</UiText>
-      <UiButton type="submit" variant="primary" size="lg" full-width :loading="loading" data-testid="invite-submit">
+      <UiButton type="submit" variant="bare" size="lg" full-width class="rd-btn-brand rounded-xl font-semibold" :loading="loading" data-testid="invite-submit">
         <UserPlus v-if="!loading" :size="18" :stroke-width="2" class="mr-2" />
         {{ $t('client.acceptInvite.submit') }}
       </UiButton>

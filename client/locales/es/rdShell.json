@@ -1,0 +1,106 @@
+{
+  "rdShell": {
+    "brandTag": "Área de cliente",
+    "nav": {
+      "groups": {
+        "overview": "Resumen",
+        "services": "Mis servicios",
+        "apps": "Aplicaciones",
+        "billing": "Facturación",
+        "help": "Ayuda",
+        "account": "Cuenta"
+      },
+      "collapse": "Contraer menú",
+      "expand": "Expandir menú",
+      "new": "Nuevo",
+      "main": "Menú principal"
+    },
+    "search": {
+      "trigger": "Buscar un servicio, factura, dominio o acción…",
+      "triggerShort": "Buscar…",
+      "title": "Búsqueda rápida",
+      "placeholder": "Escribe una sección o una acción",
+      "empty": "Nada coincide con «{query}».",
+      "pages": "Secciones",
+      "actions": "Acciones",
+      "hint": "↑↓ para moverte · Enter para abrir · Esc para cerrar"
+    },
+    "topbar": {
+      "order": "Pedir",
+      "notifications": "Notificaciones",
+      "noNotifications": "Todo tranquilo. Nada requiere tu atención.",
+      "unpaid": "Facturas sin pagar: {count}",
+      "openTickets": "Tickets abiertos: {count}",
+      "setup": "Servicios pendientes de configurar: {count}",
+      "expiring": "Dominios que caducan pronto: {count}"
+    },
+    "dashboard": {
+      "greetingMorning": "Buenos días, {name}.",
+      "greetingAfternoon": "Buenas tardes, {name}.",
+      "greetingEvening": "Buenas noches, {name}.",
+      "greetingNoName": "Bienvenido de nuevo.",
+      "allRunning": "Todo funciona.",
+      "needsOne": "Una cosa necesita tu atención.",
+      "needsMany": "{count} cosas necesitan tu atención.",
+      "servicesOnline": "Servicios en línea: {count}",
+      "nextCharge": "próxima renovación {date}",
+      "noServicesYet": "Aún no hay servicios: tu primer pedido empieza aquí",
+      "healthTitle": "Servicios en línea",
+      "healthHint": "{online} de {total} funcionando",
+      "healthNone": "Aún no hay nada que vigilar",
+      "attention": "Requiere tu atención",
+      "metrics": "De un vistazo",
+      "services": "Mis servicios",
+      "allServices": "Todos los servicios",
+      "quickActions": "Acciones rápidas",
+      "quick": {
+        "orderHosting": "Pedir hosting",
+        "registerDomain": "Registrar un dominio",
+        "newTicket": "Escribir a soporte",
+        "addFunds": "Añadir fondos",
+        "invoices": "Mis facturas",
+        "account": "Ajustes de la cuenta"
+      },
+      "usage": {
+        "disk": "Disco",
+        "bandwidth": "Tráfico",
+        "unlimited": "Ilimitado",
+        "noUsage": "Aún no hay datos de uso"
+      },
+      "renews": "Se renueva el {date}",
+      "perCycle": "por periodo",
+      "credit": {
+        "title": "Saldo",
+        "trend": "Saldo en los últimos movimientos",
+        "noHistory": "Aún no hay movimientos"
+      },
+      "activity": {
+        "title": "Qué ha pasado",
+        "all": "Facturas",
+        "invoicePaid": "Factura #{id} pagada",
+        "invoiceIssued": "Factura #{id} emitida",
+        "ticket": "Ticket: {subject}",
+        "serviceOrdered": "{name} pedido",
+        "empty": "Aún no ha pasado nada. Aquí aparecerán tus pedidos, pagos y tickets."
+      },
+      "promo": {
+        "eyebrow": "Dominios",
+        "title": "Tu próximo dominio está a una búsqueda",
+        "body": "Comprueba un nombre, regístralo en un minuto y conéctalo a tu hosting, todo desde aquí.",
+        "live": "La búsqueda funciona mientras escribes"
+      },
+      "loadFailed": "No se pudo cargar parte del panel.",
+      "retry": "Reintentar"
+    },
+    "auth": {
+      "eyebrow": "Área de clientes",
+      "headline": "Todo lo que alojas,",
+      "headlineAccent": "en un solo lugar",
+      "lead": "Servicios, dominios, facturas y soporte: gestiona todo desde un panel tranquilo.",
+      "pointServices": "Estado y uso de cada servicio en vivo",
+      "pointBilling": "Facturas, saldo y pagos en un clic",
+      "pointSupport": "Soporte que responde, a toda hora",
+      "secure": "Conexión cifrada"
+    }
+  }
+}

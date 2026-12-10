@@ -1,53 +1,102 @@
 <template>
-  <UiStack gap="none" data-testid="status-page">
-    <!-- Hero -->
-    <UiPageHero
+  <UiStack gap="none" class="rd-page" data-testid="status-page">
+    <!-- Hero, with the live overall state under the title -->
+    <MarketingPageHero
       :badge="t('status.badge')"
       :title="t('status.title')"
       :subtitle="t('status.subtitle')"
-    />
+    >
+      <!-- Loading -->
+      <UiStack v-if="overviewPending" gap="md" class="mt-10" data-testid="status-loading">
+        <UiSkeleton shape="block" class="h-24 rounded-2xl" />
+      </UiStack>
 
-    <UiSection padding="md">
-      <UiStack class="w-full" gap="lg">
-        <!-- Loading -->
-        <UiStack v-if="overviewPending" gap="md" data-testid="status-loading">
-          <UiSkeleton v-for="i in 3" :key="i" shape="block" class="h-24" />
-        </UiStack>
-
-        <!-- Error: the page itself must never pretend everything is fine -->
-        <UiAlert v-else-if="overviewError || !overview" variant="error" data-testid="status-error">
+      <!-- Error: the page itself must never pretend everything is fine -->
+      <UiStack v-else-if="overviewError || !overview" gap="sm" align="start" class="rd-rise mt-10" data-testid="status-error">
+        <UiAlert variant="error" class="w-full">
           {{ t('status.errorDesc') }}
         </UiAlert>
+        <UiButton variant="outline" size="sm" :loading="refreshing" data-testid="status-retry" @click="refreshAll">
+          {{ t('rdHome.status.retry') }}
+        </UiButton>
+      </UiStack>
 
-        <template v-else>
-          <!-- Overall state -->
-          <UiCard padding="md" data-testid="status-overall">
-            <UiStack direction="row" align="center" gap="sm" wrap>
-              <UiBadge :variant="componentStateTone(overview.overallState)" rounded data-testid="status-overall-badge">
-                {{ componentStateLabel(overview.overallState) }}
-              </UiBadge>
-              <UiHeading :level="2" size="subsection">
-                {{ overallHeadline }}
-              </UiHeading>
-            </UiStack>
-          </UiCard>
+      <StatusLiveState
+        v-else
+        :state="overview.overallState"
+        :tone="componentStateTone(overview.overallState)"
+        :label="componentStateLabel(overview.overallState)"
+        :headline="overallHeadline"
+        :checked-at="checkedAt"
+        :refreshing="refreshing"
+        @refresh="refreshAll"
+      />
+    </MarketingPageHero>
+
+    <UiSection padding="md">
+      <UiStack class="w-full" gap="xl">
+        <template v-if="!overviewPending && overview && !overviewError">
+          <!-- Three figures: average uptime on a ring, components watched, open incidents -->
+          <UiGrid cols="1" gap="md" class="sm:grid-cols-3" data-testid="status-summary">
+            <UiScrollReveal :step="0">
+              <UiCard tone="bare" class="rd-card rd-lift h-full">
+                <UiStack direction="row" align="center" gap="md">
+                  <UiRing :value="averageUptime ?? 0" :size="64">
+                    <UiText :as="UiTextTag.Span" size="xs" tone="inherit" weight="bold" class="font-mono text-rd-text">
+                      <UiCountUp v-if="averageUptime !== null" :value="averageUptime" :decimals="1" />
+                      <template v-else>—</template>
+                    </UiText>
+                  </UiRing>
+                  <UiStack gap="none" class="min-w-0">
+                    <UiText :as="UiTextTag.Span" size="inherit" tone="inherit" class="rd-eyebrow">{{ t('rdHome.status.averageUptime') }}</UiText>
+                    <UiText size="lg" tone="inherit" weight="bold" class="font-display text-rd-text" data-testid="status-average-uptime">
+                      {{ averageUptimeText }}
+                    </UiText>
+                  </UiStack>
+                </UiStack>
+              </UiCard>
+            </UiScrollReveal>
+            <UiScrollReveal :step="1">
+              <UiCard tone="bare" class="rd-card rd-lift h-full">
+                <UiText :as="UiTextTag.Span" size="inherit" tone="inherit" class="rd-eyebrow">{{ t('rdHome.status.componentsCount') }}</UiText>
+                <UiText size="inherit" tone="inherit" weight="bold" class="mt-2 font-display text-4xl tracking-tight text-rd-text">
+                  <UiCountUp :value="componentCount" />
+                </UiText>
+              </UiCard>
+            </UiScrollReveal>
+            <UiScrollReveal :step="2">
+              <UiCard tone="bare" class="rd-card rd-lift h-full">
+                <UiText :as="UiTextTag.Span" size="inherit" tone="inherit" class="rd-eyebrow">{{ t('rdHome.status.incidentsOpen') }}</UiText>
+                <UiStack direction="row" align="center" gap="sm" class="mt-2">
+                  <UiText size="inherit" tone="inherit" weight="bold" class="font-display text-4xl tracking-tight text-rd-text">
+                    <UiCountUp :value="overview.activeIncidents.length" />
+                  </UiText>
+                  <UiText
+                    :as="UiTextTag.Span"
+                    size="inherit"
+                    tone="inherit"
+                    :class="overview.activeIncidents.length ? 'rd-live-dot text-rd-warn' : 'h-2 w-2 rounded-full bg-rd-ok'"
+                    aria-hidden="true"
+                  />
+                </UiStack>
+              </UiCard>
+            </UiScrollReveal>
+          </UiGrid>
 
           <!-- Active incidents -->
           <UiStack v-if="overview.activeIncidents.length" gap="md" data-testid="status-active-incidents">
-            <UiHeading :level="2" size="section">
+            <UiHeading :level="2" size="bare" class="font-display text-2xl font-bold tracking-tight text-rd-text">
               {{ t('status.activeIncidents') }}
             </UiHeading>
-            <StatusIncidentCard
-              v-for="incident in overview.activeIncidents"
-              :key="incident.id"
-              :incident="incident"
-            />
+            <UiScrollReveal v-for="(incident, index) in overview.activeIncidents" :key="incident.id" :step="index">
+              <StatusIncidentCard :incident="incident" />
+            </UiScrollReveal>
           </UiStack>
 
           <!-- Components with their uptime -->
           <UiStack gap="md" data-testid="status-components">
             <UiStack direction="row" align="center" justify="between" gap="sm" wrap>
-              <UiHeading :level="2" size="section">
+              <UiHeading :level="2" size="bare" class="font-display text-2xl font-bold tracking-tight text-rd-text">
                 {{ t('status.components') }}
               </UiHeading>
               <UiSegmentedControl
@@ -59,78 +108,89 @@
               />
             </UiStack>
 
+            <!-- Legend of the bar colours -->
+            <UiStack direction="row" wrap gap="md" class="text-xs text-rd-muted" data-testid="status-legend">
+              <UiStack v-for="item in legend" :key="item.key" direction="row" align="center" gap="xs">
+                <UiText :as="UiTextTag.Span" size="inherit" tone="inherit" :class="['h-2.5 w-2.5 rounded-sm', item.fill]" aria-hidden="true" />
+                <UiText :as="UiTextTag.Span" size="inherit" tone="inherit">{{ item.label }}</UiText>
+              </UiStack>
+            </UiStack>
+
             <UiEmptyState
               v-if="!overview.groups.length"
               :icon="Activity"
               :title="t('status.noComponents')"
+              :description="t('rdHome.status.allClear')"
               data-testid="status-components-empty"
             />
 
-            <UiCard
-              v-for="group in overview.groups"
-              :key="group.id"
-              :title="group.name"
-              padding="md"
-              :data-testid="`status-group-${group.id}`"
-            >
-              <UiStack gap="lg">
-                <UiStack
-                  v-for="component in group.components"
-                  :key="component.id"
-                  gap="xs"
-                  :data-testid="`status-component-${component.id}`"
-                >
-                  <UiStack direction="row" align="center" justify="between" gap="sm">
-                    <UiStack gap="none" class="min-w-0">
-                      <UiText weight="medium" truncate>
-                        {{ component.name }}
-                      </UiText>
-                      <UiText v-if="component.description" size="xs" tone="muted">
-                        {{ component.description }}
-                      </UiText>
+            <UiScrollReveal v-for="(group, groupIndex) in overview.groups" :key="group.id" :step="groupIndex">
+              <UiCard
+                tone="bare"
+                class="rd-card"
+                :data-testid="`status-group-${group.id}`"
+              >
+                <UiHeading :level="3" size="bare" class="rd-eyebrow mb-5">{{ group.name }}</UiHeading>
+                <UiStack gap="lg">
+                  <UiStack
+                    v-for="component in group.components"
+                    :key="component.id"
+                    gap="xs"
+                    :data-testid="`status-component-${component.id}`"
+                  >
+                    <UiStack direction="row" align="center" justify="between" gap="sm">
+                      <UiStack direction="row" align="center" gap="sm" class="min-w-0">
+                        <UiText
+                          :as="UiTextTag.Span"
+                          size="inherit"
+                          tone="inherit"
+                          :class="['rd-live-dot', STATE_DOT[component.state] ?? 'text-rd-faint']"
+                          aria-hidden="true"
+                        />
+                        <UiStack gap="none" class="min-w-0">
+                          <UiText weight="medium" tone="inherit" class="text-rd-text" truncate>
+                            {{ component.name }}
+                          </UiText>
+                          <UiText v-if="component.description" size="xs" tone="inherit" class="text-rd-muted">
+                            {{ component.description }}
+                          </UiText>
+                        </UiStack>
+                      </UiStack>
+                      <UiBadge :variant="componentStateTone(component.state)" size="sm" rounded :data-testid="`status-component-${component.id}-state`">
+                        {{ componentStateLabel(component.state) }}
+                      </UiBadge>
                     </UiStack>
-                    <UiBadge :variant="componentStateTone(component.state)" size="sm" rounded :data-testid="`status-component-${component.id}-state`">
-                      {{ componentStateLabel(component.state) }}
-                    </UiBadge>
-                  </UiStack>
 
-                  <template v-if="uptimeById.get(component.id)">
-                    <UiBlock
-                      class="flex h-8 w-full items-stretch gap-px"
-                      role="img"
-                      :aria-label="uptimeAria(component.id)"
-                      :data-testid="`status-component-${component.id}-bars`"
-                    >
-                      <UiBlock
-                        v-for="day in uptimeById.get(component.id)?.daily"
-                        :key="day.date"
-                        class="min-w-0 flex-1 rounded-sm"
-                        :class="uptimeBarClass(day.uptimePercent)"
-                        :title="dayTitle(day)"
-                        :data-testid="`status-component-${component.id}-bar`"
+                    <template v-if="uptimeById.get(component.id)">
+                      <StatusUptimeBars
+                        :key="`${component.id}-${uptimeWindow}`"
+                        :component-id="component.id"
+                        :days="uptimeById.get(component.id)?.daily ?? []"
+                        :label="uptimeAria(component.id)"
+                        :day-title="dayTitle"
                       />
-                    </UiBlock>
-                    <UiStack direction="row" justify="between" gap="sm">
-                      <UiText :as="UiTextTag.Span" size="xs" tone="muted">
-                        {{ t('status.daysAgo', { days: uptimeWindow }) }}
-                      </UiText>
-                      <UiText :as="UiTextTag.Span" size="xs" tone="muted" :data-testid="`status-component-${component.id}-uptime`">
-                        {{ uptimeSummary(component.id) }}
-                      </UiText>
-                      <UiText :as="UiTextTag.Span" size="xs" tone="muted">
-                        {{ t('status.today') }}
-                      </UiText>
-                    </UiStack>
-                  </template>
+                      <UiStack direction="row" justify="between" gap="sm">
+                        <UiText :as="UiTextTag.Span" size="xs" tone="inherit" class="text-rd-faint">
+                          {{ t('status.daysAgo', { days: uptimeWindow }) }}
+                        </UiText>
+                        <UiText :as="UiTextTag.Span" size="xs" tone="inherit" weight="medium" class="text-rd-muted" :data-testid="`status-component-${component.id}-uptime`">
+                          {{ uptimeSummary(component.id) }}
+                        </UiText>
+                        <UiText :as="UiTextTag.Span" size="xs" tone="inherit" class="text-rd-faint">
+                          {{ t('status.today') }}
+                        </UiText>
+                      </UiStack>
+                    </template>
+                  </UiStack>
                 </UiStack>
-              </UiStack>
-            </UiCard>
+              </UiCard>
+            </UiScrollReveal>
           </UiStack>
         </template>
 
         <!-- Incident history -->
         <UiStack gap="md" data-testid="status-history">
-          <UiHeading :level="2" size="section">
+          <UiHeading :level="2" size="bare" class="font-display text-2xl font-bold tracking-tight text-rd-text">
             {{ t('status.history') }}
           </UiHeading>
           <UiAlert v-if="incidentsError" variant="error" data-testid="status-history-error">
@@ -143,11 +203,9 @@
             data-testid="status-history-empty"
           />
           <template v-else>
-            <StatusIncidentCard
-              v-for="incident in pastIncidents"
-              :key="incident.id"
-              :incident="incident"
-            />
+            <UiScrollReveal v-for="(incident, index) in pastIncidents" :key="incident.id" :step="index">
+              <StatusIncidentCard :incident="incident" />
+            </UiScrollReveal>
           </template>
         </UiStack>
       </UiStack>
@@ -157,14 +215,19 @@
 
 <script setup lang="ts">
 /**
- * Public status page: the overall state, every component with its uptime bars, the open
- * incidents and the incident history. Anonymous by design, so visitors can read it exactly
- * when they cannot sign in.
+ * Public status page: the overall state live under the hero (a breathing dot, when it was read, a refresh), three
+ * figures (average uptime on a ring, components watched, open incidents) that count up, every component with its
+ * breathing state dot and its uptime bars growing in, the open incidents and the incident history. Anonymous by design,
+ * so visitors can read it exactly when they cannot sign in. Loading shows a skeleton, a failed read an error with a
+ * retry and never a false all-clear.
  */
 
 import { Activity, CheckCircle } from 'lucide-vue-next'
 import { storeToRefs } from 'pinia'
+import MarketingPageHero from '~/components/marketing/MarketingPageHero.vue'
 import StatusIncidentCard from '~/components/status/StatusIncidentCard.vue'
+import StatusLiveState from '~/components/status/StatusLiveState.vue'
+import StatusUptimeBars from '~/components/status/StatusUptimeBars.vue'
 import { SITE_STATUS_PATH } from '~/constants/siteRoutes'
 import { useStatusStore } from '~/stores/status'
 import type { SegmentedOption } from '~/types/segmentedoption'
@@ -172,7 +235,7 @@ import { SeoPageType } from '~/types/seopagetype'
 import { StatusComponentState, StatusIncidentState, StatusUptimeWindow } from '~/types/statuspage'
 import type { StatusComponentUptime, StatusUptimeDay } from '~/types/statuspage'
 import { formatDate } from '~/utils/formatDate'
-import { componentStateTone, formatUptime, uptimeBarClass } from '~/utils/statusPage'
+import { componentStateTone, formatUptime } from '~/utils/statusPage'
 import { UiTextTag } from '~/utils/ui/enums'
 
 /** How many days of incident history the page lists. */
@@ -200,12 +263,57 @@ const { overview, overviewError, uptime, incidents, incidentsError } = storeToRe
 /** The uptime window the reader chose. */
 const uptimeWindow = ref<StatusUptimeWindow>(StatusUptimeWindow.Days90)
 
-const { pending: overviewPending } =
+/** Whether the overview is being read, and how to read it again. */
+const { pending: overviewPending, refresh: refreshOverview } =
   await useAsyncData('status:overview', () => status.loadOverview())
 
-await useAsyncData('status:uptime', () => status.loadUptime(uptimeWindow.value), { watch: [uptimeWindow] })
+/** Reads the uptime again. */
+const { refresh: refreshUptime } =
+  await useAsyncData('status:uptime', () => status.loadUptime(uptimeWindow.value), { watch: [uptimeWindow] })
 
-await useAsyncData('status:incidents', () => status.loadIncidents(HISTORY_DAYS))
+/** Reads the incident history again. */
+const { refresh: refreshIncidents } =
+  await useAsyncData('status:incidents', () => status.loadIncidents(HISTORY_DAYS))
+
+/** Whether a manual refresh is under way. */
+const refreshing = ref(false)
+
+/** The time of day the state was last read on this device; empty on the server, which does not know the reader's clock. */
+const checkedAt = ref('')
+
+/** Writes the time of the last read in the reader's language. */
+const stampCheckedAt = (): void => {
+  checkedAt.value = new Intl.DateTimeFormat(locale.value, { hour: '2-digit', minute: '2-digit' }).format(new Date())
+}
+
+/** Reads the overview, the uptime and the history again. */
+const refreshAll = async (): Promise<void> => {
+  refreshing.value = true
+  try {
+    await Promise.all([refreshOverview(), refreshUptime(), refreshIncidents()])
+    stampCheckedAt()
+  } finally {
+    refreshing.value = false
+  }
+}
+
+onMounted(stampCheckedAt)
+
+/** Colour of a component's state dot. */
+const STATE_DOT: Record<StatusComponentState, string> = {
+  [StatusComponentState.Operational]: 'text-rd-ok',
+  [StatusComponentState.Maintenance]: 'text-rd-info',
+  [StatusComponentState.Degraded]: 'text-rd-warn',
+  [StatusComponentState.Outage]: 'text-rd-bad',
+}
+
+/** The colours of the uptime bars, explained; the same fills `uptimeBarClass` paints. */
+const legend = computed(() => [
+  { key: 'up', fill: 'bg-status-green', label: t('rdHome.status.legendUp') },
+  { key: 'degraded', fill: 'bg-status-yellow', label: t('rdHome.status.legendDegraded') },
+  { key: 'down', fill: 'bg-status-red', label: t('rdHome.status.legendDown') },
+  { key: 'none', fill: 'bg-surface-inset', label: t('rdHome.status.legendNoData') },
+])
 
 /** The window choices, labelled in the reader's language. */
 const windowOptions = computed<SegmentedOption<StatusUptimeWindow>[]>(() =>
@@ -218,6 +326,21 @@ const windowOptions = computed<SegmentedOption<StatusUptimeWindow>[]>(() =>
 /** The uptime of each component, by id. */
 const uptimeById = computed(() =>
   new Map<number, StatusComponentUptime>((uptime.value?.components ?? []).map(c => [c.id, c])))
+
+/** How many components the page watches. */
+const componentCount = computed(() =>
+  (overview.value?.groups ?? []).reduce((sum, group) => sum + group.components.length, 0))
+
+/** The mean uptime of the components that have a figure, 0 to 100; null when none has one. */
+const averageUptime = computed(() => {
+  const figures = (uptime.value?.components ?? [])
+    .map(component => component.uptimePercent)
+    .filter((percent): percent is number => percent !== null)
+  return figures.length ? figures.reduce((sum, percent) => sum + percent, 0) / figures.length : null
+})
+
+/** The mean uptime written in the reader's number format, or the no-data sentence. */
+const averageUptimeText = computed(() => formatUptime(averageUptime.value, locale.value) ?? t('status.noData'))
 
 /** The resolved incidents of the history window; open ones are already shown at the top. */
 const pastIncidents = computed(() =>

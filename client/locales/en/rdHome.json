@@ -1,0 +1,47 @@
+{
+  "rdHome": {
+    "hero": {
+      "searchLabel": "Find your domain",
+      "secondary": "See hosting plans",
+      "scroll": "Scroll to explore"
+    },
+    "stats": {
+      "eyebrow": "In numbers"
+    },
+    "header": {
+      "status": "System status"
+    },
+    "footer": {
+      "eyebrow": "Ready when you are",
+      "backToTop": "Back to top",
+      "status": "System status"
+    },
+    "about": {
+      "badge": "About us",
+      "storyEyebrow": "Our story",
+      "ctaTitle": "Have a question?",
+      "ctaText": "Write to us and a real person will answer.",
+      "ctaButton": "Contact us"
+    },
+    "contact": {
+      "formEyebrow": "Write to us",
+      "formHint": "Fill in the form and we will answer by email.",
+      "channelsEyebrow": "Other ways to reach us",
+      "empty": "The contact details are not published yet. Use the form and we will get back to you."
+    },
+    "status": {
+      "live": "Live",
+      "checkedAt": "Checked at {time}",
+      "refresh": "Refresh",
+      "retry": "Try again",
+      "averageUptime": "Average uptime",
+      "componentsCount": "Components monitored",
+      "incidentsOpen": "Open incidents",
+      "legendUp": "Up",
+      "legendDegraded": "Degraded",
+      "legendDown": "Outage",
+      "legendNoData": "No data",
+      "allClear": "Everything is running smoothly right now."
+    }
+  }
+}

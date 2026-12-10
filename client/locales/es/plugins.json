@@ -26,6 +26,8 @@
     "chatCopyCode": "Copiar código",
     "openUrlBlocked": "El navegador bloqueó la nueva pestaña. Permita las ventanas emergentes para este sitio y vuelva a intentarlo.",
     "openUrlRefused": "El plugin respondió con una dirección que no se puede abrir.",
-    "chatWriting": "Escribiendo una respuesta"
+    "chatWriting": "Escribiendo una respuesta",
+    "previewAddress": "Dirección de la página",
+    "previewSelect": "Seleccionar un elemento"
   }
 }

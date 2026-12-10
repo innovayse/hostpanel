@@ -9,7 +9,8 @@
       />
 
       <!-- Carousel -->
-      <UiStack gap="none" class="relative">
+      <!-- A plain block, not a flex column: Swiper inside a flex item measures itself into a runaway width. -->
+      <UiBlock class="relative min-w-0">
         <ClientOnly>
           <Swiper
             :modules="modules"
@@ -17,7 +18,7 @@
             :space-between="30"
             :loop="testimonials.length > 1"
             :autoplay="{ delay: TESTIMONIAL_AUTOPLAY_MS, disableOnInteraction: false, pauseOnMouseEnter: true }"
-            class="pb-4"
+            class="w-full pb-4"
             @swiper="onSwiper"
             @slide-change="onSlideChange"
           >
@@ -67,7 +68,7 @@
         </ClientOnly>
 
         <UiText size="sm" tone="inherit" class="text-center mt-6 text-classic-muted">{{ $t('testimonials.hint') }}</UiText>
-      </UiStack>
+      </UiBlock>
     </UiContainer>
   </UiSection>
 </template>

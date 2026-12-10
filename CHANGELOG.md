@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- SSH key agent 1.10.0: `ensure-website` on a server with `jail_enrol` now refreshes the jail of an account that is already jailed, copying in the `jail-extras` paths the jail lacks or holds stale, so a PHP version installed after the account got its SSH key (for example `/opt/alt/php-fpm85/usr/bin/php`) reaches the jail. Before, the jail was only refreshed when a key was added, and a deploy over the customer's jailed SSH failed with "missing on the hosting account". An account that is not jailed is never jailed by it; a failed refresh fails the op with `internal_error` (audited), and a retry repeats both steps. Run the install command shown in the server's SSH settings again to update the agent.
+
 ## [0.12.5] - 2026-12-08
 
 Upgrade notes, read before upgrading:

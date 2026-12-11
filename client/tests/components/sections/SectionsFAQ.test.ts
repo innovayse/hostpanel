@@ -133,10 +133,10 @@ describe('SectionsFAQ', () => {
     const wrapper = await mountFaq()
 
     expect(wrapper.find('[data-testid="classic-section-header"]').exists()).toBe(true)
-    expect(wrapper.find('[data-testid="sections-faq"]').classes()).toContain('bg-classic-surface')
+    expect(wrapper.find('[data-testid="sections-faq"]').classes()).toContain('border-rd-line')
     expect(wrapper.html()).not.toContain('blur-')
     expect(wrapper.find('[data-testid="faq-contact"]').html()).not.toContain('gradient')
-    expect(wrapper.find('[data-testid="faq-contact"]').classes()).toContain('bg-classic-surface')
+    expect(wrapper.find('[data-testid="faq-contact"]').classes()).toContain('rd-card')
     expect(wrapper.find('[data-testid="faq-contact-button"]').attributes('href')).toBe('/en/contact')
   })
 

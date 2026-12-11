@@ -57,9 +57,9 @@ describe('UiPageHero', () => {
   it('carries the classic-scoped overrides that flatten the band', () => {
     const wrapper = mountWithKit(UiPageHero, { props: { title: 'Contact', badge: 'Hi', highlight: 'Now' } })
 
-    expect(wrapper.find('[data-testid="ui-page-hero"]').classes()).toContain('[.tpl-classic_&]:bg-classic-surface-2')
+    expect(wrapper.find('[data-testid="ui-page-hero"]').classes()).toContain('[.tpl-classic_&]:bg-rd-surface-2')
     expect(wrapper.find('[data-testid="ui-backdrop"]').classes()).toContain('[.tpl-classic_&]:hidden')
-    expect(wrapper.find('[data-testid="ui-page-hero-badge"]').classes()).toContain('[.tpl-classic_&]:bg-classic-brand-soft')
+    expect(wrapper.find('[data-testid="ui-page-hero-badge"]').classes()).toContain('[.tpl-classic_&]:bg-rd-accent-soft')
     expect(wrapper.find('[data-testid="ui-gradient-text"]').classes()).toContain('[.tpl-classic_&]:bg-none')
   })
 

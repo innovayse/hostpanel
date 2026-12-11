@@ -146,18 +146,20 @@ describe('ClassicCheckout', () => {
     expect(bank.text()).toContain('checkout.gatewayKinds.bankTransfer')
     expect(card.text()).toContain('Card')
     expect(card.text()).not.toContain('checkout.gatewayKinds')
-    expect(bank.classes()).toContain('bg-classic-brand-soft')
-    expect(card.classes()).not.toContain('bg-classic-brand-soft')
+    expect(bank.classes()).toContain('bg-rd-accent-soft')
+    expect(card.classes()).not.toContain('bg-rd-accent-soft')
   })
 
-  it('draws with the classic tokens only, no gradients, glows or cyan', async () => {
+  it('draws with the redesign tokens, no tailwind gradients, blurs or cyan', async () => {
     const wrapper = await mountCheckout()
 
     const html = wrapper.html()
     expect(html).not.toContain('bg-gradient')
     expect(html).not.toContain('cyan-')
     expect(html).not.toContain('blur-')
-    expect(wrapper.find('[data-testid="checkout-summary"]').classes()).toContain('border-t-classic-brand')
+    expect(wrapper.find('[data-testid="checkout-summary"]').classes()).toContain('rd-card')
+    expect(wrapper.find('[data-testid="checkout-summary-rule"]').exists()).toBe(true)
+    expect(html).not.toMatch(/(bg|text|border)-classic-/)
   })
 
   it('says so when no gateway is on, and cannot be submitted', async () => {

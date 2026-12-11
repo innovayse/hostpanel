@@ -2,31 +2,47 @@
   <UiStack gap="lg">
     <UiBreadcrumbs :items="crumbs" container-class="mb-0" />
 
-    <UiSplit v-if="pending" ratio="start-wide">
+    <template v-if="pending">
+      <UiSkeleton shape="block" class="h-28 !rounded-panel" />
+      <UiSplit ratio="start-wide">
+        <template #start>
+          <UiStack>
+            <UiSkeleton v-for="i in 4" :key="i" shape="block" class="h-14" />
+          </UiStack>
+        </template>
+        <template #end>
+          <UiSkeleton shape="block" class="h-80 !rounded-panel" />
+        </template>
+      </UiSplit>
+    </template>
+
+    <UiCard v-else-if="!invoice" tone="bare" padding="lg" class="rd-card rd-rise">
+      <UiEmptyState :icon="AlertCircle" :title="$t('client.invoices.notFound')">
+        <UiButton :to="localePath(CLIENT_INVOICES_PATH)" variant="subtle" data-testid="invoice-pay-back">{{ $t('client.invoices.backTo') }}</UiButton>
+      </UiEmptyState>
+    </UiCard>
+
+    <UiCard v-else-if="isInvoicePaid(invoice)" tone="bare" padding="lg" class="rd-card rd-gradient-border rd-rise">
+      <UiEmptyState
+        :icon="CheckCircle"
+        :title="$t('invoicePay.alreadyPaid')"
+        data-testid="invoice-already-paid"
+      >
+        <UiButton :to="invoicePath" variant="subtle" data-testid="invoice-view">{{ $t('invoicePay.viewInvoice') }}</UiButton>
+      </UiEmptyState>
+    </UiCard>
+
+    <template v-else>
+      <UiPageHeroBand
+        :title="$t('invoicePay.makePayment')"
+        :eyebrow="$t('invoicePay.invoiceNum', { id: invoiceId })"
+        :icon="CreditCard"
+        data-testid="invoice-pay-hero"
+      />
+
+      <UiSplit ratio="start-wide">
       <template #start>
-        <UiStack>
-          <UiSkeleton v-for="i in 4" :key="i" shape="block" class="h-14" />
-        </UiStack>
-      </template>
-      <template #end>
-        <UiSkeleton shape="block" class="h-80" />
-      </template>
-    </UiSplit>
-
-    <UiEmptyState v-else-if="!invoice" :icon="AlertCircle" :title="$t('client.invoices.notFound')" />
-
-    <UiEmptyState
-      v-else-if="isInvoicePaid(invoice)"
-      :icon="CheckCircle"
-      :title="$t('invoicePay.alreadyPaid')"
-      data-testid="invoice-already-paid"
-    >
-      <UiButton :to="invoicePath" variant="subtle" data-testid="invoice-view">{{ $t('invoicePay.viewInvoice') }}</UiButton>
-    </UiEmptyState>
-
-    <UiSplit v-else ratio="start-wide">
-      <template #start>
-        <UiCard v-if="optionsError && !isBankTransferPending" data-testid="invoice-pay-options-error">
+        <UiCard v-if="optionsError && !isBankTransferPending" tone="bare" padding="lg" class="rd-card" data-testid="invoice-pay-options-error">
           <UiStack gap="md">
             <UiAlert variant="error">{{ optionsError }}</UiAlert>
             <UiStack direction="row" gap="none">
@@ -41,7 +57,8 @@
       <template #end>
         <ClientInvoicesPaySummary :invoice="invoice" />
       </template>
-    </UiSplit>
+      </UiSplit>
+    </template>
 
     <UiAlert v-if="showSecurityNotice" variant="warning" :icon-size="14" data-testid="invoice-pay-security">{{ $t('invoicePay.securityNotice') }}</UiAlert>
   </UiStack>
@@ -55,7 +72,7 @@
  * which is not the same as "no gateway is enabled" (the panel says that itself).
  */
 import { CLIENT_INVOICES_PATH, clientInvoicePath } from '~/constants/clientRoutes'
-import { AlertCircle, CheckCircle } from 'lucide-vue-next'
+import { AlertCircle, CheckCircle, CreditCard } from 'lucide-vue-next'
 import { storeToRefs } from 'pinia'
 import { useInvoicePaymentStore } from '~/stores/invoicepayment'
 import { isInvoicePaid } from '~/utils/invoice'

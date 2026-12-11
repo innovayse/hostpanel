@@ -72,10 +72,10 @@ describe('LayoutFooter', () => {
     contact = CONTACT_SET
   })
 
-  it('sits on the classic footer surface with a visible top border', async () => {
+  it('sits on the redesigned surface with a visible top border', async () => {
     const classes = (await mountFooter()).find('footer').classes()
 
-    expect(classes).toEqual(expect.arrayContaining(['bg-classic-footer', 'border-t', 'border-classic-border']))
+    expect(classes).toEqual(expect.arrayContaining(['bg-rd-surface', 'border-t', 'border-rd-line']))
   })
 
   it('drops the old decor: no dot headings, blobs, pill bar or back-to-top button', async () => {

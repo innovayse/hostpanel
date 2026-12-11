@@ -27,6 +27,7 @@ test('a refused registration marks the email field with the backend sentence', a
 test('a password recovery request reaches the backend and confirms to the visitor', async ({ page, request }) => {
   await resetStub(request)
   await page.goto('/client/forgot')
+  await expect(page).toHaveURL(/\/client\/forgot-password$/)
   await waitForHydration(page)
 
   await page.getByTestId('forgot-email').fill(CLIENT.email)

@@ -1,5 +1,5 @@
 <template>
-  <UiSection v-if="features.length" :contained="false" padding="lg" class="bg-classic-page" data-testid="sections-security">
+  <UiSection v-if="features.length" :contained="false" padding="lg" class="bg-transparent" data-testid="sections-security">
     <UiContainer>
       <ClassicSectionHeader
         class="mb-12"
@@ -17,8 +17,8 @@
         >
           <UiStack gap="sm">
             <ClassicIconTile :icon="FEATURE_ICONS[feature]" />
-            <UiHeading :level="3" size="bare" class="text-lg font-semibold text-classic-ink">{{ $t(`hostingSections.security.features.${feature}.title`) }}</UiHeading>
-            <UiText tone="inherit" size="sm" class="text-classic-muted">{{ $t(`hostingSections.security.features.${feature}.description`) }}</UiText>
+            <UiHeading :level="3" size="bare" class="text-lg font-semibold text-rd-text">{{ $t(`hostingSections.security.features.${feature}.title`) }}</UiHeading>
+            <UiText tone="inherit" size="sm" class="text-rd-muted">{{ $t(`hostingSections.security.features.${feature}.description`) }}</UiText>
           </UiStack>
         </ClassicCard>
       </UiBalancedGrid>

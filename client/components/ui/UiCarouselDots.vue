@@ -1,6 +1,6 @@
 <template>
   <div
-    class="inline-flex items-center gap-1 rounded-full bg-classic-surface/35 px-1 py-0.5"
+    class="inline-flex items-center gap-1 rounded-full bg-rd-surface/35 px-1 py-0.5"
     role="group"
     data-testid="carousel-dots"
   >
@@ -13,8 +13,8 @@
       :class="[
         'relative h-2 rounded-full transition-[width,background-color] duration-300 motion-reduce:transition-none',
         'after:absolute after:-inset-x-1 after:-inset-y-2 after:content-[\'\']',
-        'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-classic-brand focus-visible:ring-offset-2 focus-visible:ring-offset-classic-page',
-        index - 1 === active ? 'w-6 bg-classic-fill' : 'w-2 bg-classic-muted/45 hover:bg-classic-muted/80',
+        'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rd-accent focus-visible:ring-offset-2 focus-visible:ring-offset-rd-bg',
+        index - 1 === active ? 'w-6 bg-rd-accent' : 'w-2 bg-rd-muted/45 hover:bg-rd-muted/80',
       ]"
       :data-testid="`carousel-dot-${index - 1}`"
       @click="emit('select', index - 1)"

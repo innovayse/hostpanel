@@ -1,12 +1,13 @@
 <template>
   <UiStack gap="lg" data-testid="setup-wizard">
-    <UiStack align="center" gap="xs" class="text-center">
-      <UiBadge variant="info" rounded data-testid="setup-step-of">{{ stepOf }}</UiBadge>
-      <UiHeading :level="1" size="section">{{ stepTitle }}</UiHeading>
-      <UiText tone="muted">{{ stepSubtitle }}</UiText>
-    </UiStack>
-
-    <UiProgress :value="(currentStep / TOTAL_STEPS) * 100" :label="stepOf" />
+    <UiHeroFrame>
+      <UiStack align="center" gap="xs" class="text-center">
+        <UiText :as="UiTextTag.Span" size="inherit" tone="inherit" class="rd-eyebrow" data-testid="setup-step-of">{{ stepOf }}</UiText>
+        <UiHeading :level="1" size="section" class="font-display tracking-tight">{{ stepTitle }}</UiHeading>
+        <UiText tone="muted">{{ stepSubtitle }}</UiText>
+      </UiStack>
+      <UiProgress :value="(currentStep / TOTAL_STEPS) * 100" :label="stepOf" class="mt-5" />
+    </UiHeroFrame>
 
     <ClientServicesSetupDomainStep
       v-if="currentStep === SetupStep.Domain"
@@ -58,6 +59,7 @@ import { ActionOutcome } from '~/types/actionoutcome'
 import type { ClientService } from '~/types/clientservice'
 import { SetupStep } from '~/types/setupstep'
 import { domainErrorKey, passwordErrorKey, usernameErrorKey } from '~/utils/hostingSetup'
+import { UiTextTag } from '~/utils/ui/enums'
 
 /** How many steps the wizard has. */
 const TOTAL_STEPS = SetupStep.Review

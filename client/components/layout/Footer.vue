@@ -2,7 +2,7 @@
   <UiStack
     :as="UiStackTag.Footer"
     gap="none"
-    class="relative isolate overflow-hidden border-t border-classic-border bg-classic-footer [border-color:var(--rd-line)] [background-color:var(--rd-surface)]"
+    class="relative isolate overflow-hidden border-t border-rd-line bg-rd-surface"
     data-testid="layout-footer"
   >
     <!-- A brand-gradient hairline along the top edge and a soft glow behind the call to action. -->

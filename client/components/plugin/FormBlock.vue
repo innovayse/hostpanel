@@ -1,10 +1,12 @@
 <template>
-  <UiCard :title="block.title" class="plugin-form relative overflow-hidden transition duration-base ease-out hover:shadow-elevation-hover" data-testid="plugin-form">
+  <UiCard tone="bare" padding="none" class="plugin-form rd-card overflow-hidden p-6 sm:p-8" data-testid="plugin-form">
+    <UiHeading v-if="block.title" :level="3" size="bare" class="mb-6 font-display text-lg font-semibold tracking-tight text-rd-text" data-testid="plugin-form-title">{{ block.title }}</UiHeading>
     <UiForm :error="failed ? message : undefined" :success="failed ? undefined : message || undefined" @submit="start">
-      <UiStack gap="md" class="plugin-form-fields">
+      <UiBlock :class="['plugin-form-fields grid gap-x-6 gap-y-5', paired ? 'sm:grid-cols-2' : '']">
         <template v-for="field in block.fields" :key="field.key">
           <UiToggle
             v-if="field.type === PluginFieldType.Boolean"
+            :class="paired ? 'sm:col-span-2' : ''"
             :model-value="flags[field.key] ?? false"
             :label="field.label"
             :testid="`plugin-form-${field.key}`"
@@ -16,16 +18,17 @@
             :label="field.label"
             :options="optionsOf(field)"
             :required="field.required"
-            :placeholder="field.placeholder ?? field.label"
+            :placeholder="field.placeholder"
             :error="fieldErrors[field.key]"
             :testid="`plugin-form-${field.key}`"
           />
           <UiTextarea
             v-else-if="field.type === PluginFieldType.Textarea"
             v-model="texts[field.key]"
+            :class="paired ? 'sm:col-span-2' : ''"
             :label="field.label"
             :required="field.required"
-            :placeholder="field.placeholder ?? field.label"
+            :placeholder="field.placeholder"
             :error="fieldErrors[field.key]"
             :testid="`plugin-form-${field.key}`"
           />
@@ -35,15 +38,15 @@
             :type="inputType(field.type)"
             :label="field.label"
             :required="field.required"
-            :placeholder="field.placeholder ?? field.label"
+            :placeholder="field.placeholder"
             :error="fieldErrors[field.key]"
             :autocomplete="field.type === PluginFieldType.Secret ? 'off' : undefined"
             :testid="`plugin-form-${field.key}`"
           />
         </template>
-      </UiStack>
+      </UiBlock>
       <template #actions>
-        <UiButton type="submit" :variant="UiButtonVariant.Primary" :loading="sending" :disabled="sending" class="transition duration-base ease-out hover:-translate-y-0.5 hover:shadow-elevation-hover motion-reduce:hover:translate-y-0" data-testid="plugin-form-submit">{{ block.submit.label }}</UiButton>
+        <UiButton type="submit" :variant="UiButtonVariant.Primary" :loading="sending" :disabled="sending" class="w-full transition duration-base ease-out hover:-translate-y-0.5 hover:shadow-elevation-hover motion-reduce:hover:translate-y-0 sm:w-auto" data-testid="plugin-form-submit">{{ block.submit.label }}</UiButton>
       </template>
     </UiForm>
     <UiConfirmDialog
@@ -70,8 +73,11 @@
  * A submit with a `confirm` question asks it first and sends nothing until the reader agrees. The body is fixed when the
  * form is submitted, so what the reader confirmed is what is sent.
  *
+ * The card is the redesigned surface (`rd-card`) with a real heading. Two or more one-line fields sit side by side from
+ * the small breakpoint (a several-line field or a switch takes the whole row); a field shows a placeholder only when the
+ * plugin gives one, never its label twice. The submit button fills the row on a phone and sits right on a wider screen.
  * The card rises into place with a thin brand line along its top edge, its fields follow one after another, and the
- * submit button lifts under the pointer. A refusal turns the top line red. Motion is off for readers who ask for less.
+ * submit button lifts under the pointer. Motion is off for readers who ask for less.
  */
 import { usePluginFollowUp, usePluginView } from '~/composables/usePluginView'
 import { usePluginsStore } from '~/stores/plugins'
@@ -121,6 +127,10 @@ const emptyTexts = (): Record<string, string> => Object.fromEntries(props.block.
 const emptyFlags = (): Record<string, boolean> => Object.fromEntries(props.block.fields
   .filter(field => field.type === PluginFieldType.Boolean)
   .map(field => [field.key, false]))
+
+/** Whether the fields sit two to a row: the form has at least two one-line fields (text, number, address, secret, choice). */
+const paired = computed(() => props.block.fields
+  .filter(field => field.type !== PluginFieldType.Boolean && field.type !== PluginFieldType.Textarea).length >= 2)
 
 /** The text values, by field key; every text field starts empty. */
 const texts = ref<Record<string, string>>(emptyTexts())

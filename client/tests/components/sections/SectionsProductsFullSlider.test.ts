@@ -162,7 +162,7 @@ describe('ProductsFullSlider', () => {
 
     const panel = wrapper.find('[data-testid="products-slider"]')
     expect(panel.classes()).not.toContain('dark')
-    expect(panel.classes()).toContain('bg-classic-page')
+    expect(panel.classes()).toContain('border-rd-line')
   })
 
   it('lays each slide out as a split: text on the left, the cover on the right, the cover first on a phone', async () => {

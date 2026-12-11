@@ -12,7 +12,7 @@
       variant="bare"
       size="sm"
       pill
-      :class="['rd-chip', CLASSIC_CHIP]"
+      class="rd-chip"
       data-testid="faq-category-all"
     >
       <LayoutGrid :size="14" :stroke-width="2" class="mr-1.5" />
@@ -25,7 +25,7 @@
       variant="bare"
       size="sm"
       pill
-      :class="category.value === active ? ['rd-btn-brand', CLASSIC_CHIP_ACTIVE] : ['rd-chip', CLASSIC_CHIP]"
+      :class="category.value === active ? 'rd-btn-brand' : 'rd-chip'"
       :aria-current="category.value === active ? 'page' : undefined"
       :data-testid="`faq-category-${category.slug}`"
     >
@@ -44,8 +44,7 @@
  *
  * Real links rather than client-side tabs, so every topic page is reachable (and crawlable) from
  * the FAQ landing page. Each link is a pill chip with the topic's icon and, when `counts` is given, how many questions
- * it holds; the current topic is the brand-gradient chip and an "All" link leads back to the landing page. Under the
- * classic template the links are flat bordered chips and the current topic a solid brand chip.
+ * it holds; the current topic is the brand-gradient chip and an "All" link leads back to the landing page.
  */
 import type { Component } from 'vue'
 import { LayoutGrid, Package, Sparkles } from 'lucide-vue-next'
@@ -68,12 +67,6 @@ withDefaults(defineProps<Props>(), {
   showAll: false,
   counts: undefined,
 })
-
-/** Classic-only look of a topic link: white chip, hairline border, charcoal text, brand on hover. */
-const CLASSIC_CHIP = '[.tpl-classic_&]:rounded-md [.tpl-classic_&]:border [.tpl-classic_&]:border-classic-border-strong [.tpl-classic_&]:bg-classic-surface [.tpl-classic_&]:text-classic-ink [.tpl-classic_&]:hover:border-classic-brand [.tpl-classic_&]:hover:bg-classic-brand-soft'
-
-/** Classic-only look of the current topic: solid brand fill. */
-const CLASSIC_CHIP_ACTIVE = '[.tpl-classic_&]:rounded-md [.tpl-classic_&]:border [.tpl-classic_&]:border-classic-fill [.tpl-classic_&]:bg-classic-fill [.tpl-classic_&]:text-classic-on-brand [.tpl-classic_&]:hover:bg-classic-fill-hover'
 
 /** The icon of each topic. */
 const TOPIC_ICONS: Record<FaqCategory, Component> = {

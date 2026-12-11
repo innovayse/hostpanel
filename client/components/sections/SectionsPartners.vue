@@ -1,5 +1,5 @@
 <template>
-  <UiSection v-if="partners.length" :contained="false" padding="none" class="py-10 sm:py-16 bg-ui-page relative overflow-hidden" data-testid="sections-partners">
+  <UiSection v-if="partners.length" :contained="false" padding="none" class="py-10 sm:py-16 bg-transparent relative overflow-hidden" data-testid="sections-partners">
     <!-- Background -->
     <UiDecor class="inset-0">
       <UiDecor class="inset-0 bg-gradient-to-b from-transparent via-on-brand/[0.02] to-transparent" />

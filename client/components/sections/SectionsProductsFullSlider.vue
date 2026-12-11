@@ -2,7 +2,7 @@
   <!-- The panel is the page colour in either mode; the cover beside each slide carries the picture. -->
   <!-- No slides configured: the text hero, so the top of the home page is never an empty viewport. -->
   <SectionsHero v-if="!sliderItems.length" />
-  <UiSection v-else :contained="false" padding="none" class="relative isolate h-[90dvh] sm:h-[85dvh] md:h-[calc(100dvh-4.5rem)] md:max-h-[44rem] w-full overflow-hidden border-b border-rd-line bg-classic-page" data-testid="products-slider">
+  <UiSection v-else :contained="false" padding="none" class="relative isolate h-[90dvh] sm:h-[85dvh] md:h-[calc(100dvh-4.5rem)] md:max-h-[44rem] w-full overflow-hidden border-b border-rd-line bg-transparent" data-testid="products-slider">
     <!-- Two drifting brand glows and the faded grid behind every slide. -->
     <MarketingGlow />
     <ClientOnly>

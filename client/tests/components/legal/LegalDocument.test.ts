@@ -27,14 +27,14 @@ describe('LegalDocument', () => {
     vi.stubGlobal('useLocalePath', () => (path: string) => `/en${path}`)
   })
 
-  it('scopes a ruled, square-marker look to the classic template', () => {
+  it('paints the marker and the contact card with the shared redesign tokens, no template-scoped classes', () => {
     const wrapper = mountWithKit(LegalDocument, {
       props: { title: 'Terms', sections: SECTIONS, contactTitle: 'Questions?' },
     })
 
-    expect(wrapper.find('[data-testid="legal-section-intro"]').classes()).toContain('[.tpl-classic_&]:border-classic-border')
-    expect(wrapper.find('[data-testid="legal-section-marker"]').classes()).toContain('[.tpl-classic_&]:bg-classic-brand-soft')
-    expect(wrapper.find('[data-testid="legal-contact"]').classes()).toContain('[.tpl-classic_&]:bg-classic-surface-2')
+    expect(wrapper.find('[data-testid="legal-section-marker"]').classes()).toEqual(expect.arrayContaining(['bg-rd-accent-soft', 'text-rd-accent']))
+    expect(wrapper.find('[data-testid="legal-contact"]').classes()).toContain('rd-hero')
+    expect(wrapper.find('[data-testid="legal-layout"]').html()).not.toContain('tpl-classic')
   })
 
   it('shows the title as the h1 and the last-updated line', () => {

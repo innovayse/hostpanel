@@ -1,5 +1,5 @@
 <template>
-  <UiSection v-if="guarantees.length" :contained="false" padding="lg" class="bg-classic-surface border-y border-classic-border" data-testid="sections-guarantees">
+  <UiSection v-if="guarantees.length" :contained="false" padding="lg" class="bg-rd-surface/60 border-y border-rd-line" data-testid="sections-guarantees">
     <UiContainer>
       <ClassicSectionHeader
         class="mb-12"
@@ -17,8 +17,8 @@
         >
           <UiStack gap="sm">
             <ClassicIconTile :icon="GUARANTEE_ICONS[guarantee.key]" />
-            <UiHeading :level="3" size="bare" class="text-lg font-semibold text-classic-ink">{{ $t(`hostingSections.guarantees.items.${guarantee.key}.title`, { days: guarantee.days ?? 0 }) }}</UiHeading>
-            <UiText tone="inherit" size="sm" class="text-classic-muted">{{ $t(`hostingSections.guarantees.items.${guarantee.key}.description`, { days: guarantee.days ?? 0 }) }}</UiText>
+            <UiHeading :level="3" size="bare" class="text-lg font-semibold text-rd-text">{{ $t(`hostingSections.guarantees.items.${guarantee.key}.title`, { days: guarantee.days ?? 0 }) }}</UiHeading>
+            <UiText tone="inherit" size="sm" class="text-rd-muted">{{ $t(`hostingSections.guarantees.items.${guarantee.key}.description`, { days: guarantee.days ?? 0 }) }}</UiText>
           </UiStack>
         </ClassicCard>
       </UiBalancedGrid>

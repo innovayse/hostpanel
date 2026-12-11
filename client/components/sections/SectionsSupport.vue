@@ -1,5 +1,5 @@
 <template>
-  <UiSection :contained="false" padding="lg" class="bg-classic-page" data-testid="sections-support">
+  <UiSection :contained="false" padding="lg" class="bg-transparent" data-testid="sections-support">
     <UiContainer>
       <ClassicSectionHeader
         class="mb-12"
@@ -17,8 +17,8 @@
         >
           <UiStack gap="sm">
             <ClassicIconTile :icon="CHANNEL_ICONS[item.channel]" />
-            <UiHeading :level="3" size="bare" class="text-lg font-semibold text-classic-ink">{{ $t(`hostingSections.support.channels.${item.channel}.title`) }}</UiHeading>
-            <UiText tone="inherit" size="sm" class="text-classic-muted">{{ $t(`hostingSections.support.channels.${item.channel}.description`) }}</UiText>
+            <UiHeading :level="3" size="bare" class="text-lg font-semibold text-rd-text">{{ $t(`hostingSections.support.channels.${item.channel}.title`) }}</UiHeading>
+            <UiText tone="inherit" size="sm" class="text-rd-muted">{{ $t(`hostingSections.support.channels.${item.channel}.description`) }}</UiText>
             <UiBadge v-if="item.responseTime" variant="success" rounded :data-testid="`support-response-${item.channel}`">
               {{ $t('hostingSections.support.responseTime', { time: item.responseTime }) }}
             </UiBadge>

@@ -5,12 +5,12 @@
     tone="inherit"
     :underline="false"
     :testid="`kb-article-${article.id}`"
-    class="group flex items-center gap-4 px-5 py-4 !opacity-100 transition-colors hover:bg-surface-hover [.tpl-classic_&]:hover:bg-classic-surface-2"
+    class="group flex items-center gap-4 px-5 py-4 !opacity-100 transition-colors hover:bg-rd-surface-2"
   >
     <UiTile
       :icon="FileText"
       :size="compact ? 'md' : 'lg'"
-      class="bg-primary-500/10 text-text-accent transition-transform duration-300 group-hover:scale-105 [.tpl-classic_&]:bg-classic-brand-soft [.tpl-classic_&]:text-classic-brand"
+      class="bg-rd-accent-soft text-rd-accent transition-transform duration-300 group-hover:scale-105"
     />
     <UiStack gap="none" class="min-w-0 flex-1">
       <UiText
@@ -19,7 +19,7 @@
         weight="semibold"
         tone="inherit"
         :truncate="compact"
-        class="block text-text-primary transition-colors group-hover:text-text-accent [.tpl-classic_&]:text-classic-ink [.tpl-classic_&]:group-hover:text-classic-brand"
+        class="block text-rd-text transition-colors group-hover:text-rd-accent"
         data-testid="kb-article-title"
       >
         {{ article.title }}
@@ -28,8 +28,8 @@
         v-if="article.excerpt && !compact"
         :as="UiTextTag.Span"
         size="sm"
-        tone="subtle"
-        class="mt-0.5 line-clamp-2 block [.tpl-classic_&]:text-classic-muted"
+        tone="inherit"
+        class="mt-0.5 line-clamp-2 block text-rd-muted"
         data-testid="kb-article-excerpt"
       >
         {{ article.excerpt }}…
@@ -38,7 +38,7 @@
     <ChevronRight
       :size="18"
       :stroke-width="2"
-      class="shrink-0 text-text-muted transition-all duration-300 group-hover:translate-x-1 group-hover:text-text-accent"
+      class="shrink-0 text-rd-muted transition-all duration-300 group-hover:translate-x-1 group-hover:text-rd-accent"
     />
   </UiLink>
 </template>
@@ -47,8 +47,8 @@
 /**
  * Reusable article list row for the knowledgebase index, category and article pages.
  * Displays an icon tile, the title and the plain-text excerpt the backend lists, with an arrow that slides on hover;
- * `compact` drops the excerpt for a side list. Under the classic template the row is charcoal text on a neutral hover
- * with the brand colour for the icon and the hovered title.
+ * `compact` drops the excerpt for a side list. Colours are the shared redesign tokens: ink text on a soft surface hover,
+ * the accent for the icon and the hovered title.
  */
 
 import { ChevronRight, FileText } from 'lucide-vue-next'

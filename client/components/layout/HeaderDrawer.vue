@@ -174,7 +174,7 @@ const emit = defineEmits<{
 const activeKey = computed(() => activeHeaderKey(props.path, props.items))
 
 /** Look of every link row: a tall tap target with the bar's radius. */
-const ROW = 'flex min-h-[44px] items-center rounded-[10px] px-3 text-base font-medium transition-colors focus-visible:ring-classic-brand'
+const ROW = 'flex min-h-[44px] items-center rounded-[10px] px-3 text-base font-medium transition-colors focus-visible:ring-rd-accent'
 
 /** Translate function. */
 const { t } = useI18n()

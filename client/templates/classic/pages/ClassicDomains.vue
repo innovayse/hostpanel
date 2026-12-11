@@ -9,7 +9,7 @@
       testid="classic-domains-hero"
     >
       <UiStack gap="none" class="w-full lg:w-3/4">
-        <UiBlock as="span" class="sr-only" data-testid="classic-domains-title">{{ $t('domains.title') }} <UiBlock as="span" class="text-classic-brand">{{ $t('domains.titleHighlight') }}</UiBlock></UiBlock>
+        <UiBlock as="span" class="sr-only" data-testid="classic-domains-title">{{ $t('domains.title') }} <UiBlock as="span" class="text-rd-accent">{{ $t('domains.titleHighlight') }}</UiBlock></UiBlock>
         <!-- Tab switcher -->
         <UiStack direction="row" gap="sm" class="mb-4">
           <UiButton variant="bare" size="sm" class="rd-btn-brand rounded-full px-4" data-testid="classic-domains-tab-register">

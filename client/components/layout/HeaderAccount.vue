@@ -61,7 +61,7 @@
         :testid="`header-account-${link.key}`"
         @click="close"
       >
-        <component :is="link.icon" :size="16" :stroke-width="2" class="shrink-0 text-classic-muted" aria-hidden="true" />
+        <component :is="link.icon" :size="16" :stroke-width="2" class="shrink-0 text-rd-muted" aria-hidden="true" />
         <UiText :as="UiTextTag.Span" size="sm" tone="inherit" truncate>{{ link.label }}</UiText>
       </UiLink>
 

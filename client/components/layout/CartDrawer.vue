@@ -6,8 +6,8 @@
   >
     <template #header>
       <UiStack direction="row" align="center" gap="sm">
-        <UiStack direction="row" align="center" justify="center" gap="none" class="w-10 h-10 rounded-xl bg-primary-500/10 border border-primary-500/20 [html[data-template=classic]_&]:rounded-md [html[data-template=classic]_&]:border-classic-border [html[data-template=classic]_&]:bg-classic-brand-soft">
-          <ShoppingCart :size="20" class="text-primary-400 [html[data-template=classic]_&]:text-classic-brand" />
+        <UiStack direction="row" align="center" justify="center" gap="none" class="w-10 h-10 rounded-xl border border-rd-accent-edge bg-rd-accent-soft">
+          <ShoppingCart :size="20" class="text-rd-accent" />
         </UiStack>
         <UiStack gap="none">
           <UiHeading :level="UiHeadingLevel.H2" size="subsection" class="text-xl font-bold leading-tight">{{ $t('cart.title') }}</UiHeading>
@@ -45,8 +45,8 @@
         data-testid="cart-drawer-item"
       >
         <UiStack direction="row" gap="md">
-          <UiStack direction="row" align="center" justify="center" gap="none" class="w-12 h-12 flex-shrink-0 rounded-xl bg-status-cyan/10 border border-status-cyan/20 group-hover:scale-110 transition-transform [html[data-template=classic]_&]:rounded-md [html[data-template=classic]_&]:border-classic-border [html[data-template=classic]_&]:bg-classic-brand-soft [html[data-template=classic]_&]:group-hover:scale-100">
-            <Server :size="22" class="text-status-cyan [html[data-template=classic]_&]:text-classic-brand" />
+          <UiStack direction="row" align="center" justify="center" gap="none" class="w-12 h-12 flex-shrink-0 rounded-xl border border-rd-accent-edge bg-rd-accent-soft transition-transform group-hover:scale-105 motion-reduce:group-hover:scale-100">
+            <Server :size="22" class="text-rd-accent" />
           </UiStack>
           <UiStack gap="none" class="flex-1 min-w-0">
             <UiText weight="bold" truncate class="pr-6">{{ item.name }}</UiText>
@@ -79,7 +79,7 @@
           <CheckoutBundleSummary :name="bundleName" :offer="bundleOffer" :discount="bundleDiscount" />
           <UiStack direction="row" align="center" justify="between" gap="none" class="pt-2 border-t border-border">
             <UiText size="lg" weight="bold">{{ $t('cart.total') }}</UiText>
-            <UiGradientText class="text-3xl font-black bg-gradient-to-r from-status-cyan to-primary-400 [html[data-template=classic]_&]:bg-none [html[data-template=classic]_&]:text-classic-ink [html[data-template=classic]_&]:text-2xl [html[data-template=classic]_&]:font-bold" data-testid="cart-drawer-total">{{ totalLabel }}</UiGradientText>
+            <UiGradientText class="rd-grad-text font-display text-2xl font-bold tracking-tight" data-testid="cart-drawer-total">{{ totalLabel }}</UiGradientText>
           </UiStack>
         </UiStack>
 

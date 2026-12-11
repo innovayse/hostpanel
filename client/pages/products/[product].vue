@@ -20,7 +20,7 @@
     </CatalogProductDetail>
   </UiStack>
 
-  <UiStack v-else align="center" justify="center" class="min-h-[60dvh] bg-ui-page" data-testid="product-not-found">
+  <UiStack v-else align="center" justify="center" class="rd-page min-h-[60dvh]" data-testid="product-not-found">
     <!-- Not found -->
     <UiEmptyState :icon="Package" :title="$t('products.notFound')" :description="$t('products.notFoundDescription')">
       <UiButton variant="primary" :to="localePath(SITE_PRODUCTS_PATH)" icon="mdi:arrow-left" data-testid="product-back">

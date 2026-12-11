@@ -300,7 +300,7 @@ describe('ClassicDomains', () => {
 
     const highlight = wrapper.find('[data-testid="classic-domains-title"] span')
     expect(highlight.text()).toContain('domains.titleHighlight')
-    expect(highlight.classes()).toContain('text-classic-brand')
+    expect(highlight.classes()).toContain('text-rd-accent')
     expect(highlight.classes()).not.toContain('text-base')
   })
 

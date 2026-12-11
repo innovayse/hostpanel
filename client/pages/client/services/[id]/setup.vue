@@ -1,6 +1,6 @@
 <template>
-  <UiStack gap="lg" class="max-w-xl w-full mx-auto py-10 min-h-[60dvh] justify-center">
-    <UiCard v-if="pending || hasNoWizard" padding="xl" aria-busy="true" data-testid="setup-loading">
+  <UiStack gap="lg" class="max-w-xl w-full mx-auto py-6 sm:py-10 min-h-[60dvh] justify-center">
+    <UiCard v-if="pending || hasNoWizard" tone="bare" padding="xl" class="rd-card" aria-busy="true" data-testid="setup-loading">
       <UiSkeleton :lines="4" />
     </UiCard>
 

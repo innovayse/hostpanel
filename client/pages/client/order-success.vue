@@ -1,5 +1,5 @@
 <template>
-  <UiStack align="center" justify="center" class="min-h-[60dvh] px-4" data-testid="order-success">
+  <UiStack align="center" justify="center" class="min-h-[60dvh] px-4 py-10" data-testid="order-success">
     <!-- Confirmation card: an intrinsically small card, not page layout. -->
     <UiStack gap="lg" class="w-full max-w-md">
       <ClientOutcomePanel
@@ -11,7 +11,7 @@
       />
 
       <!-- Order details -->
-      <UiCard padding="md" data-testid="order-success-details">
+      <UiCard tone="bare" padding="lg" class="rd-card rd-gradient-border rd-rise shadow-[var(--rd-shadow-3)] [animation-delay:80ms]" data-testid="order-success-details">
         <UiStack gap="sm">
           <ClientSummaryRow :label="$t('checkout.success.orderNumber')" :value="orderNumber" testid="order-success-number" />
           <ClientSummaryRow :label="$t('checkout.success.status')">
@@ -28,10 +28,10 @@
       </UiCard>
 
       <!-- Where to go next -->
-      <UiStack gap="sm">
+      <UiStack gap="sm" class="rd-rise [animation-delay:160ms]">
         <UiButton
           v-if="domainName"
-          variant="primary"
+          :variant="digitalOnly ? 'primary' : 'secondary'"
           :to="localePath(CLIENT_DOMAINS_PATH)"
           size="lg"
           full-width
@@ -69,7 +69,7 @@ import { DomainOrderAction } from '~/types/domainorderaction'
 import { UiHeadingLevel } from '~/utils/ui/enums'
 import { formatCurrency } from '~/utils/formatCurrency'
 
-definePageMeta({ middleware: 'client-auth' })
+definePageMeta({ layout: 'client', middleware: 'client-auth' })
 
 /** What the page shows where a value is missing. */
 const DASH = '—'

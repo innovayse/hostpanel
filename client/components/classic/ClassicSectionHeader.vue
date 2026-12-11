@@ -1,12 +1,12 @@
 <template>
   <UiStack gap="xs" align="center" class="text-center" data-testid="classic-section-header">
-    <UiText v-if="eyebrow" :as="UiTextTag.Span" tone="inherit" size="sm" weight="bold" class="uppercase tracking-widest text-classic-brand" data-testid="classic-section-header-eyebrow">
+    <UiText v-if="eyebrow" :as="UiTextTag.Span" tone="inherit" size="sm" weight="bold" class="rd-eyebrow !text-rd-accent" data-testid="classic-section-header-eyebrow">
       {{ eyebrow }}
     </UiText>
-    <UiHeading :level="2" size="bare" class="text-3xl md:text-4xl font-bold tracking-tight text-classic-ink" data-testid="classic-section-header-title">
+    <UiHeading :level="2" size="bare" class="font-display text-3xl md:text-4xl font-bold tracking-tight text-rd-text" data-testid="classic-section-header-title">
       {{ title }}
     </UiHeading>
-    <UiText v-if="subtitle" tone="inherit" size="lg" class="max-w-[75ch] text-classic-muted" data-testid="classic-section-header-subtitle">
+    <UiText v-if="subtitle" tone="inherit" size="lg" class="max-w-[75ch] text-rd-muted" data-testid="classic-section-header-subtitle">
       {{ subtitle }}
     </UiText>
   </UiStack>
@@ -16,9 +16,8 @@
 /**
  * ClassicSectionHeader: the heading block every classic home section opens with.
  *
- * A small brand-coloured label, a solid charcoal title and a muted lead line, all centred. There
- * is no pill, no highlighted word and no motion: the classic template reads as a plain, trusted
- * hosting site. Spacing below it is the caller's (`class="mb-12"`).
+ * A small accent eyebrow, a display title and a muted lead line, all centred, on the redesigned
+ * tokens. Spacing below it is the caller's (`class="mb-12"`).
  */
 import { UiTextTag } from '~/utils/ui/enums'
 

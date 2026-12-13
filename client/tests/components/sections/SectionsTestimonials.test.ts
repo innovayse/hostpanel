@@ -110,14 +110,14 @@ describe('SectionsTestimonials', () => {
   it('draws as many stars as the rating', async () => {
     const wrapper = await mountSection()
 
-    expect(wrapper.find('[data-testid="testimonial-1"]').findAll('svg.text-classic-brand')).toHaveLength(5)
-    expect(wrapper.find('[data-testid="testimonial-2"]').findAll('svg.text-classic-brand')).toHaveLength(3)
+    expect(wrapper.find('[data-testid="testimonial-1"]').findAll('svg.text-rd-accent')).toHaveLength(5)
+    expect(wrapper.find('[data-testid="testimonial-2"]').findAll('svg.text-rd-accent')).toHaveLength(3)
   })
 
-  it('draws the quote on a flat classic card with no gradient', async () => {
+  it('draws the quote on the redesigned card with no gradient', async () => {
     const slide = (await mountSection()).find('[data-testid="testimonial-1"]')
 
-    expect(slide.classes()).toContain('bg-classic-surface')
+    expect(slide.classes()).toContain('rd-card')
     expect(slide.classes().some((name) => name.includes('gradient') || name.startsWith('dark:from-'))).toBe(false)
   })
 

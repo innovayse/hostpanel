@@ -15,14 +15,16 @@ import { enableSlides, resetStub, setPortalSetting, waitForHydration } from './s
 const LIGHT_LUMINANCE = 128
 
 /**
- * Average of the red, green and blue channels of a computed `rgb()` / `rgba()` colour.
+ * Average of the red, green and blue channels of a computed `rgb()` / `rgba()` colour, or of a `color(srgb r g b)`
+ * colour (what `color-mix()` computes to), whose channels run from 0 to 1.
  *
  * @param colour The computed colour string.
  * @returns The channel average, 0 for black and 255 for white.
  */
 const luminance = (colour: string): number => {
-  const channels = (colour.match(/\d+(\.\d+)?/g) ?? []).slice(0, 3).map(Number)
-  return channels.reduce((sum, channel) => sum + channel, 0) / 3
+  const scale = colour.startsWith('color(srgb') ? 255 : 1
+  const channels = (colour.match(/\d*\.?\d+/g) ?? []).slice(0, 3).map(Number)
+  return channels.reduce((sum, channel) => sum + channel * scale, 0) / 3
 }
 
 // This flow is about the consent card that every new visitor sees, so no choice is pre-made.

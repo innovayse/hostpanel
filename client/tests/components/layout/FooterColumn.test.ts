@@ -32,7 +32,7 @@ describe('LayoutFooterColumn', () => {
   it('colours the links from the classic tokens', () => {
     const link = mountWithKit(LayoutFooterColumn, { props }).find('[data-testid="footer-support-faq"]')
 
-    expect(link.classes()).toEqual(expect.arrayContaining(['text-classic-muted', 'hover:text-classic-brand']))
+    expect(link.classes()).toEqual(expect.arrayContaining(['text-rd-muted', 'hover:text-rd-accent']))
   })
 
   it('exposes the column as a test hook', () => {

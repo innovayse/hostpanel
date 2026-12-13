@@ -28,7 +28,7 @@ describe('UiFooterLink', () => {
   it.each([
     [UiFooterLinkVariant.Aurora, 'text-mut', 'hover:text-ac1', 'focus-visible:text-ac1'],
     [UiFooterLinkVariant.Nova, 'text-nova-muted', 'hover:text-nova-brand', 'focus-visible:text-nova-brand'],
-    [UiFooterLinkVariant.Classic, 'text-classic-muted', 'hover:text-classic-brand', 'focus-visible:text-classic-brand'],
+    [UiFooterLinkVariant.Classic, 'text-rd-muted', 'hover:text-rd-accent', 'focus-visible:text-rd-accent'],
   ])('uses the %s theme tokens for rest, hover and focus', (variant, rest, hover, focus) => {
     const classes = mountWithKit(UiFooterLink, { props: { href: '/x', variant } }).classes()
 
@@ -38,7 +38,7 @@ describe('UiFooterLink', () => {
   it('colours the classic variant from the theme tokens only, so one class pair serves both modes', () => {
     const classes = mountWithKit(UiFooterLink, { props: { href: '/x', variant: UiFooterLinkVariant.Classic } }).classes()
 
-    expect(classes).toEqual(expect.arrayContaining(['text-classic-muted', 'focus-visible:ring-classic-brand']))
+    expect(classes).toEqual(expect.arrayContaining(['text-rd-muted', 'focus-visible:ring-rd-accent']))
     expect(classes.some((name) => name.startsWith('dark:'))).toBe(false)
   })
 

@@ -1,5 +1,5 @@
 <template>
-  <UiSection :contained="false" padding="lg" class="bg-classic-surface border-y border-classic-border" data-testid="sections-why-choose-us">
+  <UiSection :contained="false" padding="lg" class="bg-rd-surface/60 border-y border-rd-line" data-testid="sections-why-choose-us">
     <UiContainer>
       <ClassicSectionHeader
         class="mb-12"
@@ -19,8 +19,8 @@
         >
           <UiStack gap="sm">
             <ClassicIconTile :icon="advantage.icon" />
-            <UiHeading :level="3" size="bare" class="text-lg font-semibold text-classic-ink">{{ advantage.title }}</UiHeading>
-            <UiText tone="inherit" size="sm" class="leading-relaxed text-classic-muted">{{ advantage.description }}</UiText>
+            <UiHeading :level="3" size="bare" class="text-lg font-semibold text-rd-text">{{ advantage.title }}</UiHeading>
+            <UiText tone="inherit" size="sm" class="leading-relaxed text-rd-muted">{{ advantage.description }}</UiText>
           </UiStack>
         </ClassicCard>
       </UiGrid>

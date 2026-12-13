@@ -21,7 +21,7 @@
           :to="localePath(SITE_HOME_PATH)"
           tone="inherit"
           :underline="false"
-          class="flex min-w-0 shrink-0 items-center gap-2.5 rounded-lg text-rd-text focus-visible:ring-classic-brand"
+          class="flex min-w-0 shrink-0 items-center gap-2.5 rounded-lg text-rd-text focus-visible:ring-rd-accent"
           testid="layout-logo"
         >
           <!-- Logo image cap: intrinsically small UI, not page layout. -->

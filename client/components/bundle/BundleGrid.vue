@@ -1,5 +1,5 @@
 <template>
-  <UiSection v-if="bundles.length > 0" padding="lg" class="bg-ui-page" data-testid="bundle-grid">
+  <UiSection v-if="bundles.length > 0" padding="lg" class="bg-transparent" data-testid="bundle-grid">
     <UiStack gap="sm" class="mb-10 text-center">
       <UiHeading :level="2" size="section">{{ $t('bundles.title') }}</UiHeading>
       <UiText tone="muted">{{ $t('bundles.subtitle') }}</UiText>

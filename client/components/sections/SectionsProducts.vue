@@ -1,5 +1,5 @@
 <template>
-  <UiSection :id="HomeSectionId.Services" :contained="false" padding="lg" :class="[HOME_SECTION_SCROLL_MARGIN_CLASS, 'bg-classic-page']" data-testid="sections-products">
+  <UiSection :id="HomeSectionId.Services" :contained="false" padding="lg" :class="[HOME_SECTION_SCROLL_MARGIN_CLASS, 'bg-transparent']" data-testid="sections-products">
     <UiContainer>
       <ClassicSectionHeader
         class="mb-12"

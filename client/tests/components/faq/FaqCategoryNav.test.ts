@@ -45,15 +45,15 @@ describe('FaqCategoryNav', () => {
     expect(other).not.toContain('rd-btn-brand')
   })
 
-  it('adds the classic chip look to every link, aurora keeping the kit buttons', () => {
+  it('draws every other link as an rd-chip, with no template-scoped classes', () => {
     const wrapper = mountWithKit(FaqCategoryNav, { props: { active: FaqCategory.Products, showAll: true } })
 
     const active = wrapper.find('[data-testid="faq-category-products"]').classes()
     const other = wrapper.find('[data-testid="faq-category-general"]').classes()
-    expect(active).toContain('[.tpl-classic_&]:bg-classic-fill')
-    expect(other).toContain('[.tpl-classic_&]:bg-classic-surface')
-    expect(other).not.toContain('[.tpl-classic_&]:bg-classic-fill')
-    expect(wrapper.find('[data-testid="faq-category-all"]').classes()).toContain('[.tpl-classic_&]:border-classic-border-strong')
     expect(active).toContain('rd-btn-brand')
+    expect(active).not.toContain('rd-chip')
+    expect(other).toContain('rd-chip')
+    expect(wrapper.find('[data-testid="faq-category-all"]').classes()).toContain('rd-chip')
+    expect(wrapper.html()).not.toContain('tpl-classic')
   })
 })

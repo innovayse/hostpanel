@@ -34,7 +34,7 @@
                 <UiTile
                   :icon="Building2"
                   size="xl"
-                  class="border border-primary-500/20 bg-primary-500/10 text-text-accent [.tpl-classic_&]:rounded-md [.tpl-classic_&]:border [.tpl-classic_&]:border-classic-border [.tpl-classic_&]:bg-classic-brand-soft [.tpl-classic_&]:text-classic-brand"
+                  class="border border-rd-accent-edge bg-rd-accent-soft text-rd-accent"
                 />
                 <UiStack gap="none">
                   <UiHeading :level="3" class="mb-1">
@@ -62,13 +62,13 @@
                   :href="`mailto:${contactEmail}`"
                   tone="inherit"
                   :underline="false"
-                  class="group flex items-center gap-3 rounded-lg p-3 hover:bg-surface-row hover:[.tpl-classic_&]:bg-classic-surface-2"
+                  class="group flex items-center gap-3 rounded-lg p-3 transition-colors hover:bg-rd-surface-2"
                   testid="contact-email-link"
                 >
                   <UiTile
                     :icon="Mail"
                     size="xl"
-                    class="bg-primary-500/20 text-text-accent [.tpl-classic_&]:rounded-md [.tpl-classic_&]:border [.tpl-classic_&]:border-classic-border [.tpl-classic_&]:bg-classic-brand-soft [.tpl-classic_&]:text-classic-brand"
+                    class="border border-rd-accent-edge bg-rd-accent-soft text-rd-accent"
                   />
                   <UiStack gap="none">
                     <UiText :as="UiTextTag.Span" size="xs" tone="muted">
@@ -78,7 +78,7 @@
                       :as="UiTextTag.Span"
                       size="sm"
                       weight="semibold"
-                      class="transition-colors group-hover:text-text-accent group-hover:[.tpl-classic_&]:text-classic-brand"
+                      class="transition-colors group-hover:text-rd-accent"
                     >
                       {{ contactEmail }}
                     </UiText>
@@ -91,13 +91,13 @@
                   :href="`tel:${contactPhoneLink}`"
                   tone="inherit"
                   :underline="false"
-                  class="group flex items-center gap-3 rounded-lg p-3 hover:bg-surface-row hover:[.tpl-classic_&]:bg-classic-surface-2"
+                  class="group flex items-center gap-3 rounded-lg p-3 transition-colors hover:bg-rd-surface-2"
                   testid="contact-phone-link"
                 >
                   <UiTile
                     :icon="Phone"
                     size="xl"
-                    class="bg-secondary-500/20 text-accent-secondary [.tpl-classic_&]:rounded-md [.tpl-classic_&]:border [.tpl-classic_&]:border-classic-border [.tpl-classic_&]:bg-classic-brand-soft [.tpl-classic_&]:text-classic-brand"
+                    class="border border-rd-accent-edge bg-rd-accent-soft text-rd-accent"
                   />
                   <UiStack gap="none">
                     <UiText :as="UiTextTag.Span" size="xs" tone="muted">
@@ -107,7 +107,7 @@
                       :as="UiTextTag.Span"
                       size="sm"
                       weight="semibold"
-                      class="transition-colors group-hover:text-accent-secondary group-hover:[.tpl-classic_&]:text-classic-brand"
+                      class="transition-colors group-hover:text-rd-accent"
                     >
                       {{ contactPhone }}
                     </UiText>
@@ -126,7 +126,7 @@
                   <UiTile
                     :icon="Clock"
                     size="xl"
-                    class="bg-status-cyan/20 text-status-cyan [.tpl-classic_&]:rounded-md [.tpl-classic_&]:border [.tpl-classic_&]:border-classic-border [.tpl-classic_&]:bg-classic-brand-soft [.tpl-classic_&]:text-classic-brand"
+                    class="border border-rd-accent-edge bg-rd-accent-soft text-rd-accent"
                   />
                   <UiStack gap="none">
                     <UiText :as="UiTextTag.Span" size="xs" tone="muted">

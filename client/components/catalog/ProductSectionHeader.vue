@@ -3,7 +3,7 @@
     <UiHeading
       :level="UiHeadingLevel.H2"
       size="bare"
-      class="text-3xl font-bold tracking-tight text-text-primary md:text-4xl [.tpl-classic_&]:text-classic-ink"
+      class="text-3xl font-bold tracking-tight text-rd-text md:text-4xl"
       data-testid="product-section-title"
     >
       {{ title }}
@@ -11,8 +11,8 @@
     <UiText
       v-if="subtitle"
       size="lg"
-      tone="muted"
-      class="max-w-[75ch] [.tpl-classic_&]:text-classic-muted"
+      tone="inherit"
+      class="max-w-[75ch] text-rd-muted"
       data-testid="product-section-subtitle"
     >
       {{ subtitle }}

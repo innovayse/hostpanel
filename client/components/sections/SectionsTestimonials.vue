@@ -1,5 +1,5 @@
 <template>
-  <UiSection v-if="testimonials.length" :contained="false" padding="lg" class="bg-classic-surface border-y border-classic-border" data-testid="sections-testimonials">
+  <UiSection v-if="testimonials.length" :contained="false" padding="lg" class="bg-rd-surface/60 border-y border-rd-line" data-testid="sections-testimonials">
     <UiContainer>
       <ClassicSectionHeader
         class="mb-10"
@@ -33,21 +33,21 @@
                       :size="16"
                       :stroke-width="2"
                       fill="currentColor"
-                      class="text-classic-brand"
+                      class="text-rd-accent"
                     />
                   </UiStack>
 
-                  <UiText tone="inherit" class="text-base leading-relaxed text-classic-ink">"{{ testimonial.quote }}"</UiText>
+                  <UiText tone="inherit" class="text-base leading-relaxed text-rd-text">"{{ testimonial.quote }}"</UiText>
 
                   <!-- Author -->
-                  <UiStack direction="row" align="center" gap="sm" class="border-t border-classic-border pt-4">
-                    <UiStack align="center" justify="center" gap="none" class="h-10 w-10 shrink-0 rounded-full bg-classic-brand-soft text-xs font-bold text-classic-brand">
+                  <UiStack direction="row" align="center" gap="sm" class="border-t border-rd-line pt-4">
+                    <UiStack align="center" justify="center" gap="none" class="h-10 w-10 shrink-0 rounded-full bg-rd-accent-soft text-xs font-bold text-rd-accent">
                       {{ getInitials(testimonial.name) }}
                     </UiStack>
                     <UiStack gap="none">
-                      <UiText tone="inherit" weight="semibold" class="text-classic-ink">{{ testimonial.name }}</UiText>
-                      <UiText v-if="testimonial.role" tone="inherit" size="xs" class="text-classic-muted">{{ testimonial.role }}</UiText>
-                      <UiText v-if="testimonial.company" tone="inherit" size="xs" class="text-classic-muted">{{ testimonial.company }}</UiText>
+                      <UiText tone="inherit" weight="semibold" class="text-rd-text">{{ testimonial.name }}</UiText>
+                      <UiText v-if="testimonial.role" tone="inherit" size="xs" class="text-rd-muted">{{ testimonial.role }}</UiText>
+                      <UiText v-if="testimonial.company" tone="inherit" size="xs" class="text-rd-muted">{{ testimonial.company }}</UiText>
                     </UiStack>
                   </UiStack>
                 </UiStack>
@@ -67,7 +67,7 @@
           </template>
         </ClientOnly>
 
-        <UiText size="sm" tone="inherit" class="text-center mt-6 text-classic-muted">{{ $t('testimonials.hint') }}</UiText>
+        <UiText size="sm" tone="inherit" class="text-center mt-6 text-rd-muted">{{ $t('testimonials.hint') }}</UiText>
       </UiBlock>
     </UiContainer>
   </UiSection>

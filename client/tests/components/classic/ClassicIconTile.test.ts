@@ -12,10 +12,10 @@ describe('ClassicIconTile', () => {
     expect(wrapper.find('[data-icon="mdi:lock-check"]').exists()).toBe(true)
   })
 
-  it('uses the soft brand tint and the solid brand colour, with no accent variable or glow', () => {
+  it('uses the soft accent tint and the accent colour, with no glow', () => {
     const wrapper = mountWithKit(ClassicIconTile, { props: { icon: 'mdi:web' } })
 
-    expect(wrapper.classes()).toEqual(expect.arrayContaining(['bg-classic-brand-soft', 'text-classic-brand']))
-    expect(wrapper.html()).not.toMatch(/--accent|shadow-\[/)
+    expect(wrapper.classes()).toEqual(expect.arrayContaining(['bg-rd-accent-soft', 'text-rd-accent']))
+    expect(wrapper.html()).not.toMatch(/shadow-\[/)
   })
 })

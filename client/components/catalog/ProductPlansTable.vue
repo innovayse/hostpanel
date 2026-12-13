@@ -4,15 +4,15 @@
       <UiTableRow :hoverable="false">
         <UiTableTh class="min-w-[160px]">{{ $t('hosting.comparison.feature') }}</UiTableTh>
         <UiTableTh v-for="plan in plans" :key="plan.id" align="center" class="min-w-[120px]">
-          <UiText size="sm" tone="inherit" weight="semibold" class="normal-case text-text-primary [.tpl-classic_&]:text-classic-ink">
+          <UiText size="sm" tone="inherit" weight="semibold" class="normal-case text-rd-text">
             {{ plan.tier }}
           </UiText>
           <UiText
             v-if="priceFor(plan)"
             size="xs"
-            tone="muted"
+            tone="inherit"
             weight="medium"
-            class="mt-1 normal-case tabular-nums [.tpl-classic_&]:text-classic-muted"
+            class="mt-1 normal-case tabular-nums text-rd-muted"
           >
             {{ priceFor(plan) }}
           </UiText>
@@ -23,14 +23,14 @@
     <UiTableBody>
       <!-- One row per specification line, aligned by the shared comparisonRows logic. -->
       <UiTableRow v-for="row in rows" :key="row.label" group :data-testid="`product-compare-row-${row.label}`">
-        <UiTableTd class="font-medium text-text-muted [.tpl-classic_&]:text-classic-muted">
+        <UiTableTd class="font-medium text-rd-muted">
           {{ row.label }}
         </UiTableTd>
         <UiTableTd
           v-for="(value, index) in row.values"
           :key="`${row.label}-${plans[index]?.id ?? index}`"
           align="center"
-          :class="value ? 'text-text-primary [.tpl-classic_&]:text-classic-ink' : 'text-text-muted [.tpl-classic_&]:text-classic-muted'"
+          :class="value ? 'text-rd-text' : 'text-rd-muted'"
         >
           <!-- A plan that does not carry this line reads as absent, not as zero. -->
           {{ value || $t('hosting.comparison.notIncluded') }}

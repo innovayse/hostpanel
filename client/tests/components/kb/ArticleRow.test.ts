@@ -38,12 +38,12 @@ describe('ArticleRow', () => {
     expect(wrapper.find('[data-testid="kb-article-excerpt"]').exists()).toBe(false)
   })
 
-  it('carries the classic look through template-scoped classes and keeps the kit look otherwise', () => {
+  it('paints the row with the shared redesign tokens, no template-scoped classes', () => {
     const wrapper = mountWithKit(ArticleRow, { props: { article: { id: 7, title: 'T', excerpt: 'E', category: 'Account' } } })
 
-    expect(wrapper.classes()).toContain('[.tpl-classic_&]:hover:bg-classic-surface-2')
-    expect(wrapper.classes()).toContain('hover:bg-surface-hover')
-    expect(wrapper.find('[data-testid="kb-article-title"]').classes()).toContain('[.tpl-classic_&]:text-classic-ink')
-    expect(wrapper.find('[data-testid="kb-article-excerpt"]').classes()).toContain('[.tpl-classic_&]:text-classic-muted')
+    expect(wrapper.classes()).toContain('hover:bg-rd-surface-2')
+    expect(wrapper.find('[data-testid="kb-article-title"]').classes()).toContain('text-rd-text')
+    expect(wrapper.find('[data-testid="kb-article-excerpt"]').classes()).toContain('text-rd-muted')
+    expect(wrapper.html()).not.toContain('tpl-classic')
   })
 })

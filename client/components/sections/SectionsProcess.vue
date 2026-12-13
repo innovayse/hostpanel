@@ -1,5 +1,5 @@
 <template>
-  <UiSection :id="HomeSectionId.Process" :contained="false" padding="lg" :class="[HOME_SECTION_SCROLL_MARGIN_CLASS, 'bg-classic-page']" data-testid="sections-process">
+  <UiSection :id="HomeSectionId.Process" :contained="false" padding="lg" :class="[HOME_SECTION_SCROLL_MARGIN_CLASS, 'bg-transparent']" data-testid="sections-process">
     <UiContainer>
       <ClassicSectionHeader
         class="mb-12"
@@ -13,16 +13,16 @@
         <ClassicCard
           v-for="step in processSteps"
           :key="step.id"
-          class="h-full border-t-4 !border-t-classic-brand"
+          class="h-full border-t-4 !border-t-rd-accent"
           :data-testid="`process-step-${step.id}`"
         >
           <UiStack gap="sm">
             <UiStack direction="row" align="center" justify="between" gap="sm">
               <ClassicIconTile :icon="step.icon" />
-              <UiText :as="UiTextTag.Span" tone="inherit" weight="bold" class="text-3xl tabular-nums text-classic-brand">{{ String(step.order).padStart(2, '0') }}</UiText>
+              <UiText :as="UiTextTag.Span" tone="inherit" weight="bold" class="text-3xl tabular-nums rd-grad-text">{{ String(step.order).padStart(2, '0') }}</UiText>
             </UiStack>
-            <UiHeading :level="3" size="bare" class="text-lg font-semibold text-classic-ink">{{ step.title }}</UiHeading>
-            <UiText tone="inherit" size="sm" class="leading-relaxed text-classic-muted">{{ step.description }}</UiText>
+            <UiHeading :level="3" size="bare" class="text-lg font-semibold text-rd-text">{{ step.title }}</UiHeading>
+            <UiText tone="inherit" size="sm" class="leading-relaxed text-rd-muted">{{ step.description }}</UiText>
           </UiStack>
         </ClassicCard>
       </UiGrid>

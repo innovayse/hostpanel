@@ -4,7 +4,7 @@
     <UiStack
       gap="none"
       aria-hidden="true"
-      class="legal-progress pointer-events-none fixed inset-x-0 top-0 z-50 h-[3px] origin-left [.tpl-classic_&]:hidden"
+      class="legal-progress pointer-events-none fixed inset-x-0 top-0 z-50 h-[3px] origin-left"
       :style="{ transform: `scaleX(${progress})` }"
       data-testid="legal-progress"
     />
@@ -46,7 +46,7 @@
             tone="muted"
             :underline="false"
             class="legal-toc-link rounded-lg border-l-2 py-1.5 pl-3 text-sm leading-snug transition-colors duration-200"
-            :class="activeId === section.id ? 'is-active border-primary-500 font-medium text-primary-700 dark:text-primary-300' : 'border-transparent'"
+            :class="activeId === section.id ? 'is-active border-rd-accent font-medium text-rd-accent' : 'border-transparent'"
             :aria-current="activeId === section.id ? 'location' : undefined"
             :testid="`legal-toc-${section.id}`"
           >
@@ -61,13 +61,13 @@
           :key="section.id"
           gap="md"
           :data-testid="`legal-section-${section.id}`"
-          class="legal-section scroll-mt-24 rounded-2xl border border-transparent p-0 transition-[background-color,border-color,box-shadow] duration-300 md:p-6 animate-reveal-up motion-reduce:animate-none [.tpl-classic_&]:animate-none [.tpl-classic_&]:border-t [.tpl-classic_&]:border-classic-border [.tpl-classic_&]:pt-8 first:[.tpl-classic_&]:border-t-0 first:[.tpl-classic_&]:pt-0"
+          class="legal-section scroll-mt-24 rounded-2xl border border-transparent p-0 transition-[background-color,border-color,box-shadow] duration-300 md:p-6 animate-reveal-up motion-reduce:animate-none"
           :class="[revealDelay(Math.min(index, 4) * 100), { 'is-current': activeId === section.id }]"
         >
           <UiStack direction="row" align="center" gap="md">
             <UiTile
               size="xl"
-              class="legal-marker border border-primary-500/20 bg-primary-500/10 text-primary-700 dark:text-primary-300 [.tpl-classic_&]:rounded-md [.tpl-classic_&]:border-classic-border [.tpl-classic_&]:bg-classic-brand-soft [.tpl-classic_&]:text-classic-brand"
+              class="legal-marker border border-rd-accent-edge bg-rd-accent-soft text-rd-accent"
               data-testid="legal-section-marker"
             >
               <Icon v-if="section.icon" :name="section.icon" size="22" />
@@ -108,7 +108,9 @@
             <UiCard
               v-for="(card, cardIndex) in section.cards"
               :key="`card-${cardIndex}`"
+              tone="bare"
               padding="md"
+              class="rd-card"
               data-testid="legal-section-card"
             >
               <UiHeading :level="3" class="mb-2">
@@ -140,7 +142,7 @@
           v-if="contactTitle"
           padding="xl"
           data-testid="legal-contact"
-          class="rd-hero animate-reveal-up motion-reduce:animate-none [.tpl-classic_&]:animate-none [.tpl-classic_&]:rounded-lg [.tpl-classic_&]:border-classic-border [.tpl-classic_&]:bg-classic-surface-2 [.tpl-classic_&]:shadow-none"
+          class="rd-hero animate-reveal-up motion-reduce:animate-none"
           :class="revealDelay(200)"
         >
           <UiHeading :level="3" size="section" class="mb-4">
@@ -181,10 +183,8 @@
  *
  * Reading aids: a thin brand progress line at the top of the window fills as the reader scrolls,
  * the section in view is tinted and its entry in the table of contents is marked (`aria-current`),
- * and the closing contact card carries the brand glow of the hero.
- *
- * Under the classic template (the `tpl-classic` root class) the sections are ruled blocks with a
- * square brand-tint marker, the contact card is a flat neutral panel and the progress line is hidden.
+ * and the closing contact card carries the brand glow of the hero. Colours are the shared redesign
+ * tokens (`rd-*`), the same in every template.
  */
 
 import { revealDelay } from '~/utils/reveal'

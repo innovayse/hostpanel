@@ -1,72 +1,110 @@
 <template>
-  <UiSection padding="lg" data-testid="announcement-page">
-    <UiStack class="w-full" gap="lg">
-      <!-- Back link -->
-      <UiLink
-        :to="localePath(SITE_ANNOUNCEMENTS_PATH)"
-        tone="muted"
-        :underline="false"
-        class="inline-flex items-center gap-2 self-start text-sm"
-        :title="t('announcements.backToList')"
-        :aria-label="t('announcements.backToList')"
-        testid="announcement-back"
-      >
-        <ArrowLeft :size="15" :stroke-width="2" />
-        {{ t('common.back') }}
-      </UiLink>
-
-      <!-- Loading -->
-      <UiStack v-if="pending" gap="md" data-testid="announcement-loading">
-        <UiSkeleton shape="block" class="h-8 w-2/3" />
-        <UiSkeleton class="w-1/4" />
-        <UiSkeleton :lines="6" class="mt-8" />
+  <UiStack gap="none" data-testid="announcement-page">
+    <!-- Loading -->
+    <UiSection v-if="pending" padding="sm" data-testid="announcement-loading">
+      <UiStack gap="lg" class="w-full">
+        <UiCard padding="xl">
+          <UiStack gap="md">
+            <UiSkeleton class="!w-1/3" />
+            <UiSkeleton shape="block" class="h-10" width="three-quarters" />
+            <UiSkeleton class="!w-1/4" />
+          </UiStack>
+        </UiCard>
+        <UiCard padding="xl">
+          <UiSkeleton :lines="8" />
+        </UiCard>
       </UiStack>
+    </UiSection>
 
-      <!-- Content -->
-      <UiStack v-else-if="item" :as="UiStackTag.Article" gap="lg">
-        <!-- Date -->
-        <UiText
-          :as="UiTextTag.Span"
-          size="xs"
-          tone="muted"
-          class="flex items-center gap-2"
-          data-testid="announcement-date"
-        >
+    <!-- Content -->
+    <KbArticleLayout
+      v-else-if="item"
+      :title="item.title"
+      :html="item.content"
+      :breadcrumbs="breadcrumbs"
+      testid="announcement-article"
+      heading-testid="announcement-heading"
+    >
+      <template #mark>
+        <KbDateBadge :date="item.publishedAt" large />
+      </template>
+      <template #meta>
+        <UiBadge v-if="fresh" variant="primary" size="sm" rounded class="gap-1.5" data-testid="announcement-new">
+          <UiLiveDot :tone="UiTone.Primary" />
+          {{ t('rdSupport.announcements.new') }}
+        </UiBadge>
+        <UiText :as="UiTextTag.Span" class="rd-chip !min-h-[28px] !text-xs" data-testid="announcement-date">
           <Calendar :size="13" :stroke-width="2" />
           {{ t('announcements.published') }}: {{ formatDate(item.publishedAt, locale) }}
         </UiText>
+      </template>
 
-        <!-- Title -->
-        <UiHeading :level="1" data-testid="announcement-heading">
-          {{ item.title }}
-        </UiHeading>
+      <template #after>
+        <UiButton
+          :to="localePath(SITE_ANNOUNCEMENTS_PATH)"
+          variant="ghost"
+          class="self-start"
+          :hint="t('announcements.backToList')"
+          data-testid="announcement-back"
+        >
+          <ArrowLeft :size="16" :stroke-width="2" class="mr-2" />
+          {{ t('common.back') }}
+        </UiButton>
+      </template>
 
-        <UiDivider />
-
-        <!-- Body (HTML from the API, rebuilt from an allow-list of tags) -->
-        <UiRichText :html="item.content" />
-      </UiStack>
-    </UiStack>
-  </UiSection>
+      <template #aside>
+        <UiCard v-if="others.length" padding="none" class="overflow-hidden" data-testid="announcement-others">
+          <UiText :as="UiTextTag.Span" class="rd-eyebrow block px-5 pb-2 pt-5">
+            {{ t('rdSupport.announcements.more') }}
+          </UiText>
+          <UiStack gap="none" class="divide-y divide-border-subtle pb-2">
+            <UiLink
+              v-for="other in others"
+              :key="other.id"
+              :to="localePath(siteAnnouncementPath(other.id))"
+              tone="inherit"
+              :underline="false"
+              class="group block px-5 py-3 !opacity-100 transition-colors hover:bg-surface-hover"
+              :testid="`announcement-other-${other.id}`"
+            >
+              <UiText size="xs" tone="subtle">{{ formatDate(other.publishedAt, locale) }}</UiText>
+              <UiText size="sm" weight="medium" class="line-clamp-2 transition-colors group-hover:text-text-accent">
+                {{ other.title }}
+              </UiText>
+            </UiLink>
+          </UiStack>
+        </UiCard>
+      </template>
+    </KbArticleLayout>
+  </UiStack>
 </template>
 
 <script setup lang="ts">
 /**
  * Public announcement detail page.
- * Loads a single announcement by id from the public detail endpoint and renders the full HTML body.
+ * Loads a single announcement by id from the public detail endpoint and renders the full HTML body in the shared
+ * reading layout (date leaf, breadcrumbs, read time, table of contents, other announcements when the list is known).
  * An announcement that does not exist or is not published is a real 404; a read that fails any
  * other way keeps the upstream status (502 without an answer).
  */
 
 import { ArrowLeft, Calendar } from 'lucide-vue-next'
+import KbArticleLayout from '~/components/kb/ArticleLayout.vue'
+import KbDateBadge from '~/components/kb/DateBadge.vue'
 import { useContentStore } from '~/stores/content'
 import { SeoPageType } from '~/types/seopagetype'
 import { formatDate } from '~/utils/formatDate'
 import { pageLoadError } from '~/utils/pageLoadError'
 import { detailTitle, plainDescription } from '~/utils/seoTitle'
-import { SITE_ANNOUNCEMENTS_PATH } from '~/constants/siteRoutes'
+import { SITE_ANNOUNCEMENTS_PATH, siteAnnouncementPath } from '~/constants/siteRoutes'
 import type { PublishedAnnouncement } from '~/types/publishedannouncement'
-import { UiStackTag, UiTextTag } from '~/utils/ui/enums'
+import { UiTextTag, UiTone } from '~/utils/ui/enums'
+
+/** How long a post counts as new, in milliseconds (14 days). */
+const FRESH_MS = 14 * 24 * 60 * 60 * 1000
+
+/** How many other announcements the side column lists. */
+const OTHERS_LIMIT = 4
 
 /** The reader's language, so the publication date is written the way they read dates. */
 const { t, locale } = useI18n()
@@ -96,6 +134,23 @@ const item = computed<PublishedAnnouncement | null>(() => content.announcementFo
 if (!pending.value && !item.value) {
   throw pageLoadError(content.errorStatus, 'Announcement not found')
 }
+
+/** Whether the announcement was published within the last fortnight. */
+const fresh = computed(() => {
+  const published = item.value ? new Date(item.value.publishedAt).getTime() : Number.NaN
+  return !Number.isNaN(published) && Date.now() - published < FRESH_MS
+})
+
+/** The trail above the title: the announcements list, then this one. */
+const breadcrumbs = computed(() => [
+  { label: t('announcements.title'), to: localePath(SITE_ANNOUNCEMENTS_PATH) },
+  { label: item.value?.title ?? '' },
+])
+
+/** Other announcements the store already holds (from the list page), newest first; empty on a direct visit. */
+const others = computed(() => content.announcements
+  .filter(other => String(other.id) !== String(route.params.id))
+  .slice(0, OTHERS_LIMIT))
 
 // Head tags follow the announcement, so a new one or a language change never leaves stale tags.
 /** The canonical URL of this announcement in the active language. */

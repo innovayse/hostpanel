@@ -507,6 +507,44 @@ class JailEnrolTests(AgentTestCase):
         self.assertEqual(len(cp), 1, "a jail built before an extra was added gets it on the next key")
         self.assertEqual(cp[0][4:], [later], "only the extra the jail lacks is copied")
 
+    def ensure_website(self):
+        """ensure-website with the provider helper stood in by a successful one."""
+        original = agent.run_ops_helper
+        agent.run_ops_helper = lambda request, config: {"changed": True}
+        try:
+            return self.call(op="ensure-website", account="alice", hostname="app.example.com", docroot="public_html")
+        finally:
+            agent.run_ops_helper = original
+
+    def test_ensure_website_brings_a_php_cli_installed_later_into_a_jailed_account(self):
+        first = self.host_file("bashrc")
+        self.config["jail_extras"] = [first]
+        self.assertTrue(self.add()["ok"])
+        php = self.host_file("php-fpm85/php")
+        self.config["jail_extras"] = [first, php]
+        self.calls.clear()
+        self.assertTrue(self.ensure_website()["ok"])
+        self.assertEqual([c[4:] for c in self.jk_cp_calls()], [[php]])
+        self.assertNotIn("/usr/sbin/jk_init", [c[0] for c in self.calls])
+        self.calls.clear()
+        self.assertTrue(self.ensure_website()["ok"])
+        self.assertEqual(self.calls, [], "an up to date jail costs no copy")
+
+    def test_ensure_website_never_jails_an_account_that_is_not(self):
+        self.config["jail_extras"] = [self.host_file("bashrc")]
+        self.assertTrue(self.ensure_website()["ok"])
+        self.assertEqual(self.calls, [])
+        self.assertFalse(os.path.exists(self.jail_root))
+
+    def test_ensure_website_fails_when_the_jail_cannot_be_refreshed(self):
+        self.assertTrue(self.add()["ok"])
+        shutil.rmtree(os.path.join(self.jail_root, "alice", "etc"))
+        self.calls.clear()
+        self.assertEqual(self.ensure_website()["error"], "internal_error")
+        self.assertEqual(self.calls, [])
+        with open(self.config["audit_log"]) as handle:
+            self.assertEqual(json.loads(handle.read().splitlines()[-1])["outcome"], "internal_error")
+
     def test_extras_already_in_the_jail_are_not_copied_again(self):
         # jk_cp resolves and copies every binary's libraries: with git and its helpers in the list
         # that took ~20 s of CPU per key on a slow host, longer than HostPanel waits for one SSH call.

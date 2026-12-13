@@ -1187,6 +1187,9 @@ public static class HostpanelErrorCodes
     /// <summary>A server setting key is not well formed, two server settings share a key, or a server setting names a connectionRole (400).</summary>
     public const string PLUGIN_MANIFEST_SERVER_SETTING_KEY_INVALID = "PLUGIN_MANIFEST_SERVER_SETTING_KEY_INVALID";
 
+    /// <summary>A frameSubdomains entry is not one lowercase DNS label, is listed twice, or the list has more than 10 entries (400).</summary>
+    public const string PLUGIN_MANIFEST_FRAME_SUBDOMAINS_INVALID = "PLUGIN_MANIFEST_FRAME_SUBDOMAINS_INVALID";
+
     /// <summary>The manifest names an sshAgentProfile but the package has no profile file (400).</summary>
     public const string PLUGIN_SSH_AGENT_PROFILE_MISSING = "PLUGIN_SSH_AGENT_PROFILE_MISSING";
 

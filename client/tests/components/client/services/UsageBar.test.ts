@@ -19,6 +19,12 @@ describe('UsageBar', () => {
     expect(wrapper.find('[data-testid="ui-progress"]').attributes('aria-valuenow')).toBe('25')
   })
 
+  it('shows the share used in large figures', () => {
+    const wrapper = mountClient(UsageBar, { props: { label: 'Disk', usedMb: 256, limitMb: 1024 } })
+
+    expect(wrapper.find('[data-testid="usage-bar-percent"]').text()).toMatch(/25\s?%/)
+  })
+
   it('gives the bar the usage line as its value text', () => {
     const wrapper = mountClient(UsageBar, { props: { label: 'Disk', usedMb: 256, limitMb: 1024 } })
 

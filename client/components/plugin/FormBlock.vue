@@ -1,7 +1,7 @@
 <template>
-  <UiCard :title="block.title" data-testid="plugin-form">
+  <UiCard :title="block.title" class="plugin-form relative overflow-hidden transition duration-base ease-out hover:shadow-elevation-hover" data-testid="plugin-form">
     <UiForm :error="failed ? message : undefined" :success="failed ? undefined : message || undefined" @submit="start">
-      <UiStack gap="md">
+      <UiStack gap="md" class="plugin-form-fields">
         <template v-for="field in block.fields" :key="field.key">
           <UiToggle
             v-if="field.type === PluginFieldType.Boolean"
@@ -43,7 +43,7 @@
         </template>
       </UiStack>
       <template #actions>
-        <UiButton type="submit" :variant="UiButtonVariant.Primary" :loading="sending" :disabled="sending" data-testid="plugin-form-submit">{{ block.submit.label }}</UiButton>
+        <UiButton type="submit" :variant="UiButtonVariant.Primary" :loading="sending" :disabled="sending" class="transition duration-base ease-out hover:-translate-y-0.5 hover:shadow-elevation-hover motion-reduce:hover:translate-y-0" data-testid="plugin-form-submit">{{ block.submit.label }}</UiButton>
       </template>
     </UiForm>
     <UiConfirmDialog
@@ -69,6 +69,9 @@
  *
  * A submit with a `confirm` question asks it first and sends nothing until the reader agrees. The body is fixed when the
  * form is submitted, so what the reader confirmed is what is sent.
+ *
+ * The card rises into place with a thin brand line along its top edge, its fields follow one after another, and the
+ * submit button lifts under the pointer. A refusal turns the top line red. Motion is off for readers who ask for less.
  */
 import { usePluginFollowUp, usePluginView } from '~/composables/usePluginView'
 import { usePluginsStore } from '~/stores/plugins'
@@ -219,3 +222,58 @@ const submit = async (): Promise<void> => {
   }
 }
 </script>
+
+<style scoped>
+.plugin-form {
+  animation: plugin-form-in 0.5s var(--ease-out) both;
+}
+
+.plugin-form::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  z-index: 1;
+  height: 2px;
+  background: var(--gradient-brand);
+  opacity: 0.85;
+}
+
+.plugin-form-fields > * {
+  animation: plugin-form-in 0.4s var(--ease-out) both;
+}
+
+.plugin-form-fields > :nth-child(2) {
+  animation-delay: 0.05s;
+}
+
+.plugin-form-fields > :nth-child(3) {
+  animation-delay: 0.1s;
+}
+
+.plugin-form-fields > :nth-child(4) {
+  animation-delay: 0.15s;
+}
+
+.plugin-form-fields > :nth-child(n + 5) {
+  animation-delay: 0.2s;
+}
+
+@keyframes plugin-form-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .plugin-form,
+  .plugin-form-fields > * {
+    animation: none;
+  }
+}
+</style>

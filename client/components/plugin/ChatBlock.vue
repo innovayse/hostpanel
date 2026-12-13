@@ -1,5 +1,7 @@
 <template>
-  <UiCard class="flex flex-1 flex-col md:min-h-0" data-testid="plugin-chat">
+  <UiCard class="plugin-chat relative flex flex-1 flex-col overflow-hidden md:min-h-0" data-testid="plugin-chat">
+    <!-- A thin brand line along the top edge, alive while a reply streams. -->
+    <UiBlock as="span" :class="['pointer-events-none absolute inset-x-0 top-0 h-0.5 bg-gradient-brand transition-opacity duration-slow', streaming ? 'plugin-chat-busy opacity-100' : 'opacity-0']" aria-hidden="true" />
     <UiStack :gap="UiGap.Sm" class="flex-1 md:min-h-0">
       <!-- The log fills the pane and scrolls by itself, so the composer below it stays at the bottom. -->
       <UiStack :gap="UiGap.None" class="relative flex-1 md:min-h-0">
@@ -13,15 +15,22 @@
           data-testid="plugin-chat-log"
           @scroll="onScroll"
         >
+          <!-- While the history is read, ghost bubbles stand where the conversation will be. -->
+          <UiStack v-if="!loaded && messages.length === 0" :gap="UiGap.Md" class="px-1 py-3" aria-hidden="true" data-testid="plugin-chat-loading">
+            <UiBlock v-for="ghost in GHOSTS" :key="ghost.key" :class="['flex gap-2.5', ghost.own ? 'flex-row-reverse' : '']">
+              <UiSkeleton v-if="!ghost.own" shape="block" class="size-8 shrink-0 rounded-control" />
+              <UiSkeleton shape="block" :class="['h-12 rounded-card', ghost.width]" />
+            </UiBlock>
+          </UiStack>
           <PluginChatEmpty
-            v-if="loaded && messages.length === 0"
+            v-else-if="loaded && messages.length === 0"
             :intro="block.intro"
             :placeholder="block.placeholder ?? $t('plugins.chatEmpty')"
             :suggestions="block.suggestions ?? []"
             :disabled="streaming"
             @pick="pick"
           />
-          <UiStack :gap="UiGap.Sm" data-testid="plugin-chat-messages">
+          <UiStack :gap="UiGap.Md" class="px-1 py-2" data-testid="plugin-chat-messages">
             <PluginChatMessage
               v-for="message in messages"
               :key="message.key"
@@ -41,31 +50,29 @@
           </UiStack>
         </UiScrollArea>
         <UiStack v-if="!following" :align="UiCrossAlign.Center" class="pointer-events-none absolute inset-x-0 bottom-2">
-          <UiButton :variant="UiButtonVariant.Secondary" :size="UiSize.Sm" class="pointer-events-auto" data-testid="plugin-chat-jump" @click="jumpToLatest">
+          <UiButton :variant="UiButtonVariant.Secondary" :size="UiSize.Sm" class="pointer-events-auto animate-rise rounded-pill shadow-elevation-popover" data-testid="plugin-chat-jump" @click="jumpToLatest">
             <ArrowDown :size="14" class="mr-1" aria-hidden="true" />
             {{ $t('plugins.chatJumpToLatest') }}
           </UiButton>
         </UiStack>
       </UiStack>
-      <UiStack v-if="selection?.chips.value.length" :gap="UiGap.Xs" data-testid="plugin-chat-selection">
-        <UiStack
-          v-for="chip in selection.chips.value"
-          :key="chip.id"
-          :direction="UiDirection.Row"
-          :gap="UiGap.Xs"
-          :align="UiCrossAlign.Center"
-          class="rounded-md bg-primary-50 px-2 py-1 dark:bg-primary-900/30"
-          data-testid="plugin-chat-selection-chip"
+      <UiStack
+        v-if="loaded && messages.length > 0 && block.suggestions?.length"
+        :direction="UiDirection.Row"
+        :gap="UiGap.Xs"
+        class="overflow-x-auto pb-0.5 [scrollbar-width:none]"
+        data-testid="plugin-chat-quick"
+      >
+        <UiSuggestionChip
+          v-for="(suggestion, position) in block.suggestions"
+          :key="`${position}-${suggestion.label}`"
+          :disabled="streaming"
+          :data-testid="`plugin-chat-quick-${position}`"
+          @click="pick(suggestion.text ?? suggestion.label)"
         >
-          <UiText :as="UiTextTag.Span" :size="UiTextSize.Xs" class="min-w-0 flex-1 truncate">{{ chip.label }}</UiText>
-          <UiButton
-            :variant="UiButtonVariant.Ghost"
-            :size="UiSize.Sm"
-            :aria-label="`${$t('common.remove')}: ${chip.label}`"
-            data-testid="plugin-chat-selection-remove"
-            @click="selection?.remove(chip.id)"
-          >{{ $t('common.remove') }}</UiButton>
-        </UiStack>
+          <Sparkles :size="12" :stroke-width="2" class="text-primary-500" aria-hidden="true" />
+          {{ suggestion.label }}
+        </UiSuggestionChip>
       </UiStack>
       <UiText v-if="selection?.error.value" :size="UiTextSize.Sm" :tone="UiTextTone.Danger" data-testid="plugin-chat-selection-error">{{ selection.error.value }}</UiText>
       <UiText v-if="selectionStale" :size="UiTextSize.Sm" :tone="UiTextTone.Danger" role="alert" data-testid="plugin-chat-selection-stale">{{ $t('plugins.chatSelectionStale') }}</UiText>
@@ -78,7 +85,21 @@
         :can-send="canSend"
         @send="send"
         @stop="stop"
-      />
+      >
+        <template v-if="selection?.chips.value.length" #top>
+          <UiStack :direction="UiDirection.Row" :gap="UiGap.Xs" wrap class="min-w-0" data-testid="plugin-chat-selection">
+            <UiSelectionChip
+              v-for="chip in selection.chips.value"
+              :key="chip.id"
+              :label="chip.label"
+              :remove-label="`${$t('common.remove')}: ${chip.label}`"
+              remove-testid="plugin-chat-selection-remove"
+              data-testid="plugin-chat-selection-chip"
+              @remove="selection?.remove(chip.id)"
+            />
+          </UiStack>
+        </template>
+      </PluginChatComposer>
     </UiStack>
   </UiCard>
 </template>
@@ -96,7 +117,8 @@
  * event of these three is ignored whole. Everything is shown as text, never HTML; a reply's own text is read as the
  * small Markdown subset of `UiMarkdownText`, which builds known tags with `h()`, and the reader's own message stays as typed.
  * The events become messages in `usePluginChatMessages`; the message, the empty state, the composer and the step list are
- * their own components (PluginChatMessage, PluginChatEmpty, PluginChatComposer, PluginChatSteps).
+ * their own components (PluginChatMessage, PluginChatEmpty, PluginChatComposer, PluginChatSteps). While the history is
+ * read, ghost bubbles stand in its place, and while a reply streams a thin brand line runs along the card's top edge.
  *
  * The stream is read through the store, which opens it with `apiStream` (fetch through the panel's own server,
  * with the CSRF and language headers), never with `EventSource`. Stop, leaving the page and a lost connection end
@@ -119,16 +141,17 @@
  * named in `refresh` is refreshed (PluginChatCardAction), so a card stops offering what no longer applies; the row of
  * actions hides itself when every action is hidden (PluginChatCardActions).
  *
- * An empty chat shows the block's `intro` and its `suggestions`, which send their text when pressed; `assistant.label`
+ * An empty chat shows the block's `intro` and its `suggestions`, which send their text when pressed; once the conversation
+ * has begun the same suggestions stay as a row of small chips over the field. `assistant.label`
  * signs each reply, `maxLength` caps the field. With `selection: true` the elements selected on the preview the reader
- * last selected on show as chips over the field, each labelled by the plugin, never by the frame, and go with the next
+ * last selected on show as chips inside the message box, above the text, each labelled by the plugin, never by the frame, and go with the next
  * message; sending ends that preview's selection, and a "try again" sends the same one while that preview still holds the
  * release it was selected on. After that it sends nothing: the ids may name other content in a new release, and the message
  * without them would reach further than what the reader chose, so the reader is asked to select again and the text waits in
  * the field. When another block refreshes this one by its `id` (a "new
  * conversation" action), the reply in flight is stopped, the messages are cleared and the history is read again.
  */
-import { ArrowDown } from 'lucide-vue-next'
+import { ArrowDown, Sparkles } from 'lucide-vue-next'
 import { UiAlertVariant, UiButtonVariant, UiCrossAlign, UiDirection, UiGap, UiSize, UiTextSize, UiTextTag, UiTextTone } from '~/utils/ui/enums'
 import { usePluginChatTurn } from '~/composables/usePluginChatTurn'
 import type { PluginChatCarried, PluginChatSelectionHooks } from '~/composables/usePluginChatTurn'
@@ -145,8 +168,25 @@ interface Props {
   block: PluginChatBlock
 }
 
+/** One ghost bubble of the loading state. */
+interface Ghost {
+  /** A stable key. */
+  key: number
+  /** Whether it stands on the reader's side. */
+  own: boolean
+  /** Its width, as a complete class so Tailwind emits it. */
+  width: string
+}
+
 /** The props. */
 const props = defineProps<Props>()
+
+/** The ghost bubbles shown while the history is read. */
+const GHOSTS: readonly Ghost[] = [
+  { key: 1, own: true, width: 'w-2/5' },
+  { key: 2, own: false, width: 'w-3/5' },
+  { key: 3, own: true, width: 'w-1/3' },
+]
 
 /** The selections of the document's previews; null when this chat takes none. */
 const selections = props.block.selection ? usePluginSelection() : null
@@ -238,3 +278,26 @@ watch(() => selection.value?.chips.value, () => {
   selectionStale.value = false
 })
 </script>
+
+<style scoped>
+.plugin-chat-busy {
+  background-size: 200% 100%;
+  animation: plugin-chat-line 1.6s linear infinite;
+}
+
+@keyframes plugin-chat-line {
+  from {
+    background-position: 200% 0;
+  }
+
+  to {
+    background-position: 0 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .plugin-chat-busy {
+    animation: none;
+  }
+}
+</style>

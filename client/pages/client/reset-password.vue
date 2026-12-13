@@ -49,7 +49,7 @@
         testid="reset-confirm-password"
         required
       />
-      <UiButton type="submit" variant="primary" size="lg" full-width :loading="loading" data-testid="reset-submit">
+      <UiButton type="submit" variant="bare" size="lg" full-width class="rd-btn-brand rounded-xl font-semibold" :loading="loading" data-testid="reset-submit">
         <KeyRound v-if="!loading" :size="18" :stroke-width="2" class="mr-2" />
         {{ $t('client.resetPassword.submit') }}
       </UiButton>

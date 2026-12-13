@@ -16,7 +16,9 @@
       }
     },
     "products": {
-      "featured": "Featured"
+      "featured": "Featured",
+      "from": "from",
+      "plans": "{count} plan | {count} plans"
     },
     "pricing": {
       "title": "Choose Your Plan",
@@ -102,6 +104,9 @@
       "subtitle": "Real results from real customers"
     },
     "notFound": "Product Not Found",
-    "notFoundDescription": "The product you're looking for doesn't exist or has been removed."
+    "notFoundDescription": "The product you're looking for doesn't exist or has been removed.",
+    "detail": {
+      "seePlans": "See plans"
+    }
   }
 }

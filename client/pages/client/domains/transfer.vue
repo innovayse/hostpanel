@@ -1,100 +1,137 @@
 <template>
-  <UiStack gap="lg" class="max-w-lg mx-auto">
+  <UiStack gap="lg" class="mx-auto w-full max-w-3xl">
     <UiBackLink :to="CLIENT_DOMAINS_PATH" :label="$t('client.domains.backTo')" testid="transfer-back" />
 
-    <UiCard v-if="success" data-testid="transfer-success">
+    <UiCard v-if="success" class="relative overflow-hidden animate-rise" data-testid="transfer-success">
+      <UiDecor class="-top-24 left-1/2 h-56 w-56 -translate-x-1/2 rounded-full bg-status-green/20 blur-3xl" />
       <UiEmptyState :icon="CheckCircle" :title="$t('client.domainTransfer.successTitle')" :description="$t('client.domainTransfer.successDesc')">
         <UiStack direction="row" gap="sm" justify="center" wrap>
-          <UiButton variant="primary" :to="clientInvoicePath(success.invoiceId)" data-testid="transfer-pay-invoice">
+          <UiButton variant="primary" :to="clientInvoicePath(success.invoiceId)" class="shadow-glow-primary" data-testid="transfer-pay-invoice">
             <CreditCard :size="16" :stroke-width="2" class="mr-2" />
             {{ $t('common.pay') }}
           </UiButton>
-          <UiButton :to="CLIENT_DOMAINS_PATH" variant="subtle" data-testid="transfer-view-domains">{{ $t('client.domainTransfer.viewDomains') }}</UiButton>
+          <UiButton :to="CLIENT_DOMAINS_PATH" variant="subtle" data-testid="transfer-view-domains">
+            <Globe :size="16" :stroke-width="2" class="mr-2" />
+            {{ $t('client.domainTransfer.viewDomains') }}
+          </UiButton>
         </UiStack>
       </UiEmptyState>
     </UiCard>
 
-    <UiCard v-else>
-      <UiCardHeader :title="$t('client.domainTransfer.title')" :icon="ArrowLeftRight" />
-      <UiText size="sm" tone="muted" class="mb-6">{{ $t('client.domainTransfer.subtitle') }}</UiText>
+    <template v-else>
+      <UiHeroFrame>
+        <UiStack direction="row" align="center" gap="md">
+          <UiTile :icon="ArrowLeftRight" size="xl" class="rounded-card bg-gradient-brand text-on-brand shadow-glow-primary" />
+          <UiStack gap="none" class="min-w-0">
+            <UiHeading :level="1" size="section" class="font-display tracking-tight">{{ $t('client.domainTransfer.title') }}</UiHeading>
+            <UiText size="sm" tone="muted">{{ $t('client.domainTransfer.subtitle') }}</UiText>
+          </UiStack>
+        </UiStack>
 
-      <UiAlert variant="info" :icon-size="16" class="mb-5">{{ $t('client.domainTransfer.infoNote') }}</UiAlert>
+        <!-- The three steps of a transfer, so the reader knows what happens after they submit. -->
+        <UiGrid :as="UiGridTag.Ol" cols="3" gap="sm" class="mt-6 border-t border-border pt-5" data-testid="transfer-steps">
+          <UiStack v-for="(step, index) in steps" :key="step.key" :as="UiStackTag.Li" direction="row" align="start" gap="sm" :class="riseClass(index)">
+            <UiBlock as="span" class="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-primary-500/10 text-xs font-bold text-text-accent">{{ index + 1 }}</UiBlock>
+            <UiBlock as="span" class="min-w-0">
+              <UiBlock as="span" class="block text-sm font-semibold text-text-primary">{{ step.title }}</UiBlock>
+              <UiBlock as="span" class="block text-xs text-text-muted">{{ step.text }}</UiBlock>
+            </UiBlock>
+          </UiStack>
+        </UiGrid>
+      </UiHeroFrame>
 
-      <UiForm data-testid="domain-transfer-form" :error="formError" spacing="sm" @submit="submit">
-        <UiInput
-          v-model="form.domain"
-          :label="$t('client.domainTransfer.domainLabel')"
-          :placeholder="$t('client.domainTransfer.domainPlaceholder')"
-          :disabled="submitting"
-          size="sm"
-          testid="transfer-domain"
-        />
+      <UiCard class="animate-rise [animation-delay:120ms]">
+        <UiAlert variant="info" :icon-size="16" class="mb-5">{{ $t('client.domainTransfer.infoNote') }}</UiAlert>
 
-        <UiInput
-          v-model="form.eppcode"
-          :label="$t('client.domainTransfer.eppLabel')"
-          :placeholder="$t('client.domainTransfer.eppPlaceholder')"
-          :disabled="submitting"
-          size="sm"
-          testid="transfer-epp"
-        />
+        <UiForm data-testid="domain-transfer-form" :error="formError" spacing="sm" @submit="submit">
+          <UiGrid cols="2" gap="md">
+            <UiInput
+              v-model="form.domain"
+              :label="$t('client.domainTransfer.domainLabel')"
+              :placeholder="$t('client.domainTransfer.domainPlaceholder')"
+              :disabled="submitting"
+              size="sm"
+              testid="transfer-domain"
+            />
 
-        <DomainFieldsForm
-          v-model="form.extendedAttributes"
-          :fields="fields"
-          :errors="domainsStore.transferFieldErrors"
-          :disabled="submitting"
-          testid="transfer-fields"
-        />
+            <UiInput
+              v-model="form.eppcode"
+              :label="$t('client.domainTransfer.eppLabel')"
+              :placeholder="$t('client.domainTransfer.eppPlaceholder')"
+              :disabled="submitting"
+              size="sm"
+              testid="transfer-epp"
+            />
+          </UiGrid>
 
-        <UiSelect
-          :model-value="form.years"
-          :label="$t('client.domainTransfer.periodLabel')"
-          :placeholder="$t('client.domainTransfer.periodPlaceholder')"
-          :options="periodOptions"
-          size="sm"
-          testid="transfer-period"
-          @update:model-value="form.years = Number($event)"
-        />
+          <DomainFieldsForm
+            v-model="form.extendedAttributes"
+            :fields="fields"
+            :errors="domainsStore.transferFieldErrors"
+            :disabled="submitting"
+            testid="transfer-fields"
+          />
 
-        <UiSkeleton v-if="pmLoading" shape="block" class="h-10" />
-        <UiSelect
-          v-else-if="paymentOptions.length"
-          v-model="form.paymentmethod"
-          :label="$t('client.domainTransfer.paymentLabel')"
-          :placeholder="$t('client.domainTransfer.paymentPlaceholder')"
-          :options="paymentOptions"
-          size="sm"
-          testid="transfer-payment"
-        />
-        <UiText v-else size="xs" tone="subtle" data-testid="transfer-no-payment">{{ $t('client.domainTransfer.noPaymentMethods') }}</UiText>
+          <UiGrid cols="2" gap="md">
+            <UiSelect
+              :model-value="form.years"
+              :label="$t('client.domainTransfer.periodLabel')"
+              :placeholder="$t('client.domainTransfer.periodPlaceholder')"
+              :options="periodOptions"
+              size="sm"
+              testid="transfer-period"
+              @update:model-value="form.years = Number($event)"
+            />
 
-        <template #actions>
-          <UiButton variant="primary" type="submit" :loading="submitting" :disabled="!form.domain || !form.paymentmethod" data-testid="transfer-submit">
-            <ArrowLeftRight v-if="!submitting" :size="14" :stroke-width="2" class="mr-1.5" />
-            {{ $t('client.domainTransfer.submit') }}
-          </UiButton>
-        </template>
-      </UiForm>
+            <UiSkeleton v-if="pmLoading" shape="block" class="h-10 self-end" />
+            <UiSelect
+              v-else-if="paymentOptions.length"
+              v-model="form.paymentmethod"
+              :label="$t('client.domainTransfer.paymentLabel')"
+              :placeholder="$t('client.domainTransfer.paymentPlaceholder')"
+              :options="paymentOptions"
+              size="sm"
+              testid="transfer-payment"
+            />
+            <UiText v-else size="xs" tone="subtle" class="self-end" data-testid="transfer-no-payment">{{ $t('client.domainTransfer.noPaymentMethods') }}</UiText>
+          </UiGrid>
 
-      <UiText size="xs" tone="subtle" class="mt-4 text-center">{{ $t('client.domainTransfer.note') }}</UiText>
-    </UiCard>
+          <template #actions>
+            <UiButton
+              variant="primary"
+              type="submit"
+              :loading="submitting"
+              :disabled="!form.domain || !form.paymentmethod"
+              class="shadow-glow-primary"
+              data-testid="transfer-submit"
+            >
+              <ArrowLeftRight v-if="!submitting" :size="14" :stroke-width="2" class="mr-1.5" />
+              {{ $t('client.domainTransfer.submit') }}
+            </UiButton>
+          </template>
+        </UiForm>
+
+        <UiText size="xs" tone="subtle" class="mt-4 text-center">{{ $t('client.domainTransfer.note') }}</UiText>
+      </UiCard>
+    </template>
   </UiStack>
 </template>
 
 <script setup lang="ts">
 /**
- * Domain transfer: the form that orders the transfer of a domain in (name, EPP code, period,
- * payment method) and, once the order is placed, a link to its invoice. The order, its in-flight
- * flag and the API's refusal belong to the domains store.
+ * Domain transfer: a hero naming the three steps of a transfer, then the form that orders the
+ * transfer of a domain in (name, EPP code, period, payment method) and, once the order is placed,
+ * a link to its invoice. The order, its in-flight flag and the API's refusal belong to the domains
+ * store.
  *
  * The form keeps a short column (a width cap, an allowed exception: form fields are intrinsically
  * narrow, so this is not page layout; the page width itself comes from the shared container).
  */
 import { watchDebounced } from '@vueuse/core'
 import DomainFieldsForm from '~/components/domains/DomainFieldsForm.vue'
+import { riseClass } from '~/utils/ui/rowMotion'
 import { CLIENT_DOMAINS_PATH, clientInvoicePath } from '~/constants/clientRoutes'
-import { ArrowLeftRight, CheckCircle, CreditCard } from 'lucide-vue-next'
+import { ArrowLeftRight, CheckCircle, CreditCard, Globe } from 'lucide-vue-next'
 import { useAuthStore } from '~/stores/auth'
 import { useDomainsStore } from '~/stores/domains'
 import type { DomainField } from '~/types/domainfield'
@@ -102,6 +139,7 @@ import { DomainFieldOperation } from '~/types/domainfieldoperation'
 import { attributesFor, holderOf } from '~/utils/domainFields'
 import { toPaymentMethodOptions } from '~/utils/paymentMethodOptions'
 import { buildYearOptions } from '~/utils/yearOptions'
+import { UiGridTag, UiStackTag } from '~/utils/ui/enums'
 
 definePageMeta({ layout: 'client', middleware: 'client-auth' })
 
@@ -119,6 +157,13 @@ const form = reactive({
   /** The registry's extra values by field key, as typed. */
   extendedAttributes: {} as Record<string, string>,
 })
+
+/** The three steps of a transfer, shown in the hero. */
+const steps = computed(() => [
+  { key: 'code', title: t('rdPages.transfer.step1Title'), text: t('rdPages.transfer.step1Text') },
+  { key: 'pay', title: t('rdPages.transfer.step2Title'), text: t('rdPages.transfer.step2Text') },
+  { key: 'done', title: t('rdPages.transfer.step3Title'), text: t('rdPages.transfer.step3Text') },
+])
 
 /** The signed-in account, whose company decides the kind of registrant. */
 const { user } = storeToRefs(useAuthStore())

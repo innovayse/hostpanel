@@ -197,6 +197,12 @@ key check, `unsafe_jail_extras`, over that union, so a key the helper would expo
 `internal_error` exactly like a configured one. A server without the helper, or one whose helper fails, gets just the
 configured paths. Run it by hand to see a server's list: `jail-extras /etc/ssl/certs /etc/pki/tls/certs`.
 
+`ensure-website` (1.10.0+) refreshes the extras of an account that is already jailed, through `refresh_jail_extras`,
+the same private key check and stale copy enrolment uses: a PHP CLI installed after the account was enrolled reaches
+the jail its deploys run in. An account that is not jailed is never jailed by it. A failed refresh (a private key in
+the list, a missing jail, `jk_cp` failing) fails the op with `internal_error`, audited like a failed enrolment; the
+website is already set up and a retry repeats both steps.
+
 The jail sections are the profile's choice: `profiles/generic-linux.conf` sets
 `jail_sections = basicshell,extendedshell,editors,netutils,terminfo`, and a panel plugin's profile sets its own sections and
 extras; the agent has no built in default for either. `install.sh --check` warns, by name, for each configured section

@@ -1,5 +1,5 @@
 <template>
-  <UiStack gap="none" data-testid="products-page">
+  <UiStack gap="none" class="rd-page" data-testid="products-page">
     <CatalogProductsHero />
     <CatalogProductFamilyGrid :products="products" />
     <BundleGrid :bundles="catalogStore.bundles" :discount-label="discountLabel" />

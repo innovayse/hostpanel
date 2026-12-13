@@ -1824,6 +1824,9 @@
   <data name="PLUGIN_MANIFEST_SERVER_SETTING_KEY_INVALID" xml:space="preserve">
     <value>Սերվերի կարգավորման բանալին ճիշտ ձևավորված չէ, երկու սերվերի կարգավորում ունեն նույն բանալին, կամ սերվերի կարգավորումը նշում է միացման դեր։</value>
   </data>
+  <data name="PLUGIN_MANIFEST_FRAME_SUBDOMAINS_INVALID" xml:space="preserve">
+    <value>frameSubdomains-ի գրառումը մեկ փոքրատառ DNS պիտակ չէ (տառեր, թվեր և ներքին գծիկներ, առանց կետի կամ աստղանիշի), նշված է երկու անգամ, կամ ցանկն ունի 10-ից ավելի գրառում։</value>
+  </data>
   <data name="INTEGRATION_TEST_CONFIGURED" xml:space="preserve">
     <value>Բոլոր պարտադիր դաշտերը լրացված են։ Այս ստուգումը չի դիմում մատակարարին, ուստի նախքան վստահելը՝ իրական գործողությամբ համոզվեք, որ մուտքի տվյալները ճիշտ են։</value>
   </data>

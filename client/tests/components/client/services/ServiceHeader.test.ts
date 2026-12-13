@@ -10,17 +10,56 @@ import { makeClientService as service } from '~/tests/helpers/clientServiceFixtu
 import { ServiceStatus } from '~/types/servicestatus'
 
 describe('ServiceHeader', () => {
-  it('shows the plan name and the domain', () => {
+  it('titles the hero with the domain and names the plan and the server under it', () => {
     const wrapper = mountClient(ServiceHeader, { props: { service: service(), ssoLoading: false } })
 
-    expect(wrapper.find('h1').text()).toBe('Starter')
-    expect(wrapper.text()).toContain('example.com')
+    expect(wrapper.find('h1').text()).toBe('example.com')
+    expect(wrapper.find('[data-testid="service-header-plan"]').text()).toBe('Starter · srv1')
   })
 
-  it('says there is no domain when the service has none', () => {
+  it('titles the hero with the plan and says there is no domain when the service has none', () => {
     const wrapper = mountClient(ServiceHeader, { props: { service: service({ domain: null }), ssoLoading: false } })
 
+    expect(wrapper.find('h1').text()).toBe('Starter')
     expect(wrapper.text()).toContain('client.dashboard.noDomain')
+    expect(wrapper.find('[data-testid="service-hero-website"]').exists()).toBe(false)
+  })
+
+  it('links the website of a service with a domain', () => {
+    const wrapper = mountClient(ServiceHeader, { props: { service: service(), ssoLoading: false } })
+
+    expect(wrapper.get('[data-testid="service-hero-website"]').attributes('href')).toBe('https://example.com')
+  })
+
+  it('pulses the status dot only while the service is active', () => {
+    const active = mountClient(ServiceHeader, { props: { service: service(), ssoLoading: false } })
+    const suspended = mountClient(ServiceHeader, { props: { service: service({ status: ServiceStatus.Suspended }), ssoLoading: false } })
+
+    expect(active.find('[data-testid="ui-live-dot"] .animate-ping').exists()).toBe(true)
+    expect(suspended.find('[data-testid="ui-live-dot"] .animate-ping').exists()).toBe(false)
+  })
+
+  it('lists the IP, the login, the nameservers and the next charge, each copyable but the charge', () => {
+    const wrapper = mountClient(ServiceHeader, {
+      props: { service: service(), ssoLoading: false, nameservers: ['ns1.example.net', 'ns2.example.net'] },
+    })
+
+    expect(wrapper.get('[data-testid="service-fact-ip"]').text()).toContain('10.0.0.1')
+    expect(wrapper.get('[data-testid="service-fact-username"]').text()).toContain('webmstr')
+    expect(wrapper.get('[data-testid="service-fact-nameservers"]').text()).toContain('ns2.example.net')
+    expect(wrapper.get('[data-testid="service-fact-next-due"]').text()).toContain('Dec 1, 2026')
+    expect(wrapper.find('[data-testid="service-copy-ip"]').exists()).toBe(true)
+    expect(wrapper.find('[data-testid="service-copy-username"]').exists()).toBe(true)
+    expect(wrapper.find('[data-testid="service-copy-nameservers"]').exists()).toBe(true)
+    expect(wrapper.find('[data-testid="service-copy-next-due"]').exists()).toBe(false)
+  })
+
+  it('leaves out the facts the service does not carry', () => {
+    const wrapper = mountClient(ServiceHeader, { props: { service: service({ server: null, username: null }), ssoLoading: false } })
+
+    expect(wrapper.find('[data-testid="service-fact-ip"]').exists()).toBe(false)
+    expect(wrapper.find('[data-testid="service-fact-username"]').exists()).toBe(false)
+    expect(wrapper.find('[data-testid="service-fact-nameservers"]').exists()).toBe(false)
   })
 
   it('offers the control-panel button for an active service on a known server', () => {

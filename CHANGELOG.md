@@ -7,6 +7,22 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.13.0] - 2026-12-10
+
+Upgrade notes, read before upgrading:
+
+- No database migration and no configuration change; the production deploy is the usual rolling update.
+- The SSH key agent is now 1.10.0. On every server with the agent, run the install command shown in the server's SSH settings (step 2) again to update it in place.
+- Plugins may now declare `frameSubdomains` (SDK 3.21.0); a host older than 0.13.0 ignores the member, so such a plugin keeps installing there, only without the extra frame origins.
+
+### Added
+
+- Plugin manifests may declare `frameSubdomains` (SDK 3.21.0): single DNS labels, such as `["preview"]`, that a `preview` block may frame under the reader's own service domains. For each label the host adds `https://<label>.<domain>` to the page's frame origins (and link origins) for every domain it already frames for the caller: the active services of the caller's own account on products the operator bound to the plugin, only for a caller who may see services, never the panel's own origin, within the same header bound. The plugin chooses the label, never the domain. A label is 1 to 63 lowercase letters, digits and inner hyphens with no dot or wildcard, at most 10, none repeated; any other list is refused at install and load with `PLUGIN_MANIFEST_FRAME_SUBDOMAINS_INVALID` (messages in every language). The submodule moves to SDK 3.21.0. Upgrade notes: no database migration and no configuration change.
+
+### Fixed
+
+- SSH key agent 1.10.0: `ensure-website` on a server with `jail_enrol` now refreshes the jail of an account that is already jailed, copying in the `jail-extras` paths the jail lacks or holds stale, so a PHP version installed after the account got its SSH key (for example `/opt/alt/php-fpm85/usr/bin/php`) reaches the jail. Before, the jail was only refreshed when a key was added, and a deploy over the customer's jailed SSH failed with "missing on the hosting account". An account that is not jailed is never jailed by it; a failed refresh fails the op with `internal_error` (audited), and a retry repeats both steps. Run the install command shown in the server's SSH settings again to update the agent.
+
 ## [0.12.5] - 2026-12-08
 
 Upgrade notes, read before upgrading:

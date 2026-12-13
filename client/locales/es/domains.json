@@ -1,6 +1,5 @@
 {
   "domains": {
-    "badge": "Búsqueda de dominios",
     "title": "Encuentre el",
     "titleHighlight": "dominio perfecto",
     "placeholder": "Escriba su nombre de dominio (p. ej., misitio.com)",
@@ -31,7 +30,6 @@
       "f3": "Opciones de renovación automática"
     },
     "pricing": {
-      "title": "Precios de dominios",
       "extension": "Dominio",
       "register": "Precio nuevo",
       "renew": "Renovación",

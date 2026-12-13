@@ -1,28 +1,80 @@
 <template>
-  <UiStack gap="lg">
-    <UiPageHeader :title="$t('client.invoices.title')" :description="$t('client.invoices.subtitle')" :icon="FileText" class="!mb-0" />
+  <UiStack gap="lg" data-testid="client-invoices">
+    <UiPageHeroBand
+      :title="$t('client.invoices.title')"
+      :description="$t('client.invoices.subtitle')"
+      :eyebrow="$t('rdPages.invoices.eyebrow')"
+      :icon="FileText"
+    >
+      <UiHeroMetric
+        :label="$t('rdPages.invoices.outstanding')"
+        :value="outstandingValue"
+        :format="outstandingFormat"
+        :icon="Wallet"
+        :tone="outstanding.length ? UiTone.Warning : UiTone.Success"
+        :hint="outstanding.length ? $t('rdPages.invoices.toPay', { count: outstanding.length }) : $t('rdPages.invoices.allSettled')"
+        :pulse="outstanding.length > 0"
+        :loading="store.invoicesLoading"
+        testid="invoices-metric-outstanding"
+      />
+      <UiHeroMetric
+        :label="$t('rdPages.invoices.overdue')"
+        :value="overdueCount"
+        :icon="AlarmClock"
+        :tone="overdueCount ? UiTone.Danger : UiTone.Default"
+        :hint="overdueCount ? $t('rdPages.invoices.overdueHint') : undefined"
+        :pulse="overdueCount > 0"
+        :loading="store.invoicesLoading"
+        testid="invoices-metric-overdue"
+      />
+      <UiHeroMetric
+        :label="$t('rdPages.invoices.paid')"
+        :value="paidCount"
+        :icon="CheckCircle2"
+        :tone="UiTone.Success"
+        :loading="store.invoicesLoading"
+        testid="invoices-metric-paid"
+      />
+      <UiHeroMetric
+        :label="$t('rdPages.invoices.total')"
+        :value="store.invoices.length"
+        :icon="FileText"
+        :tone="UiTone.Primary"
+        :loading="store.invoicesLoading"
+        testid="invoices-metric-total"
+      />
+    </UiPageHeroBand>
 
     <UiTabs v-model="activeTab" :tabs="tabs" />
 
     <UiAlert v-if="paymentStore.pdfError" variant="error" data-testid="invoices-pdf-error">{{ paymentStore.pdfError }}</UiAlert>
 
+    <UiRowsSkeleton v-if="store.invoicesLoading" testid="invoices-loading" />
+
     <!-- Not a customer account. Checked before the failure branch: this is a state the
          API reported, not a fault, and it carries its own explanation and a way out. -->
-    <ClientNoProfileNotice v-if="!store.invoicesLoading && store.clientProfileMissing" />
+    <ClientNoProfileNotice v-else-if="store.clientProfileMissing" />
 
     <!-- Failed. Checked before the table, whose empty state a failure is otherwise
          indistinguishable from: the list is empty either way. -->
-    <UiAlert v-else-if="store.invoicesError" variant="error" data-testid="invoices-error">{{ store.invoicesError }}</UiAlert>
+    <UiErrorPanel
+      v-else-if="store.invoicesError"
+      :message="store.invoicesError"
+      retryable
+      testid="invoices-error"
+      @retry="store.fetchInvoices(true)"
+    />
 
     <UiTable
       v-else
       scrollable
       :label="$t('client.invoices.title')"
       :columns="6"
-      :loading="store.invoicesLoading"
       :empty="!filteredInvoices.length"
       :empty-text="$t('client.invoices.empty')"
+      :empty-description="$t('rdPages.invoices.emptyHint')"
       :empty-icon="FileText"
+      class="rounded-panel shadow-elevation-card"
       data-testid="invoices-table"
     >
       <template #head>
@@ -38,9 +90,24 @@
         </UiTableHead>
       </template>
       <UiTableBody>
-        <UiTableRow v-for="invoice in filteredInvoices" :key="invoice.id" :to="invoicePath(invoice.id)" :data-testid="`invoice-row-${invoice.id}`">
+        <UiTableRow
+          v-for="(invoice, index) in filteredInvoices"
+          :key="invoice.id"
+          group
+          :to="invoicePath(invoice.id)"
+          :class="[riseClass(index), isOverdue(invoice) && OVERDUE_EDGE]"
+          :data-testid="`invoice-row-${invoice.id}`"
+        >
           <UiTableTd>
-            <UiText :as="UiTextTag.Span" size="sm" weight="medium">#{{ invoice.id }}</UiText>
+            <UiStack direction="row" align="center" gap="sm">
+              <UiTile
+                :icon="invoice.isCreditTopUp ? Wallet : FileText"
+                :tone="isOverdue(invoice) ? UiTone.Danger : UiTone.Primary"
+                size="md"
+                class="transition-transform duration-base ease-spring group-hover:scale-110"
+              />
+              <UiText :as="UiTextTag.Span" size="sm" weight="semibold" class="font-mono tabular-nums">#{{ invoice.id }}</UiText>
+            </UiStack>
           </UiTableTd>
           <UiTableTd>
             <UiText :as="UiTextTag.Span" size="sm" tone="subtle">{{ formatDate(invoice.invoiceDate) }}</UiText>
@@ -51,7 +118,7 @@
             </UiText>
           </UiTableTd>
           <UiTableTd align="right">
-            <UiText :as="UiTextTag.Span" size="sm" weight="semibold">{{ formatCurrency(invoice.total, { code: invoice.currency }) }}</UiText>
+            <UiText :as="UiTextTag.Span" size="sm" weight="semibold" class="tabular-nums">{{ formatCurrency(invoice.total, { code: invoice.currency }) }}</UiText>
           </UiTableTd>
           <UiTableTd align="center">
             <ClientStatusBadge :status="invoice.status" />
@@ -67,12 +134,15 @@
 
 <script setup lang="ts">
 /**
- * Invoice list: filter tabs (all / unpaid / paid) over the client's invoices with amount, dates
- * and status, each row opening the invoice and offering view, PDF, print and pay in its menu. Loading, missing-profile and failure states come
- * from the client store.
+ * Invoice list: a hero with the headline figures (what is still owed, how much of it is late, how
+ * many are paid, how many in all), filter tabs (all / unpaid / paid) over the client's invoices with
+ * amount, dates and status, each row opening the invoice and offering view, PDF, print and pay in its
+ * menu. The rows rise in one after another; a late invoice carries a red edge. Loading,
+ * missing-profile and failure states come from the client store.
  */
 import { clientInvoicePath, clientInvoicePayPath } from '~/constants/clientRoutes'
-import { CreditCard, Download, Eye, FileText, Printer } from 'lucide-vue-next'
+import { AlarmClock, CheckCircle2, CreditCard, Download, Eye, FileText, Printer, Wallet } from 'lucide-vue-next'
+import { riseClass } from '~/utils/ui/rowMotion'
 import { useClientStore } from '~/stores/client'
 import { useInvoicePaymentStore } from '~/stores/invoicepayment'
 import type { ClientInvoice } from '~/types/clientinvoice'
@@ -81,7 +151,7 @@ import { ListFilter } from '~/types/listfilter'
 import { formatCurrency } from '~/utils/formatCurrency'
 import { formatDate } from '~/utils/formatDate'
 import { isInvoiceDownloadable, isInvoiceOutstanding, isInvoiceOverdue as isOverdue, isInvoicePaid } from '~/utils/invoice'
-import { UiTextTag } from '~/utils/ui/enums'
+import { UiTextTag, UiTone } from '~/utils/ui/enums'
 
 definePageMeta({ layout: 'client', middleware: 'client-auth' })
 
@@ -99,8 +169,40 @@ const paymentStore = useInvoicePaymentStore()
 
 await useAsyncData('client-invoices', () => store.fetchInvoices(true))
 
+/** The red leading edge of a late invoice's row. */
+const OVERDUE_EDGE = 'shadow-[inset_3px_0_0_var(--rd-bad)]'
+
 /** The active filter tab, a `ListFilter` value (a string so the tab bar can v-model it). */
 const activeTab = ref<string>(ListFilter.All)
+
+/** The invoices that still have money owing, late ones included. */
+const outstanding = computed(() => store.invoices.filter(isInvoiceOutstanding))
+
+/** How many invoices are late. */
+const overdueCount = computed(() => store.invoices.filter(invoice => isOverdue(invoice)).length)
+
+/** How many invoices are paid. */
+const paidCount = computed(() => store.invoices.filter(isInvoicePaid).length)
+
+/**
+ * The one currency every owing invoice is in, or null when they are in several (or there are none):
+ * amounts in different currencies cannot be added up, so the hero then counts the invoices instead.
+ */
+const outstandingCurrency = computed<string | null>(() => {
+  const codes = new Set(outstanding.value.map(invoice => invoice.currency))
+  return codes.size === 1 ? [...codes][0] ?? null : null
+})
+
+/** The outstanding figure: the amount still owed in one currency, or the number of owing invoices. */
+const outstandingValue = computed(() => (outstandingCurrency.value === null
+  ? outstanding.value.length
+  : outstanding.value.reduce((sum, invoice) => sum + invoice.amountDue, 0)))
+
+/** How the outstanding figure is written: as money when it is an amount, as a count otherwise. */
+const outstandingFormat = computed(() => {
+  const code = outstandingCurrency.value
+  return code === null ? undefined : (value: number): string => formatCurrency(value, { code })
+})
 
 /**
  * The filter tabs.
@@ -112,14 +214,14 @@ const activeTab = ref<string>(ListFilter.All)
  */
 const tabs = computed(() => [
   { value: ListFilter.All, label: t('client.invoices.tabAll'), badge: store.invoices.length },
-  { value: ListFilter.Current, label: t('client.invoices.tabUnpaid'), badge: store.invoices.filter(isInvoiceOutstanding).length },
+  { value: ListFilter.Current, label: t('client.invoices.tabUnpaid'), badge: outstanding.value.length },
   { value: ListFilter.Finished, label: t('client.invoices.tabPaid') },
 ])
 
 /** The rows the active tab shows. The unpaid tab spans both owing statuses; see {@link tabs}. */
 const filteredInvoices = computed(() => {
   if (activeTab.value === ListFilter.Current) {
-    return store.invoices.filter(isInvoiceOutstanding)
+    return outstanding.value
   }
   if (activeTab.value === ListFilter.Finished) {
     return store.invoices.filter(isInvoicePaid)

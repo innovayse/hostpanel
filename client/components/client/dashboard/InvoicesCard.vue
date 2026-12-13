@@ -1,50 +1,68 @@
 <template>
-  <UiCard data-testid="dashboard-invoices">
-    <UiCardHeader :title="$t('client.dashboard.recentInvoices')">
-      <UiButton size="sm" variant="subtle" :to="CLIENT_INVOICES_PATH" data-testid="dashboard-invoices-all">
-        {{ $t('client.dashboard.viewAll') }}
-        <ArrowRight :size="12" :stroke-width="2" class="ml-1.5" />
-      </UiButton>
-    </UiCardHeader>
-
-    <UiStack v-if="store.invoicesLoading" gap="sm">
-      <UiSkeleton v-for="i in 3" :key="i" shape="block" class="h-12" />
-    </UiStack>
-
-    <UiEmptyState v-else-if="!store.invoices.length" :icon="FileText" :title="$t('client.dashboard.noInvoices')" class="!py-6" data-testid="dashboard-invoices-empty" />
-
-    <UiStack v-else gap="sm">
-      <ClientDashboardListRow
-        v-for="invoice in store.invoices.slice(0, 4)"
-        :key="invoice.id"
-        :to="clientInvoicePath(invoice.id)"
-        :testid="`dashboard-invoice-${invoice.id}`"
+  <ClientDashboardListCard
+    :title="$t('client.dashboard.recentInvoices')"
+    :loading="store.invoicesLoading"
+    :empty="!store.invoices.length"
+    :empty-icon="FileText"
+    :empty-text="$t('client.dashboard.noInvoices')"
+    empty-testid="dashboard-invoices-empty"
+    testid="dashboard-invoices"
+  >
+    <template #action>
+      <NuxtLink
+        :to="localePath(CLIENT_INVOICES_PATH)"
+        class="group inline-flex items-center gap-1 text-[13px] font-semibold text-rd-accent"
+        data-testid="dashboard-invoices-all"
       >
-        <UiStack gap="none">
-          <UiText size="sm" weight="medium">#{{ invoice.id }}</UiText>
-          <UiText size="xs" tone="subtle">{{ $t('client.dashboard.due') }} {{ formatDate(invoice.dueDate) }}</UiText>
-        </UiStack>
-        <UiStack direction="row" align="center" gap="sm">
-          <UiText :as="UiTextTag.Span" size="sm" weight="semibold">{{ formatCurrency(invoice.total, { code: invoice.currency }) }}</UiText>
-          <ClientStatusBadge :status="invoice.status" />
-        </UiStack>
-      </ClientDashboardListRow>
-    </UiStack>
-  </UiCard>
+        {{ $t('client.dashboard.viewAll') }}
+        <ArrowRight :size="14" :stroke-width="2" class="transition-transform duration-200 group-hover:translate-x-0.5" aria-hidden="true" />
+      </NuxtLink>
+    </template>
+
+    <ClientDashboardListRow
+      v-for="invoice in store.invoices.slice(0, 4)"
+      :key="invoice.id"
+      :to="clientInvoicePath(invoice.id)"
+      :testid="`dashboard-invoice-${invoice.id}`"
+    >
+      <UiBlock as="span" class="flex min-w-0 items-center gap-3">
+        <UiBlock
+as="span"
+          class="grid h-8 w-8 shrink-0 place-items-center rounded-[9px] transition-transform duration-200 group-hover:scale-110"
+          :class="isInvoiceOutstanding(invoice) ? 'bg-tint-yellow text-status-yellow' : 'bg-tint-green text-status-green'"
+          aria-hidden="true"
+        >
+          <component :is="isInvoiceOutstanding(invoice) ? FileText : CheckCircle2" :size="15" :stroke-width="2" />
+        </UiBlock>
+        <UiBlock as="span" class="min-w-0">
+          <b class="block truncate font-mono text-[13px] font-semibold text-rd-text">#{{ invoice.id }}</b>
+          <UiBlock as="span" class="block text-xs text-rd-faint">{{ $t('client.dashboard.due') }} {{ formatDate(invoice.dueDate) }}</UiBlock>
+        </UiBlock>
+      </UiBlock>
+      <UiBlock as="span" class="flex shrink-0 items-center gap-2">
+        <b class="font-mono text-[13px] font-semibold text-rd-text">{{ formatCurrency(invoice.total, { code: invoice.currency }) }}</b>
+        <ClientStatusBadge :status="invoice.status" />
+      </UiBlock>
+    </ClientDashboardListRow>
+  </ClientDashboardListCard>
 </template>
 
 <script setup lang="ts">
 /**
- * The dashboard's "Recent Invoices" card: the latest four invoices with due date, total and
- * status, each opening the invoice.
+ * The dashboard's "Recent Invoices" card in the redesigned look: the latest four invoices, each with a tinted tile
+ * (amber while it is still to be paid, green once settled), the number, the due date, the total and the status, each
+ * opening the invoice. Shimmering rows while loading, an empty state when there is none.
  */
 import { CLIENT_INVOICES_PATH, clientInvoicePath } from '~/constants/clientRoutes'
-import { ArrowRight, FileText } from 'lucide-vue-next'
+import { ArrowRight, CheckCircle2, FileText } from 'lucide-vue-next'
 import { useClientStore } from '~/stores/client'
 import { formatCurrency } from '~/utils/formatCurrency'
 import { formatDate } from '~/utils/formatDate'
-import { UiTextTag } from '~/utils/ui/enums'
+import { isInvoiceOutstanding } from '~/utils/invoice'
 
 /** Client store: the signed-in person and their services, invoices, domains and tickets. */
 const store = useClientStore()
+
+/** Prefixes a path with the reader's language. */
+const localePath = useLocalePath()
 </script>

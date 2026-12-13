@@ -2,24 +2,29 @@
   <UiStack
     :as="UiStackTag.Footer"
     gap="none"
-    class="relative border-t border-classic-border bg-classic-footer shadow-elevation-footer"
+    class="relative isolate overflow-hidden border-t border-classic-border bg-classic-footer [border-color:var(--rd-line)] [background-color:var(--rd-surface)]"
     data-testid="layout-footer"
   >
-    <!-- Top band: one line of copy and the two ways in. -->
-    <UiStack class="border-b border-classic-border" gap="none" data-testid="footer-cta">
-      <UiContainer class="w-full py-8">
-        <UiStack gap="md" align="start" class="md:flex-row md:items-center md:justify-between">
+    <!-- A brand-gradient hairline along the top edge and a soft glow behind the call to action. -->
+    <UiDecor class="inset-x-0 top-0 h-px bg-[image:var(--rd-grad)] opacity-70" />
+    <MarketingGlow :grid="false" class="opacity-60" />
+
+    <!-- Top band: one line of copy and the two ways in, on a frosted panel. -->
+    <UiStack gap="none" data-testid="footer-cta">
+      <UiContainer class="w-full pt-12">
+        <UiStack gap="md" align="start" class="rd-glass-card rounded-2xl p-6 shadow-[var(--rd-shadow-2)] md:flex-row md:items-center md:justify-between md:p-8">
           <UiStack gap="xs" class="min-w-0">
-            <UiHeading :level="UiHeadingLevel.H2" size="bare" class="text-xl font-semibold text-classic-ink">
+            <UiText :as="UiTextTag.Span" size="inherit" tone="inherit" class="rd-eyebrow">{{ $t('rdHome.footer.eyebrow') }}</UiText>
+            <UiHeading :level="UiHeadingLevel.H2" size="bare" class="font-display text-2xl font-bold tracking-tight text-rd-text">
               {{ $t('footer.cta.title') }}
             </UiHeading>
-            <UiText tone="inherit" size="sm" class="text-classic-muted">
+            <UiText tone="inherit" size="sm" class="text-rd-muted">
               {{ $t('footer.cta.text') }}
             </UiText>
           </UiStack>
           <UiStack gap="sm" align="start" class="w-full sm:flex-row sm:items-center md:w-auto">
             <SectionsDomainSearch size="md" class="w-full sm:min-w-[24rem] sm:flex-1 md:w-[28rem] md:flex-none" />
-            <UiButton :to="localePath(SITE_PRODUCTS_PATH)" :variant="UiButtonVariant.Outline" size="md" data-testid="footer-cta-plans">
+            <UiButton :to="localePath(SITE_PRODUCTS_PATH)" :variant="UiButtonVariant.Bare" size="md" class="rd-btn-brand whitespace-nowrap rounded-xl px-5 font-semibold" data-testid="footer-cta-plans">
               {{ $t('common.getStarted') }}
             </UiButton>
           </UiStack>
@@ -31,11 +36,11 @@
       <UiGrid cols="1" gap="xl" class="sm:grid-cols-3 lg:grid-cols-7">
         <!-- Brand block -->
         <UiStack gap="none" class="min-w-0 sm:col-span-3 lg:col-span-2" data-testid="footer-brand">
-          <UiStack direction="row" align="center" gap="sm" class="text-classic-ink">
+          <UiStack direction="row" align="center" gap="sm" class="text-rd-text">
             <!-- Logo image cap: intrinsically small UI, not page layout. -->
             <LogoLockup img-class="h-9 w-auto max-w-[180px] object-contain" mark-class="h-9 w-9" name-class="text-lg font-bold" />
           </UiStack>
-          <UiText tone="inherit" size="sm" class="mt-4 leading-relaxed text-classic-muted">
+          <UiText tone="inherit" size="sm" class="mt-4 max-w-[75ch] leading-relaxed text-rd-muted">
             {{ $t('footer.tagline') }}
           </UiText>
 
@@ -46,16 +51,16 @@
             <UiFooterLink v-if="contactPhone" :href="`tel:${contactPhoneLink}`" :variant="UiFooterLinkVariant.Classic" class="text-sm" testid="footer-phone">
               {{ contactPhone }}
             </UiFooterLink>
-            <UiText v-if="contactAddress" tone="inherit" size="sm" class="text-classic-muted" data-testid="footer-address">
+            <UiText v-if="contactAddress" tone="inherit" size="sm" class="text-rd-muted" data-testid="footer-address">
               {{ contactAddress }}
             </UiText>
           </UiStack>
 
           <!-- Generic trust marks only: icons and plain words, no third party logos. -->
-          <UiList list-style="plain" class="mt-6 space-y-2.5" data-testid="footer-trust">
+          <UiList list-style="plain" class="mt-6 flex flex-wrap gap-2" data-testid="footer-trust">
             <UiListItem v-for="mark in trustMarks" :key="mark.key">
-              <UiStack direction="row" align="center" gap="xs" class="text-classic-muted">
-                <component :is="mark.icon" :size="16" class="shrink-0" aria-hidden="true" />
+              <UiStack direction="row" align="center" gap="xs" class="rd-chip min-h-[30px] px-3 text-rd-muted">
+                <component :is="mark.icon" :size="14" class="shrink-0 text-rd-accent" aria-hidden="true" />
                 <UiText :as="UiTextTag.Span" tone="inherit" size="xs">{{ mark.label }}</UiText>
               </UiStack>
             </UiListItem>
@@ -73,12 +78,25 @@
     </UiContainer>
 
     <!-- Bottom row: copyright on the left, pickers and theme on the right. -->
-    <UiStack gap="none" class="border-t border-classic-border" data-testid="footer-bottom">
+    <UiStack gap="none" class="border-t border-rd-line" data-testid="footer-bottom">
       <UiContainer class="w-full py-5">
         <UiStack gap="md" align="start" class="sm:flex-row sm:items-center sm:justify-between">
-          <UiText tone="inherit" size="sm" class="text-classic-muted">
-            © {{ currentYear }} {{ BRAND_NAME }}. {{ $t('footer.bottom.rights') }}
-          </UiText>
+          <UiStack direction="row" wrap align="center" gap="md">
+            <UiText tone="inherit" size="sm" class="text-rd-faint">
+              © {{ currentYear }} {{ BRAND_NAME }}. {{ $t('footer.bottom.rights') }}
+            </UiText>
+            <!-- A live link to the status page: the breathing dot says the site is up. -->
+            <UiLink
+              :to="localePath(SITE_STATUS_PATH)"
+              tone="inherit"
+              :underline="false"
+              class="rd-chip min-h-[30px] px-3 text-xs"
+              testid="footer-status"
+            >
+              <UiText :as="UiTextTag.Span" size="inherit" tone="inherit" class="rd-live-dot text-rd-ok" aria-hidden="true" />
+              {{ $t('rdHome.footer.status') }}
+            </UiLink>
+          </UiStack>
           <UiStack direction="row" wrap align="center" gap="sm">
             <UiLanguageSwitcher :placement="UiPlacement.Top" :align="UiMenuAlign.Start" />
             <UiCurrencySwitcher :placement="UiPlacement.Top" :align="UiMenuAlign.Start" />
@@ -92,16 +110,18 @@
 
 <script setup lang="ts">
 /**
- * LayoutFooter. The classic storefront footer: a call-to-action band, a brand block with the
+ * LayoutFooter. The classic storefront footer on the redesign's surface: a brand-gradient hairline on top, a soft
+ * brand glow, the call to action on a frosted panel, a brand block with the
  * operator's contact details, five link columns (hosting plan groups from the catalogue, domains,
  * company, support, legal) and a bottom row with the copyright, language and currency pickers and
- * the theme toggle. It sits on the classic footer surface with a visible top border so it reads
- * as its own block in both colour modes.
+ * the theme toggle, beside a live link to the status page. It sits on the redesign's card surface with a visible top
+ * border so it reads as its own block in both colour modes.
  */
 import { CreditCard, Lock, ShieldCheck } from 'lucide-vue-next'
 import type { Component } from 'vue'
 import LogoLockup from '~/components/LogoLockup.vue'
 import LayoutFooterColumn from '~/components/layout/FooterColumn.vue'
+import MarketingGlow from '~/components/marketing/MarketingGlow.vue'
 import {
   SITE_ACCEPTABLE_USE_PATH,
   SITE_ABOUT_PATH,

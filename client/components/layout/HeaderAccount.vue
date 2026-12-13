@@ -2,7 +2,7 @@
   <UiStack ref="rootRef" gap="none" class="relative" data-testid="header-account">
     <UiButton
       variant="bare"
-      :class="[HEADER_CONTROL, 'gap-2 px-2', open ? 'border-classic-brand bg-classic-brand-soft' : '']"
+      :class="[HEADER_CONTROL, 'gap-2 px-2', open ? 'border-rd-accent-edge bg-rd-accent-soft' : '']"
       :aria-label="displayName"
       :aria-expanded="open"
       aria-haspopup="menu"
@@ -26,7 +26,7 @@
       :id="PANEL_ID"
       gap="none"
       role="menu"
-      class="absolute right-0 top-full z-50 mt-2 w-72 rounded-lg border border-classic-border bg-classic-surface p-1.5 shadow-lg"
+      :class="[HEADER_PANEL, 'right-0']"
       data-testid="header-account-panel"
       @keydown.esc="closeAndFocus"
     >
@@ -39,12 +39,12 @@
             weight="semibold"
             tone="inherit"
             truncate
-            class="text-classic-ink"
+            class="text-rd-text"
             data-testid="header-account-name"
           >
             {{ displayName }}
           </UiText>
-          <UiText :as="UiTextTag.Span" size="xs" tone="inherit" truncate class="text-classic-muted">{{ email }}</UiText>
+          <UiText :as="UiTextTag.Span" size="xs" tone="inherit" truncate class="text-rd-muted">{{ email }}</UiText>
         </UiStack>
       </UiStack>
 
@@ -95,7 +95,7 @@ import { storeToRefs } from 'pinia'
 import { ChevronDown, LogOut } from 'lucide-vue-next'
 import type { ComponentPublicInstance } from 'vue'
 import { useAuthStore } from '~/stores/auth'
-import { HEADER_CONTROL, HEADER_MENU_ROW } from '~/utils/headerControl'
+import { HEADER_CONTROL, HEADER_MENU_ROW, HEADER_PANEL } from '~/utils/headerControl'
 import { buildAccountLinks } from '~/utils/headerAccountLinks'
 import { UiTextTag } from '~/utils/ui/enums'
 

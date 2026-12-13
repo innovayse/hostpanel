@@ -270,4 +270,7 @@ public enum PluginManifestRule
 
     /// <summary>A server setting key is not well formed, two server settings share a key, or a server setting names a <c>connectionRole</c>.</summary>
     ServerSettingKeyInvalid = 67,
+
+    /// <summary>A <c>frameSubdomains</c> entry is not one lowercase DNS label (no dot, no wildcard), is listed twice, or the list has more than 10 entries.</summary>
+    FrameSubdomainsInvalid = 68,
 }

@@ -1,12 +1,13 @@
 <template>
-  <UiSkeleton shape="block" class="h-32" />
+  <ClientEmailsForwardNotice :icon="UserRound" />
 </template>
 
 <script setup lang="ts">
 /**
  * Profile entry point: the details live in the account page's details tab, so this route only
- * forwards there.
+ * forwards there, showing the forwarding notice for the moment it takes.
  */
+import { UserRound } from 'lucide-vue-next'
 import { clientAccountTabPath } from '~/constants/clientRoutes'
 import { AccountTab } from '~/types/accounttab'
 

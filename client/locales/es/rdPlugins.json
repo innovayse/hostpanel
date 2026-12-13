@@ -1,0 +1,8 @@
+{
+  "rdPlugins": {
+    "chatThinking": "Trabajando en ello…",
+    "previewTablet": "Tableta",
+    "previewEmptyHint": "En cuanto el sitio esté creado, aparecerá aquí.",
+    "pageNotFoundHint": "Puede que la dirección sea antigua o que la aplicación ya no ofrezca esta página."
+  }
+}

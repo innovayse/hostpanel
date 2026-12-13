@@ -8,6 +8,7 @@
     :empty-text="$t('client.creditNotes.empty')"
     :empty-description="$t('client.creditNotes.emptyHint')"
     :empty-icon="FileMinus"
+    class="rounded-panel shadow-elevation-card"
     data-testid="credit-notes-table"
   >
     <template #head>
@@ -24,9 +25,19 @@
       </UiTableHead>
     </template>
     <UiTableBody>
-      <UiTableRow v-for="note in notes" :key="note.id" :to="invoicePath(note)" :data-testid="`credit-note-row-${note.id}`">
+      <UiTableRow
+        v-for="(note, index) in notes"
+        :key="note.id"
+        group
+        :to="invoicePath(note)"
+        :class="riseClass(index)"
+        :data-testid="`credit-note-row-${note.id}`"
+      >
         <UiTableTd>
-          <UiText :as="UiTextTag.Span" size="sm" weight="medium" :data-testid="`credit-note-number-${note.id}`">{{ note.number }}</UiText>
+          <UiStack direction="row" align="center" gap="sm">
+            <UiTile :icon="FileMinus" :tone="STATUS_TONES[note.status]" size="md" class="transition-transform duration-base ease-spring group-hover:scale-110" />
+            <UiText :as="UiTextTag.Span" size="sm" weight="semibold" class="font-mono" :data-testid="`credit-note-number-${note.id}`">{{ note.number }}</UiText>
+          </UiStack>
         </UiTableTd>
         <UiTableTd>
           <UiText :as="UiTextTag.Span" size="sm" tone="subtle">{{ formatDate(note.issuedAt) }}</UiText>
@@ -38,12 +49,13 @@
           <UiText :as="UiTextTag.Span" size="sm" :data-testid="`credit-note-method-${note.id}`">{{ $t(`client.creditNotes.method.${note.method}`) }}</UiText>
         </UiTableTd>
         <UiTableTd align="right">
-          <UiText :as="UiTextTag.Span" size="sm" weight="semibold" :data-testid="`credit-note-total-${note.id}`">
+          <UiText :as="UiTextTag.Span" size="sm" weight="semibold" class="tabular-nums" :data-testid="`credit-note-total-${note.id}`">
             {{ formatCurrency(note.total, { code: note.currency }) }}
           </UiText>
         </UiTableTd>
         <UiTableTd align="center">
-          <UiBadge :variant="STATUS_TONES[note.status]" size="sm" rounded :data-testid="`credit-note-status-${note.id}`">
+          <UiBadge :variant="STATUS_TONES[note.status]" size="sm" rounded class="gap-1.5 font-semibold" :data-testid="`credit-note-status-${note.id}`">
+            <UiLiveDot :tone="STATUS_TONES[note.status]" :live="note.status === ClientCreditNoteStatus.Issued" />
             {{ $t(`client.creditNotes.status.${note.status}`) }}
           </UiBadge>
         </UiTableTd>
@@ -59,11 +71,13 @@
 /**
  * Table. The credit notes issued to the client: number, date, the invoice credited, where the value went, the total and the
  * state, with a menu that views the credited invoice and downloads or prints each note as a PDF. Its loading and empty states are the table's own.
+ * The rows rise in one after another; each carries a tile tinted by its state and a status dot that breathes while it is issued.
  *
  * A credit note is not invoice credit, so nothing here is labelled "credit" alone. The table only formats what the backend sent and
  * asks its parent to download or print; it holds no state of its own.
  */
 import { Download, Eye, FileMinus, Printer } from 'lucide-vue-next'
+import { riseClass } from '~/utils/ui/rowMotion'
 import { clientInvoicePath } from '~/constants/clientRoutes'
 import { ClientCreditNoteStatus } from '~/types/clientcreditnote'
 import type { ClientCreditNote } from '~/types/clientcreditnote'

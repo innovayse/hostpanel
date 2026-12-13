@@ -12,7 +12,8 @@ using Microsoft.Extensions.Options;
  * reaches a client's sites only on products the operator bound to it (#823), the rule SSH access follows: a manifest's own
  * productIds are the author's claim and never count, and nothing bound means no domains. A client types a service's
  * domain at order, so it could name the panel's own host: the browser check refuses that too, and leaving it out here keeps
- * it off the frame policy as well.
+ * it off the frame policy as well. A manifest's frameSubdomains adds named hosts (preview.example.com) only under those same
+ * domains: the plugin chooses the label, never the domain.
  */
 
 namespace Innovayse.Hostpanel.Application.Plugins.Common;
@@ -86,6 +87,10 @@ public sealed class PluginFrameOriginResolver
             {
                 var domains = await _facts.ListActiveServiceDomainsAsync(clientId, bound, ct);
                 origins.AddRange(domains.SelectMany(PluginFrameOrigin.FromDomain));
+
+                // The named hosts come after every bare and www name, so a long label list is what the header bound cuts
+                // first. A label only ever goes under one of these same domains, never under one the plugin names.
+                origins.AddRange(domains.SelectMany(domain => PluginFrameOrigin.FromSubdomains(domain, manifest.FrameSubdomains)));
             }
         }
 
@@ -104,7 +109,8 @@ public sealed class PluginFrameOriginResolver
     /// <summary>
     /// Works out the origins the absolute links of a view may point at: what the manifest declares, as written (wildcards
     /// included), then the <c>https</c> origins of <paramref name="frameOrigins"/>. The latter are the domains of the
-    /// reader's active services on products bound to the plugin, under the same rule a preview follows, so a plugin
+    /// reader's active services on products bound to the plugin (with the manifest's <c>frameSubdomains</c> hosts under them),
+    /// under the same rule a preview follows, so a plugin
     /// published once for every installation can link to the reader's own sites without naming their domains. Plain-http development origins are left out.
     /// </summary>
     /// <param name="manifest">The plugin's manifest.</param>

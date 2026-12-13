@@ -2,6 +2,22 @@
 
 What changed in each release, in short. The full list, with every fix, is in [CHANGELOG.md](https://github.com/innovayse/hostpanel/blob/main/CHANGELOG.md) and the [GitHub releases](https://github.com/innovayse/hostpanel/releases).
 
+## 0.13.0 (2026-12-10) {#v0-13-0}
+
+**Added**
+
+- Plugins can declare `frameSubdomains` (SDK 3.21.0), for example `["preview"]`: a plugin's preview block may then frame `https://<label>.<domain>` for the customer's own service domains, such as a private preview at `preview.example.com`. The plugin chooses only the label, never the domain, so it can frame nothing outside the customer's own services on products bound to it. A malformed list is refused at install with `PLUGIN_MANIFEST_FRAME_SUBDOMAINS_INVALID`.
+
+**Fixed**
+
+- SSH key agent 1.10.0: creating a website for an account that is already jailed now refreshes its jail with the tools and PHP versions the server's provider lists, so a PHP version installed after the account got its SSH key reaches the jail. Before, deploys over the customer's jailed SSH failed with "missing on the hosting account".
+
+**Upgrade notes**
+
+- No database migration and no configuration change; the deploy is the usual rolling update.
+- On every server with the SSH agent, run the install command shown in the server's SSH settings (step 2) again to update it to 1.10.0.
+- A host older than 0.13.0 ignores `frameSubdomains`, so a plugin that declares it still installs there, only without the extra frame origins.
+
 ## 0.12.5 (2026-12-08) {#v0-12-5}
 
 **Fixed**

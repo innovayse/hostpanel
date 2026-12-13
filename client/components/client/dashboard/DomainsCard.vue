@@ -1,57 +1,72 @@
 <template>
-  <UiCard data-testid="dashboard-domains">
-    <UiCardHeader :title="$t('client.dashboard.myDomains')">
-      <UiButton size="sm" variant="subtle" :to="CLIENT_DOMAINS_PATH" data-testid="dashboard-domains-all">
-        {{ $t('client.dashboard.viewAll') }}
-        <ArrowRight :size="12" :stroke-width="2" class="ml-1.5" />
-      </UiButton>
-    </UiCardHeader>
-
-    <UiStack v-if="store.domainsLoading" gap="sm">
-      <UiSkeleton v-for="i in 2" :key="i" shape="block" class="h-12" />
-    </UiStack>
-
-    <UiEmptyState v-else-if="!store.domains.length" :icon="Globe" :title="$t('client.dashboard.noDomains')" class="!py-6" data-testid="dashboard-domains-empty">
-      <UiButton size="sm" variant="subtle" :to="SITE_DOMAINS_PATH" data-testid="dashboard-domains-search">{{ $t('client.domains.searchDomains') }}</UiButton>
-    </UiEmptyState>
-
-    <UiStack v-else gap="sm">
-      <ClientDashboardListRow
-        v-for="domain in store.domains.slice(0, 4)"
-        :key="domain.id"
-        :to="clientDomainPath(domain.id)"
-        :testid="`dashboard-domain-${domain.id}`"
+  <ClientDashboardListCard
+    :title="$t('client.dashboard.myDomains')"
+    :loading="store.domainsLoading"
+    :empty="!store.domains.length"
+    :empty-icon="Globe"
+    :empty-text="$t('client.dashboard.noDomains')"
+    empty-testid="dashboard-domains-empty"
+    :rows="2"
+    testid="dashboard-domains"
+  >
+    <template #action>
+      <NuxtLink
+        :to="localePath(CLIENT_DOMAINS_PATH)"
+        class="group inline-flex items-center gap-1 text-[13px] font-semibold text-rd-accent"
+        data-testid="dashboard-domains-all"
       >
-        <UiStack direction="row" align="center" gap="sm" class="min-w-0">
-          <Globe :size="16" :stroke-width="2" class="flex-shrink-0 text-primary-600 dark:text-primary-400" />
-          <UiText :as="UiTextTag.Span" size="sm" weight="medium" truncate>{{ domain.name }}</UiText>
-        </UiStack>
-        <UiStack direction="row" align="center" gap="xs" class="flex-shrink-0">
-          <UiText :as="UiTextTag.Span" size="xs" tone="subtle">{{ domainDateLabel(domain) }}</UiText>
-          <ClientStatusBadge :status="domain.status" />
-        </UiStack>
-      </ClientDashboardListRow>
-    </UiStack>
-  </UiCard>
+        {{ $t('client.dashboard.viewAll') }}
+        <ArrowRight :size="14" :stroke-width="2" class="transition-transform duration-200 group-hover:translate-x-0.5" aria-hidden="true" />
+      </NuxtLink>
+    </template>
+
+    <template #empty-action>
+      <NuxtLink :to="localePath(SITE_DOMAINS_PATH)" class="rd-chip" data-testid="dashboard-domains-search">
+        <Search :size="15" :stroke-width="1.9" aria-hidden="true" />
+        {{ $t('client.domains.searchDomains') }}
+      </NuxtLink>
+    </template>
+
+    <ClientDashboardListRow
+      v-for="domain in store.domains.slice(0, 4)"
+      :key="domain.id"
+      :to="clientDomainPath(domain.id)"
+      :testid="`dashboard-domain-${domain.id}`"
+    >
+      <UiBlock as="span" class="flex min-w-0 items-center gap-3">
+        <UiBlock as="span" class="grid h-8 w-8 shrink-0 place-items-center rounded-[9px] bg-rd-accent-soft text-rd-accent transition-transform duration-200 group-hover:scale-110" aria-hidden="true">
+          <Globe :size="15" :stroke-width="2" />
+        </UiBlock>
+        <UiBlock as="span" class="min-w-0">
+          <b class="block truncate font-mono text-[13px] font-semibold text-rd-text group-hover:text-rd-accent">{{ domain.name }}</b>
+          <UiBlock as="span" class="block text-xs text-rd-faint">{{ domainDateLabel(domain) }}</UiBlock>
+        </UiBlock>
+      </UiBlock>
+      <ClientStatusBadge :status="domain.status" class="flex-shrink-0" />
+    </ClientDashboardListRow>
+  </ClientDashboardListCard>
 </template>
 
 <script setup lang="ts">
 /**
- * The dashboard's "My Domains" card: the first four domains with their most relevant date and
- * status, each opening the domain.
+ * The dashboard's "My Domains" card in the redesigned look: the first four domains in a monospace line with their most
+ * relevant date and status, each opening the domain; shimmering rows while loading, and a domain search as the first step
+ * when there is none.
  */
 import { CLIENT_DOMAINS_PATH, clientDomainPath } from '~/constants/clientRoutes'
-import { ArrowRight, Globe } from 'lucide-vue-next'
+import { ArrowRight, Globe, Search } from 'lucide-vue-next'
 import { useClientStore } from '~/stores/client'
 import type { ClientDomain } from '~/types/clientdomain'
 import { EMPTY_DATE, formatDate } from '~/utils/formatDate'
 import { SITE_DOMAINS_PATH } from '~/constants/siteRoutes'
-import { UiTextTag } from '~/utils/ui/enums'
 
 /** Translator for the strings this file builds itself. */
 const { t } = useI18n()
 /** Client store: the signed-in person and their services, invoices, domains and tickets. */
 const store = useClientStore()
+
+/** Prefixes a path with the reader's language. */
+const localePath = useLocalePath()
 
 /**
  * The one date worth showing for a domain in the summary list, with its own label.

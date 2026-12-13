@@ -74,7 +74,7 @@ import sys
 import time
 
 CONTRACT_VERSION = 1
-AGENT_VERSION = "1.9.0"
+AGENT_VERSION = "1.10.0"
 CONFIG_PATH = "/etc/hostpanel-ssh-key-agent/agent.conf"
 MAX_REQUEST_BYTES = 16 * 1024
 MAX_AUTHORIZED_KEYS_BYTES = 256 * 1024
@@ -736,6 +736,48 @@ def _jail_copy_is_stale(jail, extra):
     return False
 
 
+def _jail_of(name, config):
+    """The account's jail directory, `<jail_root>/<name>`; refuses a name that would leave jail_root."""
+    jail_root = config["jail_root"]
+    jail = os.path.join(jail_root, name)
+    if os.path.dirname(jail) != jail_root:
+        raise AgentError("internal_error")
+    return jail
+
+
+def _safe_jail_extras(config):
+    """`jail_extras(config)`, refused with internal_error when an entry is or holds private key material."""
+    paths = jail_extras(config)
+    unsafe = unsafe_jail_extras(paths)
+    if unsafe:
+        raise AgentError("internal_error", "jail_extras holds private keys: " + ", ".join(unsafe))
+    return paths
+
+
+def _copy_stale_jail_extras(jail, paths):
+    """Copies into the jail every extra present on the host whose jail copy is missing or stale; True when any was."""
+    extras = [p for p in paths if os.path.isabs(p) and os.path.exists(p)]
+    stale = [p for p in extras if _jail_copy_is_stale(jail, p)]
+    if stale:
+        _jail_run(["/usr/sbin/jk_cp", "-f", "-j", jail] + stale)
+    return bool(stale)
+
+
+def refresh_jail_extras(account, config):
+    """
+    Brings the extras of an already jailed account's jail up to date (1.10.0): after `ensure-website`, so a PHP CLI
+    installed after the account was enrolled (the provider's `jail-extras` helper lists it) reaches the jail the
+    customer deploys from. Only the extras: it never jails an account, and a jailed account whose jail is gone is an
+    error, not a reason to build one. Raises AgentError (internal_error) on any failure.
+    """
+    jail = _jail_of(account["name"], config)
+    paths = _safe_jail_extras(config)
+    if not os.path.isdir(os.path.join(jail, "etc")):
+        raise AgentError("internal_error", "the jail of a jailed account is missing")
+    if _copy_stale_jail_extras(jail, paths):
+        audit_event(config, account["name"], "jail_refresh")
+
+
 def enrol_jail(account, config):
     """
     Gives the account jailed SSH, matching the customer sshd's `Match Group <jail_group>` with
@@ -744,23 +786,15 @@ def enrol_jail(account, config):
     """
     name = account["name"]
     jail_root = config["jail_root"]
-    jail = os.path.join(jail_root, name)
-    if os.path.dirname(jail) != jail_root:
-        raise AgentError("internal_error")
+    jail = _jail_of(name, config)
     if not config["jail_sections"]:
         raise AgentError("internal_error", "jail_sections is empty")
-    paths = jail_extras(config)
-    unsafe = unsafe_jail_extras(paths)
-    if unsafe:
-        raise AgentError("internal_error", "jail_extras holds private keys: " + ", ".join(unsafe))
+    paths = _safe_jail_extras(config)
     _root_dir(jail_root)
     if not os.path.isdir(os.path.join(jail, "etc")):
         _root_dir(jail)
         _jail_run(["/usr/sbin/jk_init", "-f", "-j", jail] + list(config["jail_sections"]))
-    extras = [p for p in paths if os.path.isabs(p) and os.path.exists(p)]
-    stale = [p for p in extras if _jail_copy_is_stale(jail, p)]
-    if stale:
-        _jail_run(["/usr/sbin/jk_cp", "-f", "-j", jail] + stale)
+    _copy_stale_jail_extras(jail, paths)
     _jail_identity(jail, dict(account, jail_shell=config["jail_shell"]))
     _jail_login_profile(jail)
 
@@ -1179,6 +1213,11 @@ def handle(raw, config):
             if request["op"] in HELPER_OPS:
                 response = {"v": CONTRACT_VERSION, "ok": True}
                 response.update(run_ops_helper(request, config))
+                if jail and request["op"] == "ensure-website" and account["jailed"]:
+                    # The site may run a PHP whose CLI the jail lacks; a deploy over the customer's jailed SSH needs it.
+                    # A failure fails the op (internal_error, audited): ensure-website is idempotent, so a retry
+                    # repeats both steps, and a site reported ready that cannot be deployed would hide the problem.
+                    refresh_jail_extras(account, config)
                 audit(config, request, "ok")
                 return response
             if jail and request["op"] == "add" and account["shell_enabled"]:

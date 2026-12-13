@@ -1,0 +1,70 @@
+{
+  "rdCatalog": {
+    "trust": {
+      "uptime": "99,9 % Verfügbarkeit",
+      "support": "Support rund um die Uhr",
+      "secure": "Kostenloses SSL in jedem Tarif",
+      "moneyBack": "Jederzeit kündbar"
+    },
+    "hosting": {
+      "eyebrow": "Webhosting",
+      "title": "Hosting, das mithält",
+      "titleAccent": "mit Ihren Zielen",
+      "subtitle": "Schnelle NVMe-Server, kostenloses SSL und Installation per Klick. Tarif wählen, Laufzeit umschalten und den Preis sinken sehen.",
+      "save": "{pct} % sparen",
+      "perMonth": "≈ {price} / Monat",
+      "details": "Details",
+      "compareTitle": "Alle Tarife vergleichen",
+      "compareSubtitle": "Nebeneinander, Zeile für Zeile: was jeder Tarif enthält.",
+      "compareCta": "Tarife vergleichen",
+      "emptyTitle": "Noch keine Tarife",
+      "emptyBody": "Hosting-Tarife erscheinen hier, sobald sie veröffentlicht sind."
+    },
+    "domains": {
+      "eyebrow": "Domains",
+      "title": "Finden Sie den Namen,",
+      "titleAccent": "den Ihre Idee verdient",
+      "subtitle": "Namen eingeben und alle Endungen auf einmal prüfen. In Sekunden registriert, faire Verlängerungspreise.",
+      "checking": "Verfügbarkeit wird geprüft…",
+      "availableLead": "Gute Nachricht: Die Domain ist frei",
+      "takenLead": "Diese Domain ist bereits vergeben",
+      "pricesTitle": "Endungen und Preise",
+      "perYear": "/ Jahr"
+    },
+    "steps": {
+      "label": "Bestellfortschritt",
+      "cart": "Warenkorb",
+      "details": "Angaben",
+      "payment": "Zahlung",
+      "done": "Fertig"
+    },
+    "cart": {
+      "eyebrow": "Ihre Bestellung",
+      "lines": "{count} Artikel | {count} Artikel",
+      "continueShopping": "Weiter einkaufen",
+      "summaryHint": "Steuern, falls vorhanden, stehen auf der Rechnung."
+    },
+    "checkout": {
+      "eyebrow": "Sichere Kasse",
+      "title": "Bestellung abschließen",
+      "subtitle": "Zwei kurze Schritte: wer Sie sind und wie Sie zahlen.",
+      "stepAccount": "Schritt 1",
+      "stepPayment": "Schritt 2"
+    },
+    "payment": {
+      "paidLead": "Zahlung erhalten",
+      "declinedLead": "Zahlung fehlgeschlagen",
+      "verifying": "Zahlung wird bei der Bank bestätigt…"
+    },
+    "transfer": {
+      "eyebrow": "Domain-Transfer",
+      "howTitle": "So läuft der Transfer",
+      "unlockTitle": "Domain entsperren",
+      "unlockBody": "Heben Sie die Transfersperre bei Ihrem aktuellen Registrar auf.",
+      "codeTitle": "Autorisierungscode holen",
+      "codeBody": "Fordern Sie den EPP-Code bei Ihrem Registrar an und fügen Sie ihn ins Formular ein.",
+      "confirmTitle": "Bestätigen und bezahlen",
+      "confirmBody": "Bezahlen Sie den Transfer: Die Domain verlängert sich um ein Jahr, Website und E-Mail laufen weiter."
+    }
+  }
+}

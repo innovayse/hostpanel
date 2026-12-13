@@ -1,12 +1,12 @@
 <template>
-  <UiStack gap="xs" data-testid="plugin-header-block">
-    <UiStack v-if="block.compact" direction="row" gap="md" align="center" wrap data-testid="plugin-header-compact">
+  <UiStack gap="xs" class="plugin-header" data-testid="plugin-header-block">
+    <UiStack v-if="block.compact" direction="row" gap="md" align="center" wrap class="plugin-header-bar relative overflow-hidden rounded-panel border border-border bg-surface-card px-3 py-2.5 shadow-elevation-card transition duration-base ease-out hover:shadow-elevation-hover sm:px-4" data-testid="plugin-header-compact">
       <UiBackLink v-if="back" :to="back.to" :label="back.label" compact testid="plugin-page-back" />
       <UiStack v-if="title || subtitle" gap="none" class="min-w-0">
-        <UiText :as="UiTextTag.P" weight="semibold" class="truncate" data-testid="plugin-header">{{ title }}</UiText>
+        <UiText :as="UiTextTag.P" size="lg" weight="semibold" class="truncate tracking-tight" data-testid="plugin-header">{{ title }}</UiText>
         <UiText v-if="subtitle" :as="UiTextTag.P" size="xs" tone="muted" class="truncate font-mono" data-testid="plugin-header-subtitle">{{ subtitle }}</UiText>
       </UiStack>
-      <UiStack direction="row" gap="md" align="center" wrap class="ml-auto">
+      <UiStack direction="row" gap="sm" align="center" wrap class="ml-auto">
         <PluginBlock v-for="action in actions" :key="action.key" :block="action.block" />
       </UiStack>
     </UiStack>
@@ -24,9 +24,10 @@
     </UiPageHeader>
     <UiText
       v-if="message?.text"
+      :key="message.text"
       size="xs"
       :tone="message.failed ? 'danger' : 'success'"
-      class="sm:text-right"
+      class="plugin-header-message sm:text-right"
       data-testid="plugin-header-message"
     >{{ message.text }}</UiText>
   </UiStack>
@@ -45,11 +46,16 @@
  * beside it, not the page title.
  *
  * A `compact` header is one slim line for the top of a workspace page: the page's back link, a title and a smaller line
- * read from routes (`titleSource`, `subtitleSource`), and on the right whatever `actions` lines up, any block kind.
+ * read from routes (`titleSource`, `subtitleSource`), and on the right whatever `actions` lines up, any block kind, on a
+ * raised bar. Its primary action is the page's decisive one and is drawn as the brand button (see PluginActionBlock).
+ *
+ * The header rises into place; the compact bar carries a thin brand line along its top edge with a soft glow under it,
+ * and each new action sentence fades in. Motion is off for readers who ask for less.
  */
 import { providePluginActionMessages, usePluginBackLink, usePluginEmbedded, usePluginSource } from '~/composables/usePluginView'
 import type { PluginHeaderBlock } from '~/types/pluginblock'
 import { UiHeadingLevel, UiHeadingSize, UiTextTag } from '~/utils/ui/enums'
+import { PLUGIN_COMPACT_HEADER_KEY } from '~/components/plugin/compactHeader'
 
 /** Props of PluginHeaderBlock. */
 interface Props {
@@ -78,6 +84,8 @@ const title = computed(() => (typeof titleRead.value === 'string' && titleRead.v
 /** The smaller line shown; empty for none. */
 const subtitle = computed(() => (typeof subtitleRead.value === 'string' ? subtitleRead.value : ''))
 
+provide(PLUGIN_COMPACT_HEADER_KEY, props.block.compact === true)
+
 /** The last sentence one of the header's actions answered with; null until one has. */
 const message = providePluginActionMessages()
 
@@ -90,3 +98,52 @@ const actions = computed(() => (props.block.actions ?? []).map((action, position
   block: action,
 })))
 </script>
+
+<style scoped>
+.plugin-header {
+  animation: plugin-header-in 0.45s var(--ease-out) both;
+}
+
+.plugin-header-bar::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  height: 2px;
+  background: var(--gradient-brand);
+  opacity: 0.85;
+}
+
+.plugin-header-bar::after {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  height: 2.5rem;
+  background: var(--gradient-brand);
+  opacity: 0.06;
+  pointer-events: none;
+  mask-image: linear-gradient(to bottom, black, transparent);
+}
+
+.plugin-header-message {
+  animation: plugin-header-in 0.3s var(--ease-out) both;
+}
+
+@keyframes plugin-header-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .plugin-header,
+  .plugin-header-message {
+    animation: none;
+  }
+}
+</style>

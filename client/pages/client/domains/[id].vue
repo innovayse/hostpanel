@@ -3,16 +3,23 @@
     <UiBackLink :to="CLIENT_DOMAINS_PATH" :label="$t('client.domains.backTo')" testid="domain-back" />
 
     <UiStack v-if="pending">
-      <UiSkeleton shape="block" class="h-20" />
-      <UiSkeleton shape="block" class="h-80" />
+      <UiSkeleton shape="block" class="h-48 !rounded-panel" />
+      <UiSkeleton shape="block" class="h-80 !rounded-panel" />
     </UiStack>
 
-    <UiEmptyState v-else-if="!domain" :icon="AlertCircle" :title="$t('client.domains.notFound')" />
+    <UiCard v-else-if="!domain" class="animate-rise">
+      <UiEmptyState :icon="AlertCircle" :title="$t('client.domains.notFound')">
+        <UiButton :to="CLIENT_DOMAINS_PATH" variant="subtle" data-testid="domain-not-found-back">
+          <ArrowLeft :size="16" :stroke-width="2" class="mr-2" />
+          {{ $t('client.domains.backTo') }}
+        </UiButton>
+      </UiEmptyState>
+    </UiCard>
 
     <template v-else>
       <ClientDomainsDomainHeader :domain="domain" :full-name="fullDomainName" />
 
-      <UiSplit ratio="end-wide" gap="lg">
+      <UiSplit ratio="end-wide" gap="lg" class="animate-rise [animation-delay:120ms]">
         <template #start>
           <ClientDomainsDomainSidebar v-model:active-tab="activeTab" :is-pending="isPending" />
         </template>
@@ -71,7 +78,7 @@
  * panels render. The three switches are kept here so they survive switching panels.
  */
 import { CLIENT_DOMAINS_PATH } from '~/constants/clientRoutes'
-import { AlertCircle } from 'lucide-vue-next'
+import { AlertCircle, ArrowLeft } from 'lucide-vue-next'
 import { useDomainsStore } from '~/stores/domains'
 import { DomainStatus } from '~/types/domainstatus'
 import { DomainTab } from '~/types/domaintab'

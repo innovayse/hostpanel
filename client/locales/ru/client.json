@@ -87,8 +87,10 @@
       "signInRequired": "Приглашение принимает та учётная запись, под которой выполнен вход, поэтому сначала нужно войти. После входа вы вернётесь сюда."
     },
     "dashboard": {
-      "title": "Панель управления",
-      "subtitle": "Обзор вашего аккаунта",
+      "greeting": "С возвращением, {name}",
+      "allClear": "Всё работает. Сейчас от вас ничего не требуется.",
+      "needsAttentionSingle": "Одна вещь требует вашего внимания.",
+      "needsAttentionMultiple": "Требуют вашего внимания: {count}.",
       "statActiveServices": "Активные услуги",
       "statDomains": "Домены",
       "statUnpaidInvoices": "Неоплаченные счета",
@@ -97,7 +99,7 @@
       "unpaidSingle": "У вас 1 неоплаченный счёт",
       "unpaidMultiple": "У вас {count} неоплаченных счёта",
       "unpaidSubtitle": "Оплатите, чтобы избежать прерывания услуг.",
-      "activeServices": "Активные услуги",
+      "unpaidAction": "Оплатить",
       "recentInvoices": "Последние счета",
       "myDomains": "Мои домены",
       "viewAll": "Посмотреть все",
@@ -495,8 +497,6 @@
         }
       },
       "sectionManage": "Управление",
-      "sectionActions": "Действия",
-      "sectionQuickLinks": "Быстрые ссылки",
       "actionOpenPanel": "Открыть панель управления",
       "panelLoginTitle": "Вход в панель управления",
       "panelLoginIntro": "Эта панель не умеет входить автоматически. Откройте её страницу входа и используйте данные ниже.",
@@ -507,7 +507,6 @@
       "panelLoginNoPassword": "Пароль здесь не показывается. Используйте пароль, который вы задали для аккаунта.",
       "actionOpenTicket": "Создать тикет",
       "linkWebmail": "Открыть веб-почту",
-      "whatToday": "Что вы хотите сделать сегодня?",
       "quickViewInvoices": "Посмотреть счета",
       "passwordTitle": "Смена пароля",
       "trial": {
@@ -574,7 +573,6 @@
       "invoiceStatus": "Статус",
       "nameservers": "Серверы имён",
       "sslInfo": "Информация об SSL",
-      "sslStatus": "Статус SSL",
       "sslValid": "Действующий SSL обнаружен",
       "sslInvalid": "SSL недействителен",
       "sslNotDetected": "SSL не обнаружен",

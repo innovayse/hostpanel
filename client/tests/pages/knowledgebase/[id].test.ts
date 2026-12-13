@@ -122,13 +122,15 @@ describe('pages/knowledgebase/[id]', () => {
   it('highlights the chosen vote only', async () => {
     const wrapper = await mountRenderedPage(Page, ROOT)
 
+    // A vote swaps the question for the reply to that vote; it can be taken back and changed.
     await wrapper.find('[data-testid="kb-vote-yes"]').trigger('click')
-    expect(wrapper.find('[data-testid="kb-vote-yes"]').classes()).toContain('bg-primary-700')
-    expect(wrapper.find('[data-testid="kb-vote-no"]').classes()).not.toContain('bg-status-red-fill')
+    expect(wrapper.find('[data-testid="kb-helpful-thanks"]').text()).toContain('rdSupport.article.thanksYes')
+    expect(wrapper.find('[data-testid="kb-helpful-contact"]').exists()).toBe(false)
 
+    await wrapper.find('[data-testid="kb-helpful-undo"]').trigger('click')
     await wrapper.find('[data-testid="kb-vote-no"]').trigger('click')
-    expect(wrapper.find('[data-testid="kb-vote-no"]').classes()).toContain('bg-status-red-fill')
-    expect(wrapper.find('[data-testid="kb-vote-yes"]').classes()).not.toContain('bg-primary-700')
+    expect(wrapper.find('[data-testid="kb-helpful-thanks"]').text()).toContain('rdSupport.article.thanksNo')
+    expect(wrapper.find('[data-testid="kb-helpful-thanks"]').text()).not.toContain('rdSupport.article.thanksYes')
   })
 
   it.each([

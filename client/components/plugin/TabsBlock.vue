@@ -4,7 +4,10 @@
       <UiTabs v-model="active" :tabs="tabs" class="min-w-0 flex-1" />
       <PluginActionBlock v-for="(action, position) in block.actions" :key="`${position}-${action.label}`" :block="action" />
     </UiStack>
-    <PluginBlocks :blocks="openBlocks" :scope="`${active}:`" />
+    <!-- Keyed by the open tab, so each switch fades the new tab's blocks in. -->
+    <UiStack :key="active" gap="md" :class="['plugin-tab-panel', inPane ? 'flex-1 md:min-h-0' : '']" data-testid="plugin-tab-panel">
+      <PluginBlocks :blocks="openBlocks" :scope="`${active}:`" />
+    </UiStack>
   </UiStack>
 </template>
 
@@ -12,7 +15,8 @@
 /**
  * PluginTabsBlock: tabs, each holding blocks. Only the open tab's blocks are rendered, so a closed tab reads no
  * route; opening it mounts its blocks, which read then. The optional `actions` sit on the tab row, whichever tab is open.
- * In a split pane the tabs pass the pane's height on, so a chat in a tab keeps its composer in view.
+ * In a split pane the tabs pass the pane's height on, so a chat in a tab keeps its composer in view. The open tab's
+ * blocks fade and rise in on every switch.
  */
 import PluginActionBlock from '~/components/plugin/ActionBlock.vue'
 import { usePluginPane } from '~/composables/usePluginView'
@@ -39,3 +43,27 @@ const tabs = computed(() => props.block.tabs.map(tab => ({ value: tab.id, label:
 /** The open tab's blocks; the tab id scopes their keys, so switching tabs mounts fresh blocks. */
 const openBlocks = computed(() => props.block.tabs.find(tab => tab.id === active.value)?.blocks ?? [])
 </script>
+
+<style scoped>
+.plugin-tab-panel {
+  animation: plugin-tab-in 0.35s var(--ease-out) both;
+}
+
+@keyframes plugin-tab-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .plugin-tab-panel {
+    animation: none;
+  }
+}
+</style>

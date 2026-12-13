@@ -1,0 +1,73 @@
+{
+  "rdService": {
+    "hero": {
+      "since": "since {date}"
+    },
+    "tabs": {
+      "new": "New"
+    },
+    "tools": {
+      "title": "Tools",
+      "subtitle": "What you need most, one click away",
+      "panelHint": "Files, databases, mail and more",
+      "webmailHint": "Read your domain's mail",
+      "passwordHint": "Set a new panel password",
+      "sshHint": "Keys for secure access",
+      "dns": "DNS and domain",
+      "dnsHint": "Records, nameservers, renewal",
+      "planHint": "Move up or down a plan",
+      "invoicesHint": "What this service was billed",
+      "ticketHint": "Our team answers fast",
+      "cancelHint": "End this service"
+    },
+    "kpi": {
+      "unlimited": "unlimited",
+      "noData": "no data",
+      "used": "used so far",
+      "noDataHint": "The server has not reported yet",
+      "security": "Security",
+      "sslMissing": "none",
+      "sslValid": "valid",
+      "sslInvalid": "invalid",
+      "sslUntil": "Valid until {date}",
+      "sslNone": "No certificate found for the domain",
+      "renewal": "Next renewal",
+      "days": "days",
+      "renewsOn": "Renews on {date}",
+      "noRenewal": "No renewal date yet"
+    },
+    "chart": {
+      "title": "Resource usage",
+      "updated": "Updated {date}",
+      "emptyTitle": "No usage reported yet",
+      "emptyBody": "Disk and traffic appear here once the server reports them, usually within a day of activation.",
+      "of": "of {limit}"
+    },
+    "plugin": {
+      "badge": "Add-on"
+    },
+    "page": {
+      "notFoundBody": "It may have been removed, or it belongs to another account."
+    },
+    "list": {
+      "emptyBody": "Order a hosting plan and it appears here, ready to manage.",
+      "filterLabel": "Filter services by status",
+      "search": "Search name, domain or server",
+      "viewLabel": "List view",
+      "viewCards": "Cards",
+      "viewRows": "Rows",
+      "noMatch": "Nothing matches",
+      "noMatchBody": "No service matches this filter and search.",
+      "clear": "Clear filters",
+      "colService": "Service",
+      "statAll": "All services",
+      "statActive": "Live",
+      "statAttention": "Need attention",
+      "statEnded": "Ended",
+      "filterAll": "All",
+      "filterActive": "Live",
+      "filterAttention": "Need attention",
+      "filterEnded": "Ended"
+    }
+  }
+}

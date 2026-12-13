@@ -92,12 +92,29 @@ afterEach(async () => {
 })
 
 describe('client dashboard page', () => {
-  it('shows the title and subtitle in a header the e2e flow can wait for', async () => {
+  it('greets the person by name in a header the e2e flow can wait for', async () => {
     const wrapper = await mountDashboard()
+    await settle()
 
     const header = wrapper.find('[data-testid="dashboard-title"]')
-    expect(header.text()).toContain('client.dashboard.title')
-    expect(header.text()).toContain('client.dashboard.subtitle')
+    expect(header.text()).toContain('client.dashboard.greeting')
+  })
+
+  it('says under the greeting how many things need the person', async () => {
+    const wrapper = await mountDashboard()
+    await settle()
+
+    // The fixture has one unpaid invoice and nothing else to flag.
+    expect(wrapper.find('[data-testid="dashboard-title"]').text()).toContain('client.dashboard.needsAttentionSingle')
+  })
+
+  it('says all is clear when nothing needs the person', async () => {
+    table[readOf(BillingEndpoint.Invoices)] = { body: [{ id: 7, status: 'Paid', dueDate: '2026-11-01', total: 25, currency: 'USD' }] }
+
+    const wrapper = await mountDashboard()
+    await settle()
+
+    expect(wrapper.find('[data-testid="dashboard-title"]').text()).toContain('client.dashboard.allClear')
   })
 
   it('loads every section once and renders each card from it', async () => {

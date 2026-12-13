@@ -1,0 +1,70 @@
+{
+  "rdCatalog": {
+    "trust": {
+      "uptime": "99.9% uptime",
+      "support": "24/7 expert support",
+      "secure": "Free SSL on every plan",
+      "moneyBack": "Cancel any time"
+    },
+    "hosting": {
+      "eyebrow": "Web hosting",
+      "title": "Hosting that keeps up",
+      "titleAccent": "with your ambitions",
+      "subtitle": "Fast NVMe servers, free SSL and one-click installs. Pick a plan, switch the period and watch the price drop.",
+      "save": "Save {pct}%",
+      "perMonth": "≈ {price} / mo",
+      "details": "Plan details",
+      "compareTitle": "Compare every plan",
+      "compareSubtitle": "Side by side, line by line: what each plan includes.",
+      "compareCta": "Compare plans",
+      "emptyTitle": "No plans on sale yet",
+      "emptyBody": "Hosting plans will appear here as soon as they are published."
+    },
+    "domains": {
+      "eyebrow": "Domains",
+      "title": "Find the name",
+      "titleAccent": "your idea deserves",
+      "subtitle": "Type a name and check every extension at once. Register it in seconds, renew at fair prices.",
+      "checking": "Checking availability…",
+      "availableLead": "Great news, it's yours to take",
+      "takenLead": "Someone already owns this one",
+      "pricesTitle": "Extensions and prices",
+      "perYear": "/ yr"
+    },
+    "steps": {
+      "label": "Order progress",
+      "cart": "Cart",
+      "details": "Details",
+      "payment": "Payment",
+      "done": "Done"
+    },
+    "cart": {
+      "eyebrow": "Your order",
+      "lines": "{count} item | {count} items",
+      "continueShopping": "Continue shopping",
+      "summaryHint": "Taxes, if any, are added on the invoice."
+    },
+    "checkout": {
+      "eyebrow": "Secure checkout",
+      "title": "Finish your order",
+      "subtitle": "Two short steps: who you are and how you pay.",
+      "stepAccount": "Step 1",
+      "stepPayment": "Step 2"
+    },
+    "payment": {
+      "paidLead": "Payment received",
+      "declinedLead": "Payment did not go through",
+      "verifying": "Confirming your payment with the bank…"
+    },
+    "transfer": {
+      "eyebrow": "Domain transfer",
+      "howTitle": "How a transfer works",
+      "unlockTitle": "Unlock the domain",
+      "unlockBody": "Turn off the transfer lock at your current registrar.",
+      "codeTitle": "Get the authorization code",
+      "codeBody": "Ask your registrar for the EPP code and paste it into the form.",
+      "confirmTitle": "Confirm and pay",
+      "confirmBody": "Pay for the transfer: the domain renews for a year and your site and mail keep running."
+    }
+  }
+}

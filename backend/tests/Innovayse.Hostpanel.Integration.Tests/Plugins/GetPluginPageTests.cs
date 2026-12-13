@@ -508,8 +508,8 @@ public sealed class GetPluginPageTests : IClassFixture<PluginUiFixture>
 
     /// <summary>
     /// A page answers its layout (standard when none is declared) and the frame origins for the caller: the manifest's plus
-    /// the caller's own active domains on products the operator bound to this plugin, never another client's; a sub-user who
-    /// may not see services gets none of them.
+    /// the caller's own active domains on products the operator bound to this plugin, with each <c>frameSubdomains</c> label
+    /// under them, never another client's domain or a label under it; a sub-user who may not see services gets none of them.
     /// </summary>
     /// <returns>A task that completes when the assertions have run.</returns>
     [Fact]
@@ -529,9 +529,11 @@ public sealed class GetPluginPageTests : IClassFixture<PluginUiFixture>
         var limited = await JsonOfAsync(await withoutServices.GetAsync(ClientUrl(_fixture.PluginId, PluginUiFixture.HomePage)));
 
         page.GetProperty("layout").GetString().Should().Be("standard");
-        OriginsOf(page).Should().Equal(PluginUiFixture.ExternalOrigin, $"https://{domain}", $"https://www.{domain}");
+        OriginsOf(page).Should().Equal(
+            PluginUiFixture.ExternalOrigin, $"https://{domain}", $"https://www.{domain}", $"https://{PluginUiFixture.FrameSubdomain}.{domain}");
         OriginsOf(limited).Should().Equal(PluginUiFixture.ExternalOrigin);
-        LinkOriginsOf(page).Should().Equal(PluginUiFixture.ExternalOrigin, $"https://{domain}", $"https://www.{domain}");
+        LinkOriginsOf(page).Should().Equal(
+            PluginUiFixture.ExternalOrigin, $"https://{domain}", $"https://www.{domain}", $"https://{PluginUiFixture.FrameSubdomain}.{domain}");
         LinkOriginsOf(limited).Should().Equal(PluginUiFixture.ExternalOrigin);
     }
 
@@ -556,7 +558,8 @@ public sealed class GetPluginPageTests : IClassFixture<PluginUiFixture>
 
         var page = await JsonOfAsync(await http.GetAsync(ClientUrl(_fixture.PluginId, PluginUiFixture.HomePage)));
 
-        LinkOriginsOf(page).Should().Equal(PluginUiFixture.ExternalOrigin, $"https://{bound}", $"https://www.{bound}");
+        LinkOriginsOf(page).Should().Equal(
+            PluginUiFixture.ExternalOrigin, $"https://{bound}", $"https://www.{bound}", $"https://{PluginUiFixture.FrameSubdomain}.{bound}");
     }
 
     /// <summary>

@@ -1,0 +1,51 @@
+{
+  "rdSupport": {
+    "search": {
+      "clear": "Effacer la recherche",
+      "noMatch": "Aucun résultat pour « {q} »",
+      "noMatchHint": "Essayez d’autres mots ou une expression plus courte."
+    },
+    "announcements": {
+      "searchPlaceholder": "Filtrer les annonces par titre ou texte",
+      "count": "Annonces : {n}",
+      "freshCount": "Nouvelles : {n}",
+      "emptyHint": "Les actualités, maintenances et offres apparaîtront ici.",
+      "new": "Nouveau",
+      "more": "Autres annonces"
+    },
+    "article": {
+      "readTime": "{n} min de lecture",
+      "helpfulHint": "Votre réponse nous aide à améliorer cet article.",
+      "thanksYes": "Ravi que cela vous ait aidé !",
+      "thanksYesHint": "Merci pour votre retour.",
+      "thanksNo": "Désolé que cela n’ait pas aidé",
+      "thanksNoHint": "Notre équipe répondra volontiers à votre question en personne.",
+      "changeVote": "Modifier la réponse",
+      "toc": "Sur cette page",
+      "toTop": "Haut de page",
+      "related": "Articles similaires"
+    },
+    "help": {
+      "title": "Toujours bloqué ?",
+      "text": "Écrivez-nous, un spécialiste vous aidera."
+    },
+    "kb": {
+      "instantHint": "Les résultats se filtrent pendant la saisie. Appuyez sur Entrée pour chercher dans toute la base de connaissances.",
+      "categoryCount": "Catégories : {n}",
+      "articleCount": "Articles : {n}",
+      "browseEyebrow": "Parcourir par thème",
+      "latestEyebrow": "Populaires et récents",
+      "browse": "Voir les articles",
+      "pressEnter": "Appuyez sur Entrée pour chercher dans tous les articles.",
+      "searchEverywhere": "Chercher dans toute la base de connaissances",
+      "filterPlaceholder": "Filtrer les articles de {category}"
+    },
+    "faq": {
+      "searchPlaceholder": "Tapez une question, ex. « paiement » ou « domaine »",
+      "noMatchHint": "Essayez d’autres mots ou consultez la base de connaissances.",
+      "searchKb": "Chercher dans la base de connaissances",
+      "questions": "Questions : {n}",
+      "openTopic": "Ouvrir le thème"
+    }
+  }
+}

@@ -556,4 +556,38 @@ public sealed class PluginManifestValidatorTests : IDisposable
     {
         PluginPackageErrors.CodeFor(PluginManifestRule.TagsInvalid).Should().Be(HostpanelErrorCodes.PLUGIN_MANIFEST_TAGS_INVALID);
     }
+
+    /// <summary>Single lowercase DNS labels in <c>frameSubdomains</c> pass.</summary>
+    [Fact]
+    public void Validate_GoodFrameSubdomains_Passes()
+    {
+        PluginManifestValidator.Validate(Manifest(""","frameSubdomains":["preview","edit-2"]""")).Should().BeNull();
+    }
+
+    /// <summary>
+    /// A label with a dot, a wildcard, upper case, an edge hyphen or a port, a repeat, or a list over ten labels breaks the
+    /// rule: each would let a plugin frame more than one named host under the reader's own domain.
+    /// </summary>
+    /// <param name="labels">The list as written in the manifest JSON.</param>
+    [Theory]
+    [InlineData("""["a.evil.example"]""")]
+    [InlineData("""["*"]""")]
+    [InlineData("""["Preview"]""")]
+    [InlineData("""["-preview"]""")]
+    [InlineData("""["preview:443"]""")]
+    [InlineData("""[""]""")]
+    [InlineData("""["preview","preview"]""")]
+    [InlineData("""["l01","l02","l03","l04","l05","l06","l07","l08","l09","l10","l11"]""")]
+    public void Validate_BadFrameSubdomains_BreaksFrameSubdomainsInvalid(string labels)
+    {
+        AssertBreaks(Manifest($$$""","frameSubdomains":{{{labels}}}"""), PluginManifestRule.FrameSubdomainsInvalid);
+    }
+
+    /// <summary>The frameSubdomains rule maps to its own error code.</summary>
+    [Fact]
+    public void CodeFor_FrameSubdomainsInvalid_IsPluginManifestFrameSubdomainsInvalid()
+    {
+        PluginPackageErrors.CodeFor(PluginManifestRule.FrameSubdomainsInvalid)
+            .Should().Be(HostpanelErrorCodes.PLUGIN_MANIFEST_FRAME_SUBDOMAINS_INVALID);
+    }
 }

@@ -1,9 +1,14 @@
 <template>
-  <UiStack gap="sm" data-testid="plugin-table">
-    <UiHeading v-if="block.title" :level="3" size="subsection">{{ block.title }}</UiHeading>
-    <UiText v-if="!loading && error" size="sm" tone="muted" data-testid="plugin-table-error">{{ error }}</UiText>
+  <UiStack gap="sm" class="plugin-table" data-testid="plugin-table">
+    <UiStack v-if="block.title" direction="row" gap="sm" align="center">
+      <UiHeading :level="3" size="subsection">{{ block.title }}</UiHeading>
+      <UiBlock v-if="!loading && !error && rows.length" as="span" class="inline-flex h-5 min-w-5 items-center justify-center rounded-pill bg-primary-500/10 px-1.5 text-xs font-semibold tabular-nums text-text-accent" data-testid="plugin-table-count">{{ rows.length }}</UiBlock>
+    </UiStack>
+    <UiAlert v-if="!loading && error" :variant="UiAlertVariant.Error" :live="false">
+      <UiText :as="UiTextTag.Span" size="sm" data-testid="plugin-table-error">{{ error }}</UiText>
+    </UiAlert>
     <UiStack v-else-if="showCards" gap="sm" data-testid="plugin-table-cards">
-      <UiCard v-for="row in visibleRows" :key="row.key" padding="sm" data-testid="plugin-table-card">
+      <UiCard v-for="row in visibleRows" :key="row.key" padding="sm" class="plugin-table-card transition duration-base ease-out hover:-translate-y-0.5 hover:border-primary-500/40 hover:shadow-elevation-hover" data-testid="plugin-table-card">
         <UiStack direction="row" gap="sm" align="center" wrap>
           <template v-for="cell in row.cells" :key="cell.key">
             <UiBadge v-if="cell.badge" size="sm">{{ cell.text }}</UiBadge>
@@ -17,6 +22,7 @@
     <template v-else>
       <UiTable
         scrollable
+        class="plugin-table-grid"
         :label="block.title"
         :columns="block.columns.length"
         :loading="loading"
@@ -58,13 +64,16 @@
  * the host's formatters (never as markup), paged in the panel when the view sets `pageSize`. A row link opens a
  * page of the plugin, its parameters read from the row; the view checks the page and every parameter. `display: cards`
  * draws each row as a card, for a narrow pane where a table would scroll sideways.
+ *
+ * The title carries the number of rows as a small pill; rows and cards rise in one after another and lift under the
+ * pointer; a failed read is an error notice with its sentence.
  */
 import { usePluginSource, usePluginView } from '~/composables/usePluginView'
 import type { PluginTableBlock } from '~/types/pluginblock'
 import { PluginTableDisplay } from '~/types/plugintabledisplay'
 import { PluginValueFormat } from '~/types/pluginvalueformat'
 import { formatPluginValue, readPluginField } from '~/utils/plugins'
-import { UiTextTag } from '~/utils/ui/enums'
+import { UiAlertVariant, UiTextTag } from '~/utils/ui/enums'
 
 /** Props of PluginTableBlock. */
 interface Props {
@@ -154,3 +163,49 @@ watch(pageCount, (count) => {
   }
 })
 </script>
+
+<style scoped>
+.plugin-table-card,
+.plugin-table-grid :deep(tbody tr) {
+  animation: plugin-table-in 0.4s var(--ease-out) both;
+}
+
+.plugin-table-card:nth-child(2),
+.plugin-table-grid :deep(tbody tr:nth-child(2)) {
+  animation-delay: 40ms;
+}
+
+.plugin-table-card:nth-child(3),
+.plugin-table-grid :deep(tbody tr:nth-child(3)) {
+  animation-delay: 80ms;
+}
+
+.plugin-table-card:nth-child(4),
+.plugin-table-grid :deep(tbody tr:nth-child(4)) {
+  animation-delay: 120ms;
+}
+
+.plugin-table-card:nth-child(n + 5),
+.plugin-table-grid :deep(tbody tr:nth-child(n + 5)) {
+  animation-delay: 160ms;
+}
+
+@keyframes plugin-table-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .plugin-table-card,
+  .plugin-table-grid :deep(tbody tr) {
+    animation: none;
+  }
+}
+</style>

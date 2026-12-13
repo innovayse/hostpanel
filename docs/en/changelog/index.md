@@ -2,6 +2,16 @@
 
 What changed in each release, in short. The full list, with every fix, is in [CHANGELOG.md](https://github.com/innovayse/hostpanel/blob/main/CHANGELOG.md) and the [GitHub releases](https://github.com/innovayse/hostpanel/releases).
 
+## 0.14.1 (2026-12-13) {#v0-14-1}
+
+**Fixed**
+
+- Client dashboard on phones: the "My services" cards now fit the screen instead of making the page scroll sideways.
+
+**Upgrade notes**
+
+- No database migration and no configuration change; the deploy is the usual rolling update.
+
 ## 0.14.0 (2026-12-13) {#v0-14-0}
 
 **Changed**

@@ -951,8 +951,8 @@ export const PLUGIN_ORIGIN = 'https://sites.example.test'
 /** The streamed chat reply, as the fake plugin writes it: one `delta` per piece, with a pause between them. */
 export const PLUGIN_CHAT_REPLY = ['Your site ', 'is ', 'live.']
 
-/** How long the fake plugin waits between two chat events, in milliseconds, so a spec sees the reply grow. */
-export const PLUGIN_CHAT_PAUSE_MS = 150
+/** How long the fake plugin waits between two chat events, in milliseconds: long enough that a spec sees the reply grow and can press stop (a click waits for the animated button to settle) before the rest arrives. */
+export const PLUGIN_CHAT_PAUSE_MS = 600
 
 /**
  * The fake plugin's texts per language: the API resolves every label before a view leaves it, so the stub answers

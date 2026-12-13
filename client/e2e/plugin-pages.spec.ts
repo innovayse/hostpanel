@@ -10,7 +10,7 @@
  */
 import type { Locator, Page } from '@playwright/test'
 import { expect, test } from './support/test'
-import { PLUGIN_CHAT_REPLY, PLUGIN_ID, PLUGIN_SITE, PLUGIN_TEXTS } from './support/fixtures.mjs'
+import { PLUGIN_CHAT_PAUSE_MS, PLUGIN_CHAT_REPLY, PLUGIN_ID, PLUGIN_SITE, PLUGIN_TEXTS } from './support/fixtures.mjs'
 import { resetStub, signIn, stubRequests, waitForHydration } from './support/helpers'
 import { CLIENT_DASHBOARD_PATH } from '../constants/clientRoutes'
 
@@ -118,7 +118,7 @@ test('the chat stops when the reader presses stop, and keeps what had arrived', 
   await expect(page.getByTestId('plugin-chat-stop')).toBeHidden()
   await expect(page.getByTestId('plugin-chat-error')).toHaveCount(0)
   // Wait past the stub's remaining pauses: nothing more may arrive after the stop.
-  await page.waitForTimeout(PLUGIN_CHAT_REPLY.length * 200)
+  await page.waitForTimeout(PLUGIN_CHAT_REPLY.length * PLUGIN_CHAT_PAUSE_MS)
   await expect(reply).not.toHaveText(PLUGIN_CHAT_REPLY.join('').trim())
 })
 

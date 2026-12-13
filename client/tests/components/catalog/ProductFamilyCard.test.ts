@@ -85,6 +85,19 @@ describe('ProductFamilyCard', () => {
     expect(wrapper.find('.line-clamp-3').exists()).toBe(true)
   })
 
+  it('quotes the lowest priced plan as "from" and lists the plans when the family has no feature lines', () => {
+    const pricing = [
+      { id: 1, tier: 'Pro', slug: 'pro', price: '$20', amount: 20, currency: 'USD', billingCycle: 'monthly', features: [] },
+      { id: 2, tier: 'Starter', slug: 'starter', price: '$5', amount: 5, currency: 'USD', billingCycle: 'monthly', features: [] },
+    ] as ProductFamily['pricing']
+    const wrapper = mountWithKit(ProductFamilyCard, { props: { product: family({ features: [], pricing }) } })
+
+    expect(wrapper.find('[data-testid="product-from"]').text()).toContain('$5')
+    const plans = wrapper.findAll('[data-testid="product-plan-row"]')
+    expect(plans.map(row => row.text())).toEqual([expect.stringContaining('Starter'), expect.stringContaining('Pro')])
+    expect(mountWithKit(ProductFamilyCard, { props: { product: family() } }).find('[data-testid="product-from"]').exists()).toBe(false)
+  })
+
   it('links to the learn-more page, or to the detail page when there is none', () => {
     const linked = mountWithKit(ProductFamilyCard, { props: { product: family() } })
     const bare = mountWithKit(ProductFamilyCard, { props: { product: family({ learnMoreUrl: '' }) } })

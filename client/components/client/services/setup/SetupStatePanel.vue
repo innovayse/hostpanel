@@ -1,9 +1,9 @@
 <template>
-  <UiCard padding="xl" class="text-center" data-testid="setup-state">
+  <UiCard tone="bare" padding="xl" class="rd-card rd-gradient-border rd-rise text-center shadow-[var(--rd-shadow-3)]" data-testid="setup-state">
     <UiStack align="center" gap="md">
       <UiTile v-if="icon" :icon="icon" :tone="tone" size="xl" />
-      <UiHeading :level="2" size="section">{{ title }}</UiHeading>
-      <UiText tone="muted">{{ description }}</UiText>
+      <UiHeading :level="2" size="section" class="font-display tracking-tight">{{ title }}</UiHeading>
+      <UiText tone="muted" class="max-w-[75ch]">{{ description }}</UiText>
       <slot />
     </UiStack>
   </UiCard>

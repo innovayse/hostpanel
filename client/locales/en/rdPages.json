@@ -1,0 +1,78 @@
+{
+  "rdPages": {
+    "common": { "on": "On", "off": "Off" },
+    "states": { "errorTitle": "We could not load this" },
+    "forward": { "label": "Opening your account…" },
+    "invoices": {
+      "eyebrow": "Billing",
+      "outstanding": "Outstanding",
+      "toPay": "Invoices to pay: {count}",
+      "allSettled": "All settled",
+      "overdue": "Overdue",
+      "overdueHint": "Pay now to avoid suspension",
+      "paid": "Paid",
+      "total": "All invoices",
+      "emptyHint": "Invoices appear here as soon as you order a service or a domain."
+    },
+    "invoice": { "amountDue": "Amount due" },
+    "domains": {
+      "eyebrow": "Domains",
+      "total": "All domains",
+      "active": "Active",
+      "activeHint": "Resolving and live",
+      "expiringSoon": "Expiring soon",
+      "expiringHint": "Renew within 30 days",
+      "autoRenew": "Auto-renew",
+      "autoRenewShort": "Auto",
+      "locked": "Locked",
+      "emptyHint": "Find the perfect name and register it in a minute."
+    },
+    "domain": {
+      "lifetime": "Registration period left",
+      "daysLeft": "Days left: {count}",
+      "registered": "Registered",
+      "nextDue": "Next due"
+    },
+    "transfer": {
+      "step1Title": "Unlock and get the code",
+      "step1Text": "At your current registrar, unlock the domain and copy its EPP code.",
+      "step2Title": "Order and pay",
+      "step2Text": "Fill in the form below and pay the transfer invoice.",
+      "step3Title": "We take it from here",
+      "step3Text": "The registry moves the domain, usually within 5 to 7 days."
+    },
+    "tickets": {
+      "eyebrow": "Support",
+      "newEyebrow": "New request",
+      "open": "Open",
+      "openHint": "Our team is on it",
+      "allQuiet": "Nothing waiting",
+      "answered": "Answered",
+      "answeredHint": "Waiting for your reply",
+      "closed": "Closed",
+      "replies": "Replies",
+      "emptyHint": "Ask us anything: our team usually answers within an hour.",
+      "characters": "Characters: {count}"
+    },
+    "ticket": { "waiting": "Waiting for support to reply" },
+    "credit": {
+      "eyebrow": "Wallet",
+      "added": "Added",
+      "spent": "Spent",
+      "onThisPage": "On this page of history",
+      "movements": "Movements"
+    },
+    "creditNotes": {
+      "eyebrow": "Billing",
+      "issued": "Credit notes",
+      "applied": "Applied",
+      "refunded": "Credited back",
+      "voided": "Voided"
+    },
+    "account": {
+      "eyebrow": "Your account",
+      "twoFactorOn": "Two-factor on",
+      "twoFactorOff": "Two-factor off"
+    }
+  }
+}

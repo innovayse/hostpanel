@@ -1,11 +1,11 @@
 <template>
-  <UiStack v-if="items.length" :as="UiStackTag.Section" gap="none" class="py-8 md:py-20 bg-ui-page relative" data-testid="products-testimonials">
+  <UiStack v-if="items.length" :as="UiStackTag.Section" gap="none" class="relative py-12 md:py-20" data-testid="products-testimonials">
     <UiContainer class="w-full">
       <MarketingSectionHeader class="mb-12" :subtitle="$t('products.testimonials.subtitle')">
         <template #title>
           <i18n-t keypath="products.testimonials.title" tag="span">
             <template #thousands>
-              <UiText :as="UiTextTag.Span" size="inherit" tone="inherit" weight="bold" class="text-secondary-500 [.tpl-classic_&]:text-classic-brand">{{ $t('products.testimonials.thousandsHighlight') }}</UiText>
+              <UiText :as="UiTextTag.Span" size="inherit" tone="inherit" weight="bold" class="rd-grad-text">{{ $t('products.testimonials.thousandsHighlight') }}</UiText>
             </template>
           </i18n-t>
         </template>
@@ -15,21 +15,22 @@
         <UiCard
           v-for="(testimonial, index) in items"
           :key="testimonial.id"
-          class="group hover:border-secondary-500/30 hover:-translate-y-2 transition-all duration-300 animate-reveal-up motion-reduce:animate-none [.tpl-classic_&]:hover:border-classic-border [.tpl-classic_&]:hover:translate-y-0"
+          tone="bare"
+          class="rd-card rd-lift p-6 animate-reveal-up motion-reduce:animate-none"
           :data-testid="`product-testimonial-${testimonial.id}`"
           :class="revealDelay(index * 100)"
         >
           <UiStack direction="row" gap="none" class="gap-1 mb-4">
-            <Star v-for="star in testimonial.rating" :key="star" :size="14" :stroke-width="2" fill="currentColor" class="text-secondary-500 [.tpl-classic_&]:text-classic-brand" />
+            <Star v-for="star in testimonial.rating" :key="star" :size="14" :stroke-width="2" fill="currentColor" class="text-rd-warn" />
           </UiStack>
 
-          <UiText size="sm" class="mb-4 italic leading-relaxed text-text-secondary [.tpl-classic_&]:not-italic [.tpl-classic_&]:text-classic-ink">"{{ testimonial.text }}"</UiText>
+          <UiText size="sm" tone="inherit" class="mb-5 leading-relaxed text-rd-text">"{{ testimonial.text }}"</UiText>
 
-          <UiStack direction="row" align="center" gap="sm">
+          <UiStack direction="row" align="center" gap="sm" class="border-t border-rd-line pt-4">
             <UiAvatar :first-name="testimonial.name" />
             <UiStack gap="none">
               <UiText size="sm" weight="semibold">{{ testimonial.name }}</UiText>
-              <UiText v-if="testimonial.company" size="xs" tone="subtle">{{ testimonial.company }}</UiText>
+              <UiText v-if="testimonial.company" size="xs" tone="inherit" class="text-rd-muted">{{ testimonial.company }}</UiText>
             </UiStack>
           </UiStack>
         </UiCard>

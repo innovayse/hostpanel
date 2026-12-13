@@ -1,12 +1,13 @@
 <template>
-  <UiSkeleton shape="block" class="h-32" />
+  <ClientEmailsForwardNotice :icon="Mail" />
 </template>
 
 <script setup lang="ts">
 /**
  * Email history entry point: the list lives in the account page's emails tab, so this route
- * only forwards there.
+ * only forwards there, showing the forwarding notice for the moment it takes.
  */
+import { Mail } from 'lucide-vue-next'
 import { clientAccountTabPath } from '~/constants/clientRoutes'
 import { AccountTab } from '~/types/accounttab'
 

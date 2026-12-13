@@ -49,7 +49,7 @@ const props = withDefaults(defineProps<Props>(), {
 const VARIANT_CLASSES: Record<UiFooterLinkVariant, string> = {
   [UiFooterLinkVariant.Aurora]: 'text-mut hover:text-ac1 focus-visible:text-ac1 focus-visible:ring-ac1',
   [UiFooterLinkVariant.Nova]: 'text-nova-muted hover:text-nova-brand focus-visible:text-nova-brand focus-visible:ring-nova-brand',
-  [UiFooterLinkVariant.Classic]: 'text-classic-muted hover:text-classic-brand focus-visible:text-classic-brand focus-visible:ring-classic-brand',
+  [UiFooterLinkVariant.Classic]: 'text-rd-muted hover:text-rd-accent focus-visible:text-rd-accent focus-visible:ring-rd-accent',
 }
 
 /** Shared layout, transition and keyboard focus ring. */

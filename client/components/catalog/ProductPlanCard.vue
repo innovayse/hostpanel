@@ -13,11 +13,11 @@
       {{ $t('products.pricing.popular') }}
     </UiText>
 
-    <UiCard :class="[CARD_CLASSES, popular ? POPULAR_CARD_CLASSES : '']">
+    <UiCard tone="bare" padding="lg" :class="[CARD_CLASSES, popular ? POPULAR_CARD_CLASSES : '']" @pointermove="trackPointer">
       <UiHeading
         :level="UiHeadingLevel.H3"
         size="bare"
-        class="text-xl font-semibold text-text-primary md:text-2xl [.tpl-classic_&]:text-classic-ink"
+        class="font-display text-xl font-bold tracking-tight text-rd-text md:text-2xl"
         data-testid="product-plan-name"
       >
         {{ plan.tier }}
@@ -26,8 +26,8 @@
       <!-- Interpolated, never HTML: `parseDescription` has already stripped the operator's tags. The box keeps its height without copy, so the price lines up across a row. -->
       <UiText
         size="sm"
-        tone="muted"
-        class="mt-2 min-h-[3rem] line-clamp-2 leading-relaxed [.tpl-classic_&]:text-classic-muted"
+        tone="inherit"
+        class="mt-2 min-h-[3rem] line-clamp-2 leading-relaxed text-rd-muted"
         data-testid="product-plan-description"
       >
         {{ plan.description }}
@@ -35,11 +35,12 @@
 
       <UiStack direction="row" wrap align="end" gap="xs" class="mt-5">
         <UiText
+          :key="price"
           :as="UiTextTag.Span"
           size="inherit"
           tone="inherit"
           weight="bold"
-          class="text-4xl leading-none tabular-nums text-text-primary [.tpl-classic_&]:text-classic-ink"
+          :class="['rd-pop font-display text-4xl leading-none tabular-nums', popular ? 'rd-grad-text' : 'text-rd-text']"
           data-testid="product-plan-price"
         >
           {{ price || '—' }}
@@ -48,9 +49,9 @@
           v-if="price"
           :as="UiTextTag.Span"
           size="sm"
-          tone="muted"
+          tone="inherit"
           weight="medium"
-          class="[.tpl-classic_&]:text-classic-muted"
+          class="text-rd-muted"
           data-testid="product-plan-period"
         >
           {{ $t(`products.pricing.period.${PRICING_CYCLE_I18N_KEY[cycle]}`) }}
@@ -59,23 +60,23 @@
 
       <!-- Always present, so a card without a saving is as tall as one with it. -->
       <UiStack direction="row" align="center" class="mt-2 min-h-6">
-        <UiBadge v-if="saving !== null" variant="success" size="sm" data-testid="product-plan-saving">
+        <UiText v-if="saving !== null" :as="UiTextTag.Span" size="xs" weight="semibold" tone="inherit" class="rd-pop rounded-full bg-rd-ok/12 px-2.5 py-0.5 text-rd-ok" data-testid="product-plan-saving">
           {{ $t('products.pricing.save', { percent: saving }) }}
-        </UiBadge>
+        </UiText>
       </UiStack>
 
-      <UiList v-if="visibleFeatures.length" list-style="plain" class="mt-5 space-y-3" data-testid="product-plan-features">
+      <UiList v-if="visibleFeatures.length" list-style="plain" class="mt-5 space-y-3 border-t border-rd-line pt-5" data-testid="product-plan-features">
         <UiListItem
           v-for="feature in visibleFeatures"
           :key="feature"
-          class="flex items-start gap-3 text-sm text-text-secondary [.tpl-classic_&]:text-classic-ink"
+          class="flex items-start gap-3 text-sm text-rd-text"
         >
           <Check :size="16" :stroke-width="2.5" :class="[ACCENT_CLASSES.text, 'mt-0.5 flex-shrink-0']" />
           <UiText :as="UiTextTag.Span" size="inherit" tone="inherit" class="min-w-0 break-words">{{ feature }}</UiText>
         </UiListItem>
         <UiListItem
           v-if="hiddenCount > 0"
-          class="text-sm font-medium text-text-muted [.tpl-classic_&]:text-classic-muted"
+          class="text-sm font-medium text-rd-muted"
           data-testid="product-plan-more"
         >
           {{ $t('products.pricing.more', { count: hiddenCount }) }}
@@ -85,8 +86,10 @@
       <!-- mt-auto pins the buttons to the card bottom whatever the height of the lists above. -->
       <UiStack gap="sm" class="mt-auto pt-6">
         <UiButton
-          :variant="inCart ? UiButtonVariant.Secondary : UiButtonVariant.Primary"
+          :variant="inCart ? UiButtonVariant.Secondary : UiButtonVariant.Bare"
+          :size="UiSize.Lg"
           full-width
+          :class="inCart ? 'rounded-xl' : 'rd-btn-brand rounded-xl font-semibold'"
           :data-testid="`product-add-${plan.id}`"
           @click="emit('addToCart', plan)"
         >
@@ -99,7 +102,9 @@
         <UiButton
           v-if="offersTrial"
           :variant="UiButtonVariant.Outline"
+          :size="UiSize.Lg"
           full-width
+          class="rounded-xl"
           :to="localePath(siteTrialConfigurePath(plan.id))"
           :data-testid="`product-trial-${plan.id}`"
         >
@@ -110,7 +115,9 @@
         <UiButton
           v-else-if="trialUrl"
           :variant="UiButtonVariant.Outline"
+          :size="UiSize.Lg"
           full-width
+          class="rounded-xl"
           :data-testid="`product-trial-${plan.id}`"
           @click="emit('trial', plan)"
         >
@@ -139,7 +146,7 @@ import { PricingCycle } from '~/types/pricingcycle'
 import { ProductType } from '~/types/producttype'
 import type { ProductPlan } from '~/types/productplan'
 import { ACCENT_CLASSES } from '~/utils/ui/accent'
-import { UiButtonVariant, UiHeadingLevel, UiTextTag } from '~/utils/ui/enums'
+import { UiButtonVariant, UiHeadingLevel, UiSize, UiTextTag } from '~/utils/ui/enums'
 import { yearlySavingPercent } from '~/utils/yearlySaving'
 
 /** Props of ProductPlanCard. */
@@ -176,13 +183,25 @@ const emit = defineEmits<{
 }>()
 
 /** The badge on the card's top edge, in the accent colour (the brand colour under classic). */
-const BADGE_CLASSES = `absolute -top-3 left-1/2 z-10 -translate-x-1/2 whitespace-nowrap rounded-full ${ACCENT_CLASSES.fill} px-3 py-1 uppercase tracking-wider ${ACCENT_CLASSES.ink} [.tpl-classic_&]:rounded-md [.tpl-classic_&]:text-classic-on-brand`
+const BADGE_CLASSES = 'rd-btn-brand absolute -top-3 left-1/2 z-10 -translate-x-1/2 whitespace-nowrap rounded-full px-3 py-1 uppercase tracking-wider'
 
 /** Structure of the card: it fills the height of its row and stacks its parts. */
-const CARD_CLASSES = 'relative flex h-full flex-col'
+const CARD_CLASSES = 'rd-card rd-lift rd-spot relative flex h-full flex-col'
 
 /** The recommended card's frame; important so it beats the kit's hairline in every template. */
-const POPULAR_CARD_CLASSES = '!border-2 !border-accent-item'
+const POPULAR_CARD_CLASSES = 'rd-gradient-border shadow-[var(--rd-glow)] md:-translate-y-2'
+
+/** Writes the pointer position into `--rd-mx` / `--rd-my` so the `.rd-spot` light follows it. */
+const trackPointer = (event: PointerEvent): void => {
+  const card = (event.currentTarget as { $el?: HTMLElement } | HTMLElement | null)
+  const el = card instanceof HTMLElement ? card : card?.$el
+  if (!el) {
+    return
+  }
+  const box = el.getBoundingClientRect()
+  el.style.setProperty('--rd-mx', `${event.clientX - box.left}px`)
+  el.style.setProperty('--rd-my', `${event.clientY - box.top}px`)
+}
 
 /** Prefixes a path with the active language. */
 const localePath = useLocalePath()

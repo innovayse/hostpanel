@@ -16,7 +16,9 @@
       }
     },
     "products": {
-      "featured": "À la une"
+      "featured": "À la une",
+      "from": "à partir de",
+      "plans": "{count} offre | {count} offres"
     },
     "pricing": {
       "title": "Choisissez votre offre",
@@ -102,6 +104,9 @@
       "subtitle": "De vrais résultats pour de vrais clients"
     },
     "notFound": "Produit introuvable",
-    "notFoundDescription": "Le produit que vous recherchez n'existe pas ou a été supprimé."
+    "notFoundDescription": "Le produit que vous recherchez n'existe pas ou a été supprimé.",
+    "detail": {
+      "seePlans": "Voir les offres"
+    }
   }
 }

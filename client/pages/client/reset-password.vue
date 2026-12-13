@@ -9,7 +9,7 @@
       :message="$t('client.resetPassword.invalidMessage')"
       data-testid="reset-invalid"
     >
-      <UiLink tone="primary" :to="CLIENT_FORGOT_PATH" :underline="false" testid="reset-request-new" class="mt-3 text-sm font-medium">
+      <UiLink tone="primary" :to="CLIENT_FORGOT_PASSWORD_PATH" :underline="false" testid="reset-request-new" class="mt-3 text-sm font-medium">
         {{ $t('client.resetPassword.requestNew') }}
       </UiLink>
     </ClientOutcomePanel>
@@ -49,7 +49,7 @@
         testid="reset-confirm-password"
         required
       />
-      <UiButton type="submit" variant="primary" size="lg" full-width :loading="loading" data-testid="reset-submit">
+      <UiButton type="submit" variant="bare" size="lg" full-width class="rd-btn-brand rounded-xl font-semibold" :loading="loading" data-testid="reset-submit">
         <KeyRound v-if="!loading" :size="18" :stroke-width="2" class="mr-2" />
         {{ $t('client.resetPassword.submit') }}
       </UiButton>
@@ -67,7 +67,7 @@
  * Password reset page: reads the token and email from the link's query and lets the visitor set
  * a new password. The request and a refusal's sentence belong to the auth store.
  */
-import { CLIENT_FORGOT_PATH, CLIENT_LOGIN_PATH } from '~/constants/clientRoutes'
+import { CLIENT_FORGOT_PASSWORD_PATH, CLIENT_LOGIN_PATH } from '~/constants/clientRoutes'
 import { AlertCircle, CheckCircle, KeyRound } from 'lucide-vue-next'
 import { storeToRefs } from 'pinia'
 import { useAuthStore } from '~/stores/auth'

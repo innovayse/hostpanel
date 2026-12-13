@@ -5,9 +5,10 @@
     <ClientInvoicesBankTransferCard v-if="bankTransfer" :details="bankTransfer" />
   </UiStack>
 
-  <UiCard v-else data-testid="invoice-pay-panel">
+  <UiCard v-else tone="bare" padding="lg" class="rd-card rd-rise" data-testid="invoice-pay-panel">
     <UiStack gap="lg">
-      <UiHeading :level="1" size="subsection">{{ $t('invoicePay.makePayment') }}</UiHeading>
+      <!-- The page hero already says "Make payment"; the heading stays for screen readers only. -->
+      <UiHeading :level="2" size="bare" class="sr-only">{{ $t('invoicePay.makePayment') }}</UiHeading>
 
       <UiAlert v-if="payError" variant="error" data-testid="invoice-pay-error">{{ payError }}</UiAlert>
 

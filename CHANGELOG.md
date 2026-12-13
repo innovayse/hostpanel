@@ -7,6 +7,23 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.14.0] - 2026-12-13
+
+Upgrade notes, read before upgrading:
+
+- No database migration and no configuration change; the production deploy is the usual rolling update.
+- Only the client portal and the admin panel change; the API, the SSH key agent and the plugin SDK are the same as in 0.13.0.
+
+### Changed
+
+- Client portal, storefront and sign-in pages are redesigned on the `rd` design tokens (light and dark): the client area shell, services, products, product, hosting and domains pages, checkout, support, legal and account pages. Ordering now happens inside the client area. Plugin forms use the new card, put two or more one-line fields side by side from the small breakpoint and show a placeholder only when the plugin gives one.
+- The classic template's home slider uses the page colour of the active mode.
+
+### Fixed
+
+- Admin panel: on phones, selects, the date-time picker, the search trigger and small buttons are 44px high, the same as text inputs.
+- Client portal: the bundle billing-cycle list stays above the next card, and dialogs trap focus on visible controls only.
+
 ## [0.13.0] - 2026-12-10
 
 Upgrade notes, read before upgrading:

@@ -1,6 +1,5 @@
 {
   "domains": {
-    "badge": "Domain Search",
     "title": "Find Your Perfect",
     "titleHighlight": "Domain Name",
     "placeholder": "Enter your domain name (e.g. mysite.com)",
@@ -31,7 +30,6 @@
       "f3": "Auto-renewal options"
     },
     "pricing": {
-      "title": "Domain Pricing",
       "extension": "Domain",
       "register": "New Price",
       "renew": "Renewal",

@@ -24,7 +24,7 @@
         testid="forgot-email"
         required
       />
-      <UiButton type="submit" variant="primary" size="lg" full-width :loading="loading" data-testid="forgot-submit">
+      <UiButton type="submit" variant="bare" size="lg" full-width class="rd-btn-brand rounded-xl font-semibold" :loading="loading" data-testid="forgot-submit">
         <Send v-if="!loading" :size="18" :stroke-width="2" class="mr-2" />
         {{ $t('client.forgot.submit') }}
       </UiButton>
@@ -41,7 +41,7 @@
 /**
  * The password-reset request form and its "mail sent" state.
  *
- * Shared by `/client/forgot` and `/client/forgot-password`, so the two routes cannot drift
+ * Rendered by `/client/forgot-password` (`/client/forgot` forwards there), so the two routes cannot drift
  * apart. The request, its in-flight flag and a refusal's
  * sentence belong to the auth store; this component renders them.
  */

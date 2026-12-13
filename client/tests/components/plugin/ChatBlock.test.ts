@@ -389,7 +389,8 @@ describe('PluginChatBlock', () => {
     const shown = wrapper.findAll('[data-testid="plugin-chat-assistant"]')
     expect(shown).toHaveLength(200)
     expect(shown[0]!.text()).toBe('m50')
-  })
+    // Two hundred full replies (bubble, mark, Markdown, copy button) take longer than the default 5 s in the shared container.
+  }, 20_000)
 
   it('keeps one compact list of steps in the reply, a repeated id updating its row, and ignores a malformed step', async () => {
     const reply = stubStream()

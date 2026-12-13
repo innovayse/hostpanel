@@ -1,0 +1,78 @@
+{
+  "rdPages": {
+    "common": { "on": "Activé", "off": "Désactivé" },
+    "states": { "errorTitle": "Impossible de charger ces données" },
+    "forward": { "label": "Ouverture de votre compte…" },
+    "invoices": {
+      "eyebrow": "Facturation",
+      "outstanding": "À régler",
+      "toPay": "Factures à payer : {count}",
+      "allSettled": "Tout est réglé",
+      "overdue": "En retard",
+      "overdueHint": "Payez maintenant pour éviter la suspension",
+      "paid": "Payées",
+      "total": "Toutes les factures",
+      "emptyHint": "Les factures apparaîtront ici dès que vous commanderez un service ou un domaine."
+    },
+    "invoice": { "amountDue": "Montant dû" },
+    "domains": {
+      "eyebrow": "Domaines",
+      "total": "Tous les domaines",
+      "active": "Actifs",
+      "activeHint": "En ligne",
+      "expiringSoon": "Expirent bientôt",
+      "expiringHint": "À renouveler sous 30 jours",
+      "autoRenew": "Renouvellement auto",
+      "autoRenewShort": "Auto",
+      "locked": "Verrouillé",
+      "emptyHint": "Trouvez le nom parfait et enregistrez-le en une minute."
+    },
+    "domain": {
+      "lifetime": "Durée d'enregistrement restante",
+      "daysLeft": "Jours restants : {count}",
+      "registered": "Enregistré",
+      "nextDue": "Prochaine échéance"
+    },
+    "transfer": {
+      "step1Title": "Déverrouillez et obtenez le code",
+      "step1Text": "Chez votre registraire actuel, déverrouillez le domaine et copiez son code EPP.",
+      "step2Title": "Commandez et payez",
+      "step2Text": "Remplissez le formulaire ci-dessous et payez la facture du transfert.",
+      "step3Title": "Nous nous occupons du reste",
+      "step3Text": "Le registre transfère le domaine, généralement en 5 à 7 jours."
+    },
+    "tickets": {
+      "eyebrow": "Support",
+      "newEyebrow": "Nouvelle demande",
+      "open": "Ouverts",
+      "openHint": "Notre équipe s'en occupe",
+      "allQuiet": "Rien en attente",
+      "answered": "Répondus",
+      "answeredHint": "En attente de votre réponse",
+      "closed": "Fermés",
+      "replies": "Réponses",
+      "emptyHint": "Posez-nous toutes vos questions : nous répondons généralement en moins d'une heure.",
+      "characters": "Caractères : {count}"
+    },
+    "ticket": { "waiting": "En attente de la réponse du support" },
+    "credit": {
+      "eyebrow": "Portefeuille",
+      "added": "Ajouté",
+      "spent": "Dépensé",
+      "onThisPage": "Sur cette page de l'historique",
+      "movements": "Mouvements"
+    },
+    "creditNotes": {
+      "eyebrow": "Facturation",
+      "issued": "Avoirs",
+      "applied": "Appliqués",
+      "refunded": "Remboursé",
+      "voided": "Annulés"
+    },
+    "account": {
+      "eyebrow": "Votre compte",
+      "twoFactorOn": "2FA activée",
+      "twoFactorOff": "2FA désactivée"
+    }
+  }
+}

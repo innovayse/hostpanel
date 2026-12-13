@@ -3,26 +3,37 @@
     <UiBackLink :to="CLIENT_INVOICES_PATH" :label="$t('client.invoices.backTo')" testid="invoice-back" />
 
     <UiStack v-if="pending">
-      <UiSkeleton shape="block" class="h-32" />
-      <UiSkeleton shape="block" class="h-48" />
+      <UiSkeleton shape="block" class="h-40 !rounded-panel" />
+      <UiRowsSkeleton :rows="3" />
     </UiStack>
 
-    <UiEmptyState v-else-if="error || !invoice" :icon="AlertCircle" :title="$t('client.invoices.notFound')" />
+    <UiCard v-else-if="error || !invoice" class="animate-rise">
+      <UiEmptyState :icon="AlertCircle" :title="$t('client.invoices.notFound')" :description="error || undefined">
+        <UiButton :to="CLIENT_INVOICES_PATH" variant="subtle" data-testid="invoice-not-found-back">
+          <ArrowLeft :size="16" :stroke-width="2" class="mr-2" />
+          {{ $t('client.invoices.backTo') }}
+        </UiButton>
+      </UiEmptyState>
+    </UiCard>
 
     <template v-else>
-      <UiCard data-testid="invoice-header">
-        <UiStack direction="row" justify="between" align="start" wrap class="mb-4">
-          <UiStack gap="xs" class="min-w-0">
-            <UiStack direction="row" align="center" gap="sm" wrap>
-              <UiHeading :level="1" size="subsection" data-testid="invoice-heading">
-                {{ $t('client.invoices.heading', { id: invoice.id }) }}
-              </UiHeading>
-              <UiBadge v-if="invoice.isCreditTopUp" variant="info" rounded data-testid="invoice-top-up-badge">{{ $t('client.credit.topUpInvoice') }}</UiBadge>
+      <UiHeroFrame data-testid="invoice-header">
+        <UiStack direction="row" justify="between" align="start" wrap gap="lg">
+          <UiStack direction="row" align="center" class="min-w-0">
+            <UiTile :icon="invoice.isCreditTopUp ? Wallet : FileText" size="xl" class="rounded-card bg-gradient-brand text-on-brand shadow-glow-primary" />
+            <UiStack gap="none" class="min-w-0">
+              <UiStack direction="row" align="center" gap="sm" wrap>
+                <UiHeading :level="1" size="section" class="font-display tracking-tight" data-testid="invoice-heading">
+                  {{ $t('client.invoices.heading', { id: invoice.id }) }}
+                </UiHeading>
+                <ClientStatusBadge :status="invoice.status" />
+                <UiBadge v-if="invoice.isCreditTopUp" variant="info" rounded data-testid="invoice-top-up-badge">{{ $t('client.credit.topUpInvoice') }}</UiBadge>
+              </UiStack>
+              <UiText size="sm" tone="muted">{{ $t('client.invoices.issued') }} {{ formatDate(invoice.invoiceDate) }}</UiText>
             </UiStack>
-            <UiText size="sm" tone="muted">{{ $t('client.invoices.issued') }} {{ formatDate(invoice.invoiceDate) }}</UiText>
           </UiStack>
+
           <UiStack direction="row" align="center" gap="sm" wrap>
-            <ClientStatusBadge :status="invoice.status" />
             <UiButton
               v-if="canDownload"
               variant="secondary"
@@ -44,24 +55,36 @@
               <Printer :size="16" :stroke-width="2" class="mr-2" />
               {{ $t('common.print') }}
             </UiButton>
-            <UiButton v-if="isOutstanding" variant="primary" :to="payPath" data-testid="invoice-pay-now">
+            <UiButton
+              v-if="isOutstanding"
+              variant="primary"
+              :to="payPath"
+              class="shadow-glow-primary transition duration-base ease-out hover:-translate-y-0.5"
+              data-testid="invoice-pay-now"
+            >
               <CreditCard :size="16" :stroke-width="2" class="mr-2" />
               {{ $t('client.invoices.pay') }}
             </UiButton>
           </UiStack>
         </UiStack>
 
-        <UiAlert v-if="paymentStore.pdfError" variant="error" class="mb-4" data-testid="invoice-download-error">
+        <UiAlert v-if="paymentStore.pdfError" variant="error" class="mt-4" data-testid="invoice-download-error">
           {{ paymentStore.pdfError }}
         </UiAlert>
 
-        <UiGrid :as="UiGridTag.Dl" cols="3" gap="md">
-          <UiDescriptionItem :label="$t('client.invoices.dueDate')" :value="formatDate(invoice.dueDate)" :value-class="isOverdue ? '!text-status-red' : ''" />
+        <!-- The figures a reader looks for first: what is due, by when, when it was paid and how. -->
+        <UiGrid :as="UiGridTag.Dl" cols="4" gap="md" class="mt-6 border-t border-border pt-5">
+          <UiDescriptionItem :label="isOutstanding ? $t('rdPages.invoice.amountDue') : $t('client.invoices.total')">
+            <UiBlock as="span" :class="['font-display text-2xl font-bold tabular-nums tracking-tight', isOutstanding ? 'text-text-primary' : 'text-status-green']" data-testid="invoice-hero-amount">
+              {{ money(isOutstanding ? balanceDue(invoice) : invoice.total) }}
+            </UiBlock>
+          </UiDescriptionItem>
+          <UiDescriptionItem :label="$t('client.invoices.dueDate')" :value="formatDate(invoice.dueDate)" :value-class="isOverdue ? '!text-status-red font-semibold' : 'font-medium'" />
           <!-- `paidAt` is a moment, not a calendar day, so it is rendered with its time. -->
-          <UiDescriptionItem v-if="formatDateTime(invoice.paidAt) !== EMPTY_DATE" :label="$t('client.invoices.datePaid')" :value="formatDateTime(invoice.paidAt)" />
-          <UiDescriptionItem :label="$t('client.invoices.paymentMethod')" :value="invoice.paymentMethod ? paymentMethodNames.label(invoice.paymentMethod) : EMPTY_DATE" />
+          <UiDescriptionItem v-if="formatDateTime(invoice.paidAt) !== EMPTY_DATE" :label="$t('client.invoices.datePaid')" :value="formatDateTime(invoice.paidAt)" value-class="font-medium" />
+          <UiDescriptionItem :label="$t('client.invoices.paymentMethod')" :value="invoice.paymentMethod ? paymentMethodNames.label(invoice.paymentMethod) : EMPTY_DATE" value-class="font-medium" />
         </UiGrid>
-      </UiCard>
+      </UiHeroFrame>
 
       <!-- The bank details of a transfer the client chose and staff have not confirmed yet. -->
       <UiAlert v-if="paymentStore.bankTransferError" variant="error" data-testid="invoice-bank-transfer-error">
@@ -75,7 +98,7 @@
       <!-- Pay with the credit balance: offered only while money is owed, the invoice is no top-up and there is credit. -->
       <ClientInvoicesApplyCreditCard :invoice="invoice" @applied="reload" />
 
-      <UiTable scrollable :label="$t('client.invoices.colDescription')" data-testid="invoice-items">
+      <UiTable scrollable :label="$t('client.invoices.colDescription')" class="rounded-panel shadow-elevation-card" data-testid="invoice-items">
         <UiTableHead>
           <UiTableRow :hoverable="false">
             <UiTableTh>{{ $t('client.invoices.colDescription') }}</UiTableTh>
@@ -83,49 +106,54 @@
           </UiTableRow>
         </UiTableHead>
         <UiTableBody>
-          <UiTableRow v-for="item in invoice.items" :key="item.id">
+          <UiTableRow v-for="(item, index) in invoice.items" :key="item.id" :class="riseClass(index)">
             <UiTableTd>
-              <UiText :as="UiTextTag.Span" size="sm" tone="muted">{{ item.description }}</UiText>
-              <UiText
-                v-if="item.discountPercent > 0"
-                :as="UiTextTag.Span"
-                size="xs"
-                tone="muted"
-                data-testid="invoice-item-discount"
-              >
-                {{ $t('client.invoices.groupDiscount', { percent: item.discountPercent }) }}
-              </UiText>
-              <UiText
-                v-if="item.taxAmount > 0"
-                :as="UiTextTag.Span"
-                size="xs"
-                tone="muted"
-                data-testid="invoice-item-tax"
-              >
-                {{ $t('client.invoices.lineTax', { rate: item.taxRate, amount: money(item.taxAmount) }) }}
-              </UiText>
+              <UiStack direction="row" align="start" gap="sm">
+                <UiLiveDot :tone="UiTone.Primary" :live="false" class="mt-1.5" />
+                <UiStack gap="none" class="min-w-0">
+                  <UiText :as="UiTextTag.Span" size="sm">{{ item.description }}</UiText>
+                  <UiText
+                    v-if="item.discountPercent > 0"
+                    :as="UiTextTag.Span"
+                    size="xs"
+                    tone="success"
+                    data-testid="invoice-item-discount"
+                  >
+                    {{ $t('client.invoices.groupDiscount', { percent: item.discountPercent }) }}
+                  </UiText>
+                  <UiText
+                    v-if="item.taxAmount > 0"
+                    :as="UiTextTag.Span"
+                    size="xs"
+                    tone="muted"
+                    data-testid="invoice-item-tax"
+                  >
+                    {{ $t('client.invoices.lineTax', { rate: item.taxRate, amount: money(item.taxAmount) }) }}
+                  </UiText>
+                </UiStack>
+              </UiStack>
             </UiTableTd>
             <UiTableTd align="right">
-              <UiText :as="UiTextTag.Span" size="sm" weight="medium">{{ money(item.amount) }}</UiText>
+              <UiText :as="UiTextTag.Span" size="sm" weight="medium" class="tabular-nums">{{ money(item.amount) }}</UiText>
             </UiTableTd>
           </UiTableRow>
         </UiTableBody>
         <UiTableFoot>
           <UiTableRow :hoverable="false">
             <UiTableTd><UiText :as="UiTextTag.Span" size="sm" tone="muted">{{ $t('client.invoices.subtotal') }}</UiText></UiTableTd>
-            <UiTableTd align="right"><UiText :as="UiTextTag.Span" size="sm">{{ money(invoice.subTotal) }}</UiText></UiTableTd>
+            <UiTableTd align="right"><UiText :as="UiTextTag.Span" size="sm" class="tabular-nums">{{ money(invoice.subTotal) }}</UiText></UiTableTd>
           </UiTableRow>
           <UiTableRow v-if="invoice.tax > 0" :hoverable="false">
             <UiTableTd><UiText :as="UiTextTag.Span" size="sm" tone="muted">{{ $t('client.invoices.taxWithRate', { rate: invoice.taxRate }) }}</UiText></UiTableTd>
-            <UiTableTd align="right"><UiText :as="UiTextTag.Span" size="sm">{{ money(invoice.tax) }}</UiText></UiTableTd>
+            <UiTableTd align="right"><UiText :as="UiTextTag.Span" size="sm" class="tabular-nums">{{ money(invoice.tax) }}</UiText></UiTableTd>
           </UiTableRow>
           <UiTableRow v-if="invoice.credit > 0" :hoverable="false">
             <UiTableTd><UiText :as="UiTextTag.Span" size="sm" tone="muted">{{ $t('client.invoices.creditApplied') }}</UiText></UiTableTd>
-            <UiTableTd align="right"><UiText :as="UiTextTag.Span" size="sm" tone="success">-{{ money(invoice.credit) }}</UiText></UiTableTd>
+            <UiTableTd align="right"><UiText :as="UiTextTag.Span" size="sm" tone="success" class="tabular-nums">-{{ money(invoice.credit) }}</UiText></UiTableTd>
           </UiTableRow>
-          <UiTableRow :hoverable="false">
+          <UiTableRow :hoverable="false" class="bg-surface-row">
             <UiTableTd><UiText :as="UiTextTag.Span" weight="bold">{{ $t('client.invoices.total') }}</UiText></UiTableTd>
-            <UiTableTd align="right"><UiText :as="UiTextTag.Span" weight="bold">{{ money(invoice.total) }}</UiText></UiTableTd>
+            <UiTableTd align="right"><UiText :as="UiTextTag.Span" weight="bold" class="font-display text-lg tabular-nums">{{ money(invoice.total) }}</UiText></UiTableTd>
           </UiTableRow>
         </UiTableFoot>
       </UiTable>
@@ -134,32 +162,40 @@
         {{ $t('client.invoices.reverseCharge', { vatNumber: invoice.clientVatNumber ?? '' }) }}
       </UiAlert>
 
-      <UiAlert v-if="isOutstanding" variant="info" data-testid="invoice-unpaid-banner">
-        {{ $t('client.invoices.unpaidBanner') }}
+      <!-- The reminder to pay: the brand-edged card with the one button that settles it. -->
+      <UiAttentionCard
+        v-if="isOutstanding"
+        :title="$t('client.invoices.unpaidBanner')"
+        :icon="CreditCard"
+        :tone="isOverdue ? UiTone.Danger : UiTone.Primary"
+        testid="invoice-unpaid-banner"
+      >
         <template #action>
-          <UiButton variant="primary" :to="payPath" size="sm" class="flex-shrink-0" data-testid="invoice-pay-amount">
+          <UiButton variant="primary" :to="payPath" size="sm" class="shadow-glow-primary" data-testid="invoice-pay-amount">
             <CreditCard :size="16" :stroke-width="2" class="mr-2" />
             {{ $t('client.invoices.pay') }} {{ money(balanceDue(invoice)) }}
           </UiButton>
         </template>
-      </UiAlert>
+      </UiAttentionCard>
     </template>
   </UiStack>
 </template>
 
 <script setup lang="ts">
 /**
- * One invoice: header with status, the PDF download and print buttons and a pay button while money is owed, the line items with
- * totals, and a reminder banner. The invoice is read through the invoice payment store.
+ * One invoice: a glowing hero with the number, the status, the PDF download and print buttons, a pay button while money is
+ * owed and the headline figures (amount due, due date, paid at, payment method), then the line items with totals, and a
+ * reminder card with the amount to pay. The invoice is read through the invoice payment store.
  */
 import { CLIENT_INVOICES_PATH, clientInvoicePayPath } from '~/constants/clientRoutes'
-import { AlertCircle, CreditCard, Download, Printer } from 'lucide-vue-next'
+import { AlertCircle, ArrowLeft, CreditCard, Download, FileText, Printer, Wallet } from 'lucide-vue-next'
+import { riseClass } from '~/utils/ui/rowMotion'
 import { useInvoicePaymentStore } from '~/stores/invoicepayment'
 import { usePaymentMethodNamesStore } from '~/stores/paymentmethodnames'
 import { formatCurrency } from '~/utils/formatCurrency'
 import { EMPTY_DATE, formatDate, formatDateTime } from '~/utils/formatDate'
 import { balanceDue, isInvoiceDownloadable, isInvoiceOutstanding, isInvoiceOverdue } from '~/utils/invoice'
-import { UiGridTag, UiTextTag } from '~/utils/ui/enums'
+import { UiGridTag, UiTextTag, UiTone } from '~/utils/ui/enums'
 
 definePageMeta({ layout: 'client', middleware: 'client-auth' })
 

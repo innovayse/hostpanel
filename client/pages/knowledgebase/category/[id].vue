@@ -1,90 +1,127 @@
 <template>
-  <UiSection padding="lg" data-testid="kb-category-page">
-    <UiStack class="w-full" gap="lg">
-      <!-- Back link -->
-      <UiLink
-        :to="localePath(SITE_KNOWLEDGEBASE_PATH)"
-        tone="muted"
-        :underline="false"
-        class="inline-flex items-center gap-2 self-start text-sm"
-        :title="t('kb.backToKb')"
-        :aria-label="t('kb.backToKb')"
-        testid="kb-back"
-      >
-        <ArrowLeft :size="15" :stroke-width="2" />
-        {{ t('common.back') }}
-      </UiLink>
+  <UiStack gap="none" data-testid="kb-category-page">
+    <KbSupportHero
+      :eyebrow="t('kb.title')"
+      :icon="BookOpen"
+      :title="categoryName || t('kb.title')"
+      :subtitle="category ? t('kb.categorySeoDescription', { category: categoryName }) : undefined"
+      compact
+      testid="kb-category-hero"
+      :heading-testid="category ? 'kb-category-heading' : undefined"
+    >
+      <template #breadcrumbs>
+        <UiBreadcrumbs :items="breadcrumbs" container-class="justify-center" />
+      </template>
+      <template v-if="category" #mark>
+        <KbTopicTile :name="categoryName" class="rd-float" />
+      </template>
 
-      <!-- Category header; absent while the categories could not be read -->
-      <UiStack v-if="category" direction="row" align="center" gap="md">
-        <UiTile
-          :icon="Folder"
-          size="xl"
-          class="border border-primary-500/20 bg-primary-500/10 text-text-accent [.tpl-classic_&]:rounded-md [.tpl-classic_&]:border-classic-border [.tpl-classic_&]:bg-classic-brand-soft [.tpl-classic_&]:text-classic-brand"
-        />
-        <UiStack gap="none">
-          <UiHeading :level="1" size="section" data-testid="kb-category-heading">
-            {{ categoryName }}
-          </UiHeading>
-          <UiText size="sm" tone="muted" data-testid="kb-category-count">
-            {{ articles.length }} {{ t('kb.articles') }}
-          </UiText>
-        </UiStack>
-      </UiStack>
-
-      <!-- Loading -->
-      <UiStack v-if="pending" gap="sm" data-testid="kb-category-loading">
-        <UiSkeleton v-for="i in 6" :key="i" shape="block" class="h-16" />
-      </UiStack>
-
-      <!-- The read failed: say why and offer to read again, never the empty text -->
-      <UiAlert v-else-if="loadError" variant="error" data-testid="kb-category-error">
-        {{ loadError }}
-        <template #action>
-          <UiButton variant="outline" size="sm" class="shrink-0" data-testid="kb-category-retry" @click="retry()">
-            {{ t('common.retry') }}
-          </UiButton>
-        </template>
-      </UiAlert>
-
-      <!-- Empty -->
-      <UiEmptyState
-        v-else-if="!articles.length"
-        :icon="FileText"
-        :title="t('kb.empty')"
-        data-testid="kb-category-empty"
+      <KbSupportSearch
+        v-if="articles.length > 3"
+        v-model="filter"
+        :placeholder="t('rdSupport.kb.filterPlaceholder', { category: categoryName })"
+        testid="kb-category-filter"
       />
 
-      <!-- Articles list -->
-      <UiCard
-        v-else
-        padding="none"
-        class="overflow-hidden"
-        data-testid="kb-category-articles"
-      >
-        <UiStack gap="none" class="divide-y divide-border-subtle [.tpl-classic_&]:divide-classic-border">
-          <KbArticleRow v-for="article in articles" :key="article.id" :article="article" />
+      <template v-if="category" #footer>
+        <UiText :as="UiTextTag.Span" class="rd-chip" data-testid="kb-category-count">
+          <FileText :size="14" :stroke-width="2" />
+          {{ articles.length }} {{ t('kb.articles') }}
+        </UiText>
+      </template>
+    </KbSupportHero>
+
+    <UiSection padding="sm">
+      <UiStack class="w-full" gap="lg">
+        <!-- Loading -->
+        <UiCard v-if="pending" padding="none" class="overflow-hidden" data-testid="kb-category-loading">
+          <UiStack gap="none" class="divide-y divide-border-subtle">
+            <UiStack v-for="i in 6" :key="i" direction="row" gap="md" align="center" class="px-5 py-4">
+              <UiSkeleton shape="block" class="!h-10 !w-10 shrink-0" />
+              <UiStack gap="xs" class="flex-1">
+                <UiSkeleton width="heading" />
+                <UiSkeleton />
+              </UiStack>
+            </UiStack>
+          </UiStack>
+        </UiCard>
+
+        <!-- The read failed: say why and offer to read again, never the empty text. The wrapper carries
+             `kb-category-error` and the panel's `kb-category` base gives its button `kb-category-retry`. -->
+        <UiStack v-else-if="loadError" gap="none" data-testid="kb-category-error">
+          <UiErrorPanel :message="loadError" retryable testid="kb-category" @retry="retry()" />
         </UiStack>
-      </UiCard>
-    </UiStack>
-  </UiSection>
+
+        <!-- Empty: none in the category, or none matches the filter -->
+        <UiCard v-else-if="!visible.length" class="relative overflow-hidden rd-rise" data-testid="kb-category-empty">
+          <UiDecor class="-top-24 left-1/2 h-56 w-72 -translate-x-1/2 rounded-full bg-primary-500/10 blur-3xl" />
+          <UiEmptyState
+            :icon="filter ? SearchX : FileText"
+            :title="filter ? t('rdSupport.search.noMatch', { q: filter }) : t('kb.empty')"
+            :description="filter ? t('rdSupport.search.noMatchHint') : undefined"
+          >
+            <UiButton v-if="filter" variant="subtle" data-testid="kb-category-clear-filter" @click="filter = ''">
+              <X :size="14" :stroke-width="2" class="mr-1.5" />
+              {{ t('rdSupport.search.clear') }}
+            </UiButton>
+            <UiButton v-else :to="localePath(SITE_KNOWLEDGEBASE_PATH)" variant="subtle" data-testid="kb-category-empty-back">
+              <ArrowLeft :size="14" :stroke-width="2" class="mr-1.5" />
+              {{ t('kb.backToKb') }}
+            </UiButton>
+          </UiEmptyState>
+        </UiCard>
+
+        <!-- Articles list -->
+        <UiScrollReveal v-else>
+          <UiCard
+            padding="none"
+            class="overflow-hidden"
+            data-testid="kb-category-articles"
+          >
+            <UiStack gap="none" class="divide-y divide-border-subtle [.tpl-classic_&]:divide-classic-border">
+              <KbArticleRow v-for="article in visible" :key="article.id" :article="article" />
+            </UiStack>
+          </UiCard>
+        </UiScrollReveal>
+
+        <!-- Back link -->
+        <UiButton
+          :to="localePath(SITE_KNOWLEDGEBASE_PATH)"
+          variant="ghost"
+          class="self-start"
+          :hint="t('kb.backToKb')"
+          data-testid="kb-back"
+        >
+          <ArrowLeft :size="16" :stroke-width="2" class="mr-2" />
+          {{ t('common.back') }}
+        </UiButton>
+      </UiStack>
+    </UiSection>
+  </UiStack>
 </template>
 
 <script setup lang="ts">
 /**
  * Knowledgebase category page.
- * Lists all articles of the category the route slug names. An unknown slug is a 404 only once the
- * categories were read; a failed category read shows the API sentence with a retry instead.
+ * Lists all articles of the category the route slug names, under a compact hero with the category's tile and an
+ * instant filter (shown once the list is long enough to need one). An unknown slug is a 404 only once the
+ * categories were read; a failed category read shows the API sentence with a retry instead, under the plain
+ * knowledgebase title rather than a category heading.
  */
 
-import { ArrowLeft, Folder, FileText } from 'lucide-vue-next'
+import { ArrowLeft, BookOpen, FileText, SearchX, X } from 'lucide-vue-next'
 import { storeToRefs } from 'pinia'
+import KbArticleRow from '~/components/kb/ArticleRow.vue'
+import KbSupportHero from '~/components/kb/SupportHero.vue'
+import KbSupportSearch from '~/components/kb/SupportSearch.vue'
+import KbTopicTile from '~/components/kb/TopicTile.vue'
 import { useContentStore } from '~/stores/content'
 import type { KbArticleSummary } from '~/types/kbarticlesummary'
 import type { KbCategory } from '~/types/kbcategory'
 import { SeoPageType } from '~/types/seopagetype'
 import { kbCategorySlug } from '~/utils/kbCategory'
 import { SITE_KNOWLEDGEBASE_PATH, siteKnowledgebaseCategoryPath } from '~/constants/siteRoutes'
+import { UiTextTag } from '~/utils/ui/enums'
 
 /** The current route. */
 const route = useRoute()
@@ -169,6 +206,23 @@ const retry = async (): Promise<void> => {
 
 /** The articles of this category. */
 const articles = computed<KbArticleSummary[]>(() => content.articlesFor(categoryName.value))
+
+/** The text typed into the hero filter. */
+const filter = ref('')
+
+/** The articles that match the filter (all of them while it is empty). */
+const visible = computed(() => {
+  const needle = filter.value.trim().toLowerCase()
+  return needle
+    ? articles.value.filter(article => article.title.toLowerCase().includes(needle) || article.excerpt.toLowerCase().includes(needle))
+    : articles.value
+})
+
+/** The trail above the title: the knowledgebase, then this category. */
+const breadcrumbs = computed(() => [
+  { label: t('kb.title'), to: localePath(SITE_KNOWLEDGEBASE_PATH) },
+  ...(categoryName.value ? [{ label: categoryName.value }] : []),
+])
 
 /** The page path in the default language, built on the canonical slug of the category. */
 const pagePath = computed(() => siteKnowledgebaseCategoryPath(kbCategorySlug(categoryName.value)))

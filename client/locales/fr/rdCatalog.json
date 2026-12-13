@@ -1,0 +1,70 @@
+{
+  "rdCatalog": {
+    "trust": {
+      "uptime": "99,9 % de disponibilité",
+      "support": "Support 24h/24, 7j/7",
+      "secure": "SSL gratuit sur chaque offre",
+      "moneyBack": "Résiliable à tout moment"
+    },
+    "hosting": {
+      "eyebrow": "Hébergement web",
+      "title": "Un hébergement à la hauteur",
+      "titleAccent": "de vos ambitions",
+      "subtitle": "Serveurs NVMe rapides, SSL gratuit et installation en un clic. Choisissez une offre, changez la période et regardez le prix baisser.",
+      "save": "Économisez {pct} %",
+      "perMonth": "≈ {price} / mois",
+      "details": "Détails",
+      "compareTitle": "Comparez toutes les offres",
+      "compareSubtitle": "Côte à côte, ligne par ligne : ce que comprend chaque offre.",
+      "compareCta": "Comparer les offres",
+      "emptyTitle": "Aucune offre pour l'instant",
+      "emptyBody": "Les offres d'hébergement apparaîtront ici dès leur publication."
+    },
+    "domains": {
+      "eyebrow": "Domaines",
+      "title": "Trouvez le nom",
+      "titleAccent": "que votre idée mérite",
+      "subtitle": "Saisissez un nom et vérifiez toutes les extensions d'un coup. Enregistré en quelques secondes, renouvelé à prix juste.",
+      "checking": "Vérification de la disponibilité…",
+      "availableLead": "Bonne nouvelle : il est libre",
+      "takenLead": "Ce domaine est déjà pris",
+      "pricesTitle": "Extensions et tarifs",
+      "perYear": "/ an"
+    },
+    "steps": {
+      "label": "Progression de la commande",
+      "cart": "Panier",
+      "details": "Coordonnées",
+      "payment": "Paiement",
+      "done": "Terminé"
+    },
+    "cart": {
+      "eyebrow": "Votre commande",
+      "lines": "{count} article | {count} articles",
+      "continueShopping": "Continuer mes achats",
+      "summaryHint": "Les taxes éventuelles figurent sur la facture."
+    },
+    "checkout": {
+      "eyebrow": "Paiement sécurisé",
+      "title": "Finalisez votre commande",
+      "subtitle": "Deux étapes rapides : qui vous êtes et comment vous payez.",
+      "stepAccount": "Étape 1",
+      "stepPayment": "Étape 2"
+    },
+    "payment": {
+      "paidLead": "Paiement reçu",
+      "declinedLead": "Le paiement n'a pas abouti",
+      "verifying": "Confirmation de votre paiement auprès de la banque…"
+    },
+    "transfer": {
+      "eyebrow": "Transfert de domaine",
+      "howTitle": "Comment se passe le transfert",
+      "unlockTitle": "Déverrouillez le domaine",
+      "unlockBody": "Désactivez le verrou de transfert chez votre registraire actuel.",
+      "codeTitle": "Obtenez le code d’autorisation",
+      "codeBody": "Demandez le code EPP à votre registraire et collez-le dans le formulaire.",
+      "confirmTitle": "Confirmez et payez",
+      "confirmBody": "Payez le transfert : le domaine est renouvelé d’un an, votre site et votre e-mail continuent de fonctionner."
+    }
+  }
+}

@@ -1,12 +1,12 @@
 <template>
-  <UiCard padding="xl" data-testid="setup-step-review">
+  <UiCard tone="bare" padding="xl" class="rd-card rd-gradient-border shadow-[var(--rd-shadow-3)]" data-testid="setup-step-review">
     <UiStack align="center" gap="xs" class="text-center mb-8">
       <UiTile :icon="Rocket" tone="primary" size="xl" />
-      <UiHeading :level="2" size="subsection">{{ $t('client.setup.readyTitle') }}</UiHeading>
+      <UiHeading :level="2" size="subsection" class="font-display tracking-tight">{{ $t('client.setup.readyTitle') }}</UiHeading>
       <UiText tone="muted">{{ $t('client.setup.readyDesc') }}</UiText>
     </UiStack>
 
-    <UiCard padding="sm" class="mb-8">
+    <UiCard tone="bare" padding="md" class="mb-8 rounded-card border border-[var(--rd-line)] bg-[var(--rd-surface-2)]">
       <UiStack gap="sm">
         <UiKeyValue :label="$t('client.setup.planLabel')" :value="planName" />
         <UiKeyValue :label="$t('client.setup.domainLabel')" :value="domain" />
@@ -26,7 +26,7 @@
       </UiButton>
     </UiStack>
 
-    <UiHeading :level="3" size="label" class="text-center mt-6">{{ $t('client.setup.provisioningTime') }}</UiHeading>
+    <UiHeading :level="3" size="bare" class="rd-eyebrow text-center mt-6">{{ $t('client.setup.provisioningTime') }}</UiHeading>
   </UiCard>
 </template>
 

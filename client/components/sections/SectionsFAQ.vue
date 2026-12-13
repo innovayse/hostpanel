@@ -61,8 +61,8 @@
         <ClassicCard v-if="isClassic" class="text-center" padding="xl" data-testid="faq-contact">
           <UiStack align="center" gap="sm">
             <ClassicIconTile icon="mdi:message-text-outline" />
-            <UiHeading :level="3" size="bare" class="text-xl font-semibold text-classic-ink">{{ $t('faq.cta.title') }}</UiHeading>
-            <UiText tone="inherit" size="sm" class="mb-3 max-w-[75ch] text-classic-muted">{{ $t('faq.cta.description') }}</UiText>
+            <UiHeading :level="3" size="bare" class="text-xl font-semibold text-rd-text">{{ $t('faq.cta.title') }}</UiHeading>
+            <UiText tone="inherit" size="sm" class="mb-3 max-w-[75ch] text-rd-muted">{{ $t('faq.cta.description') }}</UiText>
             <UiButton :to="localePath(SITE_CONTACT_PATH)" variant="primary" size="md" data-testid="faq-contact-button">
               <MessageSquare :size="18" :stroke-width="2" class="mr-2" />
               {{ $t('common.contactUs') }}
@@ -140,7 +140,7 @@ const isClassic = computed(() => templateName.value === TemplateName.Classic)
 
 /** Classes of the section: flat charcoal-or-white for classic, the decorated surface otherwise. */
 const sectionClasses = computed(() => isClassic.value
-  ? 'bg-classic-surface border-y border-classic-border'
+  ? 'bg-rd-surface/60 border-y border-rd-line'
   : 'bg-ui-surface relative overflow-hidden')
 
 /** The "every category" choice of the tabs. */

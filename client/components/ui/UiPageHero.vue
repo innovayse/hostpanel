@@ -1,5 +1,5 @@
 <template>
-  <section class="relative overflow-hidden py-12 md:py-24 [.tpl-classic_&]:border-b [.tpl-classic_&]:border-classic-border [.tpl-classic_&]:bg-classic-surface-2 [.tpl-classic_&]:py-10 md:[.tpl-classic_&]:py-14" data-testid="ui-page-hero">
+  <section class="relative overflow-hidden py-12 md:py-24 [.tpl-classic_&]:border-b [.tpl-classic_&]:border-rd-line [.tpl-classic_&]:bg-rd-surface-2 [.tpl-classic_&]:py-10 md:[.tpl-classic_&]:py-14" data-testid="ui-page-hero">
     <UiBackdrop variant="aurora" class="[.tpl-classic_&]:hidden" />
     <div
       aria-hidden="true"
@@ -22,7 +22,7 @@
           v-if="badge"
           variant="primary"
           rounded
-          class="mb-6 [.tpl-classic_&]:rounded-md [.tpl-classic_&]:border-0 [.tpl-classic_&]:bg-classic-brand-soft [.tpl-classic_&]:text-classic-brand"
+          class="mb-6 [.tpl-classic_&]:rounded-md [.tpl-classic_&]:border-0 [.tpl-classic_&]:bg-rd-accent-soft [.tpl-classic_&]:text-rd-accent"
           data-testid="ui-page-hero-badge"
         >
           {{ badge }}
@@ -30,13 +30,13 @@
         <UiHeading
           :level="1"
           size="display"
-          class="mb-6 break-words [.tpl-classic_&]:mb-3 [.tpl-classic_&]:text-3xl [.tpl-classic_&]:font-semibold [.tpl-classic_&]:text-classic-ink md:[.tpl-classic_&]:text-4xl"
+          class="mb-6 break-words [.tpl-classic_&]:mb-3 [.tpl-classic_&]:text-3xl [.tpl-classic_&]:font-semibold [.tpl-classic_&]:text-rd-text md:[.tpl-classic_&]:text-4xl"
           data-testid="ui-page-hero-title"
         >
           {{ title }}
           <UiGradientText
             v-if="highlight"
-            class="bg-gradient-to-r from-primary-600 to-secondary-600 dark:from-primary-400 dark:to-secondary-400 [.tpl-classic_&]:bg-none [.tpl-classic_&]:text-classic-brand"
+            class="bg-gradient-to-r from-primary-600 to-secondary-600 dark:from-primary-400 dark:to-secondary-400 [.tpl-classic_&]:bg-none [.tpl-classic_&]:text-rd-accent"
           >
             {{ highlight }}
           </UiGradientText>
@@ -45,7 +45,7 @@
           v-if="subtitle"
           size="lg"
           tone="muted"
-          class="mx-auto max-w-[75ch] [.tpl-classic_&]:mx-0 [.tpl-classic_&]:text-classic-muted"
+          class="mx-auto max-w-[75ch] [.tpl-classic_&]:mx-0 [.tpl-classic_&]:text-rd-muted"
           data-testid="ui-page-hero-subtitle"
         >
           {{ subtitle }}

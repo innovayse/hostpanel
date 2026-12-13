@@ -1,12 +1,53 @@
 <template>
-  <UiStack gap="lg">
-    <UiPageHeader :title="$t('client.tickets.title')" :description="$t('client.tickets.subtitle')" :icon="MessageSquare" :actions="headerActions" class="!mb-0" />
+  <UiStack gap="lg" data-testid="client-tickets">
+    <UiPageHeroBand
+      :title="$t('client.tickets.title')"
+      :description="$t('client.tickets.subtitle')"
+      :eyebrow="$t('rdPages.tickets.eyebrow')"
+      :icon="MessageSquare"
+      :actions="headerActions"
+    >
+      <UiHeroMetric
+        :label="$t('rdPages.tickets.open')"
+        :value="openTickets.length"
+        :icon="MessageSquare"
+        :tone="openTickets.length ? UiTone.Info : UiTone.Default"
+        :hint="openTickets.length ? $t('rdPages.tickets.openHint') : $t('rdPages.tickets.allQuiet')"
+        :pulse="openTickets.length > 0"
+        :loading="store.ticketsLoading"
+        testid="tickets-metric-open"
+      />
+      <UiHeroMetric
+        :label="$t('rdPages.tickets.answered')"
+        :value="answeredCount"
+        :icon="MessageCircleReply"
+        :tone="answeredCount ? UiTone.Primary : UiTone.Default"
+        :hint="answeredCount ? $t('rdPages.tickets.answeredHint') : undefined"
+        :pulse="answeredCount > 0"
+        :loading="store.ticketsLoading"
+        testid="tickets-metric-answered"
+      />
+      <UiHeroMetric
+        :label="$t('rdPages.tickets.closed')"
+        :value="store.tickets.length - openTickets.length"
+        :icon="CheckCircle2"
+        :tone="UiTone.Success"
+        :loading="store.ticketsLoading"
+        testid="tickets-metric-closed"
+      />
+      <UiHeroMetric
+        :label="$t('rdPages.tickets.replies')"
+        :value="replyTotal"
+        :icon="MessagesSquare"
+        :tone="UiTone.Secondary"
+        :loading="store.ticketsLoading"
+        testid="tickets-metric-replies"
+      />
+    </UiPageHeroBand>
 
     <UiTabs v-model="activeTab" :tabs="tabs" />
 
-    <UiStack v-if="store.ticketsLoading" gap="sm">
-      <UiSkeleton v-for="i in 4" :key="i" shape="block" class="h-16" />
-    </UiStack>
+    <UiRowsSkeleton v-if="store.ticketsLoading" cards :rows="4" testid="tickets-loading" />
 
     <!-- Not a customer account. Checked before the failure branch: this is a state the
          API reported, not a fault, and it carries its own explanation and a way out. -->
@@ -14,29 +55,51 @@
 
     <!-- Failed. Checked before the empty state, which a failure is otherwise
          indistinguishable from: the list is empty either way. -->
-    <UiAlert v-else-if="store.ticketsError" variant="error" data-testid="tickets-error">{{ store.ticketsError }}</UiAlert>
+    <UiErrorPanel
+      v-else-if="store.ticketsError"
+      :message="store.ticketsError"
+      retryable
+      testid="tickets-error"
+      @retry="store.fetchTickets(true)"
+    />
 
-    <UiEmptyState v-else-if="!filteredTickets.length" :icon="MessageSquare" :title="$t('client.tickets.empty')">
-      <UiButton variant="primary" :to="CLIENT_TICKET_NEW_PATH" data-testid="tickets-open-cta">{{ $t('client.tickets.create') }}</UiButton>
-    </UiEmptyState>
+    <UiCard v-else-if="!filteredTickets.length" class="relative overflow-hidden animate-rise">
+      <UiDecor class="-top-24 left-1/2 h-56 w-72 -translate-x-1/2 rounded-full bg-primary-500/15 blur-3xl" />
+      <UiEmptyState :icon="MessageSquare" :title="$t('client.tickets.empty')" :description="$t('rdPages.tickets.emptyHint')">
+        <UiButton variant="primary" :to="CLIENT_TICKET_NEW_PATH" class="shadow-glow-primary" data-testid="tickets-open-cta">
+          <Plus :size="16" :stroke-width="2" class="mr-2" />
+          {{ $t('client.tickets.create') }}
+        </UiButton>
+      </UiEmptyState>
+    </UiCard>
 
     <UiStack v-else gap="sm" data-testid="tickets-list">
-      <ClientSupportTicketRow v-for="ticket in filteredTickets" :key="ticket.id" :ticket="ticket" />
+      <ClientSupportTicketRow
+        v-for="(ticket, index) in filteredTickets"
+        :key="ticket.id"
+        :ticket="ticket"
+        :class="riseClass(index)"
+      />
     </UiStack>
   </UiStack>
 </template>
 
 <script setup lang="ts">
 /**
- * Support ticket list: filter tabs (all / open / closed) over the client's tickets, each row a
- * link to the ticket. Loading, missing-profile and failure states come from the client store.
+ * Support ticket list: a hero with the headline figures (open, answered by staff, closed, replies in
+ * all), filter tabs (all / open / closed) over the client's tickets, each row a card linking to the
+ * ticket, rising in one after another. Loading, missing-profile and failure states come from the
+ * client store.
  */
 import { CLIENT_TICKET_NEW_PATH } from '~/constants/clientRoutes'
-import { MessageSquare, Plus } from 'lucide-vue-next'
+import { CheckCircle2, MessageCircleReply, MessageSquare, MessagesSquare, Plus } from 'lucide-vue-next'
+import { riseClass } from '~/utils/ui/rowMotion'
 import { useClientStore } from '~/stores/client'
 import { ListFilter } from '~/types/listfilter'
+import { TicketStatus } from '~/types/ticketstatus'
 import type { UiHeaderAction } from '~/types/uiheaderaction'
 import { isTicketOpen } from '~/utils/ticketOpen'
+import { UiTone } from '~/utils/ui/enums'
 
 definePageMeta({ layout: 'client', middleware: 'client-auth' })
 
@@ -56,17 +119,26 @@ const headerActions = computed<UiHeaderAction[]>(() => [
   { key: 'open-new', label: t('client.tickets.create'), icon: Plus, to: CLIENT_TICKET_NEW_PATH, primary: true, testid: 'tickets-open-new' },
 ])
 
-/** The filter tabs. */
+/** The tickets still open. */
+const openTickets = computed(() => store.tickets.filter(isTicketOpen))
+
+/** How many tickets staff answered and now wait for the client. */
+const answeredCount = computed(() => store.tickets.filter((ticket) => ticket.status === TicketStatus.AwaitingReply).length)
+
+/** Replies across every ticket. */
+const replyTotal = computed(() => store.tickets.reduce((sum, ticket) => sum + (ticket.replyCount ?? 0), 0))
+
+/** The filter tabs, each with the number of tickets it holds. */
 const tabs = computed(() => [
-  { value: ListFilter.All, label: t('client.tickets.tabAll') },
-  { value: ListFilter.Current, label: t('client.tickets.tabOpen') },
+  { value: ListFilter.All, label: t('client.tickets.tabAll'), badge: store.tickets.length },
+  { value: ListFilter.Current, label: t('client.tickets.tabOpen'), badge: openTickets.value.length },
   { value: ListFilter.Finished, label: t('client.tickets.tabClosed') },
 ])
 
 /** The tickets the active tab shows: open means anything not closed. */
 const filteredTickets = computed(() => {
   if (activeTab.value === ListFilter.Current) {
-    return store.tickets.filter(isTicketOpen)
+    return openTickets.value
   }
   if (activeTab.value === ListFilter.Finished) {
     return store.tickets.filter((ticket) => !isTicketOpen(ticket))

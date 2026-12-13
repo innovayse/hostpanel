@@ -157,7 +157,7 @@ const triggerBaseClasses = `w-full flex items-center justify-between gap-2 ${fie
  */
 const triggerSizeClasses = computed<string>(() => {
   if (props.compact) {
-    return 'h-8 px-3 text-[0.8125rem] rounded-[9px]'
+    return 'h-8 max-sm:h-11 px-3 text-[0.8125rem] rounded-[9px]'
   }
   return props.attached
     ? 'min-h-10.5 max-sm:min-h-11 px-3.5 py-1.5 text-sm rounded-l-control border-r-0'

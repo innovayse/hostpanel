@@ -1,8 +1,15 @@
 <template>
-  <UiStack direction="row" align="center" justify="between" gap="sm" :data-testid="testid">
+  <UiStack
+    direction="row"
+    align="center"
+    justify="between"
+    gap="sm"
+    class="-mx-2 rounded-control px-2 py-1 transition-colors duration-base hover:bg-surface-row"
+    :data-testid="testid"
+  >
     <UiText :as="UiTextTag.Span" size="sm" tone="muted">{{ label }}</UiText>
     <slot>
-      <UiText :as="UiTextTag.Span" size="sm" weight="bold" class="min-w-0 break-words text-right">{{ value }}</UiText>
+      <UiText :as="UiTextTag.Span" size="sm" weight="bold" class="min-w-0 break-words text-right tabular-nums">{{ value }}</UiText>
     </slot>
   </UiStack>
 </template>
@@ -10,7 +17,8 @@
 <script setup lang="ts">
 /**
  * One label/value line of a summary card: the label muted on the left, the value bold on the
- * right. The default slot replaces the value when it needs more than text (a badge).
+ * right in tabular figures, so amounts in a column line up. The line tints softly under the
+ * pointer. The default slot replaces the value when it needs more than text (a badge).
  */
 import { UiTextTag } from '~/utils/ui/enums'
 

@@ -1,16 +1,20 @@
 <template>
-  <UiStack id="products-section" :as="UiStackTag.Section" gap="none" class="py-24 bg-ui-page relative" data-testid="products-catalog">
+  <UiStack id="products-section" :as="UiStackTag.Section" gap="none" class="relative py-16 md:py-20" data-testid="products-catalog">
     <UiContainer class="w-full">
       <!-- Product navigation -->
-      <UiStack direction="row" wrap justify="center" gap="xs" class="sm:gap-3 mb-12 sm:mb-14 md:mb-16">
+      <UiStack gap="xs" class="mb-8 md:mb-10">
+        <UiText :as="UiTextTag.Span" tone="inherit" class="rd-eyebrow">{{ $t('common.products') }}</UiText>
+        <UiHeading :level="2" size="bare" class="font-display text-2xl font-bold tracking-tight text-rd-text md:text-3xl">{{ $t('products.hero.cta.viewProducts') }}</UiHeading>
+      </UiStack>
+      <UiStack direction="row" wrap gap="xs" class="mb-10 sm:gap-2">
         <UiButton
           v-for="(product, index) in products"
           :key="product.id"
-          variant="subtle"
+          variant="bare"
           size="sm"
           :icon="product.icon"
           :to="hrefFor(product)"
-          class="font-semibold whitespace-nowrap animate-reveal-up motion-reduce:animate-none"
+          class="rd-chip whitespace-nowrap animate-reveal-up motion-reduce:animate-none"
           :data-testid="`product-nav-${product.id}`"
           :class="revealDelay(index * 100)"
         >
@@ -24,8 +28,6 @@
       </UiBalancedGrid>
     </UiContainer>
 
-    <!-- Decorative rule -->
-    <UiDecor class="bottom-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-secondary-500/30 to-transparent" />
   </UiStack>
 </template>
 
@@ -40,7 +42,7 @@
 import { revealDelay } from '~/utils/reveal'
 import type { ProductFamily } from '~/types/productfamily'
 import { siteProductFamilyPath } from '~/constants/siteRoutes'
-import { UiStackTag } from '~/utils/ui/enums'
+import { UiStackTag, UiTextTag } from '~/utils/ui/enums'
 
 /** Props of ProductFamilyGrid. */
 interface Props {

@@ -1,5 +1,5 @@
 /**
- * Unit tests for the header control class strings: one shared frame, classic tokens only.
+ * Unit tests for the header control class strings: one shared frame, redesign tokens only.
  */
 import { describe, expect, it } from 'vitest'
 import {
@@ -9,9 +9,9 @@ import {
 describe('header control classes', () => {
   it('gives every control the same height, radius and border', () => {
     expect(HEADER_CONTROL).toContain('h-10')
-    expect(HEADER_CONTROL).toContain('rounded-lg')
-    expect(HEADER_CONTROL).toContain('border-classic-border')
-    expect(HEADER_NAV_ITEM).toContain('h-10')
+    expect(HEADER_CONTROL).toContain('rounded-[10px]')
+    expect(HEADER_CONTROL).toContain('border-rd-line-strong')
+    expect(HEADER_NAV_ITEM).toContain('h-9')
   })
 
   it('draws a keyboard focus ring in light and dark', () => {
@@ -22,10 +22,10 @@ describe('header control classes', () => {
     }
   })
 
-  it('paints hover and active states from classic tokens', () => {
-    expect(HEADER_CONTROL).toContain('hover:border-classic-brand')
-    expect(HEADER_NAV_IDLE).toContain('hover:bg-classic-surface-2')
-    expect(HEADER_NAV_ACTIVE).toContain('bg-classic-fill')
-    expect(HEADER_NAV_ACTIVE).toContain('text-classic-on-brand')
+  it('paints hover and active states from redesign tokens', () => {
+    expect(HEADER_CONTROL).toContain('hover:border-rd-accent-edge')
+    expect(HEADER_NAV_IDLE).toContain('hover:bg-rd-surface-2')
+    expect(HEADER_NAV_ACTIVE).toContain('bg-rd-surface')
+    expect(HEADER_NAV_ACTIVE).toContain('text-rd-accent-ink')
   })
 })

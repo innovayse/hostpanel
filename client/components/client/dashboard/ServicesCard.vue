@@ -1,76 +1,92 @@
 <template>
-  <UiCard data-testid="dashboard-services">
-    <UiCardHeader :title="$t('client.dashboard.activeServices')">
-      <UiButton size="sm" variant="subtle" :to="CLIENT_SERVICES_PATH" data-testid="dashboard-services-all">
-        {{ $t('client.dashboard.viewAll') }}
-        <ArrowRight :size="12" :stroke-width="2" class="ml-1.5" />
-      </UiButton>
-    </UiCardHeader>
-
-    <UiStack v-if="store.servicesLoading" gap="sm">
-      <UiSkeleton v-for="i in 3" :key="i" shape="block" class="h-12" />
-    </UiStack>
-
-    <UiEmptyState v-else-if="!store.services.length" :icon="Server" :title="$t('client.dashboard.noActiveServices')" class="!py-6" data-testid="dashboard-services-empty">
-      <UiButton size="sm" variant="subtle" :to="SITE_HOSTING_PATH" data-testid="dashboard-place-order">{{ $t('client.dashboard.placeOrder') }}</UiButton>
-    </UiEmptyState>
-
-    <UiStack v-else gap="sm">
-      <ClientDashboardListRow
-        v-for="service in store.services.slice(0, 4)"
-        :key="service.id"
-        :to="serviceAwaitsSetup(service) ? clientServiceSetupPath(service.id) : clientServicePath(service.id)"
-        :testid="`dashboard-service-${service.id}`"
+  <UiBlock as="section" data-testid="dashboard-services">
+    <UiBlock class="mb-3.5 flex items-center justify-between gap-3">
+      <UiText :as="UiTextTag.H2" size="inherit" tone="inherit" weight="semibold" class="font-display text-xl tracking-tight text-rd-text">{{ $t('rdShell.dashboard.services') }}</UiText>
+      <NuxtLink
+        :to="localePath(CLIENT_SERVICES_PATH)"
+        class="group inline-flex items-center gap-1 text-[13px] font-semibold text-rd-accent"
+        data-testid="dashboard-services-all"
       >
-        <UiStack direction="row" align="center" gap="sm" class="min-w-0">
-          <Server :size="16" :stroke-width="2" class="flex-shrink-0 text-primary-600 dark:text-primary-400" />
-          <UiStack gap="none" class="min-w-0">
-            <UiText size="sm" weight="medium" truncate>{{ service.productName }}</UiText>
-            <UiText size="xs" tone="subtle" truncate>{{ service.domain || $t('client.dashboard.noDomain') }}</UiText>
-          </UiStack>
-        </UiStack>
-        <UiStack direction="row" align="center" gap="sm">
-          <UiIconButton
-            v-if="canSignIn(service)"
-            :icon="ssoLoading === service.id ? Loader : undefined"
-            :label="$t('client.services.actionOpenPanel')"
-            :title="$t('client.services.actionOpenPanel')"
-            variant="ghost"
-            size="sm"
-            :disabled="ssoLoading === service.id"
-            :testid="`dashboard-service-panel-${service.id}`"
-            @click.stop.prevent="openPanel(service)"
-          >
-            <ClientServicesServicePanelIcon v-if="ssoLoading !== service.id" :service="service" :fallback="Monitor" :size="14" />
-          </UiIconButton>
-          <ClientServicesTrialBadge :service="service" />
-          <UiBadge v-if="serviceAwaitsSetup(service)" variant="info" size="sm">{{ $t('client.dashboard.needsSetup') }}</UiBadge>
-          <ClientStatusBadge v-else :status="service.status" />
-        </UiStack>
-      </ClientDashboardListRow>
+        {{ $t('rdShell.dashboard.allServices') }}
+        <ArrowRight :size="14" :stroke-width="2" class="transition-transform duration-200 group-hover:translate-x-0.5" aria-hidden="true" />
+      </NuxtLink>
+    </UiBlock>
+
+    <UiBlock v-if="store.servicesLoading" class="grid gap-4 md:grid-cols-2">
+      <UiSkeleton v-for="i in 3" :key="i" shape="block" class="h-44 !rounded-2xl" />
+    </UiBlock>
+
+    <!-- No services: an inviting empty state with the first order one click away. -->
+    <UiStack
+      v-else-if="!store.services.length"
+      align="center"
+      gap="sm"
+      class="rd-card rd-gradient-border px-6 py-10 text-center"
+      data-testid="dashboard-services-empty"
+    >
+      <UiBlock as="span" class="rd-float grid h-14 w-14 place-items-center rounded-2xl bg-gradient-brand text-on-brand shadow-[var(--rd-glow)]" aria-hidden="true">
+        <Server :size="24" :stroke-width="1.9" />
+      </UiBlock>
+      <UiText :as="UiTextTag.P" size="sm" tone="inherit" class="max-w-sm text-rd-muted">{{ $t('client.dashboard.noActiveServices') }}</UiText>
+      <NuxtLink
+        :to="localePath(SITE_HOSTING_PATH)"
+        class="rd-btn-brand inline-flex h-10 items-center gap-2 rounded-xl px-4 text-sm font-semibold"
+        data-testid="dashboard-place-order"
+      >
+        <ShoppingCart :size="16" :stroke-width="2" aria-hidden="true" />
+        {{ $t('client.dashboard.placeOrder') }}
+      </NuxtLink>
     </UiStack>
+
+    <!-- Cards, two abreast where the column is wide enough. -->
+    <UiBlock v-else class="grid gap-4 md:grid-cols-2">
+      <UiScrollReveal v-for="(service, index) in store.services.slice(0, 4)" :key="service.id" :step="index">
+        <ClientDashboardServiceTile
+          :service="service"
+          :currency="clientCurrency"
+          :testid="`dashboard-service-${service.id}`"
+        >
+          <template #actions>
+            <UiIconButton
+              v-if="canSignIn(service)"
+              :icon="ssoLoading === service.id ? Loader : undefined"
+              :label="$t('client.services.actionOpenPanel')"
+              :title="$t('client.services.actionOpenPanel')"
+              variant="ghost"
+              size="sm"
+              :disabled="ssoLoading === service.id"
+              :testid="`dashboard-service-panel-${service.id}`"
+              @click.stop.prevent="openPanel(service)"
+            >
+              <ClientServicesServicePanelIcon v-if="ssoLoading !== service.id" :service="service" :fallback="Monitor" :size="14" />
+            </UiIconButton>
+          </template>
+        </ClientDashboardServiceTile>
+      </UiScrollReveal>
+    </UiBlock>
 
     <UiText v-if="ssoError" size="xs" tone="danger" class="mt-3" data-testid="dashboard-sso-error">{{ ssoError }}</UiText>
 
     <ClientServicesServicePanelLoginDialog v-if="panelLogin" :details="panelLogin" @close="management.closePanelLogin()" />
-  </UiCard>
+  </UiBlock>
 </template>
 
 <script setup lang="ts">
 /**
- * The dashboard's "Active Services" card: the first four services with their status, a
- * control-panel shortcut for active ones and a setup badge for those not yet provisioned.
+ * The dashboard's services section: the first four services as redesigned cards with their live status, usage bars,
+ * renewal and price, a control-panel shortcut for active ones and a setup badge for those not yet provisioned. While
+ * loading, shimmering placeholders; with no services, an invitation to the first order.
  */
-import { CLIENT_SERVICES_PATH, clientServicePath, clientServiceSetupPath } from '~/constants/clientRoutes'
+import { CLIENT_SERVICES_PATH } from '~/constants/clientRoutes'
 import { storeToRefs } from 'pinia'
-import { ArrowRight, Loader, Monitor, Server } from 'lucide-vue-next'
+import { ArrowRight, Loader, Monitor, Server, ShoppingCart } from 'lucide-vue-next'
 import { Permission } from '~/types/permission'
 import { useClientStore } from '~/stores/client'
-import { serviceAwaitsSetup } from '~/utils/serviceSetup'
 import { useServiceManagementStore } from '~/stores/servicemanagement'
 import type { ClientService } from '~/types/clientservice'
 import { canSignInToControlPanel } from '~/utils/controlPanel'
 import { SITE_HOSTING_PATH } from '~/constants/siteRoutes'
+import { UiTextTag } from '~/utils/ui/enums'
 
 /** Client store: the signed-in person and their services, invoices, domains and tickets. */
 const store = useClientStore()
@@ -80,6 +96,12 @@ const management = useServiceManagementStore()
 
 /** The API's sentence for the last refused panel sign-in, and the details to sign in by hand when the panel cannot sign anybody in. */
 const { ssoError, panelLogin } = storeToRefs(management)
+
+/** Prefixes a path with the reader's language. */
+const localePath = useLocalePath()
+
+/** What the account says the amounts are denominated in, the ISO code off the profile, as the service list reads it. */
+const clientCurrency = computed(() => ({ code: store.user?.currency }))
 
 /**
  * Whether the control-panel shortcut is offered for a service.

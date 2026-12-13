@@ -37,11 +37,11 @@ describe('TrialDetails', () => {
     }
   })
 
-  it('wears the classic look under the classic template, and the brand accent without a colour', () => {
+  it('wears the redesigned storefront look, and the brand accent without a colour', () => {
     const wrapper = mountDetails()
     const classes = wrapper.find('[data-testid="trial-perks"]').classes().join(' ')
 
-    expect(classes).toContain('[.tpl-classic_&]:bg-classic-page')
+    expect(classes).toContain('rd-page')
     expect(classes).not.toContain('--brand-primary-500')
   })
 

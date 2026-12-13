@@ -1,33 +1,52 @@
 <template>
-  <UiStack align="center" justify="center" gap="none" class="min-h-[60dvh] px-4 py-16" data-testid="payment-result">
+  <UiStack align="center" justify="center" gap="none" class="rd-page relative min-h-[70dvh] overflow-hidden px-4 py-16" data-testid="payment-result">
+    <UiBlock as="span" class="rd-grid-bg" aria-hidden="true" />
+    <UiBlock
+as="span"
+      class="pointer-events-none absolute left-1/2 top-1/3 h-[420px] w-[420px] -translate-x-1/2 -translate-y-1/2 rounded-full blur-3xl transition-colors duration-700"
+      :class="glowClass"
+      aria-hidden="true"
+    />
     <!-- Result card: an intrinsically small card, not page layout. -->
-    <UiCard padding="xl" class="w-full max-w-md text-center rounded-3xl [.tpl-classic_&]:rounded-lg [.tpl-classic_&]:shadow-sm">
+    <UiCard tone="bare" padding="xl" class="rd-card rd-rise relative w-full max-w-md overflow-hidden text-center shadow-[var(--rd-shadow-3)]">
+      <UiBlock as="span" class="pointer-events-none absolute inset-x-0 top-0 h-1" :class="barClass" aria-hidden="true" />
       <!-- Verifying -->
       <template v-if="state === GatewayPaymentState.Verifying">
-        <Loader2
-          :size="40"
-          class="mx-auto text-status-cyan [.tpl-classic_&]:text-classic-brand animate-spin"
-          role="status"
-          aria-busy="true"
-          :aria-label="$t('ui.loading')"
-          data-testid="payment-verifying"
-        />
+        <UiBlock as="span" class="relative mx-auto mb-4 grid h-20 w-20 place-items-center">
+          <UiBlock as="span" class="absolute inset-0 animate-ping rounded-full bg-rd-accent-soft motion-reduce:animate-none" aria-hidden="true" />
+          <Loader2
+            :size="40"
+            class="relative text-rd-accent animate-spin"
+            role="status"
+            aria-busy="true"
+            :aria-label="$t('ui.loading')"
+            data-testid="payment-verifying"
+          />
+        </UiBlock>
+        <UiText tone="inherit" class="text-rd-muted">{{ $t('rdCatalog.payment.verifying') }}</UiText>
       </template>
 
       <!-- Paid -->
       <template v-else-if="state === GatewayPaymentState.Paid">
-        <CheckCircle2 :size="48" class="mx-auto text-status-green mb-4" />
-        <UiHeading :level="1" size="subsection" class="text-xl mb-2" data-testid="payment-title">{{ $t('paymentResult.successTitle') }}</UiHeading>
+        <UiBlock as="span" class="result-mark is-ok mx-auto mb-5" aria-hidden="true">
+          <CircleCheck :size="88" :stroke-width="1.6" class="result-icon" />
+          <UiBlock v-for="i in 8" :key="i" as="span" class="result-spark" :class="`spark-${i}`" />
+        </UiBlock>
+        <UiText size="xs" tone="inherit" class="rd-eyebrow mb-1 !text-rd-ok">{{ $t('rdCatalog.payment.paidLead') }}</UiText>
+        <UiHeading :level="1" size="subsection" class="font-display !text-2xl !font-bold mb-2" data-testid="payment-title">{{ $t('paymentResult.successTitle') }}</UiHeading>
         <UiText tone="muted" class="mb-8">{{ $t('paymentResult.successBody') }}</UiText>
-        <UiButton variant="primary" :to="continueTarget" size="lg" class="font-bold" data-testid="payment-continue">
+        <UiButton variant="bare" :to="continueTarget" size="lg" class="rd-btn-brand group rounded-xl px-8 font-bold" data-testid="payment-continue">
           {{ orderId ? $t('common.continue') : $t('invoicePay.viewInvoice') }}
+          <ArrowRight :size="16" class="ml-2 transition-transform group-hover:translate-x-1" />
         </UiButton>
       </template>
 
       <!-- Pending -->
       <template v-else-if="state === GatewayPaymentState.Pending">
-        <Clock :size="48" class="mx-auto text-status-yellow mb-4" />
-        <UiHeading :level="1" size="subsection" class="text-xl mb-2" data-testid="payment-title">{{ $t('paymentResult.pendingTitle') }}</UiHeading>
+        <UiBlock as="span" class="mx-auto mb-5 grid h-20 w-20 place-items-center rounded-full bg-rd-warn/12 text-rd-warn rd-pop">
+          <Clock :size="40" class="rd-float" />
+        </UiBlock>
+        <UiHeading :level="1" size="subsection" class="font-display !text-2xl !font-bold mb-2" data-testid="payment-title">{{ $t('paymentResult.pendingTitle') }}</UiHeading>
         <UiText tone="muted" :class="failureMessage ? 'mb-2' : 'mb-8'">{{ $t('paymentResult.pendingBody') }}</UiText>
         <UiText v-if="failureMessage" tone="muted" class="mb-8" data-testid="payment-failure-reason">{{ failureMessage }}</UiText>
         <UiButton variant="subtle" size="lg" class="font-bold" :disabled="checking" data-testid="payment-retry" @click="check">
@@ -37,8 +56,11 @@
 
       <!-- Declined -->
       <template v-else-if="state === GatewayPaymentState.Declined">
-        <XCircle :size="48" class="mx-auto text-status-red mb-4" />
-        <UiHeading :level="1" size="subsection" class="text-xl mb-2" data-testid="payment-title">{{ $t('paymentResult.declinedTitle') }}</UiHeading>
+        <UiBlock as="span" class="result-mark is-bad mx-auto mb-5" aria-hidden="true">
+          <CircleX :size="88" :stroke-width="1.6" class="result-icon" />
+        </UiBlock>
+        <UiText size="xs" tone="inherit" class="rd-eyebrow mb-1 !text-rd-bad">{{ $t('rdCatalog.payment.declinedLead') }}</UiText>
+        <UiHeading :level="1" size="subsection" class="font-display !text-2xl !font-bold mb-2" data-testid="payment-title">{{ $t('paymentResult.declinedTitle') }}</UiHeading>
         <UiText tone="muted" :class="failureMessage ? 'mb-2' : 'mb-8'">{{ $t('paymentResult.declinedBody') }}</UiText>
         <UiText v-if="failureMessage" tone="muted" class="mb-8" data-testid="payment-failure-reason">{{ failureMessage }}</UiText>
         <UiButton variant="subtle" size="lg" :to="retryTarget" class="font-bold" data-testid="payment-try-again">
@@ -49,8 +71,10 @@
       <!-- Missing: the URL carried neither ?order= nor ?invoice=, so there is nothing to check
            and nothing to retry; copy and layout must not imply a payment attempt exists. -->
       <template v-else-if="state === GatewayPaymentState.Missing">
-        <AlertTriangle :size="48" class="mx-auto text-status-yellow mb-4" />
-        <UiHeading :level="1" size="subsection" class="text-xl mb-2" data-testid="payment-title">{{ $t('paymentResult.missingTitle') }}</UiHeading>
+        <UiBlock as="span" class="mx-auto mb-5 grid h-20 w-20 place-items-center rounded-full bg-rd-warn/12 text-rd-warn rd-pop">
+          <AlertTriangle :size="38" />
+        </UiBlock>
+        <UiHeading :level="1" size="subsection" class="font-display !text-2xl !font-bold mb-2" data-testid="payment-title">{{ $t('paymentResult.missingTitle') }}</UiHeading>
         <UiText tone="muted" class="mb-8">{{ $t('paymentResult.missingBody') }}</UiText>
         <UiButton variant="subtle" size="lg" :to="localePath(CLIENT_INVOICES_PATH)" class="font-bold" data-testid="payment-invoices">
           {{ $t('paymentResult.viewInvoices') }}
@@ -59,8 +83,10 @@
 
       <!-- Unknown: the completion check could not be reached or parsed; no financial outcome is asserted. -->
       <template v-else>
-        <AlertTriangle :size="48" class="mx-auto text-status-yellow mb-4" />
-        <UiHeading :level="1" size="subsection" class="text-xl mb-2" data-testid="payment-title">{{ $t('paymentResult.unknownTitle') }}</UiHeading>
+        <UiBlock as="span" class="mx-auto mb-5 grid h-20 w-20 place-items-center rounded-full bg-rd-warn/12 text-rd-warn rd-pop">
+          <AlertTriangle :size="38" />
+        </UiBlock>
+        <UiHeading :level="1" size="subsection" class="font-display !text-2xl !font-bold mb-2" data-testid="payment-title">{{ $t('paymentResult.unknownTitle') }}</UiHeading>
         <UiText tone="muted" class="mb-8">{{ $t('paymentResult.unknownBody') }}</UiText>
         <UiButton variant="subtle" size="lg" class="font-bold" :disabled="checking" data-testid="payment-retry" @click="check">
           {{ $t('common.refresh') }}
@@ -82,7 +108,7 @@
  * (a browser step) and then pulls the authoritative status from the bank.
  */
 import { CLIENT_INVOICES_PATH, clientInvoicePayPath, clientOrderSuccessPath } from '~/constants/clientRoutes'
-import { AlertTriangle, CheckCircle2, Clock, Loader2, XCircle } from 'lucide-vue-next'
+import { AlertTriangle, ArrowRight, CircleCheck, CircleX, Clock, Loader2 } from 'lucide-vue-next'
 import { useCartStore } from '~/stores/cart'
 import { useCurrencyStore } from '~/stores/currency'
 import { useInvoicePaymentStore } from '~/stores/invoicepayment'
@@ -142,6 +168,34 @@ const state = ref<GatewayPaymentState>(GatewayPaymentState.Verifying)
  */
 const failureMessage = computed(() =>
   paymentStore.verifiedFailureReason ? t(`paymentResult.failureReasons.${paymentStore.verifiedFailureReason}`) : '')
+
+/** The soft glow behind the card, coloured by the outcome. */
+const glowClass = computed(() => {
+  if (state.value === GatewayPaymentState.Paid) {
+    return 'bg-rd-ok/15'
+  }
+  if (state.value === GatewayPaymentState.Declined) {
+    return 'bg-rd-bad/12'
+  }
+  if (state.value === GatewayPaymentState.Verifying) {
+    return 'bg-rd-accent-soft'
+  }
+  return 'bg-rd-warn/10'
+})
+
+/** The thin bar on the card's top edge, coloured by the outcome. */
+const barClass = computed(() => {
+  if (state.value === GatewayPaymentState.Paid) {
+    return 'bg-rd-ok'
+  }
+  if (state.value === GatewayPaymentState.Declined) {
+    return 'bg-rd-bad'
+  }
+  if (state.value === GatewayPaymentState.Verifying) {
+    return 'bg-[image:var(--rd-grad)]'
+  }
+  return 'bg-rd-warn'
+})
 
 /** Whether a check request is in flight; the retry buttons are disabled meanwhile. */
 const checking = ref(false)
@@ -240,3 +294,100 @@ onMounted(() => {
 // this whole page into a 500.
 useHead({ title: computed(() => t('paymentResult.title')) })
 </script>
+
+<style scoped>
+/* The outcome mark: a ring that draws itself, then the check (or the two strokes of the cross), then a pop. */
+.result-mark {
+  position: relative;
+  display: block;
+  width: 88px;
+  height: 88px;
+  animation: result-pop 0.5s cubic-bezier(0.34, 1.4, 0.64, 1) 0.9s both;
+}
+
+.result-mark.is-ok {
+  color: var(--rd-ok);
+}
+
+.result-mark.is-bad {
+  color: var(--rd-bad);
+  animation-name: result-shake;
+  animation-duration: 0.5s;
+  animation-timing-function: ease-in-out;
+}
+
+/* The library icon's ring draws itself first, then its check or the two strokes of the cross, one after the other. */
+.result-icon :deep(circle) {
+  stroke-dasharray: 64;
+  stroke-dashoffset: 64;
+  animation: result-draw 0.6s cubic-bezier(0.65, 0, 0.45, 1) forwards;
+}
+
+.result-icon :deep(path) {
+  stroke-dasharray: 16;
+  stroke-dashoffset: 16;
+  animation: result-draw 0.35s cubic-bezier(0.65, 0, 0.45, 1) 0.55s forwards;
+}
+
+.result-icon :deep(path:last-of-type:not(:first-of-type)) {
+  animation-delay: 0.75s;
+}
+
+/* Eight sparks that burst from the check once it is drawn. */
+.result-spark {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 6px;
+  height: 6px;
+  margin: -3px;
+  border-radius: 50%;
+  background: currentColor;
+  opacity: 0;
+  animation: result-spark 0.7s ease-out 0.95s both;
+}
+
+.spark-1 { --spark-x: 0px; --spark-y: -64px; }
+.spark-2 { --spark-x: 45px; --spark-y: -45px; background: var(--rd-grad-from); }
+.spark-3 { --spark-x: 64px; --spark-y: 0px; }
+.spark-4 { --spark-x: 45px; --spark-y: 45px; background: var(--rd-grad-to); }
+.spark-5 { --spark-x: 0px; --spark-y: 64px; }
+.spark-6 { --spark-x: -45px; --spark-y: 45px; background: var(--rd-grad-from); }
+.spark-7 { --spark-x: -64px; --spark-y: 0px; }
+.spark-8 { --spark-x: -45px; --spark-y: -45px; background: var(--rd-grad-to); }
+
+@keyframes result-draw {
+  to { stroke-dashoffset: 0; }
+}
+
+@keyframes result-pop {
+  0% { transform: scale(1); }
+  40% { transform: scale(1.12); }
+  100% { transform: scale(1); }
+}
+
+@keyframes result-shake {
+  0%, 100% { transform: translateX(0); }
+  20%, 60% { transform: translateX(-6px); }
+  40%, 80% { transform: translateX(6px); }
+}
+
+@keyframes result-spark {
+  0% { opacity: 1; transform: translate(0, 0) scale(1); }
+  100% { opacity: 0; transform: translate(var(--spark-x), var(--spark-y)) scale(0.3); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .result-mark,
+  .result-icon :deep(circle),
+  .result-icon :deep(path),
+  .result-spark {
+    animation: none;
+  }
+
+  .result-icon :deep(circle),
+  .result-icon :deep(path) {
+    stroke-dashoffset: 0;
+  }
+}
+</style>

@@ -1,7 +1,7 @@
 <template>
   <UiStack gap="sm" class="flex-1 md:min-h-0" data-testid="plugin-preview">
     <UiText v-if="block.title" :as="UiTextTag.P" weight="semibold" data-testid="plugin-preview-title">{{ block.title }}</UiText>
-    <UiStack direction="row" gap="sm" align="center" wrap data-testid="plugin-preview-bar">
+    <UiStack direction="row" gap="sm" align="center" wrap class="rounded-panel border border-border bg-surface-card p-1.5 shadow-elevation-card" data-testid="plugin-preview-bar">
       <UiSegmentedControl
         v-if="block.sources.length > 1"
         v-model="sourceId"
@@ -10,21 +10,23 @@
         size="sm"
         testid="plugin-preview-source"
       />
+      <UiAddressBar
+        v-if="address"
+        :address="address"
+        :secure="secureAddress"
+        :label="$t('plugins.previewAddress')"
+        data-testid="plugin-preview-address"
+      />
       <UiButton
         v-if="canSelect"
-        :variant="selection?.active.value ? UiButtonVariant.Primary : UiButtonVariant.Outline"
+        :variant="selection?.active.value ? UiButtonVariant.Primary : UiButtonVariant.Ghost"
         size="sm"
+        icon="mdi:cursor-default-click-outline"
+        :class="selection?.active.value ? 'shadow-glow-primary' : ''"
         :aria-pressed="selection?.active.value"
         data-testid="plugin-preview-select"
         @click="toggleMode"
-      >{{ selection?.active.value ? $t('plugins.previewSelectDone') : $t('common.select') }}</UiButton>
-      <UiText
-        v-if="address"
-        size="xs"
-        tone="muted"
-        class="min-w-40 flex-1 truncate rounded-md border border-border bg-surface-row px-2.5 py-1.5 font-mono"
-        data-testid="plugin-preview-address"
-      >{{ address }}</UiText>
+      >{{ selection?.active.value ? $t('plugins.previewSelectDone') : $t('plugins.previewSelect') }}</UiButton>
       <UiSegmentedControl
         v-model="size"
         :options="sizeOptions"
@@ -37,31 +39,56 @@
         :variant="UiButtonVariant.Outline"
         size="sm"
         :href="address"
+        icon="mdi:open-in-new"
         target="_blank"
         rel="noopener noreferrer"
         data-testid="plugin-preview-open"
       >{{ $t('plugins.previewOpen') }}</UiButton>
     </UiStack>
-    <UiText v-if="canSelect && selection?.active.value" size="sm" role="status" data-testid="plugin-preview-select-hint">{{ $t('plugins.previewSelectHint') }}</UiText>
-    <UiStack align="center" class="relative min-h-[420px] flex-1" data-testid="plugin-preview-canvas">
-      <UiCard
+    <UiText v-if="canSelect && selection?.active.value" size="sm" role="status" class="flex animate-rise items-center gap-2 rounded-control border border-primary-500/30 bg-primary-500/5 px-3 py-2 text-text-accent" data-testid="plugin-preview-select-hint">
+      <MousePointer2 :size="14" class="shrink-0" aria-hidden="true" />{{ $t('plugins.previewSelectHint') }}
+    </UiText>
+    <UiDeviceStage data-testid="plugin-preview-canvas">
+      <UiDeviceFrame
         v-if="showFrame && address"
-        padding="none"
-        :class="['relative min-h-[420px] w-full flex-1 overflow-hidden shadow-lg', size === PluginPreviewSize.Phone ? 'max-w-[375px]' : 'max-w-[980px]']"
+        :class="[DEVICE_CLASSES[size] ?? DEVICE_CLASSES[PluginPreviewSize.Desktop], selection?.active.value ? 'ring-2 ring-primary-500 ring-offset-4 ring-offset-surface-base' : '']"
+        :data-device="size"
         data-testid="plugin-preview-viewport"
       >
         <UiPreviewFrame ref="frame" :key="frameKey" :src="frameSrc" :title="source?.label ?? ''" testid="plugin-preview-frame" />
-      </UiCard>
+      </UiDeviceFrame>
       <UiAlert v-else-if="insecureContext" :variant="UiAlertVariant.Warning" class="w-full" data-testid="plugin-preview-insecure">{{ $t('plugins.previewInsecure') }}</UiAlert>
-      <UiText v-else-if="!loading" size="sm" tone="muted" data-testid="plugin-preview-empty">{{ $t('plugins.previewEmpty') }}</UiText>
-      <UiBadge v-if="showFrame && noteText" class="absolute right-3 top-3 !bg-surface-ink !text-on-brand shadow-lg" data-testid="plugin-preview-note">{{ noteText }}</UiBadge>
-    </UiStack>
+      <!-- While the address is read, a ghost window with a shimmering page stands where the site will be. -->
+      <UiCard v-else-if="loading" padding="none" class="flex w-full max-w-[980px] flex-1 flex-col overflow-hidden" aria-hidden="true" data-testid="plugin-preview-loading">
+        <UiBlock class="flex h-7 shrink-0 items-center gap-1.5 border-b border-border bg-surface-inset px-3">
+          <UiBlock v-for="dot in DOTS" :key="dot" as="span" class="size-2 rounded-full bg-border-strong" />
+        </UiBlock>
+        <UiBlock class="flex flex-1 flex-col gap-4 p-6">
+          <UiSkeleton shape="line" class="w-1/4" />
+          <UiSkeleton shape="block" class="h-40" />
+          <UiBlock class="grid grid-cols-3 gap-4">
+            <UiSkeleton v-for="dot in DOTS" :key="dot" shape="block" class="h-24" />
+          </UiBlock>
+        </UiBlock>
+      </UiCard>
+      <UiEmptyState v-else :icon="MonitorSmartphone" :title="$t('plugins.previewEmpty')" :description="$t('rdPlugins.previewEmptyHint')" class="my-auto" data-testid="plugin-preview-empty" />
+      <!-- What the plugin says about the frame (a build in progress, the version shown) floats over it as a card. -->
+      <UiCard v-if="showFrame && noteText" :key="noteText" padding="none" class="plugin-preview-note absolute bottom-4 right-4 z-10 flex max-w-xs items-center gap-2.5 py-2 pl-2 pr-3.5 !shadow-elevation-popover sm:bottom-8 sm:right-8" role="status" data-testid="plugin-preview-note">
+        <UiAssistantMark class="!size-7" />
+        <UiText :as="UiTextTag.Span" size="sm" weight="medium" class="min-w-0">{{ noteText }}</UiText>
+      </UiCard>
+    </UiDeviceStage>
   </UiStack>
 </template>
 
 <script setup lang="ts">
 /**
- * PluginPreviewBlock: one address read from a route, in a sandboxed frame, with a source and a size switch.
+ * PluginPreviewBlock: one address read from a route, in a sandboxed frame, with a source and a size switch. The bar shows
+ * the address with a lock for https, the frame stands in a device window on a dotted stage (`UiDeviceStage`,
+ * `UiDeviceFrame`), and its width glides between the desktop, the tablet and the phone step; the tablet is the panel's
+ * own in-between step, the view's `size` names only desktop or phone, and the phone is drawn in a thick device bezel.
+ * While the address is read a ghost window shimmers in its place; with nothing to show the stage says so. A note floats
+ * over the frame as a card signed by the assistant mark, and the frame takes an accent ring while elements are selected.
  *
  * The frame shows only an address `pluginFrameAddress` admits against the page's `frameOrigins`, and only in a document
  * the panel's server wrote the narrow `frame-src` for this page. A CSP belongs to the document, so a router move here, from
@@ -93,6 +120,7 @@ import { PluginPreviewSize } from '~/types/pluginpreviewsize'
 import { PluginSelectionEvent } from '~/types/pluginselectionevent'
 import { parsePluginSelectionMessage, pluginDocumentLoaded, pluginFrameAddress, pluginFrameRevisionAddress, readPluginField } from '~/utils/plugins'
 import { UiAlertVariant, UiButtonVariant, UiTextTag } from '~/utils/ui/enums'
+import { MonitorSmartphone, MousePointer2 } from 'lucide-vue-next'
 
 /** Props of PluginPreviewBlock. */
 interface Props {
@@ -102,6 +130,19 @@ interface Props {
 
 /** The session key of the one full load tried for a page. */
 const RELOAD_KEY_PREFIX = 'plugin-frame-reload:'
+
+/** The panel's own in-between screen; the view names only desktop and phone. */
+const TABLET = 'tablet'
+
+/** The width step and the frame of each screen, as complete classes so Tailwind emits them. */
+const DEVICE_CLASSES: Readonly<Record<string, string>> = {
+  [PluginPreviewSize.Desktop]: 'max-w-[980px]',
+  [TABLET]: 'max-w-[768px]',
+  [PluginPreviewSize.Phone]: 'max-w-[375px] !rounded-[1.75rem] !border-[6px] !border-surface-ink',
+}
+
+/** The three dots of the ghost window's title bar, as keys. */
+const DOTS: readonly number[] = [1, 2, 3]
 
 /** The props. */
 const props = defineProps<Props>()
@@ -124,8 +165,8 @@ const frameReady = ref(false)
 
 /** The selected source's id; the first to begin with. */
 const sourceId = ref(props.block.sources[0]?.id ?? '')
-/** The selected size. */
-const size = ref<PluginPreviewSize>(props.block.size === PluginPreviewSize.Phone ? PluginPreviewSize.Phone : PluginPreviewSize.Desktop)
+/** The selected screen: a `PluginPreviewSize`, or the panel's own tablet step. */
+const size = ref<string>(props.block.size === PluginPreviewSize.Phone ? PluginPreviewSize.Phone : PluginPreviewSize.Desktop)
 /** Whether this document may hold the frame. */
 const documentReady = ref(false)
 /** Whether an admitted address cannot be framed because this insecure page's browser hides the document's timing entries. */
@@ -144,6 +185,7 @@ const sourceOptions = computed(() => props.block.sources.map(candidate => ({
 /** The size switch's options. */
 const sizeOptions = computed(() => [
   { value: PluginPreviewSize.Desktop, label: t('plugins.previewDesktop'), testid: 'plugin-preview-size-desktop' },
+  { value: TABLET, label: t('rdPlugins.previewTablet'), testid: 'plugin-preview-size-tablet' },
   { value: PluginPreviewSize.Phone, label: t('plugins.previewPhone'), testid: 'plugin-preview-size-phone' },
 ])
 
@@ -187,6 +229,9 @@ const address = computed(() => pluginFrameAddress(value.value, context.frameOrig
 
 /** What the frame loads: the address, with the revision in its query once drawn again, so the browser's cache cannot show the old page. */
 const frameSrc = computed(() => (address.value === null ? '' : pluginFrameRevisionAddress(address.value, revision.value)))
+
+/** Whether the address is served over https, which the address bar marks with a lock. */
+const secureAddress = computed(() => address.value?.startsWith('https:') === true)
 
 /** Whether the frame may be drawn. */
 const showFrame = computed(() => address.value !== null && documentReady.value)
@@ -379,3 +424,27 @@ watch([sourceId, noteText], ([id, note], [lastId, lastNote]) => {
   }
 })
 </script>
+
+<style scoped>
+.plugin-preview-note {
+  animation: plugin-preview-note-in 0.5s var(--ease-spring) 0.2s both;
+}
+
+@keyframes plugin-preview-note-in {
+  from {
+    opacity: 0;
+    transform: translateY(12px) scale(0.96);
+  }
+
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .plugin-preview-note {
+    animation: none;
+  }
+}
+</style>

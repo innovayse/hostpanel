@@ -1,22 +1,15 @@
 <template>
-  <UiStack gap="none" class="bg-classic-page text-classic-ink" data-testid="classic-checkout">
-    <!-- Page header: a flat band with a hairline, no backdrop -->
-    <UiStack gap="none" class="border-b border-classic-border bg-classic-surface-2 py-10 md:py-14">
-      <UiContainer>
-        <UiStack gap="none">
-          <UiStack direction="row" align="center" gap="xs" class="mb-4 inline-flex self-start rounded-md bg-classic-brand-soft px-3 py-1">
-            <ShieldCheck :size="14" class="text-classic-brand" />
-            <UiText :as="UiTextTag.Span" size="xs" tone="inherit" weight="semibold" class="uppercase tracking-wider text-classic-brand">{{ $t('checkout.secureCheckout') }}</UiText>
-          </UiStack>
-          <UiHeading :level="UiHeadingLevel.H1" size="title" class="mb-3 !font-semibold !text-classic-ink">
-            {{ $t('checkout.title') }}
-          </UiHeading>
-          <UiText tone="inherit" size="lg" class="max-w-[75ch] text-classic-muted">
-            {{ $t('checkout.subtitle') }}
-          </UiText>
-        </UiStack>
-      </UiContainer>
-    </UiStack>
+  <UiStack gap="none" class="rd-page pb-16 text-rd-text" data-testid="classic-checkout">
+    <!-- Page header: the redesigned hero with the order steps -->
+    <CatalogRdHero
+      :eyebrow="$t('rdCatalog.checkout.eyebrow')"
+      :title="$t('rdCatalog.checkout.title')"
+      :subtitle="$t('rdCatalog.checkout.subtitle')"
+      :trust="false"
+      testid="classic-checkout-hero"
+    >
+      <CheckoutOrderSteps :current="checkoutStep" class="max-w-xl" />
+    </CatalogRdHero>
 
     <!-- Main content -->
     <UiSection :contained="false" padding="md" class="relative">
@@ -26,11 +19,11 @@
           v-if="cart.isEmpty"
           padding="none"
           tone="bare"
-          class="rounded-lg border-classic-border bg-classic-surface py-8 shadow-sm"
+          class="rd-card rd-rise mx-auto max-w-xl border-dashed py-10"
           data-testid="checkout-empty"
         >
           <UiEmptyState :icon="ShoppingCart" :title="$t('cart.empty')" :description="$t('cart.emptyDesc')">
-            <UiButton :to="localePath(SITE_HOSTING_PATH)" variant="primary" size="lg" data-testid="checkout-browse">
+            <UiButton :to="localePath(SITE_HOSTING_PATH)" variant="bare" size="lg" class="rd-btn-brand rounded-xl px-6" data-testid="checkout-browse">
               {{ $t('cart.browseHosting') }}
             </UiButton>
           </UiEmptyState>
@@ -41,14 +34,16 @@
           <!-- Left column: steps -->
           <UiStack gap="lg" class="lg:col-span-7">
             <!-- Account section -->
-            <UiCard padding="none" tone="bare" class="rounded-lg border-classic-border bg-classic-surface p-6 shadow-sm md:p-8" data-testid="checkout-account">
+            <UiCard padding="none" tone="bare" class="rd-card rd-rise p-6 md:p-8" data-testid="checkout-account">
               <UiStack direction="row" align="center" gap="md" class="mb-6">
-                <UiStack direction="row" align="center" justify="center" gap="none" class="h-10 w-10 shrink-0 rounded-md bg-classic-brand-soft text-classic-brand">
-                  <User :size="20" :stroke-width="2" />
-                </UiStack>
+                <UiBlock as="span" class="relative grid h-11 w-11 shrink-0 place-items-center rounded-xl" :class="isLoggedIn ? 'bg-rd-ok text-on-brand' : 'rd-btn-brand'">
+                  <Check v-if="isLoggedIn" :size="20" :stroke-width="3" class="rd-pop" />
+                  <User v-else :size="20" :stroke-width="2" />
+                </UiBlock>
                 <UiStack gap="none">
-                  <UiHeading :level="UiHeadingLevel.H3" size="subsection" class="!text-lg !font-semibold !text-classic-ink">{{ $t('checkout.account') }}</UiHeading>
-                  <UiText size="sm" tone="inherit" class="text-classic-muted">{{ $t('checkout.identifyPrompt') }}</UiText>
+                  <UiText :as="UiTextTag.Span" size="xs" tone="inherit" class="rd-eyebrow">{{ $t('rdCatalog.checkout.stepAccount') }}</UiText>
+                  <UiHeading :level="UiHeadingLevel.H3" size="subsection" class="!text-lg !font-semibold !text-rd-text">{{ $t('checkout.account') }}</UiHeading>
+                  <UiText size="sm" tone="inherit" class="text-rd-muted">{{ $t('checkout.identifyPrompt') }}</UiText>
                 </UiStack>
               </UiStack>
 
@@ -59,7 +54,7 @@
                 align="center"
                 justify="between"
                 gap="md"
-                class="rounded-md border border-classic-border bg-classic-surface-2 p-4"
+                class="rounded-xl border border-rd-line bg-rd-surface-2 p-4"
                 data-testid="checkout-signed-in"
               >
                 <UiStack direction="row" align="center" gap="md">
@@ -78,11 +73,11 @@
 
               <!-- Guest form -->
               <UiStack v-else gap="lg" data-testid="checkout-guest-form">
-                <UiStack direction="row" align="center" gap="sm" class="rounded-md border border-classic-border bg-classic-surface-2 p-4">
-                  <Info :size="16" class="shrink-0 text-classic-brand" />
-                  <UiText size="sm" tone="inherit" class="text-classic-muted">
+                <UiStack direction="row" align="center" gap="sm" class="rounded-xl border border-rd-line bg-rd-surface-2 p-4">
+                  <Info :size="16" class="shrink-0 text-rd-accent" />
+                  <UiText size="sm" tone="inherit" class="text-rd-muted">
                     {{ $t('checkout.guestNotice') }}
-                    <UiLink :to="localePath(CLIENT_LOGIN_PATH)" tone="inherit" class="ml-1 font-semibold text-classic-brand hover:underline" :underline="false" data-testid="checkout-sign-in">
+                    <UiLink :to="localePath(CLIENT_LOGIN_PATH)" tone="inherit" class="ml-1 font-semibold text-rd-accent hover:underline" :underline="false" data-testid="checkout-sign-in">
                       {{ $t('checkout.signIn') }}
                     </UiLink>
                   </UiText>
@@ -146,14 +141,16 @@
             <CheckoutDomainFields />
 
             <!-- Payment method section -->
-            <UiCard padding="none" tone="bare" class="rounded-lg border-classic-border bg-classic-surface p-6 shadow-sm md:p-8" data-testid="checkout-payment">
+            <UiCard padding="none" tone="bare" class="rd-card rd-rise p-6 [animation-delay:120ms] md:p-8" data-testid="checkout-payment">
               <UiStack direction="row" align="center" gap="md" class="mb-6">
-                <UiStack direction="row" align="center" justify="center" gap="none" class="h-10 w-10 shrink-0 rounded-md bg-classic-brand-soft text-classic-brand">
-                  <CreditCard :size="20" :stroke-width="2" />
-                </UiStack>
+                <UiBlock as="span" class="grid h-11 w-11 shrink-0 place-items-center rounded-xl transition-all duration-500" :class="selectedMethod ? 'bg-rd-ok text-on-brand' : 'bg-rd-accent-soft text-rd-accent'">
+                  <Check v-if="selectedMethod" :size="20" :stroke-width="3" class="rd-pop" />
+                  <CreditCard v-else :size="20" :stroke-width="2" />
+                </UiBlock>
                 <UiStack gap="none">
-                  <UiHeading :level="UiHeadingLevel.H3" size="subsection" class="!text-lg !font-semibold !text-classic-ink">{{ $t('checkout.paymentMethod') }}</UiHeading>
-                  <UiText size="sm" tone="inherit" class="text-classic-muted">{{ $t('checkout.choosePayment') }}</UiText>
+                  <UiText :as="UiTextTag.Span" size="xs" tone="inherit" class="rd-eyebrow">{{ $t('rdCatalog.checkout.stepPayment') }}</UiText>
+                  <UiHeading :level="UiHeadingLevel.H3" size="subsection" class="!text-lg !font-semibold !text-rd-text">{{ $t('checkout.paymentMethod') }}</UiHeading>
+                  <UiText size="sm" tone="inherit" class="text-rd-muted">{{ $t('checkout.choosePayment') }}</UiText>
                 </UiStack>
               </UiStack>
 
@@ -162,10 +159,10 @@
               </UiAlert>
 
               <UiGrid v-if="methodsPending" cols="2" gap="sm" data-testid="checkout-methods-loading">
-                <UiSkeleton v-for="i in 3" :key="i" shape="block" class="h-14 rounded-md" />
+                <UiBlock v-for="i in 3" :key="i" as="span" class="rd-shimmer block h-16 !rounded-xl" />
               </UiGrid>
 
-              <UiText v-else-if="!paymentMethods.length" tone="subtle" class="rounded-md border border-dashed border-classic-border p-6 text-center italic" data-testid="checkout-no-methods">
+              <UiText v-else-if="!paymentMethods.length" tone="subtle" class="rounded-xl border border-dashed border-rd-line p-6 text-center" data-testid="checkout-no-methods">
                 {{ $t('checkout.noPaymentMethods') }}
               </UiText>
 
@@ -180,10 +177,10 @@
                   :disabled="!mayPlaceOrders"
                   name="payment-method"
                   :testid="`checkout-method-${method.module}`"
-                  active-class="border-classic-brand bg-classic-brand-soft"
-                  idle-class="border-classic-border bg-classic-surface hover:border-classic-brand/50"
-                  accent-class="text-classic-brand"
-                  muted-class="text-classic-muted"
+                  active-class="border-rd-accent bg-rd-accent-soft shadow-[var(--rd-glow)] scale-[1.01]"
+                  idle-class="border-rd-line bg-rd-surface hover:border-rd-accent-edge hover:-translate-y-0.5 transition-all"
+                  accent-class="text-rd-accent"
+                  muted-class="text-rd-muted"
                 />
               </UiGrid>
 
@@ -197,16 +194,17 @@
             </UiCard>
           </UiStack>
 
-          <!-- Right column: summary. A light panel with a solid brand rule, readable in both modes. -->
-          <UiStack :as="UiStackTag.Aside" gap="lg" class="sticky top-24 lg:col-span-5">
+          <!-- Right column: summary. A raised card with the brand gradient rule on top, readable in both modes. -->
+          <UiStack :as="UiStackTag.Aside" gap="lg" class="lg:sticky lg:top-24 lg:col-span-5">
             <UiCard
               padding="none"
               tone="bare"
-              class="rounded-lg border-classic-border border-t-4 border-t-classic-brand bg-classic-surface p-6 shadow-md md:p-8"
+              class="rd-card rd-rise relative overflow-hidden p-6 shadow-[var(--rd-shadow-3)] [animation-delay:200ms] md:p-8"
               data-testid="checkout-summary"
             >
-              <UiHeading :level="UiHeadingLevel.H3" size="subsection" class="mb-6 flex items-center gap-3 !text-lg !font-semibold !text-classic-ink">
-                <Receipt :size="20" class="text-classic-brand" />
+              <UiBlock as="span" class="pointer-events-none absolute inset-x-0 top-0 h-1 bg-[image:var(--rd-grad)]" aria-hidden="true" data-testid="checkout-summary-rule" />
+              <UiHeading :level="UiHeadingLevel.H3" size="subsection" class="mb-6 flex items-center gap-3 !text-lg !font-semibold !text-rd-text">
+                <Receipt :size="20" class="text-rd-accent" />
                 {{ $t('checkout.yourOrder') }}
               </UiHeading>
 
@@ -222,16 +220,16 @@
                   align="start"
                   justify="between"
                   gap="md"
-                  class="rounded-md border border-classic-border bg-classic-surface-2 p-3"
+                  class="rounded-xl bg-rd-surface-2 p-3 transition-colors hover:bg-rd-surface-3"
                   data-testid="checkout-item"
                 >
                   <UiStack direction="row" align="center" gap="sm">
-                    <UiStack direction="row" align="center" justify="center" gap="none" class="h-9 w-9 shrink-0 rounded-md bg-classic-brand-soft text-classic-brand">
+                    <UiBlock as="span" class="grid h-9 w-9 shrink-0 place-items-center rounded-lg bg-rd-accent-soft text-rd-accent">
                       <Server :size="18" />
-                    </UiStack>
+                    </UiBlock>
                     <UiStack gap="none">
                       <UiText size="sm" tone="inherit" weight="semibold" truncate class="w-32 md:w-full">{{ item.name }}</UiText>
-                      <UiText size="xs" tone="inherit" class="mt-0.5 text-classic-muted">{{ item.cycleLabel }}</UiText>
+                      <UiText size="xs" tone="inherit" class="mt-0.5 text-rd-muted">{{ item.cycleLabel }}</UiText>
                     </UiStack>
                   </UiStack>
                   <UiText size="sm" tone="inherit" weight="semibold" class="whitespace-nowrap">{{ itemPrice(item) }}</UiText>
@@ -244,8 +242,8 @@
               <CheckoutBundleSummary :name="bundleName" :offer="bundleOffer" :discount="bundleDiscount" class="mb-4" />
 
               <UiStack direction="row" align="center" justify="between" gap="none" class="mb-6">
-                <UiText tone="inherit" weight="medium" class="text-classic-muted">{{ $t('cart.total') }}</UiText>
-                <UiText :as="UiTextTag.Span" tone="inherit" weight="bold" class="text-2xl text-classic-ink" data-testid="checkout-total">{{ totalLabel }}</UiText>
+                <UiText tone="inherit" weight="medium" class="text-rd-muted">{{ $t('cart.total') }}</UiText>
+                <UiText :as="UiTextTag.Span" tone="inherit" weight="bold" class="rd-grad-text font-display text-3xl tabular-nums" data-testid="checkout-total">{{ totalLabel }}</UiText>
               </UiStack>
 
               <!-- Error box -->
@@ -256,12 +254,12 @@
               <!-- Submit. Disabled with no method selected: the gateway list came back
                    empty because every gateway is switched off in the admin. -->
               <UiButton
-                variant="primary"
+                variant="bare"
                 size="md"
                 full-width
                 :loading="submitting"
                 :disabled="cart.isEmpty || !selectedMethod || !mayPlaceOrders"
-                class="!h-12 font-semibold"
+                class="rd-btn-brand !h-12 rounded-xl font-semibold disabled:cursor-not-allowed disabled:opacity-50 disabled:shadow-none"
                 data-testid="checkout-submit"
                 @click="submitOrder"
               >
@@ -270,21 +268,21 @@
               </UiButton>
               <CheckoutSubmitHint :message="submittingHint" />
 
-              <UiText size="xs" tone="inherit" weight="medium" class="mt-5 flex items-center justify-center gap-2 text-classic-muted">
+              <UiText size="xs" tone="inherit" weight="medium" class="mt-5 flex items-center justify-center gap-2 text-rd-muted">
                 <ShieldCheck :size="14" class="text-status-green" />
                 {{ $t('cart.secureCheckout') }}
               </UiText>
             </UiCard>
 
             <!-- Help card -->
-            <UiCard padding="md" tone="bare" class="rounded-lg border-classic-border bg-classic-surface" data-testid="checkout-help">
+            <UiCard padding="md" tone="bare" class="rd-card rd-lift" data-testid="checkout-help">
               <UiStack direction="row" align="center" gap="md">
-                <UiStack direction="row" align="center" justify="center" gap="none" class="h-10 w-10 rounded-md bg-classic-surface-2 text-classic-muted">
+                <UiBlock as="span" class="grid h-10 w-10 place-items-center rounded-xl bg-rd-surface-2 text-rd-muted">
                   <HelpCircle :size="20" />
-                </UiStack>
+                </UiBlock>
                 <UiStack gap="none">
                   <UiText size="sm" weight="semibold">{{ $t('checkout.needHelp') }}</UiText>
-                  <UiText size="xs" tone="inherit" class="text-classic-muted">{{ $t('checkout.supportAlways') }}</UiText>
+                  <UiText size="xs" tone="inherit" class="text-rd-muted">{{ $t('checkout.supportAlways') }}</UiText>
                 </UiStack>
                 <UiLink :to="localePath(SITE_CONTACT_PATH)" tone="primary" :underline="false" class="ml-auto text-xs font-semibold" data-testid="checkout-contact">
                   {{ $t('checkout.contactUs') }}
@@ -304,8 +302,9 @@
  * guest form), the payment-method step with the card form, and the order summary with the
  * submit button.
  *
- * Drawn with the classic tokens only: a flat header band, white bordered panels, one solid brand
- * colour for icons, the selected method and the submit button. No gradients, glows or blurs.
+ * Drawn with the redesign tokens: the `rd-*` hero with the order steps, `rd-card` panels, one
+ * accent for icons and the selected method, the brand gradient only on the summary rule, the total
+ * and the submit button.
  *
  * The order flow lives in `stores/checkout.ts`, shared with the other checkout template; this
  * glue around it (guest form, card element reference, router) is `composables/useCheckoutPage.ts`,
@@ -313,7 +312,7 @@
  */
 import {
   CreditCard, ShoppingCart, Server, CheckCircle, User,
-  Lock, ShieldCheck, Info, Receipt, HelpCircle
+  Lock, ShieldCheck, Info, Receipt, HelpCircle, Check
 } from 'lucide-vue-next'
 import { CLIENT_LOGIN_PATH } from '~/constants/clientRoutes'
 import { UiHeadingLevel, UiStackTag, UiTextTag } from '~/utils/ui/enums'
@@ -348,4 +347,7 @@ const {
   form,
   submitOrder
 } = await useCheckoutPage()
+
+/** Index of the order step shown in the hero (cart, details, payment, done): details until a payment method is chosen. */
+const checkoutStep = computed(() => (selectedMethod.value ? 2 : 1))
 </script>

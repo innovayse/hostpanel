@@ -3,20 +3,17 @@
     v-if="activeGroup"
     :as="UiStackTag.Section"
     gap="none"
-    class="py-8 md:py-20 bg-ui-surface relative overflow-hidden [.tpl-classic_&]:bg-classic-surface-2"
+    class="rd-page relative overflow-hidden py-12 md:py-20"
     data-testid="products-comparison"
   >
-    <UiDecor class="inset-0">
-      <UiDecor class="inset-0 bg-gradient-to-br from-primary-500/5 via-transparent to-secondary-500/5" />
-      <UiDecor class="top-1/2 right-1/4 w-96 h-96 bg-primary-500/10 rounded-full blur-[150px]" />
-    </UiDecor>
+    <UiDecor class="rd-float right-1/4 top-1/3 h-72 w-72 rounded-full bg-rd-accent-soft blur-3xl" />
 
     <UiContainer class="relative z-10 w-full">
       <MarketingSectionHeader class="mb-12" :badge="$t('products.comparison.title')" :subtitle="$t('products.comparison.subtitle')">
         <template #title>
           <i18n-t keypath="products.comparison.headline" tag="span">
             <template #perfectMatch>
-              <UiText :as="UiTextTag.Span" size="inherit" tone="primary" weight="bold" class="[.tpl-classic_&]:text-classic-brand">{{ $t('products.comparison.perfectMatchHighlight') }}</UiText>
+              <UiText :as="UiTextTag.Span" size="inherit" tone="inherit" weight="bold" class="rd-grad-text">{{ $t('products.comparison.perfectMatchHighlight') }}</UiText>
             </template>
           </i18n-t>
         </template>
@@ -36,51 +33,51 @@
         class="animate-reveal-up motion-reduce:animate-none"
         :class="revealDelay(200)"
       >
-        <UiTable scrollable :label="$t('products.comparison.title')">
+        <UiTable scrollable :label="$t('products.comparison.title')" class="rd-card overflow-hidden">
           <UiTableHead>
             <UiTableRow :hoverable="false">
-              <UiTableTh class="w-1/4 [.tpl-classic_&]:text-classic-ink">{{ $t('products.comparison.headers.feature') }}</UiTableTh>
+              <UiTableTh class="w-1/4 rd-eyebrow">{{ $t('products.comparison.headers.feature') }}</UiTableTh>
               <UiTableTh
                 v-for="plan in activeGroup.plans"
                 :key="plan.id"
                 align="center"
                 class="align-top"
-                :class="plan.isFeatured ? 'bg-gradient-to-b from-primary-500/10 to-transparent [.tpl-classic_&]:bg-none [.tpl-classic_&]:bg-classic-brand-soft' : ''"
+                :class="plan.isFeatured ? 'relative bg-rd-accent-soft shadow-[inset_0_3px_0_var(--rd-accent)]' : ''"
                 :data-testid="`comparison-plan-${plan.id}`"
               >
-                <UiLink :to="localePath(siteConfigurePath(plan.id))" tone="inherit" :underline="false" class="inline-flex flex-col items-center gap-1">
-                  <UiText :as="UiTextTag.Span" weight="bold" class="normal-case tracking-normal [.tpl-classic_&]:text-classic-ink">{{ plan.name }}</UiText>
+                <UiLink :to="localePath(siteConfigurePath(plan.id))" tone="inherit" :underline="false" class="group/plan inline-flex flex-col items-center gap-1 py-2">
+                  <UiText :as="UiTextTag.Span" weight="bold" tone="inherit" class="normal-case tracking-normal text-rd-text transition-colors group-hover/plan:text-rd-accent">{{ plan.name }}</UiText>
                   <UiText
                     v-if="plan.isFeatured"
                     :as="UiTextTag.Span"
                     size="xs"
                     weight="semibold"
                     tone="inherit"
-                    class="px-2 py-0.5 rounded-full bg-primary-500 text-on-primary inline-block normal-case tracking-normal [.tpl-classic_&]:rounded [.tpl-classic_&]:bg-classic-fill [.tpl-classic_&]:text-classic-on-brand"
+                    class="rd-btn-brand inline-block rounded-full px-2.5 py-0.5 normal-case tracking-normal"
                     :data-testid="`comparison-popular-${plan.id}`"
                   >{{ $t('products.comparison.headers.popular') }}</UiText>
-                  <UiText v-if="plan.price" :as="UiTextTag.Span" size="inherit" weight="bold" tone="inherit" class="text-2xl text-text-accent normal-case tracking-normal [.tpl-classic_&]:text-classic-brand" :data-testid="`comparison-price-${plan.id}`">{{ plan.price }}</UiText>
-                  <UiText v-if="plan.price" :as="UiTextTag.Span" size="xs" tone="inherit" class="normal-case tracking-normal text-text-muted [.tpl-classic_&]:text-classic-muted">{{ $t(`products.pricing.cycles.${PRICING_CYCLE_I18N_KEY[plan.billingCycle]}`) }}</UiText>
+                  <UiText v-if="plan.price" :as="UiTextTag.Span" size="inherit" weight="bold" tone="inherit" class="font-display text-2xl normal-case tracking-tight text-rd-text" :class="plan.isFeatured ? 'rd-grad-text' : ''" :data-testid="`comparison-price-${plan.id}`">{{ plan.price }}</UiText>
+                  <UiText v-if="plan.price" :as="UiTextTag.Span" size="xs" tone="inherit" class="normal-case tracking-normal text-rd-muted">{{ $t(`products.pricing.cycles.${PRICING_CYCLE_I18N_KEY[plan.billingCycle]}`) }}</UiText>
                 </UiLink>
               </UiTableTh>
             </UiTableRow>
           </UiTableHead>
 
-          <UiTableBody class="bg-ui-raised">
+          <UiTableBody class="bg-rd-surface">
             <UiTableRow
               v-for="(row, rowIndex) in activeGroup.rows"
               :key="row.label"
               group
               :data-testid="`comparison-row-${rowIndex}`"
             >
-              <UiTableTd class="font-medium text-text-primary [.tpl-classic_&]:text-classic-ink">{{ row.label }}</UiTableTd>
+              <UiTableTd class="font-medium text-rd-text">{{ row.label }}</UiTableTd>
               <UiTableTd
                 v-for="(value, index) in row.values"
                 :key="`${row.label}-${activeGroup.plans[index]?.id ?? index}`"
                 align="center"
                 :class="[
-                  value ? 'text-text-primary [.tpl-classic_&]:text-classic-ink' : 'text-text-muted [.tpl-classic_&]:text-classic-muted',
-                  activeGroup.plans[index]?.isFeatured ? 'bg-primary-500/5 [.tpl-classic_&]:bg-classic-brand-soft' : '',
+                  value ? 'text-rd-text' : 'text-rd-faint',
+                  activeGroup.plans[index]?.isFeatured ? 'bg-rd-accent-soft font-semibold' : '',
                 ]"
               >
                 {{ value || $t('products.comparison.notIncluded') }}

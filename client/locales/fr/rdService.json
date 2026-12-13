@@ -1,0 +1,73 @@
+{
+  "rdService": {
+    "hero": {
+      "since": "depuis le {date}"
+    },
+    "tabs": {
+      "new": "Nouveau"
+    },
+    "tools": {
+      "title": "Outils",
+      "subtitle": "L'essentiel, en un clic",
+      "panelHint": "Fichiers, bases de données, e-mail et plus",
+      "webmailHint": "Lire le courrier de votre domaine",
+      "passwordHint": "Nouveau mot de passe du panneau",
+      "sshHint": "Clés pour un accès sécurisé",
+      "dns": "DNS et domaine",
+      "dnsHint": "Enregistrements, serveurs de noms, renouvellement",
+      "planHint": "Changer d'offre",
+      "invoicesHint": "Ce qui a été facturé pour ce service",
+      "ticketHint": "Notre équipe répond vite",
+      "cancelHint": "Mettre fin à ce service"
+    },
+    "kpi": {
+      "unlimited": "illimité",
+      "noData": "aucune donnée",
+      "used": "utilisé à ce jour",
+      "noDataHint": "Le serveur n'a encore rien transmis",
+      "security": "Sécurité",
+      "sslMissing": "aucun",
+      "sslValid": "valide",
+      "sslInvalid": "non valide",
+      "sslUntil": "Valide jusqu'au {date}",
+      "sslNone": "Aucun certificat trouvé pour le domaine",
+      "renewal": "Prochain renouvellement",
+      "days": "jours",
+      "renewsOn": "Renouvelé le {date}",
+      "noRenewal": "Pas encore de date de renouvellement"
+    },
+    "chart": {
+      "title": "Utilisation des ressources",
+      "updated": "Mis à jour {date}",
+      "emptyTitle": "Aucune utilisation transmise",
+      "emptyBody": "Le disque et le trafic apparaissent ici dès que le serveur les transmet, en général dans la journée suivant l'activation.",
+      "of": "sur {limit}"
+    },
+    "plugin": {
+      "badge": "Extension"
+    },
+    "page": {
+      "notFoundBody": "Il a peut-être été supprimé ou appartient à un autre compte."
+    },
+    "list": {
+      "emptyBody": "Commandez une offre d'hébergement et elle apparaîtra ici, prête à être gérée.",
+      "filterLabel": "Filtrer les services par statut",
+      "search": "Rechercher un nom, un domaine ou un serveur",
+      "viewLabel": "Affichage de la liste",
+      "viewCards": "Cartes",
+      "viewRows": "Lignes",
+      "noMatch": "Aucun résultat",
+      "noMatchBody": "Aucun service ne correspond au filtre et à la recherche.",
+      "clear": "Effacer les filtres",
+      "colService": "Service",
+      "statAll": "Tous les services",
+      "statActive": "Actifs",
+      "statAttention": "À surveiller",
+      "statEnded": "Terminés",
+      "filterAll": "Tous",
+      "filterActive": "Actifs",
+      "filterAttention": "À surveiller",
+      "filterEnded": "Terminés"
+    }
+  }
+}

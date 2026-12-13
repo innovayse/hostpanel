@@ -31,8 +31,8 @@ describe('UiCarouselDots', () => {
 
     const dots = wrapper.findAll('button')
     expect(dots.map((dot) => dot.attributes('aria-current'))).toEqual([undefined, 'true', undefined])
-    expect(dots[1]!.classes()).toEqual(expect.arrayContaining(['w-6', 'bg-classic-fill']))
-    expect(dots[0]!.classes()).toEqual(expect.arrayContaining(['w-2', 'bg-classic-muted/45', 'hover:bg-classic-muted/80']))
+    expect(dots[1]!.classes()).toEqual(expect.arrayContaining(['w-6', 'bg-rd-accent']))
+    expect(dots[0]!.classes()).toEqual(expect.arrayContaining(['w-2', 'bg-rd-muted/45', 'hover:bg-rd-muted/80']))
   })
 
   it('gives every dot the same inactive look: there is no visited colour', () => {

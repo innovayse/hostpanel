@@ -1,16 +1,67 @@
 <template>
-  <UiStack gap="lg">
-    <UiPageHeader :title="$t('client.domains.title')" :description="$t('client.domains.subtitle')" :icon="Globe" :actions="headerActions" class="!mb-0" />
+  <UiStack gap="lg" data-testid="client-domains">
+    <UiPageHeroBand
+      :title="$t('client.domains.title')"
+      :description="$t('client.domains.subtitle')"
+      :eyebrow="$t('rdPages.domains.eyebrow')"
+      :icon="Globe"
+      :actions="headerActions"
+    >
+      <UiHeroMetric
+        :label="$t('rdPages.domains.total')"
+        :value="store.domains.length"
+        :icon="Globe"
+        :tone="UiTone.Primary"
+        :loading="store.domainsLoading"
+        testid="domains-metric-total"
+      />
+      <UiHeroMetric
+        :label="$t('rdPages.domains.active')"
+        :value="activeCount"
+        :icon="ShieldCheck"
+        :tone="UiTone.Success"
+        :hint="activeCount ? $t('rdPages.domains.activeHint') : undefined"
+        :pulse="activeCount > 0"
+        :loading="store.domainsLoading"
+        testid="domains-metric-active"
+      />
+      <UiHeroMetric
+        :label="$t('rdPages.domains.expiringSoon')"
+        :value="expiringCount"
+        :icon="Hourglass"
+        :tone="expiringCount ? UiTone.Warning : UiTone.Default"
+        :hint="expiringCount ? $t('rdPages.domains.expiringHint') : undefined"
+        :pulse="expiringCount > 0"
+        :loading="store.domainsLoading"
+        testid="domains-metric-expiring"
+      />
+      <UiHeroMetric
+        :label="$t('rdPages.domains.autoRenew')"
+        :value="autoRenewCount"
+        :icon="RefreshCw"
+        :tone="UiTone.Info"
+        :loading="store.domainsLoading"
+        testid="domains-metric-autorenew"
+      />
+    </UiPageHeroBand>
 
     <UiTabs v-model="activeTab" :tabs="tabs" />
 
+    <UiRowsSkeleton v-if="store.domainsLoading" testid="domains-loading" />
+
     <!-- Not a customer account. Checked before the failure branch: this is a state the
          API reported, not a fault, and it carries its own explanation and a way out. -->
-    <ClientNoProfileNotice v-if="!store.domainsLoading && store.clientProfileMissing" />
+    <ClientNoProfileNotice v-else-if="store.clientProfileMissing" />
 
     <!-- Failed. Checked before the list, which a failure otherwise renders as the toolbar
          above an empty state: a search box over "no domains" rather than a reason. -->
-    <UiAlert v-else-if="store.domainsError" variant="error" data-testid="domains-error">{{ store.domainsError }}</UiAlert>
+    <UiErrorPanel
+      v-else-if="store.domainsError"
+      :message="store.domainsError"
+      retryable
+      testid="domains-error"
+      @retry="store.fetchDomains(true)"
+    />
 
     <template v-else>
       <UiStack direction="row" align="center" justify="between" wrap>
@@ -24,10 +75,11 @@
         scrollable
         :label="$t('client.domains.title')"
         :columns="5"
-        :loading="store.domainsLoading"
         :empty="!filtered.length"
         :empty-text="$t('client.domains.empty')"
+        :empty-description="search ? undefined : $t('rdPages.domains.emptyHint')"
         :empty-icon="Globe"
+        class="rounded-panel shadow-elevation-card"
         data-testid="domains-table"
       >
         <template #head>
@@ -42,14 +94,36 @@
           </UiTableHead>
         </template>
         <template v-if="!search" #empty>
-          <UiButton variant="primary" :to="SITE_DOMAINS_PATH" data-testid="domains-search-domains">{{ $t('client.domains.searchDomains') }}</UiButton>
+          <UiButton variant="primary" :to="SITE_DOMAINS_PATH" data-testid="domains-search-domains">
+            <Search :size="16" :stroke-width="2" class="mr-2" />
+            {{ $t('client.domains.searchDomains') }}
+          </UiButton>
         </template>
         <UiTableBody>
-          <UiTableRow v-for="domain in paged" :key="domain.id" group :to="localePath(clientDomainPath(domain.id))" :data-testid="`domain-row-${domain.id}`">
+          <UiTableRow
+            v-for="(domain, index) in paged"
+            :key="domain.id"
+            group
+            :to="localePath(clientDomainPath(domain.id))"
+            :class="riseClass(index)"
+            :data-testid="`domain-row-${domain.id}`"
+          >
             <UiTableTd>
               <UiStack direction="row" align="center" gap="sm">
-                <Globe :size="16" :stroke-width="2" class="text-primary-400 flex-shrink-0" />
-                <UiText :as="UiTextTag.Span" size="sm" weight="medium">{{ domain.name }}</UiText>
+                <UiTile :icon="Globe" :tone="UiTone.Primary" size="md" class="transition-transform duration-base ease-spring group-hover:rotate-12 group-hover:scale-110" />
+                <UiStack gap="none" class="min-w-0">
+                  <UiText :as="UiTextTag.Span" size="sm" weight="semibold" class="transition-colors group-hover:text-text-accent">{{ domain.name }}</UiText>
+                  <UiStack direction="row" align="center" gap="xs" class="text-text-muted">
+                    <UiBlock v-if="domain.autoRenew" as="span" class="inline-flex items-center gap-1 text-xs" :title="$t('rdPages.domains.autoRenew')">
+                      <RefreshCw :size="12" :stroke-width="2" aria-hidden="true" />
+                      {{ $t('rdPages.domains.autoRenewShort') }}
+                    </UiBlock>
+                    <UiBlock v-if="domain.isLocked" as="span" class="inline-flex items-center gap-1 text-xs" :title="$t('rdPages.domains.locked')">
+                      <Lock :size="12" :stroke-width="2" aria-hidden="true" />
+                      {{ $t('rdPages.domains.locked') }}
+                    </UiBlock>
+                  </UiStack>
+                </UiStack>
               </UiStack>
             </UiTableTd>
             <UiTableTd class="hidden lg:table-cell">
@@ -59,13 +133,20 @@
               <UiText :as="UiTextTag.Span" size="sm" :tone="isExpiringSoon(domain.expiresAt) ? 'danger' : 'subtle'">
                 {{ formatDate(domain.expiresAt) }}
               </UiText>
-              <UiBadge v-if="isExpiringSoon(domain.expiresAt)" variant="warning" size="sm" class="ml-2">{{ $t('client.domains.expiringSoon') }}</UiBadge>
+              <UiBadge v-if="isExpiringSoon(domain.expiresAt)" variant="warning" size="sm" rounded class="ml-2">{{ $t('client.domains.expiringSoon') }}</UiBadge>
             </UiTableTd>
             <UiTableTd align="center">
               <ClientStatusBadge :status="domain.status" />
             </UiTableTd>
             <UiTableTd align="right">
-              <UiButton :to="clientDomainPath(domain.id)" variant="subtle" size="sm" :data-testid="`domain-manage-${domain.id}`">
+              <UiButton
+                :to="clientDomainPath(domain.id)"
+                variant="subtle"
+                size="sm"
+                class="transition-transform duration-base group-hover:translate-x-0.5"
+                :data-testid="`domain-manage-${domain.id}`"
+              >
+                <Settings2 :size="14" :stroke-width="2" class="mr-1.5" />
                 {{ $t('common.manage') }}
               </UiButton>
             </UiTableTd>
@@ -80,12 +161,14 @@
 
 <script setup lang="ts">
 /**
- * Domain list: filter tabs (all / active / expired), a search box and a paged table of the
- * client's domains, each row linking to the domain. Loading, missing-profile and failure states
- * come from the client store.
+ * Domain list: a hero with the headline figures (all domains, live ones, those expiring soon,
+ * those on auto-renew), filter tabs (all / active / expired), a search box and a paged table of
+ * the client's domains whose rows rise in one after another, each linking to the domain. Loading,
+ * missing-profile and failure states come from the client store.
  */
-import { clientDomainPath } from '~/constants/clientRoutes'
-import { Globe, Plus } from 'lucide-vue-next'
+import { clientDomainPath, CLIENT_DOMAIN_TRANSFER_PATH } from '~/constants/clientRoutes'
+import { ArrowLeftRight, Globe, Hourglass, Lock, Plus, RefreshCw, Search, Settings2, ShieldCheck } from 'lucide-vue-next'
+import { riseClass } from '~/utils/ui/rowMotion'
 import { DEFAULT_PAGE_SIZE } from '~/constants/uiDefaults'
 import { useClientStore } from '~/stores/client'
 import { DomainStatus } from '~/types/domainstatus'
@@ -94,7 +177,7 @@ import type { UiHeaderAction } from '~/types/uiheaderaction'
 import { isExpiringSoon } from '~/utils/domainExpiry'
 import { formatDate } from '~/utils/formatDate'
 import { SITE_DOMAINS_PATH } from '~/constants/siteRoutes'
-import { UiTextTag } from '~/utils/ui/enums'
+import { UiTextTag, UiTone } from '~/utils/ui/enums'
 
 definePageMeta({ layout: 'client', middleware: 'client-auth' })
 
@@ -124,15 +207,25 @@ const perPage = ref(DEFAULT_PAGE_SIZE)
 // A new filter or search starts again from the first page.
 watch([activeTab, search, perPage], () => { page.value = 1 })
 
-/** The header's one action: ordering a new domain. */
+/** The header's actions: ordering a new domain, and transferring one in. */
 const headerActions = computed<UiHeaderAction[]>(() => [
   { key: 'register-new', label: t('client.domains.registerNew'), icon: Plus, to: SITE_DOMAINS_PATH, primary: true, testid: 'domains-register-new' },
+  { key: 'transfer', label: t('client.domainTransfer.title'), icon: ArrowLeftRight, to: localePath(CLIENT_DOMAIN_TRANSFER_PATH), testid: 'domains-transfer' },
 ])
+
+/** How many domains are live. */
+const activeCount = computed(() => store.domains.filter((domain) => domain.status === DomainStatus.Active).length)
+
+/** How many domains expire within the warning window. */
+const expiringCount = computed(() => store.domains.filter((domain) => isExpiringSoon(domain.expiresAt)).length)
+
+/** How many domains renew on their own. */
+const autoRenewCount = computed(() => store.domains.filter((domain) => domain.autoRenew).length)
 
 /** The filter tabs, each with the number of domains it holds. */
 const tabs = computed(() => [
   { value: ListFilter.All, label: t('client.domains.tabAll'), badge: store.domains.length },
-  { value: ListFilter.Current, label: t('client.domains.tabActive'), badge: store.domains.filter((domain) => domain.status === DomainStatus.Active).length },
+  { value: ListFilter.Current, label: t('client.domains.tabActive'), badge: activeCount.value },
   { value: ListFilter.Finished, label: t('client.domains.tabExpired'), badge: store.domains.filter((domain) => domain.status === DomainStatus.Expired).length },
 ])
 

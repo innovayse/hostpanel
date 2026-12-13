@@ -62,7 +62,7 @@
             tone="inherit"
             size="xs"
             weight="bold"
-            :class="[accent.tintStrong, accent.borderMedium, 'inline-flex cursor-default items-center gap-2 rounded-md border px-3 py-1 text-classic-ink sm:px-4 sm:py-1.5 sm:text-sm', 'animate-reveal-up motion-reduce:animate-none', revealDelay(800 + featureIndex * 100)]"
+            :class="[accent.tintStrong, accent.borderMedium, 'inline-flex cursor-default items-center gap-2 rounded-full border px-3 py-1 text-rd-text sm:px-4 sm:py-1.5 sm:text-sm', 'animate-reveal-up motion-reduce:animate-none', revealDelay(800 + featureIndex * 100)]"
           >
             <CheckCircle :size="14" :stroke-width="3" :class="accent.text" />
             {{ feature }}

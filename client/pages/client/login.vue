@@ -96,7 +96,7 @@
           {{ $t('client.login.forgotPassword') }}
         </UiLink>
       </UiStack>
-      <UiButton type="submit" variant="primary" size="lg" full-width :loading="authStore.loading" data-testid="login-submit">
+      <UiButton type="submit" variant="bare" size="lg" full-width class="rd-btn-brand rounded-xl font-semibold" :loading="authStore.loading" data-testid="login-submit">
         {{ $t('common.signIn') }}
       </UiButton>
     </UiForm>

@@ -185,7 +185,8 @@ const mountHome = async (off: HomeSection[] = []): Promise<VueWrapper> => {
  */
 const sectionsOn = (wrapper: VueWrapper): string[] =>
   [...wrapper.get('[data-testid="classic-home"]').element.children]
-    .map((child) => child.getAttribute('data-testid') ?? '')
+    // A section may sit inside its scroll-reveal wrapper; read the section itself then.
+    .map((child) => child.getAttribute('data-testid') ?? child.firstElementChild?.getAttribute('data-testid') ?? '')
     .filter((testid) => (Object.values(SectionTestId) as string[]).includes(testid))
 
 describe('ClassicHome', () => {

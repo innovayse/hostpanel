@@ -1,5 +1,5 @@
 <template>
-  <UiSection :contained="false" padding="lg" class="bg-classic-page" data-testid="sections-apps">
+  <UiSection :contained="false" padding="lg" class="bg-transparent" data-testid="sections-apps">
     <UiContainer>
       <ClassicSectionHeader
         class="mb-6"
@@ -8,7 +8,7 @@
         :subtitle="$t('hostingSections.apps.subtitle')"
       />
 
-      <UiText v-if="installer.count" tone="inherit" class="text-center mb-10 text-classic-muted" data-testid="sections-apps-count">
+      <UiText v-if="installer.count" tone="inherit" class="text-center mb-10 text-rd-muted" data-testid="sections-apps-count">
         {{ $t('hostingSections.apps.count', { count: installer.count }) }}
       </UiText>
 
@@ -21,7 +21,7 @@
         >
           <UiStack direction="row" align="center" gap="md">
             <ClassicIconTile :icon="CATEGORY_ICONS[category]" />
-            <UiHeading :level="3" size="bare" class="text-lg font-semibold text-classic-ink">{{ $t(`hostingSections.apps.categories.${category}`) }}</UiHeading>
+            <UiHeading :level="3" size="bare" class="text-lg font-semibold text-rd-text">{{ $t(`hostingSections.apps.categories.${category}`) }}</UiHeading>
           </UiStack>
         </ClassicCard>
       </UiBalancedGrid>

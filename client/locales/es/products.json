@@ -16,7 +16,9 @@
       }
     },
     "products": {
-      "featured": "Destacado"
+      "featured": "Destacado",
+      "from": "desde",
+      "plans": "{count} plan | {count} planes"
     },
     "pricing": {
       "title": "Elija su plan",
@@ -102,6 +104,9 @@
       "subtitle": "Resultados reales de clientes reales"
     },
     "notFound": "Producto no encontrado",
-    "notFoundDescription": "El producto que busca no existe o ha sido eliminado."
+    "notFoundDescription": "El producto que busca no existe o ha sido eliminado.",
+    "detail": {
+      "seePlans": "Ver planes"
+    }
   }
 }

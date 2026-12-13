@@ -1,41 +1,60 @@
 <template>
   <UiStack gap="none" data-testid="faq-category-page">
-    <UiPageHero
-      :badge="t('faq.badge')"
+    <KbSupportHero
+      :eyebrow="t('faq.badge')"
+      :icon="HelpCircle"
       :title="t(`seo.faqCategory.${slug}.h1`)"
       :subtitle="t(`seo.faqCategory.${slug}.description`)"
+      compact
+      testid="faq-category-hero"
     >
       <template #breadcrumbs>
         <UiBreadcrumbs
           :items="breadcrumbs"
-          container-class="mb-6 justify-center"
+          container-class="justify-center"
         />
       </template>
 
-      <!-- Other categories -->
-      <FaqCategoryNav :active="category" show-all class="mt-10" />
-    </UiPageHero>
+      <KbSupportSearch
+        v-if="categoryFaqs.length > 3"
+        v-model="query"
+        :placeholder="t('rdSupport.faq.searchPlaceholder')"
+        testid="faq-category-search"
+      />
+
+      <template #footer>
+        <!-- Other categories -->
+        <FaqCategoryNav :active="category" show-all :counts="counts" />
+      </template>
+    </KbSupportHero>
 
     <!-- FAQs for this category -->
-    <UiSection padding="lg">
+    <UiSection padding="sm">
       <UiStack class="w-full" gap="xl">
         <!-- Empty state -->
-        <UiEmptyState
-          v-if="categoryFaqs.length === 0"
-          :title="t('faq.noResults')"
-          data-testid="faq-empty"
-        >
-          <UiButton :to="localePath(SITE_FAQ_PATH)" variant="ghost" data-testid="faq-view-all">
-            {{ t('faq.viewAll') }}
-          </UiButton>
-        </UiEmptyState>
+        <UiCard v-if="visible.length === 0" class="relative overflow-hidden rd-rise" data-testid="faq-empty">
+          <UiDecor class="-top-24 left-1/2 h-56 w-72 -translate-x-1/2 rounded-full bg-primary-500/10 blur-3xl" />
+          <UiEmptyState
+            :icon="query ? SearchX : HelpCircle"
+            :title="query ? t('rdSupport.search.noMatch', { q: query }) : t('faq.noResults')"
+            :description="query ? t('rdSupport.faq.noMatchHint') : undefined"
+          >
+            <UiButton v-if="query" variant="subtle" data-testid="faq-clear-search" @click="query = ''">
+              <X :size="14" :stroke-width="2" class="mr-1.5" />
+              {{ t('rdSupport.search.clear') }}
+            </UiButton>
+            <UiButton v-else :to="localePath(SITE_FAQ_PATH)" variant="ghost" data-testid="faq-view-all">
+              {{ t('faq.viewAll') }}
+            </UiButton>
+          </UiEmptyState>
+        </UiCard>
 
         <!-- FAQ accordion -->
-        <UiAccordion
+        <FaqAccordion
           v-else
-          :items="accordionItems"
-          :default-open="[0]"
-          data-testid="faq-accordion"
+          :key="query"
+          :items="visible"
+          open-first
         />
 
         <!-- Back to all FAQs -->
@@ -44,14 +63,22 @@
             :to="localePath(SITE_FAQ_PATH)"
             variant="subtle"
             size="lg"
-            :title="t('faq.backToAll')"
-            :aria-label="t('faq.backToAll')"
+            pill
+            :hint="t('faq.backToAll')"
             data-testid="faq-back-to-all"
           >
             <ArrowLeft :size="16" :stroke-width="2" class="mr-2" />
             {{ t('common.back') }}
           </UiButton>
         </UiStack>
+
+        <FaqContactCard
+          :title="t('faq.cta.title')"
+          :description="t('faq.cta.description')"
+          :secondary-to="SITE_KNOWLEDGEBASE_PATH"
+          :secondary-label="t('kb.title')"
+          :secondary-icon="BookOpen"
+        />
       </UiStack>
     </UiSection>
   </UiStack>
@@ -59,15 +86,21 @@
 
 <script setup lang="ts">
 /**
- * FAQ topic page: the questions of one topic as an accordion, with its own SEO tags and
- * structured data. An unknown topic is a 404.
+ * FAQ topic page: the questions of one topic as a smooth accordion under a compact hero (breadcrumbs, an instant
+ * filter once the topic is long enough, the topic links), with its own SEO tags and structured data. An unknown topic
+ * is a 404.
  */
-import { ArrowLeft } from 'lucide-vue-next'
+import { ArrowLeft, BookOpen, HelpCircle, SearchX, X } from 'lucide-vue-next'
+import FaqAccordion from '~/components/faq/FaqAccordion.vue'
+import FaqCategoryNav from '~/components/faq/FaqCategoryNav.vue'
+import FaqContactCard from '~/components/faq/FaqContactCard.vue'
+import KbSupportHero from '~/components/kb/SupportHero.vue'
+import KbSupportSearch from '~/components/kb/SupportSearch.vue'
 import { useStorefrontStore } from '~/stores/storefront'
-import type { FaqCategory } from '~/types/faqcategory'
+import { FaqCategory } from '~/types/faqcategory'
 import { SeoPageType } from '~/types/seopagetype'
 import { faqCategoryFromParam, faqCategorySlug } from '~/utils/faqCategory'
-import { SITE_FAQ_PATH, siteFaqCategoryPath } from '~/constants/siteRoutes'
+import { SITE_FAQ_PATH, SITE_KNOWLEDGEBASE_PATH, siteFaqCategoryPath } from '~/constants/siteRoutes'
 
 /** The current route. */
 const route = useRoute()
@@ -114,11 +147,22 @@ const breadcrumbs = computed(() => [
 /** The questions of this topic, already worded in the active language by the API. */
 const categoryFaqs = computed(() => storefront.faqsIn(category.value))
 
-/** The questions in the shape the accordion takes. */
-const accordionItems = computed(() => categoryFaqs.value.map(faq => ({
-  title: faq.question,
-  content: faq.answer
-})))
+/** Questions per topic, for the chips in the hero. */
+const counts = computed(() => Object.fromEntries(Object.values(FaqCategory).map(value => [
+  value,
+  storefront.faqsIn(value).length,
+])) as Record<FaqCategory, number>)
+
+/** The text typed into the filter. */
+const query = ref('')
+
+/** The questions of this topic that match the filter (all of them while it is empty). */
+const visible = computed(() => {
+  const needle = query.value.trim().toLowerCase()
+  return needle
+    ? categoryFaqs.value.filter(faq => faq.question.toLowerCase().includes(needle) || faq.answer.toLowerCase().includes(needle))
+    : categoryFaqs.value
+})
 
 // Per-category SEO
 useSeo({

@@ -2,6 +2,23 @@
 
 What changed in each release, in short. The full list, with every fix, is in [CHANGELOG.md](https://github.com/innovayse/hostpanel/blob/main/CHANGELOG.md) and the [GitHub releases](https://github.com/innovayse/hostpanel/releases).
 
+## 0.14.0 (2026-12-13) {#v0-14-0}
+
+**Changed**
+
+- The client portal, the storefront and the sign-in pages have a new design, in light and dark mode: the client area, services, products, hosting and domains, checkout, support, legal and account pages. Ordering now happens inside the client area.
+- Plugin forms use the new card: two or more one-line fields sit side by side on wider screens, and a field shows a placeholder only when the plugin gives one.
+
+**Fixed**
+
+- Admin panel on phones: selects, the date-time picker, the search button and small buttons are now as high as text inputs.
+- Client portal: the bundle billing-cycle list no longer hides behind the next card, and dialogs keep keyboard focus on visible controls only.
+
+**Upgrade notes**
+
+- No database migration and no configuration change; the deploy is the usual rolling update.
+- Only the client portal and the admin panel change; the API, the SSH agent and the plugin SDK stay as in 0.13.0.
+
 ## 0.13.0 (2026-12-10) {#v0-13-0}
 
 **Added**

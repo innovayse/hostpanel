@@ -47,6 +47,7 @@ interface Props {
   currency: string | null
 }
 
+/** The props of the component. */
 const props = defineProps<Props>()
 
 /** The translator. */

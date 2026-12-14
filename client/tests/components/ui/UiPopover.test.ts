@@ -69,7 +69,7 @@ describe('UiPopover', () => {
     const panel = wrapper.find('[data-testid="ui-popover-panel"]')
 
     expect(panel.attributes('role')).toBe('menu')
-    expect(panel.classes()).toEqual(expect.arrayContaining(['w-72', 'rounded-2xl']))
+    expect(panel.classes()).toEqual(expect.arrayContaining(['w-72', 'rounded-[var(--rd-r-lg)]']))
     expect(panel.text()).toContain('Menu body')
   })
 

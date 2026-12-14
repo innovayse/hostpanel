@@ -30,8 +30,8 @@
  *
  * A real radio group: `role="radiogroup"` with `role="radio"` segments, one tab stop (the chosen
  * segment) and arrow / Home / End keys that move the choice. The track and the segments share
- * the pill radius, every segment is the same width, the chosen one carries the brand gradient
- * with the brand's contrast text (`text-on-brand`: white on the saturated gradient in both colour modes), and the focus ring is drawn inside the pill. The control
+ * the pill radius, every segment is the same width, the chosen one carries the brand gradient (`rd-btn-brand`)
+ * with white text (on the saturated gradient in both colour modes), and the focus ring is drawn inside the pill. The control
  * owns its whole look, so a screen never passes override classes to a button.
  */
 import type { ComponentPublicInstance } from 'vue'
@@ -67,10 +67,10 @@ const emit = defineEmits<{
 }>()
 
 /** Pill track: equal-width columns that scroll sideways instead of overflowing the page when there are many, a hairline frame and a translucent fill that suits any surface. */
-const TRACK_CLASSES = 'ui-segmented inline-grid max-w-full grid-flow-col auto-cols-fr gap-1 overflow-x-auto rounded-full border border-border bg-surface-inset p-1'
+const TRACK_CLASSES = 'ui-segmented inline-grid max-w-full grid-flow-col auto-cols-fr gap-1 overflow-x-auto rounded-full border border-rd-line bg-rd-surface-2 p-1'
 
 /** Structure shared by every segment; the focus ring is inset so it follows the pill and never halos. */
-const SEGMENT_BASE = 'ui-segment inline-flex items-center justify-center min-h-11 whitespace-nowrap rounded-full text-center sm:min-h-0 font-semibold leading-none transition-all duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-offset-0'
+const SEGMENT_BASE = 'ui-segment inline-flex items-center justify-center min-h-11 whitespace-nowrap rounded-full text-center sm:min-h-0 font-semibold leading-none transition-all duration-200 ease-[var(--rd-ease)] focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-offset-0'
 
 /** Padding and type size per size step. */
 const SEGMENT_SIZE_CLASSES: Record<UiSize, string> = {
@@ -79,11 +79,11 @@ const SEGMENT_SIZE_CLASSES: Record<UiSize, string> = {
   [UiSize.Lg]: 'min-w-[140px] px-6 py-3 text-base',
 }
 
-/** The chosen segment: brand gradient with its contrast text; the ring takes the same colour so it reads on the gradient. */
-const SEGMENT_ACTIVE = 'ui-segment-active bg-brand text-on-brand shadow-md focus-visible:ring-on-brand/80'
+/** The chosen segment: brand gradient (`rd-btn-brand`) with white text; the ring takes the same colour so it reads on the gradient. */
+const SEGMENT_ACTIVE = 'ui-segment-active rd-btn-brand text-white focus-visible:ring-white/80'
 
-/** An available segment: readable token text that brightens on hover; its ring uses the brand. */
-const SEGMENT_IDLE = 'text-text-secondary hover:text-text-primary focus-visible:ring-primary-500'
+/** An available segment: muted rd text that brightens on a quiet hover fill; its ring uses the rd accent. */
+const SEGMENT_IDLE = 'text-rd-muted hover:bg-rd-surface-3 hover:text-rd-text focus-visible:ring-rd-accent/40'
 
 /** Rendered segment elements, by index, for moving focus with the keyboard. */
 const segmentRefs = ref<HTMLButtonElement[]>([])

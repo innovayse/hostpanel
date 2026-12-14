@@ -76,7 +76,7 @@ const panelStyle = ref<CSSProperties>({ visibility: 'hidden' })
 
 /** Class list of the panel: fixed on top of the page, the surface, the width cap, then the screen's width. */
 const panelClasses = computed(() => [
-  'fixed z-50 flex flex-col rounded-2xl border border-border bg-ui-popover p-2.5 shadow-2xl',
+  'fixed z-50 flex flex-col rounded-[var(--rd-r-lg)] border border-rd-line bg-rd-surface p-2.5 shadow-[var(--rd-shadow-3)]',
   MENU_VIEWPORT_CAP,
   props.panelClass,
 ].filter(Boolean).join(' '))

@@ -11,7 +11,7 @@ describe('UiCard', () => {
     const wrapper = mountWithKit(UiCard, { slots: { default: 'Body' } })
 
     expect(wrapper.text()).toBe('Body')
-    expect(wrapper.classes()).toEqual(expect.arrayContaining(['rounded-2xl', 'border', 'p-6']))
+    expect(wrapper.classes()).toEqual(expect.arrayContaining(['rounded-[var(--rd-r-lg)]', 'border', 'p-6']))
   })
 
   it('renders the title as a heading', () => {
@@ -58,13 +58,13 @@ describe('UiCard', () => {
   it('is structure only when bare: the screen paints background and border colour', () => {
     const wrapper = mountWithKit(UiCard, { props: { tone: UiCardTone.Bare, hover: true } })
 
-    expect(wrapper.classes()).toEqual(expect.arrayContaining(['rounded-2xl', 'border', 'p-6']))
+    expect(wrapper.classes()).toEqual(expect.arrayContaining(['rounded-[var(--rd-r-lg)]', 'border', 'p-6']))
     expect(wrapper.classes().some((name) => name.startsWith('bg-') || name.startsWith('border-') || name.includes('dark:'))).toBe(false)
   })
 
   it('lifts the default card off the light page with a shadow that the dark page drops', () => {
     const wrapper = mountWithKit(UiCard)
 
-    expect(wrapper.classes()).toEqual(expect.arrayContaining(['shadow-elevation-card']))
+    expect(wrapper.classes()).toEqual(expect.arrayContaining(['shadow-[var(--rd-shadow-1)]']))
   })
 })

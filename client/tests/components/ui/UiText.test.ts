@@ -12,7 +12,7 @@ describe('UiText', () => {
 
     expect(wrapper.element.tagName).toBe('P')
     expect(wrapper.text()).toBe('Hello')
-    expect(wrapper.classes()).toEqual(expect.arrayContaining(['text-base', 'font-normal', 'text-text-primary']))
+    expect(wrapper.classes()).toEqual(expect.arrayContaining(['text-base', 'font-normal', 'text-rd-text']))
   })
 
   it('renders the requested tag', () => {
@@ -33,11 +33,11 @@ describe('UiText', () => {
   })
 
   it.each([
-    [UiTextTone.Muted, 'text-text-secondary'],
-    [UiTextTone.Subtle, 'text-text-muted'],
-    [UiTextTone.Primary, 'text-text-accent'],
-    [UiTextTone.Success, 'text-status-green'],
-    [UiTextTone.Danger, 'text-status-red'],
+    [UiTextTone.Muted, 'text-rd-muted'],
+    [UiTextTone.Subtle, 'text-rd-faint'],
+    [UiTextTone.Primary, 'text-rd-accent'],
+    [UiTextTone.Success, 'text-rd-ok'],
+    [UiTextTone.Danger, 'text-rd-bad'],
   ])('paints the %s role with %s', (tone, expected) => {
     expect(mountWithKit(UiText, { props: { tone } }).classes()).toContain(expected)
   })
@@ -59,7 +59,7 @@ describe('UiText', () => {
     const classes = mountWithKit(UiText, { props: { tone: UiTextTone.Inherit, size: UiTextSize.Inherit } }).classes()
 
     expect(classes).not.toContain('text-base')
-    expect(classes.some(name => name.startsWith('text-text-') || name.startsWith('text-status-'))).toBe(false)
+    expect(classes.some(name => name.startsWith('text-rd-'))).toBe(false)
     expect(classes).toContain('font-normal')
   })
 })

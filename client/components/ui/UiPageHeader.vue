@@ -9,12 +9,12 @@
     </div>
     <div class="flex flex-wrap items-start justify-between gap-x-4 gap-y-3">
       <div class="flex min-w-0 max-w-full flex-[1_1_16rem] items-start gap-3">
-        <div v-if="icon" class="w-11 h-11 rounded-xl bg-primary-500/10 flex items-center justify-center flex-shrink-0">
-          <component :is="icon" :size="22" :stroke-width="2" class="text-text-accent" />
+        <div v-if="icon" class="w-11 h-11 rounded-[var(--rd-r)] bg-rd-accent-soft flex items-center justify-center flex-shrink-0">
+          <component :is="icon" :size="22" :stroke-width="2" class="text-rd-accent" />
         </div>
         <div class="min-w-0">
           <!-- Smaller on a phone; a long title wraps at word boundaries and breaks only a word that cannot fit -->
-          <UiHeading :level="1" :size="UiHeadingSize.Bare" class="break-words text-2xl font-bold text-text-primary sm:text-3xl md:text-4xl">{{ title }}</UiHeading>
+          <UiHeading :level="1" :size="UiHeadingSize.Bare" class="break-words text-2xl font-bold text-rd-text sm:text-3xl md:text-4xl">{{ title }}</UiHeading>
           <UiText v-if="description" tone="muted" class="mt-1">{{ description }}</UiText>
         </div>
       </div>

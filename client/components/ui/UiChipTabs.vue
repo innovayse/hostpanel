@@ -31,7 +31,7 @@
  *
  * A real tab list: `role="tablist"` with `role="tab"` chips, `aria-selected`, one tab stop (the
  * chosen chip) and arrow / Home / End keys that move the choice and focus. The chosen chip
- * carries the brand gradient with the brand's white text (`text-on-brand`, the same token as
+ * carries the brand gradient (`rd-btn-brand`, the same as
  * `UiSegmentedControl`), the others are framed token-coloured pills with a hover state, and
  * the focus ring is drawn inside the pill. The row centres when it fits and scrolls
  * horizontally inside its own box when it does not, so a long list never widens the page.
@@ -70,13 +70,13 @@ const SCROLLER_CLASSES = 'no-scrollbar w-full max-w-full overflow-x-auto overscr
 const LIST_CLASSES = 'flex w-max min-w-full justify-center gap-2 px-1'
 
 /** Structure shared by every chip (`ui-chip` is the template hook classic.css restyles); the focus ring is inset so it follows the pill and is never clipped by the scroll box. */
-const TAB_BASE = 'ui-chip inline-flex shrink-0 items-center justify-center whitespace-nowrap min-h-11 rounded-full border px-3.5 py-2 text-[13px] font-semibold leading-none sm:min-h-0 transition-colors duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-offset-0'
+const TAB_BASE = 'ui-chip inline-flex shrink-0 items-center justify-center whitespace-nowrap min-h-11 rounded-full border px-3.5 py-2 text-[13px] font-semibold leading-none sm:min-h-0 transition-colors duration-200 ease-[var(--rd-ease)] focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-offset-0'
 
-/** The chosen chip: brand gradient with its contrast text; the ring takes the same colour so it reads on the gradient. */
-const TAB_ACTIVE = 'ui-chip-active border-transparent bg-brand text-on-brand shadow-md focus-visible:ring-on-brand/80'
+/** The chosen chip: brand gradient (`rd-btn-brand`, which sets its own white text); the ring takes the same colour so it reads on the gradient. */
+const TAB_ACTIVE = 'ui-chip-active border-transparent rd-btn-brand focus-visible:ring-white/80'
 
-/** An available chip: readable token text and a hairline frame that brighten on hover; its ring uses the brand. */
-const TAB_IDLE = 'border-border text-text-secondary hover:bg-surface-hover hover:text-text-primary focus-visible:ring-primary-500'
+/** An available chip: readable token text and a hairline frame that brighten on hover; its ring uses the rd accent. */
+const TAB_IDLE = 'border-rd-line bg-rd-surface text-rd-muted hover:bg-rd-surface-2 hover:text-rd-text hover:border-rd-line-strong focus-visible:ring-rd-accent/40'
 
 /** Rendered chip elements, by index, for moving focus with the keyboard. */
 const tabRefs = ref<HTMLButtonElement[]>([])

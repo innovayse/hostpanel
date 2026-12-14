@@ -2,6 +2,24 @@
 
 What changed in each release, in short. The full list, with every fix, is in [CHANGELOG.md](https://github.com/innovayse/hostpanel/blob/main/CHANGELOG.md) and the [GitHub releases](https://github.com/innovayse/hostpanel/releases).
 
+## 0.14.2 (2026-12-14) {#v0-14-2}
+
+**Changed**
+
+- Language switcher: one button opens a dialog with all languages, instead of a dropdown list.
+- Client "My services" page has the same header band with figures as Invoices and Domains.
+- All shared UI components use the new design colours, surfaces and focus rings, in light and dark mode.
+
+**Fixed**
+
+- Row menus (such as "…" on an invoice) are no longer cut off by the table.
+- Scrollbars no longer show arrow buttons.
+
+**Upgrade notes**
+
+- No database migration and no configuration change; the deploy is the usual rolling update.
+- `UiLanguageSwitcher` no longer takes `placement` or `align`; remove them from custom templates.
+
 ## 0.14.1 (2026-12-13) {#v0-14-1}
 
 **Fixed**

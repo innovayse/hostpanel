@@ -99,13 +99,13 @@ describe('LanguageSwitcher', () => {
       .find('[data-testid="language-switcher-trigger"]').classes()
 
     expect(classes).toEqual(expect.arrayContaining(['h-10', 'rounded-xl', 'border-line2']))
-    expect(classes).not.toContain('border-primary-500/30')
+    expect(classes).not.toContain('border-rd-line')
   })
 
-  it('draws the trigger as a brand-tinted outline, not a grey fill', () => {
+  it('draws the trigger as a hairline outline with an accent hover', () => {
     const classes = mountWithKit(LanguageSwitcher).find('[data-testid="language-switcher-trigger"]').classes()
 
-    expect(classes).toEqual(expect.arrayContaining(['border-primary-500/30', 'hover:bg-primary-500/10']))
+    expect(classes).toEqual(expect.arrayContaining(['border-rd-line', 'hover:bg-rd-accent-soft']))
     expect(classes).not.toContain('bg-surface-hover')
   })
 

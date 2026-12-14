@@ -11,9 +11,9 @@
       @click="isOpen = true"
     >
       <NuxtImg :src="flagOf(currentLocale.code)" :alt="currentLocale.name" width="20" height="20" class="w-5 h-5 flex-shrink-0" />
-      <span v-if="isStretched" class="flex-1 truncate text-left text-sm font-medium text-text-primary">{{ currentLocale.name }}</span>
-      <span class="text-sm font-medium text-text-primary">{{ currentLocale.code.toUpperCase() }}</span>
-      <Languages :size="14" :stroke-width="2" class="text-text-muted" aria-hidden="true" />
+      <span v-if="isStretched" class="flex-1 truncate text-left text-sm font-medium text-rd-text">{{ currentLocale.name }}</span>
+      <span class="text-sm font-medium text-rd-text">{{ currentLocale.code.toUpperCase() }}</span>
+      <Languages :size="14" :stroke-width="2" class="text-rd-faint" aria-hidden="true" />
     </button>
 
     <!-- The choice: a centred card on every screen, short enough that a full-screen sheet would only waste the phone. -->
@@ -31,8 +31,8 @@
         >
           <NuxtImg :src="flagOf(loc.code)" :alt="loc.name" width="24" height="24" class="w-6 h-6 flex-shrink-0" />
           <span class="min-w-0 flex-1 truncate text-left">{{ loc.name }}</span>
-          <span class="text-xs font-semibold text-text-muted">{{ loc.code.toUpperCase() }}</span>
-          <Check v-if="locale === loc.code" :size="16" :stroke-width="2.5" class="text-text-accent flex-shrink-0" />
+          <span class="text-xs font-semibold text-rd-faint">{{ loc.code.toUpperCase() }}</span>
+          <Check v-if="locale === loc.code" :size="16" :stroke-width="2.5" class="text-rd-accent flex-shrink-0" />
         </button>
       </div>
     </UiDialog>
@@ -102,7 +102,7 @@ const currentLocale = computed(() =>
 /** Class list of the trigger. */
 const triggerClasses = computed(() => [
   'flex',
-  props.triggerClass ?? `items-center gap-2 px-3 py-2 rounded-lg ${PICKER_TRIGGER}`,
+  props.triggerClass ?? `items-center gap-2 px-3 py-2 rounded-[var(--rd-r)] ${PICKER_TRIGGER}`,
   isStretched.value ? 'w-full min-h-11' : '',
   FOCUS_RING,
 ].join(' '))
@@ -117,8 +117,8 @@ const optionClasses = (code: string): string => [
   'flex min-h-11 w-full items-center gap-3 rounded-control border px-3 py-2.5 text-sm transition-colors duration-150',
   FOCUS_RING,
   locale.value === code
-    ? 'border-primary-500/50 bg-primary-500/10 font-medium text-text-accent'
-    : 'border-border bg-surface-inset text-text-secondary hover:border-border-strong hover:bg-surface-hover hover:text-text-primary',
+    ? 'border-rd-accent-edge bg-rd-accent-soft font-medium text-rd-accent'
+    : 'border-rd-line bg-rd-surface-2 text-rd-muted hover:border-rd-line-strong hover:bg-rd-surface-3 hover:text-rd-text',
 ].join(' ')
 
 /**

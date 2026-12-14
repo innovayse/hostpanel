@@ -40,11 +40,11 @@ describe('UiButton', () => {
   })
 
   it.each([
-    [UiButtonVariant.Primary, 'bg-primary-700'],
-    [UiButtonVariant.Danger, 'bg-status-red-fill'],
-    [UiButtonVariant.Outline, 'border-text-accent'],
-    [UiButtonVariant.Ghost, 'hover:bg-surface-hover'],
-    [UiButtonVariant.Subtle, 'bg-primary-500/10'],
+    [UiButtonVariant.Primary, 'rd-btn-brand'],
+    [UiButtonVariant.Danger, 'bg-rd-bad'],
+    [UiButtonVariant.Outline, 'border-rd-accent-edge'],
+    [UiButtonVariant.Ghost, 'hover:bg-rd-surface-2'],
+    [UiButtonVariant.Subtle, 'bg-rd-accent-soft'],
   ])('applies the %s variant classes', (variant, expected) => {
     const wrapper = mountWithKit(UiButton, { props: { variant } })
 
@@ -64,14 +64,14 @@ describe('UiButton', () => {
   })
 
   it('is large-radius by default and fully rounded with pill, bare included', () => {
-    expect(mountWithKit(UiButton).classes()).toContain('rounded-lg')
+    expect(mountWithKit(UiButton).classes()).toContain('rounded-[var(--rd-r)]')
     expect(mountWithKit(UiButton, { props: { pill: true } }).classes()).toContain('rounded-full')
-    expect(mountWithKit(UiButton, { props: { pill: true } }).classes()).not.toContain('rounded-lg')
+    expect(mountWithKit(UiButton, { props: { pill: true } }).classes()).not.toContain('rounded-[var(--rd-r)]')
     expect(mountWithKit(UiButton, { props: { variant: UiButtonVariant.Bare, pill: true } }).classes()).toContain('rounded-full')
   })
 
   it('is styled as the primary variant when no variant is given', () => {
-    expect(mountWithKit(UiButton).classes()).toEqual(expect.arrayContaining(['ui-btn-primary', 'bg-primary-700']))
+    expect(mountWithKit(UiButton).classes()).toEqual(expect.arrayContaining(['ui-btn-primary', 'rd-btn-brand']))
   })
 
   it('is disabled when disabled', () => {
@@ -158,15 +158,15 @@ describe('UiButton', () => {
   it('offsets the focus ring from the surface in both themes', () => {
     const classes = mountWithKit(UiButton, { slots: { default: 'Go' } }).find('button').classes()
 
-    expect(classes).toContain('ring-offset-ui-surface')
-    expect(classes).toContain('focus-visible:ring-offset-ui-surface')
+    expect(classes).toContain('ring-offset-rd-surface')
+    expect(classes).toContain('focus-visible:ring-offset-rd-surface')
   })
 
   it('lightens the outline variant on dark surfaces', () => {
     const classes = mountWithKit(UiButton, { props: { variant: UiButtonVariant.Outline } }).classes()
 
-    expect(classes).toContain('text-text-accent')
-    expect(classes).toContain('border-text-accent')
+    expect(classes).toContain('text-rd-accent')
+    expect(classes).toContain('border-rd-accent-edge')
   })
 
   it('carries the template hook classes classic.css restyles', () => {

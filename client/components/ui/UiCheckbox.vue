@@ -19,30 +19,30 @@
       :aria-describedby="descriptionId"
       :disabled="disabled"
       :data-testid="testid"
-      class="ui-check relative before:absolute before:-inset-3 flex-shrink-0 mt-0.5 w-5 h-5 rounded border-2 transition-all duration-150 flex items-center justify-center"
+      class="ui-check relative before:absolute before:-inset-3 flex-shrink-0 mt-0.5 w-5 h-5 rounded-[var(--rd-r-sm)] border-2 transition-all duration-150 ease-[var(--rd-ease)] flex items-center justify-center"
       :class="[
         FOCUS_RING,
         modelValue
-          ? 'ui-check-on bg-primary-500 border-primary-500'
-          : 'bg-surface-field border-border-control hover:border-text-accent',
+          ? 'ui-check-on bg-rd-accent border-rd-accent'
+          : 'bg-rd-surface-2 border-rd-line-strong hover:border-rd-accent-edge',
         disabled ? 'cursor-not-allowed' : 'cursor-pointer',
       ]"
       @click="toggle"
     >
-      <Check v-if="modelValue" class="w-3 h-3 text-on-primary" :stroke-width="3" aria-hidden="true" />
+      <Check v-if="modelValue" class="w-3 h-3 text-white" :stroke-width="3" aria-hidden="true" />
     </button>
     <div v-if="label || $slots.default" class="flex-1 text-sm leading-relaxed">
       <label
         :id="labelId"
         :for="inputId"
-        class="font-medium text-text-secondary transition-colors"
-        :class="disabled ? 'cursor-not-allowed' : 'cursor-pointer hover:text-text-primary'"
+        class="font-medium text-rd-muted transition-colors"
+        :class="disabled ? 'cursor-not-allowed' : 'cursor-pointer hover:text-rd-text'"
         @click.prevent="toggle"
       >
         {{ label }}
         <slot />
       </label>
-      <p v-if="description" :id="descriptionId" class="text-text-muted text-xs mt-1">{{ description }}</p>
+      <p v-if="description" :id="descriptionId" class="text-rd-faint text-xs mt-1">{{ description }}</p>
     </div>
   </div>
 </template>

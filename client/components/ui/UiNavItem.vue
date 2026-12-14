@@ -77,16 +77,16 @@ const tagAttrs = computed(() => {
 /** Class list of the entry. */
 const classes = computed(() => {
   // `ui-nav-item` and `ui-nav-item-active` are template hooks: classic.css paints the current entry as a solid fill.
-  const base = 'ui-nav-item w-full flex items-center gap-2.5 px-3 py-2 rounded-lg text-sm transition-colors text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary-500'
+  const base = 'ui-nav-item w-full flex items-center gap-2.5 px-3 py-2 rounded-[var(--rd-r)] text-sm transition-colors ease-[var(--rd-ease)] text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-rd-accent/40'
   if (props.active) {
-    return `${base} ui-nav-item-active bg-primary-100 dark:bg-primary-500/20 text-primary-700 dark:text-primary-300 font-medium`
+    return `${base} ui-nav-item-active bg-rd-accent-soft text-rd-accent font-medium`
   }
   if (props.disabled) {
-    return `${base} text-text-muted opacity-70 cursor-not-allowed`
+    return `${base} text-rd-faint opacity-70 cursor-not-allowed`
   }
   if (props.tone === UiNavTone.Warning) {
-    return `${base} text-status-yellow hover:bg-tint-yellow font-medium`
+    return `${base} text-rd-warn hover:bg-rd-warn/12 font-medium`
   }
-  return `${base} text-text-secondary hover:bg-surface-hover hover:text-text-primary disabled:opacity-60 disabled:cursor-wait`
+  return `${base} text-rd-muted hover:bg-rd-surface-2 hover:text-rd-text disabled:opacity-60 disabled:cursor-wait`
 })
 </script>

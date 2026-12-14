@@ -1,7 +1,7 @@
 <template>
-  <div class="relative flex w-full flex-1 flex-col overflow-hidden rounded-card border border-border bg-surface-paper shadow-elevation-overlay transition-[max-width] duration-slow ease-out">
-    <div class="flex h-7 shrink-0 items-center gap-1.5 border-b border-border bg-surface-inset px-3" aria-hidden="true">
-      <span v-for="dot in DOTS" :key="dot" class="size-2 rounded-full bg-border-strong" />
+  <div class="relative flex w-full flex-1 flex-col overflow-hidden rounded-[var(--rd-r-lg)] border border-rd-line bg-rd-surface shadow-[var(--rd-shadow-3)] transition-[max-width] duration-slow ease-[var(--rd-ease)]">
+    <div class="flex h-7 shrink-0 items-center gap-1.5 border-b border-rd-line bg-rd-surface-2 px-3" aria-hidden="true">
+      <span v-for="dot in DOTS" :key="dot" class="size-2 rounded-full bg-rd-line-strong" />
     </div>
     <div class="relative min-h-[392px] flex-1">
       <slot />

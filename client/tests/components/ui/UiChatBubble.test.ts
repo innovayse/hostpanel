@@ -14,7 +14,7 @@ describe('UiChatBubble', () => {
     const wrapper = mountWithKit(UiChatBubble, { props: { side: UiChatBubbleSide.Own }, slots: { default: 'Hi' } })
 
     expect(wrapper.classes()).toContain('justify-end')
-    expect(wrapper.get('[data-side]').classes()).toContain('bg-primary-500/10')
+    expect(wrapper.get('[data-side]').classes()).toContain('bg-rd-accent-soft')
     expect(wrapper.get('[data-side]').attributes('data-side')).toBe('own')
   })
 

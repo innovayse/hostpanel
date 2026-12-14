@@ -7,7 +7,7 @@
     referrerpolicy="no-referrer"
     allow=""
     loading="lazy"
-    class="absolute inset-0 h-full w-full border-0 bg-surface-paper"
+    class="absolute inset-0 h-full w-full border-0 bg-rd-surface"
     :data-testid="testid"
   />
 </template>

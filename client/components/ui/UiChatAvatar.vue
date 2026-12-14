@@ -1,6 +1,6 @@
 <template>
   <span
-    class="grid size-7 shrink-0 place-items-center rounded-full bg-primary-500/15 text-primary-700 dark:text-primary-300"
+    class="grid size-7 shrink-0 place-items-center rounded-full bg-rd-accent-soft text-rd-accent"
     :title="label"
     aria-hidden="true"
     data-testid="ui-chat-avatar"

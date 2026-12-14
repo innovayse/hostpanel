@@ -79,17 +79,17 @@ const props = withDefaults(defineProps<Props>(), {
 
 /** Frame and colours per variant, light and dark. */
 const VARIANT_CLASSES: Record<UiButtonVariant, string> = {
-  [UiButtonVariant.Primary]: 'bg-primary-700 text-on-primary hover:bg-primary-800 active:bg-primary-900',
-  [UiButtonVariant.Secondary]: 'bg-surface-track text-text-primary hover:bg-border-strong active:bg-border-control',
-  [UiButtonVariant.Outline]: 'border-2 border-text-accent text-text-accent hover:bg-primary-500/10 active:bg-primary-500/20',
-  [UiButtonVariant.Ghost]: 'text-text-secondary hover:bg-surface-hover active:bg-surface-active',
-  [UiButtonVariant.Subtle]: 'bg-primary-500/10 border border-primary-500/30 text-text-accent hover:bg-primary-500/15 hover:border-primary-500/50 active:bg-primary-500/25',
-  [UiButtonVariant.Danger]: 'bg-status-red-fill text-on-brand hover:bg-status-red-fill-hover active:bg-status-red-fill-pressed',
+  [UiButtonVariant.Primary]: 'rd-btn-brand text-white active:brightness-95',
+  [UiButtonVariant.Secondary]: 'border border-rd-line bg-rd-surface text-rd-text hover:bg-rd-surface-2 active:bg-rd-surface-3',
+  [UiButtonVariant.Outline]: 'border-2 border-rd-accent-edge text-rd-accent hover:bg-rd-accent-soft active:bg-rd-accent/20',
+  [UiButtonVariant.Ghost]: 'text-rd-muted hover:bg-rd-surface-2 hover:text-rd-text active:bg-rd-surface-3',
+  [UiButtonVariant.Subtle]: 'bg-rd-accent-soft border border-rd-accent-edge text-rd-accent hover:bg-rd-accent/15 hover:border-rd-accent active:bg-rd-accent/25',
+  [UiButtonVariant.Danger]: 'bg-rd-bad text-white hover:brightness-110 active:brightness-95',
   [UiButtonVariant.Bare]: '',
 }
 
 /** Colour of the focus-ring offset gap: the surface the button sits on, so the ring reads on white and on dark. */
-const OFFSET_SURFACE = 'ring-offset-ui-surface'
+const OFFSET_SURFACE = 'ring-offset-rd-surface'
 
 /** Element or component to render. */
 const tag = computed(() => {
@@ -121,9 +121,9 @@ const buttonClasses = computed(() => {
   // `ui-btn` and `ui-btn-<variant>` are template hooks: classic.css restyles them under .tpl-classic.
   // A label never grows wider than its container: on a phone a long one (a translated call to action)
   // wraps, centred, instead of pushing the page sideways; from `sm` up a label keeps to one line.
-  const base = 'ui-btn inline-flex max-w-full items-center justify-center whitespace-normal break-words text-center sm:whitespace-nowrap font-medium transition duration-200 disabled:opacity-50 disabled:cursor-not-allowed'
+  const base = 'ui-btn inline-flex max-w-full items-center justify-center whitespace-normal break-words text-center sm:whitespace-nowrap font-medium transition duration-200 ease-[var(--rd-ease)] disabled:opacity-50 disabled:cursor-not-allowed'
   const width = props.fullWidth ? 'w-full' : ''
-  const radius = props.pill ? 'rounded-full' : 'rounded-lg'
+  const radius = props.pill ? 'rounded-full' : 'rounded-[var(--rd-r)]'
   // A bare button carries no palette: the screen owns it, and the offset ring (drawn in the page
   // colour) would show as a halo on a surface it does not know. It takes the kit size step only
   // when asked, so a bare button beside a field of the same step is exactly as tall as the field.

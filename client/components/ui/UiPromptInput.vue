@@ -12,7 +12,7 @@
       :maxlength="maxLength"
       :data-testid="testid"
       rows="2"
-      class="max-h-40 min-h-11 w-full resize-none overflow-y-auto bg-transparent text-sm leading-6 text-text-primary outline-none placeholder:text-text-muted"
+      class="max-h-40 min-h-11 w-full resize-none overflow-y-auto bg-transparent text-sm leading-6 text-rd-text outline-none placeholder:text-rd-faint"
       @input="handleInput"
       @keydown.enter.exact="handleEnter"
     />
@@ -20,7 +20,7 @@
       <div class="min-w-0 flex-1">
         <slot name="hint" />
       </div>
-      <span v-if="showCount" class="shrink-0 text-xs text-text-muted" data-testid="ui-chat-input-count">{{ length }}/{{ maxLength }}</span>
+      <span v-if="showCount" class="shrink-0 text-xs text-rd-faint" data-testid="ui-chat-input-count">{{ length }}/{{ maxLength }}</span>
       <div class="shrink-0">
         <slot name="action" />
       </div>
@@ -85,8 +85,8 @@ const showCount = computed(() => props.maxLength !== undefined && length.value >
 
 /** Class list of the box. */
 const frameClasses = computed(() => [
-  'flex w-full flex-col gap-2 rounded-panel border border-border-strong bg-surface-field px-3.5 pb-2.5 pt-3',
-  'transition duration-base ease-out focus-within:border-primary-500 focus-within:ring-4 focus-within:ring-primary-500/15',
+  'flex w-full flex-col gap-2 rounded-[var(--rd-r-lg)] border border-rd-line bg-rd-surface-2 px-3.5 pb-2.5 pt-3 hover:border-rd-line-strong',
+  'transition duration-base ease-[var(--rd-ease)] focus-within:border-rd-accent-edge focus-within:ring-4 focus-within:ring-rd-accent/15',
   props.disabled ? 'cursor-not-allowed opacity-60' : '',
 ].filter(Boolean).join(' '))
 

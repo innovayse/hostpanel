@@ -89,7 +89,7 @@ describe('UiConfirmDialog', () => {
   it('stays a centred card on a phone instead of a full-screen sheet', () => {
     const wrapper = mountDialog()
 
-    expect(wrapper.find('[role="dialog"]').classes()).toContain('rounded-xl')
+    expect(wrapper.find('[role="dialog"]').classes()).toContain('rounded-[var(--rd-r-lg)]')
     expect(wrapper.find('[role="dialog"]').classes()).not.toContain('h-dvh')
   })
 })

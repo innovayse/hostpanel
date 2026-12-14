@@ -29,9 +29,9 @@
           tabindex="-1"
           :class="panelClasses"
         >
-          <div v-if="title || $slots.header" :id="headerId" class="flex shrink-0 items-center justify-between gap-3 p-4 sm:p-6 border-b border-border">
+          <div v-if="title || $slots.header" :id="headerId" class="flex shrink-0 items-center justify-between gap-3 p-4 sm:p-6 border-b border-rd-line">
             <slot name="header">
-              <h3 class="min-w-0 break-words text-xl font-semibold text-text-primary">
+              <h3 class="min-w-0 break-words text-xl font-semibold text-rd-text">
                 {{ title }}
               </h3>
             </slot>
@@ -49,7 +49,7 @@
             <slot />
           </div>
 
-          <div v-if="$slots.footer" class="flex shrink-0 flex-wrap items-center justify-end gap-3 p-4 sm:p-6 border-t border-border bg-surface-row">
+          <div v-if="$slots.footer" class="flex shrink-0 flex-wrap items-center justify-end gap-3 p-4 sm:p-6 border-t border-rd-line bg-rd-surface-2">
             <slot name="footer" />
           </div>
         </div>
@@ -126,11 +126,11 @@ const SIZE_CLASSES: Record<UiPanelSize, string> = {
 
 /** Class list of the panel. */
 const panelClasses = computed(() => [
-  'relative w-full bg-ui-surface border-border-strong shadow-elevation-overlay flex flex-col overflow-hidden',
+  'relative w-full bg-rd-surface border-rd-line shadow-[var(--rd-shadow-3)] flex flex-col overflow-hidden',
   SIZE_CLASSES[props.size as UiPanelSize],
   props.sheet
-    ? 'h-dvh rounded-none border-0 sm:h-auto sm:max-h-[90dvh] sm:rounded-xl sm:border'
-    : 'max-h-[90dvh] rounded-xl border',
+    ? 'h-dvh rounded-none border-0 sm:h-auto sm:max-h-[90dvh] sm:rounded-[var(--rd-r-lg)] sm:border'
+    : 'max-h-[90dvh] rounded-[var(--rd-r-lg)] border',
 ].join(' '))
 
 /** Closes the dialog and tells the parent. */

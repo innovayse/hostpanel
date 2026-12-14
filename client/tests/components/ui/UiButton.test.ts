@@ -126,7 +126,7 @@ describe('UiButton', () => {
   it('takes a kit size step on a bare button only when one is given', () => {
     const sized = mountWithKit(UiButton, { props: { variant: UiButtonVariant.Bare, size: UiSize.Lg } })
 
-    expect(sized.classes()).toEqual(expect.arrayContaining(['min-h-14', 'px-6', 'text-lg']))
+    expect(sized.classes()).toEqual(expect.arrayContaining(['sm:min-h-14', 'sm:px-6', 'sm:text-lg']))
     expect(sized.classes().some(name => name.startsWith('bg-'))).toBe(false)
   })
 

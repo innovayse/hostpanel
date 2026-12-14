@@ -22,6 +22,7 @@
       :icon="ShoppingCart"
       :title="$t('cart.empty')"
       :description="$t('cart.emptyHint')"
+      class="min-h-full"
       data-testid="cart-drawer-empty"
     >
       <UiButton variant="primary" size="lg" data-testid="cart-drawer-browse" @click="handleBrowse">

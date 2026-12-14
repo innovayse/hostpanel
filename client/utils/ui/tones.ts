@@ -91,14 +91,14 @@ export const ALERT_TONE_CLASSES: Record<UiAlertVariant, AlertToneClasses> = {
 export const CONTROL_SIZE_CLASSES: Record<UiSize, string> = {
   [UiSize.Sm]: 'min-h-11 px-3 py-1.5 text-base sm:min-h-9 sm:text-sm',
   [UiSize.Md]: 'min-h-11 px-4 py-2 text-base',
-  [UiSize.Lg]: 'min-h-14 px-5 py-3 text-lg',
+  [UiSize.Lg]: 'min-h-11 px-4 py-2 text-base sm:min-h-14 sm:px-5 sm:py-3 sm:text-lg',
 }
 
 /** Height, padding and type size of a button per size step; the heights match {@link CONTROL_SIZE_CLASSES}. */
 export const BUTTON_SIZE_CLASSES: Record<UiSize, string> = {
   [UiSize.Sm]: 'min-h-11 px-3 py-1.5 text-sm sm:min-h-9',
   [UiSize.Md]: 'min-h-11 px-4 py-2 text-base',
-  [UiSize.Lg]: 'min-h-14 px-6 py-3 text-lg',
+  [UiSize.Lg]: 'min-h-11 px-5 py-2 text-base sm:min-h-14 sm:px-6 sm:py-3 sm:text-lg',
 }
 
 /**

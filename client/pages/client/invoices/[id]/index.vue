@@ -73,13 +73,13 @@
         </UiAlert>
 
         <!-- The figures a reader looks for first: what is due, by when, when it was paid and how. -->
-        <UiGrid :as="UiGridTag.Dl" cols="4" gap="md" class="mt-6 border-t border-border pt-5">
+        <UiGrid :as="UiGridTag.Dl" cols="4" gap="md" class="mt-6 border-t border-rd-line pt-5">
           <UiDescriptionItem :label="isOutstanding ? $t('rdPages.invoice.amountDue') : $t('client.invoices.total')">
-            <UiBlock as="span" :class="['font-display text-2xl font-bold tabular-nums tracking-tight', isOutstanding ? 'text-text-primary' : 'text-status-green']" data-testid="invoice-hero-amount">
+            <UiBlock as="span" :class="['font-display text-2xl font-bold tabular-nums tracking-tight', isOutstanding ? 'text-rd-text' : 'text-rd-ok']" data-testid="invoice-hero-amount">
               {{ money(isOutstanding ? balanceDue(invoice) : invoice.total) }}
             </UiBlock>
           </UiDescriptionItem>
-          <UiDescriptionItem :label="$t('client.invoices.dueDate')" :value="formatDate(invoice.dueDate)" :value-class="isOverdue ? '!text-status-red font-semibold' : 'font-medium'" />
+          <UiDescriptionItem :label="$t('client.invoices.dueDate')" :value="formatDate(invoice.dueDate)" :value-class="isOverdue ? '!text-rd-bad font-semibold' : 'font-medium'" />
           <!-- `paidAt` is a moment, not a calendar day, so it is rendered with its time. -->
           <UiDescriptionItem v-if="formatDateTime(invoice.paidAt) !== EMPTY_DATE" :label="$t('client.invoices.datePaid')" :value="formatDateTime(invoice.paidAt)" value-class="font-medium" />
           <UiDescriptionItem :label="$t('client.invoices.paymentMethod')" :value="invoice.paymentMethod ? paymentMethodNames.label(invoice.paymentMethod) : EMPTY_DATE" value-class="font-medium" />
@@ -151,7 +151,7 @@
             <UiTableTd><UiText :as="UiTextTag.Span" size="sm" tone="muted">{{ $t('client.invoices.creditApplied') }}</UiText></UiTableTd>
             <UiTableTd align="right"><UiText :as="UiTextTag.Span" size="sm" tone="success" class="tabular-nums">-{{ money(invoice.credit) }}</UiText></UiTableTd>
           </UiTableRow>
-          <UiTableRow :hoverable="false" class="bg-surface-row">
+          <UiTableRow :hoverable="false" class="bg-rd-surface-2">
             <UiTableTd><UiText :as="UiTextTag.Span" weight="bold">{{ $t('client.invoices.total') }}</UiText></UiTableTd>
             <UiTableTd align="right"><UiText :as="UiTextTag.Span" weight="bold" class="font-display text-lg tabular-nums">{{ money(invoice.total) }}</UiText></UiTableTd>
           </UiTableRow>

@@ -98,7 +98,7 @@
             </UiLink>
           </UiStack>
           <UiStack direction="row" wrap align="center" gap="sm">
-            <UiLanguageSwitcher :placement="UiPlacement.Top" :align="UiMenuAlign.Start" />
+            <UiLanguageSwitcher />
             <UiCurrencySwitcher :placement="UiPlacement.Top" :align="UiMenuAlign.Start" />
             <UiThemeToggle />
           </UiStack>

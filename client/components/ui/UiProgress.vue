@@ -7,7 +7,7 @@
     :aria-valuenow="percent"
     :aria-valuetext="valueText"
     data-testid="ui-progress"
-    class="h-1.5 w-full rounded-full bg-surface-track overflow-hidden"
+    class="h-1.5 w-full rounded-full bg-rd-surface-3 overflow-hidden"
   >
     <svg class="block h-full w-full" aria-hidden="true" focusable="false">
       <rect
@@ -53,13 +53,13 @@ const props = withDefaults(defineProps<Props>(), {
 
 /** Fill colour per tone. */
 const TONE_CLASSES: Record<UiTone, string> = {
-  [UiTone.Default]: 'fill-text-muted',
-  [UiTone.Primary]: 'fill-primary-500',
+  [UiTone.Default]: 'fill-rd-faint',
+  [UiTone.Primary]: 'fill-rd-accent',
   [UiTone.Secondary]: 'fill-secondary-500',
-  [UiTone.Success]: 'fill-status-green',
-  [UiTone.Warning]: 'fill-status-yellow',
-  [UiTone.Danger]: 'fill-status-red',
-  [UiTone.Info]: 'fill-status-blue',
+  [UiTone.Success]: 'fill-rd-ok',
+  [UiTone.Warning]: 'fill-rd-warn',
+  [UiTone.Danger]: 'fill-rd-bad',
+  [UiTone.Info]: 'fill-rd-info',
 }
 
 /** The value as a whole percentage between 0 and 100. */

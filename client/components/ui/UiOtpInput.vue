@@ -1,6 +1,6 @@
 <template>
   <div class="flex flex-col items-center gap-4">
-    <p v-if="label" class="text-sm font-medium text-text-secondary">
+    <p v-if="label" class="text-sm font-medium text-rd-muted">
       {{ label }}
     </p>
 
@@ -26,7 +26,7 @@
       >
     </div>
 
-    <p v-if="error" class="text-sm text-status-red">{{ error }}</p>
+    <p v-if="error" class="text-sm text-rd-bad">{{ error }}</p>
   </div>
 </template>
 
@@ -101,17 +101,17 @@ const setInputRef = (element: unknown, index: number): void => {
  * @returns The cell's classes for its current state.
  */
 const cellClasses = (index: number): string => {
-  const base = 'w-10 h-12 sm:w-12 sm:h-14 text-center text-xl font-bold rounded-xl border-2 transition-all duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-offset-transparent focus-visible:scale-105 text-text-primary placeholder:text-text-muted'
+  const base = 'w-10 h-12 sm:w-12 sm:h-14 text-center text-xl font-bold rounded-[var(--rd-r)] border-2 transition-all duration-200 ease-[var(--rd-ease)] focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-offset-transparent focus-visible:scale-105 text-rd-text placeholder:text-rd-faint'
   if (props.error) {
-    return `${base} bg-surface-field border-status-red focus-visible:ring-status-red/50 shadow-[0_0_0_3px] shadow-status-red/20`
+    return `${base} bg-rd-surface-2 border-rd-bad focus-visible:ring-rd-bad/50 shadow-[0_0_0_3px] shadow-rd-bad/20`
   }
   if (props.disabled) {
-    return `${base} bg-surface-inset border-border-strong cursor-not-allowed opacity-60`
+    return `${base} bg-rd-surface-2 border-rd-line-strong cursor-not-allowed opacity-60`
   }
   if (digits.value[index]) {
-    return `${base} bg-surface-field border-primary-500 dark:border-primary-400 focus-visible:ring-primary-500/50 shadow-[0_0_0_3px] shadow-primary-500/20`
+    return `${base} bg-rd-accent-soft border-rd-accent-edge focus-visible:ring-rd-accent/40 shadow-[0_0_0_3px] shadow-rd-accent/20`
   }
-  return `${base} bg-surface-field border-border-control hover:border-primary-400 dark:hover:border-primary-500/60 focus-visible:ring-primary-500/50 focus-visible:border-primary-500 focus-visible:shadow-[0_0_0_3px] focus-visible:shadow-primary-500/20`
+  return `${base} bg-rd-surface-2 border-rd-line hover:border-rd-accent-edge focus-visible:ring-rd-accent/40 focus-visible:border-rd-accent-edge focus-visible:shadow-[0_0_0_3px] focus-visible:shadow-rd-accent/20`
 }
 
 /**

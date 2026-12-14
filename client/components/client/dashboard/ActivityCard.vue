@@ -115,7 +115,7 @@ const events = computed<ActivityEvent[]>(() => {
       at,
       to: clientInvoicePath(invoice.id),
       icon: paid ? CheckCircle2 : FileText,
-      toneClass: paid ? 'bg-tint-green text-status-green' : 'bg-tint-yellow text-status-yellow',
+      toneClass: paid ? 'bg-rd-ok/12 text-rd-ok' : 'bg-rd-warn/12 text-rd-warn',
     })
   }
   for (const ticket of store.tickets) {
@@ -127,7 +127,7 @@ const events = computed<ActivityEvent[]>(() => {
       at,
       to: clientTicketPath(ticket.id),
       icon: LifeBuoy,
-      toneClass: 'bg-tint-blue text-status-blue',
+      toneClass: 'bg-rd-info/12 text-rd-info',
     })
   }
   for (const service of store.services) {
@@ -138,7 +138,7 @@ const events = computed<ActivityEvent[]>(() => {
       at: service.createdAt,
       to: clientServicePath(service.id),
       icon: Server,
-      toneClass: 'bg-primary-500/10 text-text-accent',
+      toneClass: 'bg-rd-accent/12 text-rd-accent-ink',
     })
   }
   return list

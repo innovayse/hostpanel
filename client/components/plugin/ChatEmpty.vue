@@ -1,8 +1,8 @@
 <template>
   <UiStack :gap="UiGap.Sm" :align="UiCrossAlign.Center" class="plugin-empty relative px-4 py-10 text-center" data-testid="plugin-chat-empty">
     <!-- A soft brand glow behind the mark makes the first screen of the assistant feel alive before any message. -->
-    <UiBlock as="span" class="plugin-empty-glow pointer-events-none absolute left-1/2 top-6 size-40 -translate-x-1/2 rounded-full bg-primary-500/20 blur-3xl" aria-hidden="true" />
-    <UiBlock as="span" class="plugin-empty-mark relative grid size-14 place-items-center rounded-panel bg-gradient-brand text-on-brand shadow-glow-primary" aria-hidden="true">
+    <UiBlock as="span" class="plugin-empty-glow pointer-events-none absolute left-1/2 top-6 size-40 -translate-x-1/2 rounded-full bg-rd-accent/20 blur-3xl" aria-hidden="true" />
+    <UiBlock as="span" class="plugin-empty-mark relative grid size-14 place-items-center rounded-[var(--rd-r-lg)] bg-gradient-brand text-on-brand shadow-glow-primary" aria-hidden="true">
       <Sparkles :size="26" :stroke-width="2" />
     </UiBlock>
     <UiText v-if="intro?.title" :as="UiTextTag.P" :size="UiTextSize.Lg" :weight="UiTextWeight.Semibold" class="relative mt-2 tracking-tight" data-testid="plugin-chat-intro-title">{{ intro.title }}</UiText>
@@ -12,11 +12,11 @@
         v-for="(suggestion, position) in suggestions"
         :key="`${position}-${suggestion.label}`"
         :disabled="disabled"
-        :class="['plugin-empty-chip hover:-translate-y-0.5 hover:shadow-elevation-hover', CHIP_DELAYS[position % CHIP_DELAYS.length]]"
+        :class="['plugin-empty-chip hover:-translate-y-0.5 hover:shadow-[var(--rd-shadow-2)]', CHIP_DELAYS[position % CHIP_DELAYS.length]]"
         :data-testid="`plugin-chat-suggestion-${position}`"
         @click="emit('pick', suggestion.text ?? suggestion.label)"
       >
-        <Wand2 :size="12" :stroke-width="2" class="text-primary-500" aria-hidden="true" />
+        <Wand2 :size="12" :stroke-width="2" class="text-rd-accent" aria-hidden="true" />
         {{ suggestion.label }}
       </UiSuggestionChip>
     </UiStack>

@@ -3,23 +3,23 @@
     <div
       v-for="(item, index) in items"
       :key="index"
-      class="ui-accordion-item border border-border rounded-lg overflow-hidden"
+      class="ui-accordion-item border border-rd-line rounded-[var(--rd-r)] bg-rd-surface overflow-hidden"
     >
       <!-- Accordion header -->
       <button
         type="button"
         :aria-expanded="isOpen(index)"
         :data-testid="`ui-accordion-toggle-${index}`"
-        class="w-full flex items-center justify-between p-4 text-left hover:bg-surface-hover transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary-500"
+        class="w-full flex items-center justify-between p-4 text-left hover:bg-rd-surface-2 transition-colors ease-[var(--rd-ease)] focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-rd-accent/40"
         @click="toggle(index)"
       >
-        <span class="font-medium text-text-primary">
+        <span class="font-medium text-rd-text">
           {{ item.title }}
         </span>
         <ChevronDown
           :size="20"
           :stroke-width="2"
-          class="text-text-muted transition-transform duration-200"
+          class="text-rd-faint transition-transform duration-200"
           :class="{ 'rotate-180': isOpen(index) }"
         />
       </button>
@@ -33,8 +33,8 @@
         leave-from-class="max-h-[500px] opacity-100"
         leave-to-class="max-h-0 opacity-0"
       >
-        <div v-if="keepContent || isOpen(index)" v-show="isOpen(index)" class="border-t border-border">
-          <div class="p-4 text-text-secondary">
+        <div v-if="keepContent || isOpen(index)" v-show="isOpen(index)" class="border-t border-rd-line">
+          <div class="p-4 text-rd-muted">
             <slot :name="`content-${index}`" :item="item">
               {{ item.content }}
             </slot>

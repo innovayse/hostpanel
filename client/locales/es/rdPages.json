@@ -14,6 +14,7 @@
       "total": "Todas las facturas",
       "emptyHint": "Las facturas aparecerán aquí en cuanto pidas un servicio o un dominio."
     },
+    "services": { "eyebrow": "Servicios" },
     "invoice": { "amountDue": "Importe a pagar" },
     "domains": {
       "eyebrow": "Dominios",

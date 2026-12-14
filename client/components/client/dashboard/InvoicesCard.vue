@@ -29,7 +29,7 @@
         <UiBlock
 as="span"
           class="grid h-8 w-8 shrink-0 place-items-center rounded-[9px] transition-transform duration-200 group-hover:scale-110"
-          :class="isInvoiceOutstanding(invoice) ? 'bg-tint-yellow text-status-yellow' : 'bg-tint-green text-status-green'"
+          :class="isInvoiceOutstanding(invoice) ? 'bg-rd-warn/12 text-rd-warn' : 'bg-rd-ok/12 text-rd-ok'"
           aria-hidden="true"
         >
           <component :is="isInvoiceOutstanding(invoice) ? FileText : CheckCircle2" :size="15" :stroke-width="2" />

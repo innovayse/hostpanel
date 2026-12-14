@@ -22,7 +22,7 @@
           <UiTile :icon="Mail" size="xl" class="rounded-card bg-gradient-brand text-on-brand shadow-glow-primary" />
           <UiStack gap="none" class="min-w-0">
             <UiHeading :level="1" size="section" class="break-words font-display tracking-tight">{{ email.subject }}</UiHeading>
-            <UiStack direction="row" align="center" gap="xs" class="text-text-muted">
+            <UiStack direction="row" align="center" gap="xs" class="text-rd-muted">
               <Clock :size="14" :stroke-width="2" aria-hidden="true" />
               <UiText :as="UiTextTag.Span" size="sm" tone="subtle">{{ formatDateTime(email.sentAt) }}</UiText>
             </UiStack>
@@ -32,10 +32,10 @@
 
       <!-- The message itself, in a frame styled like a mail window so it reads as the original. -->
       <UiCard padding="none" class="overflow-hidden rounded-panel animate-rise [animation-delay:120ms]">
-        <UiBlock class="flex items-center gap-1.5 border-b border-border bg-surface-row px-4 py-2.5" aria-hidden="true">
-          <UiBlock as="span" class="h-2.5 w-2.5 rounded-full bg-status-red/60" />
-          <UiBlock as="span" class="h-2.5 w-2.5 rounded-full bg-status-yellow/60" />
-          <UiBlock as="span" class="h-2.5 w-2.5 rounded-full bg-status-green/60" />
+        <UiBlock class="flex items-center gap-1.5 border-b border-rd-line bg-rd-surface-2 px-4 py-2.5" aria-hidden="true">
+          <UiBlock as="span" class="h-2.5 w-2.5 rounded-full bg-rd-bad/60" />
+          <UiBlock as="span" class="h-2.5 w-2.5 rounded-full bg-rd-warn/60" />
+          <UiBlock as="span" class="h-2.5 w-2.5 rounded-full bg-rd-ok/60" />
         </UiBlock>
         <ClientEmailsEmailFrame :html="email.body" :title="$t('client.emails.messageFrame')" />
       </UiCard>

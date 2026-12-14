@@ -7,6 +7,26 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.14.2] - 2026-12-14
+
+Upgrade notes, read before upgrading:
+
+- No database migration and no configuration change; the production deploy is the usual rolling update.
+- `UiLanguageSwitcher` lost its `placement` and `align` props: it now always opens a dialog. A template that passed them only needs to drop them.
+
+### Changed
+
+- Language switcher: one trigger (flag and code) opens a dialog with every language as a tile, instead of a dropdown list. The footer, the header and the client menu all use it.
+- Client "My services" page uses the same hero band with metrics as the Invoices and Domains pages; "Order hosting" is the hero action.
+- UI kit (`components/ui`): every component draws from the redesign tokens (`rd-*`: surfaces, hairlines, text, accent, status), so buttons, fields, menus, dialogs, tables, badges and tiles match the new pages in light and dark. Field frames, focus rings, picker triggers and icon tones (`utils/ui/tones.ts`) follow the same tokens.
+- Client portal pages (account, services, domains, invoices, credit, emails, tickets, knowledge base, ordering, sign-in, plugin pages) and the client shell (sidebar, top bar, menus, dashboard cards) use the same redesign tokens.
+
+### Fixed
+
+- Row action menus (for example the "…" menu on an invoice) were cut off by the table that holds them. `UiPopover` now draws its panel over the page, next to the trigger, and opens upward when there is no room below.
+- Scrollbars no longer show the arrow buttons that Chromium 121+ draws at their ends.
+
+
 ## [0.14.1] - 2026-12-13
 
 Upgrade notes, read before upgrading:

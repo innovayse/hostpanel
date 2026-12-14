@@ -4,22 +4,22 @@
       <UiStack direction="row" align="center" justify="between" wrap gap="lg">
         <UiStack direction="row" align="center" gap="md" class="min-w-0">
           <!-- The person's initials on the brand gradient, ringed like the mockup's account chip. -->
-          <UiBlock as="span" class="grid h-14 w-14 shrink-0 place-items-center rounded-full bg-gradient-brand font-display text-lg font-bold text-on-brand shadow-glow-primary ring-4 ring-primary-500/15" aria-hidden="true" data-testid="account-initials">
+          <UiBlock as="span" class="grid h-14 w-14 shrink-0 place-items-center rounded-full bg-gradient-brand font-display text-lg font-bold text-on-brand shadow-glow-primary ring-4 ring-rd-accent/15" aria-hidden="true" data-testid="account-initials">
             <template v-if="initials">{{ initials }}</template>
             <UserRound v-else :size="24" :stroke-width="2" />
           </UiBlock>
           <UiStack gap="none" class="min-w-0">
-            <UiBlock as="span" class="text-xs font-semibold uppercase tracking-wider text-text-accent">{{ $t('rdPages.account.eyebrow') }}</UiBlock>
-            <UiHeading :level="1" :size="UiHeadingSize.Bare" class="break-words font-display text-2xl font-bold tracking-tight text-text-primary sm:text-3xl">{{ $t('client.account.title') }}</UiHeading>
+            <UiBlock as="span" class="text-xs font-semibold uppercase tracking-wider text-rd-accent-ink">{{ $t('rdPages.account.eyebrow') }}</UiBlock>
+            <UiHeading :level="1" :size="UiHeadingSize.Bare" class="break-words font-display text-2xl font-bold tracking-tight text-rd-text sm:text-3xl">{{ $t('client.account.title') }}</UiHeading>
             <UiText tone="muted" size="sm" class="truncate">{{ displayName || $t('client.account.subtitle') }}</UiText>
           </UiStack>
         </UiStack>
         <UiStack v-if="client.user" direction="row" align="center" gap="xs" wrap>
-          <UiBlock v-if="client.user.email" as="span" class="inline-flex items-center gap-1.5 rounded-pill border border-border bg-surface-glass px-3 py-1 text-xs text-text-secondary backdrop-blur">
+          <UiBlock v-if="client.user.email" as="span" class="inline-flex items-center gap-1.5 rounded-pill border border-rd-line bg-rd-surface px-3 py-1 text-xs text-rd-muted">
             <Mail :size="13" :stroke-width="2" aria-hidden="true" />
             {{ client.user.email }}
           </UiBlock>
-          <UiBlock as="span" class="inline-flex items-center gap-1.5 rounded-pill border border-border bg-surface-glass px-3 py-1 text-xs text-text-secondary backdrop-blur" data-testid="account-2fa-chip">
+          <UiBlock as="span" class="inline-flex items-center gap-1.5 rounded-pill border border-rd-line bg-rd-surface px-3 py-1 text-xs text-rd-muted" data-testid="account-2fa-chip">
             <UiLiveDot :tone="client.user.twoFactorEnabled ? UiTone.Success : UiTone.Warning" :live="client.user.twoFactorEnabled" />
             {{ client.user.twoFactorEnabled ? $t('rdPages.account.twoFactorOn') : $t('rdPages.account.twoFactorOff') }}
           </UiBlock>

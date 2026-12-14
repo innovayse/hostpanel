@@ -1,8 +1,8 @@
 <template>
   <div class="w-full">
-    <label v-if="label" :for="controlId" class="block text-sm font-medium text-text-primary mb-2">
+    <label v-if="label" :for="controlId" class="block text-sm font-medium text-rd-text mb-2">
       {{ label }}
-      <span v-if="required" class="text-text-accent">*</span>
+      <span v-if="required" class="text-rd-accent">*</span>
     </label>
 
     <slot v-bind="slotProps" />
@@ -12,7 +12,7 @@
       :id="messageId"
       role="alert"
       data-testid="ui-field-error"
-      class="mt-2 text-sm text-status-red"
+      class="mt-2 text-sm text-rd-bad"
     >
       {{ message }}
     </p>
@@ -20,7 +20,7 @@
       v-else-if="hint"
       :id="messageId"
       data-testid="ui-field-hint"
-      class="mt-2 text-sm text-text-muted"
+      class="mt-2 text-sm text-rd-faint"
     >
       {{ hint }}
     </p>

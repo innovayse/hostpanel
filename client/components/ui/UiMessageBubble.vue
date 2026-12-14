@@ -29,13 +29,13 @@ const props = withDefaults(defineProps<Props>(), {
 
 /** Surface, border and text per side, from the theme tokens. */
 const SIDE_CLASSES: Readonly<Record<`${UiChatBubbleSide}`, string>> = {
-  [UiChatBubbleSide.Own]: 'whitespace-pre-line bg-primary-600 text-on-primary shadow-glow-primary',
-  [UiChatBubbleSide.Other]: 'border border-border bg-surface-inset text-text-primary',
+  [UiChatBubbleSide.Own]: 'whitespace-pre-line bg-rd-accent text-on-brand shadow-[var(--rd-shadow-2)]',
+  [UiChatBubbleSide.Other]: 'border border-rd-line bg-rd-surface-2 text-rd-text',
 }
 
 /** Class list of the bubble. */
 const classes = computed(() => [
-  'min-w-0 max-w-[75ch] animate-rise rounded-card px-3.5 py-2.5 text-sm leading-6',
+  'min-w-0 max-w-[75ch] animate-rise rounded-[var(--rd-r-lg)] px-3.5 py-2.5 text-sm leading-6',
   SIDE_CLASSES[props.side],
 ].join(' '))
 </script>

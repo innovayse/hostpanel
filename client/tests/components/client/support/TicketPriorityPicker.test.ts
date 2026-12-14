@@ -18,8 +18,8 @@ describe('TicketPriorityPicker', () => {
   it('fills only the chosen priority', () => {
     const wrapper = mountClient(TicketPriorityPicker, { props: { modelValue: TicketPriority.High } })
 
-    expect(wrapper.find('[data-testid="ticket-priority-High"]').classes()).toContain('bg-primary-700')
-    expect(wrapper.find('[data-testid="ticket-priority-Low"]').classes()).not.toContain('bg-primary-700')
+    expect(wrapper.find('[data-testid="ticket-priority-High"]').classes()).toContain('rd-btn-brand')
+    expect(wrapper.find('[data-testid="ticket-priority-Low"]').classes()).not.toContain('rd-btn-brand')
   })
 
   it('emits the priority that was clicked', async () => {

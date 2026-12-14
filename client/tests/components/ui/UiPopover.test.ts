@@ -2,7 +2,7 @@
  * Unit tests for UiPopover: opening from the trigger slot, closing on Escape and on an outside
  * click, the panel class supplied by the screen, and the panel hanging from the trigger's edge.
  */
-import { afterEach, describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import { h, nextTick } from 'vue'
 import { mount } from '@vue/test-utils'
 import type { VueWrapper } from '@vue/test-utils'
@@ -33,6 +33,7 @@ const mountPopover = (open: boolean, panelClass = '', align?: UiMenuAlign): VueW
       default: () => h('span', { 'data-testid': 'body' }, 'Menu body'),
     },
     attachTo: document.body,
+    global: { stubs: { teleport: true } },
   })
   mounted.push(wrapper)
   return wrapper
@@ -54,6 +55,7 @@ const wrapperProps = {
 describe('UiPopover', () => {
   afterEach(() => {
     mounted.splice(0).forEach((wrapper) => wrapper.unmount())
+    vi.restoreAllMocks()
   })
 
   it('renders no panel while closed', () => {
@@ -67,28 +69,33 @@ describe('UiPopover', () => {
     const panel = wrapper.find('[data-testid="ui-popover-panel"]')
 
     expect(panel.attributes('role')).toBe('menu')
-    expect(panel.classes()).toEqual(expect.arrayContaining(['w-72', 'rounded-2xl']))
+    expect(panel.classes()).toEqual(expect.arrayContaining(['w-72', 'rounded-[var(--rd-r-lg)]']))
     expect(panel.text()).toContain('Menu body')
   })
 
-  it('hangs the panel under the trigger, right-aligned and capped to the viewport, by default', async () => {
+  it('places the panel fixed under the trigger, right-aligned and capped to the viewport, by default', async () => {
+    vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockReturnValue({ left: 500, right: 600, top: 10, bottom: 40, width: 100, height: 30, x: 500, y: 10, toJSON: () => ({}) } as DOMRect)
     const wrapper = mountPopover(true, 'w-72')
+    await nextTick()
     await nextTick()
     const panel = wrapper.find('[data-testid="ui-popover-panel"]')
 
-    expect(wrapper.classes()).toContain('relative')
-    expect(panel.classes()).toEqual(expect.arrayContaining(['absolute', 'right-0', 'top-full', 'max-w-[calc(100vw-2rem)]']))
-    expect(panel.classes()).not.toContain('left-0')
-    expect(panel.classes()).not.toContain('fixed')
+    expect(panel.classes()).toEqual(expect.arrayContaining(['fixed', 'max-w-[calc(100vw-2rem)]']))
+    expect(panel.attributes('style')).toContain('top:')
+    expect(panel.attributes('style')).toContain('right:')
+    expect(panel.attributes('style')).not.toContain('left:')
   })
 
   it('lines the panel up with the left edge of the trigger when aligned to the start', async () => {
+    vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockReturnValue({ left: 500, right: 600, top: 10, bottom: 40, width: 100, height: 30, x: 500, y: 10, toJSON: () => ({}) } as DOMRect)
+    vi.spyOn(document.documentElement, 'clientWidth', 'get').mockReturnValue(1280)
     const wrapper = mountPopover(true, 'w-72', UiMenuAlign.Start)
+    await nextTick()
     await nextTick()
     const panel = wrapper.find('[data-testid="ui-popover-panel"]')
 
-    expect(panel.classes()).toContain('left-0')
-    expect(panel.classes()).not.toContain('right-0')
+    expect(panel.attributes('style')).toContain('left:')
+    expect(panel.attributes('style')).not.toContain('right:')
   })
 
   it('asks to open when the trigger toggles', async () => {

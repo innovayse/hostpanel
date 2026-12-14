@@ -1,6 +1,6 @@
 <template>
   <UiStack gap="xs" class="plugin-header" data-testid="plugin-header-block">
-    <UiStack v-if="block.compact" direction="row" gap="md" align="center" wrap class="plugin-header-bar relative overflow-hidden rounded-panel border border-border bg-surface-card px-3 py-2.5 shadow-elevation-card transition duration-base ease-out hover:shadow-elevation-hover sm:px-4" data-testid="plugin-header-compact">
+    <UiStack v-if="block.compact" direction="row" gap="md" align="center" wrap class="plugin-header-bar relative overflow-hidden rounded-[var(--rd-r-lg)] border border-rd-line bg-rd-surface px-3 py-2.5 shadow-[var(--rd-shadow-1)] transition duration-base ease-out hover:shadow-[var(--rd-shadow-2)] sm:px-4" data-testid="plugin-header-compact">
       <UiBackLink v-if="back" :to="back.to" :label="back.label" compact testid="plugin-page-back" />
       <UiStack v-if="title || subtitle" gap="none" class="min-w-0">
         <UiText :as="UiTextTag.P" size="lg" weight="semibold" class="truncate tracking-tight" data-testid="plugin-header">{{ title }}</UiText>

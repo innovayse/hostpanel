@@ -102,7 +102,7 @@
       <UiStack direction="row" gap="xs" :class="collapsed ? 'lg:flex-col' : ''">
         <UiButton
           variant="ghost"
-          class="min-w-0 flex-1 !justify-start gap-3 hover:!text-status-red"
+          class="min-w-0 flex-1 !justify-start gap-3 hover:!text-rd-bad"
           :class="collapsed ? 'lg:!justify-center' : ''"
           :hint="collapsed ? $t('common.signOut') : undefined"
           data-testid="client-sign-out"

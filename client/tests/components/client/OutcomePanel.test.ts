@@ -35,7 +35,7 @@ describe('ClientOutcomePanel', () => {
   it('tints the icon square by tone', () => {
     const wrapper = mountClient(OutcomePanel, { props: { icon: Check, title: 'Done', tone: 'success' } })
 
-    expect(wrapper.find('svg').element.parentElement?.className).toContain('bg-tint-green')
+    expect(wrapper.find('svg').element.parentElement?.className).toContain('bg-rd-ok/12')
   })
 
   it('renders the action slot below the message', () => {

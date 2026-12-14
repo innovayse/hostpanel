@@ -10,7 +10,7 @@ describe('UiAccentPanel', () => {
     const wrapper = mountWithKit(UiAccentPanel, { slots: { default: 'plan' } })
 
     expect(wrapper.text()).toBe('plan')
-    expect(wrapper.classes()).toContain('border-border')
+    expect(wrapper.classes()).toContain('border-rd-line')
     expect(wrapper.classes()).not.toContain('md:scale-105')
   })
 
@@ -18,6 +18,6 @@ describe('UiAccentPanel', () => {
     const wrapper = mountWithKit(UiAccentPanel, { props: { highlighted: true } })
 
     expect(wrapper.classes()).toEqual(expect.arrayContaining(['md:scale-105', 'border-accent-item']))
-    expect(wrapper.classes()).not.toContain('border-border')
+    expect(wrapper.classes()).not.toContain('border-rd-line')
   })
 })

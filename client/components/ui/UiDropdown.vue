@@ -1,8 +1,8 @@
 <template>
   <div ref="wrapperRef" class="relative w-full">
-    <label v-if="label" class="block text-sm font-medium text-text-primary mb-2">
+    <label v-if="label" class="block text-sm font-medium text-rd-text mb-2">
       {{ label }}
-      <span v-if="required" class="text-text-accent">*</span>
+      <span v-if="required" class="text-rd-accent">*</span>
     </label>
 
     <!-- Trigger -->
@@ -19,28 +19,28 @@
       <Icon
         v-if="icon"
         :name="icon"
-        class="absolute left-3 top-1/2 -translate-y-1/2 text-text-muted"
+        class="absolute left-3 top-1/2 -translate-y-1/2 text-rd-faint"
       />
 
       <span v-if="selectedOption" class="block truncate text-left">
         {{ selectedOption.label }}
       </span>
-      <span v-else class="block truncate text-left text-text-muted">
+      <span v-else class="block truncate text-left text-rd-faint">
         {{ placeholder ?? $t('ui.selectPlaceholder') }}
       </span>
 
       <ChevronDown
         :size="20"
         :stroke-width="2"
-        class="absolute right-3 top-1/2 -translate-y-1/2 text-text-muted transition-transform duration-200"
+        class="absolute right-3 top-1/2 -translate-y-1/2 text-rd-faint transition-transform duration-200"
         :class="{ 'rotate-180': isOpen }"
       />
     </button>
 
-    <p v-if="error" class="mt-2 text-sm text-status-red">
+    <p v-if="error" class="mt-2 text-sm text-rd-bad">
       {{ error }}
     </p>
-    <p v-else-if="hint" class="mt-2 text-sm text-text-muted">
+    <p v-else-if="hint" class="mt-2 text-sm text-rd-faint">
       {{ hint }}
     </p>
 
@@ -53,19 +53,19 @@
     >
       <div
         v-show="isOpen"
-        class="absolute z-50 mt-2 w-full rounded-xl bg-ui-popover border-2 border-border-control shadow-elevation-popover overflow-hidden backdrop-blur-xl"
+        class="absolute z-50 mt-2 w-full rounded-[var(--rd-r-lg)] bg-rd-surface border border-rd-line shadow-[var(--rd-shadow-3)] overflow-hidden"
       >
-        <div class="max-h-60 overflow-y-auto [&::-webkit-scrollbar]:w-2 [&::-webkit-scrollbar-track]:rounded [&::-webkit-scrollbar-track]:bg-surface-inset [&::-webkit-scrollbar-thumb]:rounded [&::-webkit-scrollbar-thumb]:bg-gradient-to-b [&::-webkit-scrollbar-thumb]:from-primary-500 [&::-webkit-scrollbar-thumb]:to-secondary-500">
+        <div class="max-h-60 overflow-y-auto [&::-webkit-scrollbar]:w-2 [&::-webkit-scrollbar-track]:rounded [&::-webkit-scrollbar-track]:bg-rd-surface-2 [&::-webkit-scrollbar-thumb]:rounded [&::-webkit-scrollbar-thumb]:bg-rd-line-strong">
           <button
             v-for="option in options"
             :key="option.value"
             type="button"
             :data-testid="`ui-dropdown-option-${option.value}`"
             :class="[
-              'w-full px-4 py-3 text-left text-sm transition-all duration-200 flex items-center justify-between group focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary-500',
+              'w-full px-4 py-3 text-left text-sm transition-all duration-200 flex items-center justify-between group focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-rd-accent/40',
               modelValue === option.value
-                ? 'bg-gradient-to-r from-primary-500 to-secondary-500 text-on-primary font-semibold'
-                : 'text-text-secondary hover:bg-surface-hover hover:text-text-primary'
+                ? 'bg-rd-accent-soft text-rd-accent font-semibold'
+                : 'text-rd-muted hover:bg-rd-surface-2 hover:text-rd-text'
             ]"
             @click="selectOption(option)"
           >
@@ -86,7 +86,7 @@
 /**
  * UiDropdown: a bordered single-choice dropdown (the "heavy" sibling of UiSelect).
  *
- * Same value contract as UiSelect; differs in look (thick border, gradient selected row) and in
+ * Same value contract as UiSelect; differs in look (own size scale, accent-tinted selected row) and in
  * keeping its menu mounted (`v-show`) so a long list does not re-render on every open.
  */
 import { computed, ref } from 'vue'
@@ -189,18 +189,18 @@ onClickOutside(wrapperRef, closeDropdown)
 const triggerClasses = computed(() => {
   let state: string
   if (props.error) {
-    state = 'border-status-red/60 focus-visible:border-status-red focus-visible:ring-status-red/50 bg-tint-red'
+    state = 'border-rd-bad/60 focus-visible:border-rd-bad focus-visible:ring-rd-bad/40 bg-rd-bad/12'
   } else if (isOpen.value) {
-    state = 'border-primary-500 ring-2 ring-primary-500/50 bg-surface-hover'
+    state = 'border-rd-accent-edge ring-2 ring-rd-accent/40 bg-rd-surface-2'
   } else {
-    state = 'border-border-control focus-visible:border-primary-500 focus-visible:ring-primary-500/50 bg-surface-field hover:border-primary-500/50'
+    state = 'border-rd-line focus-visible:border-rd-accent-edge focus-visible:ring-rd-accent/40 bg-rd-surface-2 hover:border-rd-line-strong'
   }
   return [
-    'relative w-full border-2 rounded-lg transition-all duration-200 focus:outline-none focus-visible:ring-2 text-text-primary text-left pr-10',
+    'relative w-full border rounded-[var(--rd-r)] transition-all duration-200 ease-[var(--rd-ease)] focus:outline-none focus-visible:ring-2 text-rd-text text-left pr-10',
     CONTROL_SIZE_CLASSES[props.size as UiSize],
     props.icon ? 'pl-10' : '',
     state,
-    props.disabled ? 'bg-surface-inset cursor-not-allowed opacity-60' : 'cursor-pointer',
+    props.disabled ? 'bg-rd-surface-2 cursor-not-allowed opacity-60' : 'cursor-pointer',
   ].filter(Boolean).join(' ')
 })
 </script>

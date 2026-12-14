@@ -10,8 +10,8 @@
         :title="$t('ui.currencyFixed')"
         :class="triggerClasses"
       >
-        <span class="text-sm font-medium text-text-primary" data-testid="currency-switcher-current">{{ currentCode }}</span>
-        <Lock :size="12" :stroke-width="2" class="text-text-muted" />
+        <span class="text-sm font-medium text-rd-text" data-testid="currency-switcher-current">{{ currentCode }}</span>
+        <Lock :size="12" :stroke-width="2" class="text-rd-faint" />
       </button>
       <template #content>
         <span data-testid="currency-switcher-hint">{{ $t('ui.currencyFixed') }}</span>
@@ -28,8 +28,8 @@
         :class="triggerClasses"
         @click="isOpen = !isOpen"
       >
-        <span class="text-sm font-medium text-text-primary" data-testid="currency-switcher-current">{{ currentCode }}</span>
-        <ChevronDown :size="14" :stroke-width="2" class="text-text-muted transition-transform duration-200" :class="isOpen ? 'rotate-180' : ''" />
+        <span class="text-sm font-medium text-rd-text" data-testid="currency-switcher-current">{{ currentCode }}</span>
+        <ChevronDown :size="14" :stroke-width="2" class="text-rd-faint transition-transform duration-200" :class="isOpen ? 'rotate-180' : ''" />
       </button>
 
       <Transition
@@ -47,15 +47,15 @@
             type="button"
             role="menuitem"
             :data-testid="`currency-option-${option.code}`"
-            class="w-full flex items-center gap-3 px-4 py-2.5 text-sm transition-colors duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary-500"
+            class="w-full flex items-center gap-3 px-4 py-2.5 text-sm transition-colors duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-rd-accent/40"
             :class="option.code === currentCode
-              ? 'bg-primary-500/15 text-text-accent font-medium'
-              : 'text-text-secondary hover:bg-surface-hover hover:text-text-primary'"
+              ? 'bg-rd-accent-soft text-rd-accent font-medium'
+              : 'text-rd-muted hover:bg-rd-surface-2 hover:text-rd-text'"
             @click="choose(option.code)"
           >
             <span class="flex-1 text-left">{{ option.code }}</span>
-            <span class="text-text-muted">{{ option.symbol }}</span>
-            <Check v-if="option.code === currentCode" :size="14" :stroke-width="2.5" class="text-text-accent flex-shrink-0" />
+            <span class="text-rd-faint">{{ option.symbol }}</span>
+            <Check v-if="option.code === currentCode" :size="14" :stroke-width="2.5" class="text-rd-accent flex-shrink-0" />
           </button>
         </div>
       </Transition>
@@ -143,14 +143,14 @@ const visible = computed(() => {
 /** Class list of the trigger chip. */
 const triggerClasses = computed(() => [
   'flex',
-  props.triggerClass ?? `items-center gap-2 px-3 py-2 rounded-lg ${PICKER_TRIGGER}`,
+  props.triggerClass ?? `items-center gap-2 px-3 py-2 rounded-[var(--rd-r)] ${PICKER_TRIGGER}`,
   FOCUS_RING,
 ].join(' '))
 
 /** Class list of the menu panel. */
 const menuClasses = computed(() => [
   menuAlignClasses(props.align),
-  'w-36 rounded-xl border border-border bg-ui-popover shadow-elevation-popover overflow-hidden py-1 z-50',
+  'w-36 rounded-[var(--rd-r-lg)] border border-rd-line bg-rd-surface shadow-[var(--rd-shadow-3)] overflow-hidden py-1 z-50',
   props.placement === UiPlacement.Top ? 'bottom-full mb-2' : 'top-full mt-2',
 ].join(' '))
 

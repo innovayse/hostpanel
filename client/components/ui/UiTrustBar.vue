@@ -1,5 +1,5 @@
 <template>
-  <div :class="['rounded-2xl px-6 py-5', surfaceClass]" data-testid="trust-bar">
+  <div :class="['rounded-[var(--rd-r-lg)] px-6 py-5', surfaceClass]" data-testid="trust-bar">
     <ul :class="['grid grid-cols-1 justify-center gap-4 sm:gap-x-10', columnClass]">
       <li
         v-for="item in items"
@@ -57,9 +57,9 @@ interface Props {
 
 /** Props with their defaults applied. */
 const props = withDefaults(defineProps<Props>(), {
-  surfaceClass: 'border border-border bg-ui-surface',
-  textClass: 'text-text-secondary',
-  chipClass: 'bg-primary-500/10 text-text-accent',
+  surfaceClass: 'border border-rd-line bg-rd-surface',
+  textClass: 'text-rd-muted',
+  chipClass: 'bg-rd-accent-soft text-rd-accent',
 })
 
 /**

@@ -51,6 +51,6 @@ const PADDING_CLASSES: Record<UiSectionPadding, string> = {
 /** Class list of the root element. */
 const classes = computed(() => [
   PADDING_CLASSES[props.padding as UiSectionPadding],
-  props.tone === UiSectionTone.Muted ? 'ui-section-muted bg-surface-row' : '',
+  props.tone === UiSectionTone.Muted ? 'ui-section-muted bg-rd-surface-2' : '',
 ].filter(Boolean).join(' '))
 </script>

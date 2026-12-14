@@ -3,7 +3,7 @@
     <UiCard tone="bare" padding="none" :class="frameClasses">
       <!-- Decoration: the faded grid, a slow glow in the far corner and the brand hairline on top. -->
       <UiDecor class="rd-grid-bg" />
-      <UiDecor class="-bottom-32 -left-24 -z-10 h-72 w-72 rounded-full bg-primary-500/15 blur-3xl rd-float" />
+      <UiDecor class="-bottom-32 -left-24 -z-10 h-72 w-72 rounded-full bg-rd-accent/15 blur-3xl rd-float" />
       <UiDecor class="inset-x-0 top-0 h-px bg-gradient-brand opacity-70" />
 
       <UiStack align="center" :gap="compact ? 'sm' : 'md'" class="relative mx-auto w-full max-w-[75ch] text-center">
@@ -14,7 +14,7 @@
         </UiReveal>
 
         <UiReveal v-if="eyebrow">
-          <UiBlock as="span" class="inline-flex items-center gap-2 rounded-full border border-border bg-surface-glass px-3 py-1 text-xs font-semibold uppercase tracking-wider text-text-accent backdrop-blur" data-testid="ui-page-hero-badge">
+          <UiBlock as="span" class="inline-flex items-center gap-2 rounded-full border border-rd-line bg-rd-surface/80 px-3 py-1 text-xs font-semibold uppercase tracking-wider text-rd-accent backdrop-blur" data-testid="ui-page-hero-badge">
             <component :is="icon" v-if="icon" :size="14" :stroke-width="2" />
             <UiLiveDot v-else :tone="UiTone.Primary" />
             {{ eyebrow }}
@@ -102,7 +102,7 @@ const frameClasses = computed(() => [
 
 /** Class list of the h1: display size on the landing pages, one step smaller on a topic page. */
 const titleClasses = computed(() => [
-  'min-w-0 break-words font-bold tracking-tight text-text-primary',
+  'min-w-0 break-words font-bold tracking-tight text-rd-text',
   props.compact ? 'text-3xl sm:text-4xl' : 'text-4xl sm:text-5xl md:text-6xl',
 ].join(' '))
 </script>

@@ -32,10 +32,10 @@ const props = withDefaults(defineProps<Props>(), {
 
 /** Class list of the card. */
 const classes = computed(() => [
-  'group block p-5 rounded-2xl bg-surface-row border transition-all duration-200',
+  'group block p-5 rounded-[var(--rd-r-lg)] bg-rd-surface border shadow-[var(--rd-shadow-1)] transition-all duration-200 ease-[var(--rd-ease)] hover:shadow-[var(--rd-shadow-2)]',
   FOCUS_RING,
   props.highlight
-    ? 'border-status-blue/25 hover:border-status-blue/45'
-    : 'border-border hover:border-primary-500/30 hover:bg-surface-hover',
+    ? 'border-rd-info/30 hover:border-rd-info/50'
+    : 'border-rd-line hover:border-rd-accent-edge',
 ].join(' '))
 </script>

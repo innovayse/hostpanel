@@ -13,7 +13,7 @@
         <UiStack gap="xs" class="min-w-0">
           <UiStack direction="row" align="center" gap="xs" class="min-w-0">
             <UiText :as="UiTextTag.Span" size="xs" tone="subtle" class="shrink-0 font-mono tabular-nums">#{{ ticket.id }}</UiText>
-            <UiText :as="UiTextTag.H3" size="sm" weight="semibold" truncate class="transition-colors group-hover:text-text-accent">
+            <UiText :as="UiTextTag.H3" size="sm" weight="semibold" truncate class="transition-colors group-hover:text-rd-accent">
               {{ ticket.subject }}
             </UiText>
           </UiStack>
@@ -28,13 +28,13 @@
         </UiStack>
       </UiStack>
       <UiStack direction="row" align="center" gap="sm" class="flex-shrink-0">
-        <UiBlock v-if="ticket.replyCount > 0" as="span" class="hidden items-center gap-1 text-xs text-text-muted sm:inline-flex" data-testid="ticket-row-replies">
+        <UiBlock v-if="ticket.replyCount > 0" as="span" class="hidden items-center gap-1 text-xs text-rd-muted sm:inline-flex" data-testid="ticket-row-replies">
           <MessagesSquare :size="13" :stroke-width="2" aria-hidden="true" />
           <UiBlock as="span" class="tabular-nums">{{ ticket.replyCount }}</UiBlock>
         </UiBlock>
         <UiBadge :variant="priorityTone" size="sm" rounded class="hidden capitalize sm:inline-flex">{{ ticket.priority }}</UiBadge>
         <ClientStatusBadge :status="ticket.status" />
-        <ChevronRight :size="16" :stroke-width="2" class="hidden text-text-muted transition-transform duration-base group-hover:translate-x-1 sm:block" aria-hidden="true" />
+        <ChevronRight :size="16" :stroke-width="2" class="hidden text-rd-muted transition-transform duration-base group-hover:translate-x-1 sm:block" aria-hidden="true" />
       </UiStack>
     </UiStack>
   </NuxtLink>
@@ -70,20 +70,20 @@ const open = computed(() => isTicketOpen(props.ticket))
 
 /** Class list of the card: the kit surface, lifting on hover. */
 const frameClasses = [
-  'group relative block overflow-hidden rounded-card border border-border bg-ui-surface p-4 pl-5 shadow-elevation-card sm:p-5 sm:pl-6',
-  'transition duration-base ease-out hover:-translate-y-0.5 hover:border-primary-500/30 hover:shadow-elevation-hover',
+  'group relative block overflow-hidden rounded-[var(--rd-r-lg)] border border-rd-line bg-rd-surface p-4 pl-5 shadow-[var(--rd-shadow-1)] sm:p-5 sm:pl-6',
+  'transition duration-base ease-out hover:-translate-y-0.5 hover:border-rd-accent/30 hover:shadow-[var(--rd-shadow-2)]',
   FOCUS_RING,
 ].join(' ')
 
 /** Colour of the leading edge by state. */
 const edgeClass = computed(() => {
   if (props.ticket.status === TicketStatus.Closed) {
-    return 'bg-border-strong'
+    return 'bg-rd-line-strong'
   }
   if (props.ticket.status === TicketStatus.AwaitingReply) {
     return 'bg-gradient-brand'
   }
-  return 'bg-status-blue'
+  return 'bg-rd-info'
 })
 
 /** Tone of the priority pill: high and urgent stand out, the rest stay quiet. */

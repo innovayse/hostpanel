@@ -41,11 +41,11 @@ const DEFAULT_SIZES: Record<UiHeadingLevel, UiHeadingSize> = {
 
 /** Type utilities per visual size; a heading breaks inside a long word instead of overflowing its column. */
 const SIZE_CLASSES: Record<UiHeadingSize, string> = {
-  [UiHeadingSize.Display]: 'break-words text-4xl md:text-6xl font-bold tracking-tight text-text-primary',
-  [UiHeadingSize.Title]: 'break-words text-3xl md:text-4xl font-bold text-text-primary',
-  [UiHeadingSize.Section]: 'break-words text-2xl md:text-3xl font-bold text-text-primary',
-  [UiHeadingSize.Subsection]: 'break-words text-lg font-semibold text-text-primary',
-  [UiHeadingSize.Label]: 'text-xs font-semibold uppercase tracking-wider text-text-muted',
+  [UiHeadingSize.Display]: 'break-words text-4xl md:text-6xl font-bold tracking-tight text-rd-text',
+  [UiHeadingSize.Title]: 'break-words text-3xl md:text-4xl font-bold text-rd-text',
+  [UiHeadingSize.Section]: 'break-words text-2xl md:text-3xl font-bold text-rd-text',
+  [UiHeadingSize.Subsection]: 'break-words text-lg font-semibold text-rd-text',
+  [UiHeadingSize.Label]: 'text-xs font-semibold uppercase tracking-wider text-rd-faint',
   [UiHeadingSize.Bare]: '',
 }
 

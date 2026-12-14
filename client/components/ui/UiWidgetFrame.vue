@@ -33,14 +33,14 @@ const el = ref<HTMLDivElement | null>(null)
 /** Frame colour for the current state; an error outranks readiness. */
 const stateClasses = computed(() => {
   if (props.invalid) {
-    return 'border-status-red/60'
+    return 'border-rd-bad/60'
   }
-  return props.ready ? 'border-status-cyan/50' : 'border-border-control'
+  return props.ready ? 'border-rd-info/50' : 'border-rd-line-strong'
 })
 
 /** Class list of the box. */
 const classes = computed(() =>
-  `min-h-[44px] rounded-2xl border bg-ui-surface p-4 transition-colors ${stateClasses.value}`)
+  `min-h-[44px] rounded-[var(--rd-r-lg)] border bg-rd-surface p-4 transition-colors ease-[var(--rd-ease)] ${stateClasses.value}`)
 
 defineExpose({ el })
 </script>

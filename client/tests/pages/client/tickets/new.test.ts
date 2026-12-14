@@ -51,7 +51,7 @@ describe('new ticket page', () => {
   it('defaults the priority to medium', async () => {
     const wrapper = await mountPage(NewTicketPage)
 
-    expect(wrapper.find('[data-testid="ticket-priority-Medium"]').classes()).toContain('bg-primary-700')
+    expect(wrapper.find('[data-testid="ticket-priority-Medium"]').classes()).toContain('rd-btn-brand')
   })
 
   it('sends the typed ticket with the chosen priority and shows the confirmation', async () => {

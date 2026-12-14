@@ -1,7 +1,7 @@
 <template>
   <label
     :for="inputId"
-    class="ui-option-card group flex min-h-[3.5rem] w-full items-center gap-3 rounded-xl border px-4 py-3 text-left transition-colors duration-150 has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-primary-500 has-[:focus-visible]:ring-offset-2 has-[:focus-visible]:ring-offset-transparent dark:has-[:focus-visible]:ring-primary-400"
+    class="ui-option-card group flex min-h-[3.5rem] w-full items-center gap-3 rounded-[var(--rd-r-lg)] border px-4 py-3 text-left transition-[color,background-color,border-color,box-shadow] duration-150 ease-[var(--rd-ease)] has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-rd-accent/40 has-[:focus-visible]:ring-offset-2 has-[:focus-visible]:ring-offset-transparent"
     :class="[
       selected ? activeClass : idleClass,
       disabled ? 'cursor-not-allowed opacity-60' : 'cursor-pointer',
@@ -35,13 +35,13 @@
       v-if="icon"
       size="md"
       :icon="icon"
-      class="border border-border bg-surface-field"
+      class="border border-rd-line bg-rd-surface-2"
       :class="selected ? accentClass : mutedClass"
     />
 
     <span class="flex min-w-0 flex-1 flex-col">
-      <span class="text-sm font-medium leading-snug text-text-primary">{{ label }}</span>
-      <span v-if="description" class="text-xs leading-snug text-text-muted">{{ description }}</span>
+      <span class="text-sm font-medium leading-snug text-rd-text">{{ label }}</span>
+      <span v-if="description" class="text-xs leading-snug text-rd-faint">{{ description }}</span>
     </span>
   </label>
 </template>
@@ -55,7 +55,7 @@
  * ring around the row. The radio indicator, the optional icon tile and the label with its short
  * description share one vertically centred line.
  *
- * Colours default to the portal's primary accent. A template with its own palette passes the
+ * Colours default to the redesign (rd) accent tokens. A template with its own palette passes the
  * four class props (written as literal Tailwind classes at the call site).
  */
 import { computed, useId } from 'vue'
@@ -99,10 +99,10 @@ const props = withDefaults(defineProps<Props>(), {
   icon: undefined,
   disabled: false,
   testid: undefined,
-  activeClass: 'border-primary-500 bg-primary-500/5 dark:border-primary-400',
-  idleClass: 'border-border bg-ui-surface hover:border-primary-500/50 dark:hover:border-primary-400/50',
-  accentClass: 'text-text-accent',
-  mutedClass: 'text-text-muted opacity-70',
+  activeClass: 'border-rd-accent-edge bg-rd-accent-soft',
+  idleClass: 'border-rd-line bg-rd-surface shadow-[var(--rd-shadow-1)] hover:border-rd-accent-edge hover:shadow-[var(--rd-shadow-2)]',
+  accentClass: 'text-rd-accent',
+  mutedClass: 'text-rd-faint',
 })
 
 /** Emits the component raises. */

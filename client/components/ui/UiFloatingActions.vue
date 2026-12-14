@@ -30,10 +30,10 @@
             class="group flex items-center gap-2 rounded-full"
             @click.stop="openChat"
           >
-            <span class="px-2.5 py-1 bg-surface-ink text-on-brand text-xs font-medium rounded-lg whitespace-nowrap">
+            <span class="px-2.5 py-1 bg-rd-surface text-rd-text border border-rd-line shadow-[var(--rd-shadow-3)] text-xs font-medium rounded-[var(--rd-r-sm)] whitespace-nowrap">
               {{ $t('contact.info.quickConnect.liveChat') }}
             </span>
-            <span class="w-10 h-10 bg-primary-600 text-on-primary rounded-full flex items-center justify-center shadow-lg shadow-primary-500/40 group-hover:scale-110 transition-transform duration-200">
+            <span class="w-10 h-10 rd-btn-brand rounded-full flex items-center justify-center group-hover:scale-110 transition-transform duration-200">
               <MessageSquare :size="18" :stroke-width="2" />
             </span>
           </button>
@@ -50,11 +50,11 @@
             :class="FOCUS_RING"
             class="group flex items-center gap-2 rounded-full"
           >
-            <span class="px-2.5 py-1 bg-surface-ink text-on-brand text-xs font-medium rounded-lg whitespace-nowrap">
+            <span class="px-2.5 py-1 bg-rd-surface text-rd-text border border-rd-line shadow-[var(--rd-shadow-3)] text-xs font-medium rounded-[var(--rd-r-sm)] whitespace-nowrap">
               {{ channel.label }}
             </span>
             <span v-if="channel.hint" class="sr-only">{{ channel.hint }}</span>
-            <span class="w-10 h-10 bg-primary-600 text-on-primary rounded-full flex items-center justify-center shadow-lg shadow-primary-500/40 group-hover:scale-110 transition-transform duration-200">
+            <span class="w-10 h-10 rd-btn-brand rounded-full flex items-center justify-center group-hover:scale-110 transition-transform duration-200">
               <component :is="CONTACT_CHANNEL_ICON_COMPONENTS[channel.icon]" :size="18" :stroke-width="2" aria-hidden="true" />
             </span>
           </a>
@@ -66,13 +66,13 @@
     <button
       type="button"
       data-testid="floating-toggle"
-      class="relative w-12 h-12 rounded-full flex items-center justify-center shadow-2xl transition-all duration-300 hover:scale-110 animate-reveal-up motion-reduce:animate-none"
-      :class="[FOCUS_RING, isOpen ? 'bg-control-track text-on-brand rotate-45' : 'bg-primary-600 text-on-primary shadow-primary-500/40 hover:bg-primary-700', revealDelay(800)]"
+      class="relative w-12 h-12 rounded-full flex items-center justify-center shadow-[var(--rd-shadow-3)] transition-all duration-300 hover:scale-110 animate-reveal-up motion-reduce:animate-none"
+      :class="[FOCUS_RING, isOpen ? 'bg-rd-surface-3 text-rd-text rotate-45' : 'rd-btn-brand', revealDelay(800)]"
       :aria-expanded="isOpen"
       :aria-label="$t('contact.info.quickConnect.toggle')"
       @click="isOpen = !isOpen"
     >
-      <span v-if="!isOpen" class="absolute inset-0 rounded-full bg-primary-500 animate-ping opacity-25" />
+      <span v-if="!isOpen" class="absolute inset-0 rounded-full bg-rd-accent animate-ping opacity-25" />
       <MessageCircle :size="26" :stroke-width="2" class="relative transition-transform duration-300" :class="isOpen ? 'rotate-[-45deg]' : ''" />
     </button>
 

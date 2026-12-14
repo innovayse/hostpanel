@@ -28,7 +28,7 @@ const props = withDefaults(defineProps<Props>(), {
 /** Class list of the root element. */
 const classes = computed(() => {
   if (props.listStyle === UiListStyle.Divided) {
-    return 'divide-y divide-border'
+    return 'divide-y divide-rd-line'
   }
   if (props.listStyle === UiListStyle.Bare) {
     return ''

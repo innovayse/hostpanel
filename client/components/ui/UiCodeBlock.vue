@@ -1,5 +1,5 @@
 <template>
-  <component :is="as" class="block overflow-x-auto rounded bg-surface-ink px-3 py-2 font-mono text-xs text-on-brand">
+  <component :is="as" class="block overflow-x-auto rounded-[var(--rd-r-sm)] bg-surface-ink px-3 py-2 font-mono text-xs text-on-brand">
     <slot />
   </component>
 </template>

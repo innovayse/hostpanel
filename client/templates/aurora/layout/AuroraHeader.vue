@@ -1,6 +1,6 @@
 <template>
   <UiBlock :as="UiBlockTag.Header" class="relative border-b border-line font-aurora">
-    <UiContainer class="flex flex-wrap items-center justify-between gap-x-6 gap-y-4 py-[18px]">
+    <UiBlock class="mx-auto flex w-full max-w-[1600px] flex-nowrap items-center justify-between gap-x-6 px-4 py-[18px] sm:px-6 lg:px-8">
       <UiLink
         :to="localePath(SITE_HOME_PATH)"
         tone="inherit"
@@ -21,8 +21,7 @@
         :as="UiStackTag.Nav"
         direction="row"
         align="center"
-        wrap
-        class="hidden min-w-0 flex-auto gap-x-[26px] gap-y-3 text-[15px] xl:flex"
+        class="hidden min-w-0 flex-auto gap-x-[26px] whitespace-nowrap text-[15px] min-[1600px]:flex"
       >
         <UiLink
           v-for="link in navLinks"
@@ -43,7 +42,7 @@
         never pushes the page sideways. Below the sm breakpoint the two pickers move to the menu panel: with
         them the bar needs more than a 390px phone and broke onto a second row under the logo.
       -->
-      <UiStack direction="row" align="center" wrap justify="end" gap="xs" class="min-w-0 max-w-full" data-testid="header-controls">
+      <UiStack direction="row" align="center" justify="end" gap="xs" class="min-w-0 max-w-full max-sm:flex-wrap sm:shrink-0" data-testid="header-controls">
         <UiBlock class="hidden sm:contents" data-testid="header-pickers">
           <UiLanguageSwitcher :trigger-class="PICKER_CONTROL" />
           <UiCurrencySwitcher :trigger-class="PICKER_CONTROL" />
@@ -109,19 +108,19 @@
           :aria-label="t('aurora.nav.menu')"
           :aria-expanded="menuOpen"
           data-testid="nav-menu-toggle"
-          :class="[ICON_CONTROL, 'xl:hidden']"
+          :class="[ICON_CONTROL, 'min-[1600px]:hidden']"
           @click="menuOpen = !menuOpen"
         >
           <Icon name="lucide:menu" class="h-[19px] w-[19px]" />
         </UiButton>
       </UiStack>
-    </UiContainer>
+    </UiBlock>
   </UiBlock>
 
   <UiBlock
     v-if="menuOpen"
     data-testid="nav-mobile-menu"
-    class="relative z-30 border-b border-line bg-panel font-aurora xl:hidden"
+    class="relative z-30 border-b border-line bg-panel font-aurora min-[1600px]:hidden"
   >
     <UiContainer class="pb-5 pt-3">
       <UiStack :as="UiStackTag.Nav" gap="none">

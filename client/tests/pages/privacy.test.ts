@@ -40,7 +40,7 @@ describe('pages/privacy', () => {
     const markers = wrapper.findAll('[data-testid="legal-section-marker"]')
     expect(markers).toHaveLength(10)
     expect(markers[0]?.find('[data-icon="mdi:database"]').exists()).toBe(true)
-    expect(markers[8]?.find('[data-icon="mdi:pencil"]').exists()).toBe(true)
+    expect(markers[9]?.find('[data-icon="mdi:pencil"]').exists()).toBe(true)
   })
 
   it('lists five entries under collection and four under rights', async () => {

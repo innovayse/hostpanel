@@ -70,7 +70,8 @@ const ALLOWED_BY_FILE: Record<string, string[]> = {
   'pages/tickets/new.vue': ['max-w-3xl'],
   'pages/payment/result.vue': ['max-w-md'],
   'templates/aurora/layout/AuroraFooter.vue': ['max-w-[140px]'],
-  'templates/aurora/layout/AuroraHeader.vue': ['max-w-[140px]'],
+  // The logo is capped; the header row is wider than the page container on purpose, so its links, pickers and buttons fit on one row.
+  'templates/aurora/layout/AuroraHeader.vue': ['max-w-[140px]', 'max-w-[1600px]'],
   // The empty-cart card and the order steps of the checkout, the error and empty cards of the hosting list.
   'templates/classic/pages/ClassicCheckout.vue': ['max-w-xl'],
   'templates/classic/pages/ClassicHosting.vue': ['max-w-lg'],

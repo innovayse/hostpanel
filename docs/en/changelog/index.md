@@ -16,6 +16,7 @@ What changed in each release, in short. The full list, with every fix, is in [CH
 
 **Fixed**
 
+- On phones every table shows its rows as cards, each value with its label.
 - On phones, card links, the dashboard domain search and dialog buttons are easier to tap, and cards use tighter padding.
 - Row menus (such as "…" on an invoice) are no longer cut off by the table.
 - Scrollbars no longer show arrow buttons.

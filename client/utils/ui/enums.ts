@@ -129,6 +129,24 @@ export enum UiTableDensity {
   Roomy = 'roomy',
 }
 
+/**
+ * Role of a table cell when its row is drawn as a card on a phone (UiTable below `sm`). A cell with no role
+ * becomes a "label: value" line, the label taken from its column header; UiTable gives the first cell of a row
+ * the title role, a cell holding only a badge the badge role and a cell under an empty header the actions role.
+ */
+export enum UiTableCellPhone {
+  /** The card heading, top left. */
+  Title = 'title',
+  /** A status badge, top right next to the heading. */
+  Badge = 'badge',
+  /** Row actions (menu, buttons), in the card footer. */
+  Actions = 'actions',
+  /** A "label: value" line (the default). */
+  Field = 'field',
+  /** Left out of the card. */
+  Hidden = 'hidden',
+}
+
 /** Horizontal text alignment of a table cell. */
 export enum UiAlign {
   /** Start-aligned. */

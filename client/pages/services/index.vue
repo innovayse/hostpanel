@@ -104,40 +104,48 @@
         </UiReveal>
       </TransitionGroup>
 
-      <!-- Rows: the same services as a compact table that rises in row by row. -->
-      <UiCard v-else padding="none" class="overflow-hidden" data-testid="services-list">
-        <UiBlock class="hidden grid-cols-[minmax(0,2fr)_minmax(0,1fr)_minmax(0,1fr)_minmax(0,1fr)_auto] gap-4 border-b border-border bg-surface-inset px-5 py-2.5 text-xs font-semibold uppercase tracking-wider text-text-muted md:grid">
-          <UiBlock as="span">{{ $t('rdService.list.colService') }}</UiBlock>
-          <UiBlock as="span">{{ $t('client.services.status') }}</UiBlock>
-          <UiBlock as="span">{{ $t('client.services.nextDue') }}</UiBlock>
-          <UiBlock as="span" class="text-right">{{ $t('client.services.amount') }}</UiBlock>
-          <UiBlock as="span" class="w-4" aria-hidden="true" />
-        </UiBlock>
-        <UiBlock class="divide-y divide-border" role="list">
-          <UiReveal v-for="(service, index) in visibleServices" :key="service.id" :step="Math.min(index, 8)" role="listitem">
-            <NuxtLink
-              :to="serviceTarget(service)"
-              class="group grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 gap-y-1 px-5 py-3.5 transition-colors duration-fast hover:bg-surface-hover md:grid-cols-[minmax(0,2fr)_minmax(0,1fr)_minmax(0,1fr)_minmax(0,1fr)_auto]"
-              :data-testid="`services-row-${service.id}`"
-            >
+      <!-- Rows: the same services as a compact table; on a phone UiTable draws each row as a card. -->
+      <UiTable v-else :columns="5" data-testid="services-list">
+        <template #head>
+          <UiTableHead>
+            <UiTableRow :hoverable="false">
+              <UiTableTh>{{ $t('rdService.list.colService') }}</UiTableTh>
+              <UiTableTh>{{ $t('client.services.status') }}</UiTableTh>
+              <UiTableTh>{{ $t('client.services.nextDue') }}</UiTableTh>
+              <UiTableTh align="right">{{ $t('client.services.amount') }}</UiTableTh>
+              <UiTableTh class="w-10" />
+            </UiTableRow>
+          </UiTableHead>
+        </template>
+        <UiTableBody>
+          <UiTableRow
+            v-for="service in visibleServices"
+            :key="service.id"
+            :to="serviceTarget(service)"
+            group
+            :data-testid="`services-row-${service.id}`"
+          >
+            <UiTableTd>
               <UiBlock as="span" class="flex min-w-0 items-center gap-3">
                 <UiLiveDot :tone="rowTone(service)" :live="isLive(service)" />
                 <UiBlock as="span" class="min-w-0">
-                  <UiBlock as="span" class="block truncate text-sm font-semibold text-text-primary group-hover:text-text-accent">{{ service.productName }}</UiBlock>
-                  <UiBlock as="span" class="block truncate font-mono text-xs text-text-muted">{{ service.domain || $t('client.dashboard.noDomain') }}</UiBlock>
+                  <UiBlock as="span" class="block truncate text-sm font-semibold text-rd-text group-hover:text-rd-accent">{{ service.productName }}</UiBlock>
+                  <UiBlock as="span" class="block truncate font-mono text-xs font-normal text-rd-muted">{{ service.domain || $t('client.dashboard.noDomain') }}</UiBlock>
                 </UiBlock>
               </UiBlock>
-              <UiBlock as="span" class="justify-self-end md:justify-self-start">
-                <UiBadge v-if="serviceAwaitsSetup(service)" variant="info" size="sm" rounded>{{ $t('client.dashboard.needsSetup') }}</UiBadge>
-                <ClientStatusBadge v-else :status="service.status" />
-              </UiBlock>
-              <UiBlock as="span" class="text-xs tabular-nums text-text-secondary md:text-sm">{{ formatDate(service.nextRenewalAt) }}</UiBlock>
-              <UiBlock as="span" class="text-right text-sm font-semibold tabular-nums text-text-primary">{{ formatCurrency(service.price, clientCurrency) }}</UiBlock>
-              <ChevronRight :size="16" :stroke-width="2" class="hidden text-text-muted transition-transform duration-fast group-hover:translate-x-0.5 md:block" />
-            </NuxtLink>
-          </UiReveal>
-        </UiBlock>
-      </UiCard>
+            </UiTableTd>
+            <UiTableTd phone="badge">
+              <UiBadge v-if="serviceAwaitsSetup(service)" variant="info" size="sm" rounded>{{ $t('client.dashboard.needsSetup') }}</UiBadge>
+              <ClientStatusBadge v-else :status="service.status" />
+            </UiTableTd>
+            <UiTableTd class="tabular-nums text-rd-muted">{{ formatDate(service.nextRenewalAt) }}</UiTableTd>
+            <UiTableTd align="right" class="font-semibold tabular-nums text-rd-text">{{ formatCurrency(service.price, clientCurrency) }}</UiTableTd>
+            <UiTableTd phone="hidden" align="right">
+              <ChevronRight :size="16" :stroke-width="2" class="inline-block text-rd-muted transition-transform duration-fast group-hover:translate-x-0.5" aria-hidden="true" />
+            </UiTableTd>
+          </UiTableRow>
+        </UiTableBody>
+      </UiTable>
     </template>
   </UiStack>
 </template>

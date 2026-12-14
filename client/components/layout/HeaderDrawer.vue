@@ -89,6 +89,8 @@
       <UiStack direction="row" align="center" class="px-3" gap="sm">
         <UiLanguageSwitcher layout="responsive" class="min-w-0 flex-1" />
         <UiCurrencySwitcher placement="top" class="shrink-0" :trigger-class="`items-center justify-between gap-2 px-3 ${HEADER_CONTROL}`" />
+        <UiThemeToggle variant="bare" size="lg" :class="[HEADER_CONTROL, 'shrink-0 sm:hidden']" />
+        <LayoutCartButton class="shrink-0 sm:hidden" @click="close" />
       </UiStack>
     </UiStack>
 
@@ -146,6 +148,7 @@
  */
 import { storeToRefs } from 'pinia'
 import { LogOut } from 'lucide-vue-next'
+import LayoutCartButton from '~/components/layout/CartButton.vue'
 import type { HeaderNavItem } from '~/types/headernavitem'
 import { useAuthStore } from '~/stores/auth'
 import { HEADER_CONTROL, HEADER_NAV_ACTIVE, HEADER_NAV_IDLE } from '~/utils/headerControl'

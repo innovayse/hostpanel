@@ -27,12 +27,11 @@ const LOCALE_META: Record<AppLocale, { name: string, language: string }> = {
  * @param code The locale code, which is also its folder name.
  * @returns Every `.json` file in `locales/<code>/`.
  */
-function localeFiles(code: AppLocale): string[] {
-  return readdirSync(fileURLToPath(new URL(`./locales/${code}`, import.meta.url)))
+const localeFiles = (code: AppLocale): string[] =>
+  readdirSync(fileURLToPath(new URL(`./locales/${code}`, import.meta.url)))
     .filter(file => file.endsWith('.json'))
     .sort()
     .map(file => `${code}/${file}`)
-}
 
 export default defineNuxtConfig({
   /**

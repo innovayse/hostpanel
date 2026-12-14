@@ -14,6 +14,7 @@
       "total": "All invoices",
       "emptyHint": "Invoices appear here as soon as you order a service or a domain."
     },
+    "services": { "eyebrow": "Services" },
     "invoice": { "amountDue": "Amount due" },
     "domains": {
       "eyebrow": "Domains",

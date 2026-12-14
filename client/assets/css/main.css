@@ -54,14 +54,24 @@
     background: rgba(255, 255, 255, 0.25);
   }
 
-  /* Firefox */
-  * {
-    scrollbar-width: thin;
-    scrollbar-color: rgba(15, 23, 42, 0.25) transparent;
+  /* No step arrows at either end of a bar. */
+  ::-webkit-scrollbar-button {
+    display: none;
   }
 
-  .dark * {
-    scrollbar-color: rgba(255, 255, 255, 0.15) transparent;
+  /*
+   * Firefox only. Chromium 121+ lets `scrollbar-width`/`scrollbar-color` override the rules above and then draws its
+   * native bar with step arrows, so the standard properties apply only where the ::-webkit-scrollbar ones do not.
+   */
+  @supports not selector(::-webkit-scrollbar) {
+    * {
+      scrollbar-width: thin;
+      scrollbar-color: rgba(15, 23, 42, 0.25) transparent;
+    }
+
+    .dark * {
+      scrollbar-color: rgba(255, 255, 255, 0.15) transparent;
+    }
   }
 }
 

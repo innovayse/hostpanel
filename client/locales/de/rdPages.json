@@ -14,6 +14,7 @@
       "total": "Alle Rechnungen",
       "emptyHint": "Rechnungen erscheinen hier, sobald Sie einen Dienst oder eine Domain bestellen."
     },
+    "services": { "eyebrow": "Dienste" },
     "invoice": { "amountDue": "Fälliger Betrag" },
     "domains": {
       "eyebrow": "Domains",

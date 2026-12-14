@@ -1,72 +1,41 @@
 <template>
-  <div ref="wrapperRef" class="relative" data-testid="language-switcher">
-    <!-- Trigger: always in the dropdown layout, from xl up in the responsive one -->
+  <div data-testid="language-switcher">
+    <!-- One trigger everywhere: the active flag and code, a full-width row with the language name in a stretched layout. -->
     <button
       type="button"
       data-testid="language-switcher-trigger"
       :aria-label="$t('ui.language')"
+      aria-haspopup="dialog"
       :aria-expanded="isOpen"
       :class="triggerClasses"
-      @click="isOpen = !isOpen"
+      @click="isOpen = true"
     >
       <NuxtImg :src="flagOf(currentLocale.code)" :alt="currentLocale.name" width="20" height="20" class="w-5 h-5 flex-shrink-0" />
+      <span v-if="isStretched" class="flex-1 truncate text-left text-sm font-medium text-text-primary">{{ currentLocale.name }}</span>
       <span class="text-sm font-medium text-text-primary">{{ currentLocale.code.toUpperCase() }}</span>
-      <ChevronDown :size="14" :stroke-width="2" class="text-text-muted transition-transform duration-200" :class="isOpen ? 'rotate-180' : ''" />
+      <Languages :size="14" :stroke-width="2" class="text-text-muted" aria-hidden="true" />
     </button>
 
-    <!-- Cards: the responsive layout below xl -->
-    <div v-if="isResponsive" class="xl:hidden grid grid-cols-3 gap-1.5 sm:gap-2">
-      <button
-        v-for="loc in availableLocales"
-        :key="loc.code"
-        type="button"
-        :data-testid="`language-card-${loc.code}`"
-        :class="[
-          'flex flex-row items-center justify-center gap-2 px-3 sm:px-4 py-2.5 sm:py-3 rounded-lg transition-all duration-100',
-          FOCUS_RING,
-          locale === loc.code
-            ? 'bg-primary-500/20 ring-2 ring-primary-500 shadow-lg shadow-primary-500/30'
-            : 'bg-surface-inset hover:bg-surface-active border border-border'
-        ]"
-        @click="switchLanguage(loc.code)"
-      >
-        <NuxtImg :src="flagOf(loc.code)" :alt="loc.name" width="32" height="32" class="w-6 h-6 sm:w-7 sm:h-7 flex-shrink-0" />
-        <span class="text-sm sm:text-base font-bold text-text-primary whitespace-nowrap">{{ loc.code.toUpperCase() }}</span>
-      </button>
-    </div>
-
-    <!-- Menu -->
-    <Transition
-      enter-active-class="transition duration-150 ease-out"
-      enter-from-class="opacity-0 scale-95"
-      enter-to-class="opacity-100 scale-100"
-      leave-active-class="transition duration-100 ease-in"
-      leave-from-class="opacity-100 scale-100"
-      leave-to-class="opacity-0 scale-95"
-    >
-      <div
-        v-if="isOpen"
-        role="menu"
-        :class="menuClasses"
-      >
+    <!-- The choice: a centred card on every screen, short enough that a full-screen sheet would only waste the phone. -->
+    <UiDialog v-model="isOpen" :title="$t('ui.language')" :size="UiPanelSize.Sm" :sheet="false">
+      <div class="grid grid-cols-1 gap-2 sm:grid-cols-2" role="listbox" :aria-label="$t('ui.language')" data-testid="language-options">
         <button
           v-for="loc in availableLocales"
           :key="loc.code"
           type="button"
-          role="menuitem"
+          role="option"
+          :aria-selected="locale === loc.code"
           :data-testid="`language-option-${loc.code}`"
-          class="w-full flex items-center gap-3 px-4 py-2.5 text-sm transition-colors duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary-500"
-          :class="locale === loc.code
-            ? 'bg-primary-500/15 text-text-accent font-medium'
-            : 'text-text-secondary hover:bg-surface-hover hover:text-text-primary'"
+          :class="optionClasses(loc.code)"
           @click="switchLanguage(loc.code)"
         >
-          <NuxtImg :src="flagOf(loc.code)" :alt="loc.name" width="20" height="20" class="w-5 h-5 flex-shrink-0" />
-          <span class="flex-1 text-left">{{ loc.name }}</span>
-          <Check v-if="locale === loc.code" :size="14" :stroke-width="2.5" class="text-text-accent flex-shrink-0" />
+          <NuxtImg :src="flagOf(loc.code)" :alt="loc.name" width="24" height="24" class="w-6 h-6 flex-shrink-0" />
+          <span class="min-w-0 flex-1 truncate text-left">{{ loc.name }}</span>
+          <span class="text-xs font-semibold text-text-muted">{{ loc.code.toUpperCase() }}</span>
+          <Check v-if="locale === loc.code" :size="16" :stroke-width="2.5" class="text-text-accent flex-shrink-0" />
         </button>
       </div>
-    </Transition>
+    </UiDialog>
   </div>
 </template>
 
@@ -74,36 +43,28 @@
 /**
  * LanguageSwitcher (`UiLanguageSwitcher`): the one language picker of the portal.
  *
- * Two layouts share one implementation: `dropdown` is a trigger with a menu, and `responsive` is
- * the same dropdown from `xl` up with a row of flag cards below it (used in the mobile menu).
- * Switching reloads the page on the localised path so SSR and third-party widgets such as the
- * live-chat SDK re-initialise in the new language.
+ * A single trigger (the active flag and code) opens a dialog listing every language, on every screen; there is no
+ * dropdown and no row of cards. In the `responsive` layout (the mobile menus) the trigger is a full-width row that
+ * also names the language. Switching reloads the page on the localised path so SSR and third-party widgets such as
+ * the live-chat SDK re-initialise in the new language.
  */
 import { computed, ref } from 'vue'
-import { ChevronDown, Check } from 'lucide-vue-next'
-import { onClickOutside } from '@vueuse/core'
+import { Check, Languages } from 'lucide-vue-next'
 import { AppLocale } from '~/types/applocale'
-import { UiLanguageLayout, UiMenuAlign, UiPlacement } from '~/utils/ui/enums'
-import { menuAlignClasses } from '~/utils/ui/menuAlign'
+import { UiLanguageLayout, UiPanelSize } from '~/utils/ui/enums'
 import { FOCUS_RING, PICKER_TRIGGER } from '~/utils/ui/tones'
 
 /** Props of LanguageSwitcher. */
 interface Props {
-  /** Whether the menu opens below or above the trigger. */
-  placement?: `${UiPlacement}`
-  /** `dropdown` always, or `responsive` (dropdown from xl, cards below). */
+  /** `dropdown`: a compact trigger; `responsive`: a full-width trigger row for the mobile menus. */
   layout?: `${UiLanguageLayout}`
-  /** Edge of the trigger the menu lines up with: `end` (default) for the right end of a header. */
-  align?: `${UiMenuAlign}`
   /** Replaces the default tinted frame of the trigger (shape, spacing and colours); focus and display stay. */
   triggerClass?: string
 }
 
 /** Props of the component with their defaults applied. */
 const props = withDefaults(defineProps<Props>(), {
-  placement: UiPlacement.Bottom,
   layout: UiLanguageLayout.Dropdown,
-  align: UiMenuAlign.End,
   triggerClass: undefined,
 })
 
@@ -124,18 +85,11 @@ const switchLocalePath = useSwitchLocalePath()
 /** Router used for in-app navigation on the server path. */
 const router = useRouter()
 
-/** Whether the menu is showing. */
+/** Whether the dialog is showing. */
 const isOpen = ref(false)
 
-/** The root element, used to detect outside clicks. */
-const wrapperRef = ref<HTMLElement | null>(null)
-
-onClickOutside(wrapperRef, () => {
-  isOpen.value = false
-})
-
-/** Whether the card row is part of this switcher. */
-const isResponsive = computed(() => props.layout === UiLanguageLayout.Responsive)
+/** Whether the trigger is the full-width row of the mobile menus. */
+const isStretched = computed(() => props.layout === UiLanguageLayout.Responsive)
 
 /** Every locale the portal offers. */
 const availableLocales = computed(() => locales.value)
@@ -147,18 +101,25 @@ const currentLocale = computed(() =>
 
 /** Class list of the trigger. */
 const triggerClasses = computed(() => [
+  'flex',
   props.triggerClass ?? `items-center gap-2 px-3 py-2 rounded-lg ${PICKER_TRIGGER}`,
+  isStretched.value ? 'w-full min-h-11' : '',
   FOCUS_RING,
-  isResponsive.value ? 'hidden xl:flex' : 'flex',
 ].join(' '))
 
-/** Class list of the menu panel. */
-const menuClasses = computed(() => [
-  menuAlignClasses(props.align),
-  'w-44 rounded-xl border border-border-strong bg-ui-popover shadow-elevation-popover overflow-hidden py-1 z-50',
-  isResponsive.value ? 'hidden xl:block' : '',
-  props.placement === UiPlacement.Top ? 'bottom-full mb-2' : 'top-full mt-2',
-].join(' '))
+/**
+ * Class list of one language in the dialog: framed in the brand colour when it is the active one.
+ *
+ * @param code Locale code of the option.
+ * @returns The classes.
+ */
+const optionClasses = (code: string): string => [
+  'flex min-h-11 w-full items-center gap-3 rounded-control border px-3 py-2.5 text-sm transition-colors duration-150',
+  FOCUS_RING,
+  locale.value === code
+    ? 'border-primary-500/50 bg-primary-500/10 font-medium text-text-accent'
+    : 'border-border bg-surface-inset text-text-secondary hover:border-border-strong hover:bg-surface-hover hover:text-text-primary',
+].join(' ')
 
 /**
  * Flag image for a locale code.
@@ -174,6 +135,11 @@ const flagOf = (code: string): string => FLAGS[code as AppLocale] ?? '/flags/un.
  * @param code Locale code to switch to.
  */
 const switchLanguage = async (code: string): Promise<void> => {
+  isOpen.value = false
+  if (code === locale.value) {
+    return
+  }
+
   const path = switchLocalePath(code as AppLocale)
 
   // A hard reload keeps SSR and third-party widgets (the live-chat SDK) consistent with the new language.
@@ -182,7 +148,5 @@ const switchLanguage = async (code: string): Promise<void> => {
   } else {
     await router.push(path)
   }
-
-  isOpen.value = false
 }
 </script>

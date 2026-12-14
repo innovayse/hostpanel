@@ -16,7 +16,7 @@ Hostpanel-ը մատակարարվում է անգլերեն, ռուսերեն, �
 | Մաս | Ճանապարհ | Բեռնում է |
 |-----|----------|-----------|
 | Ադմինի վահանակ | `admin/src/locales/<lang>/<area>.json` | `admin/src/locales/messages.ts` |
-| Հաճախորդի պորտալ | `client/locales/<lang>/<module>.json` | `client/plugins/i18n.ts` (`MODULES` ցանկ) |
+| Հաճախորդի պորտալ | `client/locales/<lang>/<module>.json` | `client/nuxt.config.ts` (`i18n.locales[].files`, թղթապանակի բոլոր ֆայլերը) |
 | API-ի սխալների հաղորդագրություններ | `backend/src/Innovayse.Hostpanel.Application/Resources/ErrorMessages.resx` (en)՝ `ErrorMessages.ru.resx` / `ErrorMessages.hy.resx` ֆայլերի հետ | Լեզուն կարդացվում է `X-Language` հարցման վերնագրից, `Accept-Language`-ը չի օգտագործվում։ Անհայտ կամ բացակայող արժեքի դեպքում օգտագործվում է `en`։ |
 | API-ի վավերացման հաղորդագրություններ | `ApplicationValidationMessages*.resx` `Application/Resources/` պանակում և `ValidationMessages*.resx` `Shared/Resources/` պանակում | Նույնը, ինչ վերևում․ `X-Language` վերնագիր, պահուստային լեզուն՝ `en`։ |
 | Նամակների ձևանմուշներ | Խմբագրվում են լեզվով ադմինի վահանակում, ոչ թե ֆայլերում | |
@@ -26,7 +26,7 @@ Hostpanel-ը մատակարարվում է անգլերեն, ռուսերեն, �
 
 **Ադմինի վահանակ։** Ֆայլի անունը բանալու առաջին հատվածն է։ `nav.json` ֆայլը պարունակում է `nav.*` բանալիները, որոնք օգտագործվում են որպես `t('nav.dashboard')`։ Յուրաքանչյուր ոլորտ ունի իր ֆայլը՝ `billing.json`, `clients.json`, `servers.json` և այլն։
 
-**Հաճախորդի պորտալ։** Բանալիները ներդրված են մոդուլների ֆայլերում և գործարկման ժամանակ `client/plugins/i18n.ts`-ով միավորվում են մեկ հավաքածուի մեջ։
+**Հաճախորդի պորտալ։** Բանալիները ներդրված են մոդուլների ֆայլերում և i18n մոդուլը դրանք միավորում է մեկ հավաքածուի մեջ ամեն լեզվի համար. `client/locales/<lang>/`-ի յուրաքանչյուր JSON ֆայլ build-ի ժամանակ նշվում է `client/nuxt.config.ts`-ում և բեռնվում է միայն այն ժամանակ, երբ այդ լեզուն օգտագործվում է։
 
 **API։** Բանալին սխալի կոդն է, օրինակ՝ `SIGN_IN_UNAUTHORIZED`։
 

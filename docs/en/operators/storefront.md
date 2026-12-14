@@ -71,8 +71,8 @@ Two rules make templates safe to swap:
   returns markup; the page above it owns fetching, SEO and business logic. That
   keeps both designs on one code path and one set of head tags.
 - **Copy lives in i18n** under a top-level key named for the template
-  (`aurora.hero.title`), registered in the `modules` array of
-  `client/plugins/i18n.ts`. Locale files are not auto-discovered.
+  (`aurora.hero.title`), in its own file `client/locales/<lang>/aurora.json`. Every
+  JSON file under `client/locales/<lang>/` is picked up at build; no list to register in.
 
 `aurora` follows the first rule throughout, with one exception: its
 `pages/Checkout.vue` still carries the ordering flow, because splitting a working

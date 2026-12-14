@@ -21,7 +21,7 @@ import {
   WHY_FEATURES,
 } from '~/templates/nova/content'
 
-/** The locales the portal ships; plugins/i18n.ts loads every one of them. */
+/** The locales the portal ships; nuxt.config.ts lists the files of each. */
 const LOCALES = APP_LOCALES
 
 /**

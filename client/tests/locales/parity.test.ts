@@ -10,7 +10,7 @@ import { describe, expect, it } from 'vitest'
 import { APP_LOCALES } from '~/constants/appLocales'
 import { AppLocale } from '~/types/applocale'
 
-/** The languages the portal ships; plugins/i18n.ts loads all of them. */
+/** The languages the portal ships; nuxt.config.ts lists the files of each. */
 const LOCALES = APP_LOCALES
 
 /** The locale directory every other language is compared with. */

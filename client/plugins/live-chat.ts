@@ -60,7 +60,7 @@ export default defineNuxtPlugin({
     const { get } = usePortalSettings()
     // The module's own instance: useI18n() needs a component setup context, which a
     // plugin does not have. Typed by hand because the object-form plugin does not narrow
-    // `$i18n` the way the destructured `({ $i18n })` signature in plugins/i18n.ts does.
+    // `$i18n` the way a destructured `({ $i18n })` setup signature does.
     const { locale } = nuxtApp.$i18n as I18nLocale
 
     /** True when the operator selected a supported chat provider. */

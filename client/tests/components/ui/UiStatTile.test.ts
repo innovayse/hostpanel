@@ -13,7 +13,7 @@ describe('UiStatTile', () => {
 
     expect(wrapper.text()).toContain('Active services')
     expect(wrapper.find('[data-testid="ui-stat-tile-value"]').text()).toBe('12')
-    expect(wrapper.classes()).toContain('rounded-2xl')
+    expect(wrapper.classes()).toContain('rounded-[var(--rd-r-lg)]')
   })
 
   it('shows no icon badge or hint without them', () => {
@@ -27,13 +27,13 @@ describe('UiStatTile', () => {
     const wrapper = mountWithKit(UiStatTile, { props: { label: 'x', value: 1, icon: Users, tone: UiTone.Success } })
 
     expect(wrapper.find('svg').exists()).toBe(true)
-    expect(wrapper.html()).toContain('bg-tint-green')
+    expect(wrapper.html()).toContain('bg-rd-ok/12')
   })
 
   it.each([
-    [UiStatTrend.Up, 'text-status-green'],
-    [UiStatTrend.Down, 'text-status-red'],
-    [UiStatTrend.Flat, 'text-text-muted'],
+    [UiStatTrend.Up, 'text-rd-ok'],
+    [UiStatTrend.Down, 'text-rd-bad'],
+    [UiStatTrend.Flat, 'text-rd-faint'],
   ])('colours the %s hint with %s', (trend, expected) => {
     const wrapper = mountWithKit(UiStatTile, { props: { label: 'x', value: 1, hint: '+4%', trend } })
 

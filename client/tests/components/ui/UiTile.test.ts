@@ -52,9 +52,9 @@ describe('UiTile', () => {
   })
 
   it.each([
-    [UiTone.Success, 'bg-tint-green'],
-    [UiTone.Danger, 'bg-tint-red'],
-    [UiTone.Primary, 'bg-primary-500/10'],
+    [UiTone.Success, 'bg-rd-ok/12'],
+    [UiTone.Danger, 'bg-rd-bad/12'],
+    [UiTone.Primary, 'bg-rd-accent-soft'],
   ])('paints the %s tone with %s', (tone, expected) => {
     const wrapper = mountWithKit(UiTile, { props: { icon: IconStub, tone } })
 

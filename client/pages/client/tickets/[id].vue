@@ -3,9 +3,9 @@
     <UiBackLink :to="CLIENT_TICKETS_PATH" :label="$t('client.tickets.backTo')" testid="ticket-back" />
 
     <UiStack v-if="pending">
-      <UiSkeleton shape="block" class="h-32 !rounded-panel" />
-      <UiSkeleton shape="block" class="h-28 w-3/4 self-end !rounded-panel" />
-      <UiSkeleton shape="block" class="h-28 w-3/4 !rounded-panel" />
+      <UiSkeleton shape="block" class="h-32 !rounded-[var(--rd-r-lg)]" />
+      <UiSkeleton shape="block" class="h-28 w-3/4 self-end !rounded-[var(--rd-r-lg)]" />
+      <UiSkeleton shape="block" class="h-28 w-3/4 !rounded-[var(--rd-r-lg)]" />
     </UiStack>
 
     <UiCard v-else-if="error || !ticket" class="animate-rise">
@@ -21,7 +21,7 @@
       <UiHeroFrame data-testid="ticket-header">
         <UiStack direction="row" justify="between" align="start" wrap gap="md">
           <UiStack direction="row" align="center" class="min-w-0">
-            <UiTile :icon="MessageSquare" size="xl" class="rounded-card bg-gradient-brand text-on-brand shadow-glow-primary" />
+            <UiTile :icon="MessageSquare" size="xl" class="rounded-[var(--rd-r-lg)] bg-gradient-brand text-on-brand shadow-glow-primary" />
             <UiStack gap="xs" class="min-w-0">
               <UiHeading :level="1" size="section" class="break-words font-display tracking-tight">{{ ticket.subject }}</UiHeading>
               <UiStack direction="row" align="center" gap="sm" wrap>
@@ -68,7 +68,7 @@
         </UiBadge>
       </UiBlock>
 
-      <UiCard v-if="ticket.status !== TicketStatus.Closed" class="sticky bottom-4 z-10 border-primary-500/20 shadow-elevation-overlay animate-rise">
+      <UiCard v-if="ticket.status !== TicketStatus.Closed" class="sticky bottom-4 z-10 border-rd-accent/20 shadow-[var(--rd-shadow-3)] animate-rise">
         <UiStack direction="row" align="center" gap="sm" class="mb-3">
           <UiTile :icon="Reply" :tone="UiTone.Primary" size="md" />
           <UiHeading :level="2" size="subsection">{{ $t('client.tickets.addReply') }}</UiHeading>
@@ -99,7 +99,7 @@
 
       <UiCard v-else padding="sm" class="border-dashed" data-testid="ticket-closed-notice">
         <UiStack direction="row" align="center" justify="center" gap="sm" wrap>
-          <Lock :size="16" :stroke-width="2" class="text-text-muted" aria-hidden="true" />
+          <Lock :size="16" :stroke-width="2" class="text-rd-muted" aria-hidden="true" />
           <UiText size="sm" tone="subtle" class="text-center">
             {{ $t('client.tickets.closedNotice') }}
             <UiLink tone="primary" data-testid="ticket-new-link" :to="CLIENT_TICKET_NEW_PATH" :underline="false">{{ $t('client.tickets.create') }}</UiLink>

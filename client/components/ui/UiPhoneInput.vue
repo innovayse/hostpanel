@@ -1,8 +1,8 @@
 <template>
   <div class="w-full">
-    <label v-if="label" :for="inputId" class="block text-sm font-medium text-text-primary mb-2">
+    <label v-if="label" :for="inputId" class="block text-sm font-medium text-rd-text mb-2">
       {{ label }}
-      <span v-if="required" class="text-text-accent">*</span>
+      <span v-if="required" class="text-rd-accent">*</span>
     </label>
 
     <!-- Row: the country picker (which anchors its panel to this row) and the national number -->
@@ -34,13 +34,13 @@
           v-if="error"
           :size="20"
           :stroke-width="2"
-          class="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-status-red"
+          class="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-rd-bad"
         />
       </div>
     </div>
 
-    <p v-if="error" class="mt-2 text-sm text-status-red">{{ error }}</p>
-    <p v-else-if="hint" class="mt-2 text-sm text-text-muted">{{ hint }}</p>
+    <p v-if="error" class="mt-2 text-sm text-rd-bad">{{ error }}</p>
+    <p v-else-if="hint" class="mt-2 text-sm text-rd-faint">{{ hint }}</p>
   </div>
 </template>
 
@@ -119,7 +119,7 @@ let lastEmitted: string | undefined
 /** Class list of the number input: the kit's field frame at the standard size. */
 const inputClasses = computed(() => [
   fieldStateClasses({ error: Boolean(props.error), disabled: props.disabled }),
-  'placeholder:text-text-muted',
+  'placeholder:text-rd-faint',
   CONTROL_SIZE_CLASSES[UiSize.Md],
   props.error ? 'pr-10' : '',
 ].filter(Boolean).join(' '))

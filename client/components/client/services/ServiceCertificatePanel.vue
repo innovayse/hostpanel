@@ -95,7 +95,7 @@
             v-for="(step, index) in certificate.validationSteps"
             :key="`${index}:${step.name ?? ''}:${step.method ?? ''}`"
             gap="xs"
-            class="min-w-0 rounded-xl border border-border p-4"
+            class="min-w-0 rounded-xl border border-rd-line p-4"
             data-testid="service-certificate-step"
           >
             <UiStack direction="row" wrap gap="sm" align="center" justify="between">

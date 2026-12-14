@@ -37,7 +37,7 @@ const props = withDefaults(defineProps<Props>(), {
 
 /** Class list of the frame wrapper. */
 const frameClasses = computed(() => [
-  'relative w-full min-w-0 overflow-hidden rounded-xl border border-border bg-surface-row sm:rounded-2xl',
+  'relative w-full min-w-0 overflow-hidden rounded-[var(--rd-r-lg)] border border-rd-line bg-rd-surface-2',
   EMBED_HEIGHT_CLASSES[props.height as UiEmbedHeight],
 ].join(' '))
 </script>

@@ -25,9 +25,9 @@ const props = withDefaults(defineProps<Props>(), {
 
 /** Class list of the root element. */
 const classes = computed(() => [
-  'ui-accent-panel relative flex flex-col h-full p-6 rounded-2xl border-2 transition-all duration-300 hover:-translate-y-2',
+  'ui-accent-panel relative flex flex-col h-full p-6 rounded-[var(--rd-r-lg)] border-2 transition-all duration-300 ease-[var(--rd-ease)] hover:-translate-y-2',
   props.highlighted
     ? `md:scale-105 shadow-[0_0_50px_color-mix(in_srgb,var(--accent)_21%,transparent)] ${ACCENT_CLASSES.border} ${ACCENT_CLASSES.tint}`
-    : 'border-border bg-surface-card',
+    : 'border-rd-line bg-rd-surface shadow-[var(--rd-shadow-1)]',
 ].join(' '))
 </script>

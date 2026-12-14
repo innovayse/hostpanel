@@ -2,8 +2,8 @@
   <UiCard class="rounded-panel" data-testid="credit-add-form">
     <UiForm :error="error" @submit="submit">
       <UiStack gap="md">
-        <UiStack direction="row" align="center" gap="sm" class="rounded-control border border-border bg-surface-row px-3 py-2">
-          <Info :size="16" :stroke-width="2" class="shrink-0 text-text-accent" aria-hidden="true" />
+        <UiStack direction="row" align="center" gap="sm" class="rounded-control border border-rd-line bg-rd-surface-2 px-3 py-2">
+          <Info :size="16" :stroke-width="2" class="shrink-0 text-rd-accent" aria-hidden="true" />
           <UiText size="sm" tone="muted" data-testid="credit-add-limits">
             {{ $t('client.credit.add.limits', { min: money(minimum), max: money(maximum) }) }}
           </UiText>

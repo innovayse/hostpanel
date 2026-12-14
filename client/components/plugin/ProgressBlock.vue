@@ -9,7 +9,7 @@
   <UiCard v-else padding="none" class="plugin-progress px-4 py-3">
     <UiBlock class="mb-2 flex items-baseline justify-between gap-3">
       <UiText :as="UiTextTag.Span" size="sm" weight="medium" class="min-w-0 truncate">{{ block.label }}</UiText>
-      <UiText :as="UiTextTag.Span" size="sm" weight="semibold" :class="['shrink-0 tabular-nums', complete ? 'text-status-green' : 'text-text-accent']" aria-hidden="true">{{ rounded }}%</UiText>
+      <UiText :as="UiTextTag.Span" size="sm" weight="semibold" :class="['shrink-0 tabular-nums', complete ? 'text-rd-ok' : 'text-rd-accent']" aria-hidden="true">{{ rounded }}%</UiText>
     </UiBlock>
     <!-- The bar is the kit's; the moving sheen over it says the work goes on until it is full. -->
     <UiBlock class="relative">

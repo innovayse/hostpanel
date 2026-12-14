@@ -20,32 +20,32 @@
       :aria-checked="selected"
       :disabled="disabled"
       :data-testid="testid"
-      class="ui-radio relative before:absolute before:-inset-3 flex-shrink-0 w-5 h-5 rounded-full border-2 transition-all duration-150 flex items-center justify-center"
+      class="ui-radio relative before:absolute before:-inset-3 flex-shrink-0 w-5 h-5 rounded-full border-2 transition-all duration-150 ease-[var(--rd-ease)] flex items-center justify-center"
       :class="[
         FOCUS_RING,
         selected
-          ? 'ui-radio-on border-text-accent bg-transparent'
-          : 'bg-transparent border-border-control hover:border-text-accent',
+          ? 'ui-radio-on border-rd-accent bg-rd-accent-soft'
+          : 'bg-rd-surface-2 border-rd-line-strong hover:border-rd-accent-edge',
         disabled ? 'cursor-not-allowed' : 'cursor-pointer',
       ]"
       @click="choose"
     >
       <span
         v-if="selected"
-        class="ui-radio-dot w-2.5 h-2.5 rounded-full bg-text-accent"
+        class="ui-radio-dot w-2.5 h-2.5 rounded-full bg-rd-accent"
       />
     </button>
 
     <label
       v-if="label || $slots.default"
       :for="inputId"
-      class="text-sm text-text-secondary leading-snug select-none"
-      :class="disabled ? 'cursor-not-allowed' : 'cursor-pointer hover:text-text-primary'"
+      class="text-sm text-rd-muted leading-snug select-none"
+      :class="disabled ? 'cursor-not-allowed' : 'cursor-pointer hover:text-rd-text'"
       @click.prevent="choose"
     >
       {{ label }}
       <slot />
-      <span v-if="description" class="block text-text-muted text-xs mt-0.5 font-normal">{{ description }}</span>
+      <span v-if="description" class="block text-rd-faint text-xs mt-0.5 font-normal">{{ description }}</span>
     </label>
   </div>
 </template>

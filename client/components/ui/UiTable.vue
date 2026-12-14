@@ -1,7 +1,7 @@
 <template>
-  <div :class="['overflow-hidden', !flush && 'rounded-2xl border border-border bg-ui-surface']">
+  <div :class="['overflow-hidden', !flush && 'rounded-[var(--rd-r-lg)] border border-rd-line bg-rd-surface shadow-[var(--rd-shadow-1)]']">
     <div
-      :class="scrollable ? 'overflow-x-auto focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary-500' : undefined"
+      :class="scrollable ? 'overflow-x-auto focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-rd-accent/40' : undefined"
       :tabindex="scrollable && label ? 0 : undefined"
       :role="scrollable && label ? 'region' : undefined"
       :aria-label="scrollable ? label : undefined"

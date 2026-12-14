@@ -11,7 +11,7 @@
         @update:model-value="emit('update:modelValue', $event)"
       >
         <template #prefix>
-          <Search :size="20" :stroke-width="2" class="text-text-muted transition-colors duration-300 group-focus-within:text-text-accent" />
+          <Search :size="20" :stroke-width="2" class="text-rd-muted transition-colors duration-300 group-focus-within:text-rd-accent" />
         </template>
       </UiInput>
 
@@ -33,7 +33,7 @@
         variant="bare"
         type="submit"
         size="lg"
-        class="rd-btn-brand shrink-0 !rounded-xl px-5 font-semibold"
+        class="rd-btn-brand shrink-0 rounded-[var(--rd-r)] px-5 font-semibold"
         :data-testid="`${testid}-submit`"
       >
         <Search :size="16" :stroke-width="2.2" class="sm:mr-2" />
@@ -90,9 +90,9 @@ const { t } = useI18n()
  * frame reads as the field.
  */
 const FRAME_CLASSES = [
-  'group relative w-full rounded-2xl border border-border bg-ui-surface p-1.5 shadow-elevation-card',
-  'transition duration-300 hover:border-border-strong',
-  'focus-within:-translate-y-0.5 focus-within:border-primary-500/60 focus-within:shadow-glow-primary focus-within:ring-4 focus-within:ring-primary-500/15',
+  'group relative w-full rounded-[var(--rd-r-lg)] border border-rd-line bg-rd-surface p-1.5 shadow-[var(--rd-shadow-1)]',
+  'transition duration-300 hover:border-rd-line-strong',
+  'focus-within:-translate-y-0.5 focus-within:border-rd-accent/60 focus-within:shadow-glow-primary focus-within:ring-4 focus-within:ring-rd-accent/15',
   '[&_input]:border-transparent [&_input]:bg-transparent [&_input]:shadow-none',
   '[&_input:focus-visible]:ring-0 [&_input:focus-visible]:ring-offset-0 [&_input:focus-visible]:border-transparent',
 ].join(' ')

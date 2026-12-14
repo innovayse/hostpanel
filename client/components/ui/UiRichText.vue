@@ -24,7 +24,7 @@ export default defineComponent({
   setup(props) {
     return () => h(
       props.as,
-      { 'data-testid': 'ui-rich-text', class: 'text-text-secondary leading-relaxed break-words' },
+      { 'data-testid': 'ui-rich-text', class: 'text-rd-muted leading-relaxed break-words' },
       parseRichText(props.html).map((node) => renderRichNode(node, TAG_CLASSES)),
     )
   },

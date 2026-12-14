@@ -3,12 +3,12 @@
     <slot name="header" />
     <h3
       v-if="title"
-      class="text-sm font-semibold text-text-muted uppercase tracking-wider mb-5"
+      class="text-sm font-semibold text-rd-faint uppercase tracking-wider mb-5"
     >
       {{ title }}
     </h3>
     <slot />
-    <div v-if="$slots.footer" class="border-t border-border pt-4 mt-4">
+    <div v-if="$slots.footer" class="border-t border-rd-line pt-4 mt-4">
       <slot name="footer" />
     </div>
   </div>
@@ -56,12 +56,12 @@ const PADDING_CLASSES: Record<UiCardPadding, string> = {
 const cardClasses = computed(() => {
   // A bare card paints nothing, so a screen with its own palette sets surface and border colour.
   const base = props.tone === UiCardTone.Bare
-    ? 'ui-card rounded-2xl border'
+    ? 'ui-card rounded-[var(--rd-r-lg)] border'
     // A whisper of shadow lifts the white card off the light page; the dark page has no room
     // for a shadow, so there the hairline alone carries the edge.
-    : 'ui-card rounded-2xl bg-ui-surface border border-border shadow-elevation-card'
+    : 'ui-card rounded-[var(--rd-r-lg)] bg-rd-surface border border-rd-line shadow-[var(--rd-shadow-1)]'
   const hoverClass = props.hover && props.tone !== UiCardTone.Bare
-    ? 'transition-colors duration-200 hover:border-border-strong'
+    ? 'transition-colors duration-200 ease-[var(--rd-ease)] hover:border-rd-line-strong'
     : ''
   return [base, PADDING_CLASSES[props.padding as UiCardPadding], hoverClass].filter(Boolean).join(' ')
 })

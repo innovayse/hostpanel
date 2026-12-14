@@ -16,7 +16,7 @@
       size="sm"
       :loading="running"
       :disabled="running || body === null"
-      class="transition duration-base ease-out hover:-translate-y-0.5 hover:shadow-elevation-hover motion-reduce:hover:translate-y-0"
+      class="transition duration-base ease-out hover:-translate-y-0.5 hover:shadow-[var(--rd-shadow-2)] motion-reduce:hover:translate-y-0"
       data-testid="plugin-action-button"
       @click="start"
     >

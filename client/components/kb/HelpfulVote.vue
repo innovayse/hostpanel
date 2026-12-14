@@ -1,6 +1,6 @@
 <template>
   <UiCard tone="bare" padding="lg" class="rd-card relative overflow-hidden" data-testid="kb-helpful">
-    <UiDecor class="-right-16 -top-16 h-40 w-40 rounded-full bg-primary-500/10 blur-3xl" />
+    <UiDecor class="-right-16 -top-16 h-40 w-40 rounded-full bg-rd-accent/10 blur-3xl" />
     <Transition mode="out-in" enter-active-class="rd-pop" leave-active-class="transition-opacity duration-150" leave-to-class="opacity-0">
       <UiStack v-if="!modelValue" key="ask" direction="row" wrap justify="between" align="center" gap="md" class="relative">
         <UiStack gap="none">
@@ -12,7 +12,7 @@
             <ThumbsUp :size="16" :stroke-width="2" class="mr-2" />
             {{ t('kb.yes') }}
           </UiButton>
-          <UiButton variant="ghost" pill class="border border-border" data-testid="kb-vote-no" @click="emit('update:modelValue', KbVote.No)">
+          <UiButton variant="ghost" pill class="border border-rd-line" data-testid="kb-vote-no" @click="emit('update:modelValue', KbVote.No)">
             <ThumbsDown :size="16" :stroke-width="2" class="mr-2" />
             {{ t('kb.no') }}
           </UiButton>

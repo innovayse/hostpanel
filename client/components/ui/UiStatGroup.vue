@@ -49,7 +49,7 @@ interface Props {
 const props = withDefaults(defineProps<Props>(), {
   valueClass: '',
   labelClass: 'opacity-70',
-  dividerClass: 'border-border',
+  dividerClass: 'border-rd-line',
 })
 
 /** Column count from `sm` up; literal classes so Tailwind emits them. */

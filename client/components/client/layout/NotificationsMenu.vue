@@ -12,10 +12,10 @@
       >
         <UiBlock as="span"
           v-if="items.length"
-          class="absolute right-2 top-2 h-2 w-2 rounded-full bg-status-red ring-2 ring-rd-bg"
+          class="absolute right-2 top-2 h-2 w-2 rounded-full bg-rd-bad ring-2 ring-rd-bg"
           aria-hidden="true"
         >
-          <UiBlock as="span" class="absolute inset-0 animate-ping rounded-full bg-status-red motion-reduce:hidden" />
+          <UiBlock as="span" class="absolute inset-0 animate-ping rounded-full bg-rd-bad motion-reduce:hidden" />
         </UiBlock>
       </UiIconButton>
     </template>
@@ -23,7 +23,7 @@
     <template #default="{ close }">
       <UiText :as="UiTextTag.P" size="inherit" tone="inherit" weight="semibold" class="px-2 pb-2 pt-1 text-xs uppercase tracking-[0.06em] text-rd-faint">{{ $t('rdShell.topbar.notifications') }}</UiText>
       <UiBlock v-if="!items.length" class="flex flex-col items-center gap-2 px-3 py-6 text-center" data-testid="client-notifications-empty">
-        <UiBlock as="span" class="grid h-10 w-10 place-items-center rounded-full bg-tint-green text-status-green" aria-hidden="true">
+        <UiBlock as="span" class="grid h-10 w-10 place-items-center rounded-full bg-rd-ok/12 text-rd-ok" aria-hidden="true">
           <CheckCheck :size="18" :stroke-width="2" />
         </UiBlock>
         <UiText :as="UiTextTag.P" size="sm" tone="inherit" class="text-rd-muted">{{ $t('rdShell.topbar.noNotifications') }}</UiText>

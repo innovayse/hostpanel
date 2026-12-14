@@ -61,13 +61,13 @@ describe('UiConfirmDialog', () => {
   it('uses a red confirm button for the danger variant', () => {
     const wrapper = mountDialog({ variant: UiConfirmVariant.Danger })
 
-    expect(wrapper.find('[data-testid="ui-confirm-confirm"]').classes()).toContain('bg-status-red-fill')
+    expect(wrapper.find('[data-testid="ui-confirm-confirm"]').classes()).toContain('bg-rd-bad')
   })
 
   it('uses the primary confirm button otherwise', () => {
     const wrapper = mountDialog({ variant: UiConfirmVariant.Warning })
 
-    expect(wrapper.find('[data-testid="ui-confirm-confirm"]').classes()).toContain('bg-primary-700')
+    expect(wrapper.find('[data-testid="ui-confirm-confirm"]').classes()).toContain('rd-btn-brand')
   })
 
   it('disables the confirm button while loading', () => {
@@ -89,7 +89,7 @@ describe('UiConfirmDialog', () => {
   it('stays a centred card on a phone instead of a full-screen sheet', () => {
     const wrapper = mountDialog()
 
-    expect(wrapper.find('[role="dialog"]').classes()).toContain('rounded-xl')
+    expect(wrapper.find('[role="dialog"]').classes()).toContain('rounded-[var(--rd-r-lg)]')
     expect(wrapper.find('[role="dialog"]').classes()).not.toContain('h-dvh')
   })
 })

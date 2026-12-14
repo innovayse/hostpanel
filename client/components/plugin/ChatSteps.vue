@@ -63,18 +63,18 @@ const STEP_ICONS: Readonly<Record<PluginChatStepState, Component | null>> = {
 
 /** The round mark of each state, light and dark. */
 const MARK_CLASSES: Readonly<Record<PluginChatStepState, string>> = {
-  [PluginChatStepState.Running]: 'animate-spin border-2 border-primary-500/20 border-t-primary-500 motion-reduce:animate-none',
-  [PluginChatStepState.Done]: 'plugin-step-pop bg-tint-green text-status-green',
-  [PluginChatStepState.Failed]: 'plugin-step-pop bg-tint-red text-status-red',
-  [PluginChatStepState.Stopped]: 'bg-surface-hover text-text-muted',
+  [PluginChatStepState.Running]: 'animate-spin border-2 border-rd-accent/20 border-t-rd-accent motion-reduce:animate-none',
+  [PluginChatStepState.Done]: 'plugin-step-pop bg-rd-ok/12 text-rd-ok',
+  [PluginChatStepState.Failed]: 'plugin-step-pop bg-rd-bad/12 text-rd-bad',
+  [PluginChatStepState.Stopped]: 'bg-rd-surface-3 text-rd-faint',
 }
 
 /** The label colour of each state: the running step stands out. */
 const LABEL_CLASSES: Readonly<Record<PluginChatStepState, string>> = {
-  [PluginChatStepState.Running]: 'font-medium text-text-primary',
-  [PluginChatStepState.Done]: 'text-text-secondary',
-  [PluginChatStepState.Failed]: 'font-medium text-status-red',
-  [PluginChatStepState.Stopped]: 'text-text-muted',
+  [PluginChatStepState.Running]: 'font-medium text-rd-text',
+  [PluginChatStepState.Done]: 'text-rd-muted',
+  [PluginChatStepState.Failed]: 'font-medium text-rd-bad',
+  [PluginChatStepState.Stopped]: 'text-rd-faint',
 }
 
 /** The row of each state. */

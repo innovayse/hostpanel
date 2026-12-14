@@ -433,9 +433,9 @@ export enum UiMenuAlign {
 
 /** Layout of the language switcher. */
 export enum UiLanguageLayout {
-  /** A trigger with a dropdown menu. */
+  /** A compact trigger that opens the language dialog. */
   Dropdown = 'dropdown',
-  /** Dropdown from `xl` up, a row of flag cards below. */
+  /** A full-width trigger row naming the language, for the mobile menus; it opens the same dialog. */
   Responsive = 'responsive',
 }
 

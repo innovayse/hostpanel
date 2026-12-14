@@ -1,20 +1,20 @@
 <template>
   <div class="w-full">
-    <label v-if="label" :for="inputId" class="block text-sm font-medium text-text-primary mb-2">
+    <label v-if="label" :for="inputId" class="block text-sm font-medium text-rd-text mb-2">
       {{ label }}
-      <span v-if="required" class="text-text-accent">*</span>
+      <span v-if="required" class="text-rd-accent">*</span>
     </label>
 
     <div class="relative">
       <!-- Prefix slot (e.g. search icon) -->
-      <div v-if="$slots.prefix" class="absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none text-text-muted">
+      <div v-if="$slots.prefix" class="absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none text-rd-faint">
         <slot name="prefix" />
       </div>
 
       <Icon
         v-else-if="icon"
         :name="icon"
-        class="absolute left-3 top-1/2 -translate-y-1/2 text-text-muted pointer-events-none"
+        class="absolute left-3 top-1/2 -translate-y-1/2 text-rd-faint pointer-events-none"
       />
 
       <input
@@ -51,12 +51,12 @@
         v-else-if="error"
         :size="20"
         :stroke-width="2"
-        class="absolute right-3 top-1/2 -translate-y-1/2 text-status-red"
+        class="absolute right-3 top-1/2 -translate-y-1/2 text-rd-bad"
       />
     </div>
 
-    <p v-if="error" class="mt-2 text-sm text-status-red">{{ error }}</p>
-    <p v-else-if="hint" class="mt-2 text-sm text-text-muted">{{ hint }}</p>
+    <p v-if="error" class="mt-2 text-sm text-rd-bad">{{ error }}</p>
+    <p v-else-if="hint" class="mt-2 text-sm text-rd-faint">{{ hint }}</p>
   </div>
 </template>
 
@@ -153,7 +153,7 @@ const resolvedType = computed(() =>
 )
 
 /** Class list of the password reveal button: muted icon, one hover step, the kit focus ring. */
-const toggleClasses = `absolute right-3 top-1/2 -translate-y-1/2 rounded text-text-muted hover:text-text-primary transition-colors ${FOCUS_RING}`
+const toggleClasses = `absolute right-3 top-1/2 -translate-y-1/2 rounded-[var(--rd-r-sm)] text-rd-faint hover:text-rd-text transition-colors ${FOCUS_RING}`
 
 /** Class list of the `<input>`. */
 const inputClasses = computed(() => {
@@ -163,7 +163,7 @@ const inputClasses = computed(() => {
   const rightPadding = (isPassword.value || props.error) ? 'pr-10' : ''
   return [
     fieldStateClasses({ error: Boolean(props.error), disabled: props.disabled }),
-    'placeholder:text-text-muted',
+    'placeholder:text-rd-faint',
     CONTROL_SIZE_CLASSES[props.size as UiSize],
     iconPadding,
     rightPadding,

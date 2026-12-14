@@ -6,8 +6,8 @@
       <component :is="icon" :size="18" :stroke-width="2" />
     </span>
     <div class="min-w-0 flex-1">
-      <p class="text-sm font-semibold text-text-primary">{{ title }}</p>
-      <p v-if="$slots.default" class="mt-0.5 text-sm text-text-muted"><slot /></p>
+      <p class="text-sm font-semibold text-rd-text">{{ title }}</p>
+      <p v-if="$slots.default" class="mt-0.5 text-sm text-rd-muted"><slot /></p>
       <div v-if="$slots.action" class="mt-3">
         <slot name="action" />
       </div>
@@ -48,18 +48,18 @@ const props = withDefaults(defineProps<Props>(), {
 
 /** Edge colour per tone; the brand one is the operator's gradient. */
 const EDGE_CLASSES: Record<UiTone, string> = {
-  [UiTone.Default]: 'bg-border-strong',
+  [UiTone.Default]: 'bg-rd-line-strong',
   [UiTone.Primary]: 'bg-gradient-brand',
   [UiTone.Secondary]: 'bg-accent-secondary',
-  [UiTone.Success]: 'bg-status-green',
-  [UiTone.Warning]: 'bg-status-yellow',
-  [UiTone.Danger]: 'bg-status-red',
-  [UiTone.Info]: 'bg-status-blue',
+  [UiTone.Success]: 'bg-rd-ok',
+  [UiTone.Warning]: 'bg-rd-warn',
+  [UiTone.Danger]: 'bg-rd-bad',
+  [UiTone.Info]: 'bg-rd-info',
 }
 
 /** Frame of the card: the kit surface, lifted a little on hover. */
-const frameClasses = 'relative flex items-start gap-3.5 overflow-hidden rounded-card border border-border bg-ui-surface p-4 shadow-elevation-card '
-  + 'transition duration-base ease-out hover:-translate-y-0.5 hover:shadow-elevation-hover'
+const frameClasses = 'relative flex items-start gap-3.5 overflow-hidden rounded-[var(--rd-r-lg)] border border-rd-line bg-rd-surface p-4 shadow-[var(--rd-shadow-1)] '
+  + 'transition duration-base ease-[var(--rd-ease)] hover:-translate-y-0.5 hover:shadow-[var(--rd-shadow-2)]'
 
 /** The leading edge bar in the tone's colour. */
 const edgeClasses = computed(() => `absolute inset-y-0 left-0 w-[3px] ${EDGE_CLASSES[props.tone as UiTone]}`)
@@ -67,6 +67,6 @@ const edgeClasses = computed(() => `absolute inset-y-0 left-0 w-[3px] ${EDGE_CLA
 /** The icon tile: the brand gradient for `primary`, the tone's tint otherwise. */
 const tileClasses = computed(() => {
   const look = props.tone === UiTone.Primary ? 'bg-gradient-brand text-on-brand shadow-glow-primary' : ICON_TONE_CLASSES[props.tone as UiTone]
-  return `flex h-10 w-10 shrink-0 items-center justify-center rounded-control ${look}`
+  return `flex h-10 w-10 shrink-0 items-center justify-center rounded-[var(--rd-r)] ${look}`
 })
 </script>

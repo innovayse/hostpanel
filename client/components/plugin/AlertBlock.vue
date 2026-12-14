@@ -1,5 +1,5 @@
 <template>
-  <UiAlert :variant="variant" :title="block.title" :live="false" class="animate-rise shadow-elevation-card" data-testid="plugin-alert">{{ block.text }}</UiAlert>
+  <UiAlert :variant="variant" :title="block.title" :live="false" class="animate-rise shadow-[var(--rd-shadow-1)]" data-testid="plugin-alert">{{ block.text }}</UiAlert>
 </template>
 
 <script setup lang="ts">

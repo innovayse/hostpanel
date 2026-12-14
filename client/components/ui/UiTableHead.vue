@@ -1,5 +1,5 @@
 <template>
-  <thead class="bg-surface-row border-b border-border">
+  <thead class="bg-rd-surface-2 border-b border-rd-line">
     <slot />
   </thead>
 </template>

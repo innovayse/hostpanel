@@ -1,12 +1,27 @@
 <template>
   <UiStack gap="lg">
-    <UiPageHeader :title="$t('client.services.title')" :description="$t('client.services.subtitle')" :icon="Server" class="!mb-0" />
+    <UiPageHeroBand
+      :title="$t('client.services.title')"
+      :description="$t('client.services.subtitle')"
+      :eyebrow="$t('rdPages.services.eyebrow')"
+      :icon="Server"
+      :actions="headerActions"
+    >
+      <UiHeroMetric
+        v-for="stat in stats"
+        :key="stat.key"
+        :label="stat.label"
+        :value="stat.value"
+        :icon="stat.icon"
+        :tone="stat.tone"
+        :pulse="stat.pulse"
+        :loading="store.servicesLoading"
+        :testid="`services-metric-${stat.key}`"
+      />
+    </UiPageHeroBand>
 
-    <!-- Loading: the stat strip and the cards in the shape they will take. -->
+    <!-- Loading: the filters and the cards in the shape they will take (the hero counters shimmer on their own). -->
     <UiBlock v-if="store.servicesLoading" class="flex flex-col gap-6" role="status" :aria-label="$t('ui.loading')" data-testid="services-loading">
-      <UiBlock class="grid grid-cols-2 gap-4 lg:grid-cols-4">
-        <UiSkeleton v-for="i in 4" :key="`stat-${i}`" shape="block" class="h-24" />
-      </UiBlock>
       <UiSkeleton shape="block" class="h-11" />
       <UiBlock class="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
         <UiSkeleton v-for="i in 6" :key="`card-${i}`" shape="block" class="h-44" />
@@ -39,29 +54,6 @@
       <UiAlert v-if="management.upgradedTrialId !== null" variant="success" data-testid="services-trial-upgraded">
         {{ $t('client.services.trial.success') }}
       </UiAlert>
-
-      <!-- The strip of counters; each one filters the list when clicked. -->
-      <UiBlock class="grid grid-cols-2 gap-4 lg:grid-cols-4" data-testid="services-stats">
-        <UiReveal v-for="(stat, index) in stats" :key="stat.key" :step="index">
-          <UiButton
-            variant="bare"
-            :class="statClasses(stat)"
-            :aria-pressed="filter === stat.filter"
-            :data-testid="`services-stat-${stat.key}`"
-            @click="filter = stat.filter"
-          >
-            <UiBlock as="span" :class="['grid h-10 w-10 shrink-0 place-items-center rounded-control', stat.tile]">
-              <component :is="stat.icon" :size="18" :stroke-width="2" />
-            </UiBlock>
-            <UiBlock as="span" class="min-w-0 text-left">
-              <UiBlock as="span" class="block text-xs font-semibold uppercase tracking-wider text-text-muted">{{ stat.label }}</UiBlock>
-              <UiBlock as="span" class="block font-display text-2xl font-bold tracking-tight text-text-primary">
-                <UiCountUp :value="stat.value" :decimals="0" />
-              </UiBlock>
-            </UiBlock>
-          </UiButton>
-        </UiReveal>
-      </UiBlock>
 
       <!-- Filters: status chips, a search over name, domain and server, and the choice of cards or rows. -->
       <UiBlock class="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between" data-testid="services-filters">
@@ -152,8 +144,8 @@
 
 <script setup lang="ts">
 /**
- * Service list: a strip of counters (all, live, needing attention, ended) that count up and filter the
- * list when clicked, status chips with counts, a search over name, domain and server, and the services as cards (the
+ * Service list: the page hero band with its counters (all, live, needing attention, ended) and the order action,
+ * status chips with counts that filter the list, a search over name, domain and server, and the services as cards (the
  * same card the dashboard draws) or as compact rows, rising in one after another, plus a banner when some services
  * still need setup. Loading, missing-profile, failure, empty and "nothing matches" states each have their own look;
  * the list and its loading and failure state come from the client store.
@@ -167,6 +159,7 @@ import { serviceAwaitsSetup } from '~/utils/serviceSetup'
 import { SITE_HOSTING_PATH } from '~/constants/siteRoutes'
 import { clientServicePath, clientServiceSetupPath } from '~/constants/clientRoutes'
 import type { ChipTab } from '~/types/chiptab'
+import type { UiHeaderAction } from '~/types/uiheaderaction'
 import type { ClientService } from '~/types/clientservice'
 import { ServiceStatus } from '~/types/servicestatus'
 import { statusTone } from '~/utils/clientStatus'
@@ -196,7 +189,7 @@ enum ListView {
   Rows = 'rows',
 }
 
-/** One counter of the strip. */
+/** One counter of the hero band. */
 interface Stat {
   /** Stable key, also the suffix of its `data-testid`. */
   key: string
@@ -206,10 +199,10 @@ interface Stat {
   value: number
   /** Lucide icon. */
   icon: Component
-  /** Colours of the icon tile. */
-  tile: string
-  /** The filter a click sets. */
-  filter: ListFilter
+  /** Colour of the counter. */
+  tone: `${UiTone}`
+  /** Whether the counter pulses: something there wants the reader. */
+  pulse: boolean
 }
 
 /** The two ways to draw the list, with their icons and labels. */
@@ -283,12 +276,17 @@ const counts = computed<Record<ListFilter, number>>(() => {
   return result
 })
 
-/** The counters of the strip. */
+/** The counters of the hero band. */
 const stats = computed<Stat[]>(() => [
-  { key: 'all', label: t('rdService.list.statAll'), value: counts.value[ListFilter.All], icon: Server, tile: 'bg-gradient-brand text-on-brand shadow-glow-primary', filter: ListFilter.All },
-  { key: 'active', label: t('rdService.list.statActive'), value: counts.value[ListFilter.Active], icon: Zap, tile: 'bg-tint-green text-status-green', filter: ListFilter.Active },
-  { key: 'attention', label: t('rdService.list.statAttention'), value: counts.value[ListFilter.Attention], icon: AlertTriangle, tile: 'bg-tint-yellow text-status-yellow', filter: ListFilter.Attention },
-  { key: 'ended', label: t('rdService.list.statEnded'), value: counts.value[ListFilter.Ended], icon: Archive, tile: 'bg-surface-inset text-text-secondary', filter: ListFilter.Ended },
+  { key: 'all', label: t('rdService.list.statAll'), value: counts.value[ListFilter.All], icon: Server, tone: UiTone.Primary, pulse: false },
+  { key: 'active', label: t('rdService.list.statActive'), value: counts.value[ListFilter.Active], icon: Zap, tone: UiTone.Success, pulse: counts.value[ListFilter.Active] > 0 },
+  { key: 'attention', label: t('rdService.list.statAttention'), value: counts.value[ListFilter.Attention], icon: AlertTriangle, tone: counts.value[ListFilter.Attention] ? UiTone.Warning : UiTone.Default, pulse: counts.value[ListFilter.Attention] > 0 },
+  { key: 'ended', label: t('rdService.list.statEnded'), value: counts.value[ListFilter.Ended], icon: Archive, tone: UiTone.Default, pulse: false },
+])
+
+/** The action of the hero band: order a new service. */
+const headerActions = computed<UiHeaderAction[]>(() => [
+  { key: 'order', label: t('client.services.browseHosting'), icon: Plus, to: SITE_HOSTING_PATH, primary: true, testid: 'services-order' },
 ])
 
 /** The status chips, each with how many services it would show. */
@@ -312,17 +310,6 @@ const visibleServices = computed(() => {
     return [service.productName, service.domain, service.server?.name].some(value => value?.toLowerCase().includes(needle))
   })
 })
-
-/**
- * Class list of a counter: a card that lifts on hover and is framed in the brand colour while its filter is on.
- *
- * @param stat - The counter.
- * @returns The classes.
- */
-const statClasses = (stat: Stat): string => [
-  'group flex w-full !justify-start gap-3 !rounded-card border bg-ui-surface p-4 shadow-elevation-card transition duration-base ease-out hover:-translate-y-0.5 hover:shadow-elevation-hover',
-  filter.value === stat.filter ? 'border-primary-500/50 ring-1 ring-primary-500/30' : 'border-border hover:border-border-strong',
-].join(' ')
 
 /**
  * Class list of a view toggle.

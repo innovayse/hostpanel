@@ -34,11 +34,11 @@ describe('UiIconButton', () => {
   })
 
   it.each([
-    [UiIconButtonVariant.Primary, 'bg-primary-600'],
-    [UiIconButtonVariant.Danger, 'text-status-red'],
+    [UiIconButtonVariant.Primary, 'bg-rd-accent'],
+    [UiIconButtonVariant.Danger, 'text-rd-bad'],
     [UiIconButtonVariant.Ghost, 'border-transparent'],
-    [UiIconButtonVariant.Subtle, 'bg-surface-inset'],
-    [UiIconButtonVariant.Bare, 'rounded-lg'],
+    [UiIconButtonVariant.Subtle, 'bg-rd-surface-2'],
+    [UiIconButtonVariant.Bare, 'rounded-[var(--rd-r)]'],
   ])('paints the %s variant with %s', (variant, expected) => {
     const wrapper = mountWithKit(UiIconButton, { props: { label: 'x', variant } })
 

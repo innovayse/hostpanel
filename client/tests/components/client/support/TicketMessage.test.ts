@@ -26,8 +26,8 @@ describe('TicketMessage', () => {
     const staff = mountClient(TicketMessage, { props: { author: 'A', date: 'd', message: 'm', staff: true } })
     const client = mountClient(TicketMessage, { props: { author: 'A', date: 'd', message: 'm' } })
 
-    expect(staff.classes()).toContain('bg-primary-500/5')
-    expect(client.classes()).not.toContain('bg-primary-500/5')
+    expect(staff.classes()).toContain('bg-rd-accent/5')
+    expect(client.classes()).not.toContain('bg-rd-accent/5')
   })
 
   it('renders markup in the message as text, never as elements', () => {

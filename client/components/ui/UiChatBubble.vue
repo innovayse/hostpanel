@@ -1,6 +1,6 @@
 <template>
   <div :class="['flex', side === UiChatBubbleSide.Own ? 'justify-end' : 'justify-start']" data-testid="ui-chat-bubble">
-    <div :class="['max-w-[85%] whitespace-pre-line rounded-xl px-3 py-2 text-sm', SIDE_CLASSES[side]]" :data-side="side">
+    <div :class="['max-w-[85%] whitespace-pre-line rounded-[var(--rd-r)] px-3 py-2 text-sm', SIDE_CLASSES[side]]" :data-side="side">
       <slot />
     </div>
   </div>
@@ -25,8 +25,8 @@ withDefaults(defineProps<Props>(), {
 
 /** Surface and text colours per side, from the theme tokens. */
 const SIDE_CLASSES: Readonly<Record<`${UiChatBubbleSide}`, string>> = {
-  [UiChatBubbleSide.Own]: 'bg-primary-500/10 text-text-primary',
+  [UiChatBubbleSide.Own]: 'bg-rd-accent-soft text-rd-text',
   // The other side reads as the page's own text, so a long answer stays light and the reader's turns stand out.
-  [UiChatBubbleSide.Other]: 'text-text-primary',
+  [UiChatBubbleSide.Other]: 'text-rd-text',
 }
 </script>

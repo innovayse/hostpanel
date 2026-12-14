@@ -2,7 +2,7 @@
   <UiStack :gap="workspace ? 'sm' : 'lg'" :class="workspace ? 'flex-1 p-3 md:min-h-0' : ''" data-testid="plugin-page">
     <!-- While the page is read, a ghost of a workspace: a slim bar, then a conversation beside a framed preview. -->
     <UiStack v-if="store.pageLoading" :gap="workspace ? 'sm' : 'md'" class="flex-1" aria-hidden="true" data-testid="plugin-page-loading">
-      <UiSkeleton shape="block" class="h-16 rounded-panel" />
+      <UiSkeleton shape="block" class="h-16 rounded-[var(--rd-r-lg)]" />
       <UiBlock class="grid flex-1 gap-4 md:grid-cols-[minmax(340px,420px)_minmax(0,1fr)]">
         <UiCard padding="sm" class="flex min-h-80 flex-col gap-3">
           <UiSkeleton shape="block" class="ml-auto h-10 w-3/5 rounded-card" />
@@ -10,24 +10,24 @@
             <UiSkeleton shape="block" class="size-8 shrink-0 rounded-control" />
             <UiSkeleton shape="block" class="h-20 w-4/5 rounded-card" />
           </UiBlock>
-          <UiSkeleton shape="block" class="mt-auto h-24 rounded-panel" />
+          <UiSkeleton shape="block" class="mt-auto h-24 rounded-[var(--rd-r-lg)]" />
         </UiCard>
-        <UiSkeleton shape="block" class="hidden min-h-80 rounded-panel md:block" />
+        <UiSkeleton shape="block" class="hidden min-h-80 rounded-[var(--rd-r-lg)] md:block" />
       </UiBlock>
     </UiStack>
 
-    <UiCard v-else-if="store.pageNotFound" tone="bare" padding="none" class="plugin-page-state border-dashed border-border-strong bg-surface-card" data-testid="plugin-page-not-found">
+    <UiCard v-else-if="store.pageNotFound" tone="bare" padding="none" class="plugin-page-state border-dashed border-rd-line-strong bg-rd-surface" data-testid="plugin-page-not-found">
       <UiEmptyState :icon="SearchX" :title="store.pageError" :description="$t('rdPlugins.pageNotFoundHint')">
         <UiButton variant="outline" size="sm" icon="mdi:arrow-left" :to="backTarget" data-testid="plugin-page-not-found-back">{{ $t('plugins.workspaceBack') }}</UiButton>
       </UiEmptyState>
     </UiCard>
 
     <!-- Any other failed read: the API's sentence and a way to read again. -->
-    <UiCard v-else-if="!store.page" tone="bare" padding="none" class="plugin-page-state flex flex-col items-center gap-4 border-status-red/30 bg-surface-card px-6 py-12 text-center" data-testid="plugin-page-error">
-      <UiBlock as="span" class="grid size-14 place-items-center rounded-full bg-tint-red text-status-red" aria-hidden="true">
+    <UiCard v-else-if="!store.page" tone="bare" padding="none" class="plugin-page-state flex flex-col items-center gap-4 border-rd-bad/30 bg-rd-surface px-6 py-12 text-center" data-testid="plugin-page-error">
+      <UiBlock as="span" class="grid size-14 place-items-center rounded-full bg-rd-bad/12 text-rd-bad" aria-hidden="true">
         <AlertCircle :size="26" :stroke-width="1.75" />
       </UiBlock>
-      <UiText size="sm" class="max-w-[75ch] text-text-primary" role="alert">{{ store.pageError }}</UiText>
+      <UiText size="sm" class="max-w-[75ch] text-rd-text" role="alert">{{ store.pageError }}</UiText>
       <UiButton variant="outline" size="sm" icon="mdi:refresh" class="shrink-0" data-testid="plugin-page-retry" @click="refresh()">
         {{ $t('common.retry') }}
       </UiButton>

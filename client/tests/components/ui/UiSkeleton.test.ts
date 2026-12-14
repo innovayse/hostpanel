@@ -28,7 +28,7 @@ describe('UiSkeleton', () => {
   it('draws a block', () => {
     const wrapper = mountWithKit(UiSkeleton, { props: { shape: UiSkeletonShape.Block } })
 
-    expect(wrapper.classes()).toEqual(expect.arrayContaining(['rounded-xl', 'w-full']))
+    expect(wrapper.classes()).toEqual(expect.arrayContaining(['rounded-[var(--rd-r)]', 'w-full']))
   })
 
   it('draws a circle', () => {

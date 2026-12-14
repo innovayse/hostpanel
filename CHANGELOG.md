@@ -30,6 +30,7 @@ Upgrade notes, read before upgrading:
 
 - Row action menus (for example the "…" menu on an invoice) were cut off by the table that holds them. `UiPopover` now draws its panel over the page, next to the trigger, and opens upward when there is no room below.
 - Scrollbars no longer show the arrow buttons that Chromium 121+ draws at their ends.
+- Phone sizes: every client top-bar control (brand, search, bell, account, menu) is one 44px target with the same focus ring, which no longer draws an offset box; search fields, back links, view toggles, dashboard actions, chips, checkbox and radio rows, carousel dots and the header logo give a 44px target below the sm breakpoint; small fields use a 16px font on a phone so iOS does not zoom; headings, hero metrics and stat values step down a size on a phone.
 
 
 ## [0.14.1] - 2026-12-13

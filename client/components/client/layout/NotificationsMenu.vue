@@ -7,6 +7,7 @@
         variant="ghost"
         class="relative"
         :aria-expanded="open"
+        :size="UiSize.Lg"
         testid="client-notifications-trigger"
         @click="toggle"
       >
@@ -50,7 +51,7 @@
 <script lang="ts">
 import type { Component } from 'vue'
 import { Bell, CheckCheck, ChevronRight } from 'lucide-vue-next'
-import { UiTextTag } from '~/utils/ui/enums'
+import { UiSize, UiTextTag } from '~/utils/ui/enums'
 
 /** One thing that needs the person, as the top bar's bell lists it. */
 export interface ShellNotification {

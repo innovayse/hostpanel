@@ -7,7 +7,7 @@
         :aria-expanded="open"
         aria-haspopup="menu"
         data-testid="client-account-trigger"
-        class="h-11 w-11 !p-0"
+        class="h-11 w-11 !p-0 sm:h-10 sm:w-10"
         @click="toggle"
       >
         <UiAvatar :first-name="firstName" :last-name="lastName" :email="email" size="sm" />

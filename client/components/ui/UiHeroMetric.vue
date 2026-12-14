@@ -10,7 +10,7 @@
     <UiSkeleton v-if="loading" shape="block" class="mt-2 h-8 w-24" />
     <span
       v-else
-      class="mt-1 block truncate font-display text-2xl font-bold tabular-nums tracking-tight text-rd-text sm:text-[1.75rem]"
+      class="mt-1 block truncate font-display text-xl font-bold tabular-nums tracking-tight text-rd-text sm:text-2xl lg:text-[1.75rem]"
       :data-testid="testid ? `${testid}-value` : undefined"
     >
       {{ shown }}

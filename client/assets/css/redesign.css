@@ -335,6 +335,13 @@
   transform: scale(0.97);
 }
 
+/* A finger needs a 44px target: chips grow on a phone and keep the compact 36px from the sm breakpoint. */
+@media (max-width: 639.98px) {
+  .rd-chip {
+    min-height: 44px;
+  }
+}
+
 /* ── Navigation ───────────────────────────────────────────────────────────────────────────────────────── */
 
 /* The gradient bar that slides along the sidebar's edge to the active link; the sidebar writes --rd-ink-top / --rd-ink-h. */

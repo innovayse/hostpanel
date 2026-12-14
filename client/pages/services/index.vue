@@ -62,7 +62,7 @@
         </UiBlock>
         <UiBlock class="flex items-center gap-2">
           <UiSearchInput v-model="query" :placeholder="$t('rdService.list.search')" class="w-full sm:w-64" testid="services-search" />
-          <UiBlock as="span" class="inline-flex rounded-control border border-border bg-surface-inset p-0.5" role="group" :aria-label="$t('rdService.list.viewLabel')">
+          <UiBlock as="span" class="inline-flex rounded-[var(--rd-r)] border border-rd-line bg-rd-surface-2 p-0.5" role="group" :aria-label="$t('rdService.list.viewLabel')">
             <UiButton
               v-for="option in VIEW_OPTIONS"
               :key="option.value"
@@ -318,8 +318,8 @@ const visibleServices = computed(() => {
  * @returns The classes.
  */
 const viewClasses = (value: ListView): string => [
-  'h-8 w-8 !rounded-[calc(var(--radius-control)-2px)] transition-colors duration-fast',
-  view.value === value ? 'bg-ui-surface text-text-primary shadow-elevation-card' : 'text-text-muted hover:text-text-primary',
+  'h-11 w-11 sm:h-8 sm:w-8 rounded-[var(--rd-r-sm)] transition-colors duration-fast',
+  view.value === value ? 'bg-rd-surface text-rd-text shadow-[var(--rd-shadow-1)]' : 'text-rd-muted hover:text-rd-text',
 ].join(' ')
 
 /**

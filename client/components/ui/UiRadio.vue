@@ -1,5 +1,5 @@
 <template>
-  <div class="flex items-center gap-3" :class="disabled ? 'opacity-60' : ''">
+  <div class="flex min-h-11 items-center gap-3 sm:min-h-0" :class="disabled ? 'opacity-60' : ''">
     <!-- Hidden native input for form compatibility -->
     <input
       :id="inputId"

@@ -1,5 +1,5 @@
 <template>
-  <div class="flex items-start gap-3" :class="disabled ? 'opacity-60' : ''">
+  <div class="flex min-h-11 items-start gap-3 sm:min-h-0" :class="disabled ? 'opacity-60' : ''">
     <input
       :id="inputId"
       type="checkbox"

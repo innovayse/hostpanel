@@ -13,7 +13,7 @@
     <!-- Left: the brand on a phone (the sidebar carries it on desktop), then the quick search. -->
     <UiStack direction="row" align="center" gap="sm" class="min-w-0 flex-1">
       <UiBlock class="shrink-0 lg:hidden">
-        <UiLink :to="localePath(CLIENT_DASHBOARD_PATH)" tone="inherit" :underline="false" testid="client-topbar-brand" class="flex items-center gap-2">
+        <UiLink :to="localePath(CLIENT_DASHBOARD_PATH)" tone="inherit" :underline="false" testid="client-topbar-brand" class="flex min-h-11 min-w-11 items-center gap-2">
           <LogoLockup img-class="h-8 w-auto object-contain" mark-class="h-8 w-8" name-class="hidden text-lg font-bold sm:inline" />
         </UiLink>
       </UiBlock>
@@ -34,6 +34,7 @@
         :label="$t('rdShell.search.title')"
         variant="ghost"
         class="md:hidden"
+        :size="UiSize.Lg"
         testid="client-search-trigger-mobile"
         @click="$emit('openSearch')"
       />
@@ -71,6 +72,7 @@
         variant="ghost"
         class="lg:hidden"
         :aria-expanded="sidebarOpen"
+        :size="UiSize.Lg"
         testid="client-menu-toggle"
         @click="$emit('toggleSidebar')"
       />
@@ -89,7 +91,7 @@ import { CLIENT_DASHBOARD_PATH, CLIENT_ORDER_PATH } from '~/constants/clientRout
 import type { ClientNavItem } from '~/types/clientnavitem'
 import type { ShellNotification } from '~/components/client/layout/NotificationsMenu.vue'
 import LogoLockup from '~/components/LogoLockup.vue'
-import { UiStackTag, UiTextTag } from '~/utils/ui/enums'
+import { UiSize, UiStackTag, UiTextTag } from '~/utils/ui/enums'
 
 /** Props of ClientLayoutTopBar. */
 interface Props {

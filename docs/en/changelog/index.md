@@ -18,6 +18,7 @@ What changed in each release, in short. The full list, with every fix, is in [CH
 
 - Row menus (such as "…" on an invoice) are no longer cut off by the table.
 - Scrollbars no longer show arrow buttons.
+- On phones, buttons, links, fields and switches are easier to tap (44px), the top bar controls are the same size, and headings and figures fit narrow screens.
 
 **Upgrade notes**
 

@@ -1,6 +1,6 @@
 <template>
   <div
-    class="inline-flex items-center gap-1 rounded-full bg-rd-surface/35 px-1 py-0.5"
+    class="inline-flex items-center gap-3 rounded-full bg-rd-surface/35 px-1.5 py-0.5 sm:gap-1 sm:px-1"
     role="group"
     data-testid="carousel-dots"
   >
@@ -12,7 +12,7 @@
       :aria-current="index - 1 === active ? 'true' : undefined"
       :class="[
         'relative h-2 rounded-full transition-[width,background-color] duration-300 motion-reduce:transition-none',
-        'after:absolute after:-inset-x-1 after:-inset-y-2 after:content-[\'\']',
+        'after:absolute after:-inset-x-1.5 after:-inset-y-[18px] after:content-[\'\'] sm:after:-inset-x-1 sm:after:-inset-y-2',
         'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rd-accent focus-visible:ring-offset-2 focus-visible:ring-offset-rd-bg',
         index - 1 === active ? 'w-6 bg-rd-accent' : 'w-2 bg-rd-muted/45 hover:bg-rd-muted/80',
       ]"

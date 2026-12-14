@@ -10,8 +10,8 @@
 
 import { UiAlertVariant, UiSize, UiTone } from './enums'
 
-/** Focus ring used by every focusable kit control; `focus-visible` so a mouse click or a programmatic focus draws nothing. */
-export const FOCUS_RING = 'focus:outline-none focus-visible:ring-2 focus-visible:ring-rd-accent/40 focus-visible:ring-offset-2 focus-visible:ring-offset-transparent'
+/** Focus ring used by every focusable kit control: drawn on the control's own edge (no offset gap, so it never grows a box around a small icon button), and `focus-visible` so a mouse click or a programmatic focus draws nothing. */
+export const FOCUS_RING = 'focus:outline-none focus-visible:ring-2 focus-visible:ring-rd-accent/40'
 
 /** Trigger of a header picker (language, currency): a tinted brand outline with a brand-tint hover, drawn from theme tokens in light and dark. */
 export const PICKER_TRIGGER = 'border border-rd-line bg-rd-surface text-rd-text hover:border-rd-accent-edge hover:bg-rd-accent-soft transition duration-200'
@@ -89,7 +89,7 @@ export const ALERT_TONE_CLASSES: Record<UiAlertVariant, AlertToneClasses> = {
  * just below them.
  */
 export const CONTROL_SIZE_CLASSES: Record<UiSize, string> = {
-  [UiSize.Sm]: 'min-h-11 px-3 py-1.5 text-sm sm:min-h-9',
+  [UiSize.Sm]: 'min-h-11 px-3 py-1.5 text-base sm:min-h-9 sm:text-sm',
   [UiSize.Md]: 'min-h-11 px-4 py-2 text-base',
   [UiSize.Lg]: 'min-h-14 px-5 py-3 text-lg',
 }

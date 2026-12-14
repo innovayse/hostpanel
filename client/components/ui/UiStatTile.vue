@@ -3,7 +3,7 @@
     <div class="flex items-start justify-between gap-3">
       <div class="min-w-0">
         <p class="text-xs font-semibold uppercase tracking-wide text-rd-faint">{{ label }}</p>
-        <p class="mt-1 text-2xl font-bold text-rd-text truncate" data-testid="ui-stat-tile-value"><slot name="value">{{ value }}</slot></p>
+        <p class="mt-1 text-xl font-bold text-rd-text truncate sm:text-2xl" data-testid="ui-stat-tile-value"><slot name="value">{{ value }}</slot></p>
         <p v-if="hint" class="mt-1 text-xs flex items-center gap-1" :class="trendClass">
           <component :is="trendIcon" v-if="trendIcon" :size="12" :stroke-width="2.5" />
           {{ hint }}

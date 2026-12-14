@@ -9,10 +9,10 @@
     :class="trackClasses"
     @click="emit('update:modelValue', !modelValue)"
   >
-    <Loader2 v-if="loading" :size="14" :class="['absolute top-0.5 left-0.5 w-5 h-5 animate-spin', modelValue ? 'text-white' : 'text-rd-text']" />
+    <Loader2 v-if="loading" :size="14" :class="['absolute top-0.5 left-0.5 w-5 h-5 animate-spin', modelValue ? 'text-on-brand' : 'text-rd-text']" />
     <span
       v-else
-      :class="['absolute top-0.5 left-0.5 w-5 h-5 rounded-full transition-transform duration-300 ease-[var(--rd-ease)] shadow-[var(--rd-shadow-1)]', modelValue ? 'translate-x-6 bg-white' : 'translate-x-0 bg-rd-surface']"
+      :class="['absolute top-0.5 left-0.5 w-5 h-5 rounded-full transition-transform duration-300 ease-[var(--rd-ease)] shadow-[var(--rd-shadow-1)]', modelValue ? 'translate-x-6 bg-on-brand' : 'translate-x-0 bg-rd-surface']"
     />
   </button>
 </template>

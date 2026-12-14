@@ -80,7 +80,7 @@ const SEGMENT_SIZE_CLASSES: Record<UiSize, string> = {
 }
 
 /** The chosen segment: brand gradient (`rd-btn-brand`) with white text; the ring takes the same colour so it reads on the gradient. */
-const SEGMENT_ACTIVE = 'ui-segment-active rd-btn-brand text-white focus-visible:ring-white/80'
+const SEGMENT_ACTIVE = 'ui-segment-active rd-btn-brand text-on-brand focus-visible:ring-on-brand/80'
 
 /** An available segment: muted rd text that brightens on a quiet hover fill; its ring uses the rd accent. */
 const SEGMENT_IDLE = 'text-rd-muted hover:bg-rd-surface-3 hover:text-rd-text focus-visible:ring-rd-accent/40'

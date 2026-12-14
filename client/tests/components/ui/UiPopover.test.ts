@@ -88,6 +88,7 @@ describe('UiPopover', () => {
 
   it('lines the panel up with the left edge of the trigger when aligned to the start', async () => {
     vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockReturnValue({ left: 500, right: 600, top: 10, bottom: 40, width: 100, height: 30, x: 500, y: 10, toJSON: () => ({}) } as DOMRect)
+    vi.spyOn(document.documentElement, 'clientWidth', 'get').mockReturnValue(1280)
     const wrapper = mountPopover(true, 'w-72', UiMenuAlign.Start)
     await nextTick()
     await nextTick()

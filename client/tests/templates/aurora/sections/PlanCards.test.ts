@@ -110,7 +110,7 @@ describe('PlanCards', () => {
     expect(wrapper.find('[data-testid="billing-toggle"]').attributes('role')).toBe('radiogroup')
     expect(active.attributes('aria-checked')).toBe('true')
     expect(wrapper.find('[data-testid="billing-monthly"]').attributes('aria-checked')).toBe('false')
-    expect(active.classes()).toEqual(expect.arrayContaining(['rounded-full', 'bg-brand', 'text-on-brand']))
+    expect(active.classes()).toEqual(expect.arrayContaining(['rounded-full', 'rd-btn-brand', 'text-on-brand']))
     expect(active.classes()).not.toContain('rounded-lg')
   })
 

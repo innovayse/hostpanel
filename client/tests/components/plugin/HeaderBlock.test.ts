@@ -114,7 +114,7 @@ describe('PluginHeaderBlock action messages', () => {
 
     const line = wrapper.get('[data-testid="plugin-header-message"]')
     expect(line.text()).toBe('The site is building.')
-    expect(line.classes().join(' ')).toMatch(/danger|red/)
+    expect(line.classes().join(' ')).toContain('text-rd-bad')
   })
 
   it('draws a compact line from routes, with any block kind beside it', async () => {

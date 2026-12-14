@@ -26,7 +26,7 @@ describe('UiResultSkeleton', () => {
     const row = mountWithKit(UiResultSkeleton).find('[data-testid="ui-result-skeleton-row"]')
 
     expect(row.find('[data-testid="ui-result-skeleton-name"] [data-testid="ui-skeleton"]').classes()).toContain('w-3/4')
-    expect(row.find('[data-testid="ui-result-skeleton-action"] [data-testid="ui-skeleton"]').classes()).toEqual(expect.arrayContaining(['rounded-xl', 'h-[42px]']))
+    expect(row.find('[data-testid="ui-result-skeleton-action"] [data-testid="ui-skeleton"]').classes()).toEqual(expect.arrayContaining(['rounded-[var(--rd-r)]', 'h-[42px]']))
   })
 
   it('leaves out the action and uses the compact padding for the home page card', () => {

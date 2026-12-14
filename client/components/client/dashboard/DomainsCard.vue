@@ -12,7 +12,7 @@
     <template #action>
       <NuxtLink
         :to="localePath(CLIENT_DOMAINS_PATH)"
-        class="group inline-flex items-center gap-1 text-[13px] font-semibold text-rd-accent"
+        class="group rd-card-action"
         data-testid="dashboard-domains-all"
       >
         {{ $t('client.dashboard.viewAll') }}

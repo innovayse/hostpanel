@@ -9,7 +9,7 @@
           {{ hint }}
         </p>
       </div>
-      <div v-if="icon" class="w-10 h-10 rounded-[var(--rd-r)] flex items-center justify-center flex-shrink-0" :class="iconToneClass">
+      <div v-if="icon" class="w-10 h-10 sm:w-11 sm:h-11 rounded-[var(--rd-r)] flex items-center justify-center flex-shrink-0" :class="iconToneClass">
         <component :is="icon" :size="20" :stroke-width="2" />
       </div>
     </div>

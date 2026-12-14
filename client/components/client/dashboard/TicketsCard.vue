@@ -11,7 +11,7 @@
     <template #action>
       <NuxtLink
         :to="localePath(CLIENT_TICKET_NEW_PATH)"
-        class="group inline-flex items-center gap-1 text-[13px] font-semibold text-rd-accent"
+        class="group rd-card-action"
         data-testid="dashboard-ticket-new"
       >
         <Plus :size="14" :stroke-width="2.2" class="transition-transform duration-200 group-hover:rotate-90" aria-hidden="true" />

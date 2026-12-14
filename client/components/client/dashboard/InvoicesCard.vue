@@ -11,7 +11,7 @@
     <template #action>
       <NuxtLink
         :to="localePath(CLIENT_INVOICES_PATH)"
-        class="group inline-flex items-center gap-1 text-[13px] font-semibold text-rd-accent"
+        class="group rd-card-action"
         data-testid="dashboard-invoices-all"
       >
         {{ $t('client.dashboard.viewAll') }}

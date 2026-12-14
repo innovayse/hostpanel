@@ -56,7 +56,7 @@
             <slot />
           </div>
 
-          <div v-if="$slots.footer" class="flex shrink-0 flex-wrap items-center justify-end gap-3 p-4 sm:p-6 border-t border-rd-line bg-rd-surface-2">
+          <div v-if="$slots.footer" class="flex shrink-0 flex-col-reverse gap-3 p-4 sm:flex-row sm:flex-wrap sm:items-center sm:justify-end sm:p-6 border-t border-rd-line bg-rd-surface-2 [&>*]:w-full sm:[&>*]:w-auto">
             <slot name="footer" />
           </div>
         </div>

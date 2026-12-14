@@ -19,7 +19,7 @@
     </UiPageHeader>
 
     <!-- The page's headline figures: two abreast on a phone, four from the large breakpoint. -->
-    <div v-if="$slots.default" class="mt-6 grid grid-cols-2 gap-3 lg:grid-cols-4" data-testid="client-hero-metrics">
+    <div v-if="$slots.default" class="mt-4 grid grid-cols-2 gap-3 sm:mt-6 lg:grid-cols-4" data-testid="client-hero-metrics">
       <slot />
     </div>
   </UiHeroFrame>

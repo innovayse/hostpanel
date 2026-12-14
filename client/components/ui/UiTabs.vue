@@ -1,7 +1,7 @@
 <template>
   <div class="w-full">
     <div class="border-b border-rd-line">
-      <nav ref="tablist" class="-mb-px flex space-x-8 overflow-x-auto" :class="fadeClass" role="tablist" :aria-label="ariaLabel ?? $t('ui.tabs')">
+      <nav ref="tablist" class="-mb-px flex gap-6 overflow-x-auto sm:gap-8" :class="fadeClass" role="tablist" :aria-label="ariaLabel ?? $t('ui.tabs')">
         <button
           v-for="tab in tabs"
           :key="tab.value"

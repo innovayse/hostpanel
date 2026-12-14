@@ -342,6 +342,23 @@
   }
 }
 
+/* The text action in a card header ("View all", "Add funds"): accent label with an icon, and a 44px hit area on
+   a phone that does not change the row's look (the extra height is centred around the label). */
+.rd-card-action {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--rd-accent);
+}
+
+@media (max-width: 639.98px) {
+  .rd-card-action {
+    min-height: 44px;
+  }
+}
+
 /* ── Navigation ───────────────────────────────────────────────────────────────────────────────────────── */
 
 /* The gradient bar that slides along the sidebar's edge to the active link; the sidebar writes --rd-ink-top / --rd-ink-h. */

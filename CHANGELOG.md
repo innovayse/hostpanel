@@ -28,6 +28,7 @@ Upgrade notes, read before upgrading:
 
 ### Fixed
 
+- Phones: card header actions ("View all", "Add funds") and the dashboard domain search have 44px targets; cards use tighter padding on phones (`p-4`, growing at `sm` and `lg`); dialog footers stack their buttons full width; icon buttons draw 16/18/20px icons per size; icon tiles grow to 44px from `sm`.
 - Row action menus (for example the "…" menu on an invoice) were cut off by the table that holds them. `UiPopover` now draws its panel over the page, next to the trigger, and opens upward when there is no room below.
 - Scrollbars no longer show the arrow buttons that Chromium 121+ draws at their ends.
 - Phone sizes: every client top-bar control (brand, search, bell, account, menu) is one 44px target with the same focus ring, which no longer draws an offset box; search fields, back links, view toggles, dashboard actions, chips, checkbox and radio rows, carousel dots and the header logo give a 44px target below the sm breakpoint; small fields use a 16px font on a phone so iOS does not zoom; headings, hero metrics and stat values step down a size on a phone.

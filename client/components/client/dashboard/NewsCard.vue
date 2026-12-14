@@ -13,7 +13,7 @@
         external
         tone="inherit"
         :underline="false"
-        class="group inline-flex items-center gap-1 text-[13px] font-semibold text-rd-accent"
+        class="group rd-card-action"
         testid="dashboard-news-all"
       >
         {{ $t('client.dashboard.viewAll') }}

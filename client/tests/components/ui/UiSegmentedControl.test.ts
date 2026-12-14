@@ -85,10 +85,10 @@ describe('UiSegmentedControl', () => {
     const wrapper = mountControl('monthly')
     const active = wrapper.find('[data-testid="seg-monthly"]').classes()
 
-    expect(active).toEqual(expect.arrayContaining(['rounded-full', 'rd-btn-brand', 'text-white']))
+    expect(active).toEqual(expect.arrayContaining(['rounded-full', 'rd-btn-brand', 'text-on-brand']))
     expect(active).not.toContain('rounded-lg')
     expect(active.some((c) => c === 'border' || c.startsWith('border-'))).toBe(false)
-    expect(active.some((c) => c.startsWith('text-') && c !== 'text-white' && c !== 'text-center' && c !== 'text-sm')).toBe(false)
+    expect(active.some((c) => c.startsWith('text-') && c !== 'text-on-brand' && c !== 'text-center' && c !== 'text-sm')).toBe(false)
     wrapper.unmount()
   })
 

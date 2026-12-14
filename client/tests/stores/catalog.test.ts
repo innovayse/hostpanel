@@ -131,6 +131,30 @@ describe('useCatalogStore.loadProducts', () => {
     expect(store.productsFor({ gid: 1 })).toEqual([{ id: 1 }])
   })
 
+  it('never pairs one currency\'s amounts with another\'s sign: a list is kept under the currency it was priced in', async () => {
+    // A signed-in client is priced in their own currency whatever the request says: asked for USD, the API answers AMD.
+    table[PRODUCTS_ROUTE] = { body: [{ id: 1, name: 'Starter', pricing: { monthly: 1078 }, pricingCurrency: 'AMD' }] }
+    const store = useCatalogStore()
+    const currencies = useCurrencyStore()
+
+    const list = await store.loadProducts({ gid: 1 })
+
+    expect(firstQueryTo(PRODUCTS_PATH)).toEqual({ gid: '1', currency: 'USD' })
+    expect(list).toEqual([])
+    expect(store.productsFor({ gid: 1 })).toEqual([])
+    currencies.selectedCode = 'AMD'
+    expect(store.productsFor({ gid: 1 })[0]?.pricing?.monthly).toBe(1078)
+  })
+
+  it('shows no price at all while the read hangs or after it fails', async () => {
+    table[PRODUCTS_ROUTE] = refusal
+    const store = useCatalogStore()
+
+    await store.loadProducts({ gid: 1 })
+
+    expect(store.productsFor({ gid: 1 })).toEqual([])
+  })
+
   it('keeps the API sentence and an empty list when the read is refused', async () => {
     table[PRODUCTS_ROUTE] = refusal
     const store = useCatalogStore()

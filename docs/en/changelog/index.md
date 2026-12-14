@@ -24,6 +24,7 @@ What changed in each release, in short. The full list, with every fix, is in [CH
 - On phones: tables, tabs, tiles and small links are easier to read and tap, header buttons are the same size, and the locked currency tooltip points at its button.
 - A signed-in customer always sees prices with the right currency sign.
 - The aurora header stays on one row on desktop in every language.
+- Prices are always shown in the currency they were priced in; a price is never displayed with another currency's sign.
 - On phones, card links, the dashboard domain search and dialog buttons are easier to tap, and cards use tighter padding.
 - Row menus (such as "…" on an invoice) are no longer cut off by the table.
 - Scrollbars no longer show arrow buttons.

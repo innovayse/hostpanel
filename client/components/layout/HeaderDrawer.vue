@@ -109,7 +109,7 @@
       </UiButton>
 
       <!-- Signed out: the two entries the bar shows on a wide screen. -->
-      <UiStack v-else gap="sm">
+      <UiBlock v-else class="grid w-full grid-cols-2 gap-2">
         <UiButton
           variant="outline"
           size="md"
@@ -132,7 +132,7 @@
         >
           {{ t('common.getStarted') }}
         </UiButton>
-      </UiStack>
+      </UiBlock>
     </template>
   </UiDrawer>
 </template>

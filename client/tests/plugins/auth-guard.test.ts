@@ -90,7 +90,7 @@ describe('auth-guard plugin', () => {
     expect(client.user).toBeNull()
     expect(client.userLoaded).toBe(false)
     expect(authed.value).toBeNull()
-    expect(navigateToMock).toHaveBeenCalledWith('/login?redirect=%2Fclient%2Finvoices%2F7%3Ftab%3Dpay')
+    expect(navigateToMock).toHaveBeenCalledWith('/login?redirect=%2Finvoices%2F7%3Ftab%3Dpay')
   })
 
   it('stays on a public page, keeping its return path, when a sign-in is refused there', async () => {
@@ -130,6 +130,6 @@ describe('auth-guard plugin', () => {
 
     handle()
 
-    expect(navigateToMock).toHaveBeenCalledWith('/login?redirect=%2Fru%2Fclient%2Finvoices%2F7')
+    expect(navigateToMock).toHaveBeenCalledWith('/login?redirect=%2Fru%2Finvoices%2F7')
   })
 })

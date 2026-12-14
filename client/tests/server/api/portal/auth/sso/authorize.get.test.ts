@@ -130,7 +130,7 @@ describe('GET /api/portal/auth/sso/authorize', () => {
 
 
   it('falls back to the referer path when no returnTo is given', async () => {
-    const event = makeEvent({ headers: { referer: 'https://portal.test/client/tickets?x=1' } })
+    const event = makeEvent({ headers: { referer: 'https://portal.test/tickets?x=1' } })
 
     await route.default(event)
 

@@ -99,7 +99,7 @@ describe('safeReturnPath', () => {
 
 describe('loginPathWithReturn', () => {
   it('encodes the page to return to', () => {
-    expect(loginPathWithReturn('/invoices/7?x=1')).toBe('/login?redirect=%2Fclient%2Finvoices%2F7%3Fx%3D1')
+    expect(loginPathWithReturn('/invoices/7?x=1')).toBe('/login?redirect=%2Finvoices%2F7%3Fx%3D1')
   })
 
   it('is the bare sign-in path when already on a public page', () => {

@@ -61,7 +61,7 @@ describe('useStoredMethodStart', () => {
     expect(body.gatewayModuleId).toBe('card_gateway')
     expect(body.consentAccepted).toBe(true)
     expect(body.consentTextVersion).toBe(ConsentTextVersion.AccountCard)
-    expect(new URL(body.returnUrl).pathname).toBe('/en/client/account')
+    expect(new URL(body.returnUrl).pathname).toBe('/en/account')
     expect(new URL(body.returnUrl).search).toBe('?tab=payment&storedReturn=1')
     expect(browserLocation.href).toBe('https://gateway.example/save')
     expect(readPendingStoredSession()).toEqual({ gatewayModuleId: 'card_gateway', sessionId: 's1' })

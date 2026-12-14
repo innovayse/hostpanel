@@ -184,7 +184,7 @@ describe('client layout', () => {
 
     expect(useAuthStore().user).toBeNull()
 
-    for (const id of ['dashboard', 'services', 'domains', 'invoices', 'credit-notes', 'tickets', 'account']) {
+    for (const id of ['dashboard', 'services', 'my-domains', 'invoices', 'credit-notes', 'tickets', 'account']) {
       expect(wrapper.find(`[data-testid="nav-${id}"]`).exists()).toBe(true)
     }
     expect(wrapper.find('[data-testid="nav-announcements"]').exists()).toBe(true)
@@ -201,7 +201,7 @@ describe('client layout', () => {
     const wrapper = await mountLayout()
 
     expect(useClientStore().user).toBeNull()
-    for (const id of ['dashboard', 'services', 'domains', 'invoices', 'credit-notes', 'tickets', 'account']) {
+    for (const id of ['dashboard', 'services', 'my-domains', 'invoices', 'credit-notes', 'tickets', 'account']) {
       expect(wrapper.find(`[data-testid="nav-${id}"]`).exists()).toBe(true)
     }
 
@@ -393,8 +393,8 @@ describe('client layout account menu', () => {
 
     expect(wrapper.find('[data-testid="client-account-name"]').text()).toBe('Ada Lovelace')
     expect(wrapper.find('[data-testid="client-account-email"]').text()).toBe('ada@example.com')
-    expect(wrapper.find('[data-testid="client-account-link-/client/domains"]').exists()).toBe(true)
-    expect(wrapper.find('[data-testid="client-account-link-/client/invoices"]').exists()).toBe(false)
+    expect(wrapper.find('[data-testid="client-account-link-/my-domains"]').exists()).toBe(true)
+    expect(wrapper.find('[data-testid="client-account-link-/invoices"]').exists()).toBe(false)
   })
 
   it('signs out from the menu', async () => {

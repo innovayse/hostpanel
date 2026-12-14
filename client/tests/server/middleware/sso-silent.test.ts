@@ -48,7 +48,7 @@ describe('sso-silent middleware', () => {
 
     middleware.default(event)
 
-    expect(event.redirectedTo).toBe('/api/portal/auth/sso/authorize?prompt=none&returnTo=%2Fclient%2Fdashboard')
+    expect(event.redirectedTo).toBe('/api/portal/auth/sso/authorize?prompt=none&returnTo=%2Fdashboard')
     expect(event.written['sso_silent_return']).toBeUndefined()
     expect(event.written['sso_silent_tried']).toMatchObject({ value: '1', options: { httpOnly: true, maxAge: 30, secure: true } })
   })

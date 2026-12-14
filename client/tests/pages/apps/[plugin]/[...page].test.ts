@@ -49,7 +49,7 @@ const INDEX = {
  * @returns True for a page read of the test plugin.
  */
 const isPageRead = (request: StubRequest): boolean =>
-  request.method === 'GET' && /^\/api\/portal\/plugins\/acme-sites\/pages?(\/|\?|$)/.test(request.url)
+  request.method === 'GET' && /^\/api\/portal\/client\/plugins\/acme-sites\/pages?(\/|\?|$)/.test(request.url)
 
 /**
  * The BFF's answers: the index, the page (or `page` when given), and the site's status for a route call.

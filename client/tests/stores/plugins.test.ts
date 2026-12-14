@@ -90,7 +90,7 @@ const CHAT = { method: 'post', path: '/sites/{siteId}/chat' }
  * @returns True for a page read of the test plugin.
  */
 const isPageRead = (request: StubRequest): boolean =>
-  request.method === 'GET' && /^\/api\/portal\/plugins\/acme-sites\/page\?/.test(request.url)
+  request.method === 'GET' && /^\/api\/portal\/client\/plugins\/acme-sites\/page\?/.test(request.url)
 
 /**
  * Answers the index and the page; anything else answers `fallback`.

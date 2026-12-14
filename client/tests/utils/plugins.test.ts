@@ -524,12 +524,12 @@ describe('pluginFrameAddress', () => {
 
 describe('pluginDocumentLoaded', () => {
   it.each([
-    ['https://p.test/client/apps/acme/sites/7', true],
-    ['https://p.test/client/apps/acme/sites/7/', true],
-    ['https://p.test/client/apps/acme/sites/7?a=1', true],
-    ['https://p.test/client/apps/acme/overview', false],
-    ['https://p.test/client/apps/acme', false],
-    ['https://p.test/client/apps/acme-two/sites/7', false],
+    ['https://p.test/apps/acme/sites/7', true],
+    ['https://p.test/apps/acme/sites/7/', true],
+    ['https://p.test/apps/acme/sites/7?a=1', true],
+    ['https://p.test/apps/acme/overview', false],
+    ['https://p.test/apps/acme', false],
+    ['https://p.test/apps/acme-two/sites/7', false],
     ['https://p.test/client/dashboard', false],
     ['nonsense', false],
     [undefined, false],
@@ -538,7 +538,7 @@ describe('pluginDocumentLoaded', () => {
   })
 
   it('refuses a document whose server wrote no origins: one opened signed out stays closed after a sign-in inside it', () => {
-    const address = 'https://p.test/client/apps/acme/sites/7'
+    const address = 'https://p.test/apps/acme/sites/7'
 
     expect(pluginDocumentLoaded({ name: address, serverTiming: [] }, '/apps/acme/sites/7')).toBe(false)
     expect(pluginDocumentLoaded({ name: address }, '/apps/acme/sites/7')).toBe(false)
@@ -546,7 +546,7 @@ describe('pluginDocumentLoaded', () => {
   })
 
   it('compares a language-prefixed page with its own address', () => {
-    expect(pluginDocumentLoaded({ name: 'https://p.test/hy/client/apps/acme/sites/7', serverTiming: [{ name: 'plugin-frames' }] }, '/hy/apps/acme/sites/7')).toBe(true)
+    expect(pluginDocumentLoaded({ name: 'https://p.test/hy/apps/acme/sites/7', serverTiming: [{ name: 'plugin-frames' }] }, '/hy/apps/acme/sites/7')).toBe(true)
   })
 })
 

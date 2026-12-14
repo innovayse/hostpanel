@@ -87,7 +87,7 @@
         {{ t('nav.preferences') }}
       </UiText>
       <UiStack direction="row" align="center" class="px-3" gap="sm">
-        <UiLanguageSwitcher layout="responsive" class="min-w-0 flex-1" />
+        <UiLanguageSwitcher class="shrink-0" :trigger-class="`items-center gap-2 px-3 ${HEADER_CONTROL}`" />
         <UiCurrencySwitcher placement="top" class="shrink-0" :trigger-class="`items-center justify-between gap-2 px-3 ${HEADER_CONTROL}`" />
         <UiThemeToggle variant="bare" size="lg" :class="[HEADER_CONTROL, 'shrink-0 sm:hidden']" />
         <LayoutCartButton class="shrink-0 sm:hidden" @click="close" />

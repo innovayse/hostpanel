@@ -27,8 +27,8 @@
         <UiReveal v-if="$slots.default" :step="2" class="mt-4 sm:mt-8">
           <slot />
         </UiReveal>
-        <UiReveal v-if="trust" :step="3" class="mt-4 flex flex-wrap gap-2 sm:mt-8" data-testid="rd-trust">
-          <UiBlock v-for="item in shownTrust" :key="item.label" as="span" class="rd-chip">
+        <UiReveal v-if="trust" :step="3" class="mt-4 flex flex-wrap gap-1.5 sm:mt-8 sm:gap-2" data-testid="rd-trust">
+          <UiBlock v-for="item in shownTrust" :key="item.label" as="span" class="rd-chip max-sm:min-h-8 max-sm:gap-1.5 max-sm:px-2.5 max-sm:py-1 max-sm:text-xs">
             <component :is="item.icon" :size="15" :stroke-width="2" class="text-rd-accent" />
             {{ item.label }}
           </UiBlock>

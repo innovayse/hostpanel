@@ -25,6 +25,7 @@ services:
   # upload. It runs the API's own image as root with CAP_CHOWN alone (everything else dropped), which is all a chown needs,
   # so the API itself stays unprivileged with no capabilities. Add every new writable volume of the API here.
   hostpanel-volume-init:
+    container_name: hostpanel-volume-init
     logging: *logging
     image: ${IMAGE_REGISTRY:?IMAGE_REGISTRY must be set}/api:${IMAGE_TAG}
     user: "0"
@@ -337,6 +338,7 @@ services:
     restart: unless-stopped
 
   hostpanel-nginx:
+    container_name: hostpanel-nginx
     logging: *logging
     # Memory limit: with none, the runtime sizes itself against the host's RAM and one container
     # can take the whole box. A hard cap; over it the kernel kills the container (exit 137).

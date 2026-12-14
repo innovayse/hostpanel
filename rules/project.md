@@ -3087,7 +3087,7 @@ rules is deleted and the ESLint conformance block applies to every `.vue` and `.
   the production compose file, `runtimeConfig.public.billingPortalUrl`); every link built from it
   is guarded for the unset case.
 - **Locales.** `locales/{en,ru,hy}/<area>.json`, all three in the same change, loaded by
-  `plugins/i18n.ts`. `yarn lint:i18n` fails on a key missing from or extra in any language, an
+  the i18n module (every file of a language folder is one of its `files`, lazy per language). `yarn lint:i18n` fails on a key missing from or extra in any language, an
   unused key, or a literal `t('...')` with no `en` entry. A server-decided sentence is never
   copied into a locale file.
 - **Tests mirror the source.** `tests/` mirrors `components/ stores/ composables/ lib/ server/utils/`

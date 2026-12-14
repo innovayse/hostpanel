@@ -16,7 +16,7 @@ English is the source language and the fallback when a text is missing in anothe
 | Part | Path | Loaded by |
 |------|------|-----------|
 | Admin panel | `admin/src/locales/<lang>/<area>.json` | `admin/src/locales/messages.ts` |
-| Client portal | `client/locales/<lang>/<module>.json` | `client/plugins/i18n.ts` (`MODULES` list) |
+| Client portal | `client/locales/<lang>/<module>.json` | `client/nuxt.config.ts` (`i18n.locales[].files`, every file in the folder) |
 | API error messages | `backend/src/Innovayse.Hostpanel.Application/Resources/ErrorMessages.resx` (en) with `ErrorMessages.ru.resx` / `ErrorMessages.hy.resx` | Language is read from the `X-Language` request header; `Accept-Language` is not used. Unknown or missing values fall back to `en`. |
 | API validation messages | `ApplicationValidationMessages*.resx` in `Application/Resources/` and `ValidationMessages*.resx` in `Shared/Resources/` | Same as above: `X-Language` header, fallback to `en`. |
 | Email templates | Edited per language in the admin panel, not in files | |
@@ -26,7 +26,7 @@ English is the source language and the fallback when a text is missing in anothe
 
 **Admin panel.** The file name is the first segment of the key. `nav.json` holds `nav.*`, used as `t('nav.dashboard')`. Each area has its own file: `billing.json`, `clients.json`, `servers.json`, and so on.
 
-**Client portal.** Keys are nested inside module files and merged into one set at startup by `client/plugins/i18n.ts`.
+**Client portal.** Keys are nested inside module files and merged into one set per language by the i18n module: every JSON file in `client/locales/<lang>/` is listed in `client/nuxt.config.ts` at build and loaded only when that language is in use.
 
 **API.** The key is the error code, for example `SIGN_IN_UNAUTHORIZED`.
 

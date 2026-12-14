@@ -39,13 +39,15 @@
       </UiStack>
 
       <!--
-        The controls wrap inside the bar instead of keeping their full width: on a 390px phone the pickers, the
-        theme toggle, the cart and the menu button add up to more than the container, and a group that refuses
-        to shrink pushed the whole page sideways.
+        The controls wrap inside the bar instead of keeping their full width, so a group that refuses to shrink
+        never pushes the page sideways. Below the sm breakpoint the two pickers move to the menu panel: with
+        them the bar needs more than a 390px phone and broke onto a second row under the logo.
       -->
       <UiStack direction="row" align="center" wrap justify="end" gap="xs" class="min-w-0 max-w-full" data-testid="header-controls">
-        <UiLanguageSwitcher :trigger-class="PICKER_CONTROL" />
-        <UiCurrencySwitcher :trigger-class="PICKER_CONTROL" />
+        <UiBlock class="hidden sm:contents" data-testid="header-pickers">
+          <UiLanguageSwitcher :trigger-class="PICKER_CONTROL" />
+          <UiCurrencySwitcher :trigger-class="PICKER_CONTROL" />
+        </UiBlock>
         <UiThemeToggle :variant="UiIconButtonVariant.Bare" :size="UiSize.Lg" :class="ICON_CONTROL" />
 
         <UiButton
@@ -176,6 +178,12 @@
             {{ t('aurora.actions.getStarted') }}
           </UiButton>
         </UiStack>
+
+        <!-- The bar drops the language and currency pickers below the sm breakpoint, so the panel carries them there. -->
+        <UiStack direction="row" align="center" wrap gap="xs" class="mt-3 border-t border-line pt-4 sm:hidden" data-testid="nav-mobile-pickers">
+          <UiLanguageSwitcher :trigger-class="PICKER_CONTROL" />
+          <UiCurrencySwitcher :trigger-class="PICKER_CONTROL" />
+        </UiStack>
       </UiStack>
     </UiContainer>
   </UiBlock>
@@ -188,8 +196,8 @@
  * Presentation only. The locale menu, colour-mode toggle and
  * account menu are the portal's existing components; this restyles their
  * surroundings rather than reimplementing them. The narrow-screen panel repeats the
- * sign-in pair (signed out) or links the client area (signed in), because the bar itself
- * drops them below the sm breakpoint.
+ * sign-in pair (signed out) or links the client area (signed in), and carries the language and
+ * currency pickers, because the bar itself drops them below the sm breakpoint.
  *
  * Two things it does read: whether there is a session, which decides between the
  * account menu and the sign-in pair, and the configured sign-in destination.

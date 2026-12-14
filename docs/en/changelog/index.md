@@ -7,6 +7,8 @@ What changed in each release, in short. The full list, with every fix, is in [CH
 **Fixed**
 
 - Client dashboard on phones: the "My services" cards now fit the screen instead of making the page scroll sideways.
+- Client portal: pages open faster on the first load. Only the messages of the current language (and English as the fallback) are loaded, in parallel; another language loads when the reader switches to it.
+- Aurora template on phones: the header fits on one row; the language and currency pickers are in the menu.
 
 **Upgrade notes**
 

@@ -5,6 +5,8 @@
  * @module nuxt.config
  */
 
+import { readdirSync } from 'node:fs'
+import { fileURLToPath } from 'node:url'
 import { APP_LOCALES } from './constants/appLocales'
 import { AppLocale } from './types/applocale'
 import { localizedRuntimeConfig } from './utils/localizedSetting'
@@ -18,6 +20,18 @@ const LOCALE_META: Record<AppLocale, { name: string, language: string }> = {
   [AppLocale.Es]: { name: 'Español', language: 'es-ES' },
   [AppLocale.Fr]: { name: 'Français', language: 'fr-FR' }
 }
+
+/**
+ * The message files of one locale, as paths under `locales/`, in a stable order.
+ *
+ * @param code The locale code, which is also its folder name.
+ * @returns Every `.json` file in `locales/<code>/`.
+ */
+const localeFiles = (code: AppLocale): string[] =>
+  readdirSync(fileURLToPath(new URL(`./locales/${code}`, import.meta.url)))
+    .filter(file => file.endsWith('.json'))
+    .sort()
+    .map(file => `${code}/${file}`)
 
 export default defineNuxtConfig({
   /**
@@ -307,9 +321,11 @@ export default defineNuxtConfig({
     // the file at the project root, so the directory is the root itself.
     restructureDir: '.',
     vueI18n: './i18n.config.ts',
-    // Locale messages are loaded dynamically by plugins/i18n.ts via setLocaleMessage.
-    // No langDir/files needed here: the plugin handles all locale JSON imports.
-    locales: APP_LOCALES.map(code => ({ code, ...LOCALE_META[code] })),
+    // Every JSON file under locales/<code>/ is one part of that locale's messages (no two files share a
+    // top-level key). The module loads a locale's files lazily and in parallel: only the active locale and
+    // the fallback before the first render, any other one when the reader switches to it.
+    langDir: 'locales',
+    locales: APP_LOCALES.map(code => ({ code, ...LOCALE_META[code], files: localeFiles(code) })),
     defaultLocale: 'en',
     strategy: 'prefix_except_default',
     detectBrowserLanguage: false

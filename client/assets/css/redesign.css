@@ -404,25 +404,32 @@
     box-shadow: var(--rd-shadow-1);
   }
 
+  /* A field reads as a definition line: a fixed label column, the value beside it, left aligned and free to wrap. */
   .ui-table-cards tbody > .ui-tr > td {
-    display: flex;
+    display: grid;
     grid-column: 1 / -1;
-    align-items: center;
-    justify-content: space-between;
+    grid-template-columns: 7rem minmax(0, 1fr);
+    align-items: baseline;
     gap: 12px;
     min-width: 0;
     padding: 0;
     font-size: 14px;
-    text-align: right;
+    line-height: 1.4;
+    text-align: left;
+    overflow-wrap: anywhere;
+    white-space: normal;
     color: var(--rd-text);
+  }
+
+  .ui-table-cards tbody > .ui-tr > td:not([data-label]) {
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .ui-table-cards tbody > .ui-tr > td[data-label]::before {
     content: attr(data-label);
-    flex-shrink: 0;
     font-size: 12px;
+    font-weight: 500;
     color: var(--rd-muted);
-    text-align: left;
   }
 
   .ui-table-cards tbody > .ui-tr > td[data-phone='title'] {
@@ -435,12 +442,18 @@
   }
 
   .ui-table-cards tbody > .ui-tr > td[data-phone='badge'] {
+    display: flex;
+    align-items: center;
     grid-row: 1;
     grid-column: 2;
     justify-content: flex-end;
   }
 
   .ui-table-cards tbody > .ui-tr > td[data-phone='actions'] {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
     justify-content: flex-end;
     margin-top: 4px;
     padding-top: 12px;

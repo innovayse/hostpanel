@@ -127,7 +127,7 @@ const headerLabels = (table: HTMLTableElement): string[] => {
   const headerRow = table.tHead?.rows[table.tHead.rows.length - 1]
   for (const th of Array.from(headerRow?.cells ?? [])) {
     for (let span = 0; span < th.colSpan; span++) {
-      labels.push(th.textContent?.trim() ?? '')
+      labels.push(th.dataset.actions === undefined ? (th.textContent?.trim() ?? '') : '')
     }
   }
   return labels
@@ -141,6 +141,24 @@ const headerLabels = (table: HTMLTableElement): string[] => {
  */
 const isLoneBadge = (cell: HTMLTableCellElement): boolean =>
   cell.children.length === 1 && cell.children[0]?.classList.contains('ui-badge') === true
+
+/** Elements a row action is made of. */
+const CONTROL_SELECTOR = 'a[href], button, [role="button"]'
+
+/**
+ * Whether a cell holds row controls and nothing else (every visible word belongs to a link or a button).
+ *
+ * @param cell The data cell.
+ * @returns True when the cell has at least one control and no text outside its controls.
+ */
+const isControlsOnly = (cell: HTMLTableCellElement): boolean => {
+  const controls = Array.from(cell.querySelectorAll<HTMLElement>(CONTROL_SELECTOR))
+  if (controls.length === 0) {
+    return false
+  }
+  const controlText = controls.map(control => control.textContent ?? '').join('').replace(/\s+/g, '')
+  return (cell.textContent ?? '').replace(/\s+/g, '') === controlText
+}
 
 /**
  * Gives every data cell its phone role and label, unless the screen set them on the cell: the first cell is
@@ -167,7 +185,7 @@ const labelCells = (): void => {
             cell.dataset.phone = UiTableCellPhone.Title
           } else if (isLoneBadge(cell)) {
             cell.dataset.phone = UiTableCellPhone.Badge
-          } else if (header === '' && labels.length > 0) {
+          } else if ((header === '' && labels.length > 0) || (index === row.cells.length - 1 && isControlsOnly(cell))) {
             cell.dataset.phone = UiTableCellPhone.Actions
           } else {
             cell.dataset.phone = UiTableCellPhone.Field

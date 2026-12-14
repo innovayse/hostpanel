@@ -137,11 +137,11 @@ describe('UiDialog', () => {
     expect(document.body.classList.contains('overflow-hidden')).toBe(false)
   })
 
-  it('keeps its padding small on a phone and wraps footer actions instead of overflowing', () => {
+  it('keeps its padding small on a phone, stacks footer actions there and wraps them from sm', () => {
     const wrapper = open({ title: 'T' }, { default: 'Body', footer: 'Foot' })
 
     expect(wrapper.find('[data-testid="ui-dialog-body"]').classes()).toEqual(expect.arrayContaining(['p-4', 'sm:p-6']))
-    expect(wrapper.find('[role="dialog"] > div:last-child').classes()).toContain('flex-wrap')
+    expect(wrapper.find('[role="dialog"] > div:last-child').classes()).toEqual(expect.arrayContaining(['flex-col-reverse', 'sm:flex-wrap']))
   })
 
   it('is a full-screen sheet below sm and a centred card from sm', () => {

@@ -5,8 +5,8 @@
  * @module constants/clientRoutes
  */
 
-import type { AccountTab } from '~/types/accounttab'
-import type { OrderSuccessQuery } from '~/types/ordersuccessquery'
+import type { AccountTab } from '../types/accounttab'
+import type { OrderSuccessQuery } from '../types/ordersuccessquery'
 
 /**
  * The address the customer area used to live under. Its pages are served at the site root now;

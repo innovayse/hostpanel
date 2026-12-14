@@ -43,15 +43,17 @@ export const useCurrencyStore = defineStore('currency', {
     /**
      * The currency the current visitor is billed in.
      *
-     * Precedence: the signed-in client's own recorded currency, else the guest's chosen
-     * currency (only if it is still a valid, loaded code), else the base currency. Mirrors
-     * `PayerCurrencyResolver.ForCallerAsync` on the backend: a signed-in client's currency is
-     * never overridden by a stale guest selection left over from before they signed in.
+     * Mirrors `PayerCurrencyResolver.ForCallerAsync` on the backend. A signed-in client is priced
+     * in their recorded currency when it is a configured one, else in the base currency, and
+     * never in a guest selection (the API ignores the `currency` query for them, so taking the
+     * selection here would format their prices with another currency's sign). A guest gets
+     * their chosen currency when it is still a loaded code, else the base currency.
      */
     payerCode(state): string | null {
-      const clientCurrency = useClientStore().user?.currency
-      if (clientCurrency) {
-        return clientCurrency
+      const user = useClientStore().user
+      if (user) {
+        const recorded = user.currency
+        return recorded && state.currencies.some(c => c.code === recorded) ? recorded : this.baseCode
       }
 
       if (state.selectedCode && state.currencies.some(c => c.code === state.selectedCode)) {
@@ -62,12 +64,12 @@ export const useCurrencyStore = defineStore('currency', {
     },
 
     /**
-     * True when the signed-in client's currency is fixed on their record.
+     * True when a client is signed in: their currency is decided by their record (or the base).
      *
      * The backend prices a signed-in caller in that currency and ignores any `currency`
      * query, so the storefront shows it read-only instead of offering a switcher.
      */
-    isFixed: (): boolean => Boolean(useClientStore().user?.currency),
+    isFixed: (): boolean => Boolean(useClientStore().user),
 
     /** The full {@link BillingCurrency} row for {@link payerCode}, or null before it resolves. */
     payerCurrency(): BillingCurrency | null {

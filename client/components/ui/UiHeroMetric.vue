@@ -2,7 +2,7 @@
   <div ref="root" :class="FRAME_CLASSES" :data-testid="testid">
     <UiDecor class="inset-x-0 top-0 h-px bg-gradient-brand opacity-0 transition-opacity duration-base group-hover:opacity-100" />
     <div class="flex items-start justify-between gap-3">
-      <span class="min-w-0 truncate text-xs font-semibold uppercase tracking-wide text-rd-faint">{{ label }}</span>
+      <span class="min-w-0 break-words text-[11px] font-semibold uppercase leading-tight tracking-wide sm:truncate sm:text-xs text-rd-faint">{{ label }}</span>
       <span v-if="icon" :class="tileClasses" aria-hidden="true">
         <component :is="icon" :size="16" :stroke-width="2" />
       </span>
@@ -17,7 +17,7 @@
     </span>
     <span v-if="hint && !loading" class="mt-1.5 flex items-center gap-1.5 text-xs text-rd-faint">
       <UiLiveDot v-if="pulse" :tone="tone" />
-      <span class="truncate">{{ hint }}</span>
+      <span class="min-w-0 sm:truncate">{{ hint }}</span>
     </span>
   </div>
 </template>

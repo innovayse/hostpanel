@@ -63,7 +63,7 @@ describe('UiPageHeader', () => {
   it('shrinks the title on a phone', () => {
     const heading = mountWithKit(UiPageHeader, { props: { title: 'Services' } }).find('h1')
 
-    expect(heading.classes()).toEqual(expect.arrayContaining(['text-2xl', 'sm:text-3xl', 'break-words']))
+    expect(heading.classes()).toEqual(expect.arrayContaining(['text-xl', 'sm:text-3xl', 'break-words']))
   })
 
   describe('actions', () => {

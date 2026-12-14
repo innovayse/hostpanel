@@ -16,7 +16,7 @@ Hostpanel поставляется на английском, русском, а
 | Часть | Путь | Кем загружается |
 |------|------|-----------|
 | Панель администратора | `admin/src/locales/<lang>/<area>.json` | `admin/src/locales/messages.ts` |
-| Клиентский портал | `client/locales/<lang>/<module>.json` | `client/plugins/i18n.ts` (список `MODULES`) |
+| Клиентский портал | `client/locales/<lang>/<module>.json` | `client/nuxt.config.ts` (`i18n.locales[].files`, все файлы папки) |
 | Сообщения об ошибках API | `backend/src/Innovayse.Hostpanel.Application/Resources/ErrorMessages.resx` (en) с `ErrorMessages.ru.resx` / `ErrorMessages.hy.resx` | Язык берётся из заголовка запроса `X-Language`; `Accept-Language` не используется. Неизвестное или отсутствующее значение заменяется на `en`. |
 | Сообщения проверки API | `ApplicationValidationMessages*.resx` в `Application/Resources/` и `ValidationMessages*.resx` в `Shared/Resources/` | Так же, как выше: заголовок `X-Language`, запасной вариант `en`. |
 | Шаблоны писем | Редактируются для каждого языка в панели администратора, не в файлах | |
@@ -26,7 +26,7 @@ Hostpanel поставляется на английском, русском, а
 
 **Панель администратора.** Имя файла служит первым сегментом ключа. В `nav.json` лежат `nav.*`, которые используются как `t('nav.dashboard')`. У каждого раздела свой файл: `billing.json`, `clients.json`, `servers.json` и так далее.
 
-**Клиентский портал.** Ключи вложены в файлы модулей и при запуске объединяются в один набор в `client/plugins/i18n.ts`.
+**Клиентский портал.** Ключи вложены в файлы модулей и объединяются в один набор на язык модулем i18n: каждый JSON-файл в `client/locales/<lang>/` попадает в `client/nuxt.config.ts` при сборке и загружается, только когда этот язык используется.
 
 **API.** Ключом служит код ошибки, например `SIGN_IN_UNAUTHORIZED`.
 

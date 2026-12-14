@@ -52,15 +52,15 @@ describe('ClientLayoutSidebar', () => {
     routeAt(`/ru${clientServiceSetupPath(16)}`)
     const wrapper = mountClient(Sidebar, { props: { items: ITEMS, open: false } })
 
-    expect(wrapper.find('[data-testid="nav-client-services"]').classes()).toContain('bg-primary-500/10')
-    expect(wrapper.find('[data-testid="nav-client-domains"]').classes()).not.toContain('bg-primary-500/10')
+    expect(wrapper.find('[data-testid="nav-client-services"]').classes()).toContain('bg-rd-accent/12')
+    expect(wrapper.find('[data-testid="nav-client-domains"]').classes()).not.toContain('bg-rd-accent/12')
   })
 
   it('does not treat a longer sibling path as the same section', () => {
     routeAt('/ru/client/services-archive')
     const wrapper = mountClient(Sidebar, { props: { items: ITEMS, open: false } })
 
-    expect(wrapper.find('[data-testid="nav-client-services"]').classes()).not.toContain('bg-primary-500/10')
+    expect(wrapper.find('[data-testid="nav-client-services"]').classes()).not.toContain('bg-rd-accent/12')
   })
 
   it('slides in when open and out when closed', () => {

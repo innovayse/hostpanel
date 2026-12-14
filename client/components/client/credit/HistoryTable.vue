@@ -1,6 +1,6 @@
 <template>
   <UiCard padding="none" class="overflow-hidden rounded-panel animate-rise [animation-delay:120ms]" data-testid="credit-history">
-    <UiBlock class="border-b border-border px-6 pt-6">
+    <UiBlock class="border-b border-rd-line px-6 pt-6">
       <UiCardHeader :title="$t('client.credit.history.title')" :icon="History" />
     </UiBlock>
 

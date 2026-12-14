@@ -4,7 +4,7 @@
 
     <ClientServicesServicePageSkeleton v-if="pending" />
 
-    <UiCard v-else-if="notFound" padding="none" class="rounded-panel border-dashed">
+    <UiCard v-else-if="notFound" padding="none" class="rounded-[var(--rd-r-lg)] border-dashed">
       <UiEmptyState
         :icon="SearchX"
         :title="$t('client.services.notFound')"
@@ -16,8 +16,8 @@
     </UiCard>
 
     <!-- Any other failed read: the API's sentence and a way to read again. -->
-    <UiCard v-else-if="error || !service" tone="bare" padding="none" class="flex flex-col items-center gap-4 rounded-panel border-status-red/25 bg-tint-red px-6 py-10 text-center">
-      <UiBlock as="span" class="grid h-12 w-12 place-items-center rounded-full bg-ui-surface text-status-red shadow-elevation-card">
+    <UiCard v-else-if="error || !service" tone="bare" padding="none" class="flex flex-col items-center gap-4 rounded-[var(--rd-r-lg)] border-rd-bad/25 bg-rd-bad/12 px-6 py-10 text-center">
+      <UiBlock as="span" class="grid h-12 w-12 place-items-center rounded-full bg-rd-surface text-rd-bad shadow-[var(--rd-shadow-1)]">
         <AlertCircle :size="22" :stroke-width="2" />
       </UiBlock>
       <UiAlert variant="error" class="w-full max-w-xl text-left" data-testid="service-load-error">

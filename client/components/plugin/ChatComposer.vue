@@ -1,8 +1,8 @@
 <template>
   <UiStack :gap="UiGap.Xs" data-testid="plugin-chat-composer">
     <!-- The box sits on a soft brand glow that wakes up on focus and flows while a reply streams. -->
-    <UiBlock :class="['plugin-composer group relative rounded-panel', streaming ? 'plugin-composer-busy' : '']">
-      <UiBlock as="span" class="plugin-composer-glow pointer-events-none absolute -inset-px rounded-panel" aria-hidden="true" />
+    <UiBlock :class="['plugin-composer group relative rounded-[var(--rd-r-lg)]', streaming ? 'plugin-composer-busy' : '']">
+      <UiBlock as="span" class="plugin-composer-glow pointer-events-none absolute -inset-px rounded-[var(--rd-r-lg)]" aria-hidden="true" />
       <UiPromptInput
         ref="input"
         v-model="draft"
@@ -10,7 +10,7 @@
         :placeholder="placeholder"
         :max-length="maxLength"
         testid="plugin-chat-input"
-        class="relative shadow-elevation-card"
+        class="relative shadow-[var(--rd-shadow-1)]"
         @submit="emit('send')"
       >
         <template v-if="$slots.top" #top>
@@ -18,8 +18,8 @@
         </template>
         <template #hint>
           <UiText :as="UiTextTag.Span" :size="UiTextSize.Xs" :tone="UiTextTone.Subtle" class="hidden truncate sm:block" data-testid="plugin-chat-hint">
-            <UiBlock v-if="streaming" as="span" class="inline-flex items-center gap-1.5 font-medium text-text-accent">
-              <UiBlock as="span" class="plugin-composer-dot size-1.5 rounded-full bg-primary-500" aria-hidden="true" />
+            <UiBlock v-if="streaming" as="span" class="inline-flex items-center gap-1.5 font-medium text-rd-accent">
+              <UiBlock as="span" class="plugin-composer-dot size-1.5 rounded-full bg-rd-accent" aria-hidden="true" />
               {{ $t('rdPlugins.chatThinking') }}
             </UiBlock>
             <template v-else>{{ $t('plugins.chatHint') }}</template>
@@ -117,7 +117,7 @@ defineExpose({ focus })
 
 <style scoped>
 .plugin-composer-glow {
-  background: var(--gradient-brand);
+  background: var(--rd-grad);
   filter: blur(10px);
   opacity: 0;
   transition: opacity var(--duration-slow) var(--ease-out);

@@ -18,7 +18,7 @@
             </UiReveal>
             <UiStack gap="sm" class="min-w-0 flex-1">
               <UiReveal :step="1">
-                <UiHeading :level="1" size="bare" class="break-words text-3xl font-bold tracking-tight text-text-primary sm:text-4xl md:text-5xl" :data-testid="headingTestid">
+                <UiHeading :level="1" size="bare" class="break-words text-3xl font-bold tracking-tight text-rd-text sm:text-4xl md:text-5xl" :data-testid="headingTestid">
                   {{ title }}
                 </UiHeading>
               </UiReveal>
@@ -124,8 +124,8 @@ const PROSE_CLASSES = [
   'max-w-[75ch] text-[1.0625rem] leading-8',
   '[&_h2]:scroll-mt-28 [&_h3]:scroll-mt-28',
   '[&_p]:my-4 [&_li]:my-1.5 [&_img]:my-6 [&_img]:rounded-xl',
-  '[&_a]:font-medium [&_a]:text-text-accent [&_a]:underline [&_a]:underline-offset-4',
-  '[&_blockquote]:my-6 [&_blockquote]:border-l-4 [&_blockquote]:border-primary-500/50 [&_blockquote]:pl-4 [&_blockquote]:italic',
+  '[&_a]:font-medium [&_a]:text-rd-accent [&_a]:underline [&_a]:underline-offset-4',
+  '[&_blockquote]:my-6 [&_blockquote]:border-l-4 [&_blockquote]:border-rd-accent/50 [&_blockquote]:pl-4 [&_blockquote]:italic',
   '[&_pre]:my-6 [&_pre]:overflow-x-auto [&_pre]:rounded-xl [&_pre]:p-4',
 ].join(' ')
 

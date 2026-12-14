@@ -1,7 +1,7 @@
 <template>
   <UiBlock as="section" class="flex flex-col gap-4" data-testid="service-quick-actions">
     <UiBlock class="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
-      <UiHeading :level="2" size="bare" class="font-display text-xl font-bold tracking-tight text-text-primary">{{ $t('rdService.tools.title') }}</UiHeading>
+      <UiHeading :level="2" size="bare" class="font-display text-xl font-bold tracking-tight text-rd-text">{{ $t('rdService.tools.title') }}</UiHeading>
       <UiText size="sm" tone="subtle">{{ $t('rdService.tools.subtitle') }}</UiText>
     </UiBlock>
     <UiBlock class="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-4">
@@ -27,11 +27,11 @@
         :href="tool.href"
         :target="tool.href ? '_blank' : undefined"
         :rel="tool.href ? 'noopener noreferrer' : undefined"
-        :class="[TOOL_CLASSES, delay(index + 1), tool.danger ? 'hover:!border-status-red/40' : '']"
+        :class="[TOOL_CLASSES, delay(index + 1), tool.danger ? 'hover:!border-rd-bad/40' : '']"
         :data-testid="`service-quick-${tool.key}`"
         @click="tool.onClick?.()"
       >
-        <UiBlock as="span" :class="[TILE_CLASSES, tool.danger ? 'group-hover:!bg-tint-red group-hover:!text-status-red' : '']">
+        <UiBlock as="span" :class="[TILE_CLASSES, tool.danger ? 'group-hover:!bg-rd-bad/12 group-hover:!text-rd-bad' : '']">
           <component :is="tool.icon" :size="18" :stroke-width="2" />
         </UiBlock>
         <UiBlock as="span" :class="TITLE_CLASSES">{{ tool.label }}</UiBlock>
@@ -81,18 +81,18 @@ interface Tool {
 
 /** The frame of one tool tile: a surface that rises in, lifts and gains a shadow on hover. */
 const TOOL_CLASSES = [
-  'group flex h-full w-full flex-col !items-start !justify-start gap-2.5 rounded-card border border-border bg-ui-surface p-4 text-left text-text-primary shadow-elevation-card animate-rise',
-  'transition duration-base ease-out hover:-translate-y-0.5 hover:border-border-strong hover:shadow-elevation-hover',
+  'group flex h-full w-full flex-col !items-start !justify-start gap-2.5 rounded-[var(--rd-r-lg)] border border-rd-line bg-rd-surface p-4 text-left text-rd-text shadow-[var(--rd-shadow-1)] animate-rise',
+  'transition duration-base ease-out hover:-translate-y-0.5 hover:border-rd-line-strong hover:shadow-[var(--rd-shadow-2)]',
 ].join(' ')
 
 /** The icon tile inside a tool: quiet at rest, brand-tinted and a little larger on hover. */
-const TILE_CLASSES = 'grid h-10 w-10 place-items-center rounded-control bg-surface-inset text-text-secondary transition duration-base ease-out group-hover:scale-105 group-hover:bg-primary-500/15 group-hover:text-text-accent'
+const TILE_CLASSES = 'grid h-10 w-10 place-items-center rounded-control bg-rd-surface-2 text-rd-muted transition duration-base ease-out group-hover:scale-105 group-hover:bg-rd-accent/15 group-hover:text-rd-accent'
 
 /** The tool's name. */
 const TITLE_CLASSES = 'text-sm font-semibold'
 
 /** The tool's one-line hint. */
-const HINT_CLASSES = 'text-xs font-normal text-text-secondary !whitespace-normal'
+const HINT_CLASSES = 'text-xs font-normal text-rd-muted !whitespace-normal'
 
 /** Entrance delays, written out so Tailwind emits them. */
 const DELAYS: readonly string[] = [

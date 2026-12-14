@@ -7,13 +7,13 @@
     :href="target.href"
     target="_blank"
     rel="noopener noreferrer"
-    class="plugin-link group transition duration-base ease-out hover:-translate-y-0.5 hover:shadow-elevation-hover motion-reduce:hover:translate-y-0"
+    class="plugin-link group transition duration-base ease-out hover:-translate-y-0.5 hover:shadow-[var(--rd-shadow-2)] motion-reduce:hover:translate-y-0"
     data-testid="plugin-link"
   >
     {{ block.label }}
     <ExternalLink :size="14" :stroke-width="2" class="ml-2 transition-transform duration-base ease-out group-hover:-translate-y-0.5 group-hover:translate-x-0.5 motion-reduce:transform-none" aria-hidden="true" data-testid="plugin-link-external" />
   </UiButton>
-  <UiButton v-else-if="target" :variant="UiButtonVariant.Outline" :size="UiSize.Sm" :to="target.href" class="plugin-link transition duration-base ease-out hover:-translate-y-0.5 hover:shadow-elevation-hover motion-reduce:hover:translate-y-0" data-testid="plugin-link">{{ block.label }}</UiButton>
+  <UiButton v-else-if="target" :variant="UiButtonVariant.Outline" :size="UiSize.Sm" :to="target.href" class="plugin-link transition duration-base ease-out hover:-translate-y-0.5 hover:shadow-[var(--rd-shadow-2)] motion-reduce:hover:translate-y-0" data-testid="plugin-link">{{ block.label }}</UiButton>
 </template>
 
 <script setup lang="ts">

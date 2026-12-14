@@ -3,7 +3,7 @@
     align="center"
     justify="center"
     gap="none"
-    :class="['shrink-0 rounded-2xl border border-primary-500/20 bg-primary-500/10 text-text-accent', large ? 'h-20 w-20' : 'h-16 w-16']"
+    :class="['shrink-0 rounded-[var(--rd-r-lg)] border border-rd-accent/20 bg-rd-accent/10 text-rd-accent', large ? 'h-20 w-20' : 'h-16 w-16']"
     data-testid="support-date-badge"
   >
     <UiText :as="UiTextTag.Span" tone="inherit" weight="bold" :class="large ? 'text-3xl leading-none' : 'text-2xl leading-none'">

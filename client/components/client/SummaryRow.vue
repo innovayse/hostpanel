@@ -4,7 +4,7 @@
     align="center"
     justify="between"
     gap="sm"
-    class="-mx-2 rounded-control px-2 py-1 transition-colors duration-base hover:bg-surface-row"
+    class="-mx-2 rounded-control px-2 py-1 transition-colors duration-base hover:bg-rd-surface-2"
     :data-testid="testid"
   >
     <UiText :as="UiTextTag.Span" size="sm" tone="muted">{{ label }}</UiText>

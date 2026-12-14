@@ -9,6 +9,7 @@ What changed in each release, in short. The full list, with every fix, is in [CH
 - Language switcher: one button opens a dialog with all languages, instead of a dropdown list.
 - Client "My services" page has the same header band with figures as Invoices and Domains.
 - All shared UI components use the new design colours, surfaces and focus rings, in light and dark mode.
+- Every client portal page, the sidebar, the top bar and the menus follow the new design too.
 
 **Fixed**
 

@@ -3,7 +3,7 @@
     <UiBackLink :to="CLIENT_DOMAINS_PATH" :label="$t('client.domains.backTo')" testid="transfer-back" />
 
     <UiCard v-if="success" class="relative overflow-hidden animate-rise" data-testid="transfer-success">
-      <UiDecor class="-top-24 left-1/2 h-56 w-56 -translate-x-1/2 rounded-full bg-status-green/20 blur-3xl" />
+      <UiDecor class="-top-24 left-1/2 h-56 w-56 -translate-x-1/2 rounded-full bg-rd-ok/20 blur-3xl" />
       <UiEmptyState :icon="CheckCircle" :title="$t('client.domainTransfer.successTitle')" :description="$t('client.domainTransfer.successDesc')">
         <UiStack direction="row" gap="sm" justify="center" wrap>
           <UiButton variant="primary" :to="clientInvoicePath(success.invoiceId)" class="shadow-glow-primary" data-testid="transfer-pay-invoice">
@@ -29,12 +29,12 @@
         </UiStack>
 
         <!-- The three steps of a transfer, so the reader knows what happens after they submit. -->
-        <UiGrid :as="UiGridTag.Ol" cols="3" gap="sm" class="mt-6 border-t border-border pt-5" data-testid="transfer-steps">
+        <UiGrid :as="UiGridTag.Ol" cols="3" gap="sm" class="mt-6 border-t border-rd-line pt-5" data-testid="transfer-steps">
           <UiStack v-for="(step, index) in steps" :key="step.key" :as="UiStackTag.Li" direction="row" align="start" gap="sm" :class="riseClass(index)">
-            <UiBlock as="span" class="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-primary-500/10 text-xs font-bold text-text-accent">{{ index + 1 }}</UiBlock>
+            <UiBlock as="span" class="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-rd-accent/12 text-xs font-bold text-rd-accent-ink">{{ index + 1 }}</UiBlock>
             <UiBlock as="span" class="min-w-0">
-              <UiBlock as="span" class="block text-sm font-semibold text-text-primary">{{ step.title }}</UiBlock>
-              <UiBlock as="span" class="block text-xs text-text-muted">{{ step.text }}</UiBlock>
+              <UiBlock as="span" class="block text-sm font-semibold text-rd-text">{{ step.title }}</UiBlock>
+              <UiBlock as="span" class="block text-xs text-rd-muted">{{ step.text }}</UiBlock>
             </UiBlock>
           </UiStack>
         </UiGrid>

@@ -20,7 +20,7 @@
     </UiStack>
 
     <!-- How much of the registration period is left: a gradient bar that runs out as the expiry nears. -->
-    <UiBlock v-if="lifePercent !== null" class="mt-5 border-t border-border pt-5" data-testid="domain-lifetime">
+    <UiBlock v-if="lifePercent !== null" class="mt-5 border-t border-rd-line pt-5" data-testid="domain-lifetime">
       <UiStack direction="row" align="center" justify="between" gap="sm" class="mb-2">
         <UiText :as="UiTextTag.Span" size="xs" tone="subtle" weight="semibold" class="uppercase tracking-wide">{{ $t('rdPages.domain.lifetime') }}</UiText>
         <UiText :as="UiTextTag.Span" size="sm" weight="semibold" :tone="daysLeft !== null && daysLeft <= EXPIRING_SOON_DAYS ? 'danger' : 'default'" class="tabular-nums">
@@ -30,7 +30,7 @@
       <UiProgress :value="lifePercent" :label="$t('rdPages.domain.lifetime')" :tone="barTone" />
     </UiBlock>
 
-    <UiGrid :as="UiGridTag.Dl" cols="4" gap="md" class="mt-5 border-t border-border pt-5">
+    <UiGrid :as="UiGridTag.Dl" cols="4" gap="md" class="mt-5 border-t border-rd-line pt-5">
       <UiDescriptionItem :label="$t('rdPages.domain.registered')" :value="formatDate(domain.registeredAt)" value-class="font-medium" />
       <UiDescriptionItem :label="$t('rdPages.domain.nextDue')" :value="formatDate(domain.nextDueDate)" value-class="font-medium" />
       <UiDescriptionItem :label="$t('rdPages.domains.autoRenew')">
@@ -41,7 +41,7 @@
       </UiDescriptionItem>
       <UiDescriptionItem :label="$t('rdPages.domains.locked')">
         <UiBlock as="span" class="inline-flex items-center gap-1.5 font-medium">
-          <component :is="domain.isLocked ? Lock : LockOpen" :size="14" :stroke-width="2" :class="domain.isLocked ? 'text-status-green' : 'text-status-yellow'" aria-hidden="true" />
+          <component :is="domain.isLocked ? Lock : LockOpen" :size="14" :stroke-width="2" :class="domain.isLocked ? 'text-rd-ok' : 'text-rd-warn'" aria-hidden="true" />
           {{ domain.isLocked ? $t('rdPages.common.on') : $t('rdPages.common.off') }}
         </UiBlock>
       </UiDescriptionItem>

@@ -21,12 +21,12 @@
     </UiBlock>
 
     <UiCard padding="none" class="overflow-hidden">
-      <UiBlock class="flex items-center justify-between gap-3 border-b border-border px-5 py-4">
+      <UiBlock class="flex items-center justify-between gap-3 border-b border-rd-line px-5 py-4">
         <UiBlock class="flex items-center gap-3">
-          <UiBlock as="span" class="grid h-9 w-9 place-items-center rounded-control bg-primary-500/10 text-text-accent">
+          <UiBlock as="span" class="grid h-9 w-9 place-items-center rounded-control bg-rd-accent/10 text-rd-accent">
             <Server :size="18" :stroke-width="2" />
           </UiBlock>
-          <UiHeading :level="3" size="bare" class="text-base font-semibold text-text-primary">{{ $t('client.services.serverInfo') }}</UiHeading>
+          <UiHeading :level="3" size="bare" class="text-base font-semibold text-rd-text">{{ $t('client.services.serverInfo') }}</UiHeading>
         </UiBlock>
         <UiStack v-if="service.domain" direction="row" gap="xs" wrap>
           <UiButton :href="websiteUrl(service.domain)" target="_blank" rel="noopener noreferrer" variant="ghost" size="sm" data-testid="service-visit-website">
@@ -40,10 +40,10 @@
         </UiStack>
       </UiBlock>
 
-      <dl class="divide-y divide-border">
+      <dl class="divide-y divide-rd-line">
         <UiBlock v-for="row in rows" :key="row.key" class="flex items-start justify-between gap-4 px-5 py-3">
-          <dt class="text-sm text-text-secondary">{{ row.label }}</dt>
-          <dd :class="['min-w-0 text-right text-sm font-medium text-text-primary', row.mono ? 'break-all font-mono text-[13px]' : '']">
+          <dt class="text-sm text-rd-muted">{{ row.label }}</dt>
+          <dd :class="['min-w-0 text-right text-sm font-medium text-rd-text', row.mono ? 'break-all font-mono text-[13px]' : '']">
             <template v-if="row.lines.length">
               <UiBlock v-for="line in row.lines" :key="line" as="span" class="block">{{ line }}</UiBlock>
             </template>
@@ -52,13 +52,13 @@
         </UiBlock>
       </dl>
 
-      <UiBlock v-if="hostingInfo.ssl" class="border-t border-border px-5 py-4" data-testid="service-ssl">
+      <UiBlock v-if="hostingInfo.ssl" class="border-t border-rd-line px-5 py-4" data-testid="service-ssl">
         <UiBlock class="mb-3 flex items-center gap-2.5">
-          <UiBlock as="span" :class="['grid h-8 w-8 place-items-center rounded-control', hostingInfo.ssl.valid ? 'bg-tint-green text-status-green' : 'bg-tint-red text-status-red']">
+          <UiBlock as="span" :class="['grid h-8 w-8 place-items-center rounded-control', hostingInfo.ssl.valid ? 'bg-rd-ok/12 text-rd-ok' : 'bg-rd-bad/12 text-rd-bad']">
             <ShieldCheck v-if="hostingInfo.ssl.valid" :size="16" :stroke-width="2" />
             <ShieldX v-else :size="16" :stroke-width="2" />
           </UiBlock>
-          <UiHeading :level="4" size="bare" class="text-sm font-semibold text-text-primary">{{ $t('client.services.sslInfo') }}</UiHeading>
+          <UiHeading :level="4" size="bare" class="text-sm font-semibold text-rd-text">{{ $t('client.services.sslInfo') }}</UiHeading>
           <UiBadge :variant="hostingInfo.ssl.valid ? 'success' : 'danger'" size="sm" rounded class="ml-auto">
             {{ hostingInfo.ssl.valid ? $t('client.services.sslValid') : $t('client.services.sslInvalid') }}
           </UiBadge>
@@ -69,9 +69,9 @@
           <UiDescriptionItem :label="$t('client.services.sslExpiryDate')" :value="formatDate(hostingInfo.ssl.expiryDate)" />
         </dl>
       </UiBlock>
-      <UiBlock v-else-if="service.domain" class="border-t border-border px-5 py-4">
+      <UiBlock v-else-if="service.domain" class="border-t border-rd-line px-5 py-4">
         <UiText size="sm" tone="subtle" class="flex items-center gap-2" data-testid="service-ssl-missing">
-          <ShieldAlert :size="16" :stroke-width="2" class="text-status-yellow" />
+          <ShieldAlert :size="16" :stroke-width="2" class="text-rd-warn" />
           {{ $t('client.services.sslNotDetected') }}
         </UiText>
       </UiBlock>

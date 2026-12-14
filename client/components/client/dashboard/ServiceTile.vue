@@ -186,7 +186,7 @@ const renewal = computed(() => t('rdShell.dashboard.renews', { date: formatDate(
 const cardClasses = computed(() => [
   'rd-card rd-lift rd-spot group flex h-full flex-col gap-4 p-5',
   FOCUS_RING,
-  awaitsSetup.value ? '!border-status-blue/40' : '',
+  awaitsSetup.value ? '!border-rd-info/40' : '',
 ].join(' '))
 
 /**

@@ -35,7 +35,7 @@ as="span"
         tone="inherit"
         :weight="stat.hint ? 'medium' : 'normal'"
         class="flex min-h-[18px] items-center gap-1.5"
-        :class="stat.hint ? 'text-status-yellow' : 'text-rd-faint'"
+        :class="stat.hint ? 'text-rd-warn' : 'text-rd-faint'"
       >
         <UiBlock v-if="stat.hint" as="span" class="rd-live-dot !h-1.5 !w-1.5" aria-hidden="true" />
         {{ stat.hint ?? '' }}

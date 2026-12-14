@@ -3,7 +3,7 @@
     :to="localePath(item.to)"
     class="group relative flex min-h-11 items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-colors duration-200"
     :class="[
-      active ? 'bg-primary-500/10 text-rd-accent-ink' : 'text-rd-muted hover:bg-rd-surface-2 hover:text-rd-text',
+      active ? 'bg-rd-accent/12 text-rd-accent-ink' : 'text-rd-muted hover:bg-rd-surface-2 hover:text-rd-text',
       collapsed ? 'lg:justify-center lg:px-0' : '',
       FOCUS_RING,
     ]"
@@ -93,7 +93,7 @@ const testid = computed(() => `nav-${props.item.to.replace(/^\//, '').replace(/\
 /** Colours of the badge per tone. */
 const badgeClass = computed(() => {
   if (props.badge?.tone === 'warn') {
-    return 'bg-tint-yellow text-status-yellow'
+    return 'bg-rd-warn/12 text-rd-warn'
   }
   if (props.badge?.tone === 'new') {
     return 'bg-gradient-brand font-sans text-on-brand'

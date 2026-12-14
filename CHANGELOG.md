@@ -19,6 +19,7 @@ Upgrade notes, read before upgrading:
 - Language switcher: one trigger (flag and code) opens a dialog with every language as a tile, instead of a dropdown list. The footer, the header and the client menu all use it.
 - Client "My services" page uses the same hero band with metrics as the Invoices and Domains pages; "Order hosting" is the hero action.
 - UI kit (`components/ui`): every component draws from the redesign tokens (`rd-*`: surfaces, hairlines, text, accent, status), so buttons, fields, menus, dialogs, tables, badges and tiles match the new pages in light and dark. Field frames, focus rings, picker triggers and icon tones (`utils/ui/tones.ts`) follow the same tokens.
+- Client portal pages (account, services, domains, invoices, credit, emails, tickets, knowledge base, ordering, sign-in, plugin pages) and the client shell (sidebar, top bar, menus, dashboard cards) use the same redesign tokens.
 
 ### Fixed
 

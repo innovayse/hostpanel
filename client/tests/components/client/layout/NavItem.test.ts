@@ -37,8 +37,8 @@ describe('ClientLayoutNavItem', () => {
     const active = mountClient(NavItem, { props: { item: ITEM, active: true } })
     const idle = mountClient(NavItem, { props: { item: ITEM, active: false } })
 
-    expect(active.find('a').classes()).toContain('bg-primary-500/10')
-    expect(idle.find('a').classes()).not.toContain('bg-primary-500/10')
+    expect(active.find('a').classes()).toContain('bg-rd-accent/12')
+    expect(idle.find('a').classes()).not.toContain('bg-rd-accent/12')
   })
 
   it('emits navigate when followed', async () => {

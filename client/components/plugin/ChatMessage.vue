@@ -13,13 +13,13 @@
   <UiStack v-else :direction="UiDirection.Row" :gap="UiGap.Sm" :align="UiCrossAlign.Start" class="plugin-msg pr-6" data-testid="plugin-chat-reply">
     <!-- While the reply is written the mark breathes with a soft halo, so the reader sees the assistant at work. -->
     <UiBlock as="span" class="relative shrink-0">
-      <UiBlock v-if="writing" as="span" class="plugin-mark-halo absolute inset-0 rounded-control bg-primary-500/40" aria-hidden="true" />
+      <UiBlock v-if="writing" as="span" class="plugin-mark-halo absolute inset-0 rounded-control bg-rd-accent/40" aria-hidden="true" />
       <UiAssistantMark :label="assistantLabel" class="relative" />
     </UiBlock>
     <UiStack :gap="UiGap.Xs" class="min-w-0 flex-1">
       <UiText v-if="assistantLabel" :as="UiTextTag.Span" :size="UiTextSize.Xs" :tone="UiTextTone.Muted" :weight="UiTextWeight.Medium" data-testid="plugin-chat-assistant-label">{{ assistantLabel }}</UiText>
       <UiMessageBubble v-if="hasBody" class="self-start rounded-bl-md">
-      <UiStack v-if="message.text !== '' || message.links.length" :gap="UiGap.Xs" class="text-sm text-text-primary" :data-testid="`plugin-chat-${message.role}`">
+      <UiStack v-if="message.text !== '' || message.links.length" :gap="UiGap.Xs" class="text-sm text-rd-text" :data-testid="`plugin-chat-${message.role}`">
         <UiMarkdownText
           v-if="message.text !== ''"
           :text="message.text"
@@ -32,8 +32,8 @@
           <UiLink v-else :to="link.href" :tone="UiLinkTone.Primary" class="block" testid="plugin-chat-link">{{ link.text }}</UiLink>
         </template>
       </UiStack>
-      <UiStack v-if="writing && message.status" :direction="UiDirection.Row" :gap="UiGap.Xs" :align="UiCrossAlign.Center" class="mt-1.5 w-fit rounded-pill border border-primary-500/20 bg-primary-500/5 py-1 pl-1.5 pr-2.5" role="status">
-        <LoaderCircle :size="14" class="shrink-0 animate-spin text-primary-500 motion-reduce:animate-none" aria-hidden="true" />
+      <UiStack v-if="writing && message.status" :direction="UiDirection.Row" :gap="UiGap.Xs" :align="UiCrossAlign.Center" class="mt-1.5 w-fit rounded-pill border border-rd-accent/20 bg-rd-accent/5 py-1 pl-1.5 pr-2.5" role="status">
+        <LoaderCircle :size="14" class="shrink-0 animate-spin text-rd-accent motion-reduce:animate-none" aria-hidden="true" />
         <UiText :as="UiTextTag.Span" :size="UiTextSize.Xs" class="plugin-status-text font-medium" data-testid="plugin-chat-status">{{ message.status }}</UiText>
       </UiStack>
       <PluginChatSteps v-if="message.steps.length" :steps="message.steps" />
@@ -145,7 +145,7 @@ const waiting = computed(() =>
 }
 
 .plugin-status-text {
-  background: linear-gradient(90deg, var(--text-muted) 0%, var(--text-primary) 50%, var(--text-muted) 100%);
+  background: linear-gradient(90deg, var(--rd-muted) 0%, var(--rd-text) 50%, var(--rd-muted) 100%);
   background-size: 200% 100%;
   background-clip: text;
   -webkit-background-clip: text;
@@ -210,7 +210,7 @@ const waiting = computed(() =>
   }
 
   .plugin-status-text {
-    color: var(--text-secondary);
+    color: var(--rd-muted);
     background: none;
   }
 }

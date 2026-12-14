@@ -1,5 +1,5 @@
 <template>
-  <UiCard tone="bare" padding="none" :class="['plugin-result relative mt-2 overflow-hidden bg-surface-card p-3 shadow-elevation-card', look.frame]" :data-tone="tone" data-testid="plugin-chat-result">
+  <UiCard tone="bare" padding="none" :class="['plugin-result relative mt-2 overflow-hidden bg-rd-surface p-3 shadow-[var(--rd-shadow-1)]', look.frame]" :data-tone="tone" data-testid="plugin-chat-result">
     <!-- A faint wash of the card's tone from its corner, so a finished build reads as an event, not as one more line. -->
     <UiBlock as="span" :class="['pointer-events-none absolute -right-10 -top-10 size-32 rounded-full blur-2xl', look.wash]" aria-hidden="true" />
     <UiBlock class="relative flex items-start gap-3">
@@ -18,7 +18,7 @@
           @resend="emit('resend')"
           @toggle-details="open = !open"
         />
-        <UiStack v-if="open" :as="UiStackTag.Ul" :gap="UiGap.Xs" class="plugin-result-details mt-1 rounded-control border border-border bg-surface-inset px-2.5 py-2 font-mono" data-testid="plugin-chat-result-details">
+        <UiStack v-if="open" :as="UiStackTag.Ul" :gap="UiGap.Xs" class="plugin-result-details mt-1 rounded-control border border-rd-line bg-rd-surface-2 px-2.5 py-2 font-mono" data-testid="plugin-chat-result-details">
           <UiText v-for="line in result.details" :key="line" :as="UiTextTag.Li" :size="UiTextSize.Xs" :tone="UiTextTone.Muted">{{ line }}</UiText>
         </UiStack>
       </UiStack>
@@ -72,13 +72,13 @@ const emit = defineEmits<{
 
 /** The look of each tone, complete literals so Tailwind emits them. */
 const LOOKS: Readonly<Record<UiTone, ResultLook>> = {
-  [UiTone.Default]: { icon: Sparkles, mark: 'bg-surface-hover text-text-secondary', frame: 'border-border', wash: 'bg-primary-500/5' },
-  [UiTone.Primary]: { icon: Sparkles, mark: 'bg-gradient-brand text-on-brand shadow-glow-primary', frame: 'border-primary-500/30', wash: 'bg-primary-500/15' },
-  [UiTone.Secondary]: { icon: Sparkles, mark: 'bg-tint-secondary text-accent-secondary', frame: 'border-secondary-500/30', wash: 'bg-secondary-500/15' },
-  [UiTone.Success]: { icon: Check, mark: 'bg-tint-green text-status-green', frame: 'border-status-green/30', wash: 'bg-status-green/15' },
-  [UiTone.Warning]: { icon: AlertTriangle, mark: 'bg-tint-yellow text-status-yellow', frame: 'border-status-yellow/30', wash: 'bg-status-yellow/15' },
-  [UiTone.Danger]: { icon: X, mark: 'bg-tint-red text-status-red', frame: 'border-status-red/30', wash: 'bg-status-red/15' },
-  [UiTone.Info]: { icon: Info, mark: 'bg-tint-blue text-status-blue', frame: 'border-status-blue/30', wash: 'bg-status-blue/15' },
+  [UiTone.Default]: { icon: Sparkles, mark: 'bg-rd-surface-3 text-rd-muted', frame: 'border-rd-line', wash: 'bg-rd-accent/5' },
+  [UiTone.Primary]: { icon: Sparkles, mark: 'bg-gradient-brand text-on-brand shadow-glow-primary', frame: 'border-rd-accent/30', wash: 'bg-rd-accent/15' },
+  [UiTone.Secondary]: { icon: Sparkles, mark: 'bg-rd-primary/12 text-rd-primary', frame: 'border-rd-primary/30', wash: 'bg-rd-primary/15' },
+  [UiTone.Success]: { icon: Check, mark: 'bg-rd-ok/12 text-rd-ok', frame: 'border-rd-ok/30', wash: 'bg-rd-ok/15' },
+  [UiTone.Warning]: { icon: AlertTriangle, mark: 'bg-rd-warn/12 text-rd-warn', frame: 'border-rd-warn/30', wash: 'bg-rd-warn/15' },
+  [UiTone.Danger]: { icon: X, mark: 'bg-rd-bad/12 text-rd-bad', frame: 'border-rd-bad/30', wash: 'bg-rd-bad/15' },
+  [UiTone.Info]: { icon: Info, mark: 'bg-rd-info/12 text-rd-info', frame: 'border-rd-info/30', wash: 'bg-rd-info/15' },
 }
 
 /** The card's tone, as the host names it. */

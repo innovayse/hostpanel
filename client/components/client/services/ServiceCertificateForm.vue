@@ -60,8 +60,8 @@
       />
     </UiStack>
 
-    <fieldset v-if="askOrganization" class="min-w-0 rounded-xl border border-border p-4" data-testid="service-certificate-organization">
-      <legend class="px-2 text-sm font-semibold text-text-primary">{{ $t('client.services.certificate.form.org.legend') }}</legend>
+    <fieldset v-if="askOrganization" class="min-w-0 rounded-xl border border-rd-line p-4" data-testid="service-certificate-organization">
+      <legend class="px-2 text-sm font-semibold text-rd-text">{{ $t('client.services.certificate.form.org.legend') }}</legend>
       <UiGrid cols="2" gap="md">
         <UiInput v-model="org.organizationName" :label="$t('client.services.certificate.form.org.name')" :placeholder="$t('client.services.certificate.form.org.namePlaceholder')" autocomplete="organization" testid="service-certificate-org-name" required />
         <UiInput v-model="org.addressLine" :label="$t('client.services.certificate.form.org.address')" :placeholder="$t('client.services.certificate.form.org.addressPlaceholder')" autocomplete="street-address" testid="service-certificate-org-address" required />

@@ -4,16 +4,33 @@
 
     <!-- The panel lives on <body>, so no scrolling or clipping container (a table, a card) can cut it off. -->
     <Teleport to="body">
+      <!-- On a phone a veil covers the page under the bottom sheet; a tap on it closes the sheet. -->
       <div
-        v-if="modelValue"
-        ref="panelEl"
-        role="menu"
-        data-testid="ui-popover-panel"
-        :class="panelClasses"
-        :style="panelStyle"
-      >
-        <slot :close="close" />
-      </div>
+        v-if="modelValue && isSheet"
+        class="fixed inset-0 z-50 bg-overlay-backdrop"
+        aria-hidden="true"
+        data-testid="ui-popover-backdrop"
+        @click="close"
+      />
+      <Transition v-bind="isSheet ? SHEET_TRANSITION : {}">
+        <div
+          v-if="modelValue"
+          ref="panelEl"
+          role="menu"
+          data-testid="ui-popover-panel"
+          :class="panelClasses"
+          :style="isSheet ? undefined : panelStyle"
+          @pointerdown="drag.onPointerdown"
+          @pointermove="drag.onPointermove"
+          @pointerup="drag.onPointerup"
+          @pointercancel="drag.onPointercancel"
+        >
+          <div v-if="isSheet" data-sheet-handle :class="SHEET_HANDLE_AREA_CLASSES" aria-hidden="true">
+            <span :class="SHEET_HANDLE_CLASSES" />
+          </div>
+          <slot :close="close" />
+        </div>
+      </Transition>
     </Teleport>
   </div>
 </template>
@@ -33,11 +50,18 @@
  * preferred edge would push it past the viewport and the other would not, it opens from the other edge.
  * Its width is capped to the viewport and it follows the trigger while the page scrolls or resizes.
  * The screen only chooses how wide the panel is, through `panelClass`.
+ *
+ * Below `sm` the panel is a bottom sheet instead: full width on the bottom edge with a grab handle,
+ * sliding up over a veil that closes it on tap, with the page scroll locked; `panelClass` does not
+ * apply there.
  */
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import type { CSSProperties } from 'vue'
 import { UiMenuAlign } from '~/utils/ui/enums'
 import { MENU_VIEWPORT_CAP, MENU_VIEWPORT_GUTTER, resolveMenuAlign } from '~/utils/ui/menuAlign'
+import { lockBodyScroll, unlockBodyScroll } from '~/utils/ui/overlay'
+import { BOTTOM_SHEET_CLASSES, SHEET_HANDLE_AREA_CLASSES, SHEET_HANDLE_CLASSES, SHEET_TRANSITION, usePhoneSheet } from '~/composables/usePhoneSheet'
+import { useSheetDrag } from '~/composables/useSheetDrag'
 
 /** Gap, in pixels, between the trigger and the panel. */
 const PANEL_GAP = 8
@@ -74,8 +98,17 @@ const panelEl = ref<HTMLElement | null>(null)
 /** Fixed coordinates of the panel; hidden until the first measurement so it never flashes at the corner. */
 const panelStyle = ref<CSSProperties>({ visibility: 'hidden' })
 
-/** Class list of the panel: fixed on top of the page, the surface, the width cap, then the screen's width. */
-const panelClasses = computed(() => [
+/** Whether the panel opens as a bottom sheet (phone width) instead of next to the trigger. */
+const isSheet = usePhoneSheet()
+
+/** Drag-down-to-dismiss of the bottom sheet. */
+const drag = useSheetDrag({ panel: panelEl, enabled: isSheet, close: () => close() })
+
+/**
+ * Class list of the panel. On a phone: the bottom sheet, whatever width the screen asked for. Otherwise:
+ * fixed on top of the page, the surface, the width cap, then the screen's width.
+ */
+const panelClasses = computed(() => isSheet.value ? BOTTOM_SHEET_CLASSES : [
   'fixed z-50 flex flex-col rounded-[var(--rd-r-lg)] border border-rd-line bg-rd-surface p-2.5 shadow-[var(--rd-shadow-3)]',
   MENU_VIEWPORT_CAP,
   props.panelClass,
@@ -115,12 +148,31 @@ const openPanel = async (): Promise<void> => {
   placePanel()
 }
 
-/** Keeps the open panel on its trigger while the page scrolls or resizes. */
+/** Keeps the open panel on its trigger while the page scrolls or resizes; a bottom sheet stays where it is. */
 const onViewportChange = (): void => {
-  if (props.modelValue) {
+  if (props.modelValue && !isSheet.value) {
     placePanel()
   }
 }
+
+/** Whether this popover currently holds the page scroll lock (an open bottom sheet). */
+let holdsScrollLock = false
+
+/**
+ * Locks the page scroll while an open bottom sheet covers it, and releases it otherwise.
+ *
+ * @param locked Whether the lock should be held.
+ */
+const setScrollLock = (locked: boolean): void => {
+  if (locked && !holdsScrollLock) {
+    lockBodyScroll()
+  } else if (!locked && holdsScrollLock) {
+    unlockBodyScroll()
+  }
+  holdsScrollLock = locked
+}
+
+watch(() => props.modelValue && isSheet.value, setScrollLock, { immediate: true })
 
 watch(
   () => [props.modelValue, props.align] as const,
@@ -179,5 +231,6 @@ onBeforeUnmount(() => {
   document.removeEventListener('keydown', onEscape)
   window.removeEventListener('scroll', onViewportChange, true)
   window.removeEventListener('resize', onViewportChange)
+  setScrollLock(false)
 })
 </script>

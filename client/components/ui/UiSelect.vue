@@ -36,19 +36,13 @@
       </button>
 
       <!-- Dropdown list -->
-      <Transition
-        enter-active-class="transition duration-150 ease-out"
-        enter-from-class="opacity-0 translate-y-1 scale-95"
-        enter-to-class="opacity-100 translate-y-0 scale-100"
-        leave-active-class="transition duration-100 ease-in"
-        leave-from-class="opacity-100 translate-y-0 scale-100"
-        leave-to-class="opacity-0 translate-y-1 scale-95"
+      <UiSheetPanel
+        :open="isOpen"
+        :transition="LIST_TRANSITION"
+        anchored-class="absolute z-50 mt-1.5 w-full overflow-hidden rounded-[var(--rd-r-lg)] border border-rd-line bg-rd-surface shadow-[var(--rd-shadow-3)]"
+        @close="close"
       >
-        <ul
-          v-if="isOpen"
-          role="listbox"
-          class="absolute z-50 mt-1.5 max-h-60 w-full overflow-y-auto overscroll-contain rounded-[var(--rd-r-lg)] border border-rd-line bg-rd-surface shadow-[var(--rd-shadow-3)] py-1"
-        >
+        <ul role="listbox" class="max-h-60 overflow-y-auto overscroll-contain py-1 max-sm:max-h-[60dvh]">
           <li
             v-for="option in options"
             :key="option.value"
@@ -73,7 +67,7 @@
             {{ $t('ui.noOptions') }}
           </li>
         </ul>
-      </Transition>
+      </UiSheetPanel>
     </div>
 
     <p v-if="error" class="mt-2 text-sm text-rd-bad">{{ error }}</p>
@@ -93,6 +87,14 @@ import { ChevronDown, Check } from 'lucide-vue-next'
 import { onClickOutside } from '@vueuse/core'
 import { UiSize } from '~/utils/ui/enums'
 import { CONTROL_SIZE_CLASSES, fieldStateClasses } from '~/utils/ui/tones'
+
+/** Pop of the list under the field from `sm` up (a phone gets the bottom sheet's slide). */
+const LIST_TRANSITION = {
+  enterActiveClass: 'transition duration-150 ease-out',
+  enterFromClass: 'opacity-0 translate-y-1 scale-95',
+  leaveActiveClass: 'transition duration-100 ease-in',
+  leaveToClass: 'opacity-0 translate-y-1 scale-95',
+}
 
 /** One choice of the list. */
 interface SelectOption {
@@ -196,7 +198,8 @@ const select = (option: SelectOption): void => {
   close()
 }
 
-onClickOutside(wrapperRef, close)
+// A click inside the phone bottom sheet (moved to <body>) is not outside the select.
+onClickOutside(wrapperRef, close, { ignore: ['[data-ui-sheet]'] })
 
 /** Class list of the trigger button. */
 const triggerClasses = computed(() => [

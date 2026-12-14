@@ -86,9 +86,9 @@
       <UiText :as="UiTextTag.Span" size="xs" weight="semibold" tone="inherit" class="rd-eyebrow px-3">
         {{ t('nav.preferences') }}
       </UiText>
-      <UiStack class="px-3" gap="sm">
-        <UiLanguageSwitcher layout="responsive" />
-        <UiCurrencySwitcher placement="top" :trigger-class="`w-full items-center justify-between gap-2 px-3 ${HEADER_CONTROL}`" />
+      <UiStack direction="row" align="center" class="px-3" gap="sm">
+        <UiLanguageSwitcher layout="responsive" class="min-w-0 flex-1" />
+        <UiCurrencySwitcher placement="top" class="shrink-0" :trigger-class="`items-center justify-between gap-2 px-3 ${HEADER_CONTROL}`" />
       </UiStack>
     </UiStack>
 

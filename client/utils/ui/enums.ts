@@ -139,6 +139,16 @@ export enum UiAlign {
   Right = 'right',
 }
 
+/** How a dialog is laid out below `sm`; from `sm` up it is always a centred card. */
+export enum UiDialogPhoneLayout {
+  /** Full width and height of the screen, the body scrolling inside: long forms. */
+  Fullscreen = 'fullscreen',
+  /** The centred card, as on larger screens: short confirmations. */
+  Card = 'card',
+  /** A sheet sliding up from the bottom edge, as tall as its content: pickers and short choices. */
+  Bottom = 'bottom',
+}
+
 /** Width of a dialog or drawer panel. */
 export enum UiPanelSize {
   /** Narrow. */

@@ -3,7 +3,7 @@
     :model-value="open"
     size="sm"
     :closable="false"
-    :sheet="false"
+    :phone-layout="UiDialogPhoneLayout.Card"
     @update:model-value="emit('cancel')"
   >
     <div class="text-center" data-testid="ui-confirm-dialog">
@@ -54,7 +54,7 @@
  */
 import { computed } from 'vue'
 import { Trash2, AlertTriangle } from 'lucide-vue-next'
-import { UiConfirmVariant } from '~/utils/ui/enums'
+import { UiConfirmVariant, UiDialogPhoneLayout } from '~/utils/ui/enums'
 
 /** Props of UiConfirmDialog. */
 interface Props {

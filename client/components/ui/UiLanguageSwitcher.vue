@@ -17,7 +17,7 @@
     </button>
 
     <!-- The choice: a centred card on every screen, short enough that a full-screen sheet would only waste the phone. -->
-    <UiDialog v-model="isOpen" :title="$t('ui.language')" :size="UiPanelSize.Sm" :sheet="false">
+    <UiDialog v-model="isOpen" :title="$t('ui.language')" :size="UiPanelSize.Sm" :phone-layout="UiDialogPhoneLayout.Bottom">
       <div class="grid grid-cols-1 gap-2 sm:grid-cols-2" role="listbox" :aria-label="$t('ui.language')" data-testid="language-options">
         <button
           v-for="loc in availableLocales"
@@ -51,7 +51,7 @@
 import { computed, ref } from 'vue'
 import { Check, Languages } from 'lucide-vue-next'
 import { AppLocale } from '~/types/applocale'
-import { UiLanguageLayout, UiPanelSize } from '~/utils/ui/enums'
+import { UiDialogPhoneLayout, UiLanguageLayout, UiPanelSize } from '~/utils/ui/enums'
 import { FOCUS_RING, PICKER_TRIGGER } from '~/utils/ui/tones'
 
 /** Props of LanguageSwitcher. */

@@ -7,6 +7,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.14.1] - 2026-12-13
+
+Upgrade notes, read before upgrading:
+
+- No database migration and no configuration change; the production deploy is the usual rolling update.
+
+### Fixed
+
+- Client dashboard: on a phone the "My services" cards were as wide as their longest line (about 620px), so the page scrolled sideways. The grid now has one shrinkable column below the md breakpoint.
+
 ## [0.14.0] - 2026-12-13
 
 Upgrade notes, read before upgrading:

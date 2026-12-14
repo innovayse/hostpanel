@@ -11,7 +11,7 @@
       class="!mb-0"
     >
       <template v-if="eyebrow" #breadcrumbs>
-        <span class="inline-flex items-center gap-2 rounded-pill border border-rd-line bg-rd-surface/70 px-3 py-1 text-xs font-semibold uppercase tracking-wider text-rd-accent backdrop-blur" data-testid="client-hero-eyebrow">
+        <span class="inline-flex items-center gap-2 rounded-pill border border-rd-line bg-rd-surface/70 px-3 py-1 text-xs font-semibold uppercase tracking-normal text-rd-accent backdrop-blur sm:tracking-wider" data-testid="client-hero-eyebrow">
           <UiLiveDot :tone="UiTone.Primary" />
           {{ eyebrow }}
         </span>
@@ -19,7 +19,7 @@
     </UiPageHeader>
 
     <!-- The page's headline figures: two abreast on a phone, four from the large breakpoint. -->
-    <div v-if="$slots.default" class="mt-6 grid grid-cols-2 gap-3 lg:grid-cols-4" data-testid="client-hero-metrics">
+    <div v-if="$slots.default" class="mt-4 grid grid-cols-2 gap-3 sm:mt-6 lg:grid-cols-4" data-testid="client-hero-metrics">
       <slot />
     </div>
   </UiHeroFrame>

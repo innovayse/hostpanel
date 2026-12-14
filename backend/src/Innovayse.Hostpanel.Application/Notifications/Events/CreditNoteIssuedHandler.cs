@@ -56,7 +56,7 @@ public sealed class CreditNoteIssuedHandler
             evt.Total,
             evt.Currency,
             evt.InvoiceId,
-            $"{_clientPortal.Value.BaseUrl.TrimEnd('/')}/client/credit-notes"));
+            $"{_clientPortal.Value.BaseUrl.TrimEnd('/')}/credit-notes"));
 
         await _bus.InvokeAsync(
             new SendEmailCommand(

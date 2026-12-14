@@ -1,7 +1,7 @@
 <template>
-  <UiBlock as="section" class="rd-page relative px-4 pt-8 sm:px-6 lg:px-8" :data-testid="testid">
+  <UiBlock as="section" class="rd-page relative pt-4 sm:pt-8" :data-testid="testid">
     <UiContainer>
-      <UiBlock as="section" class="rd-hero px-6 py-10 sm:px-10 sm:py-14">
+      <UiBlock as="section" class="rd-hero p-4 sm:px-10 sm:py-14">
         <UiBlock as="span" class="rd-grid-bg" aria-hidden="true" />
         <UiDecor class="rd-float -left-10 bottom-0 h-40 w-40 rounded-full bg-rd-accent-soft blur-3xl [.tpl-classic_&]:hidden" />
         <UiReveal class="flex flex-col gap-4 lg:w-3/4">
@@ -14,21 +14,21 @@
             size="inherit"
             tone="inherit"
             weight="bold"
-            class="font-display text-3xl leading-[1.1] tracking-tight text-rd-text sm:text-5xl"
+            class="break-words font-display text-xl leading-[1.1] tracking-tight text-rd-text sm:text-5xl"
             :data-testid="`${testid}-title`"
           >
             {{ title }}
             <UiBlock as="span" class="rd-grad-text">{{ accent }}</UiBlock>
           </UiText>
-          <UiText v-if="subtitle" size="inherit" tone="inherit" class="max-w-[75ch] text-base text-rd-muted sm:text-lg">
+          <UiText v-if="subtitle" size="inherit" tone="inherit" class="max-w-[75ch] text-sm text-rd-muted sm:text-lg">
             {{ subtitle }}
           </UiText>
         </UiReveal>
-        <UiReveal v-if="$slots.default" :step="2" class="mt-8">
+        <UiReveal v-if="$slots.default" :step="2" class="mt-4 sm:mt-8">
           <slot />
         </UiReveal>
-        <UiReveal v-if="trust" :step="3" class="mt-8 flex flex-wrap gap-2" data-testid="rd-trust">
-          <UiBlock v-for="item in shownTrust" :key="item.label" as="span" class="rd-chip">
+        <UiReveal v-if="trust" :step="3" class="mt-4 flex flex-wrap gap-1.5 sm:mt-8 sm:gap-2" data-testid="rd-trust">
+          <UiBlock v-for="item in shownTrust" :key="item.label" as="span" class="rd-chip max-sm:min-h-8 max-sm:gap-1.5 max-sm:px-2.5 max-sm:py-1 max-sm:text-xs">
             <component :is="item.icon" :size="15" :stroke-width="2" class="text-rd-accent" />
             {{ item.label }}
           </UiBlock>

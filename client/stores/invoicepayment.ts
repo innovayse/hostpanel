@@ -1,6 +1,6 @@
 /**
  * Pinia store for one invoice: reading it, starting its hosted-gateway payment from
- * `pages/client/invoices/[id]/pay.vue`, and verifying that payment on `pages/payment/result.vue`.
+ * `pages/invoices/[id]/pay.vue`, and verifying that payment on `pages/payment/result.vue`.
  *
  * Owns the loaded invoice, the payment gateways (and whether reading them failed), the in-flight
  * flag and the refusal sentence, so the pages render them and never wrap an API call in their

@@ -63,7 +63,7 @@
         <UiBlock class="flex h-7 shrink-0 items-center gap-1.5 border-b border-rd-line bg-rd-surface-2 px-3">
           <UiBlock v-for="dot in DOTS" :key="dot" as="span" class="size-2 rounded-full bg-rd-line-strong" />
         </UiBlock>
-        <UiBlock class="flex flex-1 flex-col gap-4 p-6">
+        <UiBlock class="flex flex-1 flex-col gap-4 p-4 sm:p-6">
           <UiSkeleton shape="line" class="w-1/4" />
           <UiSkeleton shape="block" class="h-40" />
           <UiBlock class="grid grid-cols-3 gap-4">

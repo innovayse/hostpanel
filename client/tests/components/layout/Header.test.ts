@@ -169,7 +169,7 @@ describe('LayoutHeader', () => {
 
     for (const testid of ['theme-toggle', 'layout-cart-button']) {
       const classes = wrapper.find(`[data-testid="${testid}"]`).classes()
-      expect(classes).toContain('h-10')
+      expect(classes).toContain('sm:h-10')
       expect(classes).toContain('rounded-[10px]')
       expect(classes).toContain('border-rd-line-strong')
     }

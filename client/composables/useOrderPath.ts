@@ -7,13 +7,14 @@
  */
 
 import {
-  CLIENT_AREA_PATH,
   CLIENT_CHECKOUT_PATH,
   CLIENT_ORDER_DOMAINS_PATH,
   CLIENT_ORDER_HOSTING_PATH,
   CLIENT_ORDER_PATH,
   clientOrderFamilyPath,
+  isClientAreaRoute,
 } from '~/constants/clientRoutes'
+import { withoutLocalePrefix } from '~/utils/returnPath'
 import {
   SITE_CHECKOUT_PATH,
   SITE_DOMAINS_PATH,
@@ -25,22 +26,20 @@ import {
 /** The prefix every configure page shares, `/configure/<id>`. */
 const CONFIGURE_PREFIX = siteConfigurePath('')
 
-/** A path below the client area, with or without a two-letter language prefix. */
-const CLIENT_AREA_PATTERN = new RegExp(`^(/[a-z]{2})?${CLIENT_AREA_PATH}(/|$)`)
-
 /**
  * Whether a route path is inside the client area.
  *
  * @param path - The route path, language prefix included.
- * @returns True for `/client`, `/ru/client/order` and the like.
+ * @returns True for `/dashboard`, `/ru/order/hosting` and the like.
  */
-export const isClientAreaPath = (path: string): boolean => CLIENT_AREA_PATTERN.test(path)
+export const isClientAreaPath = (path: string): boolean =>
+  isClientAreaRoute(withoutLocalePrefix(path.split(/[?#]/)[0] ?? ''))
 
 /**
  * The client-area twin of a public ordering page, with its query and hash kept.
  *
  * @param path - A public path without the language prefix, e.g. `/hosting` or `/products/vps?x=1`.
- * @returns The twin (`/client/order/hosting`, `/client/order/vps?x=1`), or the path itself when it has none.
+ * @returns The twin (`/order/hosting`, `/order/vps?x=1`), or the path itself when it has none.
  */
 export const clientOrderTwin = (path: string): string => {
   const cut = path.search(/[?#]/)

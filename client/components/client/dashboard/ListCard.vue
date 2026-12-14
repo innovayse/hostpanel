@@ -1,5 +1,5 @@
 <template>
-  <UiBlock as="section" class="rd-card flex h-full flex-col p-5" :data-testid="testid">
+  <UiBlock as="section" class="rd-card flex h-full flex-col p-4 sm:p-5" :data-testid="testid">
     <UiBlock class="mb-3 flex items-center justify-between gap-3">
       <UiText :as="UiTextTag.H2" size="inherit" tone="inherit" class="rd-eyebrow">{{ title }}</UiText>
       <slot name="action" />

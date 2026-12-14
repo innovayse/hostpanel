@@ -1,11 +1,11 @@
 <template>
   <UiScrollReveal>
-    <UiCard tone="bare" padding="none" class="rd-promo border-0 px-6 py-10 text-center sm:px-12" data-testid="faq-contact">
+    <UiCard tone="bare" padding="none" class="rd-promo border-0 px-4 py-8 text-center sm:px-12 sm:py-10" data-testid="faq-contact">
       <UiStack align="center" gap="md">
         <UiTile size="xl" class="rd-float bg-on-brand/15 text-on-brand backdrop-blur">
           <MessageCircle :size="24" :stroke-width="2" />
         </UiTile>
-        <UiHeading :level="2" size="bare" class="text-2xl font-bold text-on-brand sm:text-3xl">
+        <UiHeading :level="2" size="bare" class="text-lg font-bold text-on-brand break-words sm:text-3xl">
           {{ title }}
         </UiHeading>
         <UiText tone="inherit" class="max-w-[75ch] text-on-brand/80">

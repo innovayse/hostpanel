@@ -335,6 +335,148 @@
   transform: scale(0.97);
 }
 
+/* A finger needs a 44px target: chips grow on a phone and keep the compact 36px from the sm breakpoint. */
+@media (max-width: 639.98px) {
+  .rd-chip {
+    min-height: 44px;
+  }
+}
+
+/* The text action in a card header ("View all", "Add funds"): accent label with an icon, and a 44px hit area on
+   a phone that does not change the row's look (the extra height is centred around the label). */
+.rd-card-action {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--rd-accent);
+}
+
+@media (max-width: 639.98px) {
+  .rd-card-action {
+    min-height: 44px;
+  }
+}
+
+/* UiTable below sm: every row is a card, so a reader sees what each value is. The headers are hidden; the cells
+   carry their role (data-phone) and their column header (data-label), set by UiTable. From sm up the table is
+   untouched. The selectors outrank the cells' padding and the body's divider utilities without !important. */
+@media (max-width: 639.98px) {
+  .ui-table-cards {
+    overflow: visible;
+    border-color: transparent;
+    background: transparent;
+    box-shadow: none;
+  }
+
+  .ui-table-cards table,
+  .ui-table-cards tbody {
+    display: block;
+    width: 100%;
+    min-width: 0;
+  }
+
+  .ui-table-cards thead {
+    display: none;
+  }
+
+  .ui-table-cards tbody {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .ui-table-cards-flush tbody {
+    padding: 12px;
+  }
+
+  /* `:not([hidden])` matches the body divider utility's weight, so the card keeps all four borders. */
+  .ui-table-cards tbody > tr.ui-tr:not([hidden]) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 8px 12px;
+    padding: 16px;
+    border: 1px solid var(--rd-line);
+    border-radius: var(--rd-r);
+    background: var(--rd-surface);
+    box-shadow: var(--rd-shadow-1);
+  }
+
+  /* A field reads as a definition line: a fixed label column, the value beside it, left aligned and free to wrap. */
+  .ui-table-cards tbody > .ui-tr > td {
+    display: grid;
+    grid-column: 1 / -1;
+    grid-template-columns: 7rem minmax(0, 1fr);
+    align-items: baseline;
+    gap: 12px;
+    min-width: 0;
+    padding: 0;
+    font-size: 14px;
+    line-height: 1.4;
+    text-align: left;
+    overflow-wrap: anywhere;
+    white-space: normal;
+    color: var(--rd-text);
+  }
+
+  .ui-table-cards tbody > .ui-tr > td:not([data-label]) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .ui-table-cards tbody > .ui-tr > td[data-label]::before {
+    content: attr(data-label);
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--rd-muted);
+  }
+
+  .ui-table-cards tbody > .ui-tr > td[data-phone='title'] {
+    grid-row: 1;
+    grid-column: 1;
+    display: block;
+    font-size: 15px;
+    font-weight: 600;
+    text-align: left;
+  }
+
+  .ui-table-cards tbody > .ui-tr > td[data-phone='badge'] {
+    display: flex;
+    align-items: center;
+    grid-row: 1;
+    grid-column: 2;
+    justify-content: flex-end;
+  }
+
+  .ui-table-cards tbody > .ui-tr > td[data-phone='actions'] {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    justify-content: flex-end;
+    margin-top: 4px;
+    padding-top: 12px;
+    border-top: 1px solid var(--rd-line);
+  }
+
+  .ui-table-cards tbody > .ui-tr > td[data-phone='title']::before,
+  .ui-table-cards tbody > .ui-tr > td[data-phone='badge']::before,
+  .ui-table-cards tbody > .ui-tr > td[data-phone='actions']::before {
+    content: none;
+  }
+
+  .ui-table-cards tbody > .ui-tr > td[data-phone='hidden'] {
+    display: none;
+  }
+
+  /* A full-width row (loading placeholders, the empty state) stays one block. */
+  .ui-table-cards tbody > .ui-tr > td[colspan] {
+    display: block;
+    text-align: left;
+  }
+}
+
 /* ── Navigation ───────────────────────────────────────────────────────────────────────────────────────── */
 
 /* The gradient bar that slides along the sidebar's edge to the active link; the sidebar writes --rd-ink-top / --rd-ink-h. */

@@ -21,7 +21,7 @@
           <UiBlock
 v-if="tab.plugin"
             as="span"
-            class="plugin-badge ml-0.5 rounded-pill bg-gradient-brand px-1.5 py-px text-[10px] font-semibold uppercase leading-4 tracking-wide text-on-brand"
+            class="plugin-badge ml-0.5 rounded-pill bg-gradient-brand px-1.5 py-px text-[11px] font-semibold uppercase leading-4 tracking-wide text-on-brand"
             :data-label="$t('rdService.tabs.new')"
             data-testid="service-tab-plugin-badge"
             aria-hidden="true"

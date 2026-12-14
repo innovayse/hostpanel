@@ -158,7 +158,7 @@ describe('Nitro error handler', () => {
   it('leaves an error with data outside the API surface to the next handler', async () => {
     thrown = createError({ statusCode: 404, statusMessage: 'Missing.', data: { code: 'NOT_FOUND' } })
 
-    const answer = await request('/client/dashboard')
+    const answer = await request('/dashboard')
 
     expect(handled).toBeUndefined()
     expect(answer.body).toBe('next-handler')

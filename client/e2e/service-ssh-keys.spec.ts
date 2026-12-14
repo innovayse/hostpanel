@@ -22,7 +22,7 @@ test.beforeEach(async ({ context, request, baseURL }) => {
  * @returns Resolves once the panel shows the connect command.
  */
 const openSshTab = async (page: import('@playwright/test').Page): Promise<void> => {
-  await page.goto(`/client/services/${SERVICE_MANAGED.id}`)
+  await page.goto(`/services/${SERVICE_MANAGED.id}`)
   await waitForHydration(page)
   await page.getByTestId('service-tab-ssh').click()
   await expect(page.getByTestId('service-ssh-command')).toBeVisible()

@@ -9,7 +9,7 @@
         <UiButton
           variant="bare"
           full-width
-          class="!justify-start gap-4 !whitespace-normal px-5 py-4 !text-left sm:px-6"
+          class="!justify-start gap-4 !whitespace-normal px-4 py-4 !text-left sm:px-6"
           :aria-expanded="isOpen(faq.id)"
           :aria-controls="`faq-answer-${faq.id}`"
           :data-testid="`ui-accordion-toggle-${index}`"

@@ -23,13 +23,13 @@ test('the public transfer page carries the typed values to the client-area form'
   await page.getByTestId('domains-transfer-epp').fill(TRANSFER.eppCode)
   await page.getByTestId('domains-transfer-submit').click()
 
-  await expect(page).toHaveURL(/\/client\/domains\/transfer\?domain=/)
+  await expect(page).toHaveURL(/\/my-domains\/transfer\?domain=/)
   await expect(page.getByTestId('transfer-domain')).toHaveValue(TRANSFER.domain)
   await expect(page.getByTestId('transfer-epp')).toHaveValue(TRANSFER.eppCode)
 })
 
 test('the transfer is ordered and leads to its invoice', async ({ page, request }) => {
-  await page.goto('/client/domains/transfer')
+  await page.goto('/my-domains/transfer')
   await waitForHydration(page)
 
   // Nothing can be ordered without a domain.
@@ -41,7 +41,7 @@ test('the transfer is ordered and leads to its invoice', async ({ page, request 
   await page.getByTestId('transfer-submit').click()
 
   await expect(page.getByTestId('transfer-success')).toBeVisible()
-  await expect(page.getByTestId('transfer-pay-invoice')).toHaveAttribute('href', `/client/invoices/${DOMAIN_ORDER.invoiceId}`)
+  await expect(page.getByTestId('transfer-pay-invoice')).toHaveAttribute('href', `/invoices/${DOMAIN_ORDER.invoiceId}`)
 
   const order = (await stubRequests(request)).find(r => r.method === 'POST' && r.path === '/api/me/domains/transfer-order')
   expect(order?.body).toMatchObject({ domainName: TRANSFER.domain, eppCode: TRANSFER.eppCode, years: 1, paymentMethod: GATEWAY_METHODS[0]?.module })
@@ -50,7 +50,7 @@ test('the transfer is ordered and leads to its invoice', async ({ page, request 
 test('a refused transfer keeps the form and shows the backend sentence', async ({ page, request }) => {
   await scriptStub(request, { method: HttpMethod.Post, path: '/api/me/domains/transfer-order', status: 400, code: 'TRANSFER_REFUSED', detail: 'E2E: this domain cannot be transferred.' })
 
-  await page.goto('/client/domains/transfer')
+  await page.goto('/my-domains/transfer')
   await waitForHydration(page)
   await page.getByTestId('transfer-domain').fill(TRANSFER.domain)
   await page.getByTestId('transfer-submit').click()
@@ -61,10 +61,10 @@ test('a refused transfer keeps the form and shows the backend sentence', async (
 })
 
 test('the back link leads to the domains list', async ({ page }) => {
-  await page.goto('/client/domains/transfer')
+  await page.goto('/my-domains/transfer')
   await waitForHydration(page)
 
   await page.getByTestId('transfer-back').click()
 
-  await expect(page).toHaveURL(/\/client\/domains$/)
+  await expect(page).toHaveURL(/\/my-domains$/)
 })

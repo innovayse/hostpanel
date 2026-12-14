@@ -86,9 +86,11 @@
       <UiText :as="UiTextTag.Span" size="xs" weight="semibold" tone="inherit" class="rd-eyebrow px-3">
         {{ t('nav.preferences') }}
       </UiText>
-      <UiStack class="px-3" gap="sm">
-        <UiLanguageSwitcher layout="responsive" />
-        <UiCurrencySwitcher placement="top" :trigger-class="`w-full items-center justify-between gap-2 px-3 ${HEADER_CONTROL}`" />
+      <UiStack direction="row" align="center" class="px-3" gap="sm">
+        <UiLanguageSwitcher class="shrink-0" :trigger-class="`items-center gap-2 px-3 ${HEADER_CONTROL}`" />
+        <UiCurrencySwitcher placement="top" class="shrink-0" :trigger-class="`items-center justify-between gap-2 px-3 ${HEADER_CONTROL}`" />
+        <UiThemeToggle variant="bare" size="lg" :class="[HEADER_CONTROL, 'w-11 shrink-0 justify-center px-0 sm:hidden']" />
+        <LayoutCartButton class="w-11 shrink-0 justify-center sm:hidden" @click="close" />
       </UiStack>
     </UiStack>
 
@@ -107,7 +109,7 @@
       </UiButton>
 
       <!-- Signed out: the two entries the bar shows on a wide screen. -->
-      <UiStack v-else gap="sm">
+      <UiBlock v-else class="grid w-full grid-cols-2 gap-2">
         <UiButton
           variant="outline"
           size="md"
@@ -130,7 +132,7 @@
         >
           {{ t('common.getStarted') }}
         </UiButton>
-      </UiStack>
+      </UiBlock>
     </template>
   </UiDrawer>
 </template>
@@ -146,6 +148,7 @@
  */
 import { storeToRefs } from 'pinia'
 import { LogOut } from 'lucide-vue-next'
+import LayoutCartButton from '~/components/layout/CartButton.vue'
 import type { HeaderNavItem } from '~/types/headernavitem'
 import { useAuthStore } from '~/stores/auth'
 import { HEADER_CONTROL, HEADER_NAV_ACTIVE, HEADER_NAV_IDLE } from '~/utils/headerControl'

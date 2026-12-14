@@ -1,7 +1,7 @@
 <template>
-  <div class="flex flex-col sm:flex-row gap-3">
+  <div class="flex gap-2 sm:gap-3">
     <UiInput
-      class="flex-1"
+      class="min-w-0 flex-1"
       :size="size"
       :model-value="modelValue"
       :placeholder="placeholder"
@@ -12,14 +12,14 @@
     />
     <UiButton
       :size="size"
-      class="gap-2"
+      class="shrink-0 gap-2 max-sm:aspect-square max-sm:px-0"
       :disabled="loading"
       :loading="loading"
       data-testid="search-bar-submit"
       @click="$emit('search')"
     >
       <Search v-if="!loading" :size="size === UiSize.Lg ? 20 : 18" :stroke-width="2" />
-      {{ buttonLabel ?? $t('ui.searchButton') }}
+      <span class="sr-only sm:not-sr-only">{{ buttonLabel ?? $t('ui.searchButton') }}</span>
     </UiButton>
   </div>
 </template>

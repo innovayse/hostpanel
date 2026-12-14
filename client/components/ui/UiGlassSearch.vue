@@ -10,13 +10,13 @@
       type="text"
       :placeholder="placeholder"
       :aria-label="label"
-      class="h-9 min-w-0 flex-1 bg-transparent text-sm text-on-brand outline-none placeholder:text-on-brand/55"
+      class="h-11 min-w-0 flex-1 bg-transparent text-base sm:h-9 sm:text-sm text-on-brand outline-none placeholder:text-on-brand/55"
       :data-testid="testid ? `${testid}-input` : undefined"
       @input="emit('update:modelValue', ($event.target as HTMLInputElement).value)"
     >
     <button
       type="submit"
-      class="inline-flex h-9 shrink-0 items-center gap-1.5 rounded-lg bg-on-brand px-3 text-sm font-semibold text-rd-promo-bg transition hover:shadow-[0_10px_30px_-10px_rgb(255_255_255/0.6)] active:scale-[0.97]"
+      class="inline-flex h-11 sm:h-9 shrink-0 items-center gap-1.5 rounded-lg bg-on-brand px-3 text-sm font-semibold text-rd-promo-bg transition hover:shadow-[0_10px_30px_-10px_rgb(255_255_255/0.6)] active:scale-[0.97]"
       :data-testid="testid ? `${testid}-submit` : undefined"
     >
       <Search :size="15" :stroke-width="2.2" aria-hidden="true" />

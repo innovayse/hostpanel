@@ -44,5 +44,5 @@ const emit = defineEmits<{
 }>()
 
 /** Class list of the remove button: a small square that lights up on hover. */
-const REMOVE_CLASSES = `grid size-6 shrink-0 place-items-center rounded-[var(--rd-r-sm)] opacity-70 transition duration-fast hover:bg-rd-accent/15 hover:opacity-100 ${FOCUS_RING}`
+const REMOVE_CLASSES = `relative grid size-6 shrink-0 place-items-center before:absolute before:-inset-2.5 before:content-[''] rounded-[var(--rd-r-sm)] opacity-70 transition duration-fast hover:bg-rd-accent/15 hover:opacity-100 ${FOCUS_RING}`
 </script>

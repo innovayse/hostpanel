@@ -32,7 +32,7 @@ describe('GET /api/portal/auth/external/:providerKey/callback', () => {
 
     const answer = await route.default(makeEvent({ params: { providerKey: 'google' }, query: { code: 'c1', state: 's1' }, cookies: { [EXTERNAL_BINDING_COOKIE]: 'bind-1' } }))
 
-    expect(answer).toBe('/client/login#externalTwoFactor=p1')
+    expect(answer).toBe('/login#externalTwoFactor=p1')
     expect(backend.requests[0]?.method).toBe('POST')
     expect(backend.requests[0]?.url).toBe('/api/auth/external/google/complete')
     expect(backend.requests[0]?.headers['authorization']).toBeUndefined()
@@ -53,7 +53,7 @@ describe('GET /api/portal/auth/external/:providerKey/callback', () => {
 
     const answer = await route.default(makeEvent({ params: { providerKey: 'google' }, query: { code: 'c1', state: 's1' }, cookies: { [EXTERNAL_BINDING_COOKIE]: 'bind-1' } }))
 
-    expect(answer).toBe('/client/login?externalError=EXTERNAL_STATE_INVALID')
+    expect(answer).toBe('/login?externalError=EXTERNAL_STATE_INVALID')
   })
 
   it('refuses a key that is not an identifier with 400, and never calls the backend', async () => {

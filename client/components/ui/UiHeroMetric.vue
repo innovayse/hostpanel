@@ -2,22 +2,22 @@
   <div ref="root" :class="FRAME_CLASSES" :data-testid="testid">
     <UiDecor class="inset-x-0 top-0 h-px bg-gradient-brand opacity-0 transition-opacity duration-base group-hover:opacity-100" />
     <div class="flex items-start justify-between gap-3">
-      <span class="min-w-0 truncate text-xs font-semibold uppercase tracking-wide text-rd-faint">{{ label }}</span>
+      <span class="min-w-0 hyphens-auto text-xs font-semibold uppercase leading-tight tracking-normal sm:truncate sm:tracking-wide text-rd-faint">{{ label }}</span>
       <span v-if="icon" :class="tileClasses" aria-hidden="true">
-        <component :is="icon" :size="16" :stroke-width="2" />
+        <component :is="icon" :size="20" :stroke-width="2" />
       </span>
     </div>
     <UiSkeleton v-if="loading" shape="block" class="mt-2 h-8 w-24" />
     <span
       v-else
-      class="mt-1 block truncate font-display text-2xl font-bold tabular-nums tracking-tight text-rd-text sm:text-[1.75rem]"
+      class="mt-1 block break-words sm:truncate font-display text-xl font-bold tabular-nums tracking-tight text-rd-text sm:text-2xl lg:text-[1.75rem]"
       :data-testid="testid ? `${testid}-value` : undefined"
     >
       {{ shown }}
     </span>
     <span v-if="hint && !loading" class="mt-1.5 flex items-center gap-1.5 text-xs text-rd-faint">
       <UiLiveDot v-if="pulse" :tone="tone" />
-      <span class="truncate">{{ hint }}</span>
+      <span class="min-w-0 sm:truncate">{{ hint }}</span>
     </span>
   </div>
 </template>
@@ -96,7 +96,7 @@ let observer: IntersectionObserver | null = null
 const seen = ref(false)
 
 /** Class list of the icon tile in the tone's tint. */
-const tileClasses = computed(() => `grid h-8 w-8 shrink-0 place-items-center rounded-[var(--rd-r-sm)] ${ICON_TONE_CLASSES[props.tone as UiTone]}`)
+const tileClasses = computed(() => `grid size-10 shrink-0 sm:size-11 place-items-center rounded-[var(--rd-r-sm)] ${ICON_TONE_CLASSES[props.tone as UiTone]}`)
 
 /** The text shown: the running count while one runs, the final value otherwise, through the formatter when given. */
 const shown = computed(() => {

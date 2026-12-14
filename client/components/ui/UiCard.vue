@@ -3,7 +3,7 @@
     <slot name="header" />
     <h3
       v-if="title"
-      class="text-sm font-semibold text-rd-faint uppercase tracking-wider mb-5"
+      class="text-sm font-semibold text-rd-faint uppercase tracking-normal sm:tracking-wider mb-4 sm:mb-5"
     >
       {{ title }}
     </h3>
@@ -47,9 +47,9 @@ const props = withDefaults(defineProps<Props>(), {
 const PADDING_CLASSES: Record<UiCardPadding, string> = {
   [UiCardPadding.None]: '',
   [UiCardPadding.Sm]: 'p-4',
-  [UiCardPadding.Md]: 'p-5',
-  [UiCardPadding.Lg]: 'p-6',
-  [UiCardPadding.Xl]: 'p-6 sm:p-8',
+  [UiCardPadding.Md]: 'p-4 sm:p-5',
+  [UiCardPadding.Lg]: 'p-4 sm:p-5 lg:p-6',
+  [UiCardPadding.Xl]: 'p-5 sm:p-8',
 }
 
 /** Class list of the root element. */

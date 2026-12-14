@@ -18,7 +18,7 @@ test('a 401 on a client-side step sends the customer to sign in, and signing in 
   await resetStub(request)
   await signIn(context, baseURL ?? 'http://127.0.0.1:3100')
 
-  await page.goto('/client/invoices')
+  await page.goto('/invoices')
   await waitForHydration(page)
   await expect(page.getByTestId('invoices-table')).toBeVisible()
 
@@ -27,7 +27,7 @@ test('a 401 on a client-side step sends the customer to sign in, and signing in 
   await page.getByTestId(`invoice-row-${INVOICE.id}`).click()
 
   // The sign-in page remembers the page the refusal interrupted: the invoice being opened.
-  await expect(page).toHaveURL(new RegExp(`/client/login\\?redirect=%2Fclient%2Finvoices%2F${INVOICE.id}$`))
+  await expect(page).toHaveURL(new RegExp(`/login\\?redirect=%2Finvoices%2F${INVOICE.id}$`))
   await waitForHydration(page)
   await expect(page.getByTestId('login-form')).toBeVisible()
 
@@ -39,7 +39,7 @@ test('a 401 on a client-side step sends the customer to sign in, and signing in 
   await page.getByTestId('login-submit').click()
 
   // Signing in sends them back there, not to the dashboard.
-  await expect(page).toHaveURL(new RegExp(`/client/invoices/${INVOICE.id}$`))
+  await expect(page).toHaveURL(new RegExp(`/invoices/${INVOICE.id}$`))
   await expect(page.getByTestId('invoice-heading')).toBeVisible()
 })
 
@@ -47,33 +47,33 @@ test('after the session expired the gate keeps the client area closed until sign
   await resetStub(request)
   await signIn(context, baseURL ?? 'http://127.0.0.1:3100')
 
-  await page.goto('/client/invoices')
+  await page.goto('/invoices')
   await waitForHydration(page)
   await scriptStub(request, { method: HttpMethod.Get, path: `/api/me/invoices/${INVOICE.id}`, status: 401, code: 'UNAUTHORIZED', detail: 'E2E: the session has expired.' })
   await page.getByTestId(`invoice-row-${INVOICE.id}`).click()
-  await expect(page).toHaveURL(/\/client\/login/)
+  await expect(page).toHaveURL(/\/login/)
 
   // The expired session is gone: the gate no longer lets the client area open without signing in.
-  await page.goto('/client/dashboard')
-  await expect(page).toHaveURL(/\/client\/login\?redirect=/)
+  await page.goto('/dashboard')
+  await expect(page).toHaveURL(/\/login\?redirect=/)
   await waitForHydration(page)
 
   await page.getByTestId('login-email').fill(CLIENT_CREDENTIALS.email)
   await page.getByTestId('login-password').fill(CLIENT_CREDENTIALS.password)
   await page.getByTestId('login-submit').click()
 
-  await expect(page).toHaveURL(/\/client\/dashboard$/)
+  await expect(page).toHaveURL(/\/dashboard$/)
   await expect(page.getByTestId('dashboard-title')).toBeVisible()
 })
 
 test('a redirect that points off the site is ignored after signing in', async ({ page, request }) => {
   await resetStub(request)
 
-  await page.goto('/client/login?redirect=https%3A%2F%2Fevil.example%2Fphish')
+  await page.goto('/login?redirect=https%3A%2F%2Fevil.example%2Fphish')
   await waitForHydration(page)
   await page.getByTestId('login-email').fill(CLIENT_CREDENTIALS.email)
   await page.getByTestId('login-password').fill(CLIENT_CREDENTIALS.password)
   await page.getByTestId('login-submit').click()
 
-  await expect(page).toHaveURL(/\/client\/dashboard$/)
+  await expect(page).toHaveURL(/\/dashboard$/)
 })

@@ -40,7 +40,7 @@ test('a signed-in customer places an order and lands on its invoice', async ({ p
 
   await page.getByTestId('checkout-place-order').click()
 
-  await expect(page).toHaveURL(new RegExp(`/client/invoices/${ORDER.invoiceId}/pay$`))
+  await expect(page).toHaveURL(new RegExp(`/invoices/${ORDER.invoiceId}/pay$`))
 
   const order = (await stubRequests(request)).find(r => r.method === 'POST' && r.path === '/api/orders')
   expect(order?.body).toMatchObject({ paymentmethod: 'bank_transfer', currency: 'USD' })
@@ -82,5 +82,5 @@ test('a signed-in first-time buyer, who acts for no account yet, can place the o
 
   await page.getByTestId('checkout-place-order').click()
 
-  await expect(page).toHaveURL(new RegExp(`/client/invoices/${ORDER.invoiceId}/pay$`))
+  await expect(page).toHaveURL(new RegExp(`/invoices/${ORDER.invoiceId}/pay$`))
 })

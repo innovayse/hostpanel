@@ -1,6 +1,6 @@
 <template>
   <div>
-    <dt class="text-xs font-semibold text-rd-faint uppercase tracking-wide mb-1">
+    <dt class="text-xs font-semibold text-rd-faint uppercase tracking-normal sm:tracking-wide mb-1">
       {{ label }}
     </dt>
     <dd class="min-w-0 break-words text-rd-text text-sm" :class="valueClass">

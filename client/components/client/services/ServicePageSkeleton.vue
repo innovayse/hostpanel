@@ -1,6 +1,6 @@
 <template>
-  <UiBlock class="flex flex-col gap-6" role="status" :aria-label="$t('ui.loading')" data-testid="service-skeleton">
-    <UiCard padding="none" class="rounded-[var(--rd-r-lg)] p-5 sm:p-7">
+  <UiBlock class="flex flex-col gap-4 sm:gap-6" role="status" :aria-label="$t('ui.loading')" data-testid="service-skeleton">
+    <UiCard padding="none" class="rounded-[var(--rd-r-lg)] p-4 sm:p-7">
       <UiBlock class="flex items-center gap-4">
         <UiBlock :class="[SHIMMER, 'h-14 w-14 rounded-[var(--rd-r-lg)]']" />
         <UiBlock class="flex flex-1 flex-col gap-2">

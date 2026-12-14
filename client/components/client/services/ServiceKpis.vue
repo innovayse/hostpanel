@@ -12,7 +12,7 @@
           <UiBlock as="span" :class="EYEBROW_CLASSES">{{ $t('client.services.disk') }}</UiBlock>
           <UiBlock as="span" :class="PILL_CLASSES">{{ usage ? $t('rdService.kpi.unlimited') : $t('rdService.kpi.noData') }}</UiBlock>
         </UiBlock>
-        <UiBlock as="span" class="font-display text-3xl font-bold tracking-tight text-rd-text">
+        <UiBlock as="span" class="font-display text-xl font-bold tracking-tight text-rd-text sm:text-3xl">
           <template v-if="usage"><UiCountUp :value="usage.diskUsedMb" :decimals="0" /> <UiBlock as="small" :class="UNIT_CLASSES">MB</UiBlock></template>
           <template v-else>—</template>
         </UiBlock>
@@ -33,7 +33,7 @@
           <UiBlock as="span" :class="EYEBROW_CLASSES">{{ $t('client.services.bandwidth') }}</UiBlock>
           <UiBlock as="span" :class="PILL_CLASSES">{{ usage ? $t('rdService.kpi.unlimited') : $t('rdService.kpi.noData') }}</UiBlock>
         </UiBlock>
-        <UiBlock as="span" class="font-display text-3xl font-bold tracking-tight text-rd-text">
+        <UiBlock as="span" class="font-display text-xl font-bold tracking-tight text-rd-text sm:text-3xl">
           <template v-if="usage"><UiCountUp :value="usage.bandwidthUsedMb" :decimals="0" /> <UiBlock as="small" :class="UNIT_CLASSES">MB</UiBlock></template>
           <template v-else>—</template>
         </UiBlock>
@@ -50,7 +50,7 @@
           <UiBlock as="span" :class="EYEBROW_CLASSES">{{ $t('rdService.kpi.security') }}</UiBlock>
           <UiBlock as="span" :class="['rounded-pill px-2 py-0.5 text-xs font-semibold', sslPill.classes]">{{ sslPill.label }}</UiBlock>
         </UiBlock>
-        <UiBlock as="span" class="flex items-center gap-2 font-display text-3xl font-bold tracking-tight text-rd-text">
+        <UiBlock as="span" class="flex items-center gap-2 font-display text-xl font-bold tracking-tight text-rd-text sm:text-3xl">
           <component :is="ssl?.valid ? ShieldCheck : ShieldAlert" :size="26" :stroke-width="2" :class="ssl?.valid ? 'text-rd-ok' : 'text-rd-warn'" />
           SSL
         </UiBlock>
@@ -64,7 +64,7 @@
           <UiBlock as="span" :class="EYEBROW_CLASSES">{{ $t('rdService.kpi.renewal') }}</UiBlock>
           <UiBlock as="span" :class="PILL_CLASSES">{{ amount }}</UiBlock>
         </UiBlock>
-        <UiBlock as="span" class="font-display text-3xl font-bold tracking-tight text-rd-text">
+        <UiBlock as="span" class="font-display text-xl font-bold tracking-tight text-rd-text sm:text-3xl">
           <template v-if="daysLeft !== null">
             <UiCountUp :value="daysLeft" :decimals="0" /> <UiBlock as="small" :class="UNIT_CLASSES">{{ $t('rdService.kpi.days') }}</UiBlock>
           </template>
@@ -112,10 +112,10 @@ const props = withDefaults(defineProps<Props>(), {
 })
 
 /** Frame of a tile, the same as the quota tile's. */
-const TILE_CLASSES = 'group flex h-full flex-col gap-3 rounded-[var(--rd-r-lg)] border border-rd-line bg-rd-surface p-5 shadow-[var(--rd-shadow-1)] transition duration-base ease-out hover:-translate-y-0.5 hover:border-rd-line-strong hover:shadow-[var(--rd-shadow-2)]'
+const TILE_CLASSES = 'group flex h-full flex-col gap-3 rounded-[var(--rd-r-lg)] border border-rd-line bg-rd-surface p-4 sm:p-5 shadow-[var(--rd-shadow-1)] transition duration-base ease-out hover:-translate-y-0.5 hover:border-rd-line-strong hover:shadow-[var(--rd-shadow-2)]'
 
 /** The small uppercase label of a tile. */
-const EYEBROW_CLASSES = 'text-xs font-semibold uppercase tracking-wider text-rd-muted'
+const EYEBROW_CLASSES = 'text-xs font-semibold uppercase tracking-normal sm:tracking-wider text-rd-muted'
 
 /** A quiet pill beside the label. */
 const PILL_CLASSES = 'rounded-pill bg-rd-surface-2 px-2 py-0.5 text-xs font-medium text-rd-muted'

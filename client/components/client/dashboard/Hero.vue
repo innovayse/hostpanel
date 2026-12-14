@@ -1,5 +1,5 @@
 <template>
-  <UiBlock as="section" class="rd-hero p-6 sm:p-8" data-testid="dashboard-hero">
+  <UiBlock as="section" class="rd-hero p-4 sm:p-6 lg:p-8" data-testid="dashboard-hero">
     <UiBlock class="rd-grid-bg" aria-hidden="true" />
     <UiBlock class="flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between">
       <UiBlock class="flex min-w-0 flex-col gap-2">
@@ -9,7 +9,7 @@
           size="inherit"
           tone="inherit"
           weight="bold"
-          class="font-display text-2xl leading-tight tracking-tight text-rd-text sm:text-[28px]"
+          class="font-display text-xl leading-tight break-words tracking-tight text-rd-text sm:text-[28px]"
           data-testid="dashboard-title"
         >
           {{ greeting }}

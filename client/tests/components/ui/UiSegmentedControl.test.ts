@@ -130,6 +130,6 @@ describe('UiSegmentedControl', () => {
       props: { options: OPTIONS, modelValue: 'monthly', label: 'Billing period', size: 'sm' },
     })
 
-    expect(small.find('[data-testid="seg-monthly"]').classes()).toContain('text-xs')
+    expect(small.find('[data-testid="seg-monthly"]').classes()).toEqual(expect.arrayContaining(['text-sm', 'sm:text-xs']))
   })
 })

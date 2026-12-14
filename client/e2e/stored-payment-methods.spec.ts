@@ -32,7 +32,7 @@ test.beforeEach(async ({ context, request, baseURL }) => {
  * @returns Resolves once the saved-methods card is on screen.
  */
 const openPaymentTab = async (page: Page, returned = false): Promise<void> => {
-  await page.goto(returned ? '/client/account?tab=payment&storedReturn=1' : '/client/account?tab=payment')
+  await page.goto(returned ? '/account?tab=payment&storedReturn=1' : '/account?tab=payment')
   await waitForHydration(page)
   await expect(page.getByTestId('stored-methods-card')).toBeVisible()
 }

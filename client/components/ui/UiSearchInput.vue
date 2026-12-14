@@ -69,6 +69,6 @@ const clearClasses = `absolute right-2.5 top-1/2 -translate-y-1/2 rounded-[var(-
 const inputClasses = computed(() => [
   'ui-field w-full pl-8 pr-7 rounded-[var(--rd-r)] border bg-rd-surface-2 text-rd-text placeholder:text-rd-faint border-rd-line hover:border-rd-line-strong focus-visible:border-rd-accent-edge transition-all duration-200 ease-[var(--rd-ease)]',
   FOCUS_RING,
-  props.size === UiSize.Md ? 'py-2 text-base' : 'py-1.5 text-sm',
+  props.size === UiSize.Md ? 'min-h-11 py-2 text-base' : 'min-h-11 py-1.5 text-base sm:min-h-9 sm:text-sm',
 ].join(' '))
 </script>

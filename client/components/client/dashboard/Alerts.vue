@@ -13,7 +13,7 @@ v-if="servicesNeedingSetup.length > 0 || unpaidInvoices.length > 0 || showExpiri
           <template #action>
             <NuxtLink
               :to="localePath(CLIENT_INVOICES_PATH)"
-              class="rd-btn-brand inline-flex h-8 items-center gap-1.5 rounded-[10px] px-3 text-[13px] font-semibold"
+              class="rd-btn-brand inline-flex h-11 items-center gap-1.5 rounded-[10px] px-3 text-[13px] font-semibold sm:h-8"
               data-testid="dashboard-alert-unpaid-action"
             >
               <CreditCard :size="14" :stroke-width="2" aria-hidden="true" />

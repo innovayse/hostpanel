@@ -6,7 +6,7 @@
       :lead="t('nova.support.lead')"
     />
 
-    <UiBalancedGrid :as="UiGridTag.Ul" :count="channels.length" class="mt-10" data-testid="nova-support-grid">
+    <UiBalancedGrid :as="UiGridTag.Ul" :count="channels.length" class="mt-6 sm:mt-10" data-testid="nova-support-grid">
       <UiStack v-for="item in channels" :key="item.channel" :as="UiStackTag.Li" gap="none" class="h-full" :data-testid="`nova-support-${item.channel}`">
         <UiCard padding="lg" class="flex h-full flex-col !border-nova-border !bg-nova-surface">
           <UiIconTile :icon="SUPPORT_CHANNEL_CARDS[item.channel].icon" size="lg" tone="nova" />

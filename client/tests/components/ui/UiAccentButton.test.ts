@@ -37,7 +37,7 @@ describe('UiAccentButton', () => {
   it('applies size, pill and full width', () => {
     const wrapper = mountWithKit(UiAccentButton, { props: { size: UiSize.Lg, pill: true, fullWidth: true } })
 
-    expect(wrapper.classes()).toEqual(expect.arrayContaining(['px-6', 'rounded-full', 'w-full']))
+    expect(wrapper.classes()).toEqual(expect.arrayContaining(['px-5', 'sm:px-6', 'rounded-full', 'w-full']))
   })
 
   it('is disabled when asked and passes clicks through', async () => {

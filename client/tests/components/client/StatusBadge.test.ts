@@ -44,11 +44,11 @@ describe('ClientStatusBadge', () => {
   })
 
   it.each([
-    ['Active', 'bg-tint-green'],
-    ['Unpaid', 'bg-tint-yellow'],
-    ['Overdue', 'bg-tint-red'],
-    ['Open', 'bg-tint-blue'],
-    ['Cancelled', 'bg-surface-hover']
+    ['Active', 'bg-rd-ok/12'],
+    ['Unpaid', 'bg-rd-warn/12'],
+    ['Overdue', 'bg-rd-bad/12'],
+    ['Open', 'bg-rd-info/12'],
+    ['Cancelled', 'bg-rd-surface-2']
   ])('paints %s with %s', (status, toneClass) => {
     const wrapper = mountClient(StatusBadge, { props: { status } })
 
@@ -58,6 +58,6 @@ describe('ClientStatusBadge', () => {
   it('paints an unknown status in the neutral tone', () => {
     const wrapper = mountClient(StatusBadge, { props: { status: 'Quarantined' } })
 
-    expect(wrapper.find('[data-testid="status-badge"]').classes()).toContain('bg-surface-hover')
+    expect(wrapper.find('[data-testid="status-badge"]').classes()).toContain('bg-rd-surface-2')
   })
 })

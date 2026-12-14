@@ -114,7 +114,7 @@ afterEach(async () => {
 
 describe('PluginChatCardAction', () => {
   it('shows an action with no condition and reads nothing', async () => {
-    action.value = { key: 0, label: 'Open', link: { href: '/client/services/7', external: false }, block: null }
+    action.value = { key: 0, label: 'Open', link: { href: '/services/7', external: false }, block: null }
     const wrapper = mountAction()
     await settle()
 
@@ -177,7 +177,7 @@ describe('PluginChatCardAction', () => {
 
   it('applies the condition to a link and to a "try again" as well', async () => {
     publishVersion = 6
-    action.value = { key: 0, label: 'Open', link: { href: '/client/services/7', external: false }, block: null, visibleWhen: STILL_FIVE }
+    action.value = { key: 0, label: 'Open', link: { href: '/services/7', external: false }, block: null, visibleWhen: STILL_FIVE }
     const link = mountAction()
     await settle()
     expect(link.find('[data-testid="plugin-chat-result-link"]').exists()).toBe(false)

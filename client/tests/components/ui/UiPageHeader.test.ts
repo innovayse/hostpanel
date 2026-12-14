@@ -48,10 +48,10 @@ describe('UiPageHeader', () => {
   })
 
   it('draws the back link on its own row above the title', () => {
-    const wrapper = mountWithKit(UiPageHeader, { props: { title: 'New', backTo: '/client/tickets', backLabel: 'Tickets', backTestid: 'back' } })
+    const wrapper = mountWithKit(UiPageHeader, { props: { title: 'New', backTo: '/tickets', backLabel: 'Tickets', backTestid: 'back' } })
 
     const back = wrapper.find('[data-testid="back"]')
-    expect(back.attributes('href')).toBe('/client/tickets')
+    expect(back.attributes('href')).toBe('/tickets')
     expect(back.text()).toContain('Tickets')
     expect(wrapper.html().indexOf('data-testid="back"')).toBeLessThan(wrapper.html().indexOf('<h1'))
   })
@@ -63,7 +63,7 @@ describe('UiPageHeader', () => {
   it('shrinks the title on a phone', () => {
     const heading = mountWithKit(UiPageHeader, { props: { title: 'Services' } }).find('h1')
 
-    expect(heading.classes()).toEqual(expect.arrayContaining(['text-2xl', 'sm:text-3xl', 'break-words']))
+    expect(heading.classes()).toEqual(expect.arrayContaining(['text-xl', 'sm:text-3xl', 'break-words']))
   })
 
   describe('actions', () => {

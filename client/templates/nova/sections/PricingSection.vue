@@ -27,7 +27,7 @@
     <UiCard
       v-if="novaPlans.length === 0"
       padding="xl"
-      class="mt-10 !border-nova-border !bg-nova-surface"
+      class="mt-6 sm:mt-10 !border-nova-border !bg-nova-surface"
       data-testid="nova-plans-empty"
     >
       <UiText size="inherit" tone="inherit" weight="semibold" class="text-[17px] text-nova-ink">
@@ -38,7 +38,7 @@
       </UiText>
     </UiCard>
 
-    <UiBalancedGrid v-else :count="novaPlans.length" class="mt-10" data-testid="nova-plan-grid">
+    <UiBalancedGrid v-else :count="novaPlans.length" class="mt-6 sm:mt-10" data-testid="nova-plan-grid">
       <NovaPricingCard
         v-for="plan in novaPlans"
         :key="plan.id"

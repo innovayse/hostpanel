@@ -237,7 +237,7 @@ describe('pluginOpenUrlTarget', () => {
   it.each<[unknown, string]>([
     [{ url: 'https://evil.test/' }, 'another origin'],
     [{ url: 'http://a.sites.example.test/' }, 'plain http'],
-    [{ url: '/client/dashboard' }, 'a path of the panel'],
+    [{ url: '/dashboard' }, 'a path of the panel'],
     [{ url: 'javascript:alert(1)' }, 'a script'],
     [{ other: 'https://a.sites.example.test/' }, 'a missing field'],
     [{ url: 5 }, 'a non-string'],

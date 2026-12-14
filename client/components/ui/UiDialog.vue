@@ -8,8 +8,8 @@
     >
       <div
         v-if="modelValue"
-        class="fixed inset-0 z-50 flex items-center justify-center"
-        :class="sheet ? 'sm:p-4' : 'p-4'"
+        class="fixed inset-0 z-50 flex justify-center"
+        :class="wrapperClasses"
         data-testid="ui-dialog"
       >
         <!-- Backdrop -->
@@ -28,7 +28,14 @@
           :aria-labelledby="$slots.header ? headerId : undefined"
           tabindex="-1"
           :class="panelClasses"
+          @pointerdown="drag.onPointerdown"
+          @pointermove="drag.onPointermove"
+          @pointerup="drag.onPointerup"
+          @pointercancel="drag.onPointercancel"
         >
+          <div v-if="isBottomSheet" data-sheet-handle :class="[SHEET_HANDLE_AREA_CLASSES, 'sm:hidden']" aria-hidden="true">
+            <span :class="SHEET_HANDLE_CLASSES" />
+          </div>
           <div v-if="title || $slots.header" :id="headerId" class="flex shrink-0 items-center justify-between gap-3 p-4 sm:p-6 border-b border-rd-line">
             <slot name="header">
               <h3 class="min-w-0 break-words text-xl font-semibold text-rd-text">
@@ -49,7 +56,7 @@
             <slot />
           </div>
 
-          <div v-if="$slots.footer" class="flex shrink-0 flex-wrap items-center justify-end gap-3 p-4 sm:p-6 border-t border-rd-line bg-rd-surface-2">
+          <div v-if="$slots.footer" class="flex shrink-0 flex-col-reverse gap-3 p-4 sm:flex-row sm:flex-wrap sm:items-center sm:justify-end sm:p-6 border-t border-rd-line bg-rd-surface-2 [&>*]:w-full sm:[&>*]:w-auto">
             <slot name="footer" />
           </div>
         </div>
@@ -66,14 +73,17 @@
  * counter, see `utils/ui/overlay.ts`), closes on Escape, and closes on a backdrop click when
  * `closeOnBackdrop` is set. Closing emits `update:modelValue(false)` and `close`.
  *
- * Below `sm` the panel is a full-screen sheet (full width and height, the body scrolling inside it and
- * the header and footer staying pinned, so the actions are always in reach); from `sm` it is the centred
- * card of the chosen size. `sheet` set to false keeps the centred card on a phone too, for a short
- * confirmation that would be lost in a full screen.
+ * From `sm` the panel is the centred card of the chosen size. Below `sm` `phoneLayout` decides:
+ * `fullscreen` (default) fills the screen with the body scrolling inside it and the header and footer
+ * pinned, so the actions are always in reach; `card` keeps the centred card, for a short confirmation
+ * that would be lost in a full screen; `bottom` is a sheet on the bottom edge, as tall as its content
+ * with a grab handle, for pickers and short choices.
  */
 import { computed, ref, useId } from 'vue'
 import { X } from 'lucide-vue-next'
-import { UiPanelSize } from '~/utils/ui/enums'
+import { UiDialogPhoneLayout, UiPanelSize } from '~/utils/ui/enums'
+import { SHEET_HANDLE_AREA_CLASSES, SHEET_HANDLE_CLASSES, usePhoneSheet } from '~/composables/usePhoneSheet'
+import { useSheetDrag } from '~/composables/useSheetDrag'
 import { useOverlay } from '~/utils/ui/overlay'
 
 /** Props of UiDialog. */
@@ -88,8 +98,8 @@ interface Props {
   closable?: boolean
   /** Closes when the backdrop is clicked. */
   closeOnBackdrop?: boolean
-  /** Whether the panel is a full-screen sheet on a phone; false keeps the centred card there. */
-  sheet?: boolean
+  /** Layout of the panel below `sm`: full screen, centred card or bottom sheet. */
+  phoneLayout?: `${UiDialogPhoneLayout}`
 }
 
 /** Props of the component with their defaults applied. */
@@ -98,7 +108,7 @@ const props = withDefaults(defineProps<Props>(), {
   size: UiPanelSize.Md,
   closable: true,
   closeOnBackdrop: true,
-  sheet: true,
+  phoneLayout: UiDialogPhoneLayout.Fullscreen,
 })
 
 /** Id of the header, referenced by `aria-labelledby` when a custom header is slotted. */
@@ -124,13 +134,31 @@ const SIZE_CLASSES: Record<UiPanelSize, string> = {
   [UiPanelSize.Full]: 'sm:max-w-6xl',
 }
 
+/** Panel shape per phone layout: below `sm` as named, from `sm` the centred card. */
+const PHONE_LAYOUT_CLASSES: Record<UiDialogPhoneLayout, string> = {
+  [UiDialogPhoneLayout.Fullscreen]: 'h-dvh rounded-none border-0 sm:h-auto sm:max-h-[90dvh] sm:rounded-[var(--rd-r-lg)] sm:border',
+  [UiDialogPhoneLayout.Card]: 'max-h-[90dvh] rounded-[var(--rd-r-lg)] border',
+  [UiDialogPhoneLayout.Bottom]: 'max-h-[85dvh] rounded-t-[var(--rd-r-lg)] border border-b-0 pt-2 pb-[env(safe-area-inset-bottom)] animate-reveal-up motion-reduce:animate-none sm:max-h-[90dvh] sm:rounded-[var(--rd-r-lg)] sm:border sm:pt-0 sm:pb-0 sm:animate-none',
+}
+
+/** Position of the panel in the viewport per phone layout: the bottom sheet sits on the bottom edge with no gutter. */
+const WRAPPER_CLASSES: Record<UiDialogPhoneLayout, string> = {
+  [UiDialogPhoneLayout.Fullscreen]: 'items-center sm:p-4',
+  [UiDialogPhoneLayout.Card]: 'items-center p-4',
+  [UiDialogPhoneLayout.Bottom]: 'items-end sm:items-center sm:p-4',
+}
+
+/** Whether the phone layout is the bottom sheet, which draws a grab handle on a phone. */
+const isBottomSheet = computed(() => props.phoneLayout === UiDialogPhoneLayout.Bottom)
+
+/** Class list of the wrapper that positions the panel. */
+const wrapperClasses = computed(() => WRAPPER_CLASSES[props.phoneLayout as UiDialogPhoneLayout])
+
 /** Class list of the panel. */
 const panelClasses = computed(() => [
   'relative w-full bg-rd-surface border-rd-line shadow-[var(--rd-shadow-3)] flex flex-col overflow-hidden',
   SIZE_CLASSES[props.size as UiPanelSize],
-  props.sheet
-    ? 'h-dvh rounded-none border-0 sm:h-auto sm:max-h-[90dvh] sm:rounded-[var(--rd-r-lg)] sm:border'
-    : 'max-h-[90dvh] rounded-[var(--rd-r-lg)] border',
+  PHONE_LAYOUT_CLASSES[props.phoneLayout as UiDialogPhoneLayout],
 ].join(' '))
 
 /** Closes the dialog and tells the parent. */
@@ -147,4 +175,13 @@ const onBackdropClick = (): void => {
 }
 
 useOverlay(() => props.modelValue, close, () => panelRef.value)
+
+/** Whether the screen is phone-sized, where the bottom layout is a sheet. */
+const isPhone = usePhoneSheet()
+
+/** Whether the panel is currently drawn as a bottom sheet, the only shape that can be dragged away. */
+const dragEnabled = computed(() => isBottomSheet.value && isPhone.value)
+
+/** Drag-down-to-dismiss of the bottom sheet. */
+const drag = useSheetDrag({ panel: panelRef, enabled: dragEnabled, close })
 </script>

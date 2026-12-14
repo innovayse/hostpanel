@@ -5,7 +5,7 @@
       {{ t('aurora.locations.title') }}
     </UiHeading>
 
-    <UiBalancedGrid :count="items.length" class="mt-8" data-testid="aurora-locations-grid">
+    <UiBalancedGrid :count="items.length" class="mt-6 sm:mt-8" data-testid="aurora-locations-grid">
       <UiCard
         v-for="location in items"
         :key="location.id"

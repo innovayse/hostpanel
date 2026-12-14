@@ -74,9 +74,9 @@ const SEGMENT_BASE = 'ui-segment inline-flex items-center justify-center min-h-1
 
 /** Padding and type size per size step. */
 const SEGMENT_SIZE_CLASSES: Record<UiSize, string> = {
-  [UiSize.Sm]: 'min-w-[88px] px-3.5 py-2 text-xs',
+  [UiSize.Sm]: 'min-w-[88px] px-3.5 py-2 text-sm sm:text-xs',
   [UiSize.Md]: 'min-w-[120px] px-[18px] py-2.5 text-sm',
-  [UiSize.Lg]: 'min-w-[140px] px-6 py-3 text-base',
+  [UiSize.Lg]: 'min-h-11 px-4 py-2 text-sm sm:min-w-[140px] sm:px-6 sm:py-3 sm:text-base',
 }
 
 /** The chosen segment: brand gradient (`rd-btn-brand`) with white text; the ring takes the same colour so it reads on the gradient. */

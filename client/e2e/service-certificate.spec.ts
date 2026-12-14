@@ -25,7 +25,7 @@ test.beforeEach(async ({ context, request, baseURL }) => {
  * @returns Resolves once the panel is shown.
  */
 const openCertificate = async (page: import('@playwright/test').Page, id: number): Promise<void> => {
-  await page.goto(`/client/services/${id}`)
+  await page.goto(`/services/${id}`)
   await waitForHydration(page)
   await expect(page.getByTestId('service-certificate')).toBeVisible()
 }
@@ -49,7 +49,7 @@ const fillOrganization = async (page: import('@playwright/test').Page): Promise<
 }
 
 test('a service that is not a certificate shows no certificate panel', async ({ page }) => {
-  await page.goto(`/client/services/${SERVICE_MANAGED.id}`)
+  await page.goto(`/services/${SERVICE_MANAGED.id}`)
   await waitForHydration(page)
   await expect(page.getByTestId('service-details')).toBeVisible()
 

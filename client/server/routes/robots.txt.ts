@@ -13,10 +13,14 @@
  */
 
 import { APP_LOCALES, DEFAULT_APP_LOCALE } from '~/constants/appLocales'
+import { CLIENT_AREA_ROUTES } from '~/constants/clientRoutes'
 import { defineReadOnlyEventHandler } from '~/server/utils/readOnlyEventHandler'
 
-/** Areas that belong to a signed-in visitor and must not be crawled, before the locale prefix. */
-const PRIVATE_AREAS = ['client', 'cart', 'checkout', 'order'] as const
+/**
+ * Paths that belong to a visitor's own session and must not be crawled, before the locale prefix: every
+ * client-area page (a robots rule is a prefix, so a page and everything below it) and the cart and checkout.
+ */
+const PRIVATE_AREAS: readonly string[] = [...CLIENT_AREA_ROUTES, '/cart/', '/checkout/']
 
 /** Locale URL prefixes the private areas also live under (the default language has none). */
 const LOCALE_PREFIXES = ['', ...APP_LOCALES.filter(locale => locale !== DEFAULT_APP_LOCALE).map(locale => `/${locale}`)]
@@ -37,7 +41,7 @@ const buildRobotsTxt = (origin: string): string => {
   const lines = ['User-agent: *']
   for (const prefix of LOCALE_PREFIXES) {
     for (const area of PRIVATE_AREAS) {
-      lines.push(`Disallow: ${prefix}/${area}/`)
+      lines.push(`Disallow: ${prefix}${area}`)
     }
   }
   lines.push('Allow: /')

@@ -16,17 +16,17 @@ test.beforeEach(async ({ context, request, baseURL }) => {
 })
 
 test('the credit page shows the balance, the history and the way to add funds', async ({ page }) => {
-  await page.goto('/client/credit')
+  await page.goto('/credit')
   await waitForHydration(page)
 
   await expect(page.getByTestId('credit-balance')).toContainText('20.00')
   await expect(page.getByTestId('credit-entry-type-31')).toContainText('Credit added')
   await expect(page.getByTestId('credit-entry-change-31')).toContainText('+')
-  await expect(page.getByTestId('credit-add-funds')).toHaveAttribute('href', '/client/credit/add')
+  await expect(page.getByTestId('credit-add-funds')).toHaveAttribute('href', '/credit/add')
 })
 
 test('adding funds holds the amount to the limits, raises the top-up invoice and sends the client to pay it', async ({ page, request }) => {
-  await page.goto('/client/credit/add')
+  await page.goto('/credit/add')
   await waitForHydration(page)
 
   await page.getByTestId('credit-add-amount').fill(String(CREDIT.topUpMaximum + 1))
@@ -37,13 +37,13 @@ test('adding funds holds the amount to the limits, raises the top-up invoice and
   await page.getByTestId('credit-add-amount').fill('40')
   await page.getByTestId('credit-add-submit').click()
 
-  await expect(page).toHaveURL(new RegExp(`/client/invoices/${TOP_UP_INVOICE_ID}/pay$`))
+  await expect(page).toHaveURL(new RegExp(`/invoices/${TOP_UP_INVOICE_ID}/pay$`))
   const sent = (await stubRequests(request)).find(r => r.method === 'POST' && r.path === '/api/me/credit/top-ups')
   expect(sent?.body).toEqual({ amount: 40 })
 })
 
 test('credit pays part of an invoice: the balance and what the invoice owes go down', async ({ page, request }) => {
-  await page.goto(`/client/invoices/${INVOICE.id}`)
+  await page.goto(`/invoices/${INVOICE.id}`)
   await waitForHydration(page)
 
   await expect(page.getByTestId('apply-credit-card')).toBeVisible()
@@ -58,7 +58,7 @@ test('credit pays part of an invoice: the balance and what the invoice owes go d
 })
 
 test('more credit than can be applied is refused before the backend is asked', async ({ page, request }) => {
-  await page.goto(`/client/invoices/${INVOICE.id}`)
+  await page.goto(`/invoices/${INVOICE.id}`)
   await waitForHydration(page)
 
   await page.getByTestId('apply-credit-amount').fill('50')

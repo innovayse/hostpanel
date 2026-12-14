@@ -6,12 +6,12 @@
   >
     <UiBlock as="span" class="pointer-events-none absolute -right-10 -top-10 h-28 w-28 rounded-full bg-rd-accent/10 blur-2xl transition-opacity duration-slow group-hover:opacity-100" aria-hidden="true" />
     <UiStack direction="row" align="center" justify="between" gap="sm">
-      <UiText :as="UiTextTag.Span" size="xs" weight="semibold" tone="subtle" class="uppercase tracking-wider">{{ label }}</UiText>
+      <UiText :as="UiTextTag.Span" size="xs" weight="semibold" tone="subtle" class="uppercase tracking-normal sm:tracking-wider">{{ label }}</UiText>
       <UiBlock as="span" :class="['rounded-pill px-2 py-0.5 text-xs font-medium', nearlyFull ? 'bg-rd-bad/12 text-rd-bad' : 'bg-rd-surface-2 text-rd-muted']">
         {{ usageText }}
       </UiBlock>
     </UiStack>
-    <UiText :as="UiTextTag.Span" weight="bold" class="font-display text-3xl tracking-tight" data-testid="usage-bar-percent">
+    <UiText :as="UiTextTag.Span" weight="bold" class="font-display text-xl sm:text-3xl tracking-tight" data-testid="usage-bar-percent">
       <UiCountUp :value="Math.round(percent)" :decimals="0" :suffix="percentSuffix" />
     </UiText>
     <UiBlock class="usage-meter relative mt-auto">

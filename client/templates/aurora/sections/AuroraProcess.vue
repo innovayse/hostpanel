@@ -8,7 +8,7 @@
             {{ t('aurora.process.title') }}
           </UiHeading>
           <UiText tone="inherit" class="mt-[18px] text-[17px] leading-relaxed text-mut">{{ t('aurora.process.lead') }}</UiText>
-          <UiStack direction="row" wrap class="mt-8">
+          <UiStack direction="row" wrap class="mt-6 sm:mt-8">
             <UiButton
               variant="bare"
               :to="localePath(SITE_HOSTING_PATH)"

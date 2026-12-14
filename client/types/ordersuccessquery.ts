@@ -4,7 +4,7 @@
  * @module types/ordersuccessquery
  */
 
-import type { DomainOrderAction } from '~/types/domainorderaction'
+import type { DomainOrderAction } from './domainorderaction'
 
 /** What the order-success link carries in its query string. */
 export interface OrderSuccessQuery {

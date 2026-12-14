@@ -136,7 +136,7 @@ describe('stores/plugins: the index', () => {
     expect(stub.requests.filter(request => request.url === '/api/portal/client/plugins/ui')).toHaveLength(1)
     expect(store.pages).toEqual(INDEX.pages)
     // The page that takes a site id cannot be opened from a menu, so only the list page is linked.
-    expect(store.menu).toEqual([{ label: 'My sites', icon: 'globe', url: '/client/apps/acme-sites/sites' }])
+    expect(store.menu).toEqual([{ label: 'My sites', icon: 'globe', url: '/apps/acme-sites/sites' }])
   })
 
   it('reads again when forced, and empties the menu when the read is refused', async () => {

@@ -13,7 +13,6 @@
 import { APP_LOCALES, DEFAULT_APP_LOCALE } from '~/constants/appLocales'
 import type { AppLocale } from '~/types/applocale'
 import {
-  CLIENT_AREA_PATH,
   CLIENT_DASHBOARD_PATH,
   CLIENT_LOGIN_PATH,
   CLIENT_PUBLIC_ROUTES,
@@ -22,7 +21,8 @@ import {
   RETURN_TO_QUERY,
   SIGN_IN_PROMPT_QUERY,
   SIGN_IN_PROMPT_VALUE,
-  SSO_AUTHORIZE_PATH
+  SSO_AUTHORIZE_PATH,
+  isClientAreaRoute
 } from '~/constants/clientRoutes'
 
 /**
@@ -41,13 +41,13 @@ const hasControlCharacter = (value: string): boolean =>
 
 /**
  * Removes the language prefix the router puts in front of every non-default locale
- * (`/ru/client/login` -> `/client/login`). The default language is served unprefixed, so its
+ * (`/ru/login` -> `/login`). The default language is served unprefixed, so its
  * paths pass through untouched.
  *
  * @param pathname - A path without query or hash.
  * @returns The path as the page file names it.
  */
-const withoutLocalePrefix = (pathname: string): string => {
+export const withoutLocalePrefix = (pathname: string): string => {
   const prefix = APP_LOCALES.find(
     locale => locale !== DEFAULT_APP_LOCALE && (pathname === `/${locale}` || pathname.startsWith(`/${locale}/`))
   )
@@ -71,7 +71,7 @@ export const localeOfPath = (path: string): AppLocale => {
 /**
  * Whether a path is one of the pages that need no session (sign-in, register and the like).
  *
- * A localized address (`/ru/client/login`) is the same page as its unprefixed twin; judging the
+ * A localized address (`/ru/login`) is the same page as its unprefixed twin; judging the
  * prefixed form as private sent every Russian or Armenian visitor of the sign-in page back to the
  * English one.
  *
@@ -84,8 +84,8 @@ export const isPublicClientPath = (path: string): boolean => {
 }
 
 /**
- * Whether a path belongs to the signed-in area: under `/client` and not one of the public pages
- * there (sign-in, register and the like). Everything else (the marketing pages, the catalogue, the cart)
+ * Whether a path belongs to the signed-in area: a client page (`CLIENT_AREA_ROUTES`) and not one of the
+ * public pages there (sign-in, register and the like). Everything else (the marketing pages, the catalogue, the cart)
  * is open to a visitor with no session, so an expired one must not move them off it.
  *
  * @param path - The path or full path to test; a query string or hash and a language prefix are ignored.
@@ -93,7 +93,7 @@ export const isPublicClientPath = (path: string): boolean => {
  */
 export const isPrivateClientPath = (path: string): boolean => {
   const pathname = withoutLocalePrefix(path.split(/[?#]/)[0] ?? '')
-  return (pathname === CLIENT_AREA_PATH || pathname.startsWith(`${CLIENT_AREA_PATH}/`)) && !isPublicClientPath(path)
+  return isClientAreaRoute(pathname) && !isPublicClientPath(path)
 }
 
 /**
@@ -125,7 +125,7 @@ export const safeReturnPath = (value: unknown, fallback: string = CLIENT_DASHBOA
  * Builds the sign-in URL that returns to a page afterwards.
  *
  * @param fullPath - The page to return to, with its query and hash.
- * @returns `/client/login?redirect=<path>`, or the bare sign-in path when the page is itself public or not internal.
+ * @returns `/login?redirect=<path>`, or the bare sign-in path when the page is itself public or not internal.
  */
 export const loginPathWithReturn = (fullPath: string): string =>
   isInternalPath(fullPath) && !isPublicClientPath(fullPath)

@@ -7,7 +7,7 @@
       <UiCard v-if="items.length === 0" tone="bare" padding="none" class="rd-card rd-rise relative mx-auto max-w-xl overflow-hidden border-dashed py-10" data-testid="cart-empty">
         <UiDecor class="-top-24 left-1/2 h-48 w-96 -translate-x-1/2 rounded-full bg-rd-accent-soft blur-3xl [.tpl-classic_&]:hidden" />
         <UiEmptyState :icon="ShoppingCart" :title="$t('cart.empty')" :description="$t('cart.emptyHint')">
-          <UiButton :to="localePath(SITE_HOSTING_PATH)" :variant="UiButtonVariant.Bare" :size="UiSize.Lg" class="rd-btn-brand rounded-xl px-6" data-testid="cart-browse">
+          <UiButton :to="localePath(SITE_HOSTING_PATH)" :variant="UiButtonVariant.Bare" :size="UiSize.Lg" class="rd-btn-brand rounded-xl px-6 max-sm:w-full" data-testid="cart-browse">
             <Server :size="16" :stroke-width="2" class="mr-2" />
             {{ $t('cart.browseHosting') }}
           </UiButton>
@@ -44,7 +44,7 @@
               :key="cartLineKey(item)"
               tone="bare"
               :padding="UiCardPadding.Sm"
-              class="rd-card rd-lift group flex items-center justify-between gap-4"
+              class="rd-card rd-lift group flex items-center justify-between gap-4 max-sm:flex-col max-sm:items-stretch"
               data-testid="cart-item"
             >
               <UiStack :direction="UiDirection.Row" :align="UiCrossAlign.Center" class="min-w-0">
@@ -53,7 +53,7 @@
                   <Server v-else :size="20" :stroke-width="2" />
                 </UiBlock>
                 <UiStack :gap="UiGap.None" class="min-w-0">
-                  <UiText :weight="UiTextWeight.Semibold" :tone="UiTextTone.Inherit" truncate class="text-rd-text" data-testid="cart-item-name">{{ item.name }}</UiText>
+                  <UiText :weight="UiTextWeight.Semibold" :tone="UiTextTone.Inherit" class="break-words text-rd-text" data-testid="cart-item-name">{{ item.name }}</UiText>
                   <UiText :size="UiTextSize.Xs" :tone="UiTextTone.Inherit" class="mt-0.5 text-rd-muted">{{ item.cycleLabel }}</UiText>
                   <UiText
                     v-if="cartLineLocation(item)"
@@ -64,7 +64,7 @@
                 </UiStack>
               </UiStack>
 
-              <UiStack :direction="UiDirection.Row" :align="UiCrossAlign.Center" class="flex-shrink-0">
+              <UiStack :direction="UiDirection.Row" :align="UiCrossAlign.Center" class="flex-shrink-0 max-sm:justify-between">
                 <UiStack :gap="UiGap.None" class="text-right">
                   <UiText :size="UiTextSize.Lg" :weight="UiTextWeight.Bold" :tone="UiTextTone.Inherit" class="font-display tabular-nums text-rd-text">{{ priceOf(item) }}</UiText>
                   <UiText :size="UiTextSize.Xs" :tone="UiTextTone.Inherit" class="text-rd-faint">/ {{ item.cycleLabel }}</UiText>
@@ -90,7 +90,7 @@
 
         <!-- Order summary -->
         <UiStack :as="UiStackTag.Aside" :gap="UiGap.Md" class="lg:sticky lg:top-24 lg:col-span-5">
-          <UiCard tone="bare" padding="none" class="rd-card relative overflow-hidden p-6 shadow-[var(--rd-shadow-2)]" data-testid="cart-summary">
+          <UiCard tone="bare" padding="none" class="rd-card relative overflow-hidden p-4 sm:p-6 shadow-[var(--rd-shadow-2)]" data-testid="cart-summary">
             <UiBlock as="span" class="pointer-events-none absolute inset-x-0 top-0 h-1 bg-[image:var(--rd-grad)]" aria-hidden="true" />
             <UiStack :direction="UiDirection.Row" :align="UiCrossAlign.Center" :gap="UiGap.Sm" class="mb-5">
               <Receipt :size="18" class="text-rd-accent" />
@@ -102,7 +102,7 @@
               <UiDivider class="mt-3" />
               <UiStack :direction="UiDirection.Row" :justify="UiJustify.Between" :align="UiCrossAlign.End" :gap="UiGap.None" class="pt-3">
                 <UiText :as="UiTextTag.Span" :weight="UiTextWeight.Semibold" :tone="UiTextTone.Inherit" class="text-rd-muted">{{ $t('cart.total') }}</UiText>
-                <UiText :as="UiTextTag.Span" :tone="UiTextTone.Inherit" :weight="UiTextWeight.Bold" class="rd-grad-text font-display text-3xl tabular-nums" data-testid="cart-total">
+                <UiText :as="UiTextTag.Span" :tone="UiTextTone.Inherit" :weight="UiTextWeight.Bold" class="rd-grad-text font-display text-xl tabular-nums sm:text-3xl" data-testid="cart-total">
                   <UiCountUp v-if="totalAmount !== null && formatTotal" :value="totalAmount" :format="formatTotal" :duration="600" />
                   <template v-else>{{ totalLabel }}</template>
                 </UiText>

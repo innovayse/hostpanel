@@ -8,7 +8,7 @@
         :subtitle="$t('hostingSections.apps.subtitle')"
       />
 
-      <UiText v-if="installer.count" tone="inherit" class="text-center mb-10 text-rd-muted" data-testid="sections-apps-count">
+      <UiText v-if="installer.count" tone="inherit" class="text-center mb-6 sm:mb-10 text-rd-muted" data-testid="sections-apps-count">
         {{ $t('hostingSections.apps.count', { count: installer.count }) }}
       </UiText>
 

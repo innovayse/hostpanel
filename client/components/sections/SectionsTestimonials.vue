@@ -2,7 +2,7 @@
   <UiSection v-if="testimonials.length" :contained="false" padding="lg" class="bg-rd-surface/60 border-y border-rd-line" data-testid="sections-testimonials">
     <UiContainer>
       <ClassicSectionHeader
-        class="mb-10"
+        class="mb-6 sm:mb-10"
         :eyebrow="$t('testimonials.badge')"
         :title="$t('testimonials.title')"
         :subtitle="$t('testimonials.subtitle')"

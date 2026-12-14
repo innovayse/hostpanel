@@ -14,7 +14,7 @@ import { computed } from 'vue'
 const props = defineProps<{
   /** Path of the screen in the admin panel, for example `/servers`. */
   path?: string
-  /** Path of the screen in the client portal, for example `/client/services`. */
+  /** Path of the screen in the client portal, for example `/services`. */
   clientPath?: string
 }>()
 

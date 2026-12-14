@@ -108,7 +108,7 @@ describe('client layout', () => {
     })
 
     /** The address of the workspace page these tests hold in the store. */
-    const PAGE_PATH = '/client/apps/acme/sites/7'
+    const PAGE_PATH = '/apps/acme/sites/7'
 
     /**
      * Mounts the layout at an address with a plugin page in the store.
@@ -118,7 +118,7 @@ describe('client layout', () => {
      * @returns The wrapper.
      */
     const mountAt = async (path: string, layout: string) => {
-      vi.stubGlobal('useRoute', () => ({ params: path.includes('/client/apps/acme/') ? { plugin: 'acme' } : {}, query: {}, path, fullPath: path, meta: {} }))
+      vi.stubGlobal('useRoute', () => ({ params: path.includes('/apps/acme/') ? { plugin: 'acme' } : {}, query: {}, path, fullPath: path, meta: {} }))
       const wrapper = await mountLayout()
       usePluginsStore().page = {
         pluginId: 'acme', id: 'sites', path: '/sites/{id}', title: 'Sites', view: { schema: 1, blocks: [] },
@@ -144,7 +144,7 @@ describe('client layout', () => {
     })
 
     it('keeps the usual frame once the reader left the page the store still holds', async () => {
-      const wrapper = await mountAt('/client/dashboard', 'workspace')
+      const wrapper = await mountAt('/dashboard', 'workspace')
 
       expect(wrapper.get('main > div').classes()).toContain('p-4')
       expect(wrapper.findComponent(ClientLayoutSidebar).classes()).not.toContain('lg:hidden')
@@ -184,8 +184,8 @@ describe('client layout', () => {
 
     expect(useAuthStore().user).toBeNull()
 
-    for (const id of ['dashboard', 'services', 'domains', 'invoices', 'credit-notes', 'tickets', 'account']) {
-      expect(wrapper.find(`[data-testid="nav-client-${id}"]`).exists()).toBe(true)
+    for (const id of ['dashboard', 'services', 'my-domains', 'invoices', 'credit-notes', 'tickets', 'account']) {
+      expect(wrapper.find(`[data-testid="nav-${id}"]`).exists()).toBe(true)
     }
     expect(wrapper.find('[data-testid="nav-announcements"]').exists()).toBe(true)
     expect(wrapper.find('[data-testid="nav-knowledgebase"]').exists()).toBe(true)
@@ -201,15 +201,15 @@ describe('client layout', () => {
     const wrapper = await mountLayout()
 
     expect(useClientStore().user).toBeNull()
-    for (const id of ['dashboard', 'services', 'domains', 'invoices', 'credit-notes', 'tickets', 'account']) {
-      expect(wrapper.find(`[data-testid="nav-client-${id}"]`).exists()).toBe(true)
+    for (const id of ['dashboard', 'services', 'my-domains', 'invoices', 'credit-notes', 'tickets', 'account']) {
+      expect(wrapper.find(`[data-testid="nav-${id}"]`).exists()).toBe(true)
     }
 
     useClientStore().user = { ...ME, permissions: Permission.ViewDomains } as never
     await nextTick()
 
-    expect(wrapper.find('[data-testid="nav-client-services"]').exists()).toBe(false)
-    expect(wrapper.find('[data-testid="nav-client-domains"]').exists()).toBe(true)
+    expect(wrapper.find('[data-testid="nav-services"]').exists()).toBe(false)
+    expect(wrapper.find('[data-testid="nav-my-domains"]').exists()).toBe(true)
   })
 
   it('hides the sections a person has no permission for', async () => {
@@ -217,10 +217,10 @@ describe('client layout', () => {
     useClientStore().user = { ...ME, permissions: Permission.ViewDomains } as never
     await nextTick()
 
-    expect(wrapper.find('[data-testid="nav-client-domains"]').exists()).toBe(true)
-    expect(wrapper.find('[data-testid="nav-client-services"]').exists()).toBe(false)
-    expect(wrapper.find('[data-testid="nav-client-invoices"]').exists()).toBe(false)
-    expect(wrapper.find('[data-testid="nav-client-dashboard"]').exists()).toBe(true)
+    expect(wrapper.find('[data-testid="nav-my-domains"]').exists()).toBe(true)
+    expect(wrapper.find('[data-testid="nav-services"]').exists()).toBe(false)
+    expect(wrapper.find('[data-testid="nav-invoices"]').exists()).toBe(false)
+    expect(wrapper.find('[data-testid="nav-dashboard"]').exists()).toBe(true)
   })
 
   it('keeps every link for a person who acts for no account yet, by the same rule as the actions', async () => {
@@ -228,8 +228,8 @@ describe('client layout', () => {
     useClientStore().user = { ...ME, permissions: Permission.None, actsForAccount: false } as never
     await nextTick()
 
-    expect(wrapper.find('[data-testid="nav-client-services"]').exists()).toBe(true)
-    expect(wrapper.find('[data-testid="nav-client-invoices"]').exists()).toBe(true)
+    expect(wrapper.find('[data-testid="nav-services"]').exists()).toBe(true)
+    expect(wrapper.find('[data-testid="nav-invoices"]').exists()).toBe(true)
   })
 
   it('reads the plugin index once, with the identity', async () => {
@@ -268,10 +268,10 @@ describe('client layout', () => {
     const wrapper = await mountLayout()
 
     const links = wrapper.findAll('[data-testid="client-sidebar"] a').map(link => link.attributes('data-testid'))
-    const account = links.indexOf('nav-client-account')
-    expect(links.slice(account - 2, account)).toEqual(['nav-client-apps-acme-mail-inbox', 'nav-client-apps-acme-sites-sites'])
-    expect(wrapper.get('[data-testid="nav-client-apps-acme-sites-sites"]').text()).toBe('Իմ կայքերը')
-    expect(wrapper.get('[data-testid="nav-client-apps-acme-sites-sites"]').attributes('href')).toBe('/client/apps/acme-sites/sites')
+    const account = links.indexOf('nav-account')
+    expect(links.slice(account - 2, account)).toEqual(['nav-apps-acme-mail-inbox', 'nav-apps-acme-sites-sites'])
+    expect(wrapper.get('[data-testid="nav-apps-acme-sites-sites"]').text()).toBe('Իմ կայքերը')
+    expect(wrapper.get('[data-testid="nav-apps-acme-sites-sites"]').attributes('href')).toBe('/apps/acme-sites/sites')
   })
 
   it('links no page that needs values the menu cannot give', async () => {
@@ -283,7 +283,7 @@ describe('client layout', () => {
     })
     const wrapper = await mountLayout()
 
-    expect(wrapper.find('[data-testid^="nav-client-apps-"]').exists()).toBe(false)
+    expect(wrapper.find('[data-testid^="nav-apps-"]').exists()).toBe(false)
   })
 
   it('renders a plugin label as text, never as markup', async () => {
@@ -295,7 +295,7 @@ describe('client layout', () => {
     })
     const wrapper = await mountLayout()
 
-    const link = wrapper.get('[data-testid="nav-client-apps-acme-sites-sites"]')
+    const link = wrapper.get('[data-testid="nav-apps-acme-sites-sites"]')
     expect(link.find('img').exists()).toBe(false)
     expect(link.text()).toBe('<img src=x onerror="alert(1)">')
   })
@@ -304,8 +304,8 @@ describe('client layout', () => {
     pluginIndex = () => ({ status: 404, body: { statusMessage: 'No client.', data: { code: 'CLIENT_PROFILE_NOT_FOUND' } } })
     const wrapper = await mountLayout()
 
-    expect(wrapper.find('[data-testid^="nav-client-apps-"]').exists()).toBe(false)
-    expect(wrapper.find('[data-testid="nav-client-account"]').exists()).toBe(true)
+    expect(wrapper.find('[data-testid^="nav-apps-"]').exists()).toBe(false)
+    expect(wrapper.find('[data-testid="nav-account"]').exists()).toBe(true)
     expect(wrapper.find('[data-testid="client-topbar-name"]').text()).toBe('Ada Lovelace')
   })
 
@@ -358,7 +358,7 @@ describe('client layout', () => {
     const wrapper = await mountLayout()
     await wrapper.find('[data-testid="client-menu-toggle"]').trigger('click')
 
-    await wrapper.find('[data-testid="nav-client-dashboard"]').trigger('click')
+    await wrapper.find('[data-testid="nav-dashboard"]').trigger('click')
 
     expect(wrapper.find('[data-testid="client-sidebar-backdrop"]').exists()).toBe(false)
   })
@@ -370,7 +370,7 @@ describe('client layout', () => {
     await settle()
 
     expect(callsTo('POST', LOGOUT_URL)).toBe(1)
-    expect(navigateTo).toHaveBeenCalledWith('/client/login')
+    expect(navigateTo).toHaveBeenCalledWith('/login')
   })
 })
 
@@ -393,8 +393,8 @@ describe('client layout account menu', () => {
 
     expect(wrapper.find('[data-testid="client-account-name"]').text()).toBe('Ada Lovelace')
     expect(wrapper.find('[data-testid="client-account-email"]').text()).toBe('ada@example.com')
-    expect(wrapper.find('[data-testid="client-account-link-/client/domains"]').exists()).toBe(true)
-    expect(wrapper.find('[data-testid="client-account-link-/client/invoices"]').exists()).toBe(false)
+    expect(wrapper.find('[data-testid="client-account-link-/my-domains"]').exists()).toBe(true)
+    expect(wrapper.find('[data-testid="client-account-link-/invoices"]').exists()).toBe(false)
   })
 
   it('signs out from the menu', async () => {
@@ -405,6 +405,6 @@ describe('client layout account menu', () => {
     await settle()
 
     expect(callsTo('POST', LOGOUT_URL)).toBe(1)
-    expect(navigateTo).toHaveBeenCalledWith('/client/login')
+    expect(navigateTo).toHaveBeenCalledWith('/login')
   })
 })

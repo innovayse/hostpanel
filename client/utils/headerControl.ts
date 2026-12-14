@@ -13,10 +13,10 @@
 export const HEADER_FOCUS = 'focus-visible:ring-classic-brand dark:focus-visible:ring-classic-brand focus-visible:ring-offset-classic-surface dark:focus-visible:ring-offset-classic-surface'
 
 /**
- * Frame of a header control: 40px tall, the portal's 10px radius, a hairline border, the accent
+ * Frame of a header control: 44px tall on a phone (touch target) and 40px from `sm`, the portal's 10px radius, a hairline border, the accent
  * edge and tint on hover. Add `w-10` for an icon-only control or `gap-2 px-3` for one with text.
  */
-export const HEADER_CONTROL = `h-10 rounded-[10px] border border-rd-line-strong bg-rd-surface text-rd-text transition-colors hover:border-rd-accent-edge hover:bg-rd-accent-soft hover:text-rd-accent active:bg-rd-accent-soft ${HEADER_FOCUS}`
+export const HEADER_CONTROL = `h-11 sm:h-10 rounded-[10px] border border-rd-line-strong bg-rd-surface text-rd-text transition-colors hover:border-rd-accent-edge hover:bg-rd-accent-soft hover:text-rd-accent active:bg-rd-accent-soft ${HEADER_FOCUS}`
 
 /** Frame of a navigation entry inside the bar's segmented group: a little lower than the controls, no border. */
 export const HEADER_NAV_ITEM = `inline-flex h-9 items-center gap-1.5 rounded-lg px-3.5 text-sm font-medium transition-colors ${HEADER_FOCUS}`

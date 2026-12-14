@@ -1,9 +1,9 @@
 <template>
   <!-- pb-24 clears the fixed contact button the layout mounts over this corner. -->
-  <UiText :as="UiTextTag.Footer" :size="UiTextSize.Inherit" :tone="UiTextTone.Inherit" class="tpl-nova border-t border-nova-border bg-nova-footer shadow-elevation-footer pb-24 pt-14 font-nova text-nova-ink">
+  <UiText :as="UiTextTag.Footer" :size="UiTextSize.Inherit" :tone="UiTextTone.Inherit" class="tpl-nova border-t border-nova-border bg-nova-footer shadow-elevation-footer pb-24 pt-10 sm:pt-14 font-nova text-nova-ink">
     <UiContainer>
-      <UiGrid :cols="UiGridColumns.One" :gap="UiGap.Xl" class="lg:grid-cols-[minmax(0,1.4fr)_repeat(3,minmax(0,1fr))]">
-        <UiStack :gap="UiGap.None">
+      <UiGrid :cols="UiGridColumns.One" :gap="UiGap.Xl" class="max-sm:grid-cols-2 max-sm:gap-x-4 max-sm:gap-y-8 lg:grid-cols-[minmax(0,1.4fr)_repeat(3,minmax(0,1fr))]">
+        <UiStack :gap="UiGap.None" class="max-sm:col-span-2">
           <UiStack :direction="UiDirection.Row" :align="UiCrossAlign.Center" :gap="UiGap.Sm">
             <!-- Logo image cap: intrinsically small UI, not page layout. -->
             <LogoLockup img-class="h-8 w-auto max-w-[120px]" mark-class="h-8 w-8" name-class="text-base font-bold" />
@@ -95,7 +95,7 @@
         :align="UiCrossAlign.Center"
         :justify="UiJustify.Between"
         :gap="UiGap.Md"
-        class="mt-12 border-t border-nova-border pt-6 text-sm text-nova-muted"
+        class="mt-10 border-t border-nova-border pt-6 sm:mt-12 text-sm text-nova-muted"
       >
         <UiText :size="UiTextSize.Inherit" :tone="UiTextTone.Inherit">© {{ year }} {{ BRAND_NAME }}. {{ t('nova.footer.rights') }}</UiText>
 

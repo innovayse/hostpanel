@@ -28,11 +28,11 @@ test.beforeEach(async ({ context, request, baseURL }) => {
 })
 
 test('with no plugin the dashboard and the service page show no slot output', async ({ page }) => {
-  await page.goto('/client/dashboard')
+  await page.goto('/dashboard')
   await waitForHydration(page)
   await expect(page.getByTestId('plugin-slot-client.dashboard.cards')).toHaveCount(0)
 
-  await page.goto(`/client/services/${SERVICE_MANAGED.id}`)
+  await page.goto(`/services/${SERVICE_MANAGED.id}`)
   await waitForHydration(page)
   await expect(page.getByTestId('service-header')).toBeVisible()
   await expect(page.locator('[data-testid^="service-tab-plugin."]')).toHaveCount(0)
@@ -41,7 +41,7 @@ test('with no plugin the dashboard and the service page show no slot output', as
 test('a widget that throws gives way to a note and the working card beside it still renders', async ({ page, request }) => {
   await setPluginSlots(request, { 'client.dashboard.cards': ['ok', 'broken'] })
 
-  await page.goto('/client/dashboard')
+  await page.goto('/dashboard')
   await waitForHydration(page)
 
   await expect(page.getByTestId('plugin-slot-widget-acme-sites-ok')).toContainText('Site is live')
@@ -52,7 +52,7 @@ test('a widget that throws gives way to a note and the working card beside it st
 test('a widget slower than its time limit gives way to a note, the page and the other card untouched', async ({ page, request }) => {
   await setPluginSlots(request, { 'client.dashboard.cards': ['slow', 'ok'] })
 
-  await page.goto('/client/dashboard')
+  await page.goto('/dashboard')
   // The page never waits for a plugin: the header is there while the slow widget still loads.
   await expect(page.getByTestId('dashboard-title')).toBeVisible()
   // Seen before waiting for hydration: that wait ends only when the network is idle, which the slow view holds off past
@@ -70,7 +70,7 @@ test('a widget slower than its time limit gives way to a note, the page and the 
 test('the service page lists the plugin tab, reads it for this service only, and opens its widget', async ({ page, request }) => {
   await setPluginSlots(request, { 'client.service.tabs': ['ok'] })
 
-  await page.goto(`/client/services/${SERVICE_MANAGED.id}`)
+  await page.goto(`/services/${SERVICE_MANAGED.id}`)
   await waitForHydration(page)
   await page.getByTestId('service-tab-plugin.acme-sites.ok').click()
 
@@ -86,7 +86,7 @@ test('the service page lists the plugin tab, reads it for this service only, and
 test('a provisioning plugin\'s backups tab reads its route for the service on screen through the BFF', async ({ page, request }) => {
   await setPluginSlots(request, { 'client.service.tabs': ['backups'] })
 
-  await page.goto(`/client/services/${SERVICE_MANAGED.id}`)
+  await page.goto(`/services/${SERVICE_MANAGED.id}`)
   await waitForHydration(page)
   await page.getByTestId('service-tab-plugin.acme-sites.backups').click()
 
@@ -101,7 +101,7 @@ test('a backups tab whose route the API refuses for the service shows the API se
     method: HttpMethod.Get, path: `/api/client/plugins/${PLUGIN_ID}/backups/${SERVICE_MANAGED.id}`, status: 404, code: 'SERVICE_NOT_FOUND', detail: 'The service was not found.',
   })
 
-  await page.goto(`/client/services/${SERVICE_MANAGED.id}`)
+  await page.goto(`/services/${SERVICE_MANAGED.id}`)
   await waitForHydration(page)
   await page.getByTestId('service-tab-plugin.acme-sites.backups').click()
 
@@ -113,7 +113,7 @@ test('a backups tab whose route the API refuses for the service shows the API se
 test('a throwing plugin tab shows a note and the rest of the service page keeps working', async ({ page, request }) => {
   await setPluginSlots(request, { 'client.service.tabs': ['broken', 'ok'] })
 
-  await page.goto(`/client/services/${SERVICE_MANAGED.id}`)
+  await page.goto(`/services/${SERVICE_MANAGED.id}`)
   await waitForHydration(page)
   await page.getByTestId('service-tab-plugin.acme-sites.broken').click()
   await expect(page.getByTestId('plugin-slot-unavailable-acme-sites-broken')).toBeVisible()
@@ -128,7 +128,7 @@ for (const { language, prefix, note } of LANGUAGES) {
   test(`the ${language} dashboard reads its slot in ${language} and shows the widget note in ${language}`, async ({ page, request }) => {
     await setPluginSlots(request, { 'client.dashboard.cards': ['ok', 'broken'] })
 
-    await page.goto(`${prefix}/client/dashboard`)
+    await page.goto(`${prefix}/dashboard`)
     await waitForHydration(page)
     await expect(page.locator('html')).toHaveAttribute('lang', language)
 
@@ -145,7 +145,7 @@ test('the plugin cards and the note render in dark mode', async ({ page, context
   // The visitor's own choice, read by the server before the first paint (utils/colorMode.ts).
   await context.addCookies([{ name: 'color-mode', value: 'dark', url: baseURL ?? 'http://127.0.0.1:3100' }])
 
-  await page.goto('/client/dashboard')
+  await page.goto('/dashboard')
   await waitForHydration(page)
 
   await expect(page.locator('html')).toHaveClass(/\bdark\b/)

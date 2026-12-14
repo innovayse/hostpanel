@@ -102,7 +102,7 @@ export const ACCENT_BUTTON_CLASSES: Record<UiAccentAppearance, string> = {
   [UiAccentAppearance.Solid]: `${ACCENT_CLASSES.fill} ${ACCENT_CLASSES.ink} shadow-accent-lift hover:brightness-110`,
   [UiAccentAppearance.Soft]:
     'border bg-accent-item-tint-soft border-accent-item-edge-soft text-accent-item-text hover:bg-accent-item-tint-hover',
-  [UiAccentAppearance.Outline]: 'border-2 border-accent-item-edge-medium text-accent-item-text hover:bg-surface-field',
+  [UiAccentAppearance.Outline]: 'border-2 border-accent-item-edge-medium text-accent-item-text hover:bg-rd-surface-2',
 }
 
 /**

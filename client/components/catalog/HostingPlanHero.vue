@@ -1,8 +1,8 @@
 <template>
-  <UiStack :as="UiStackTag.Section" gap="none" class="rd-page relative px-4 pt-8 sm:px-6 lg:px-8" data-testid="hosting-plan-hero">
-    <UiContainer class="rd-hero relative w-full px-6 py-10 sm:px-10 sm:py-14">
+  <UiStack :as="UiStackTag.Section" gap="none" class="rd-page relative pt-4 sm:pt-8" data-testid="hosting-plan-hero">
+    <UiContainer class="rd-hero relative w-full p-4 sm:px-10 sm:py-14">
       <UiBlock as="span" class="rd-grid-bg" aria-hidden="true" />
-      <UiLink :to="localePath(SITE_HOSTING_PATH)" tone="muted" :underline="false" class="group inline-flex items-center gap-2 mb-8 text-sm" testid="hosting-plan-back">
+      <UiLink :to="localePath(SITE_HOSTING_PATH)" tone="muted" :underline="false" class="group mb-6 inline-flex min-h-11 items-center gap-2 text-sm sm:mb-8" testid="hosting-plan-back">
         <ArrowLeft :size="16" :stroke-width="2" class="transition-transform group-hover:-translate-x-1" />
         {{ $t('hosting.backToPlans') }}
       </UiLink>
@@ -28,28 +28,28 @@
       >
         <UiBlock as="span" class="rd-eyebrow mb-3">{{ $t('rdCatalog.hosting.eyebrow') }}</UiBlock>
         <!-- There is no "popular" badge or tagline: `ProductDto` has no field for either. -->
-        <UiHeading :level="1" size="display" class="mb-4 font-display !text-4xl !font-bold leading-tight tracking-tight md:!text-5xl" data-testid="hosting-plan-name"><UiBlock as="span" class="rd-grad-text">{{ plan.name }}</UiBlock></UiHeading>
+        <UiHeading :level="1" size="bare" class="mb-4 break-words font-display text-xl font-bold leading-tight tracking-tight sm:text-3xl md:text-5xl" data-testid="hosting-plan-name"><UiBlock as="span" class="rd-grad-text">{{ plan.name }}</UiBlock></UiHeading>
 
         <!-- Summary parsed out of the description; interpolated, never HTML. -->
-        <UiText v-if="summary" tone="inherit" size="lg" class="mb-8 max-w-[75ch] text-rd-muted" data-testid="hosting-plan-summary">{{ summary }}</UiText>
+        <UiText v-if="summary" tone="inherit" size="lg" class="mb-6 max-w-[75ch] text-rd-muted max-sm:text-sm sm:mb-8" data-testid="hosting-plan-summary">{{ summary }}</UiText>
 
         <UiStack direction="row" align="end" gap="lg" wrap>
           <!-- The price and its period share one text line so they sit on one baseline. -->
           <UiText size="inherit" tone="inherit" class="text-rd-text">
             <Transition enter-active-class="rd-pop" mode="out-in">
-              <UiText :key="price" :as="UiTextTag.Span" size="inherit" tone="inherit" weight="bold" class="inline-block font-display text-5xl tracking-tight" data-testid="hosting-plan-price">{{ price }}</UiText>
+              <UiText :key="price" :as="UiTextTag.Span" size="inherit" tone="inherit" weight="bold" class="inline-block font-display text-3xl tracking-tight sm:text-5xl" data-testid="hosting-plan-price">{{ price }}</UiText>
             </Transition>
             <UiText :as="UiTextTag.Span" size="sm" tone="inherit" class="ml-1.5 text-rd-muted">{{ period }}</UiText>
           </UiText>
           <UiButton
             :variant="inCart ? 'secondary' : 'bare'"
             size="lg"
-            class="rounded-xl px-6"
+            class="rounded-xl px-6 max-sm:w-full"
             :class="{ 'rd-btn-brand': !inCart }"
             data-testid="hosting-plan-order"
             @click="emit('order')"
           >
-            <ShoppingCart :size="20" :stroke-width="2" class="mr-2" />
+            <ShoppingCart :size="18" :stroke-width="2" class="mr-2" />
             {{ inCart ? $t('hosting.inCart') : $t('hosting.orderNow') }}
           </UiButton>
           <UiButton

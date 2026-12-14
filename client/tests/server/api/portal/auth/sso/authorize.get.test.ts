@@ -120,21 +120,21 @@ describe('GET /api/portal/auth/sso/authorize', () => {
   })
 
   it('remembers a local returnTo path', async () => {
-    const event = makeEvent({ query: { returnTo: '/client/invoices' } })
+    const event = makeEvent({ query: { returnTo: '/invoices' } })
 
     await route.default(event)
 
-    expect(returnToOf(event)).toBe('/client/invoices')
+    expect(returnToOf(event)).toBe('/invoices')
   })
 
 
 
   it('falls back to the referer path when no returnTo is given', async () => {
-    const event = makeEvent({ headers: { referer: 'https://portal.test/client/tickets?x=1' } })
+    const event = makeEvent({ headers: { referer: 'https://portal.test/tickets?x=1' } })
 
     await route.default(event)
 
-    expect(returnToOf(event)).toBe('/client/tickets')
+    expect(returnToOf(event)).toBe('/tickets')
   })
 
   it('refuses to remember an api path or an off-site address as the return path', async () => {
@@ -169,7 +169,7 @@ describe('GET /api/portal/auth/sso/authorize with unsafe input', () => {
   })
 
   it('writes the transaction cookie httpOnly, Secure outside development, SameSite=Lax', async () => {
-    const event = makeEvent({ query: { returnTo: '/client' } })
+    const event = makeEvent({ query: { returnTo: '/dashboard' } })
 
     await route.default(event)
 

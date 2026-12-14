@@ -2,7 +2,7 @@
   <UiSection :id="HomeSectionId.Services" :contained="false" padding="lg" :class="[HOME_SECTION_SCROLL_MARGIN_CLASS, 'bg-transparent']" data-testid="sections-products">
     <UiContainer>
       <ClassicSectionHeader
-        class="mb-12"
+        class="mb-6 sm:mb-12"
         :eyebrow="$t('hostingSections.plans.badge')"
         :title="$t('hostingSections.plans.title')"
         :subtitle="$t('hostingSections.plans.subtitle')"
@@ -14,7 +14,7 @@
       </UiBalancedGrid>
 
       <!-- View all -->
-      <UiStack align="center" gap="none" class="mt-12">
+      <UiStack align="center" gap="none" class="mt-8 sm:mt-12">
         <UiButton variant="primary" size="md" :to="localePath(SITE_PRODUCTS_PATH)" data-testid="home-products-all">
           {{ $t('hostingSections.plans.viewAll') }}
           <ArrowRight :size="20" :stroke-width="2" class="ml-2" />

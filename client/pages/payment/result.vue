@@ -1,9 +1,9 @@
 <template>
-  <UiStack align="center" justify="center" gap="none" class="rd-page relative min-h-[70dvh] overflow-hidden px-4 py-16" data-testid="payment-result">
+  <UiStack align="center" justify="center" gap="none" class="rd-page relative min-h-[70dvh] overflow-hidden px-4 py-10 sm:py-16" data-testid="payment-result">
     <UiBlock as="span" class="rd-grid-bg" aria-hidden="true" />
     <UiBlock
 as="span"
-      class="pointer-events-none absolute left-1/2 top-1/3 h-[420px] w-[420px] -translate-x-1/2 -translate-y-1/2 rounded-full blur-3xl transition-colors duration-700"
+      class="pointer-events-none absolute left-1/2 top-1/3 h-[420px] w-[min(100%,420px)] -translate-x-1/2 -translate-y-1/2 rounded-full blur-3xl transition-colors duration-700"
       :class="glowClass"
       aria-hidden="true"
     />

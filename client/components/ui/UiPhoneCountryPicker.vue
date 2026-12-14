@@ -30,11 +30,7 @@
     </button>
 
     <!-- Panel: search field and the country listbox; anchored to the nearest positioned ancestor (the whole phone row) -->
-    <div
-      v-if="isOpen"
-      :class="panelClasses"
-      data-testid="phone-country-panel"
-    >
+    <UiSheetPanel :open="isOpen" :anchored-class="panelClasses" data-testid="phone-country-panel" @close="close">
       <div class="relative border-b border-rd-line p-2">
         <Search
           :size="16"
@@ -54,7 +50,7 @@
           :aria-controls="listId"
           :aria-activedescendant="activeOptionId"
           data-testid="phone-country-search"
-          class="min-h-11 w-full sm:min-h-9 rounded-[var(--rd-r-sm)] border border-rd-line bg-rd-surface-2 py-1.5 pl-9 pr-3 text-sm text-rd-text placeholder:text-rd-faint focus:border-rd-accent-edge focus:outline-none focus:ring-2 focus:ring-rd-accent/40"
+          class="min-h-11 w-full sm:min-h-9 rounded-[var(--rd-r-sm)] border border-rd-line bg-rd-surface-2 py-1.5 pl-9 pr-3 text-base text-rd-text sm:text-sm placeholder:text-rd-faint focus:border-rd-accent-edge focus:outline-none focus:ring-2 focus:ring-rd-accent/40"
           @keydown.arrow-down.prevent="move(1)"
           @keydown.arrow-up.prevent="move(-1)"
           @keydown.enter.prevent="chooseActive"
@@ -68,7 +64,7 @@
         ref="listRef"
         role="listbox"
         :aria-label="t('ui.phoneCountry')"
-        class="max-h-64 overflow-y-auto overscroll-contain py-1"
+        class="max-h-64 overflow-y-auto overscroll-contain py-1 max-sm:max-h-[60dvh]"
         data-testid="phone-country-list"
       >
         <li
@@ -108,7 +104,7 @@
           {{ t('ui.noCountries') }}
         </li>
       </ul>
-    </div>
+    </UiSheetPanel>
   </div>
 </template>
 
@@ -331,5 +327,6 @@ watch(query, () => {
   activeIndex.value = 0
 })
 
-onClickOutside(rootRef, close)
+// A click inside the phone bottom sheet (moved to <body>) is not outside the picker.
+onClickOutside(rootRef, close, { ignore: ['[data-ui-sheet]'] })
 </script>

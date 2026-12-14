@@ -1,12 +1,12 @@
 <template>
-  <UiStack id="products-section" :as="UiStackTag.Section" gap="none" class="relative py-16 md:py-20" data-testid="products-catalog">
+  <UiStack id="products-section" :as="UiStackTag.Section" gap="none" class="relative py-10 sm:py-16 md:py-20" data-testid="products-catalog">
     <UiContainer class="w-full">
       <!-- Product navigation -->
       <UiStack gap="xs" class="mb-8 md:mb-10">
         <UiText :as="UiTextTag.Span" tone="inherit" class="rd-eyebrow">{{ $t('common.products') }}</UiText>
-        <UiHeading :level="2" size="bare" class="font-display text-2xl font-bold tracking-tight text-rd-text md:text-3xl">{{ $t('products.hero.cta.viewProducts') }}</UiHeading>
+        <UiHeading :level="2" size="bare" class="break-words font-display text-lg font-bold tracking-tight text-rd-text sm:text-2xl md:text-3xl">{{ $t('products.hero.cta.viewProducts') }}</UiHeading>
       </UiStack>
-      <UiStack direction="row" wrap gap="xs" class="mb-10 sm:gap-2">
+      <UiStack direction="row" wrap gap="xs" class="mb-6 sm:mb-10 sm:gap-2">
         <UiButton
           v-for="(product, index) in products"
           :key="product.id"

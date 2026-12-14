@@ -1,5 +1,5 @@
 <template>
-  <UiLinkCard :to="to" :testid="testid" class="rd-lift relative h-full overflow-hidden !bg-rd-surface !p-6">
+  <UiLinkCard :to="to" :testid="testid" class="rd-lift relative h-full overflow-hidden !bg-rd-surface !p-4 sm:!p-6">
     <!-- A soft glow that wakes up under the pointer. -->
     <UiDecor class="-right-12 -top-12 h-36 w-36 rounded-full bg-rd-accent/15 opacity-0 blur-2xl transition-opacity duration-500 group-hover:opacity-100" />
 

@@ -27,7 +27,7 @@
           :aria-label="title"
           :class="panelClasses"
         >
-          <div class="flex shrink-0 items-center justify-between gap-3 p-5 border-b border-rd-line">
+          <div class="flex shrink-0 items-center justify-between gap-3 p-4 sm:p-5 border-b border-rd-line">
             <slot name="header">
               <h2 class="min-w-0 break-words text-lg font-semibold text-rd-text">
                 {{ title }}
@@ -42,11 +42,11 @@
             />
           </div>
 
-          <div class="min-h-0 flex-1 overflow-y-auto p-5" data-testid="ui-drawer-body">
+          <div class="min-h-0 flex-1 overflow-y-auto p-4 sm:p-5" data-testid="ui-drawer-body">
             <slot />
           </div>
 
-          <div v-if="$slots.footer" class="flex shrink-0 flex-wrap items-center gap-3 p-5 border-t border-rd-line">
+          <div v-if="$slots.footer" class="flex shrink-0 flex-wrap items-center gap-3 p-4 sm:p-5 border-t border-rd-line">
             <slot name="footer" />
           </div>
         </aside>

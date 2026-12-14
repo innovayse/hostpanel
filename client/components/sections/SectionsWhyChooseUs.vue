@@ -2,7 +2,7 @@
   <UiSection :contained="false" padding="lg" class="bg-rd-surface/60 border-y border-rd-line" data-testid="sections-why-choose-us">
     <UiContainer>
       <ClassicSectionHeader
-        class="mb-12"
+        class="mb-6 sm:mb-12"
         :eyebrow="$t('whyChooseUs.badge')"
         :title="$t('whyChooseUs.title')"
         :subtitle="$t('whyChooseUs.subtitle')"

@@ -98,7 +98,7 @@
             <UiLinkCard
               :to="localePath(siteAnnouncementPath(item.id))"
               :testid="`announcement-${item.id}`"
-              :class="['rd-lift relative !bg-ui-surface !p-5 sm:!p-6', isFresh(item) ? '!border-primary-500/30' : '']"
+              :class="['rd-lift relative !bg-ui-surface !p-4 sm:!p-6', isFresh(item) ? '!border-primary-500/30' : '']"
             >
               <UiStack direction="row" gap="md" align="start">
                 <KbDateBadge :date="item.publishedAt" class="relative" />

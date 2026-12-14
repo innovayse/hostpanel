@@ -3,7 +3,7 @@
     <UiHeading :level="UiHeadingLevel.H3" size="bare" class="rd-eyebrow">
       {{ title }}
     </UiHeading>
-    <UiList list-style="plain" class="mt-4 space-y-2.5">
+    <UiList list-style="plain" class="mt-2 sm:mt-4 sm:space-y-2.5">
       <UiListItem v-for="link in links" :key="link.key">
         <UiFooterLink
           :to="link.to"

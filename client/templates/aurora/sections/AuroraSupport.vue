@@ -5,7 +5,7 @@
       {{ t('aurora.support.title') }}
     </UiHeading>
 
-    <UiBalancedGrid :count="channels.length" class="mt-8" data-testid="aurora-support-grid">
+    <UiBalancedGrid :count="channels.length" class="mt-6 sm:mt-8" data-testid="aurora-support-grid">
       <component
         :is="channel.href ? UiLink : UiStack"
         v-for="channel in channels"

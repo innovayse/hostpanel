@@ -16,14 +16,14 @@
     <UiContainer class="relative z-10">
       <ClassicSectionHeader
         v-if="showHeader && isClassic"
-        class="mb-12"
+        class="mb-6 sm:mb-12"
         :eyebrow="$t('faq.badge')"
         :title="$t('faq.title')"
         :subtitle="$t('faq.subtitle')"
       />
       <MarketingSectionHeader
         v-else-if="showHeader"
-        class="mb-12"
+        class="mb-6 sm:mb-12"
         :badge="$t('faq.badge')"
         :title="$t('faq.title')"
         :subtitle="$t('faq.subtitle')"
@@ -33,7 +33,7 @@
       <UiChipTabs
         v-if="showCategories"
         v-model="activeCategory"
-        class="mb-12"
+        class="mb-6 sm:mb-12"
         :tabs="categoryTabs"
         :label="$t('faq.filterLabel')"
       />
@@ -42,7 +42,7 @@
         <!-- Questions -->
         <UiAccordion
           :key="activeCategory"
-          class="mb-12"
+          class="mb-6 sm:mb-12"
           :items="accordionItems"
           :default-open="categoryChosen ? [0] : []"
           keep-content

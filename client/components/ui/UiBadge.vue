@@ -40,7 +40,7 @@ const props = withDefaults(defineProps<Props>(), {
 const SIZE_CLASSES: Record<UiSize, string> = {
   [UiSize.Sm]: 'px-2 py-0.5 text-xs',
   [UiSize.Md]: 'px-2.5 py-1 text-sm',
-  [UiSize.Lg]: 'px-3 py-1.5 text-base',
+  [UiSize.Lg]: 'px-2.5 py-1 text-sm sm:px-3 sm:py-1.5 sm:text-base',
 }
 
 /** Class list of the root element. */

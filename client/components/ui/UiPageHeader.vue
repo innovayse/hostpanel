@@ -7,15 +7,15 @@
     <div v-if="$slots.breadcrumbs" class="mb-4">
       <slot name="breadcrumbs" />
     </div>
-    <div class="flex flex-wrap items-start justify-between gap-x-4 gap-y-3">
-      <div class="flex min-w-0 max-w-full flex-[1_1_16rem] items-start gap-3">
-        <div v-if="icon" class="w-11 h-11 rounded-[var(--rd-r)] bg-rd-accent-soft flex items-center justify-center flex-shrink-0">
-          <component :is="icon" :size="22" :stroke-width="2" class="text-rd-accent" />
+    <div class="flex flex-nowrap items-start justify-between gap-x-3 gap-y-3 sm:flex-wrap sm:gap-x-4">
+      <div class="flex min-w-0 max-w-full flex-1 sm:flex-[1_1_16rem] items-start gap-3">
+        <div v-if="icon" class="w-10 h-10 sm:w-11 sm:h-11 rounded-[var(--rd-r)] bg-rd-accent-soft flex items-center justify-center flex-shrink-0">
+          <component :is="icon" :size="20" :stroke-width="2" class="text-rd-accent" />
         </div>
         <div class="min-w-0">
           <!-- Smaller on a phone; a long title wraps at word boundaries and breaks only a word that cannot fit -->
-          <UiHeading :level="1" :size="UiHeadingSize.Bare" class="break-words text-2xl font-bold text-rd-text sm:text-3xl md:text-4xl">{{ title }}</UiHeading>
-          <UiText v-if="description" tone="muted" class="mt-1">{{ description }}</UiText>
+          <UiHeading :level="1" :size="UiHeadingSize.Bare" class="break-words text-xl font-bold leading-tight text-rd-text sm:text-3xl md:text-4xl">{{ title }}</UiHeading>
+          <UiText v-if="description" tone="muted" class="mt-1 text-sm sm:text-base">{{ description }}</UiText>
         </div>
       </div>
       <div v-if="$slots.actions || actions.length" class="flex min-w-0 max-w-full flex-shrink-0 flex-wrap items-center gap-3">

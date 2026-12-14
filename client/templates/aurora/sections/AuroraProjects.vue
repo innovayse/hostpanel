@@ -31,7 +31,7 @@
           :data-testid="`project-placeholder-${project.id}`"
           class="h-44 w-full bg-brand text-on-brand"
         />
-        <UiStack gap="sm" class="p-6">
+        <UiStack gap="sm" class="p-4 sm:p-6">
           <UiHeading :level="3" size="bare" class="font-display text-xl font-bold text-tx">{{ project.title }}</UiHeading>
           <UiText v-if="project.summary" size="sm" tone="inherit" class="text-mut2">{{ project.summary }}</UiText>
           <UiLink

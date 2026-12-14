@@ -5,7 +5,7 @@
       <UiBlock as="span" v-if="usage" class="text-xs text-rd-muted" data-testid="service-usage-updated">{{ $t('rdService.chart.updated', { date: formatDateTime(usage.updatedAt) }) }}</UiBlock>
     </UiBlock>
 
-    <UiBlock v-if="!usage" class="flex flex-1 flex-col items-center justify-center gap-3 px-6 py-10 text-center" data-testid="service-usage-empty">
+    <UiBlock v-if="!usage" class="flex flex-1 flex-col items-center justify-center gap-3 px-4 py-8 sm:px-6 sm:py-10 text-center" data-testid="service-usage-empty">
       <UiBlock as="span" class="grid h-12 w-12 place-items-center rounded-full bg-rd-surface-2 text-rd-muted">
         <Activity :size="22" :stroke-width="1.75" />
       </UiBlock>
@@ -13,7 +13,7 @@
       <UiText size="sm" tone="subtle" class="max-w-xs">{{ $t('rdService.chart.emptyBody') }}</UiText>
     </UiBlock>
 
-    <UiBlock v-else class="grid flex-1 grid-cols-1 items-center gap-6 p-5 sm:grid-cols-2">
+    <UiBlock v-else class="grid flex-1 grid-cols-1 items-center gap-4 p-4 sm:grid-cols-2 sm:gap-6 sm:p-5">
       <UiBlock v-for="ring in rings" :key="ring.key" class="flex items-center gap-4" :data-testid="`service-usage-ring-${ring.key}`">
         <UiRing :value="ring.share" :size="112" :stroke="3.6">
           <UiBlock as="span" class="font-display text-xl font-bold text-rd-text">
@@ -22,7 +22,7 @@
           </UiBlock>
         </UiRing>
         <UiBlock class="min-w-0">
-          <UiText :as="UiTextTag.Span" size="xs" weight="semibold" tone="subtle" class="block uppercase tracking-wider">{{ ring.label }}</UiText>
+          <UiText :as="UiTextTag.Span" size="xs" weight="semibold" tone="subtle" class="block uppercase tracking-normal sm:tracking-wider">{{ ring.label }}</UiText>
           <UiText :as="UiTextTag.Span" size="lg" weight="bold" class="block tabular-nums">{{ ring.used }}</UiText>
           <UiText :as="UiTextTag.Span" size="xs" tone="subtle" class="block">{{ ring.limit }}</UiText>
         </UiBlock>

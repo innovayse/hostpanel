@@ -14,7 +14,7 @@ import { PluginBlockKind } from '~/types/pluginblockkind'
 const stat = (label: string): PluginBlock => ({ kind: PluginBlockKind.Stat, label, value: 1 })
 
 /** A link block to a host-relative path. */
-const link = (label: string): PluginBlock => ({ kind: PluginBlockKind.Link, label, href: '/client/services' })
+const link = (label: string): PluginBlock => ({ kind: PluginBlockKind.Link, label, href: '/services' })
 
 /** A text block. */
 const text = (value: string): PluginBlock => ({ kind: PluginBlockKind.Text, text: value })

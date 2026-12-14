@@ -45,17 +45,15 @@
     </p>
 
     <!-- Menu -->
-    <Transition
-      enter-active-class="transition-all duration-200 ease-out"
-      enter-from-class="opacity-0 -translate-y-2.5"
-      leave-active-class="transition-all duration-200 ease-in"
-      leave-to-class="opacity-0 -translate-y-1"
+    <UiSheetPanel
+      :open="isOpen"
+      :lazy="false"
+      :transition="MENU_TRANSITION"
+      anchored-class="absolute z-50 mt-2 w-full rounded-[var(--rd-r-lg)] bg-rd-surface border border-rd-line shadow-[var(--rd-shadow-3)] overflow-hidden"
+      @close="closeDropdown"
     >
-      <div
-        v-show="isOpen"
-        class="absolute z-50 mt-2 w-full rounded-[var(--rd-r-lg)] bg-rd-surface border border-rd-line shadow-[var(--rd-shadow-3)] overflow-hidden"
-      >
-        <div class="max-h-60 overflow-y-auto [&::-webkit-scrollbar]:w-2 [&::-webkit-scrollbar-track]:rounded [&::-webkit-scrollbar-track]:bg-rd-surface-2 [&::-webkit-scrollbar-thumb]:rounded [&::-webkit-scrollbar-thumb]:bg-rd-line-strong">
+      <div>
+        <div class="max-h-60 overflow-y-auto max-sm:max-h-none [&::-webkit-scrollbar]:w-2 [&::-webkit-scrollbar-track]:rounded [&::-webkit-scrollbar-track]:bg-rd-surface-2 [&::-webkit-scrollbar-thumb]:rounded [&::-webkit-scrollbar-thumb]:bg-rd-line-strong">
           <button
             v-for="option in options"
             :key="option.value"
@@ -78,7 +76,7 @@
           </button>
         </div>
       </div>
-    </Transition>
+    </UiSheetPanel>
   </div>
 </template>
 
@@ -94,6 +92,14 @@ import { ChevronDown, Check } from 'lucide-vue-next'
 import { onClickOutside } from '@vueuse/core'
 import { UiSize } from '~/utils/ui/enums'
 import { CONTROL_SIZE_CLASSES } from '~/utils/ui/tones'
+
+/** Drop-in of the menu under the trigger from `sm` up (a phone gets the bottom sheet's slide). */
+const MENU_TRANSITION = {
+  enterActiveClass: 'transition-all duration-200 ease-out',
+  enterFromClass: 'opacity-0 -translate-y-2.5',
+  leaveActiveClass: 'transition-all duration-200 ease-in',
+  leaveToClass: 'opacity-0 -translate-y-1',
+}
 
 /** One choice of the menu. */
 interface DropdownOption {
@@ -183,7 +189,8 @@ const selectOption = (option: DropdownOption): void => {
   closeDropdown()
 }
 
-onClickOutside(wrapperRef, closeDropdown)
+// A click inside the phone bottom sheet (moved to <body>) is not outside the dropdown.
+onClickOutside(wrapperRef, closeDropdown, { ignore: ['[data-ui-sheet]'] })
 
 /** Class list of the trigger button. */
 const triggerClasses = computed(() => {

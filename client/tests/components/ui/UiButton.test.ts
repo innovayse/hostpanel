@@ -54,7 +54,7 @@ describe('UiButton', () => {
   it('applies the size classes', () => {
     const wrapper = mountWithKit(UiButton, { props: { size: UiSize.Lg } })
 
-    expect(wrapper.classes()).toContain('px-6')
+    expect(wrapper.classes()).toEqual(expect.arrayContaining(['px-5', 'sm:px-6']))
   })
 
   it('stretches with fullWidth', () => {
@@ -126,22 +126,22 @@ describe('UiButton', () => {
   it('takes a kit size step on a bare button only when one is given', () => {
     const sized = mountWithKit(UiButton, { props: { variant: UiButtonVariant.Bare, size: UiSize.Lg } })
 
-    expect(sized.classes()).toEqual(expect.arrayContaining(['min-h-14', 'px-6', 'text-lg']))
+    expect(sized.classes()).toEqual(expect.arrayContaining(['sm:min-h-14', 'sm:px-6', 'sm:text-lg']))
     expect(sized.classes().some(name => name.startsWith('bg-'))).toBe(false)
   })
 
-  it('draws a bare button and a field of the same step with the same height, vertical padding and type size', () => {
+  it('draws a bare button and a field of the same step with the same height and vertical padding', () => {
     for (const size of Object.values(UiSize)) {
       const button = mountWithKit(UiButton, { props: { variant: UiButtonVariant.Bare, size } }).classes()
       const field = mountWithKit(UiInput, { props: { size, placeholder: 'x' } }).find('input').classes()
 
       /**
-       * Keeps the classes that set a control's height, vertical padding and type size.
+       * Keeps the classes that set a control's height and vertical padding (a field keeps 16px type on phones, so type size may differ).
        *
        * @param classes Class list of the rendered element.
-       * @returns The height, vertical padding and type size classes.
+       * @returns The height and vertical padding classes.
        */
-      const shape = (classes: string[]): string[] => classes.filter(name => /^(sm:)?min-h-|^py-|^text-(sm|base|lg)$/.test(name))
+      const shape = (classes: string[]): string[] => classes.filter(name => /^(sm:)?min-h-|^(sm:)?py-/.test(name))
 
       expect(shape(button)).toEqual(shape(field))
       expect(shape(button).length).toBeGreaterThan(0)

@@ -20,7 +20,7 @@ test.beforeEach(async ({ context, request, baseURL }) => {
 })
 
 test('the overview shows the service, its server and the invoices raised against it', async ({ page }) => {
-  await page.goto(`/client/services/${SERVICE_MANAGED.id}`)
+  await page.goto(`/services/${SERVICE_MANAGED.id}`)
   await waitForHydration(page)
 
   await expect(page.getByTestId('service-header')).toContainText(SERVICE_MANAGED.productName)
@@ -36,7 +36,7 @@ test('the overview shows the service, its server and the invoices raised against
 })
 
 test('a suspended service says why it is suspended and shows no usage bar without reported figures', async ({ page }) => {
-  await page.goto(`/client/services/${SERVICE_SUSPENDED.id}`)
+  await page.goto(`/services/${SERVICE_SUSPENDED.id}`)
   await waitForHydration(page)
 
   await expect(page.getByTestId('service-header')).toContainText(SERVICE_SUSPENDED.productName)
@@ -45,19 +45,19 @@ test('a suspended service says why it is suspended and shows no usage bar withou
 })
 
 test('the list leads to the service and the back link leads to the list', async ({ page }) => {
-  await page.goto('/client/services')
+  await page.goto('/services')
   await waitForHydration(page)
 
   await page.getByTestId(`service-card-${SERVICE_MANAGED.id}`).click()
-  await expect(page).toHaveURL(new RegExp(`/client/services/${SERVICE_MANAGED.id}$`))
+  await expect(page).toHaveURL(new RegExp(`/services/${SERVICE_MANAGED.id}$`))
   await expect(page.getByTestId('service-header')).toBeVisible()
 
   await page.getByTestId('service-back').click()
-  await expect(page).toHaveURL(/\/client\/services$/)
+  await expect(page).toHaveURL(/\/services$/)
 })
 
 test('a too-short password is refused on the page and a good one reaches the backend', async ({ page, request }) => {
-  await page.goto(`/client/services/${SERVICE_MANAGED.id}`)
+  await page.goto(`/services/${SERVICE_MANAGED.id}`)
   await waitForHydration(page)
   await page.getByTestId('service-tab-password').click()
 
@@ -77,7 +77,7 @@ test('a too-short password is refused on the page and a good one reaches the bac
 })
 
 test('a cancellation is requested only after the confirmation', async ({ page, request }) => {
-  await page.goto(`/client/services/${SERVICE_MANAGED.id}`)
+  await page.goto(`/services/${SERVICE_MANAGED.id}`)
   await waitForHydration(page)
   await page.getByTestId('service-tab-cancel').click()
 
@@ -97,14 +97,14 @@ test('a cancellation is requested only after the confirmation', async ({ page, r
 })
 
 test('a service without a control-panel account is sent to the setup wizard', async ({ page }) => {
-  await page.goto(`/client/services/${SERVICE_PENDING.id}`)
+  await page.goto(`/services/${SERVICE_PENDING.id}`)
 
-  await expect(page).toHaveURL(new RegExp(`/client/services/${SERVICE_PENDING.id}/setup$`))
+  await expect(page).toHaveURL(new RegExp(`/services/${SERVICE_PENDING.id}/setup$`))
   await expect(page.getByTestId('setup-wizard')).toBeVisible()
 })
 
 test('the Open panel button shows the icon of the plugin that serves the server and opens the panel the API signs in to', async ({ page, context }) => {
-  await page.goto(`/client/services/${SERVICE_PANEL.id}`)
+  await page.goto(`/services/${SERVICE_PANEL.id}`)
   await waitForHydration(page)
 
   const icon = page.getByTestId('service-panel-login').getByTestId('service-panel-plugin-icon')
@@ -120,14 +120,14 @@ test('the Open panel button shows the icon of the plugin that serves the server 
 })
 
 test('the Open panel button keeps the generic icon on a server no plugin serves', async ({ page }) => {
-  await page.goto(`/client/services/${SERVICE_MANAGED.id}`)
+  await page.goto(`/services/${SERVICE_MANAGED.id}`)
   await waitForHydration(page)
 
   await expect(page.getByTestId('service-panel-plugin-icon')).toHaveCount(0)
 })
 
 test('a panel that cannot sign anybody in shows how to sign in by hand, with no password, and opens nothing', async ({ page, context }) => {
-  await page.goto(`/client/services/${SERVICE_PANEL_BY_HAND.id}`)
+  await page.goto(`/services/${SERVICE_PANEL_BY_HAND.id}`)
   await waitForHydration(page)
   const popups: string[] = []
   context.on('page', (opened) => popups.push(opened.url()))

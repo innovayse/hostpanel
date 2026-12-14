@@ -4,7 +4,7 @@
       <UiText :as="UiTextTag.H2" size="inherit" tone="inherit" weight="semibold" class="font-display text-xl tracking-tight text-rd-text">{{ $t('rdShell.dashboard.services') }}</UiText>
       <NuxtLink
         :to="localePath(CLIENT_SERVICES_PATH)"
-        class="group inline-flex items-center gap-1 text-[13px] font-semibold text-rd-accent"
+        class="group inline-flex min-h-11 items-center gap-1 text-[13px] font-semibold text-rd-accent sm:min-h-0"
         data-testid="dashboard-services-all"
       >
         {{ $t('rdShell.dashboard.allServices') }}
@@ -21,7 +21,7 @@
       v-else-if="!store.services.length"
       align="center"
       gap="sm"
-      class="rd-card rd-gradient-border px-6 py-10 text-center"
+      class="rd-card rd-gradient-border px-4 py-8 sm:px-6 sm:py-10 text-center"
       data-testid="dashboard-services-empty"
     >
       <UiBlock as="span" class="rd-float grid h-14 w-14 place-items-center rounded-2xl bg-gradient-brand text-on-brand shadow-[var(--rd-glow)]" aria-hidden="true">

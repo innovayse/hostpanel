@@ -33,7 +33,7 @@
             <span class="px-2.5 py-1 bg-rd-surface text-rd-text border border-rd-line shadow-[var(--rd-shadow-3)] text-xs font-medium rounded-[var(--rd-r-sm)] whitespace-nowrap">
               {{ $t('contact.info.quickConnect.liveChat') }}
             </span>
-            <span class="w-10 h-10 rd-btn-brand rounded-full flex items-center justify-center group-hover:scale-110 transition-transform duration-200">
+            <span class="size-11 sm:size-10 rd-btn-brand rounded-full flex items-center justify-center group-hover:scale-110 transition-transform duration-200">
               <MessageSquare :size="18" :stroke-width="2" />
             </span>
           </button>
@@ -54,7 +54,7 @@
               {{ channel.label }}
             </span>
             <span v-if="channel.hint" class="sr-only">{{ channel.hint }}</span>
-            <span class="w-10 h-10 rd-btn-brand rounded-full flex items-center justify-center group-hover:scale-110 transition-transform duration-200">
+            <span class="size-11 sm:size-10 rd-btn-brand rounded-full flex items-center justify-center group-hover:scale-110 transition-transform duration-200">
               <component :is="CONTACT_CHANNEL_ICON_COMPONENTS[channel.icon]" :size="18" :stroke-width="2" aria-hidden="true" />
             </span>
           </a>

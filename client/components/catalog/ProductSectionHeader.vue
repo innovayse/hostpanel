@@ -3,7 +3,7 @@
     <UiHeading
       :level="UiHeadingLevel.H2"
       size="bare"
-      class="text-3xl font-bold tracking-tight text-rd-text md:text-4xl"
+      class="break-words text-xl font-bold tracking-tight text-rd-text sm:text-3xl md:text-4xl"
       data-testid="product-section-title"
     >
       {{ title }}

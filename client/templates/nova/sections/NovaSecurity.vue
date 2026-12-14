@@ -8,7 +8,7 @@
       />
     </UiStack>
 
-    <UiGrid :as="UiGridTag.Ul" cols="3" gap="lg" class="mt-10">
+    <UiGrid :as="UiGridTag.Ul" cols="3" gap="lg" class="mt-6 sm:mt-10">
       <NovaFeatureCard v-for="feature in features" :key="feature.key" :feature="feature" />
     </UiGrid>
   </UiSection>

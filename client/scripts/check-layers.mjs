@@ -37,7 +37,7 @@ const STORE_FORBIDDEN = [
   { pattern: /\$fetch\s*\(/, what: '$fetch call' },
 ]
 
-/** A string literal that starts a client-area path: `'/client`, `"/client` or `` `/client ``. */
+/** A string literal that spells the old client-area prefix (`'/client`, `"/client` or `` `/client ``); its pages are at the root now and the route table names them. */
 const CLIENT_PATH_LITERAL = /['"`]\/client(?:\/|['"`?])/
 
 /**

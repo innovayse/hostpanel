@@ -6,7 +6,7 @@ import { afterEach, describe, expect, it } from 'vitest'
 import { nextTick } from 'vue'
 import { mountWithKit } from '~/tests/helpers/mountWithKit'
 import UiDialog from '~/components/ui/UiDialog.vue'
-import { UiPanelSize } from '~/utils/ui/enums'
+import { UiDialogPhoneLayout, UiPanelSize } from '~/utils/ui/enums'
 
 /** Wrappers mounted by the current test, unmounted afterwards so the scroll lock is released. */
 const mounted: Array<{ unmount: () => void }> = []
@@ -137,11 +137,11 @@ describe('UiDialog', () => {
     expect(document.body.classList.contains('overflow-hidden')).toBe(false)
   })
 
-  it('keeps its padding small on a phone and wraps footer actions instead of overflowing', () => {
+  it('keeps its padding small on a phone, stacks footer actions there and wraps them from sm', () => {
     const wrapper = open({ title: 'T' }, { default: 'Body', footer: 'Foot' })
 
     expect(wrapper.find('[data-testid="ui-dialog-body"]').classes()).toEqual(expect.arrayContaining(['p-4', 'sm:p-6']))
-    expect(wrapper.find('[role="dialog"] > div:last-child').classes()).toContain('flex-wrap')
+    expect(wrapper.find('[role="dialog"] > div:last-child').classes()).toEqual(expect.arrayContaining(['flex-col-reverse', 'sm:flex-wrap']))
   })
 
   it('is a full-screen sheet below sm and a centred card from sm', () => {
@@ -151,8 +151,8 @@ describe('UiDialog', () => {
     expect(wrapper.find('[data-testid="ui-dialog"]').classes()).not.toContain('p-4')
   })
 
-  it('keeps the centred card on a phone when sheet is off', () => {
-    const wrapper = open({ title: 'T', sheet: false })
+  it('keeps the centred card on a phone in the card layout', () => {
+    const wrapper = open({ title: 'T', phoneLayout: UiDialogPhoneLayout.Card })
 
     expect(wrapper.find('[role="dialog"]').classes()).toEqual(expect.arrayContaining(['rounded-[var(--rd-r-lg)]', 'max-h-[90dvh]']))
     expect(wrapper.find('[data-testid="ui-dialog"]').classes()).toContain('p-4')

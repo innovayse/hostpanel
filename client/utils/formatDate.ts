@@ -92,7 +92,7 @@ const ISO_CALENDAR_DAY = /^(\d{4})-(\d{2})-(\d{2})/
  *
  * `0000-00-00` is MySQL's absent date and reaches the portal through the legacy-shaped fields;
  * `0001-01-01` is `default(DateTime)` serialised. Both already had `startsWith` guards
- * scattered across `pages/client/dashboard.vue` and `pages/client/domains/index.vue`; the
+ * scattered across `pages/dashboard.vue` and `pages/my-domains/index.vue`; the
  * check lives here now so a new call site inherits it instead of re-deriving it.
  */
 const UNSET_YEARS = ['0000', '0001']

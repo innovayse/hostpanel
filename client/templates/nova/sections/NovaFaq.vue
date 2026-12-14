@@ -3,14 +3,14 @@
     <NovaSectionHeader :eyebrow="t('nova.faq.eyebrow')" :title="t('nova.faq.title')" />
 
     <!-- Native disclosure on purpose: see the script header. -->
-    <UiStack gap="sm" class="mt-9">
+    <UiStack gap="sm" class="mt-6 sm:mt-9">
       <UiText
         v-for="item in faqs"
         :key="item.id"
         :as="UiTextTag.Details"
         size="inherit"
         tone="inherit"
-        class="group rounded-2xl border border-nova-border bg-nova-surface px-5"
+        class="group rounded-2xl border border-nova-border bg-nova-surface px-4 sm:px-5"
         :data-testid="`nova-faq-${item.id}`"
       >
         <UiText

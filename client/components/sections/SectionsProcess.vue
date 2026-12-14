@@ -2,7 +2,7 @@
   <UiSection :id="HomeSectionId.Process" :contained="false" padding="lg" :class="[HOME_SECTION_SCROLL_MARGIN_CLASS, 'bg-transparent']" data-testid="sections-process">
     <UiContainer>
       <ClassicSectionHeader
-        class="mb-12"
+        class="mb-6 sm:mb-12"
         :eyebrow="$t('process.badge')"
         :title="$t('process.title')"
         :subtitle="$t('process.description')"
@@ -19,7 +19,7 @@
           <UiStack gap="sm">
             <UiStack direction="row" align="center" justify="between" gap="sm">
               <ClassicIconTile :icon="step.icon" />
-              <UiText :as="UiTextTag.Span" tone="inherit" weight="bold" class="text-3xl tabular-nums rd-grad-text">{{ String(step.order).padStart(2, '0') }}</UiText>
+              <UiText :as="UiTextTag.Span" tone="inherit" weight="bold" class="text-xl tabular-nums sm:text-3xl rd-grad-text">{{ String(step.order).padStart(2, '0') }}</UiText>
             </UiStack>
             <UiHeading :level="3" size="bare" class="text-lg font-semibold text-rd-text">{{ step.title }}</UiHeading>
             <UiText tone="inherit" size="sm" class="leading-relaxed text-rd-muted">{{ step.description }}</UiText>

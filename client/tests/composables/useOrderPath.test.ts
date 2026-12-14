@@ -8,7 +8,7 @@ import { describe, expect, it } from 'vitest'
 import { clientOrderTwin, isClientAreaPath } from '~/composables/useOrderPath'
 
 describe('isClientAreaPath', () => {
-  it.each(['/client', '/client/dashboard', '/ru/client/order/hosting', '/hy/client'])('treats %s as the client area', (path) => {
+  it.each(['/account', '/dashboard', '/ru/order/hosting', '/hy/invoices'])('treats %s as the client area', (path) => {
     expect(isClientAreaPath(path)).toBe(true)
   })
 
@@ -19,14 +19,14 @@ describe('isClientAreaPath', () => {
 
 describe('clientOrderTwin', () => {
   it.each([
-    ['/hosting', '/client/order/hosting'],
-    ['/hosting#plans', '/client/order/hosting#plans'],
-    ['/hosting/pro', '/client/order/hosting/pro'],
-    ['/domains?domain=a.com', '/client/order/domains?domain=a.com'],
-    ['/products', '/client/order'],
-    ['/products/vps-servers', '/client/order/vps-servers'],
-    ['/configure/7?trial=1', '/client/order/configure/7?trial=1'],
-    ['/checkout', '/client/order/checkout'],
+    ['/hosting', '/order/hosting'],
+    ['/hosting#plans', '/order/hosting#plans'],
+    ['/hosting/pro', '/order/hosting/pro'],
+    ['/domains?domain=a.com', '/order/domains?domain=a.com'],
+    ['/products', '/order'],
+    ['/products/vps-servers', '/order/vps-servers'],
+    ['/configure/7?trial=1', '/order/configure/7?trial=1'],
+    ['/checkout', '/order/checkout'],
   ])('sends %s to %s', (from, to) => {
     expect(clientOrderTwin(from)).toBe(to)
   })

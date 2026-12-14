@@ -64,7 +64,7 @@ test('a visitor configures a bundle and the order carries the bundle with its li
 
   // The order names the bundle and carries its lines.
   await page.getByTestId('checkout-place-order').click()
-  await expect(page).toHaveURL(/\/client\/invoices\/\d+\/pay$/)
+  await expect(page).toHaveURL(/\/invoices\/\d+\/pay$/)
 
   const order = (await stubRequests(request)).find(r => r.method === 'POST' && r.path === '/api/orders')
   expect(order?.body?.bundleId).toBe(BUNDLE.id)

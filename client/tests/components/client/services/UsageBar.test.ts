@@ -40,6 +40,6 @@ describe('UsageBar', () => {
   it('draws the bar in the tone it is given', () => {
     const wrapper = mountClient(UsageBar, { props: { label: 'Bandwidth', usedMb: 1, limitMb: 2, tone: 'secondary' } })
 
-    expect(wrapper.find('[data-testid="ui-progress-bar"]').classes()).toContain('fill-secondary-500')
+    expect(wrapper.find('[data-testid="ui-progress-bar"]').classes()).toContain('fill-rd-info')
   })
 })

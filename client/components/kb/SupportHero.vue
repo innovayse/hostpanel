@@ -103,6 +103,6 @@ const frameClasses = computed(() => [
 /** Class list of the h1: display size on the landing pages, one step smaller on a topic page. */
 const titleClasses = computed(() => [
   'min-w-0 break-words font-bold tracking-tight text-rd-text',
-  props.compact ? 'text-3xl sm:text-4xl' : 'text-4xl sm:text-5xl md:text-6xl',
+  props.compact ? 'text-xl break-words sm:text-4xl' : 'text-xl break-words sm:text-5xl md:text-6xl',
 ].join(' '))
 </script>

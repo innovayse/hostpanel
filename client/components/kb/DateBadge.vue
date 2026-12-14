@@ -6,7 +6,7 @@
     :class="['shrink-0 rounded-[var(--rd-r-lg)] border border-rd-accent/20 bg-rd-accent/10 text-rd-accent', large ? 'h-20 w-20' : 'h-16 w-16']"
     data-testid="support-date-badge"
   >
-    <UiText :as="UiTextTag.Span" tone="inherit" weight="bold" :class="large ? 'text-3xl leading-none' : 'text-2xl leading-none'">
+    <UiText :as="UiTextTag.Span" tone="inherit" weight="bold" :class="large ? 'text-2xl leading-none sm:text-3xl' : 'text-xl leading-none sm:text-2xl'">
       {{ day }}
     </UiText>
     <UiText :as="UiTextTag.Span" size="xs" tone="inherit" weight="semibold" class="mt-1 uppercase tracking-wider">

@@ -1,6 +1,6 @@
 /**
- * Pinia store for managing one hosting service from `pages/client/services/[id]/index.vue`
- * and `pages/client/services/[id]/setup.vue`.
+ * Pinia store for managing one hosting service from `pages/services/[id]/index.vue`
+ * and `pages/services/[id]/setup.vue`.
  *
  * Owns every in-flight flag, success flag and refusal sentence for the service actions
  * (password change, cancellation, related invoices, control-panel sign-in, first-time setup),

@@ -35,7 +35,7 @@ for (const { language, prefix } of LANGUAGES) {
       await context.addCookies([{ name: 'color-mode', value: mode, url: baseURL ?? 'http://127.0.0.1:3100' }])
       const text = PLUGIN_TEXTS[language]
 
-      // `/client` itself is no page (the client area starts at its dashboard), so a visit there shows the not-found page without the menu.
+      // The client area starts at its dashboard.
       await page.goto(`${prefix}${CLIENT_DASHBOARD_PATH}`)
       await waitForHydration(page)
       if (mode === 'dark') {
@@ -45,7 +45,7 @@ for (const { language, prefix } of LANGUAGES) {
       }
 
       // The menu item the API offered, in the reader's language, opens the list page.
-      const menuLink = page.getByTestId(`nav-client-apps-${PLUGIN_ID}-sites`)
+      const menuLink = page.getByTestId(`nav-apps-${PLUGIN_ID}-sites`)
       await expect(menuLink).toHaveText(text.menu)
       await menuLink.click()
       await expect(page.getByTestId('plugin-view')).toBeVisible()
@@ -58,7 +58,7 @@ for (const { language, prefix } of LANGUAGES) {
 
       // A row opens the site page, its parameter filled from the row.
       await row.getByTestId('plugin-table-row-open').click()
-      await expect(page).toHaveURL(new RegExp(`${prefix}/client/apps/${PLUGIN_ID}/sites/${PLUGIN_SITE.id}$`))
+      await expect(page).toHaveURL(new RegExp(`${prefix}/apps/${PLUGIN_ID}/sites/${PLUGIN_SITE.id}$`))
       await expect(page.getByTestId('plugin-stat')).toContainText(PLUGIN_SITE.status)
 
       // Publishing calls the plugin and makes the stat read again.
@@ -89,7 +89,7 @@ for (const { language, prefix } of LANGUAGES) {
  * @returns The locator of the assistant's reply.
  */
 const sendChat = async (page: Page): Promise<Locator> => {
-  await page.goto(`/client/apps/${PLUGIN_ID}/sites/${PLUGIN_SITE.id}`)
+  await page.goto(`/apps/${PLUGIN_ID}/sites/${PLUGIN_SITE.id}`)
   await waitForHydration(page)
   await page.getByTestId('plugin-chat-input').fill('Is my site up?')
   await page.getByTestId('plugin-chat-send').click()
@@ -123,14 +123,14 @@ test('the chat stops when the reader presses stop, and keeps what had arrived', 
 })
 
 test('a plugin nobody installed answers the same not-found sentence', async ({ page }) => {
-  await page.goto('/client/apps/nobody-installed/sites')
+  await page.goto('/apps/nobody-installed/sites')
   await waitForHydration(page)
 
   await expect(page.getByTestId('plugin-page-not-found')).toContainText('This plugin page does not exist.')
 })
 
 test('an address no plugin page matches says so with the API\'s sentence', async ({ page }) => {
-  await page.goto(`/client/apps/${PLUGIN_ID}/nowhere`)
+  await page.goto(`/apps/${PLUGIN_ID}/nowhere`)
   await waitForHydration(page)
 
   await expect(page.getByTestId('plugin-page-not-found')).toContainText('This plugin page does not exist.')

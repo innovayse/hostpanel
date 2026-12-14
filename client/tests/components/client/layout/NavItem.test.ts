@@ -30,7 +30,7 @@ describe('ClientLayoutNavItem', () => {
   it('derives its test id from the target', () => {
     const wrapper = mountClient(NavItem, { props: { item: ITEM, active: false } })
 
-    expect(wrapper.find('[data-testid="nav-client-services"]').exists()).toBe(true)
+    expect(wrapper.find('[data-testid="nav-services"]').exists()).toBe(true)
   })
 
   it('highlights the active section', () => {

@@ -2,7 +2,7 @@
   <UiStack ref="rootRef" gap="none" class="relative" data-testid="header-account">
     <UiButton
       variant="bare"
-      :class="[HEADER_CONTROL, 'gap-2 px-2', open ? 'border-rd-accent-edge bg-rd-accent-soft' : '']"
+      :class="[HEADER_CONTROL, 'gap-2 px-2 max-sm:w-11 max-sm:justify-center max-sm:px-0', open ? 'border-rd-accent-edge bg-rd-accent-soft' : '']"
       :aria-label="displayName"
       :aria-expanded="open"
       aria-haspopup="menu"
@@ -15,19 +15,19 @@
       <ChevronDown
         :size="14"
         :stroke-width="2"
-        class="transition-transform duration-200"
+        class="transition-transform duration-200 max-sm:hidden"
         :class="open ? 'rotate-180' : ''"
         aria-hidden="true"
       />
     </UiButton>
 
-    <UiStack
-      v-if="open"
+    <UiSheetPanel
       :id="PANEL_ID"
-      gap="none"
+      :open="open"
+      :anchored-class="`${HEADER_PANEL} right-0`"
       role="menu"
-      :class="[HEADER_PANEL, 'right-0']"
       data-testid="header-account-panel"
+      @close="close"
       @keydown.esc="closeAndFocus"
     >
       <UiStack direction="row" align="center" gap="sm" class="min-w-0 px-3 py-2.5">
@@ -70,14 +70,14 @@
       <UiButton
         variant="bare"
         role="menuitem"
-        :class="[HEADER_MENU_ROW, 'w-full items-center justify-start text-status-red']"
+        :class="[HEADER_MENU_ROW, 'w-full items-center justify-start text-rd-bad']"
         data-testid="header-account-sign-out"
         @click="onSignOut"
       >
         <LogOut :size="16" :stroke-width="2" class="shrink-0" aria-hidden="true" />
         <UiText :as="UiTextTag.Span" size="sm" tone="inherit" truncate>{{ t('common.signOut') }}</UiText>
       </UiButton>
-    </UiStack>
+    </UiSheetPanel>
   </UiStack>
 </template>
 
@@ -166,7 +166,8 @@ const onSignOut = async (): Promise<void> => {
  */
 const onDocumentClick = (event: MouseEvent): void => {
   const root = rootRef.value?.$el as HTMLElement | undefined
-  if (open.value && root && !root.contains(event.target as Node)) { // a document click's target is always a Node
+  const target = event.target as Element // a document click's target is always an Element here
+  if (open.value && root && !root.contains(target) && !target.closest?.('[data-ui-sheet]')) {
     close()
   }
 }

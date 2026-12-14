@@ -161,7 +161,7 @@ describe('PluginActionBlock', () => {
     const [known, unknown] = wrapper.findAll('[data-testid="plugin-action-button"]')
     await known!.trigger('click')
     await settle()
-    expect(navigateTo).toHaveBeenCalledWith('/client/apps/acme-sites/sites/a%2Fb')
+    expect(navigateTo).toHaveBeenCalledWith('/apps/acme-sites/sites/a%2Fb')
 
     vi.mocked(navigateTo).mockClear()
     await unknown!.trigger('click')

@@ -15,12 +15,12 @@ test.beforeEach(async ({ context, request, baseURL }) => {
 })
 
 test('the list opens a ticket with its whole conversation', async ({ page }) => {
-  await page.goto('/client/tickets')
+  await page.goto('/tickets')
   await waitForHydration(page)
   await expect(page.getByTestId('tickets-list')).toBeVisible()
 
   await page.getByTestId(`ticket-row-${SEEDED_TICKET.id}`).click()
-  await expect(page).toHaveURL(new RegExp(`/client/tickets/${SEEDED_TICKET.id}$`))
+  await expect(page).toHaveURL(new RegExp(`/tickets/${SEEDED_TICKET.id}$`))
   await expect(page.getByTestId('ticket-header')).toContainText(SEEDED_TICKET.subject)
 
   // The opening message and the staff answer.
@@ -28,7 +28,7 @@ test('the list opens a ticket with its whole conversation', async ({ page }) => 
 })
 
 test('a reply is sent to the backend and joins the conversation', async ({ page, request }) => {
-  await page.goto(`/client/tickets/${SEEDED_TICKET.id}`)
+  await page.goto(`/tickets/${SEEDED_TICKET.id}`)
   await waitForHydration(page)
 
   await page.getByTestId('ticket-reply-message').fill(TICKET_REPLY)
@@ -43,7 +43,7 @@ test('a reply is sent to the backend and joins the conversation', async ({ page,
 })
 
 test('a new ticket is created and shows in the list', async ({ page, request }) => {
-  await page.goto('/client/tickets/new')
+  await page.goto('/tickets/new')
   await waitForHydration(page)
 
   await page.getByTestId('ticket-department').click()

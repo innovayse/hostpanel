@@ -1,6 +1,6 @@
 /**
- * Pinia store for the signed-in client's credit: the balance and its history (`pages/client/credit`), raising the top-up invoice that
- * adds funds (`pages/client/credit/add.vue`), and paying an invoice from the balance (the apply-credit card on the invoice page).
+ * Pinia store for the signed-in client's credit: the balance and its history (`pages/credit`), raising the top-up invoice that
+ * adds funds (`pages/credit/add.vue`), and paying an invoice from the balance (the apply-credit card on the invoice page).
  *
  * Owns the loaded credit, the in-flight flags and the refusal sentences, so the pages render them and never wrap an API call in their
  * own try/catch. URLs and transport belong to {@link useBillingApi}; the amounts, the limits and the currency are the backend's.

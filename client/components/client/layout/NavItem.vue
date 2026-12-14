@@ -87,7 +87,7 @@ defineEmits<{
 /** Prefixes a path with the reader's language, so following the link keeps it. */
 const localePath = useLocalePath()
 
-/** `data-testid` derived from the target: `/client/domains` becomes `nav-client-domains`. */
+/** `data-testid` derived from the target: `/my-domains` becomes `nav-my-domains`. */
 const testid = computed(() => `nav-${props.item.to.replace(/^\//, '').replace(/\//g, '-')}`)
 
 /** Colours of the badge per tone. */

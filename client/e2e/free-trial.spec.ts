@@ -29,7 +29,7 @@ test('a guest signs in and comes back to start the trial, with no billing cycle 
   expect((await stubRequests(request)).some(r => r.path === startPath)).toBe(false)
   await page.getByTestId('configure-start-trial').click()
 
-  await expect(page).toHaveURL(/\/client\/services/)
+  await expect(page).toHaveURL(/\/services/)
   const sent = (await stubRequests(request)).filter(r => r.method === 'POST' && r.path === startPath)
   expect(sent).toHaveLength(1)
   expect(sent[0]?.body).toMatchObject({ productId: PLAN_PRO.id })
@@ -38,7 +38,7 @@ test('a guest signs in and comes back to start the trial, with no billing cycle 
 test('a running trial is upgraded to paid only after the confirmation', async ({ page, context, request, baseURL }) => {
   await signIn(context, baseURL ?? 'http://127.0.0.1:3100')
   const upgradePath = `/api/me/services/${SERVICE_TRIAL.id}/upgrade-trial`
-  await page.goto(`/client/services/${SERVICE_TRIAL.id}`)
+  await page.goto(`/services/${SERVICE_TRIAL.id}`)
   await waitForHydration(page)
   await expect(page.getByTestId('service-trial-badge').first()).toBeVisible()
 

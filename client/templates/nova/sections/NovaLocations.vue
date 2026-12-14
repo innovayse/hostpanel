@@ -6,7 +6,7 @@
       :lead="t('nova.locations.lead')"
     />
 
-    <UiBalancedGrid :as="UiGridTag.Ul" :count="items.length" class="mt-10" data-testid="nova-locations-grid">
+    <UiBalancedGrid :as="UiGridTag.Ul" :count="items.length" class="mt-6 sm:mt-10" data-testid="nova-locations-grid">
       <UiStack v-for="location in items" :key="location.id" :as="UiStackTag.Li" gap="none" class="h-full" :data-testid="`nova-location-${location.id}`">
         <UiCard padding="lg" class="h-full !border-nova-border !bg-nova-bg">
           <UiStack direction="row" align="center" gap="md">

@@ -28,8 +28,8 @@ describe('UiHeading', () => {
   })
 
   it.each([
-    [UiHeadingLevel.H1, 'text-3xl'],
-    [UiHeadingLevel.H2, 'text-2xl'],
+    [UiHeadingLevel.H1, 'sm:text-3xl'],
+    [UiHeadingLevel.H2, 'sm:text-2xl'],
     [UiHeadingLevel.H3, 'text-lg'],
     [UiHeadingLevel.H5, 'uppercase'],
   ])('sizes level %s by default with %s', (level, expected) => {
@@ -40,7 +40,7 @@ describe('UiHeading', () => {
     const wrapper = mountWithKit(UiHeading, { props: { level: UiHeadingLevel.H2, size: UiHeadingSize.Display } })
 
     expect(wrapper.element.tagName).toBe('H2')
-    expect(wrapper.classes()).toContain('text-4xl')
+    expect(wrapper.classes()).toContain('sm:text-4xl')
   })
 
   it('passes extra classes and the testid through', () => {

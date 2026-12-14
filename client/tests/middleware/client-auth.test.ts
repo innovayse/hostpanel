@@ -65,15 +65,15 @@ describe('client-auth middleware', () => {
   it('sends an anonymous visitor of a private page to sign-in, carrying the page', async () => {
     const run = await loadMiddleware()
 
-    run({ path: '/client/invoices', fullPath: '/client/invoices?page=2' })
+    run({ path: '/invoices', fullPath: '/invoices?page=2' })
 
-    expect(navigateToMock).toHaveBeenCalledWith('/client/login?redirect=%2Fclient%2Finvoices%3Fpage%3D2')
+    expect(navigateToMock).toHaveBeenCalledWith('/login?redirect=%2Finvoices%3Fpage%3D2')
   })
 
   it('lets an anonymous visitor open the sign-in page', async () => {
     const run = await loadMiddleware()
 
-    run({ path: '/client/login', fullPath: '/client/login' })
+    run({ path: '/login', fullPath: '/login' })
 
     expect(navigateToMock).not.toHaveBeenCalled()
   })
@@ -83,10 +83,10 @@ describe('client-auth middleware', () => {
     publicConfig.baseUrl = 'https://host.example'
     const run = await loadMiddleware()
 
-    run({ path: '/client/dashboard', fullPath: '/client/dashboard' })
+    run({ path: '/dashboard', fullPath: '/dashboard' })
 
     expect(navigateToMock).toHaveBeenCalledWith(
-      'https://host.example/api/portal/auth/sso/authorize?returnTo=%2Fclient%2Fdashboard',
+      'https://host.example/api/portal/auth/sso/authorize?returnTo=%2Fdashboard',
       { external: true, replace: true },
     )
   })
@@ -95,10 +95,10 @@ describe('client-auth middleware', () => {
     publicConfig.authMode = AuthMode.Sso
     const run = await loadMiddleware()
 
-    run({ path: '/client/dashboard', fullPath: '/client/dashboard' })
+    run({ path: '/dashboard', fullPath: '/dashboard' })
 
     expect(navigateToMock).toHaveBeenCalledWith(
-      `${REQUEST_ORIGIN}/api/portal/auth/sso/authorize?returnTo=%2Fclient%2Fdashboard`,
+      `${REQUEST_ORIGIN}/api/portal/auth/sso/authorize?returnTo=%2Fdashboard`,
       { external: true, replace: true },
     )
   })
@@ -108,11 +108,11 @@ describe('client-auth middleware', () => {
     requestUrlMock.mockReturnValue({ origin: 'https://public.example' })
     const run = await loadMiddleware()
 
-    run({ path: '/client/dashboard', fullPath: '/client/dashboard' })
+    run({ path: '/dashboard', fullPath: '/dashboard' })
 
     expect(requestUrlMock).toHaveBeenCalledWith({ xForwardedHost: true, xForwardedProto: true })
     expect(navigateToMock).toHaveBeenCalledWith(
-      'https://public.example/api/portal/auth/sso/authorize?returnTo=%2Fclient%2Fdashboard',
+      'https://public.example/api/portal/auth/sso/authorize?returnTo=%2Fdashboard',
       { external: true, replace: true },
     )
   })
@@ -130,16 +130,16 @@ describe('client-auth middleware', () => {
     authed.value = 'yes'
     const run = await loadMiddleware()
 
-    run({ path: '/client/login', fullPath: '/client/login' })
+    run({ path: '/login', fullPath: '/login' })
 
-    expect(navigateToMock).toHaveBeenCalledWith('/client/dashboard')
+    expect(navigateToMock).toHaveBeenCalledWith('/dashboard')
   })
 
   it('lets a signed-in customer open a private page', async () => {
     authed.value = 'yes'
     const run = await loadMiddleware()
 
-    run({ path: '/client/invoices', fullPath: '/client/invoices' })
+    run({ path: '/invoices', fullPath: '/invoices' })
 
     expect(navigateToMock).not.toHaveBeenCalled()
   })

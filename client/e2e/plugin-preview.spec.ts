@@ -22,7 +22,7 @@ const SHORTEST_FRAME_PX = 400
 for (const { language, prefix } of LANGUAGES) {
   test(`the preview opens after a sign-in and fills its pane in ${language}`, async ({ page, request }) => {
     await resetStub(request)
-    const address = `${prefix}/client/apps/${PLUGIN_ID}/workspace`
+    const address = `${prefix}/apps/${PLUGIN_ID}/workspace`
     const documents: { url: string, policy: string | undefined }[] = []
     page.on('response', (response) => {
       if (response.request().isNavigationRequest() && response.frame() === page.mainFrame()) {

@@ -17,18 +17,30 @@ Upgrade notes, read before upgrading:
 
 - No database migration and no configuration change; the production deploy is the usual rolling update.
 - `UiLanguageSwitcher` lost its `placement` and `align` props: it now always opens a dialog. A template that passed them only needs to drop them.
+- `UiDialog`: the `sheet` prop is replaced by `phoneLayout` (`fullscreen`, `card` or `bottom`). A custom template that passed `:sheet="false"` passes `phone-layout="card"` instead.
+- The client portal is served at the site root: `/client/invoices` is now `/invoices`, `/client/dashboard` is `/dashboard`, and so on; the client domain list moved to `/my-domains`, because `/domains` is the public domain search. Every old `/client/...` address (with or without a language prefix) answers a permanent redirect (301) to its new page, so links in e-mails already sent and bookmarks keep working. E-mails now link to the new addresses. The SSO callback (`/api/portal/auth/sso/callback`) did not move, so no change at the identity provider is needed. If you put `/client/...` links in custom e-mail templates, pages or a proxy rule, point them at the new addresses (the redirect covers them meanwhile).
 
 ### Changed
 
+- Client portal URLs no longer start with `/client`: the pages are at the site root (`/dashboard`, `/services`, `/invoices`, `/tickets`, `/account`, `/login`, ...), the domain list is at `/my-domains`. The route table in `constants/clientRoutes.ts` (`CLIENT_AREA_ROUTES`) is the one source for the browser-only and no-index route rules, the robots.txt disallow list, the sign-in guard and the old-address redirects.
 - Language switcher: one trigger (flag and code) opens a dialog with every language as a tile, instead of a dropdown list. The footer, the header and the client menu all use it.
+- Phones: every menu (row "…" menus, the account and notification menus, selects, the currency and phone-country pickers, the language dialog) opens as a sheet from the bottom of the screen, with a grab handle; drag it down (or flick) to close, or tap the dimmed page. In the client and storefront mobile menus the theme switch and the language picker share one row. `UiDialog` replaces the `sheet` boolean with `phoneLayout` (`fullscreen` default, `card`, `bottom`); `:sheet="false"` becomes `phone-layout="card"`.
 - Client "My services" page uses the same hero band with metrics as the Invoices and Domains pages; "Order hosting" is the hero action.
 - UI kit (`components/ui`): every component draws from the redesign tokens (`rd-*`: surfaces, hairlines, text, accent, status), so buttons, fields, menus, dialogs, tables, badges and tiles match the new pages in light and dark. Field frames, focus rings, picker triggers and icon tones (`utils/ui/tones.ts`) follow the same tokens.
 - Client portal pages (account, services, domains, invoices, credit, emails, tickets, knowledge base, ordering, sign-in, plugin pages) and the client shell (sidebar, top bar, menus, dashboard cards) use the same redesign tokens.
+- Form fields (`fieldStateClasses`) read as a recessed well inside a card (`bg-rd-surface-2`, a soft 4px accent ring on focus); alert, badge and form-message tones, rich text, markdown and the remaining kit leftovers use the redesign tokens.
 
 ### Fixed
 
+- Phones: the Register / Transfer pill keeps its round shape under the classic template (the template button radius no longer overrides `pill`); the domain search drops its card frame on phones instead of drawing a faint second line; every header control (language, currency, theme, cart, menu) is 44px tall on phones and 40px from `sm`, so the menu preferences row is even; the sign-in page sits at the top of a phone screen instead of being centred below the fold.
+- Phones: every table (invoices, credit notes, credit history, tickets, services, domains, emails, users and the rest) shows each row as a card: the first column as the title, a status badge top right, the other columns as "label: value" lines and the row actions in the footer. `UiTable` does it for every table (`phoneCards`, on by default; a cell can set its role with `phone` and its label with `label`); the services rows view moved onto `UiTable`.
+- Domains: the domain search and the transfer page share one register / transfer switch (`DomainsModeTabs`), so both look the same. Phone table cards no longer fail when a table has no header row section in the DOM.
+- The loading spinner is centred in the visible screen on phones: it now sits in a `100dvh` box instead of the large viewport, which is taller than the screen while the browser bar shows.
+- Phones: the catalogue heroes (domains, transfer, hosting plans) no longer add a second page gutter inside the container, so the hero card is wider and the trust chips sit two per row.
+- Phones: card header actions ("View all", "Add funds") and the dashboard domain search have 44px targets; cards use tighter padding on phones (`p-4`, growing at `sm` and `lg`); dialog footers stack their buttons full width; icon buttons draw 16/18/20px icons per size; icon tiles grow to 44px from `sm`.
 - Row action menus (for example the "…" menu on an invoice) were cut off by the table that holds them. `UiPopover` now draws its panel over the page, next to the trigger, and opens upward when there is no room below.
 - Scrollbars no longer show the arrow buttons that Chromium 121+ draws at their ends.
+- Phone sizes: every client top-bar control (brand, search, bell, account, menu) is one 44px target with the same focus ring, which no longer draws an offset box; search fields, back links, view toggles, dashboard actions, chips, checkbox and radio rows, carousel dots and the header logo give a 44px target below the sm breakpoint; small fields use a 16px font on a phone so iOS does not zoom; headings, hero metrics and stat values step down a size on a phone.
 
 
 ## [0.14.1] - 2026-12-13

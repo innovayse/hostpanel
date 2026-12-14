@@ -85,10 +85,10 @@ describe('UiForm', () => {
   it('paints the banners with the shared alert tones so the text is readable in both themes', () => {
     const wrapper = mountWithKit(UiForm, { props: { error: 'Bad', success: 'Saved' } })
 
-    expect(wrapper.find('[data-testid="ui-form-error"]').classes()).toContain('bg-tint-red')
-    expect(wrapper.find('[data-testid="ui-form-error"] p').classes()).toContain('text-status-red')
-    expect(wrapper.find('[data-testid="ui-form-success"]').classes()).toContain('bg-tint-green')
-    expect(wrapper.find('[data-testid="ui-form-success"] p').classes()).toContain('text-status-green')
+    expect(wrapper.find('[data-testid="ui-form-error"]').classes()).toContain('bg-rd-bad/12')
+    expect(wrapper.find('[data-testid="ui-form-error"] p').classes()).toContain('text-rd-bad')
+    expect(wrapper.find('[data-testid="ui-form-success"]').classes()).toContain('bg-rd-ok/12')
+    expect(wrapper.find('[data-testid="ui-form-success"] p').classes()).toContain('text-rd-ok')
   })
 
   it('wraps the actions row so buttons never run off a narrow screen', () => {

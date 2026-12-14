@@ -36,7 +36,7 @@ const LIFETIME_MS = SSO_FLOW_COOKIE_MAX_AGE * 1000
  */
 const start = (state: string, held: Record<string, string> = {}, kind: SignonTransactionKind = SignonTransactionKind.Interactive) => {
   const event = makeEvent({ cookies: held })
-  createTransaction(event, { state, verifier: `verifier-${state}`, nonce: `nonce-${state}`, returnTo: '/client/invoices', kind })
+  createTransaction(event, { state, verifier: `verifier-${state}`, nonce: `nonce-${state}`, returnTo: '/invoices', kind })
   const cookies = { ...held }
   for (const name of event.deleted) {
     Reflect.deleteProperty(cookies, name)
@@ -92,7 +92,7 @@ describe('createTransaction and openTransaction', () => {
       state: 'state-1',
       verifier: 'verifier-state-1',
       nonce: 'nonce-state-1',
-      returnTo: '/client/invoices',
+      returnTo: '/invoices',
       kind: SignonTransactionKind.Interactive,
       createdAt: START.getTime(),
     })

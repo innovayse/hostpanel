@@ -6,7 +6,7 @@
     data-testid="ui-page-hero"
   >
     <MarketingGlow />
-    <UiContainer class="relative py-14 md:py-20">
+    <UiContainer class="relative py-10 sm:py-14 md:py-20">
       <UiStack gap="none" class="max-w-[75ch]">
         <slot name="breadcrumbs" />
         <UiText
@@ -23,7 +23,7 @@
         <UiHeading
           :level="UiHeadingLevel.H1"
           size="bare"
-          class="rd-rise break-words font-display text-4xl font-bold leading-[1.08] tracking-tight text-rd-text [animation-delay:60ms] md:text-5xl lg:text-6xl"
+          class="rd-rise break-words font-display text-2xl font-bold leading-[1.08] tracking-tight text-rd-text [animation-delay:60ms] sm:text-4xl md:text-5xl lg:text-6xl"
           data-testid="ui-page-hero-title"
         >
           {{ title }}
@@ -33,7 +33,7 @@
           v-if="subtitle"
           size="lg"
           tone="inherit"
-          class="rd-rise mt-5 max-w-[75ch] text-rd-muted [animation-delay:120ms]"
+          class="rd-rise mt-3 max-w-[75ch] text-rd-muted sm:mt-5 [animation-delay:120ms]"
           data-testid="ui-page-hero-subtitle"
         >
           {{ subtitle }}

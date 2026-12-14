@@ -2,17 +2,17 @@
   <UiAccent :color="color">
     <UiStack :as="UiStackTag.Section" gap="none" :class="[brandFallback, ACCENT_CLASSIC_SCOPE_CLASS, 'rd-page relative overflow-hidden px-4 pt-8 sm:px-6 lg:px-8']" data-testid="trial-hero">
       <UiContainer class="relative z-10 w-full">
-        <UiBlock as="section" class="rd-hero px-6 py-14 text-center sm:px-10 md:py-20">
+        <UiBlock as="section" class="rd-hero p-4 text-center sm:px-10 sm:py-14 md:py-20">
           <UiBlock as="span" class="rd-grid-bg" aria-hidden="true" />
           <UiDecor :class="[accent.tintStrong, 'rd-float left-1/2 top-10 h-64 w-64 -translate-x-1/2 rounded-full blur-3xl']" />
 
           <UiReveal class="relative flex flex-col items-center">
-            <UiStack gap="none" class="relative mb-6">
+            <UiStack gap="none" class="relative mb-4 sm:mb-6">
               <UiDecor :class="[accent.tintStrong, 'inset-0 scale-150 rounded-3xl blur-2xl']" />
               <UiAccentTile :icon="icon" size="xl" class="rd-float relative shadow-accent-lift" />
             </UiStack>
 
-            <UiStack :as="UiStackTag.Span" direction="row" align="center" gap="xs" class="rd-chip mb-6 !text-rd-text">
+            <UiStack :as="UiStackTag.Span" direction="row" align="center" gap="xs" class="rd-chip mb-4 text-rd-text sm:mb-6">
               <UiBlock as="span" :class="[accent.text, 'rd-live-dot']" aria-hidden="true" />
               <Zap :size="14" :stroke-width="2" :class="accent.text" />
               {{ $t('trial.badge') }}
@@ -21,17 +21,17 @@
             <UiHeading
               :level="1"
               size="bare"
-              class="mb-4 font-display text-4xl font-bold leading-[1.1] tracking-tight text-rd-text md:text-6xl"
+              class="mb-4 break-words font-display text-xl font-bold leading-[1.1] tracking-tight text-rd-text sm:text-3xl md:text-6xl"
               data-testid="trial-title"
             >
               {{ $t('trial.title', { product: name }) }}
             </UiHeading>
-            <UiText tone="inherit" size="lg" class="mx-auto mb-10 max-w-[75ch] text-rd-muted">{{ $t('trial.subtitle') }}</UiText>
+            <UiText tone="inherit" size="lg" class="mx-auto mb-6 max-w-[75ch] text-rd-muted max-sm:text-sm sm:mb-10">{{ $t('trial.subtitle') }}</UiText>
           </UiReveal>
 
           <UiReveal :step="2" class="relative flex flex-col items-center justify-center gap-3 sm:flex-row">
             <UiAccentButton appearance="solid" :href="trialUrl" size="lg" class="group shadow-accent-lift transition-transform hover:-translate-y-0.5" data-testid="trial-cta">
-              <Rocket :size="20" :stroke-width="2" class="transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
+              <Rocket :size="18" :stroke-width="2" class="transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
               {{ $t('trial.cta') }}
             </UiAccentButton>
 
@@ -40,7 +40,7 @@
             </UiAccentButton>
           </UiReveal>
 
-          <UiReveal :step="3" class="relative mt-6 flex flex-wrap items-center justify-center gap-2">
+          <UiReveal :step="3" class="relative mt-4 flex flex-wrap items-center justify-center gap-2 sm:mt-6">
             <UiStack :as="UiStackTag.Span" direction="row" align="center" gap="xs" class="rd-chip">
               <ShieldCheck :size="15" :stroke-width="2" class="text-rd-ok" />
               {{ $t('trial.noCc') }}

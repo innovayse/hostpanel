@@ -38,7 +38,7 @@ test.beforeEach(async ({ context, request, baseURL }) => {
 })
 
 test('a hostname that is not valid cannot be continued with', async ({ page }) => {
-  await page.goto(`/client/services/${SERVICE_PENDING.id}/setup`)
+  await page.goto(`/services/${SERVICE_PENDING.id}/setup`)
   await waitForHydration(page)
 
   await expect(page.getByTestId('setup-step-domain')).toBeVisible()
@@ -52,7 +52,7 @@ test('a hostname that is not valid cannot be continued with', async ({ page }) =
 })
 
 test('the credentials step needs a username and a password of acceptable length', async ({ page }) => {
-  await page.goto(`/client/services/${SERVICE_PENDING.id}/setup`)
+  await page.goto(`/services/${SERVICE_PENDING.id}/setup`)
   await waitForHydration(page)
   await page.getByTestId('setup-domain').fill(SETUP.domain)
   await page.getByTestId('setup-domain-next').click()
@@ -73,13 +73,13 @@ test('the credentials step needs a username and a password of acceptable length'
 })
 
 test('finishing the wizard sends the setup and opens the service', async ({ page, request }) => {
-  await page.goto(`/client/services/${SERVICE_PENDING.id}/setup`)
+  await page.goto(`/services/${SERVICE_PENDING.id}/setup`)
   await waitForHydration(page)
   await fillWizard(page)
 
   await page.getByTestId('setup-build').click()
 
-  await expect(page).toHaveURL(new RegExp(`/client/services/${SERVICE_PENDING.id}$`))
+  await expect(page).toHaveURL(new RegExp(`/services/${SERVICE_PENDING.id}$`))
   await expect(page.getByTestId('service-header')).toBeVisible()
   await expect(page.getByTestId('service-setup-required')).toHaveCount(0)
 
@@ -90,7 +90,7 @@ test('finishing the wizard sends the setup and opens the service', async ({ page
 test('a setup the backend refuses shows its sentence and stays on the review step', async ({ page, request }) => {
   await scriptStub(request, { method: HttpMethod.Post, path: `/api/me/services/${SERVICE_PENDING.id}/setup`, status: 400, code: 'SETUP_REFUSED', detail: 'E2E: the account could not be created.' })
 
-  await page.goto(`/client/services/${SERVICE_PENDING.id}/setup`)
+  await page.goto(`/services/${SERVICE_PENDING.id}/setup`)
   await waitForHydration(page)
   await fillWizard(page)
   await page.getByTestId('setup-build').click()
@@ -101,9 +101,9 @@ test('a setup the backend refuses shows its sentence and stays on the review ste
 })
 
 test('a service that is already set up says so instead of offering the wizard', async ({ page }) => {
-  await page.goto(`/client/services/${SERVICE.id}/setup`)
+  await page.goto(`/services/${SERVICE.id}/setup`)
   await waitForHydration(page)
 
-  await expect(page.getByTestId('setup-go-manage')).toHaveAttribute('href', `/client/services/${SERVICE.id}`)
+  await expect(page.getByTestId('setup-go-manage')).toHaveAttribute('href', `/services/${SERVICE.id}`)
   await expect(page.getByTestId('setup-wizard')).toHaveCount(0)
 })

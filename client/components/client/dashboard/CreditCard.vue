@@ -1,11 +1,11 @@
 <template>
-  <UiBlock v-if="!store.error" class="rd-card p-5" data-testid="dashboard-credit">
+  <UiBlock v-if="!store.error" class="rd-card p-4 sm:p-5" data-testid="dashboard-credit">
     <UiStack gap="xs" data-testid="credit-balance-card">
       <UiBlock class="flex items-center justify-between gap-3">
         <UiText :as="UiTextTag.H2" size="inherit" tone="inherit" class="rd-eyebrow">{{ $t('rdShell.dashboard.credit.title') }}</UiText>
         <NuxtLink
           :to="localePath(CLIENT_CREDIT_ADD_PATH)"
-          class="group inline-flex items-center gap-1 text-[13px] font-semibold text-rd-accent"
+          class="group rd-card-action"
           data-testid="credit-add-funds"
         >
           <Plus :size="14" :stroke-width="2.2" class="transition-transform duration-200 group-hover:rotate-90" aria-hidden="true" />
@@ -28,7 +28,7 @@
       <UiText v-else-if="!store.loading" :as="UiTextTag.P" size="xs" tone="inherit" class="mt-2 text-rd-faint">{{ $t('rdShell.dashboard.credit.noHistory') }}</UiText>
       <NuxtLink
         :to="localePath(CLIENT_CREDIT_PATH)"
-        class="mt-1 self-start text-xs text-rd-muted transition-colors hover:text-rd-text"
+        class="mt-1 inline-flex min-h-11 items-center self-start text-xs text-rd-muted transition-colors hover:text-rd-text sm:min-h-0"
         data-testid="credit-view"
       >
         {{ $t('client.credit.view') }}

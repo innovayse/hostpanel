@@ -1,5 +1,5 @@
 <template>
-  <div :class="['overflow-hidden', !flush && 'rounded-[var(--rd-r-lg)] border border-rd-line bg-rd-surface shadow-[var(--rd-shadow-1)]']">
+  <div ref="rootEl" :class="['overflow-hidden', !flush && 'rounded-[var(--rd-r-lg)] border border-rd-line bg-rd-surface shadow-[var(--rd-shadow-1)]', phoneCards && 'ui-table-cards', phoneCards && flush && 'ui-table-cards-flush']">
     <div
       :class="scrollable ? 'overflow-x-auto focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-rd-accent/40' : undefined"
       :tabindex="scrollable && label ? 0 : undefined"
@@ -48,9 +48,9 @@
  * replaced by placeholder rows, and when `empty` by one full-width row with the empty state, so a
  * screen never draws those states by hand. A table that needs neither can keep its header and body in the default slot.
  */
-import { provide, toRef } from 'vue'
+import { onBeforeUnmount, onMounted, provide, ref, toRef } from 'vue'
 import type { Component } from 'vue'
-import { UiTableDensity } from '~/utils/ui/enums'
+import { UiTableCellPhone, UiTableDensity } from '~/utils/ui/enums'
 import { TABLE_DENSITY_KEY } from '~/utils/ui/tableDensity'
 
 /** How many placeholder rows the loading state draws. */
@@ -83,6 +83,12 @@ interface Props {
   wide?: boolean
   /** Number of header columns: how many placeholder cells a loading row has and how wide the empty row is. */
   columns?: number
+  /**
+   * Draws every row as a card below `sm` (headers hidden, the first cell as the title, a lone badge top right,
+   * the other cells as "label: value" lines labelled from their column headers, the actions in the footer).
+   * On by default; from `sm` up the table is unchanged.
+   */
+  phoneCards?: boolean
 }
 
 /** The props of the component. */
@@ -98,8 +104,112 @@ const props = withDefaults(defineProps<Props>(), {
   density: UiTableDensity.Default,
   wide: false,
   columns: 1,
+  phoneCards: true,
 })
 
 // The header and data cells read the spacing from here, so it is decided once per table.
 provide(TABLE_DENSITY_KEY, toRef(props, 'density'))
+
+/** The table's frame; the phone card labels are read and written inside it. */
+const rootEl = ref<HTMLElement | null>(null)
+
+/** Watches rows being added or replaced, so a new or re-read row is labelled too. */
+let observer: MutationObserver | null = null
+
+/**
+ * Header text of every column position, a header spanning several columns filling each of them.
+ *
+ * @param table The table element.
+ * @returns One header text per column position; an empty string under an empty (actions) header.
+ */
+const headerLabels = (table: HTMLTableElement): string[] => {
+  const labels: string[] = []
+  const headerRows = table.querySelectorAll<HTMLTableRowElement>(':scope > thead > tr')
+  const headerRow = headerRows[headerRows.length - 1]
+  for (const th of Array.from(headerRow?.querySelectorAll<HTMLTableCellElement>(':scope > th, :scope > td') ?? [])) {
+    for (let span = 0; span < (th.colSpan || 1); span++) {
+      labels.push(th.dataset.actions === undefined ? (th.textContent?.trim() ?? '') : '')
+    }
+  }
+  return labels
+}
+
+/**
+ * Whether a cell holds a status badge and nothing else.
+ *
+ * @param cell The data cell.
+ * @returns True when its only element is a kit badge.
+ */
+const isLoneBadge = (cell: HTMLTableCellElement): boolean =>
+  cell.children.length === 1 && cell.children[0]?.classList.contains('ui-badge') === true
+
+/** Elements a row action is made of. */
+const CONTROL_SELECTOR = 'a[href], button, [role="button"]'
+
+/**
+ * Whether a cell holds row controls and nothing else (every visible word belongs to a link or a button).
+ *
+ * @param cell The data cell.
+ * @returns True when the cell has at least one control and no text outside its controls.
+ */
+const isControlsOnly = (cell: HTMLTableCellElement): boolean => {
+  const controls = Array.from(cell.querySelectorAll<HTMLElement>(CONTROL_SELECTOR))
+  if (controls.length === 0) {
+    return false
+  }
+  const controlText = controls.map(control => control.textContent ?? '').join('').replace(/\s+/g, '')
+  return (cell.textContent ?? '').replace(/\s+/g, '') === controlText
+}
+
+/**
+ * Gives every data cell its phone role and label, unless the screen set them on the cell: the first cell is
+ * the title, a lone badge the badge, a cell under an empty header the actions, every other cell a line
+ * labelled with its column header. Full-width rows (loading, empty) are left as they are.
+ */
+const labelCells = (): void => {
+  const table = rootEl.value?.querySelector('table')
+  if (!table) {
+    return
+  }
+  const labels = headerLabels(table)
+  for (const row of Array.from(table.querySelectorAll<HTMLTableRowElement>(':scope > tbody > tr'))) {
+    const cells = Array.from(row.querySelectorAll<HTMLTableCellElement>(':scope > td, :scope > th'))
+    if (cells.length < 2) {
+      continue
+    }
+    let column = 0
+    cells.forEach((cell, index) => {
+      const header = labels[column] ?? ''
+      column += cell.colSpan || 1
+      if (!cell.dataset.phone) {
+        if (index === 0) {
+          cell.dataset.phone = UiTableCellPhone.Title
+        } else if (isLoneBadge(cell)) {
+          cell.dataset.phone = UiTableCellPhone.Badge
+        } else if ((header === '' && labels.length > 0) || (index === cells.length - 1 && isControlsOnly(cell))) {
+          cell.dataset.phone = UiTableCellPhone.Actions
+        } else {
+          cell.dataset.phone = UiTableCellPhone.Field
+        }
+      }
+      if (!cell.dataset.label && header) {
+        cell.dataset.label = header
+      }
+    })
+  }
+}
+
+onMounted(() => {
+  if (!props.phoneCards || !rootEl.value) {
+    return
+  }
+  labelCells()
+  observer = new MutationObserver(labelCells)
+  observer.observe(rootEl.value, { childList: true, subtree: true })
+})
+
+onBeforeUnmount(() => {
+  observer?.disconnect()
+  observer = null
+})
 </script>

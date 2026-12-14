@@ -5,7 +5,7 @@
  * every link to them (the top bar's Order, the dashboard's domain search, a plan card's Configure,
  * the cart's Checkout) names the public address. A signed-in customer who follows one of them from
  * the client area would land on the storefront with its own header and lose the client shell. This
- * middleware sends such a navigation to the page's twin below `/client/order` instead, which draws
+ * middleware sends such a navigation to the page's twin below `/order` instead, which draws
  * the same page inside the client layout. Navigations that start on the storefront are left alone.
  */
 

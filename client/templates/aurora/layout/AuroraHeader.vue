@@ -236,7 +236,7 @@ const cart = useCartStore()
 const route = useRoute()
 
 /** Frame of the icon-only header controls (cart, theme toggle, menu toggle). */
-const ICON_CONTROL = `${HEADER_CONTROL} w-10`
+const ICON_CONTROL = `${HEADER_CONTROL} w-11 sm:w-10`
 /** Frame of the header pickers (language, currency): the same box with room for text. */
 const PICKER_CONTROL = `${HEADER_CONTROL} gap-2 px-3`
 

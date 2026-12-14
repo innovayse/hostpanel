@@ -15,12 +15,12 @@ describe('UiBadge', () => {
   })
 
   it.each([
-    [UiTone.Success, 'bg-tint-green'],
-    [UiTone.Danger, 'bg-tint-red'],
-    [UiTone.Warning, 'bg-tint-yellow'],
-    [UiTone.Info, 'bg-tint-blue'],
-    [UiTone.Primary, 'bg-primary-100'],
-    [UiTone.Default, 'bg-surface-hover'],
+    [UiTone.Success, 'bg-rd-ok/12'],
+    [UiTone.Danger, 'bg-rd-bad/12'],
+    [UiTone.Warning, 'bg-rd-warn/12'],
+    [UiTone.Info, 'bg-rd-info/12'],
+    [UiTone.Primary, 'bg-rd-accent-soft'],
+    [UiTone.Default, 'bg-rd-surface-2'],
   ])('paints the %s tone with %s', (variant, expected) => {
     const wrapper = mountWithKit(UiBadge, { props: { variant } })
 

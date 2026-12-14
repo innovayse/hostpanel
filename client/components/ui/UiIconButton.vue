@@ -74,8 +74,8 @@ const SIZE_CLASSES: Record<UiSize, string> = {
 
 /** Icon pixel size per size step. */
 const ICON_SIZES: Record<UiSize, number> = {
-  [UiSize.Sm]: 14,
-  [UiSize.Md]: 16,
+  [UiSize.Sm]: 16,
+  [UiSize.Md]: 18,
   [UiSize.Lg]: 20,
 }
 

@@ -6,20 +6,32 @@ What changed in each release, in short. The full list, with every fix, is in [CH
 
 **Changed**
 
+- Client portal addresses no longer start with `/client`: `/dashboard`, `/invoices`, `/services` and so on; your domains are at `/my-domains`. Old `/client/...` links redirect to the new pages.
 - Language switcher: one button opens a dialog with all languages, instead of a dropdown list.
+- On phones every menu and picker opens as a sheet from the bottom of the screen; drag it down or tap outside to close. The theme switch and the language picker sit on one row in the mobile menu.
 - Client "My services" page has the same header band with figures as Invoices and Domains.
 - All shared UI components use the new design colours, surfaces and focus rings, in light and dark mode.
 - Every client portal page, the sidebar, the top bar and the menus follow the new design too.
+- Form fields stand out from the card they sit in, and alerts, badges and messages use the new design colours.
 
 **Fixed**
 
+- On phones every table shows its rows as cards, each value with its label.
+- The register / transfer switch looks the same on the domain search and the transfer page.
+- The loading spinner is centred on phone screens.
+- On phones the domain and hosting heroes are wider, with the trust chips two per row.
+- On phones: round Register / Transfer switch, no extra line around the domain search, even menu buttons, and the sign-in form at the top of the screen.
+- On phones, card links, the dashboard domain search and dialog buttons are easier to tap, and cards use tighter padding.
 - Row menus (such as "…" on an invoice) are no longer cut off by the table.
 - Scrollbars no longer show arrow buttons.
+- On phones, buttons, links, fields and switches are easier to tap (44px), the top bar controls are the same size, and headings and figures fit narrow screens.
 
 **Upgrade notes**
 
 - No database migration and no configuration change; the deploy is the usual rolling update.
+- Old `/client/...` addresses redirect permanently (301) to the new ones, in every language; e-mails link to the new ones. The SSO callback did not move. Update `/client/...` links in custom e-mail templates or proxy rules when convenient.
 - `UiLanguageSwitcher` no longer takes `placement` or `align`; remove them from custom templates.
+- `UiDialog` no longer takes `sheet`; pass `phone-layout="card"` instead of `:sheet="false"` in custom templates.
 
 ## 0.14.1 (2026-12-13) {#v0-14-1}
 

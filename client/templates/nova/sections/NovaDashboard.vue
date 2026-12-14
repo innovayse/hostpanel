@@ -10,7 +10,7 @@
         <NovaCta
           :to="localePath(CLIENT_LOGIN_PATH)"
           tone="outline"
-          class="mt-7"
+          class="mt-6 sm:mt-7"
           data-testid="nova-dashboard-cta"
         >
           {{ t('nova.dashboard.cta') }}

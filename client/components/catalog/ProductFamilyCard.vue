@@ -40,7 +40,7 @@
             size="xs"
             weight="semibold"
             tone="inherit"
-            class="rd-btn-brand absolute left-3 top-3 rounded-full px-3 py-1"
+            class="rd-btn-brand absolute left-3 top-3 rounded-full px-2.5 py-1"
             data-testid="product-featured"
           >
             {{ $t('products.products.featured') }}
@@ -48,18 +48,18 @@
         </UiStack>
 
         <!-- Icon chip, overlapping the cover edge -->
-        <UiStack gap="none" class="relative z-10 -mt-7 ml-5 w-fit rounded-2xl bg-rd-surface p-1 shadow-[var(--rd-shadow-2)]">
+        <UiStack gap="none" class="relative z-10 -mt-7 ml-4 w-fit sm:ml-5 rounded-2xl bg-rd-surface p-1 shadow-[var(--rd-shadow-2)]">
           <UiAccentTile :icon="product.icon" size="sm" class="transition-transform group-hover:-rotate-6 group-hover:scale-110 motion-reduce:transition-none" />
         </UiStack>
 
         <!-- Body: text and bullets take the room that is left, the action stays at the bottom -->
-        <UiStack gap="none" class="flex-1 px-5 pb-5 pt-3 sm:px-6 sm:pb-6">
+        <UiStack gap="none" class="flex-1 px-4 pb-4 pt-3 sm:px-6 sm:pb-6">
           <UiStack gap="none" class="flex-1">
             <UiHeading :level="3" size="bare" class="break-words font-display text-xl font-bold tracking-tight text-rd-text transition-colors group-hover:text-accent-item-text">
               {{ product.name }}
             </UiHeading>
             <!-- Only the static domains card carries a tagline; families have no such field. -->
-            <UiText v-if="product.tagline" :as="UiTextTag.Span" size="xs" weight="bold" tone="inherit" :class="[accent.text, 'block uppercase tracking-wider mt-1']">{{ product.tagline }}</UiText>
+            <UiText v-if="product.tagline" :as="UiTextTag.Span" size="xs" weight="bold" tone="inherit" :class="[accent.text, 'block uppercase tracking-normal mt-1 sm:tracking-wider']">{{ product.tagline }}</UiText>
 
             <!-- Clamped and reserved: a short or long description takes the same two lines in every card. -->
             <UiText tone="inherit" size="sm" class="mt-2 line-clamp-3 min-h-[4.25rem] break-words leading-relaxed text-rd-muted">{{ product.description }}</UiText>

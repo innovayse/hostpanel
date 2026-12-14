@@ -2,7 +2,7 @@
   <NuxtLink :to="clientTicketPath(ticket.id)" :data-testid="`ticket-row-${ticket.id}`" :class="frameClasses">
     <!-- The leading edge carries the ticket's state at a glance: blue while staff owe an answer, brand once they replied, grey when closed. -->
     <UiBlock as="span" :class="['absolute inset-y-0 left-0 w-[3px]', edgeClass]" aria-hidden="true" />
-    <UiStack direction="row" justify="between" align="start" gap="md">
+    <UiStack direction="row" justify="between" align="start" gap="md" class="max-sm:flex-col max-sm:gap-3">
       <UiStack direction="row" align="start" gap="sm" class="min-w-0">
         <UiTile
           :icon="MessageSquare"
@@ -11,9 +11,9 @@
           class="transition-transform duration-base ease-spring group-hover:-rotate-6 group-hover:scale-110"
         />
         <UiStack gap="xs" class="min-w-0">
-          <UiStack direction="row" align="center" gap="xs" class="min-w-0">
+          <UiStack direction="row" align="start" gap="xs" class="min-w-0">
             <UiText :as="UiTextTag.Span" size="xs" tone="subtle" class="shrink-0 font-mono tabular-nums">#{{ ticket.id }}</UiText>
-            <UiText :as="UiTextTag.H3" size="sm" weight="semibold" truncate class="transition-colors group-hover:text-rd-accent">
+            <UiText :as="UiTextTag.H3" size="sm" weight="semibold" class="line-clamp-2 break-words sm:line-clamp-1 transition-colors group-hover:text-rd-accent">
               {{ ticket.subject }}
             </UiText>
           </UiStack>
@@ -27,7 +27,7 @@
           </UiStack>
         </UiStack>
       </UiStack>
-      <UiStack direction="row" align="center" gap="sm" class="flex-shrink-0">
+      <UiStack direction="row" align="center" gap="sm" class="flex-shrink-0 max-sm:pl-[3.25rem]">
         <UiBlock v-if="ticket.replyCount > 0" as="span" class="hidden items-center gap-1 text-xs text-rd-muted sm:inline-flex" data-testid="ticket-row-replies">
           <MessagesSquare :size="13" :stroke-width="2" aria-hidden="true" />
           <UiBlock as="span" class="tabular-nums">{{ ticket.replyCount }}</UiBlock>

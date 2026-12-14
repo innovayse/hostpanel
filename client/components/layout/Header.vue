@@ -21,7 +21,7 @@
           :to="localePath(SITE_HOME_PATH)"
           tone="inherit"
           :underline="false"
-          class="flex min-w-0 shrink-0 items-center gap-2.5 rounded-lg text-rd-text focus-visible:ring-rd-accent"
+          class="flex min-h-11 min-w-0 shrink-0 items-center gap-2.5 rounded-lg text-rd-text focus-visible:ring-rd-accent"
           testid="layout-logo"
         >
           <!-- Logo image cap: intrinsically small UI, not page layout. -->
@@ -97,10 +97,22 @@
           </template>
         </UiStack>
 
-        <!-- Below 1280px: theme, cart and the menu button. -->
+        <!-- Below 1280px: theme and cart (inside the menu on a phone), the account (avatar or sign-in) and the menu button. -->
         <UiStack direction="row" align="center" gap="none" class="ml-auto gap-2 xl:hidden">
-          <UiThemeToggle variant="bare" size="lg" :class="HEADER_CONTROL" />
-          <LayoutCartButton />
+          <UiThemeToggle variant="bare" size="lg" :class="[HEADER_CONTROL, 'max-sm:hidden']" />
+          <LayoutCartButton class="max-sm:hidden" />
+          <LayoutHeaderAccount v-if="isLoggedIn" />
+          <!-- A plain anchor, as on desktop: under SSO the sign-in address is a server route. -->
+          <UiButton
+            v-else
+            variant="bare"
+            :href="signInHref"
+            :aria-label="t('common.signIn')"
+            :class="[HEADER_CONTROL, 'w-11 justify-center px-0']"
+            data-testid="layout-mobile-sign-in"
+          >
+            <LogIn :size="20" :stroke-width="2" aria-hidden="true" />
+          </UiButton>
           <UiIconButton
             :icon="Menu"
             :label="t('nav.openMenu')"
@@ -139,7 +151,7 @@
  * account move into a side drawer.
  */
 import { storeToRefs } from 'pinia'
-import { Menu } from 'lucide-vue-next'
+import { LogIn, Menu } from 'lucide-vue-next'
 import LogoLockup from '~/components/LogoLockup.vue'
 import LayoutCartButton from '~/components/layout/CartButton.vue'
 import LayoutHeaderAccount from '~/components/layout/HeaderAccount.vue'

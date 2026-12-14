@@ -6,7 +6,7 @@
       :items="items"
       testid-prefix="partner"
       :layout="items.length >= MARQUEE_MIN_PARTNERS ? UiLogoWallLayout.Marquee : UiLogoWallLayout.Grid"
-      class="mt-9 text-nova-muted"
+      class="mt-6 sm:mt-9 text-nova-muted"
       data-testid="nova-partners-grid"
     />
   </UiSection>

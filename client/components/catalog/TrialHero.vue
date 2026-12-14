@@ -7,12 +7,12 @@
           <UiDecor :class="[accent.tintStrong, 'rd-float left-1/2 top-10 h-64 w-64 -translate-x-1/2 rounded-full blur-3xl']" />
 
           <UiReveal class="relative flex flex-col items-center">
-            <UiStack gap="none" class="relative mb-6">
+            <UiStack gap="none" class="relative mb-4 sm:mb-6">
               <UiDecor :class="[accent.tintStrong, 'inset-0 scale-150 rounded-3xl blur-2xl']" />
               <UiAccentTile :icon="icon" size="xl" class="rd-float relative shadow-accent-lift" />
             </UiStack>
 
-            <UiStack :as="UiStackTag.Span" direction="row" align="center" gap="xs" class="rd-chip mb-6 text-rd-text">
+            <UiStack :as="UiStackTag.Span" direction="row" align="center" gap="xs" class="rd-chip mb-4 text-rd-text sm:mb-6">
               <UiBlock as="span" :class="[accent.text, 'rd-live-dot']" aria-hidden="true" />
               <Zap :size="14" :stroke-width="2" :class="accent.text" />
               {{ $t('trial.badge') }}
@@ -40,7 +40,7 @@
             </UiAccentButton>
           </UiReveal>
 
-          <UiReveal :step="3" class="relative mt-6 flex flex-wrap items-center justify-center gap-2">
+          <UiReveal :step="3" class="relative mt-4 flex flex-wrap items-center justify-center gap-2 sm:mt-6">
             <UiStack :as="UiStackTag.Span" direction="row" align="center" gap="xs" class="rd-chip">
               <ShieldCheck :size="15" :stroke-width="2" class="text-rd-ok" />
               {{ $t('trial.noCc') }}

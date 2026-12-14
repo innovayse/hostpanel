@@ -112,7 +112,7 @@ const props = withDefaults(defineProps<Props>(), {
 })
 
 /** Frame of a tile, the same as the quota tile's. */
-const TILE_CLASSES = 'group flex h-full flex-col gap-3 rounded-[var(--rd-r-lg)] border border-rd-line bg-rd-surface p-5 shadow-[var(--rd-shadow-1)] transition duration-base ease-out hover:-translate-y-0.5 hover:border-rd-line-strong hover:shadow-[var(--rd-shadow-2)]'
+const TILE_CLASSES = 'group flex h-full flex-col gap-3 rounded-[var(--rd-r-lg)] border border-rd-line bg-rd-surface p-4 sm:p-5 shadow-[var(--rd-shadow-1)] transition duration-base ease-out hover:-translate-y-0.5 hover:border-rd-line-strong hover:shadow-[var(--rd-shadow-2)]'
 
 /** The small uppercase label of a tile. */
 const EYEBROW_CLASSES = 'text-xs font-semibold uppercase tracking-normal sm:tracking-wider text-rd-muted'

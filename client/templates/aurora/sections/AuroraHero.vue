@@ -13,11 +13,11 @@
       </UiText>
     </UiHeading>
 
-    <UiText size="lg" tone="inherit" class="mt-6 max-w-[75ch] leading-[1.65] text-mut">
+    <UiText size="lg" tone="inherit" class="mt-4 max-w-[75ch] leading-[1.65] text-mut sm:mt-6">
       {{ t('aurora.hero.lead') }}
     </UiText>
 
-    <UiStack direction="row" wrap gap="md" class="mt-[34px]">
+    <UiStack direction="row" wrap gap="md" class="mt-6 sm:mt-[34px]">
       <UiButton
         variant="bare"
         :to="localePath(SITE_DOMAINS_PATH)"

@@ -4,7 +4,7 @@
     align="center"
     gap="md"
     wrap
-    class="rd-glass-card rd-rise mt-10 rounded-2xl p-4 shadow-[var(--rd-shadow-3)] [animation-delay:200ms] sm:p-6"
+    class="rd-glass-card rd-rise mt-6 rounded-2xl p-4 shadow-[var(--rd-shadow-3)] [animation-delay:200ms] sm:mt-10 sm:p-6"
     :class="STATE_EDGE[state] ?? ''"
     data-testid="status-overall"
   >

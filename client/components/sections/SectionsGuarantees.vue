@@ -2,7 +2,7 @@
   <UiSection v-if="guarantees.length" :contained="false" padding="lg" class="bg-rd-surface/60 border-y border-rd-line" data-testid="sections-guarantees">
     <UiContainer>
       <ClassicSectionHeader
-        class="mb-12"
+        class="mb-6 sm:mb-12"
         :eyebrow="$t('hostingSections.guarantees.badge')"
         :title="$t('hostingSections.guarantees.title')"
         :subtitle="$t('hostingSections.guarantees.subtitle')"

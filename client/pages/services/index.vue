@@ -21,7 +21,7 @@
     </UiPageHeroBand>
 
     <!-- Loading: the filters and the cards in the shape they will take (the hero counters shimmer on their own). -->
-    <UiBlock v-if="store.servicesLoading" class="flex flex-col gap-6" role="status" :aria-label="$t('ui.loading')" data-testid="services-loading">
+    <UiBlock v-if="store.servicesLoading" class="flex flex-col gap-4 sm:gap-6" role="status" :aria-label="$t('ui.loading')" data-testid="services-loading">
       <UiSkeleton shape="block" class="h-11" />
       <UiBlock class="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
         <UiSkeleton v-for="i in 6" :key="`card-${i}`" shape="block" class="h-44" />

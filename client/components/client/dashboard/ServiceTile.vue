@@ -184,7 +184,7 @@ const renewal = computed(() => t('rdShell.dashboard.renews', { date: formatDate(
 
 /** Class list of the card: frame, lift, spotlight, and the info frame while setup is due. */
 const cardClasses = computed(() => [
-  'rd-card rd-lift rd-spot group flex h-full flex-col gap-4 p-5',
+  'rd-card rd-lift rd-spot group flex h-full flex-col gap-4 p-4 sm:p-5',
   FOCUS_RING,
   awaitsSetup.value ? '!border-rd-info/40' : '',
 ].join(' '))

@@ -151,7 +151,7 @@ const targets = computed<Partial<Record<DashboardStat, number>>>(() =>
 
 /** Class list of a tile's link: the redesign card, the lift and the pointer spotlight on hover, and the focus ring. */
 const tileLinkClasses = [
-  'rd-card rd-lift rd-spot group flex h-full flex-col gap-3 p-5',
+  'rd-card rd-lift rd-spot group flex h-full flex-col gap-3 p-4 sm:p-5',
   FOCUS_RING,
 ].join(' ')
 

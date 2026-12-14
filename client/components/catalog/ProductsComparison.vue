@@ -3,7 +3,7 @@
     v-if="activeGroup"
     :as="UiStackTag.Section"
     gap="none"
-    class="rd-page relative overflow-hidden py-12 md:py-20"
+    class="rd-page relative overflow-hidden py-10 sm:py-16 md:py-20"
     data-testid="products-comparison"
   >
     <UiDecor class="rd-float right-1/4 top-1/3 h-72 w-72 rounded-full bg-rd-accent-soft blur-3xl" />

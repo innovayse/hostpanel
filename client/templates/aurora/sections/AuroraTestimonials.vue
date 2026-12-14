@@ -36,7 +36,7 @@
       aria-roledescription="carousel"
       :aria-label="t('aurora.testimonials.title')"
       data-testid="testimonials-track"
-      class="mt-8"
+      class="mt-6 sm:mt-8"
       @keydown.left.prevent="go(-1)"
       @keydown.right.prevent="go(1)"
     >

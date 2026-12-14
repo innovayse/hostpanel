@@ -3,7 +3,7 @@
     tone="bare"
     padding="xl"
     data-testid="home-domain-search"
-    class="relative min-w-0 border-line2 bg-card shadow-panel"
+    class="relative min-w-0 border-line2 bg-card shadow-panel max-sm:p-4"
   >
     <UiText :as="UiTextTag.Span" size="inherit" tone="inherit" weight="bold" class="font-display text-[20px] -tracking-[0.01em] text-tx">
       {{ t('aurora.domainSearch.title') }}
@@ -51,7 +51,7 @@
     -->
     <UiStack
       gap="xs"
-      class="mt-5 border-t border-line pt-[18px]"
+      class="mt-4 border-t border-line pt-4 sm:mt-5 sm:pt-[18px]"
       :class="(pending || results.length) ? 'min-h-[236px]' : ''"
     >
       <!--

@@ -16,11 +16,11 @@
           <ChevronRight :size="14" :stroke-width="2" class="text-rd-faint" />
           <UiText :as="UiTextTag.Span" size="inherit" tone="inherit" class="text-rd-text">{{ $t('domains.tabTransfer') }}</UiText>
         </UiStack>
-        <UiStack direction="row" gap="xs" class="rounded-full border border-rd-line bg-rd-surface-2 p-1">
-          <UiButton variant="bare" size="sm" pill icon="mdi:web" class="px-4 text-rd-muted hover:text-rd-text" :to="localePath(SITE_DOMAINS_PATH)" data-testid="domains-tab-register">
+        <UiStack direction="row" gap="xs" class="rounded-full border border-rd-line bg-rd-surface-2 p-1 max-sm:grid max-sm:w-full max-sm:grid-cols-2 max-sm:gap-2">
+          <UiButton variant="bare" size="sm" pill icon="mdi:web" class="justify-center px-4 text-rd-muted hover:text-rd-text" :to="localePath(SITE_DOMAINS_PATH)" data-testid="domains-tab-register">
             {{ $t('domains.tabRegister') }}
           </UiButton>
-          <UiButton variant="bare" size="sm" pill icon="mdi:swap-horizontal" class="rd-btn-brand px-4" aria-current="page" data-testid="domains-tab-transfer">
+          <UiButton variant="bare" size="sm" pill icon="mdi:swap-horizontal" class="rd-btn-brand justify-center px-4" aria-current="page" data-testid="domains-tab-transfer">
             {{ $t('domains.tabTransfer') }}
           </UiButton>
         </UiStack>
@@ -31,7 +31,7 @@
       <UiGrid cols="1" gap="lg" class="lg:grid-cols-5">
         <!-- Transfer form -->
         <UiStack gap="none" class="lg:col-span-3">
-          <UiCard tone="bare" padding="xl" class="rd-card rd-gradient-border rd-rise shadow-[var(--rd-shadow-3)]" data-testid="domains-transfer-form">
+          <UiCard tone="bare" padding="xl" class="rd-card rd-gradient-border rd-rise shadow-[var(--rd-shadow-3)] max-sm:p-4" data-testid="domains-transfer-form">
             <UiStack gap="md">
               <UiStack direction="row" align="center" gap="sm">
                 <UiStack :as="UiStackTag.Span" direction="row" align="center" justify="center" gap="none" class="rd-btn-brand h-10 w-10 shrink-0 rounded-xl">

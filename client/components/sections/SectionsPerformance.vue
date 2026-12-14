@@ -4,7 +4,7 @@
     <UiContainer>
       <UiScrollReveal>
         <ClassicSectionHeader
-          class="mb-12"
+          class="mb-6 sm:mb-12"
           :eyebrow="$t('hostingSections.performance.badge')"
           :title="$t('hostingSections.performance.title')"
           :subtitle="$t('hostingSections.performance.subtitle')"

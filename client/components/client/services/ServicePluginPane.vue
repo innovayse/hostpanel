@@ -11,7 +11,7 @@
           {{ $t('rdService.plugin.badge') }}
         </UiBlock>
       </UiBlock>
-      <UiBlock class="relative p-5">
+      <UiBlock class="relative p-4 sm:p-5">
         <slot />
       </UiBlock>
     </UiBlock>

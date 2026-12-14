@@ -8,7 +8,7 @@
       {{ t('aurora.apps.count', { count: installer.count }) }}
     </UiText>
 
-    <UiBalancedGrid :count="installer.categories.length" class="mt-8" data-testid="aurora-apps-grid">
+    <UiBalancedGrid :count="installer.categories.length" class="mt-6 sm:mt-8" data-testid="aurora-apps-grid">
       <UiCard
         v-for="category in installer.categories"
         :key="category"

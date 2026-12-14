@@ -1,5 +1,5 @@
 <template>
-  <UiBlock class="rd-card p-5" data-testid="dashboard-activity">
+  <UiBlock class="rd-card p-4 sm:p-5" data-testid="dashboard-activity">
     <UiBlock class="mb-2 flex items-center justify-between gap-3">
       <UiText :as="UiTextTag.H2" size="inherit" tone="inherit" class="rd-eyebrow">{{ $t('rdShell.dashboard.activity.title') }}</UiText>
       <NuxtLink

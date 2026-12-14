@@ -2,7 +2,7 @@
   <UiSection :contained="false" padding="lg" data-testid="sections-cta">
     <UiContainer>
       <!-- Enters with the CSS reveal, so the server markup is never hidden; still for a reader who asked for less motion. -->
-      <UiStack align="center" gap="none" class="rd-promo animate-reveal-up motion-reduce:animate-none px-6 py-14 text-center md:px-12 md:py-20">
+      <UiStack align="center" gap="none" class="rd-promo animate-reveal-up motion-reduce:animate-none px-4 py-10 text-center sm:px-6 sm:py-14 md:px-12 md:py-20">
           <UiDecor class="rd-float -right-10 -top-10 h-48 w-48 rounded-full rd-glow-light" />
           <UiText :as="UiTextTag.Span" size="inherit" tone="inherit" class="rd-eyebrow mb-4 text-on-brand/70">{{ $t('rdHome.footer.eyebrow') }}</UiText>
           <UiHeading :level="2" size="bare" class="mb-4 max-w-[75ch] font-display text-xl font-bold tracking-tight text-on-brand break-words sm:text-3xl md:text-5xl">{{ $t('cta.title') }}</UiHeading>

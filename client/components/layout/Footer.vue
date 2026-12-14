@@ -11,7 +11,7 @@
 
     <!-- Top band: one line of copy and the two ways in, on a frosted panel. -->
     <UiStack gap="none" data-testid="footer-cta">
-      <UiContainer class="w-full pt-12">
+      <UiContainer class="w-full pt-10 sm:pt-12">
         <UiStack gap="md" align="start" class="rd-glass-card rounded-2xl p-4 shadow-[var(--rd-shadow-2)] md:flex-row md:items-center md:justify-between sm:p-6 md:p-8">
           <UiStack gap="xs" class="min-w-0">
             <UiText :as="UiTextTag.Span" size="inherit" tone="inherit" class="rd-eyebrow">{{ $t('rdHome.footer.eyebrow') }}</UiText>
@@ -22,9 +22,9 @@
               {{ $t('footer.cta.text') }}
             </UiText>
           </UiStack>
-          <UiStack gap="sm" align="start" class="w-full sm:flex-row sm:items-center md:w-auto">
-            <SectionsDomainSearch size="md" class="w-full sm:min-w-[24rem] sm:flex-1 md:w-[28rem] md:flex-none" />
-            <UiButton :to="localePath(SITE_PRODUCTS_PATH)" :variant="UiButtonVariant.Bare" size="md" class="rd-btn-brand whitespace-nowrap rounded-xl px-5 font-semibold" data-testid="footer-cta-plans">
+          <UiStack direction="row" align="center" gap="sm" class="w-full md:w-auto">
+            <SectionsDomainSearch size="md" class="min-w-0 flex-1 sm:min-w-[24rem] md:w-[28rem] md:flex-none" />
+            <UiButton :to="localePath(SITE_PRODUCTS_PATH)" :variant="UiButtonVariant.Bare" size="md" class="rd-btn-brand shrink-0 whitespace-nowrap rounded-xl px-4 font-semibold sm:px-5" data-testid="footer-cta-plans">
               {{ $t('common.getStarted') }}
             </UiButton>
           </UiStack>
@@ -32,10 +32,10 @@
       </UiContainer>
     </UiStack>
 
-    <UiContainer class="w-full py-12">
-      <UiGrid cols="1" gap="xl" class="sm:grid-cols-3 lg:grid-cols-7">
+    <UiContainer class="w-full py-10 sm:py-12">
+      <UiGrid cols="1" gap="none" class="gap-x-4 gap-y-8 max-sm:grid-cols-2 sm:grid-cols-3 sm:gap-10 lg:grid-cols-7">
         <!-- Brand block -->
-        <UiStack gap="none" class="min-w-0 sm:col-span-3 lg:col-span-2" data-testid="footer-brand">
+        <UiStack gap="none" class="col-span-2 min-w-0 sm:col-span-3 lg:col-span-2" data-testid="footer-brand">
           <UiStack direction="row" align="center" gap="sm" class="text-rd-text">
             <!-- Logo image cap: intrinsically small UI, not page layout. -->
             <LogoLockup img-class="h-9 w-auto max-w-[180px] object-contain" mark-class="h-9 w-9" name-class="text-lg font-bold" />
@@ -44,7 +44,7 @@
             {{ $t('footer.tagline') }}
           </UiText>
 
-          <UiStack gap="xs" class="mt-5">
+          <UiStack gap="none" class="mt-3 sm:mt-5 sm:gap-2">
             <UiFooterLink v-if="contactEmail" :href="`mailto:${contactEmail}`" :variant="UiFooterLinkVariant.Classic" class="text-sm" testid="footer-email">
               {{ contactEmail }}
             </UiFooterLink>
@@ -57,7 +57,7 @@
           </UiStack>
 
           <!-- Generic trust marks only: icons and plain words, no third party logos. -->
-          <UiList list-style="plain" class="mt-6 flex flex-wrap gap-2" data-testid="footer-trust">
+          <UiList list-style="plain" class="mt-4 flex flex-wrap gap-2 sm:mt-6" data-testid="footer-trust">
             <UiListItem v-for="mark in trustMarks" :key="mark.key">
               <UiStack direction="row" align="center" gap="xs" class="rd-chip min-h-[30px] px-3 text-rd-muted">
                 <component :is="mark.icon" :size="14" class="shrink-0 text-rd-accent" aria-hidden="true" />
@@ -79,9 +79,9 @@
 
     <!-- Bottom row: copyright on the left, pickers and theme on the right. -->
     <UiStack gap="none" class="border-t border-rd-line" data-testid="footer-bottom">
-      <UiContainer class="w-full py-5">
-        <UiStack gap="md" align="start" class="sm:flex-row sm:items-center sm:justify-between">
-          <UiStack direction="row" wrap align="center" gap="md">
+      <UiContainer class="w-full py-6 sm:py-5">
+        <UiStack gap="none" align="start" class="gap-3 sm:flex-row sm:items-center sm:justify-between sm:gap-4">
+          <UiStack direction="row" wrap align="center" gap="none" class="gap-x-4 gap-y-2">
             <UiText tone="inherit" size="sm" class="text-rd-faint">
               © {{ currentYear }} {{ BRAND_NAME }}. {{ $t('footer.bottom.rights') }}
             </UiText>

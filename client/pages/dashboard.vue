@@ -34,7 +34,7 @@
     </UiReveal>
 
     <!-- Main column (services, quick actions, invoices and tickets) beside the aside (balance, promo, timeline). -->
-    <UiBlock class="grid items-start gap-6 xl:grid-cols-[minmax(0,1fr)_340px]">
+    <UiBlock class="grid items-start gap-4 sm:gap-6 xl:grid-cols-[minmax(0,1fr)_340px]">
       <UiStack gap="lg" class="min-w-0">
         <UiReveal :step="2">
           <ClientDashboardServicesCard v-if="store.mayDo(Permission.ViewProductsServices)" />

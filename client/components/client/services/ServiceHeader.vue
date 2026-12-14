@@ -5,8 +5,8 @@
     <UiBlock class="hero-glow hero-glow-a pointer-events-none absolute -z-10 rounded-full bg-rd-accent/20 blur-3xl" aria-hidden="true" />
     <UiBlock class="hero-glow hero-glow-b pointer-events-none absolute -z-10 rounded-full bg-rd-info/20 blur-3xl" aria-hidden="true" />
 
-    <UiBlock class="p-5 sm:p-7">
-      <UiBlock class="flex flex-col gap-5 lg:flex-row lg:items-center lg:justify-between">
+    <UiBlock class="p-4 sm:p-7">
+      <UiBlock class="flex flex-col gap-4 sm:gap-5 lg:flex-row lg:items-center lg:justify-between">
         <UiBlock class="flex min-w-0 items-center gap-4">
           <UiBlock as="span" class="hero-tile relative grid h-14 w-14 shrink-0 place-items-center rounded-[var(--rd-r-lg)] bg-gradient-brand text-on-brand shadow-glow-primary">
             <component :is="kindIcon" :size="26" :stroke-width="2" />

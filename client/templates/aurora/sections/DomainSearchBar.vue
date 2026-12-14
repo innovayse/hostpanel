@@ -13,7 +13,7 @@
       :action="searchPath"
       @submit="emit('search', query)"
     >
-      <UiStack direction="row" wrap justify="center" align="end" gap="xs">
+      <UiStack direction="row" justify="center" align="end" gap="xs" class="sm:flex-wrap">
         <UiInput
           v-model="query"
           testid="domain-search-input"
@@ -21,7 +21,7 @@
           :name="DOMAIN_SEARCH_QUERY_PARAM"
           :disabled="!hasZones"
           :placeholder="t('aurora.domainSearch.placeholder')"
-          class="w-full min-w-0 sm:min-w-[200px] sm:flex-[1_1_260px]"
+          class="min-w-0 flex-1 sm:min-w-[200px] sm:flex-[1_1_260px]"
         />
         <UiButton
           type="submit"

@@ -5,7 +5,7 @@
       {{ t('aurora.security.title') }}
     </UiHeading>
 
-    <UiBalancedGrid :count="features.length" class="mt-8" data-testid="aurora-security-grid">
+    <UiBalancedGrid :count="features.length" class="mt-6 sm:mt-8" data-testid="aurora-security-grid">
       <UiCard
         v-for="feature in features"
         :key="feature"

@@ -23,7 +23,7 @@
     </UiCard>
 
     <!-- Any other failed read: the API's sentence and a way to read again. -->
-    <UiCard v-else-if="!store.page" tone="bare" padding="none" class="plugin-page-state flex flex-col items-center gap-4 border-rd-bad/30 bg-rd-surface px-6 py-12 text-center" data-testid="plugin-page-error">
+    <UiCard v-else-if="!store.page" tone="bare" padding="none" class="plugin-page-state flex flex-col items-center gap-4 border-rd-bad/30 bg-rd-surface px-4 py-8 text-center sm:px-6 sm:py-12" data-testid="plugin-page-error">
       <UiBlock as="span" class="grid size-14 place-items-center rounded-full bg-rd-bad/12 text-rd-bad" aria-hidden="true">
         <AlertCircle :size="26" :stroke-width="1.75" />
       </UiBlock>

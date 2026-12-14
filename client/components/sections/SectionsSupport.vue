@@ -2,7 +2,7 @@
   <UiSection :contained="false" padding="lg" class="bg-transparent" data-testid="sections-support">
     <UiContainer>
       <ClassicSectionHeader
-        class="mb-12"
+        class="mb-6 sm:mb-12"
         :eyebrow="$t('hostingSections.support.badge')"
         :title="$t('hostingSections.support.title')"
         :subtitle="$t('hostingSections.support.subtitle')"

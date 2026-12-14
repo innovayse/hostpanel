@@ -1,7 +1,7 @@
 <template>
   <UiSection :contained="false" padding="none" class="relative isolate overflow-hidden border-b border-rd-line" data-testid="sections-hero">
     <MarketingGlow />
-    <UiContainer class="relative py-20 md:py-28">
+    <UiContainer class="relative py-10 sm:py-20 md:py-28">
       <UiStack gap="none" align="center" class="text-center">
         <!-- Eyebrow badge: the operator's line when set -->
         <UiText :as="UiTextTag.Span" tone="inherit" size="inherit" class="rd-chip rd-rise mb-7 text-rd-accent" data-testid="hero-badge">
@@ -12,17 +12,17 @@
         <UiHeading
           :level="UiHeadingLevel.H1"
           size="bare"
-          class="rd-rise mx-auto max-w-[75ch] break-words font-display text-3xl font-bold leading-[1.05] tracking-tight text-rd-text [animation-delay:80ms] sm:text-5xl lg:text-7xl"
+          class="rd-rise mx-auto max-w-[75ch] break-words font-display text-2xl font-bold leading-[1.05] tracking-tight text-rd-text [animation-delay:80ms] sm:text-5xl lg:text-7xl"
         >
           <UiBlock as="span" class="rd-grad-text">{{ $t('hero.title') }}</UiBlock>
         </UiHeading>
 
-        <UiText size="lg" tone="inherit" class="rd-rise mx-auto mt-6 max-w-[75ch] text-rd-muted [animation-delay:160ms] md:text-xl">
+        <UiText size="lg" tone="inherit" class="rd-rise mx-auto mt-4 max-w-[75ch] text-base text-rd-muted sm:mt-6 sm:text-lg [animation-delay:160ms] md:text-xl">
           {{ $t('hero.subtitle') }}
         </UiText>
 
         <!-- Main action: the domain search, on a frosted panel -->
-        <UiStack gap="xs" class="rd-glass-card rd-rise mt-10 w-full max-w-2xl rounded-2xl p-3 text-left shadow-[var(--rd-shadow-3)] [animation-delay:240ms] sm:p-4">
+        <UiStack gap="xs" class="rd-glass-card rd-rise mt-6 w-full max-w-2xl sm:mt-10 rounded-2xl p-3 text-left shadow-[var(--rd-shadow-3)] [animation-delay:240ms] max-sm:border-0 max-sm:bg-transparent max-sm:p-0 max-sm:shadow-none sm:p-4">
           <UiText :as="UiTextTag.Span" size="inherit" tone="inherit" class="rd-eyebrow px-1">{{ $t('rdHome.hero.searchLabel') }}</UiText>
           <SectionsDomainSearch />
         </UiStack>
@@ -44,14 +44,14 @@
           v-if="stats.length > 0"
           cols="1"
           gap="md"
-          :class="['mt-14 w-full max-w-3xl', STAT_COLUMNS[Math.min(stats.length, 3)]]"
+          :class="['mt-8 w-full max-w-3xl sm:mt-14', STAT_COLUMNS[Math.min(stats.length, 3)]]"
           data-testid="hero-stats"
         >
           <UiScrollReveal
             v-for="(stat, index) in stats"
             :key="stat.label"
             :step="index"
-            class="rd-glass-card rd-lift rounded-2xl px-5 py-4"
+            class="rd-glass-card rd-lift rounded-2xl p-4 sm:px-5"
             data-testid="ui-stat-group-item"
           >
             <UiText :as="UiTextTag.Span" size="inherit" tone="inherit" weight="bold" class="block font-display text-xl tracking-tight sm:text-3xl text-rd-text">

@@ -17,7 +17,7 @@
       {{ t('nova.apps.count', { count: installer.count }) }}
     </UiText>
 
-    <UiBalancedGrid :as="UiGridTag.Ul" :count="installer.categories.length" class="mt-8" data-testid="nova-apps-grid">
+    <UiBalancedGrid :as="UiGridTag.Ul" :count="installer.categories.length" class="mt-6 sm:mt-8" data-testid="nova-apps-grid">
       <NovaFeatureCard
         v-for="category in installer.categories"
         :key="category"

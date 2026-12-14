@@ -1,5 +1,5 @@
 <template>
-  <UiBlock v-if="!store.error" class="rd-card p-5" data-testid="dashboard-credit">
+  <UiBlock v-if="!store.error" class="rd-card p-4 sm:p-5" data-testid="dashboard-credit">
     <UiStack gap="xs" data-testid="credit-balance-card">
       <UiBlock class="flex items-center justify-between gap-3">
         <UiText :as="UiTextTag.H2" size="inherit" tone="inherit" class="rd-eyebrow">{{ $t('rdShell.dashboard.credit.title') }}</UiText>

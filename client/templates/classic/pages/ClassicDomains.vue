@@ -8,21 +8,21 @@
       :subtitle="$t('rdCatalog.domains.subtitle')"
       testid="classic-domains-hero"
     >
-      <UiStack gap="none" class="w-full lg:w-3/4">
+      <UiStack gap="none" class="w-full min-w-0 lg:w-3/4">
         <UiBlock as="span" class="sr-only" data-testid="classic-domains-title">{{ $t('domains.title') }} <UiBlock as="span" class="text-rd-accent">{{ $t('domains.titleHighlight') }}</UiBlock></UiBlock>
         <!-- Tab switcher -->
-        <UiStack direction="row" gap="sm" class="mb-4">
-          <UiButton variant="bare" size="sm" class="rd-btn-brand rounded-full px-4" data-testid="classic-domains-tab-register">
+        <UiStack direction="row" gap="sm" class="mb-4 max-sm:grid max-sm:grid-cols-2">
+          <UiButton variant="bare" size="sm" class="rd-btn-brand rounded-full px-4 max-sm:w-full max-sm:justify-center" data-testid="classic-domains-tab-register">
             <Globe :size="14" :stroke-width="2" class="mr-2" />
             {{ $t('domains.tabRegister') }}
           </UiButton>
-          <UiButton variant="bare" size="sm" class="rd-chip" :to="localePath(SITE_DOMAINS_TRANSFER_PATH)" data-testid="classic-domains-tab-transfer">
+          <UiButton variant="bare" size="sm" class="rd-chip max-sm:w-full max-sm:justify-center" :to="localePath(SITE_DOMAINS_TRANSFER_PATH)" data-testid="classic-domains-tab-transfer">
             <ArrowLeftRight :size="14" :stroke-width="2" />
             {{ $t('domains.tabTransfer') }}
           </UiButton>
         </UiStack>
 
-        <UiCard tone="bare" padding="sm" class="rd-glass-card shadow-[var(--rd-shadow-3)] transition-shadow focus-within:shadow-[var(--rd-glow)]">
+        <UiCard tone="bare" padding="sm" class="rd-glass-card shadow-[var(--rd-shadow-3)] transition-shadow focus-within:shadow-[var(--rd-glow)] max-sm:border-0 max-sm:bg-transparent max-sm:p-0 max-sm:shadow-none max-sm:focus-within:shadow-none">
           <UiSearchBar
             v-model="searchQuery"
             :placeholder="$t('domains.placeholder')"
@@ -48,7 +48,7 @@
         </UiStack>
 
         <!-- Checking: a shimmering row in the result's shape -->
-        <UiCard v-if="searching" tone="bare" padding="md" class="rd-card rd-rise mt-6" role="status" data-testid="classic-domains-checking">
+        <UiCard v-if="searching" tone="bare" padding="md" class="rd-card rd-rise mt-4 sm:mt-6" role="status" data-testid="classic-domains-checking">
           <UiStack direction="row" align="center" gap="md">
             <UiBlock as="span" class="rd-shimmer block h-11 w-11 !rounded-xl" />
             <UiStack gap="xs" class="flex-1">
@@ -63,13 +63,13 @@
 
         <!-- Availability result -->
         <Transition enter-active-class="rd-pop" mode="out-in">
-          <UiStack v-if="result && !searching" :key="result.domain" gap="none" class="mt-6" data-testid="classic-domains-result">
+          <UiStack v-if="result && !searching" :key="result.domain" gap="none" class="mt-4 sm:mt-6" data-testid="classic-domains-result">
             <!-- TLD not supported -->
             <UiCard
               v-if="!isTldSupported"
               tone="bare"
               padding="none"
-              class="rd-card p-5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 !border-rd-warn/50"
+              class="rd-card p-4 sm:p-5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 !border-rd-warn/50"
               data-testid="classic-domains-unsupported"
             >
               <UiStack direction="row" align="center" gap="md">
@@ -90,7 +90,7 @@
               v-else
               tone="bare"
               padding="none"
-              class="rd-card relative overflow-hidden p-5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4"
+              class="rd-card relative overflow-hidden p-4 sm:p-5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4"
               :class="result.available ? '!border-rd-ok/60 shadow-[0_8px_30px_-12px_var(--rd-ok)]' : '!border-rd-bad/40'"
               data-testid="classic-domains-availability"
             >
@@ -152,7 +152,7 @@ as="span"
           </Transition>
 
           <!-- Search error -->
-          <UiAlert v-if="searchError" variant="error" class="rd-rise mt-6 text-left" data-testid="classic-domains-error">
+          <UiAlert v-if="searchError" variant="error" class="rd-rise mt-4 sm:mt-6 text-left" data-testid="classic-domains-error">
             {{ searchError }}
           </UiAlert>
       </UiStack>
@@ -162,7 +162,7 @@ as="span"
     <UiSection :contained="false" padding="md" class="md:py-14">
       <UiContainer>
         <UiStack gap="none">
-          <UiScrollReveal class="mb-8">
+          <UiScrollReveal class="mb-6 sm:mb-8">
             <UiText :as="UiTextTag.Span" size="xs" tone="inherit" weight="semibold" class="rd-eyebrow block mb-2">{{ $t('domains.pricing.browseByCategory') }}</UiText>
             <UiHeading :level="UiHeadingLevel.H2" size="title" class="font-display !text-2xl !font-bold tracking-tight !text-rd-text md:!text-4xl">{{ $t('rdCatalog.domains.pricesTitle') }}</UiHeading>
           </UiScrollReveal>
@@ -175,7 +175,7 @@ as="span"
             <!-- Category filter -->
             <UiChipTabs
               v-if="allCategories.length"
-              class="mb-8"
+              class="mb-6 sm:mb-8"
               :tabs="categoryTabs"
               :model-value="activeCategory ?? ALL_CATEGORY"
               :label="$t('domains.pricing.browseByCategory')"
@@ -230,13 +230,13 @@ as="span"
             </UiCard>
 
             <!-- Mobile: card layout -->
-            <UiGrid cols="1" gap="md" class="md:hidden">
+            <UiGrid cols="1" gap="sm" class="md:hidden">
               <UiCard
                 v-for="[ext, tld] in displayedTlds"
                 :key="ext"
                 tone="bare"
                 padding="none"
-                class="rd-card rd-lift p-5 group"
+                class="rd-card rd-lift p-4 sm:p-5 group"
                 data-testid="classic-domains-card"
               >
                 <UiStack direction="row" align="center" justify="between" gap="none" class="mb-4">
@@ -276,7 +276,7 @@ as="span"
           </template>
 
           <!-- Promo boxes -->
-          <UiGrid cols="2" gap="lg" class="mt-14">
+          <UiGrid cols="2" gap="lg" class="mt-10 sm:mt-14">
             <!-- Add web hosting -->
             <UiCard tone="bare" padding="none" class="rd-promo p-4 sm:p-8 [&_.text-rd-text]:!text-on-brand [&_.text-rd-muted]:!text-on-brand/75 [&_.text-rd-accent]:!text-on-brand" data-testid="classic-domains-promo-hosting">
               <UiStack gap="none" class="items-start">

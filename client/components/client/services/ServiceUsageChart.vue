@@ -13,7 +13,7 @@
       <UiText size="sm" tone="subtle" class="max-w-xs">{{ $t('rdService.chart.emptyBody') }}</UiText>
     </UiBlock>
 
-    <UiBlock v-else class="grid flex-1 grid-cols-1 items-center gap-6 p-5 sm:grid-cols-2">
+    <UiBlock v-else class="grid flex-1 grid-cols-1 items-center gap-4 p-4 sm:grid-cols-2 sm:gap-6 sm:p-5">
       <UiBlock v-for="ring in rings" :key="ring.key" class="flex items-center gap-4" :data-testid="`service-usage-ring-${ring.key}`">
         <UiRing :value="ring.share" :size="112" :stroke="3.6">
           <UiBlock as="span" class="font-display text-xl font-bold text-rd-text">

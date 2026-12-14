@@ -1,5 +1,5 @@
 <template>
-  <UiStack v-if="items.length" :as="UiStackTag.Section" gap="none" class="relative py-12 md:py-20" data-testid="products-testimonials">
+  <UiStack v-if="items.length" :as="UiStackTag.Section" gap="none" class="relative py-10 sm:py-16 md:py-20" data-testid="products-testimonials">
     <UiContainer class="w-full">
       <MarketingSectionHeader class="mb-8 sm:mb-12" :subtitle="$t('products.testimonials.subtitle')">
         <template #title>

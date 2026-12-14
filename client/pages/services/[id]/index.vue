@@ -16,7 +16,7 @@
     </UiCard>
 
     <!-- Any other failed read: the API's sentence and a way to read again. -->
-    <UiCard v-else-if="error || !service" tone="bare" padding="none" class="flex flex-col items-center gap-4 rounded-[var(--rd-r-lg)] border-rd-bad/25 bg-rd-bad/12 px-6 py-10 text-center">
+    <UiCard v-else-if="error || !service" tone="bare" padding="none" class="flex flex-col items-center gap-4 rounded-[var(--rd-r-lg)] border-rd-bad/25 bg-rd-bad/12 px-4 py-8 text-center sm:px-6 sm:py-10">
       <UiBlock as="span" class="grid h-12 w-12 place-items-center rounded-full bg-rd-surface text-rd-bad shadow-[var(--rd-shadow-1)]">
         <AlertCircle :size="22" :stroke-width="2" />
       </UiBlock>

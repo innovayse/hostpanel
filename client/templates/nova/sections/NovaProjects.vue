@@ -2,7 +2,7 @@
   <UiSection v-if="items.length" padding="lg" class="border-b border-nova-border bg-nova-surface" data-testid="nova-projects">
     <NovaSectionHeader :eyebrow="t('storefront.projects.eyebrow')" :title="t('storefront.projects.title')" />
 
-    <UiBalancedGrid :as="UiGridTag.Ul" :count="items.length" class="mt-10" data-testid="nova-projects-grid">
+    <UiBalancedGrid :as="UiGridTag.Ul" :count="items.length" class="mt-6 sm:mt-10" data-testid="nova-projects-grid">
       <UiStack v-for="project in items" :key="project.id" :as="UiStackTag.Li" gap="none" class="h-full" :data-testid="`project-${project.id}`">
         <UiCard padding="none" class="flex h-full flex-col overflow-hidden !border-nova-border !bg-nova-bg">
           <UiImage

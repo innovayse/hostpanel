@@ -1,6 +1,6 @@
 <template>
   <UiScrollReveal>
-    <UiCard tone="bare" padding="none" class="rd-promo border-0 px-6 py-10 text-center sm:px-12" data-testid="faq-contact">
+    <UiCard tone="bare" padding="none" class="rd-promo border-0 px-4 py-8 text-center sm:px-12 sm:py-10" data-testid="faq-contact">
       <UiStack align="center" gap="md">
         <UiTile size="xl" class="rd-float bg-on-brand/15 text-on-brand backdrop-blur">
           <MessageCircle :size="24" :stroke-width="2" />

@@ -2,7 +2,7 @@
   <UiSection padding="lg">
     <UiCard
       padding="none"
-      class="rounded-3xl bg-[linear-gradient(135deg,var(--n-surface-2),var(--n-surface))] px-6 py-14 text-center sm:px-12 !border-nova-border"
+      class="rounded-3xl bg-[linear-gradient(135deg,var(--n-surface-2),var(--n-surface))] px-4 py-10 text-center sm:px-12 sm:py-14 !border-nova-border"
     >
       <UiHeading
         :level="2"
@@ -19,15 +19,15 @@
         {{ t('nova.finalCta.lead') }}
       </UiText>
 
-      <UiStack direction="row" wrap justify="center" gap="sm" class="mt-9">
-        <NovaCta :to="localePath(SITE_HOSTING_PATH)" size="lg" lift class="px-8" data-testid="nova-final-cta-primary">
+      <UiStack direction="row" wrap justify="center" gap="sm" class="mt-6 sm:mt-9">
+        <NovaCta :to="localePath(SITE_HOSTING_PATH)" size="lg" lift class="px-6 sm:px-8" data-testid="nova-final-cta-primary">
           {{ t('nova.cta.getStarted') }}
         </NovaCta>
         <NovaCta
           :to="localePath(SITE_HOSTING_PLANS_PATH)"
           tone="outline"
           size="lg"
-          class="px-8 bg-nova-bg"
+          class="px-6 bg-nova-bg sm:px-8"
           data-testid="nova-final-cta-secondary"
         >
           {{ t('nova.cta.seePlans') }}

@@ -24,10 +24,10 @@
             {{ subtitle }}
           </UiText>
         </UiReveal>
-        <UiReveal v-if="$slots.default" :step="2" class="mt-6 sm:mt-8">
+        <UiReveal v-if="$slots.default" :step="2" class="mt-4 sm:mt-8">
           <slot />
         </UiReveal>
-        <UiReveal v-if="trust" :step="3" class="mt-6 flex flex-wrap gap-2 sm:mt-8" data-testid="rd-trust">
+        <UiReveal v-if="trust" :step="3" class="mt-4 flex flex-wrap gap-2 sm:mt-8" data-testid="rd-trust">
           <UiBlock v-for="item in shownTrust" :key="item.label" as="span" class="rd-chip">
             <component :is="item.icon" :size="15" :stroke-width="2" class="text-rd-accent" />
             {{ item.label }}

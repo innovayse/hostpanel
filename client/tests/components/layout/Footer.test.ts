@@ -201,10 +201,10 @@ describe('LayoutFooter', () => {
     expect(bottom.find('[data-testid="theme-toggle"]').exists()).toBe(true)
   })
 
-  it('stacks the columns on a phone and spreads them from the small breakpoint', async () => {
+  it('lays the link columns two up on a phone and spreads them from the small breakpoint', async () => {
     const grid = (await mountFooter()).find('[data-testid="footer-brand"]').element.parentElement!
 
-    expect(grid.className).toContain('grid-cols-1')
+    expect(grid.className).toContain('max-sm:grid-cols-2')
     expect(grid.className).toContain('sm:grid-cols-3')
   })
 

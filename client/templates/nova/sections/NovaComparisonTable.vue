@@ -18,7 +18,7 @@
       scrollable
       :density="UiTableDensity.Roomy"
       :label="t('nova.comparison.title')"
-      class="mt-8 !border-nova-border !bg-nova-surface"
+      class="mt-6 sm:mt-8 !border-nova-border !bg-nova-surface"
       data-testid="nova-comparison-table"
     >
       <UiText :as="UiTextTag.Caption" size="inherit" tone="inherit" class="sr-only">{{ t('nova.comparison.scrollHint') }}</UiText>

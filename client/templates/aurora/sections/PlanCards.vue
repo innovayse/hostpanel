@@ -82,7 +82,7 @@
       </UiStack>
     </UiCard>
 
-    <UiBalancedGrid v-if="paidPlans.length" :count="paidPlans.length" class="mt-10" data-testid="plan-grid">
+    <UiBalancedGrid v-if="paidPlans.length" :count="paidPlans.length" class="mt-6 sm:mt-10" data-testid="plan-grid">
       <UiCard
         v-for="plan in paidPlans"
         :key="plan.id"

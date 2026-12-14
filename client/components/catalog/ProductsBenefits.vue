@@ -1,5 +1,5 @@
 <template>
-  <UiStack :as="UiStackTag.Section" gap="none" class="rd-page relative overflow-hidden py-12 md:py-20" data-testid="products-benefits">
+  <UiStack :as="UiStackTag.Section" gap="none" class="rd-page relative overflow-hidden py-10 sm:py-16 md:py-20" data-testid="products-benefits">
     <UiDecor class="rd-float left-1/2 top-1/3 h-80 w-80 -translate-x-1/2 rounded-full bg-rd-accent-soft blur-3xl" />
 
     <UiContainer class="relative z-10 w-full">

@@ -5,8 +5,8 @@
   -->
   <UiBlock :as="UiBlockTag.Footer" class="relative border-t border-line2 bg-footer shadow-elevation-footer pb-24 pt-[clamp(40px,6vw,56px)] font-aurora">
     <UiContainer>
-      <UiGrid cols="auto" gap="xl">
-        <UiStack gap="none" class="min-w-0">
+      <UiGrid cols="auto" gap="xl" class="max-sm:grid-cols-2 max-sm:gap-x-4 max-sm:gap-y-8">
+        <UiStack gap="none" class="min-w-0 max-sm:col-span-2">
           <UiStack direction="row" align="center" gap="sm" class="text-tx">
             <!-- Logo image cap: intrinsically small UI, not page layout. -->
             <LogoLockup img-class="h-[34px] w-auto max-w-[140px]" mark-class="h-9 w-9" name-class="text-lg font-bold" />
@@ -26,7 +26,7 @@
             data-testid="newsletter-form"
             class="mt-[22px]"
           >
-            <UiStack direction="row" wrap align="end" gap="xs">
+            <UiStack direction="row" align="end" gap="xs">
               <UiInput
                 id="aurora-newsletter"
                 v-model="emailInput"
@@ -37,7 +37,7 @@
                 :label="t('aurora.footer.newsletterTitle')"
                 :placeholder="t('aurora.footer.newsletterPlaceholder')"
                 :size="UiSize.Md"
-                class="min-w-[180px] flex-1"
+                class="min-w-0 flex-1 sm:min-w-[180px]"
                 @blur="emailTouched = true"
               />
               <UiButton
@@ -45,7 +45,7 @@
                 variant="bare"
                 data-testid="newsletter-submit"
                 :size="UiSize.Md"
-                class="rounded-xl bg-brand font-bold text-on-brand hover:brightness-110"
+                class="shrink-0 rounded-xl bg-brand font-bold text-on-brand hover:brightness-110"
               >
                 {{ t('aurora.footer.newsletterCta') }}
               </UiButton>
@@ -67,7 +67,7 @@
               target="_blank"
               rel="noopener noreferrer"
               :data-testid="`footer-social-${social.tag}`"
-              class="h-9 w-9 rounded-xl border border-line2 text-[13px] font-bold text-mut hover:border-ac1 hover:text-ac1"
+              class="h-11 w-11 rounded-xl border sm:h-9 sm:w-9 border-line2 text-[13px] font-bold text-mut hover:border-ac1 hover:text-ac1"
             >
               {{ social.tag }}
             </UiButton>
@@ -85,7 +85,7 @@
               :target="channel.external ? '_blank' : undefined"
               :rel="channel.external ? 'noopener noreferrer' : undefined"
               :data-testid="`footer-channel-${index}`"
-              class="h-9 w-9 rounded-xl border border-line2 text-mut hover:border-ac1 hover:text-ac1"
+              class="h-11 w-11 rounded-xl border sm:h-9 sm:w-9 border-line2 text-mut hover:border-ac1 hover:text-ac1"
             >
               <component :is="CONTACT_CHANNEL_ICON_COMPONENTS[channel.icon]" :size="16" :stroke-width="2" aria-hidden="true" />
             </UiButton>
@@ -116,7 +116,7 @@
         wrap
         align="center"
         justify="between"
-        class="mt-11 border-t border-line pt-6"
+        class="mt-8 border-t border-line pt-6 sm:mt-11"
       >
         <UiText :as="UiTextTag.Span" size="sm" tone="inherit" class="text-mut2">© {{ year }} {{ siteName }}</UiText>
         <UiStack direction="row" wrap align="center" gap="none" class="gap-x-2.5 gap-y-1 text-sm text-mut2">

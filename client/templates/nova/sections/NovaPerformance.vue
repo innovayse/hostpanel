@@ -6,7 +6,7 @@
       :lead="t('nova.performance.lead')"
     />
 
-    <UiBalancedGrid v-if="stats.length" :as="UiGridTag.Ul" :count="stats.length" class="mt-10" data-testid="nova-performance-stats">
+    <UiBalancedGrid v-if="stats.length" :as="UiGridTag.Ul" :count="stats.length" class="mt-6 sm:mt-10" data-testid="nova-performance-stats">
       <UiStack v-for="stat in stats" :key="stat.key" :as="UiStackTag.Li" gap="none" :data-testid="`nova-performance-stat-${stat.key}`">
         <UiCard padding="lg" class="h-full text-center !border-nova-border !bg-nova-bg">
           <UiIconTile :icon="PERFORMANCE_STAT_CARDS[stat.key].icon" size="lg" tone="nova" class="mx-auto" />
@@ -20,7 +20,7 @@
       </UiStack>
     </UiBalancedGrid>
 
-    <UiGrid v-if="features.length" :as="UiGridTag.Ul" cols="3" gap="lg" class="mt-10">
+    <UiGrid v-if="features.length" :as="UiGridTag.Ul" cols="3" gap="lg" class="mt-6 sm:mt-10">
       <NovaFeatureCard v-for="feature in features" :key="feature.key" :feature="feature" />
     </UiGrid>
   </UiSection>

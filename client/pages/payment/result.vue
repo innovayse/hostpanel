@@ -1,5 +1,5 @@
 <template>
-  <UiStack align="center" justify="center" gap="none" class="rd-page relative min-h-[70dvh] overflow-hidden px-4 py-16" data-testid="payment-result">
+  <UiStack align="center" justify="center" gap="none" class="rd-page relative min-h-[70dvh] overflow-hidden px-4 py-10 sm:py-16" data-testid="payment-result">
     <UiBlock as="span" class="rd-grid-bg" aria-hidden="true" />
     <UiBlock
 as="span"

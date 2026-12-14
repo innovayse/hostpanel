@@ -25,7 +25,7 @@
       </NovaSectionHeader>
     </UiStack>
 
-    <UiList ordered list-style="bare" class="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+    <UiList ordered list-style="bare" class="mt-6 sm:mt-6 grid gap-3 sm:mt-10 sm:grid-cols-2 sm:gap-5 lg:grid-cols-4">
       <UiStack v-for="(step, index) in MIGRATION_STEPS" :key="step.key" :as="UiStackTag.Li" gap="none">
         <UiCard padding="lg" class="relative h-full !border-nova-border !bg-nova-surface">
           <UiStack
@@ -46,7 +46,7 @@
       </UiStack>
     </UiList>
 
-    <NovaCta :to="localePath(SITE_CONTACT_PATH)" tone="outline" class="mt-9" data-testid="nova-migration-cta">
+    <NovaCta :to="localePath(SITE_CONTACT_PATH)" tone="outline" class="mt-6 sm:mt-9" data-testid="nova-migration-cta">
       {{ t('nova.migration.cta') }}
     </NovaCta>
   </UiSection>

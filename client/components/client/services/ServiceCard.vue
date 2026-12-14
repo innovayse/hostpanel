@@ -128,7 +128,7 @@ const dotTone = computed(() => (awaitsSetup.value ? UiTone.Info : statusTone(pro
 
 /** Class list of the card: frame, the lift on hover, and the accent frame while setup is due. */
 const cardClasses = computed(() => [
-  'group relative isolate flex h-full flex-col gap-4 overflow-hidden rounded-[var(--rd-r-lg)] border bg-rd-surface p-5 shadow-[var(--rd-shadow-1)]',
+  'group relative isolate flex h-full flex-col gap-4 overflow-hidden rounded-[var(--rd-r-lg)] border bg-rd-surface p-4 sm:p-5 shadow-[var(--rd-shadow-1)]',
   'transition duration-base ease-out hover:-translate-y-0.5 hover:shadow-[var(--rd-shadow-2)]',
   FOCUS_RING,
   awaitsSetup.value ? 'border-rd-info/30 hover:border-rd-info/50' : 'border-rd-line hover:border-rd-line-strong',

@@ -5,7 +5,7 @@
 
     <!-- Header band -->
     <UiSection padding="sm">
-      <UiCard tone="bare" padding="none" class="rd-hero !rounded-[28px] px-5 py-8 sm:px-10 sm:py-12">
+      <UiCard tone="bare" padding="none" class="rd-hero !rounded-[28px] px-4 py-6 sm:px-10 sm:py-12">
         <UiDecor class="rd-grid-bg" />
         <UiDecor class="inset-x-0 top-0 h-px bg-gradient-brand opacity-70" />
         <UiStack gap="md" class="relative w-full">

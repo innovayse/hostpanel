@@ -27,7 +27,7 @@ test('a 401 on a client-side step sends the customer to sign in, and signing in 
   await page.getByTestId(`invoice-row-${INVOICE.id}`).click()
 
   // The sign-in page remembers the page the refusal interrupted: the invoice being opened.
-  await expect(page).toHaveURL(new RegExp(`/login\\?redirect=%2Fclient%2Finvoices%2F${INVOICE.id}$`))
+  await expect(page).toHaveURL(new RegExp(`/login\\?redirect=%2Finvoices%2F${INVOICE.id}$`))
   await waitForHydration(page)
   await expect(page.getByTestId('login-form')).toBeVisible()
 

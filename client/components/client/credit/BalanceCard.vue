@@ -3,7 +3,7 @@
     <!-- A brand wash and a slow glow behind the figure, so the balance reads as the page's headline. -->
     <UiDecor class="inset-0 bg-gradient-to-br from-rd-accent/10 via-transparent to-rd-primary/10" />
     <UiDecor class="-right-20 -top-24 h-64 w-64 rounded-full bg-rd-accent/20 blur-3xl animate-float-particle motion-reduce:animate-none" />
-    <UiStack gap="md" :class="['relative', compact ? 'p-5' : 'p-6 sm:p-8']">
+    <UiStack gap="md" :class="['relative', compact ? 'p-4 sm:p-5' : 'p-4 sm:p-6 lg:p-8']">
       <UiStack direction="row" justify="between" align="center" wrap gap="md">
         <UiStack direction="row" align="center" gap="md" class="min-w-0">
           <UiTile :icon="Wallet" :size="compact ? 'lg' : 'xl'" class="rounded-card bg-gradient-brand text-on-brand shadow-glow-primary" />

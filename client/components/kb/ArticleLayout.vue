@@ -18,7 +18,7 @@
             </UiReveal>
             <UiStack gap="sm" class="min-w-0 flex-1">
               <UiReveal :step="1">
-                <UiHeading :level="1" size="bare" class="break-words text-3xl font-bold tracking-tight text-rd-text sm:text-4xl md:text-5xl" :data-testid="headingTestid">
+                <UiHeading :level="1" size="bare" class="break-words text-xl font-bold tracking-tight text-rd-text sm:text-4xl md:text-5xl" :data-testid="headingTestid">
                   {{ title }}
                 </UiHeading>
               </UiReveal>

@@ -13,7 +13,7 @@
           </UiBlock>
           <UiBlock class="min-w-0">
             <UiBlock class="flex flex-wrap items-center gap-x-3 gap-y-1.5">
-              <UiHeading :level="1" size="bare" class="min-w-0 break-all font-display text-2xl font-bold tracking-tight text-rd-text sm:text-3xl">
+              <UiHeading :level="1" size="bare" class="min-w-0 break-words font-display text-xl font-bold tracking-tight text-rd-text sm:text-3xl">
                 {{ service.domain || service.productName }}
               </UiHeading>
               <UiBlock
@@ -73,7 +73,7 @@ as="span"
           :class="FACT_DELAYS[index] ?? ''"
           :data-testid="`service-fact-${fact.key}`"
         >
-          <dt class="mb-1.5 text-xs font-semibold uppercase tracking-wider text-rd-muted">{{ fact.label }}</dt>
+          <dt class="mb-1.5 text-xs font-semibold uppercase tracking-normal sm:tracking-wider text-rd-muted">{{ fact.label }}</dt>
           <dd class="min-w-0">
             <UiBlock
 v-if="fact.copy"

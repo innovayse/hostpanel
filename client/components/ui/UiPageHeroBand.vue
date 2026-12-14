@@ -11,7 +11,7 @@
       class="!mb-0"
     >
       <template v-if="eyebrow" #breadcrumbs>
-        <span class="inline-flex items-center gap-2 rounded-pill border border-rd-line bg-rd-surface/70 px-3 py-1 text-xs font-semibold uppercase tracking-wider text-rd-accent backdrop-blur" data-testid="client-hero-eyebrow">
+        <span class="inline-flex items-center gap-2 rounded-pill border border-rd-line bg-rd-surface/70 px-3 py-1 text-xs font-semibold uppercase tracking-normal text-rd-accent backdrop-blur sm:tracking-wider" data-testid="client-hero-eyebrow">
           <UiLiveDot :tone="UiTone.Primary" />
           {{ eyebrow }}
         </span>

@@ -4,7 +4,7 @@
     align="center"
     gap="md"
     wrap
-    class="rd-glass-card rd-rise mt-10 rounded-2xl p-5 shadow-[var(--rd-shadow-3)] [animation-delay:200ms] sm:p-6"
+    class="rd-glass-card rd-rise mt-10 rounded-2xl p-4 shadow-[var(--rd-shadow-3)] [animation-delay:200ms] sm:p-6"
     :class="STATE_EDGE[state] ?? ''"
     data-testid="status-overall"
   >
@@ -19,7 +19,7 @@
         </UiBadge>
         <UiText :as="UiTextTag.Span" size="xs" tone="inherit" class="rd-eyebrow">{{ $t('rdHome.status.live') }}</UiText>
       </UiStack>
-      <UiHeading :level="UiHeadingLevel.H2" size="bare" class="mt-1 font-display text-xl font-bold tracking-tight text-rd-text sm:text-2xl">
+      <UiHeading :level="UiHeadingLevel.H2" size="bare" class="mt-1 font-display text-lg font-bold tracking-tight text-rd-text sm:text-2xl">
         {{ headline }}
       </UiHeading>
       <UiText v-if="checkedAt" size="xs" tone="inherit" class="mt-1 text-rd-faint" data-testid="status-checked-at">

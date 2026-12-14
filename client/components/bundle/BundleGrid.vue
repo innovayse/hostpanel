@@ -1,6 +1,6 @@
 <template>
   <UiSection v-if="bundles.length > 0" padding="lg" class="bg-transparent" data-testid="bundle-grid">
-    <UiStack gap="sm" class="mb-10 text-center">
+    <UiStack gap="sm" class="mb-6 text-center sm:mb-10">
       <UiHeading :level="2" size="section">{{ $t('bundles.title') }}</UiHeading>
       <UiText tone="muted">{{ $t('bundles.subtitle') }}</UiText>
     </UiStack>

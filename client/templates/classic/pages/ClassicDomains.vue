@@ -278,7 +278,7 @@ as="span"
           <!-- Promo boxes -->
           <UiGrid cols="2" gap="lg" class="mt-14">
             <!-- Add web hosting -->
-            <UiCard tone="bare" padding="none" class="rd-promo p-8 [&_.text-rd-text]:!text-on-brand [&_.text-rd-muted]:!text-on-brand/75 [&_.text-rd-accent]:!text-on-brand" data-testid="classic-domains-promo-hosting">
+            <UiCard tone="bare" padding="none" class="rd-promo p-4 sm:p-8 [&_.text-rd-text]:!text-on-brand [&_.text-rd-muted]:!text-on-brand/75 [&_.text-rd-accent]:!text-on-brand" data-testid="classic-domains-promo-hosting">
               <UiStack gap="none" class="items-start">
                 <UiStack direction="row" align="center" justify="center" gap="none" class="w-12 h-12 rounded-lg bg-rd-accent-soft mb-4">
                   <Server :size="24" class="text-rd-accent" />
@@ -300,7 +300,7 @@ as="span"
             </UiCard>
 
             <!-- Transfer -->
-            <UiCard tone="bare" padding="none" class="rd-card rd-lift rd-gradient-border p-8" data-testid="classic-domains-promo-transfer">
+            <UiCard tone="bare" padding="none" class="rd-card rd-lift rd-gradient-border p-4 sm:p-8" data-testid="classic-domains-promo-transfer">
               <UiStack gap="none" class="items-start h-full">
                 <UiStack direction="row" align="center" justify="center" gap="none" class="w-12 h-12 rounded-lg bg-rd-accent-soft mb-4">
                   <ArrowLeftRight :size="24" class="text-rd-accent" />

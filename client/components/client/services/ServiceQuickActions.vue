@@ -4,7 +4,7 @@
       <UiHeading :level="2" size="bare" class="font-display text-xl font-bold tracking-tight text-rd-text">{{ $t('rdService.tools.title') }}</UiHeading>
       <UiText size="sm" tone="subtle">{{ $t('rdService.tools.subtitle') }}</UiText>
     </UiBlock>
-    <UiBlock class="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-4">
+    <UiBlock class="grid grid-cols-1 gap-3 sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-4">
       <UiButton
         v-if="canSignIn"
         variant="bare"

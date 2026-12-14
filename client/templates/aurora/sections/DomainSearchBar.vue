@@ -21,7 +21,7 @@
           :name="DOMAIN_SEARCH_QUERY_PARAM"
           :disabled="!hasZones"
           :placeholder="t('aurora.domainSearch.placeholder')"
-          class="min-w-[200px] flex-[1_1_260px]"
+          class="w-full min-w-0 sm:min-w-[200px] sm:flex-[1_1_260px]"
         />
         <UiButton
           type="submit"

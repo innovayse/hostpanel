@@ -39,7 +39,7 @@ withDefaults(defineProps<Props>(), {
 
 /** Class list of the button. */
 const classes = computed(() => [
-  'inline-flex h-9 max-w-full items-center justify-center gap-2 whitespace-nowrap rounded-control bg-gradient-brand px-4 text-sm font-semibold text-on-brand shadow-glow-primary',
+  'inline-flex min-h-11 sm:min-h-9 max-w-full items-center justify-center gap-2 whitespace-nowrap rounded-control bg-gradient-brand px-4 text-sm font-semibold text-on-brand shadow-glow-primary',
   'transition duration-base ease-spring hover:-translate-y-px hover:brightness-110 active:translate-y-0',
   'disabled:cursor-not-allowed disabled:opacity-60 disabled:hover:translate-y-0',
   FOCUS_RING_OFFSET,

@@ -27,7 +27,7 @@
 
       <UiCard v-if="isEnable && secret" padding="sm" data-testid="account-2fa-secret">
         <UiText size="xs" tone="subtle">{{ $t('client.twoFactor.setupSecretLabel') }}</UiText>
-        <UiText size="sm" class="font-mono tracking-widest break-all">{{ secret }}</UiText>
+        <UiText size="sm" class="font-mono tracking-normal sm:tracking-widest break-all">{{ secret }}</UiText>
       </UiCard>
 
       <UiForm id="two-factor-form" data-testid="two-factor-form" :error="tfaModalError" spacing="sm" @submit="onSubmit">

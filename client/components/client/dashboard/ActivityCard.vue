@@ -14,7 +14,7 @@
 
     <UiBlock v-if="loading" class="flex flex-col gap-3 py-1">
       <UiBlock v-for="index in 3" :key="index" class="flex items-center gap-3">
-        <UiBlock class="rd-shimmer h-8 w-8 shrink-0 !rounded-lg" />
+        <UiBlock class="rd-shimmer h-10 w-10 shrink-0 !rounded-lg" />
         <UiBlock class="flex flex-1 flex-col gap-1.5">
           <UiBlock class="rd-shimmer h-3 w-3/4" />
           <UiBlock class="rd-shimmer h-2.5 w-1/3" />
@@ -38,7 +38,7 @@
           class="group flex gap-3 rounded-lg py-2.5 transition-colors"
           :data-testid="`dashboard-activity-${event.key}`"
         >
-          <UiBlock as="span" class="grid h-8 w-8 shrink-0 place-items-center rounded-[9px] transition-transform duration-200 group-hover:scale-110" :class="event.toneClass" aria-hidden="true">
+          <UiBlock as="span" class="grid h-10 w-10 shrink-0 place-items-center rounded-[9px] transition-transform duration-200 group-hover:scale-110" :class="event.toneClass" aria-hidden="true">
             <component :is="event.icon" :size="15" :stroke-width="2" />
           </UiBlock>
           <UiBlock as="span" class="min-w-0">

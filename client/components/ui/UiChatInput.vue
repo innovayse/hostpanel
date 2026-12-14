@@ -9,7 +9,7 @@
       :maxlength="maxLength"
       :data-testid="testid"
       rows="1"
-      class="max-h-36 min-w-0 flex-1 resize-none overflow-y-auto bg-transparent py-1.5 text-sm leading-6 text-rd-text outline-none placeholder:text-rd-faint"
+      class="max-h-36 min-w-0 flex-1 resize-none overflow-y-auto bg-transparent py-1.5 text-base leading-6 text-rd-text sm:text-sm outline-none placeholder:text-rd-faint"
       @input="handleInput"
       @keydown.enter.exact="handleEnter"
     />

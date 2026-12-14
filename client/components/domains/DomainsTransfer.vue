@@ -1,5 +1,5 @@
 <template>
-  <UiStack gap="none" class="rd-page pb-16" data-testid="domains-transfer">
+  <UiStack gap="none" class="rd-page pb-10 sm:pb-16" data-testid="domains-transfer">
     <CatalogRdHero
       :eyebrow="$t('rdCatalog.transfer.eyebrow')"
       :title="$t('domains.promoTransferTitle')"
@@ -27,7 +27,7 @@
       </UiStack>
     </CatalogRdHero>
 
-    <UiContainer class="mt-8">
+    <UiContainer class="mt-6 sm:mt-8">
       <UiGrid cols="1" gap="lg" class="lg:grid-cols-5">
         <!-- Transfer form -->
         <UiStack gap="none" class="lg:col-span-3">
@@ -68,7 +68,7 @@
                 size="lg"
                 full-width
                 icon="mdi:cart-plus"
-                class="rd-btn-brand rounded-xl font-semibold"
+                class="rd-btn-brand rounded-xl font-semibold max-sm:w-full"
                 :disabled="!domain.trim()"
                 data-testid="domains-transfer-submit"
                 @click="emit('submit')"
@@ -106,7 +106,7 @@
           </UiStack>
 
           <!-- Back to registration -->
-          <UiStack gap="none" align="start" class="rd-promo mt-2 p-6" data-testid="domains-transfer-promo">
+          <UiStack gap="none" align="start" class="rd-promo mt-2 p-4 sm:p-6" data-testid="domains-transfer-promo">
             <Globe :size="28" :stroke-width="1.5" class="mb-3 text-on-brand/70" />
             <UiHeading :level="2" size="bare" class="mb-1 font-display text-lg font-bold text-on-brand">{{ $t('domains.title') }} {{ $t('domains.titleHighlight') }}</UiHeading>
             <UiText size="sm" tone="inherit" class="mb-4 text-on-brand/75">{{ $t('domains.card.description') }}</UiText>

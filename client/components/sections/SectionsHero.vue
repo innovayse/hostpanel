@@ -12,7 +12,7 @@
         <UiHeading
           :level="UiHeadingLevel.H1"
           size="bare"
-          class="rd-rise mx-auto max-w-[75ch] break-words font-display text-4xl font-bold leading-[1.05] tracking-tight text-rd-text [animation-delay:80ms] sm:text-5xl lg:text-7xl"
+          class="rd-rise mx-auto max-w-[75ch] break-words font-display text-3xl font-bold leading-[1.05] tracking-tight text-rd-text [animation-delay:80ms] sm:text-5xl lg:text-7xl"
         >
           <UiBlock as="span" class="rd-grad-text">{{ $t('hero.title') }}</UiBlock>
         </UiHeading>
@@ -54,7 +54,7 @@
             class="rd-glass-card rd-lift rounded-2xl px-5 py-4"
             data-testid="ui-stat-group-item"
           >
-            <UiText :as="UiTextTag.Span" size="inherit" tone="inherit" weight="bold" class="block font-display text-3xl tracking-tight text-rd-text">
+            <UiText :as="UiTextTag.Span" size="inherit" tone="inherit" weight="bold" class="block font-display text-xl tracking-tight sm:text-3xl text-rd-text">
               <MarketingFigure :value="stat.value" />
             </UiText>
             <UiText :as="UiTextTag.Span" size="sm" tone="inherit" class="mt-1 block text-rd-muted">{{ stat.label }}</UiText>

@@ -193,7 +193,7 @@
             class="rd-card rd-gradient-border rd-rise relative overflow-hidden shadow-[var(--rd-shadow-3)]"
           >
             <UiText :as="UiTextTag.Span" size="inherit" tone="inherit" class="rd-eyebrow">{{ t('rdHome.contact.formEyebrow') }}</UiText>
-            <UiHeading :level="2" size="bare" class="mt-1 font-display text-2xl font-bold tracking-tight text-rd-text">
+            <UiHeading :level="2" size="bare" class="mt-1 font-display text-xl font-bold tracking-tight text-rd-text sm:text-2xl">
               {{ t('contact.form.title') }}
             </UiHeading>
             <UiText size="sm" tone="inherit" class="mb-6 mt-1 text-rd-muted">

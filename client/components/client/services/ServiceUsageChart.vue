@@ -5,7 +5,7 @@
       <UiBlock as="span" v-if="usage" class="text-xs text-rd-muted" data-testid="service-usage-updated">{{ $t('rdService.chart.updated', { date: formatDateTime(usage.updatedAt) }) }}</UiBlock>
     </UiBlock>
 
-    <UiBlock v-if="!usage" class="flex flex-1 flex-col items-center justify-center gap-3 px-6 py-10 text-center" data-testid="service-usage-empty">
+    <UiBlock v-if="!usage" class="flex flex-1 flex-col items-center justify-center gap-3 px-4 py-8 sm:px-6 sm:py-10 text-center" data-testid="service-usage-empty">
       <UiBlock as="span" class="grid h-12 w-12 place-items-center rounded-full bg-rd-surface-2 text-rd-muted">
         <Activity :size="22" :stroke-width="1.75" />
       </UiBlock>
@@ -22,7 +22,7 @@
           </UiBlock>
         </UiRing>
         <UiBlock class="min-w-0">
-          <UiText :as="UiTextTag.Span" size="xs" weight="semibold" tone="subtle" class="block uppercase tracking-wider">{{ ring.label }}</UiText>
+          <UiText :as="UiTextTag.Span" size="xs" weight="semibold" tone="subtle" class="block uppercase tracking-normal sm:tracking-wider">{{ ring.label }}</UiText>
           <UiText :as="UiTextTag.Span" size="lg" weight="bold" class="block tabular-nums">{{ ring.used }}</UiText>
           <UiText :as="UiTextTag.Span" size="xs" tone="subtle" class="block">{{ ring.limit }}</UiText>
         </UiBlock>

@@ -3,7 +3,7 @@
     <UiDecor class="rd-float left-1/2 top-1/3 h-80 w-80 -translate-x-1/2 rounded-full bg-rd-accent-soft blur-3xl" />
 
     <UiContainer class="relative z-10 w-full">
-      <MarketingSectionHeader class="mb-16" :subtitle="$t('products.benefits.subtitle')">
+      <MarketingSectionHeader class="mb-8 sm:mb-16" :subtitle="$t('products.benefits.subtitle')">
         <template #title>
           <i18n-t keypath="products.benefits.title" tag="span">
             <template #benefitsHighlight>
@@ -14,7 +14,7 @@
       </MarketingSectionHeader>
 
       <!-- Benefits -->
-      <UiGrid cols="2" gap="lg" class="mb-10 lg:grid-cols-4">
+      <UiGrid cols="1" gap="md" class="mb-8 sm:mb-10 sm:grid-cols-2 sm:gap-6 lg:grid-cols-4">
         <UiCard
           v-for="(benefit, index) in benefits"
           :key="benefit.key"
@@ -24,11 +24,11 @@
           class="rd-card rd-lift rd-spot group relative h-full overflow-hidden text-left animate-reveal-up motion-reduce:animate-none hover:border-rd-accent-edge"
           :data-testid="`benefit-${benefit.key}`"
         >
-          <UiStack :as="UiStackTag.Span" direction="row" align="center" justify="center" gap="none" class="rd-btn-brand relative mb-5 h-12 w-12 rounded-xl transition-transform duration-300 group-hover:-rotate-6 group-hover:scale-110 motion-reduce:transition-none">
-            <Icon :name="benefit.icon" class="text-2xl" />
+          <UiStack :as="UiStackTag.Span" direction="row" align="center" justify="center" gap="none" class="rd-btn-brand relative mb-4 h-10 w-10 rounded-xl sm:mb-5 sm:h-12 sm:w-12 transition-transform duration-300 group-hover:-rotate-6 group-hover:scale-110 motion-reduce:transition-none">
+            <Icon :name="benefit.icon" class="text-xl sm:text-2xl" />
           </UiStack>
 
-          <UiHeading :level="3" size="bare" class="relative mb-2 font-display text-lg font-bold text-rd-text">{{ benefit.title }}</UiHeading>
+          <UiHeading :level="3" size="bare" class="relative mb-2 break-words font-display text-base font-bold sm:text-lg text-rd-text">{{ benefit.title }}</UiHeading>
           <UiText size="sm" tone="inherit" class="relative leading-relaxed text-rd-muted">{{ benefit.description }}</UiText>
 
           <UiDecor class="bottom-0 left-0 h-0.5 w-0 bg-[image:var(--rd-grad)] transition-all duration-500 group-hover:w-full" />
@@ -36,7 +36,7 @@
       </UiGrid>
 
       <!-- Reassurances -->
-      <UiGrid cols="1" gap="lg" class="md:grid-cols-3">
+      <UiGrid cols="1" gap="md" class="sm:gap-6 md:grid-cols-3">
         <UiCard
           v-for="(item, index) in reassurances"
           :key="item.key"

@@ -21,7 +21,7 @@
       v-else-if="!store.services.length"
       align="center"
       gap="sm"
-      class="rd-card rd-gradient-border px-6 py-10 text-center"
+      class="rd-card rd-gradient-border px-4 py-8 sm:px-6 sm:py-10 text-center"
       data-testid="dashboard-services-empty"
     >
       <UiBlock as="span" class="rd-float grid h-14 w-14 place-items-center rounded-2xl bg-gradient-brand text-on-brand shadow-[var(--rd-glow)]" aria-hidden="true">

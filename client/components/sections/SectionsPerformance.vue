@@ -20,7 +20,7 @@
           >
             <UiStack align="center" gap="sm">
               <ClassicIconTile :icon="STAT_ICONS[stat.key]" class="!h-14 !w-14 !rounded-2xl transition-transform duration-300 group-hover:scale-110" />
-              <UiText :as="UiTextTag.P" tone="inherit" size="inherit" weight="bold" class="rd-grad-text font-display text-4xl tracking-tight md:text-5xl" :data-testid="`performance-value-${stat.key}`">
+              <UiText :as="UiTextTag.P" tone="inherit" size="inherit" weight="bold" class="rd-grad-text font-display text-xl tracking-tight sm:text-4xl md:text-5xl" :data-testid="`performance-value-${stat.key}`">
                 <MarketingFigure :value="stat.value" />
               </UiText>
               <UiText tone="inherit" size="sm" class="text-rd-muted">{{ $t(`hostingSections.performance.stats.${stat.key}`) }}</UiText>

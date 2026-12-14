@@ -45,7 +45,7 @@
           type="button"
           role="menuitem"
           :data-testid="`currency-option-${option.code}`"
-          class="w-full flex items-center gap-3 px-4 py-2.5 text-sm transition-colors duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-rd-accent/40"
+          class="w-full flex min-h-11 items-center gap-3 px-4 py-2.5 text-sm transition-colors duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-rd-accent/40"
           :class="option.code === currentCode
             ? 'bg-rd-accent-soft text-rd-accent font-medium'
             : 'text-rd-muted hover:bg-rd-surface-2 hover:text-rd-text'"
@@ -149,7 +149,7 @@ const visible = computed(() => {
 /** Class list of the trigger chip. */
 const triggerClasses = computed(() => [
   'flex',
-  props.triggerClass ?? `items-center gap-2 px-3 py-2 rounded-[var(--rd-r)] ${PICKER_TRIGGER}`,
+  props.triggerClass ?? `min-h-11 items-center gap-2 px-3 py-2 sm:min-h-0 rounded-[var(--rd-r)] ${PICKER_TRIGGER}`,
   FOCUS_RING,
 ].join(' '))
 

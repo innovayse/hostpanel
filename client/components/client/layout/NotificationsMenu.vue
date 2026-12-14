@@ -1,5 +1,5 @@
 <template>
-  <UiPopover v-model="open" panel-class="w-[320px]">
+  <UiPopover v-model="open" panel-class="w-full sm:w-[320px]">
     <template #trigger="{ toggle }">
       <UiIconButton
         :icon="Bell"
@@ -22,7 +22,7 @@
     </template>
 
     <template #default="{ close }">
-      <UiText :as="UiTextTag.P" size="inherit" tone="inherit" weight="semibold" class="px-2 pb-2 pt-1 text-xs uppercase tracking-[0.06em] text-rd-faint">{{ $t('rdShell.topbar.notifications') }}</UiText>
+      <UiText :as="UiTextTag.P" size="inherit" tone="inherit" weight="semibold" class="px-2 pb-2 pt-1 text-xs uppercase tracking-normal sm:tracking-[0.06em] text-rd-faint">{{ $t('rdShell.topbar.notifications') }}</UiText>
       <UiBlock v-if="!items.length" class="flex flex-col items-center gap-2 px-3 py-6 text-center" data-testid="client-notifications-empty">
         <UiBlock as="span" class="grid h-10 w-10 place-items-center rounded-full bg-rd-ok/12 text-rd-ok" aria-hidden="true">
           <CheckCheck :size="18" :stroke-width="2" />
@@ -38,7 +38,7 @@
         :data-testid="`client-notification-${item.key}`"
         @click="close"
       >
-        <UiBlock as="span" class="grid h-9 w-9 shrink-0 place-items-center rounded-lg" :class="item.toneClass" aria-hidden="true">
+        <UiBlock as="span" class="grid h-10 w-10 shrink-0 place-items-center rounded-lg" :class="item.toneClass" aria-hidden="true">
           <component :is="item.icon" :size="16" :stroke-width="2" />
         </UiBlock>
         <UiBlock as="span" class="min-w-0 flex-1 font-medium">{{ item.label }}</UiBlock>

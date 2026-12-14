@@ -12,10 +12,10 @@
     <!-- Top band: one line of copy and the two ways in, on a frosted panel. -->
     <UiStack gap="none" data-testid="footer-cta">
       <UiContainer class="w-full pt-12">
-        <UiStack gap="md" align="start" class="rd-glass-card rounded-2xl p-6 shadow-[var(--rd-shadow-2)] md:flex-row md:items-center md:justify-between md:p-8">
+        <UiStack gap="md" align="start" class="rd-glass-card rounded-2xl p-4 shadow-[var(--rd-shadow-2)] md:flex-row md:items-center md:justify-between sm:p-6 md:p-8">
           <UiStack gap="xs" class="min-w-0">
             <UiText :as="UiTextTag.Span" size="inherit" tone="inherit" class="rd-eyebrow">{{ $t('rdHome.footer.eyebrow') }}</UiText>
-            <UiHeading :level="UiHeadingLevel.H2" size="bare" class="font-display text-2xl font-bold tracking-tight text-rd-text">
+            <UiHeading :level="UiHeadingLevel.H2" size="bare" class="font-display text-lg font-bold sm:text-2xl tracking-tight text-rd-text">
               {{ $t('footer.cta.title') }}
             </UiHeading>
             <UiText tone="inherit" size="sm" class="text-rd-muted">

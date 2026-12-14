@@ -5,7 +5,7 @@
         <UiTile size="xl" class="rd-float bg-on-brand/15 text-on-brand backdrop-blur">
           <MessageCircle :size="24" :stroke-width="2" />
         </UiTile>
-        <UiHeading :level="2" size="bare" class="text-2xl font-bold text-on-brand sm:text-3xl">
+        <UiHeading :level="2" size="bare" class="text-lg font-bold text-on-brand break-words sm:text-3xl">
           {{ title }}
         </UiHeading>
         <UiText tone="inherit" class="max-w-[75ch] text-on-brand/80">

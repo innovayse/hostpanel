@@ -20,7 +20,7 @@
             :data-testid="`project-placeholder-${project.id}`"
             class="h-44 w-full bg-nova-brand text-nova-on-brand"
           />
-          <UiStack gap="sm" class="flex-1 p-6">
+          <UiStack gap="sm" class="flex-1 p-4 sm:p-6">
             <UiHeading :level="3" size="bare" class="text-lg font-bold text-nova-ink">{{ project.title }}</UiHeading>
             <UiText v-if="project.summary" size="sm" tone="inherit" class="text-nova-muted">{{ project.summary }}</UiText>
             <UiLink

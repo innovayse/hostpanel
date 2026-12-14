@@ -10,7 +10,7 @@
           </UiBlock>
           <UiStack gap="none" class="min-w-0">
             <UiBlock as="span" class="text-xs font-semibold uppercase tracking-wider text-rd-accent-ink">{{ $t('rdPages.account.eyebrow') }}</UiBlock>
-            <UiHeading :level="1" :size="UiHeadingSize.Bare" class="break-words font-display text-2xl font-bold tracking-tight text-rd-text sm:text-3xl">{{ $t('client.account.title') }}</UiHeading>
+            <UiHeading :level="1" :size="UiHeadingSize.Bare" class="break-words font-display text-xl font-bold tracking-tight text-rd-text sm:text-3xl">{{ $t('client.account.title') }}</UiHeading>
             <UiText tone="muted" size="sm" class="truncate">{{ displayName || $t('client.account.subtitle') }}</UiText>
           </UiStack>
         </UiStack>

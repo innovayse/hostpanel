@@ -9,7 +9,7 @@
     <UiDecor class="rd-float right-1/4 top-1/3 h-72 w-72 rounded-full bg-rd-accent-soft blur-3xl" />
 
     <UiContainer class="relative z-10 w-full">
-      <MarketingSectionHeader class="mb-12" :badge="$t('products.comparison.title')" :subtitle="$t('products.comparison.subtitle')">
+      <MarketingSectionHeader class="mb-8 sm:mb-12" :badge="$t('products.comparison.title')" :subtitle="$t('products.comparison.subtitle')">
         <template #title>
           <i18n-t keypath="products.comparison.headline" tag="span">
             <template #perfectMatch>
@@ -56,7 +56,7 @@
                     class="rd-btn-brand inline-block rounded-full px-2.5 py-0.5 normal-case tracking-normal"
                     :data-testid="`comparison-popular-${plan.id}`"
                   >{{ $t('products.comparison.headers.popular') }}</UiText>
-                  <UiText v-if="plan.price" :as="UiTextTag.Span" size="inherit" weight="bold" tone="inherit" class="font-display text-2xl normal-case tracking-tight text-rd-text" :class="plan.isFeatured ? 'rd-grad-text' : ''" :data-testid="`comparison-price-${plan.id}`">{{ plan.price }}</UiText>
+                  <UiText v-if="plan.price" :as="UiTextTag.Span" size="inherit" weight="bold" tone="inherit" class="font-display text-xl normal-case tracking-tight text-rd-text sm:text-2xl" :class="plan.isFeatured ? 'rd-grad-text' : ''" :data-testid="`comparison-price-${plan.id}`">{{ plan.price }}</UiText>
                   <UiText v-if="plan.price" :as="UiTextTag.Span" size="xs" tone="inherit" class="normal-case tracking-normal text-rd-muted">{{ $t(`products.pricing.cycles.${PRICING_CYCLE_I18N_KEY[plan.billingCycle]}`) }}</UiText>
                 </UiLink>
               </UiTableTh>

@@ -27,7 +27,7 @@
       class="flex items-start gap-3 rounded-xl px-3 py-2.5"
       :data-testid="`dashboard-news-${announcement.id}`"
     >
-      <UiBlock as="span" class="grid h-8 w-8 shrink-0 place-items-center rounded-[9px] bg-rd-accent-soft text-rd-accent" aria-hidden="true">
+      <UiBlock as="span" class="grid h-10 w-10 shrink-0 place-items-center rounded-[9px] bg-rd-accent-soft text-rd-accent" aria-hidden="true">
         <Megaphone :size="15" :stroke-width="2" />
       </UiBlock>
       <UiBlock as="span" class="min-w-0">

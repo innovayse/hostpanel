@@ -29,7 +29,7 @@
 
         <UiHeading
           :level="2"
-          class="mb-2 text-3xl font-bold leading-tight tracking-tight sm:mb-4 sm:text-4xl xl:text-5xl animate-reveal-up motion-reduce:animate-none"
+          class="mb-2 break-words text-xl font-bold leading-tight tracking-tight sm:mb-4 sm:text-4xl xl:text-5xl animate-reveal-up motion-reduce:animate-none"
           :class="revealDelay(400)"
         >
           {{ item.name }}

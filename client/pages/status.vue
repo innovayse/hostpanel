@@ -59,7 +59,7 @@
             <UiScrollReveal :step="1">
               <UiCard tone="bare" class="rd-card rd-lift h-full">
                 <UiText :as="UiTextTag.Span" size="inherit" tone="inherit" class="rd-eyebrow">{{ t('rdHome.status.componentsCount') }}</UiText>
-                <UiText size="inherit" tone="inherit" weight="bold" class="mt-2 font-display text-4xl tracking-tight text-rd-text">
+                <UiText size="inherit" tone="inherit" weight="bold" class="mt-2 font-display text-3xl tracking-tight sm:text-4xl text-rd-text">
                   <UiCountUp :value="componentCount" />
                 </UiText>
               </UiCard>
@@ -68,7 +68,7 @@
               <UiCard tone="bare" class="rd-card rd-lift h-full">
                 <UiText :as="UiTextTag.Span" size="inherit" tone="inherit" class="rd-eyebrow">{{ t('rdHome.status.incidentsOpen') }}</UiText>
                 <UiStack direction="row" align="center" gap="sm" class="mt-2">
-                  <UiText size="inherit" tone="inherit" weight="bold" class="font-display text-4xl tracking-tight text-rd-text">
+                  <UiText size="inherit" tone="inherit" weight="bold" class="font-display text-3xl tracking-tight sm:text-4xl text-rd-text">
                     <UiCountUp :value="overview.activeIncidents.length" />
                   </UiText>
                   <UiText
@@ -85,7 +85,7 @@
 
           <!-- Active incidents -->
           <UiStack v-if="overview.activeIncidents.length" gap="md" data-testid="status-active-incidents">
-            <UiHeading :level="2" size="bare" class="font-display text-2xl font-bold tracking-tight text-rd-text">
+            <UiHeading :level="2" size="bare" class="font-display text-xl font-bold tracking-tight text-rd-text sm:text-2xl">
               {{ t('status.activeIncidents') }}
             </UiHeading>
             <UiScrollReveal v-for="(incident, index) in overview.activeIncidents" :key="incident.id" :step="index">
@@ -96,7 +96,7 @@
           <!-- Components with their uptime -->
           <UiStack gap="md" data-testid="status-components">
             <UiStack direction="row" align="center" justify="between" gap="sm" wrap>
-              <UiHeading :level="2" size="bare" class="font-display text-2xl font-bold tracking-tight text-rd-text">
+              <UiHeading :level="2" size="bare" class="font-display text-xl font-bold tracking-tight text-rd-text sm:text-2xl">
                 {{ t('status.components') }}
               </UiHeading>
               <UiSegmentedControl
@@ -190,7 +190,7 @@
 
         <!-- Incident history -->
         <UiStack gap="md" data-testid="status-history">
-          <UiHeading :level="2" size="bare" class="font-display text-2xl font-bold tracking-tight text-rd-text">
+          <UiHeading :level="2" size="bare" class="font-display text-xl font-bold tracking-tight text-rd-text sm:text-2xl">
             {{ t('status.history') }}
           </UiHeading>
           <UiAlert v-if="incidentsError" variant="error" data-testid="status-history-error">

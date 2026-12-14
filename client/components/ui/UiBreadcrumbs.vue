@@ -66,7 +66,7 @@ withDefaults(defineProps<Props>(), {
 })
 
 /** Look of a step that is a link: hover colour, transition and the shared focus ring. */
-const LINK_CLASSES = `rounded-[var(--rd-r-sm)] transition-colors hover:text-rd-accent ${FOCUS_RING}`
+const LINK_CLASSES = `inline-flex min-h-11 items-center sm:min-h-0 rounded-[var(--rd-r-sm)] transition-colors hover:text-rd-accent ${FOCUS_RING}`
 
 /** Localised path builder from the i18n module. */
 const localePath = useLocalePath()

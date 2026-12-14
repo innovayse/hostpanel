@@ -53,7 +53,7 @@ const VARIANT_CLASSES: Record<UiFooterLinkVariant, string> = {
 }
 
 /** Shared layout, transition and keyboard focus ring. */
-const BASE_CLASSES = 'relative inline-flex w-fit items-center rounded-sm transition-colors duration-300 focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-offset-transparent'
+const BASE_CLASSES = 'relative inline-flex w-fit max-sm:min-h-11 items-center rounded-sm transition-colors duration-300 focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-offset-transparent'
 
 /** The underline: a hairline under the text that scales in from the left. */
 const UNDERLINE_CLASSES = 'after:absolute after:-bottom-0.5 after:left-0 after:h-px after:w-full after:origin-left after:scale-x-0 after:bg-current after:transition-transform after:duration-300 hover:after:scale-x-100 focus-visible:after:scale-x-100'

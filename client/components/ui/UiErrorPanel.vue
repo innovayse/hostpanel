@@ -15,7 +15,7 @@
         :data-testid="testid ? `${testid}-retry` : undefined"
         @click="emit('retry')"
       >
-        <RefreshCw :size="14" :stroke-width="2" class="mr-1.5" />
+        <RefreshCw :size="16" :stroke-width="2" class="mr-1.5" />
         {{ $t('common.retry') }}
       </UiButton>
     </div>

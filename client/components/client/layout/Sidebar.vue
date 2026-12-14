@@ -40,7 +40,7 @@
             size="inherit"
             tone="inherit"
             weight="semibold"
-            class="px-3 pb-1 pt-2 text-[11px] uppercase tracking-[0.07em] text-rd-faint transition-opacity duration-200"
+            class="px-3 pb-1 pt-2 text-xs uppercase tracking-normal sm:text-[11px] sm:tracking-[0.07em] text-rd-faint transition-opacity duration-200"
             :class="collapsed ? 'lg:h-px lg:overflow-hidden lg:p-0 lg:opacity-0' : ''"
           >
             {{ group.title }}

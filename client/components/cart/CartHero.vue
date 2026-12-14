@@ -5,7 +5,7 @@
     :trust="false"
     testid="cart-hero"
   >
-    <UiText size="inherit" tone="inherit" class="-mt-4 mb-6 text-rd-muted">{{ $t('cart.subtitle') }}</UiText>
+    <UiText size="inherit" tone="inherit" class="-mt-4 mb-6 text-rd-muted max-sm:text-sm">{{ $t('cart.subtitle') }}</UiText>
     <CheckoutOrderSteps :current="0" class="max-w-xl" />
   </CatalogRdHero>
 </template>

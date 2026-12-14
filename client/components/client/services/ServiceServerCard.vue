@@ -54,7 +54,7 @@
 
       <UiBlock v-if="hostingInfo.ssl" class="border-t border-rd-line px-5 py-4" data-testid="service-ssl">
         <UiBlock class="mb-3 flex items-center gap-2.5">
-          <UiBlock as="span" :class="['grid h-8 w-8 place-items-center rounded-control', hostingInfo.ssl.valid ? 'bg-rd-ok/12 text-rd-ok' : 'bg-rd-bad/12 text-rd-bad']">
+          <UiBlock as="span" :class="['grid h-10 w-10 place-items-center rounded-control', hostingInfo.ssl.valid ? 'bg-rd-ok/12 text-rd-ok' : 'bg-rd-bad/12 text-rd-bad']">
             <ShieldCheck v-if="hostingInfo.ssl.valid" :size="16" :stroke-width="2" />
             <ShieldX v-else :size="16" :stroke-width="2" />
           </UiBlock>

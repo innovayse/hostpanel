@@ -8,7 +8,7 @@
     data-testid="bundle-summary-discount"
   >
     <UiStack direction="row" align="center" gap="xs" class="min-w-0">
-      <UiText :as="UiTextTag.Span" size="sm" tone="inherit" truncate class="text-rd-muted">{{ $t('bundles.summary.discount', { name }) }}</UiText>
+      <UiText :as="UiTextTag.Span" size="sm" tone="inherit" class="min-w-0 break-words text-rd-muted">{{ $t('bundles.summary.discount', { name }) }}</UiText>
       <UiBadge size="sm" rounded data-testid="bundle-summary-offer">{{ offer }}</UiBadge>
     </UiStack>
     <UiText :as="UiTextTag.Span" size="sm" tone="inherit" class="whitespace-nowrap text-rd-text" data-testid="bundle-summary-amount">-{{ discount }}</UiText>

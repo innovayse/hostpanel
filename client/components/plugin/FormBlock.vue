@@ -1,5 +1,5 @@
 <template>
-  <UiCard tone="bare" padding="none" class="plugin-form rd-card overflow-hidden p-6 sm:p-8" data-testid="plugin-form">
+  <UiCard tone="bare" padding="none" class="plugin-form rd-card overflow-hidden p-4 sm:p-8" data-testid="plugin-form">
     <UiHeading v-if="block.title" :level="3" size="bare" class="mb-6 font-display text-lg font-semibold tracking-tight text-rd-text" data-testid="plugin-form-heading">{{ block.title }}</UiHeading>
     <UiForm :error="failed ? message : undefined" :success="failed ? undefined : message || undefined" @submit="start">
       <UiBlock :class="['plugin-form-fields grid gap-x-6 gap-y-5', paired ? 'sm:grid-cols-2' : '']">

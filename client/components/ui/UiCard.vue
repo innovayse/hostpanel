@@ -3,7 +3,7 @@
     <slot name="header" />
     <h3
       v-if="title"
-      class="text-sm font-semibold text-rd-faint uppercase tracking-wider mb-5"
+      class="text-sm font-semibold text-rd-faint uppercase tracking-normal sm:tracking-wider mb-4 sm:mb-5"
     >
       {{ title }}
     </h3>

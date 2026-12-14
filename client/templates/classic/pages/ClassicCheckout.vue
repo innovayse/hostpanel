@@ -34,7 +34,7 @@
           <!-- Left column: steps -->
           <UiStack gap="lg" class="lg:col-span-7">
             <!-- Account section -->
-            <UiCard padding="none" tone="bare" class="rd-card rd-rise p-6 md:p-8" data-testid="checkout-account">
+            <UiCard padding="none" tone="bare" class="rd-card rd-rise p-4 sm:p-6 md:p-8" data-testid="checkout-account">
               <UiStack direction="row" align="center" gap="md" class="mb-6">
                 <UiBlock as="span" class="relative grid h-11 w-11 shrink-0 place-items-center rounded-xl" :class="isLoggedIn ? 'bg-rd-ok text-on-brand' : 'rd-btn-brand'">
                   <Check v-if="isLoggedIn" :size="20" :stroke-width="3" class="rd-pop" />
@@ -141,7 +141,7 @@
             <CheckoutDomainFields />
 
             <!-- Payment method section -->
-            <UiCard padding="none" tone="bare" class="rd-card rd-rise p-6 [animation-delay:120ms] md:p-8" data-testid="checkout-payment">
+            <UiCard padding="none" tone="bare" class="rd-card rd-rise p-4 sm:p-6 [animation-delay:120ms] md:p-8" data-testid="checkout-payment">
               <UiStack direction="row" align="center" gap="md" class="mb-6">
                 <UiBlock as="span" class="grid h-11 w-11 shrink-0 place-items-center rounded-xl transition-all duration-500" :class="selectedMethod ? 'bg-rd-ok text-on-brand' : 'bg-rd-accent-soft text-rd-accent'">
                   <Check v-if="selectedMethod" :size="20" :stroke-width="3" class="rd-pop" />
@@ -162,7 +162,7 @@
                 <UiBlock v-for="i in 3" :key="i" as="span" class="rd-shimmer block h-16 !rounded-xl" />
               </UiGrid>
 
-              <UiText v-else-if="!paymentMethods.length" tone="subtle" class="rounded-xl border border-dashed border-rd-line p-6 text-center" data-testid="checkout-no-methods">
+              <UiText v-else-if="!paymentMethods.length" tone="subtle" class="rounded-xl border border-dashed border-rd-line p-4 sm:p-6 text-center" data-testid="checkout-no-methods">
                 {{ $t('checkout.noPaymentMethods') }}
               </UiText>
 
@@ -199,7 +199,7 @@
             <UiCard
               padding="none"
               tone="bare"
-              class="rd-card rd-rise relative overflow-hidden p-6 shadow-[var(--rd-shadow-3)] [animation-delay:200ms] md:p-8"
+              class="rd-card rd-rise relative overflow-hidden p-4 sm:p-6 shadow-[var(--rd-shadow-3)] [animation-delay:200ms] md:p-8"
               data-testid="checkout-summary"
             >
               <UiBlock as="span" class="pointer-events-none absolute inset-x-0 top-0 h-1 bg-[image:var(--rd-grad)]" aria-hidden="true" data-testid="checkout-summary-rule" />
@@ -243,7 +243,7 @@
 
               <UiStack direction="row" align="center" justify="between" gap="none" class="mb-6">
                 <UiText tone="inherit" weight="medium" class="text-rd-muted">{{ $t('cart.total') }}</UiText>
-                <UiText :as="UiTextTag.Span" tone="inherit" weight="bold" class="rd-grad-text font-display text-3xl tabular-nums" data-testid="checkout-total">{{ totalLabel }}</UiText>
+                <UiText :as="UiTextTag.Span" tone="inherit" weight="bold" class="rd-grad-text font-display text-xl tabular-nums sm:text-3xl" data-testid="checkout-total">{{ totalLabel }}</UiText>
               </UiStack>
 
               <!-- Error box -->

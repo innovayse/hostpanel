@@ -3,7 +3,7 @@
     <UiBlock as="span" class="rd-grid-bg" aria-hidden="true" />
     <UiBlock
 as="span"
-      class="pointer-events-none absolute left-1/2 top-1/3 h-[420px] w-[420px] -translate-x-1/2 -translate-y-1/2 rounded-full blur-3xl transition-colors duration-700"
+      class="pointer-events-none absolute left-1/2 top-1/3 h-[420px] w-full max-w-[420px] -translate-x-1/2 -translate-y-1/2 rounded-full blur-3xl transition-colors duration-700"
       :class="glowClass"
       aria-hidden="true"
     />

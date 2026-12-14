@@ -1,5 +1,5 @@
 <template>
-  <UiPopover v-model="open" panel-class="w-[280px]">
+  <UiPopover v-model="open" panel-class="w-full sm:w-[280px]">
     <template #trigger="{ toggle }">
       <UiButton
         variant="ghost"

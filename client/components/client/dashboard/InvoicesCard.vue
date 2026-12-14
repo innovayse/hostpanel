@@ -28,7 +28,7 @@
       <UiBlock as="span" class="flex min-w-0 items-center gap-3">
         <UiBlock
 as="span"
-          class="grid h-8 w-8 shrink-0 place-items-center rounded-[9px] transition-transform duration-200 group-hover:scale-110"
+          class="grid h-10 w-10 shrink-0 place-items-center rounded-[9px] transition-transform duration-200 group-hover:scale-110"
           :class="isInvoiceOutstanding(invoice) ? 'bg-rd-warn/12 text-rd-warn' : 'bg-rd-ok/12 text-rd-ok'"
           aria-hidden="true"
         >

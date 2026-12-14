@@ -19,7 +19,7 @@
           <UiStack gap="sm">
             <UiStack direction="row" align="center" justify="between" gap="sm">
               <ClassicIconTile :icon="step.icon" />
-              <UiText :as="UiTextTag.Span" tone="inherit" weight="bold" class="text-3xl tabular-nums rd-grad-text">{{ String(step.order).padStart(2, '0') }}</UiText>
+              <UiText :as="UiTextTag.Span" tone="inherit" weight="bold" class="text-xl tabular-nums sm:text-3xl rd-grad-text">{{ String(step.order).padStart(2, '0') }}</UiText>
             </UiStack>
             <UiHeading :level="3" size="bare" class="text-lg font-semibold text-rd-text">{{ step.title }}</UiHeading>
             <UiText tone="inherit" size="sm" class="leading-relaxed text-rd-muted">{{ step.description }}</UiText>

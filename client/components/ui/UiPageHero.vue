@@ -30,7 +30,7 @@
         <UiHeading
           :level="1"
           size="display"
-          class="mb-6 break-words [.tpl-classic_&]:mb-3 [.tpl-classic_&]:text-3xl [.tpl-classic_&]:font-semibold [.tpl-classic_&]:text-rd-text md:[.tpl-classic_&]:text-4xl"
+          class="mb-6 break-words [.tpl-classic_&]:mb-3 [.tpl-classic_&]:text-xl sm:[.tpl-classic_&]:text-3xl [.tpl-classic_&]:font-semibold [.tpl-classic_&]:text-rd-text md:[.tpl-classic_&]:text-4xl"
           data-testid="ui-page-hero-title"
         >
           {{ title }}

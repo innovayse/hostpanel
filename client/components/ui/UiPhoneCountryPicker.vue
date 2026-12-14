@@ -50,7 +50,7 @@
           :aria-controls="listId"
           :aria-activedescendant="activeOptionId"
           data-testid="phone-country-search"
-          class="min-h-11 w-full sm:min-h-9 rounded-[var(--rd-r-sm)] border border-rd-line bg-rd-surface-2 py-1.5 pl-9 pr-3 text-sm text-rd-text placeholder:text-rd-faint focus:border-rd-accent-edge focus:outline-none focus:ring-2 focus:ring-rd-accent/40"
+          class="min-h-11 w-full sm:min-h-9 rounded-[var(--rd-r-sm)] border border-rd-line bg-rd-surface-2 py-1.5 pl-9 pr-3 text-base text-rd-text sm:text-sm placeholder:text-rd-faint focus:border-rd-accent-edge focus:outline-none focus:ring-2 focus:ring-rd-accent/40"
           @keydown.arrow-down.prevent="move(1)"
           @keydown.arrow-up.prevent="move(-1)"
           @keydown.enter.prevent="chooseActive"

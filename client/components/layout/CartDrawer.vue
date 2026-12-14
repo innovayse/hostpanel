@@ -105,7 +105,7 @@
           </UiButton>
         </UiStack>
 
-        <UiText size="xs" tone="subtle" class="flex items-center justify-center gap-1.5 pt-2 uppercase tracking-widest text-[10px]">
+        <UiText size="xs" tone="subtle" class="flex items-center justify-center gap-1.5 pt-2 uppercase tracking-normal text-[11px] sm:tracking-widest">
           <Lock :size="10" />
           {{ $t('cart.secureCheckout') }}
         </UiText>

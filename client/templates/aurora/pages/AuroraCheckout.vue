@@ -246,7 +246,7 @@
                         <UiTile size="lg" :icon="Server" class="bg-acbg text-ac1" />
                         <UiStack gap="none" class="min-w-0">
                           <UiText :as="UiTextTag.Span" size="sm" tone="inherit" weight="bold" truncate class="text-tx">{{ item.name }}</UiText>
-                          <UiText :as="UiTextTag.Span" size="inherit" tone="inherit" weight="bold" class="mt-0.5 text-[10px] uppercase tracking-widest text-ac1">
+                          <UiText :as="UiTextTag.Span" size="inherit" tone="inherit" weight="bold" class="mt-0.5 text-xs uppercase tracking-normal sm:text-[10px] sm:tracking-widest text-ac1">
                             {{ item.cycleLabel }}
                           </UiText>
                         </UiStack>
@@ -267,7 +267,7 @@
                     size="inherit"
                     tone="inherit"
                     weight="bold"
-                    class="text-3xl -tracking-[0.02em] text-tx"
+                    class="text-xl sm:text-3xl -tracking-[0.02em] text-tx"
                     data-testid="checkout-total"
                   >
                     {{ totalLabel }}

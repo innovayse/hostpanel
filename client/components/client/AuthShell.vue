@@ -56,7 +56,7 @@
       <UiStack gap="none" class="w-full max-w-md">
         <UiStack align="center" gap="none" class="rd-rise mb-8 text-center">
           <ClientAuthLogo v-if="showLogo" />
-          <UiHeading v-if="title" :level="1" size="bare" class="font-display text-3xl font-bold tracking-tight text-rd-text" data-testid="auth-shell-title">{{ title }}</UiHeading>
+          <UiHeading v-if="title" :level="1" size="bare" class="font-display text-xl font-bold break-words sm:text-3xl tracking-tight text-rd-text" data-testid="auth-shell-title">{{ title }}</UiHeading>
           <UiText v-if="subtitle" tone="inherit" size="sm" class="mt-2 text-rd-muted" data-testid="auth-shell-subtitle">{{ subtitle }}</UiText>
         </UiStack>
 

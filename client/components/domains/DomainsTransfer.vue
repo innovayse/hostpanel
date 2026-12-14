@@ -16,14 +16,7 @@
           <ChevronRight :size="14" :stroke-width="2" class="text-rd-faint" />
           <UiText :as="UiTextTag.Span" size="inherit" tone="inherit" class="text-rd-text">{{ $t('domains.tabTransfer') }}</UiText>
         </UiStack>
-        <UiStack direction="row" gap="xs" class="rounded-full border border-rd-line bg-rd-surface-2 p-1 max-sm:grid max-sm:w-full max-sm:grid-cols-2 max-sm:gap-2">
-          <UiButton variant="bare" size="sm" pill icon="mdi:web" class="justify-center px-4 text-rd-muted hover:text-rd-text" :to="localePath(SITE_DOMAINS_PATH)" data-testid="domains-tab-register">
-            {{ $t('domains.tabRegister') }}
-          </UiButton>
-          <UiButton variant="bare" size="sm" pill icon="mdi:swap-horizontal" class="rd-btn-brand justify-center px-4" aria-current="page" data-testid="domains-tab-transfer">
-            {{ $t('domains.tabTransfer') }}
-          </UiButton>
-        </UiStack>
+        <DomainsModeTabs active="transfer" />
       </UiStack>
     </CatalogRdHero>
 
@@ -137,6 +130,7 @@
  * what a transfer request does.
  */
 import { ArrowLeftRight, ChevronRight, Globe, Lock } from 'lucide-vue-next'
+import DomainsModeTabs from '~/components/domains/DomainsModeTabs.vue'
 import CatalogRdHero from '~/components/catalog/RdHero.vue'
 import { SITE_DOMAINS_PATH } from '~/constants/siteRoutes'
 import { revealDelay } from '~/utils/reveal'

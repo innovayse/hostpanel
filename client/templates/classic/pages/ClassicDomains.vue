@@ -11,16 +11,7 @@
       <UiStack gap="none" class="w-full min-w-0 lg:w-3/4">
         <UiBlock as="span" class="sr-only" data-testid="classic-domains-title">{{ $t('domains.title') }} <UiBlock as="span" class="text-rd-accent">{{ $t('domains.titleHighlight') }}</UiBlock></UiBlock>
         <!-- Tab switcher -->
-        <UiStack direction="row" gap="sm" class="mb-4 max-sm:grid max-sm:grid-cols-2">
-          <UiButton variant="bare" size="sm" class="rd-btn-brand rounded-full px-4 max-sm:w-full max-sm:justify-center" data-testid="classic-domains-tab-register">
-            <Globe :size="14" :stroke-width="2" class="mr-2" />
-            {{ $t('domains.tabRegister') }}
-          </UiButton>
-          <UiButton variant="bare" size="sm" class="rd-chip max-sm:w-full max-sm:justify-center" :to="localePath(SITE_DOMAINS_TRANSFER_PATH)" data-testid="classic-domains-tab-transfer">
-            <ArrowLeftRight :size="14" :stroke-width="2" />
-            {{ $t('domains.tabTransfer') }}
-          </UiButton>
-        </UiStack>
+        <DomainsModeTabs active="register" testid-prefix="classic-domains-tab" class="mb-4" />
 
         <UiCard tone="bare" padding="sm" class="rd-glass-card shadow-[var(--rd-shadow-3)] transition-shadow focus-within:shadow-[var(--rd-glow)] max-sm:border-0 max-sm:bg-transparent max-sm:p-0 max-sm:shadow-none max-sm:focus-within:shadow-none">
           <UiSearchBar
@@ -341,6 +332,7 @@ as="span"
 import { DOMAIN_SEARCH_QUERY_PARAM } from '~/constants/domainSearchQuery'
 import CatalogRdHero from '~/components/catalog/RdHero.vue'
 import { Globe, CheckCircle, XCircle, ArrowLeftRight, Server, ArrowRight, AlertCircle } from 'lucide-vue-next'
+import DomainsModeTabs from '~/components/domains/DomainsModeTabs.vue'
 import { usePayerAsyncData } from '~/composables/usePayerAsyncData'
 import { useCartStore } from '~/stores/cart'
 import { useCurrencyStore } from '~/stores/currency'

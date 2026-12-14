@@ -29,6 +29,7 @@ Upgrade notes, read before upgrading:
 ### Fixed
 
 - Phones: every table (invoices, credit notes, credit history, tickets, services, domains, emails, users and the rest) shows each row as a card: the first column as the title, a status badge top right, the other columns as "label: value" lines and the row actions in the footer. `UiTable` does it for every table (`phoneCards`, on by default; a cell can set its role with `phone` and its label with `label`); the services rows view moved onto `UiTable`.
+- Domains: the domain search and the transfer page share one register / transfer switch (`DomainsModeTabs`), so both look the same. Phone table cards no longer fail when a table has no header row section in the DOM.
 - Phones: card header actions ("View all", "Add funds") and the dashboard domain search have 44px targets; cards use tighter padding on phones (`p-4`, growing at `sm` and `lg`); dialog footers stack their buttons full width; icon buttons draw 16/18/20px icons per size; icon tiles grow to 44px from `sm`.
 - Row action menus (for example the "…" menu on an invoice) were cut off by the table that holds them. `UiPopover` now draws its panel over the page, next to the trigger, and opens upward when there is no room below.
 - Scrollbars no longer show the arrow buttons that Chromium 121+ draws at their ends.

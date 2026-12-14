@@ -124,9 +124,10 @@ let observer: MutationObserver | null = null
  */
 const headerLabels = (table: HTMLTableElement): string[] => {
   const labels: string[] = []
-  const headerRow = table.tHead?.rows[table.tHead.rows.length - 1]
-  for (const th of Array.from(headerRow?.cells ?? [])) {
-    for (let span = 0; span < th.colSpan; span++) {
+  const headerRows = table.querySelectorAll<HTMLTableRowElement>(':scope > thead > tr')
+  const headerRow = headerRows[headerRows.length - 1]
+  for (const th of Array.from(headerRow?.querySelectorAll<HTMLTableCellElement>(':scope > th, :scope > td') ?? [])) {
+    for (let span = 0; span < (th.colSpan || 1); span++) {
       labels.push(th.dataset.actions === undefined ? (th.textContent?.trim() ?? '') : '')
     }
   }
@@ -171,31 +172,30 @@ const labelCells = (): void => {
     return
   }
   const labels = headerLabels(table)
-  for (const body of Array.from(table.tBodies)) {
-    for (const row of Array.from(body.rows)) {
-      if (row.cells.length < 2) {
-        continue
-      }
-      let column = 0
-      Array.from(row.cells).forEach((cell, index) => {
-        const header = labels[column] ?? ''
-        column += cell.colSpan
-        if (!cell.dataset.phone) {
-          if (index === 0) {
-            cell.dataset.phone = UiTableCellPhone.Title
-          } else if (isLoneBadge(cell)) {
-            cell.dataset.phone = UiTableCellPhone.Badge
-          } else if ((header === '' && labels.length > 0) || (index === row.cells.length - 1 && isControlsOnly(cell))) {
-            cell.dataset.phone = UiTableCellPhone.Actions
-          } else {
-            cell.dataset.phone = UiTableCellPhone.Field
-          }
-        }
-        if (!cell.dataset.label && header) {
-          cell.dataset.label = header
-        }
-      })
+  for (const row of Array.from(table.querySelectorAll<HTMLTableRowElement>(':scope > tbody > tr'))) {
+    const cells = Array.from(row.querySelectorAll<HTMLTableCellElement>(':scope > td, :scope > th'))
+    if (cells.length < 2) {
+      continue
     }
+    let column = 0
+    cells.forEach((cell, index) => {
+      const header = labels[column] ?? ''
+      column += cell.colSpan || 1
+      if (!cell.dataset.phone) {
+        if (index === 0) {
+          cell.dataset.phone = UiTableCellPhone.Title
+        } else if (isLoneBadge(cell)) {
+          cell.dataset.phone = UiTableCellPhone.Badge
+        } else if ((header === '' && labels.length > 0) || (index === cells.length - 1 && isControlsOnly(cell))) {
+          cell.dataset.phone = UiTableCellPhone.Actions
+        } else {
+          cell.dataset.phone = UiTableCellPhone.Field
+        }
+      }
+      if (!cell.dataset.label && header) {
+        cell.dataset.label = header
+      }
+    })
   }
 }
 

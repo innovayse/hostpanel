@@ -143,7 +143,7 @@
                   <UiBlock as="span" class="mb-3 grid h-11 w-11 place-items-center rounded-xl bg-rd-accent-soft text-rd-accent transition-transform duration-300 group-hover:scale-110 group-hover:-rotate-6">
                     <Server :size="20" :stroke-width="2" />
                   </UiBlock>
-                  <UiLink data-testid="classic-hosting-plan-link" :to="localePath(siteHostingPlanPath(planSlug(plan)))" tone="inherit" :underline="false" class="block mb-2">
+                  <UiLink data-testid="classic-hosting-plan-link" :to="localePath(siteHostingPlanPath(planSlug(plan)))" tone="inherit" :underline="false" class="mb-2 flex min-h-11 items-center sm:min-h-0">
                     <UiHeading :level="UiHeadingLevel.H2" size="title" class="font-display !text-xl !font-bold tracking-tight !text-rd-text transition-colors group-hover:!text-rd-accent md:!text-2xl">
                       {{ formatPlanName(plan.name) }}
                     </UiHeading>

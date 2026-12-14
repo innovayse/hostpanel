@@ -102,7 +102,7 @@ const currentLocale = computed(() =>
 /** Class list of the trigger. */
 const triggerClasses = computed(() => [
   'flex',
-  props.triggerClass ?? `items-center gap-2 px-3 py-2 rounded-[var(--rd-r)] ${PICKER_TRIGGER}`,
+  props.triggerClass ?? `min-h-11 items-center gap-2 px-3 py-2 sm:min-h-0 rounded-[var(--rd-r)] ${PICKER_TRIGGER}`,
   isStretched.value ? 'w-full min-h-11' : '',
   FOCUS_RING,
 ].join(' '))

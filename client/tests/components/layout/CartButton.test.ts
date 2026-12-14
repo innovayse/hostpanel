@@ -41,7 +41,7 @@ describe('LayoutCartButton', () => {
 
     const classes = wrapper.find('[data-testid="layout-cart-button"]').classes()
     expect(classes).toContain('sm:h-10')
-    expect(classes).toContain('rounded-[10px]')
+    expect(classes).toContain('rounded-[var(--rd-r)]')
     expect(classes).toContain('border-rd-line-strong')
   })
 

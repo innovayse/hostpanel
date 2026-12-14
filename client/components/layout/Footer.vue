@@ -22,9 +22,9 @@
               {{ $t('footer.cta.text') }}
             </UiText>
           </UiStack>
-          <UiStack direction="row" align="center" gap="sm" class="w-full md:w-auto">
+          <UiStack direction="row" align="center" gap="sm" class="w-full max-sm:flex-col max-sm:items-stretch md:w-auto">
             <SectionsDomainSearch size="md" class="min-w-0 flex-1 sm:min-w-[24rem] md:w-[28rem] md:flex-none" />
-            <UiButton :to="localePath(SITE_PRODUCTS_PATH)" :variant="UiButtonVariant.Bare" size="md" class="rd-btn-brand shrink-0 whitespace-nowrap rounded-xl px-4 font-semibold sm:px-5" data-testid="footer-cta-plans">
+            <UiButton :to="localePath(SITE_PRODUCTS_PATH)" :variant="UiButtonVariant.Bare" size="md" class="rd-btn-brand shrink-0 whitespace-nowrap rounded-xl px-4 font-semibold sm:px-5 max-sm:w-full" data-testid="footer-cta-plans">
               {{ $t('common.getStarted') }}
             </UiButton>
           </UiStack>
@@ -79,7 +79,7 @@
 
     <!-- Bottom row: copyright on the left, pickers and theme on the right. -->
     <UiStack gap="none" class="border-t border-rd-line" data-testid="footer-bottom">
-      <UiContainer class="w-full py-6 sm:py-5">
+      <UiContainer class="w-full py-6 max-sm:pb-24 sm:py-5">
         <UiStack gap="none" align="start" class="gap-3 sm:flex-row sm:items-center sm:justify-between sm:gap-4">
           <UiStack direction="row" wrap align="center" gap="none" class="gap-x-4 gap-y-2">
             <UiText tone="inherit" size="sm" class="text-rd-faint">
@@ -90,7 +90,7 @@
               :to="localePath(SITE_STATUS_PATH)"
               tone="inherit"
               :underline="false"
-              class="rd-chip min-h-[30px] px-3 text-xs"
+              class="rd-chip min-h-11 px-3 text-xs sm:min-h-[30px]"
               testid="footer-status"
             >
               <UiText :as="UiTextTag.Span" size="inherit" tone="inherit" class="rd-live-dot text-rd-ok" aria-hidden="true" />

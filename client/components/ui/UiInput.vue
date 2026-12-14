@@ -153,14 +153,14 @@ const resolvedType = computed(() =>
 )
 
 /** Class list of the password reveal button: muted icon, one hover step, the kit focus ring. */
-const toggleClasses = `absolute right-3 top-1/2 -translate-y-1/2 rounded-[var(--rd-r-sm)] text-rd-faint hover:text-rd-text transition-colors ${FOCUS_RING}`
+const toggleClasses = `absolute right-0 top-1/2 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-[var(--rd-r-sm)] text-rd-faint hover:text-rd-text transition-colors ${FOCUS_RING}`
 
 /** Class list of the `<input>`. */
 const inputClasses = computed(() => {
   // `slots.prefix`, not `$slots` in a prop: the template's `v-if="$slots.prefix"` is right, but
   // the script has to read the same slot through useSlots() or the padding silently disappears.
   const iconPadding = (props.icon || slots.prefix) ? 'pl-10' : ''
-  const rightPadding = (isPassword.value || props.error) ? 'pr-10' : ''
+  const rightPadding = (isPassword.value || props.error) ? 'pr-11' : ''
   return [
     fieldStateClasses({ error: Boolean(props.error), disabled: props.disabled }),
     'placeholder:text-rd-faint',

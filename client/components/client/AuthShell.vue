@@ -12,7 +12,7 @@
     <LayoutDemoBanner class="absolute inset-x-0 top-0 z-20" />
 
     <!-- Brand side (wide screens): the promise of the client area over the deep brand panel. -->
-    <UiStack gap="none" justify="between" class="rd-promo relative z-10 m-4 hidden !rounded-3xl p-10 lg:flex lg:w-5/12 xl:p-14" data-testid="auth-shell-brand">
+    <UiStack gap="none" justify="between" class="rd-promo relative z-10 m-4 hidden overflow-hidden !rounded-3xl p-10 lg:flex lg:w-5/12 xl:p-14" data-testid="auth-shell-brand">
       <UiDecor class="rd-float -right-16 top-24 h-56 w-56 rounded-full rd-glow-light blur-2xl" />
       <UiStack :as="UiStackTag.Span" direction="row" align="center" gap="xs" class="rd-eyebrow !text-on-brand/70">
         <UiBlock as="span" class="rd-live-dot text-on-brand" aria-hidden="true" />

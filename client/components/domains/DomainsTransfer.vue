@@ -10,7 +10,7 @@
       <!-- Breadcrumb and the register / transfer switch -->
       <UiStack direction="row" wrap align="center" justify="between" gap="sm">
         <UiStack direction="row" align="center" gap="xs" class="text-sm">
-          <UiLink :to="localePath(SITE_DOMAINS_PATH)" tone="muted" :underline="false" testid="domains-transfer-crumb">
+          <UiLink :to="localePath(SITE_DOMAINS_PATH)" tone="muted" :underline="false" class="inline-flex min-h-11 items-center sm:min-h-0" testid="domains-transfer-crumb">
             {{ $t('domains.card.name') }}
           </UiLink>
           <ChevronRight :size="14" :stroke-width="2" class="text-rd-faint" />

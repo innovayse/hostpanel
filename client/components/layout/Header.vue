@@ -108,7 +108,7 @@
             variant="bare"
             :href="signInHref"
             :aria-label="t('common.signIn')"
-            :class="[HEADER_CONTROL, 'w-11 justify-center px-0']"
+            :class="[HEADER_CONTROL, 'w-11 justify-center px-0 sm:w-10']"
             data-testid="layout-mobile-sign-in"
           >
             <LogIn :size="20" :stroke-width="2" aria-hidden="true" />

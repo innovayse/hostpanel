@@ -53,6 +53,27 @@ public sealed class DevDataSeeder
     /// <summary>Records which parts were seeded or skipped.</summary>
     private readonly ILogger<DevDataSeeder> _logger;
 
+    /// <summary>
+    /// Storefront copy of the seeded plans: a summary line, then one "✔" feature per line, the format the
+    /// plan pages parse into a summary and an included-features list. A plan missing here has no copy.
+    /// </summary>
+    private static readonly Dictionary<string, string> PlanDescriptions = new(StringComparer.Ordinal)
+    {
+        ["Starter Hosting"] = "For personal sites, blogs and portfolios.<br />\n✔ 5 GB SSD disk space<br />\n✔ 50 GB bandwidth<br />\n✔ 10 email accounts<br />\n✔ 5 databases<br />\n✔ Free SSL certificate",
+        ["Business Hosting"] = "For growing businesses and small online stores.<br />\n✔ 25 GB SSD disk space<br />\n✔ Unmetered bandwidth<br />\n✔ 50 email accounts<br />\n✔ 25 databases<br />\n✔ Free SSL certificate<br />\n✔ Daily backups",
+        ["Pro Hosting"] = "For busy sites that need more room and speed.<br />\n✔ 100 GB SSD disk space<br />\n✔ Unmetered bandwidth<br />\n✔ Unlimited email accounts<br />\n✔ Unlimited databases<br />\n✔ Free SSL certificate<br />\n✔ Daily backups<br />\n✔ Priority support",
+        ["VPS Basic"] = "A virtual server with full root access.<br />\n✔ 2 vCPU<br />\n✔ 4 GB RAM<br />\n✔ 80 GB SSD",
+        ["VPS Pro"] = "More cores and memory for heavier workloads.<br />\n✔ 4 vCPU<br />\n✔ 8 GB RAM<br />\n✔ 160 GB SSD",
+        ["VPS Enterprise"] = "The largest virtual server for production apps.<br />\n✔ 8 vCPU<br />\n✔ 16 GB RAM<br />\n✔ 320 GB SSD",
+        ["Dedicated Starter"] = "A whole physical server for you alone.<br />\n✔ 8 cores<br />\n✔ 32 GB RAM<br />\n✔ 2 × 1 TB SSD",
+        ["Dedicated Pro"] = "High-end dedicated hardware.<br />\n✔ 16 cores<br />\n✔ 64 GB RAM<br />\n✔ 2 × 2 TB NVMe",
+        ["SSL Basic"] = "Domain-validated certificate for one site.<br />\n✔ One domain<br />\n✔ Issued in minutes",
+        ["SSL Wildcard"] = "One certificate for a domain and all its subdomains.<br />\n✔ Unlimited subdomains<br />\n✔ Issued in minutes",
+        ["Email Basic"] = "Professional email on your own domain.<br />\n✔ 5 mailboxes<br />\n✔ 10 GB per mailbox",
+        ["Email Pro"] = "Business email with more room.<br />\n✔ 25 mailboxes<br />\n✔ 50 GB per mailbox",
+        ["Domain Registration"] = "Domain registration, transfer and renewal.",
+    };
+
     /// <summary>The moment this seeding run counts every date from, read once from the clock.</summary>
     private readonly DateTimeOffset _now;
 
@@ -473,7 +494,8 @@ public sealed class DevDataSeeder
                         : null;
                     // The legacy columns receive the same figures for the rollback release; the
                     // storefront and the order flow read the per-currency rows.
-                    var product = Product.Create(group.Id, name, null, null, null, packageName, productType, monthly, annual, _now);
+                    var description = PlanDescriptions.GetValueOrDefault(name);
+                    var product = Product.Create(group.Id, name, description, null, null, packageName, productType, monthly, annual, _now);
                     product.SetPrice(SeedInvoiceCurrency, BillingCycle.Monthly, monthly);
                     product.SetPrice(SeedInvoiceCurrency, BillingCycle.Annual, annual);
                     _db.Products.Add(product);

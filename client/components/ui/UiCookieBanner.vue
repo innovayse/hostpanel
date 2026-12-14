@@ -37,7 +37,7 @@
               </h3>
               <p class="text-xs text-rd-muted leading-relaxed">
                 {{ $t('cookieBanner.descriptionShort') }}
-                <UiLink :to="localePath(SITE_COOKIE_POLICY_PATH)" testid="cookie-banner-learn-more">
+                <UiLink :to="localePath(SITE_COOKIE_POLICY_PATH)" testid="cookie-banner-learn-more" class="relative after:absolute after:-inset-x-1 after:-inset-y-4 after:content-['']">
                   {{ $t('cookieBanner.learnMore') }}
                 </UiLink>
               </p>

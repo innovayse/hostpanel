@@ -20,6 +20,7 @@ What changed in each release, in short. The full list, with every fix, is in [CH
 - The register / transfer switch looks the same on the domain search and the transfer page.
 - The loading spinner is centred on phone screens.
 - On phones the domain and hosting heroes are wider, with the trust chips two per row.
+- On phones: round Register / Transfer switch, no extra line around the domain search, even menu buttons, and the sign-in form at the top of the screen.
 - On phones, card links, the dashboard domain search and dialog buttons are easier to tap, and cards use tighter padding.
 - Row menus (such as "…" on an invoice) are no longer cut off by the table.
 - Scrollbars no longer show arrow buttons.

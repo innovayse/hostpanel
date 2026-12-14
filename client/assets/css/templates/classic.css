@@ -74,7 +74,7 @@
  * step through the fill ramp, the keyboard ring is the text brand (visible on both surfaces), and
  * outline and secondary buttons carry the visible `border-strong`.
  */
-:is(.tpl-classic, html[data-template='classic']) .ui-btn {
+:is(.tpl-classic, html[data-template='classic']) .ui-btn:not(.rounded-full) {
   border-radius: 0.375rem;
 }
 

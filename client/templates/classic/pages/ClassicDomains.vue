@@ -13,7 +13,7 @@
         <!-- Tab switcher -->
         <DomainsModeTabs active="register" testid-prefix="classic-domains-tab" class="mb-4" />
 
-        <UiCard tone="bare" padding="sm" class="rd-glass-card shadow-[var(--rd-shadow-3)] transition-shadow focus-within:shadow-[var(--rd-glow)] max-sm:border-0 max-sm:bg-transparent max-sm:p-0 max-sm:shadow-none max-sm:focus-within:shadow-none">
+        <UiCard tone="bare" padding="sm" class="rd-glass-card shadow-[var(--rd-shadow-3)] transition-shadow focus-within:shadow-[var(--rd-glow)] max-sm:contents">
           <UiSearchBar
             v-model="searchQuery"
             :placeholder="$t('domains.placeholder')"

@@ -89,8 +89,8 @@
       <UiStack direction="row" align="center" class="px-3" gap="sm">
         <UiLanguageSwitcher class="shrink-0" :trigger-class="`items-center gap-2 px-3 ${HEADER_CONTROL}`" />
         <UiCurrencySwitcher placement="top" class="shrink-0" :trigger-class="`items-center justify-between gap-2 px-3 ${HEADER_CONTROL}`" />
-        <UiThemeToggle variant="bare" size="lg" :class="[HEADER_CONTROL, 'shrink-0 sm:hidden']" />
-        <LayoutCartButton class="shrink-0 sm:hidden" @click="close" />
+        <UiThemeToggle variant="bare" size="lg" :class="[HEADER_CONTROL, 'w-11 shrink-0 justify-center px-0 sm:hidden']" />
+        <LayoutCartButton class="w-11 shrink-0 justify-center sm:hidden" @click="close" />
       </UiStack>
     </UiStack>
 

@@ -91,7 +91,7 @@ describe('AuroraHeader', () => {
     const wrapper = mountWithKit(AuroraHeader, {})
 
     for (const id of ['nav-cart', 'nav-menu-toggle']) {
-      expect(wrapper.find(`[data-testid="${id}"]`).classes()).toEqual(expect.arrayContaining(['h-10', 'w-10', 'rounded-xl', 'border-line2']))
+      expect(wrapper.find(`[data-testid="${id}"]`).classes()).toEqual(expect.arrayContaining(['sm:h-10', 'sm:w-10', 'rounded-xl', 'border-line2']))
     }
     expect(wrapper.find('[data-testid="nav-cart"]').classes()).toContain('relative')
   })
@@ -104,7 +104,7 @@ describe('AuroraHeader', () => {
     for (const picker of [UiLanguageSwitcher, UiCurrencySwitcher]) {
       expect(wrapper.findComponent(picker).props('triggerClass')).toEqual(expect.stringContaining('rounded-xl border border-line2'))
     }
-    expect(wrapper.find('[data-testid="theme-toggle"]').classes()).toEqual(expect.arrayContaining(['h-10', 'w-10', 'rounded-xl', 'border-line2']))
+    expect(wrapper.find('[data-testid="theme-toggle"]').classes()).toEqual(expect.arrayContaining(['sm:h-10', 'sm:w-10', 'rounded-xl', 'border-line2']))
   })
 
   it('draws the bundled cube mark and the site name, never a letter tile, when no logo is uploaded', async () => {

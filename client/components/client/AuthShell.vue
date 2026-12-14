@@ -51,7 +51,7 @@
     </UiStack>
 
     <!-- Form side -->
-    <UiStack direction="row" align="center" justify="center" gap="none" class="relative z-10 flex-1 px-4 py-10 sm:py-16">
+    <UiStack direction="row" align="center" justify="center" gap="none" class="relative z-10 flex-1 px-4 pb-8 pt-12 max-sm:items-start sm:py-16">
       <!-- Auth card width: an intrinsically small card, not page layout. -->
       <UiStack gap="none" class="w-full max-w-md">
         <UiStack align="center" gap="none" class="rd-rise mb-6 sm:mb-8 text-center">

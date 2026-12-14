@@ -32,6 +32,7 @@ Upgrade notes, read before upgrading:
 
 ### Fixed
 
+- Phones: the Register / Transfer pill keeps its round shape under the classic template (the template button radius no longer overrides `pill`); the domain search drops its card frame on phones instead of drawing a faint second line; every header control (language, currency, theme, cart, menu) is 44px tall on phones and 40px from `sm`, so the menu preferences row is even; the sign-in page sits at the top of a phone screen instead of being centred below the fold.
 - Phones: every table (invoices, credit notes, credit history, tickets, services, domains, emails, users and the rest) shows each row as a card: the first column as the title, a status badge top right, the other columns as "label: value" lines and the row actions in the footer. `UiTable` does it for every table (`phoneCards`, on by default; a cell can set its role with `phone` and its label with `label`); the services rows view moved onto `UiTable`.
 - Domains: the domain search and the transfer page share one register / transfer switch (`DomainsModeTabs`), so both look the same. Phone table cards no longer fail when a table has no header row section in the DOM.
 - The loading spinner is centred in the visible screen on phones: it now sits in a `100dvh` box instead of the large viewport, which is taller than the screen while the browser bar shows.

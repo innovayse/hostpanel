@@ -21,7 +21,7 @@
         :as="UiStackTag.Nav"
         direction="row"
         align="center"
-        class="hidden min-w-0 flex-auto gap-x-[26px] whitespace-nowrap text-[15px] min-[1600px]:flex"
+        class="hidden min-w-0 flex-auto gap-x-[18px] whitespace-nowrap text-[15px] xl:flex 2xl:gap-x-[26px]"
       >
         <UiLink
           v-for="link in navLinks"
@@ -96,7 +96,7 @@
             variant="bare"
             :to="localePath(SITE_HOSTING_PATH)"
             data-testid="nav-start"
-            class="hidden whitespace-nowrap rounded-xl bg-brand px-5 py-[11px] text-[15px] font-semibold text-on-brand hover:brightness-110 sm:inline-flex"
+            class="hidden whitespace-nowrap rounded-xl bg-brand px-5 py-[11px] text-[15px] font-semibold text-on-brand hover:brightness-110 sm:inline-flex xl:hidden 2xl:inline-flex"
           >
             {{ t('aurora.actions.getStarted') }}
           </UiButton>
@@ -108,7 +108,7 @@
           :aria-label="t('aurora.nav.menu')"
           :aria-expanded="menuOpen"
           data-testid="nav-menu-toggle"
-          :class="[ICON_CONTROL, 'min-[1600px]:hidden']"
+          :class="[ICON_CONTROL, 'xl:hidden']"
           @click="menuOpen = !menuOpen"
         >
           <Icon name="lucide:menu" class="h-[19px] w-[19px]" />
@@ -120,7 +120,7 @@
   <UiBlock
     v-if="menuOpen"
     data-testid="nav-mobile-menu"
-    class="relative z-30 border-b border-line bg-panel font-aurora min-[1600px]:hidden"
+    class="relative z-30 border-b border-line bg-panel font-aurora xl:hidden"
   >
     <UiContainer class="pb-5 pt-3">
       <UiStack :as="UiStackTag.Nav" gap="none">

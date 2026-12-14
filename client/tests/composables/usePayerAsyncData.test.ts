@@ -12,6 +12,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { createPinia, setActivePinia } from 'pinia'
 import { usePayerAsyncData } from '~/composables/usePayerAsyncData'
 import { useClientStore } from '~/stores/client'
+import { useCurrencyStore } from '~/stores/currency'
 import { makeClientUser } from '~/tests/helpers/clientUser'
 
 /** Spy standing in for Nuxt's `useAsyncData`. */
@@ -36,6 +37,10 @@ const payWith = (code: string | null): void => {
 describe('usePayerAsyncData', () => {
   beforeEach(() => {
     setActivePinia(createPinia())
+    useCurrencyStore().currencies = [
+      { code: 'USD', numeric: '840', prefix: '$', suffix: '', decimals: 2, isBase: true },
+      { code: 'AMD', numeric: '051', prefix: '', suffix: ' AMD', decimals: 0, isBase: false },
+    ]
     payWith('USD')
     useAsyncData.mockClear()
     vi.stubGlobal('useAsyncData', useAsyncData)
@@ -55,6 +60,7 @@ describe('usePayerAsyncData', () => {
 
   it('keeps a stable key before the payer currency resolves', () => {
     payWith(null)
+    useCurrencyStore().currencies = []
 
     usePayerAsyncData('domains:catalogue', async () => null)
 

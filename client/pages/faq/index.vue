@@ -74,7 +74,7 @@
               <UiLink
                 :to="localePath(siteFaqCategoryPath(group.slug))"
                 :underline="false"
-                class="inline-flex shrink-0 items-center gap-1 text-sm font-medium"
+                class="inline-flex min-h-11 shrink-0 items-center gap-1 text-sm font-medium sm:min-h-0"
                 :testid="`faq-group-link-${group.slug}`"
               >
                 {{ t('rdSupport.faq.openTopic') }}

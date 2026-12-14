@@ -102,6 +102,14 @@
       "label": "ՀՎՀՀ",
       "hint": "01234567"
     },
+    "legalAddress": {
+      "label": "Իրավաբանական հասցե",
+      "hint": "Գլխավոր փ. 1, Քաղաք, 0000"
+    },
+    "paymentCardMarks": {
+      "label": "Ընդունվող քարտերի նշաններ (footer և վճարում)",
+      "hint": "visa, mastercard"
+    },
     "legalRegistrationNumber": {
       "label": "Ընկերության գրանցման համարը",
       "hint": "123456789"

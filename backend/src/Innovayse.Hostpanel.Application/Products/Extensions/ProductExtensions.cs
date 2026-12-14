@@ -83,7 +83,8 @@ public static class ProductExtensions
             product.SortOrder,
             product.Sku,
             product.TrialEnabled,
-            product.TrialEnabled ? product.TrialDays : 0);
+            product.TrialEnabled ? product.TrialDays : 0,
+            callerCurrencyCode);
     }
 
     /// <summary>

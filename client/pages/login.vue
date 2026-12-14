@@ -92,7 +92,7 @@
         required
       />
       <UiStack direction="row" justify="end">
-        <UiLink tone="primary" :to="CLIENT_FORGOT_PASSWORD_PATH" :underline="false" testid="login-forgot" class="text-xs">
+        <UiLink tone="primary" :to="CLIENT_FORGOT_PASSWORD_PATH" :underline="false" testid="login-forgot" class="inline-flex min-h-11 items-center text-xs sm:min-h-0">
           {{ $t('client.login.forgotPassword') }}
         </UiLink>
       </UiStack>
@@ -110,7 +110,7 @@
     <template v-if="!isSso" #footer>
       <UiText :as="UiTextTag.Span" size="sm" tone="muted">
         {{ $t('client.login.noAccount') }}
-        <UiLink tone="primary" :to="CLIENT_REGISTER_PATH" :underline="false" testid="login-register" class="font-medium">
+        <UiLink tone="primary" :to="CLIENT_REGISTER_PATH" :underline="false" testid="login-register" class="inline-flex min-h-11 items-center font-medium sm:min-h-0">
           {{ $t('client.register.submit') }}
         </UiLink>
       </UiText>

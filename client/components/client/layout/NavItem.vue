@@ -31,8 +31,8 @@
     <UiBlock
 v-if="badge"
       as="span"
-      class="shrink-0 rounded-full px-1.5 py-px font-mono text-[11px] font-semibold leading-4"
-      :class="[badgeClass, collapsed ? 'lg:absolute lg:right-1.5 lg:top-1 lg:px-1 lg:text-[10px]' : '']"
+      class="shrink-0 rounded-full px-1.5 py-px font-mono text-xs font-semibold leading-4"
+      :class="[badgeClass, collapsed ? 'lg:absolute lg:right-1.5 lg:top-1 lg:px-1' : '']"
       aria-hidden="true"
     >{{ badge.label }}</UiBlock>
   </NuxtLink>

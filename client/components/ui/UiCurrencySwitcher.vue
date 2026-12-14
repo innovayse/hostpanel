@@ -7,7 +7,6 @@
         type="button"
         data-testid="currency-switcher-fixed"
         :aria-label="$t('ui.currencyFixed')"
-        :title="$t('ui.currencyFixed')"
         :class="triggerClasses"
       >
         <span class="text-sm font-medium text-rd-text" data-testid="currency-switcher-current">{{ currentCode }}</span>

@@ -57,7 +57,7 @@
     <template #footer>
       <UiText :as="UiTextTag.Span" size="sm" tone="muted">
         {{ $t('client.register.haveAccount') }}
-        <UiLink tone="primary" :to="CLIENT_LOGIN_PATH" :underline="false" testid="register-signin" class="font-medium">
+        <UiLink tone="primary" :to="CLIENT_LOGIN_PATH" :underline="false" testid="register-signin" class="inline-flex min-h-11 items-center font-medium sm:min-h-0">
           {{ $t('common.signIn') }}
         </UiLink>
       </UiText>

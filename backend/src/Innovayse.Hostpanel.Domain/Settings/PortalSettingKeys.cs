@@ -95,6 +95,15 @@ public static class PortalSettingKeys
     /// <summary>Company registration number printed on invoices and credit notes.</summary>
     public const string LegalRegistrationNumber = "portal.legal.registration_number";
 
+    /// <summary>Registered address of the company, shown in the storefront footer and next to its legal name.</summary>
+    public const string LegalAddress = "portal.legal.address";
+
+    /// <summary>
+    /// Card schemes the operator accepts, as a comma-separated list of mark names (for example <c>visa,mastercard</c>);
+    /// the storefront shows each mark whose image it ships in the footer and beside the checkout pay button.
+    /// </summary>
+    public const string PaymentCardMarks = "portal.payments.card_marks";
+
     /// <summary>Brand colour as <c>#rrggbb</c>; the storefront derives its whole primary scale from it.</summary>
     public const string BrandPrimary = "portal.brand.primary";
 
@@ -514,6 +523,8 @@ public static class PortalSettingKeys
         new(LegalTaxId,          "",       "Company tax identifier shown in the footer and on invoices. Empty hides it."),
         new(LegalCompanyName,    "",       "Registered company name printed as the seller on invoices and credit notes. Empty prints the site name."),
         new(LegalRegistrationNumber, "",   "Company registration number printed on invoices and credit notes. Empty hides it."),
+        new(LegalAddress,        "",       "Registered company address shown in the footer with the legal name and tax identifier. Empty hides it."),
+        new(PaymentCardMarks,    "",       "Accepted card schemes shown in the footer and at checkout, comma-separated: visa, mastercard, amex, discover, jcb, unionpay, mir, arca. Empty hides them."),
         new(StatsClients,        "",       "Headline client count shown in the hero, e.g. 120+. Empty hides it."),
         new(StatsUptime,         "",       "Published uptime figure shown in the hero, e.g. 99.9%. Empty hides it."),
         new(StatsRegions,        "",       "Server regions shown in the hero, e.g. Armenia, Europe. Empty hides it."),
@@ -524,7 +535,7 @@ public static class PortalSettingKeys
         new(ContactHours,        "",       "Support working hours shown on the contact page. Empty hides the row."),
         new(ContactTimezone,     "",       "IANA time zone (like Asia/Yerevan) the working hours are stated in, shown beside them. Ignored while the hours are empty."),
         new(LegalTerms, "", "Your own text of the terms of service: a ## line starts a section, a blank line a paragraph, a - line a list entry. Empty shows the built-in text."),
-        new(LegalPrivacy, "", "Your own text of the privacy policy: a ## line starts a section, a blank line a paragraph, a - line a list entry. Empty shows the built-in text."),
+        new(LegalPrivacy, "", "Your own text of the privacy policy: a ## line starts a section, a blank line a paragraph, a - line a list entry. End the payment card section's heading with {#card-data} so checkout links to it. Empty shows the built-in text."),
         new(LegalRefund, "", "Your own text of the refund policy: a ## line starts a section, a blank line a paragraph, a - line a list entry. Empty shows the built-in text."),
         new(LegalAcceptableUse, "", "Your own text of the acceptable use policy: a ## line starts a section, a blank line a paragraph, a - line a list entry. Empty shows the built-in text."),
         new(LegalCookies, "", "Your own text of the cookie policy: a ## line starts a section, a blank line a paragraph, a - line a list entry. Empty shows the built-in text."),

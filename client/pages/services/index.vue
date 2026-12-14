@@ -60,8 +60,8 @@
         <UiBlock class="min-w-0 lg:flex-1">
           <UiChipTabs v-model="filter" :tabs="filterTabs" :label="$t('rdService.list.filterLabel')" class="[&>div]:!justify-start" testid="services-filter" />
         </UiBlock>
-        <UiBlock class="flex items-center gap-2">
-          <UiSearchInput v-model="query" :placeholder="$t('rdService.list.search')" class="w-full sm:w-64" testid="services-search" />
+        <UiBlock class="flex w-full items-center gap-2 lg:w-auto">
+          <UiSearchInput v-model="query" :placeholder="$t('rdService.list.search')" class="min-w-0 flex-1 lg:w-64 lg:flex-none" testid="services-search" />
           <UiBlock as="span" class="inline-flex rounded-[var(--rd-r)] border border-rd-line bg-rd-surface-2 p-0.5" role="group" :aria-label="$t('rdService.list.viewLabel')">
             <UiButton
               v-for="option in VIEW_OPTIONS"

@@ -1,5 +1,5 @@
 <template>
-  <div :class="SCROLLER_CLASSES" :data-testid="testid">
+  <div ref="scroller" :class="[SCROLLER_CLASSES, fadeClass]" :data-testid="testid">
     <div
       role="tablist"
       :aria-label="label"
@@ -39,6 +39,7 @@
 import type { ComponentPublicInstance } from 'vue'
 import { computed, ref } from 'vue'
 import type { ChipTab } from '~/types/chiptab'
+import { useScrollEdges } from '~/composables/useScrollEdges'
 
 /** Props of UiChipTabs. */
 interface Props {
@@ -63,14 +64,20 @@ const emit = defineEmits<{
   'update:modelValue': [value: T]
 }>()
 
+/** The scrolling box, watched so the side that still hides chips fades out. */
+const scroller = ref<HTMLElement | null>(null)
+
+/** Fade of the sides that hide chips. */
+const { fadeClass } = useScrollEdges(scroller)
+
 /** Scroll box: its own horizontal scroll, scrollbar hidden, a little room so a ring is never cut. */
-const SCROLLER_CLASSES = 'no-scrollbar w-full max-w-full overflow-x-auto overscroll-x-contain py-1'
+const SCROLLER_CLASSES = 'no-scrollbar min-w-0 w-full max-w-full snap-x snap-proximity overflow-x-auto overscroll-x-contain py-1'
 
 /** The row: as wide as the chips need, but never narrower than the box, so `justify-center` centres without clipping the first chip. */
 const LIST_CLASSES = 'flex w-max min-w-full justify-center gap-2 px-1'
 
 /** Structure shared by every chip (`ui-chip` is the template hook classic.css restyles); the focus ring is inset so it follows the pill and is never clipped by the scroll box. */
-const TAB_BASE = 'ui-chip inline-flex shrink-0 items-center justify-center whitespace-nowrap min-h-11 rounded-full border px-3.5 py-2 text-[13px] font-semibold leading-none sm:min-h-0 transition-colors duration-200 ease-[var(--rd-ease)] focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-offset-0'
+const TAB_BASE = 'ui-chip inline-flex shrink-0 snap-start items-center justify-center whitespace-nowrap min-h-11 rounded-full border px-3.5 py-2 text-[13px] font-semibold leading-none sm:min-h-0 transition-colors duration-200 ease-[var(--rd-ease)] focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-offset-0'
 
 /** The chosen chip: brand gradient (`rd-btn-brand`, which sets its own white text); the ring takes the same colour so it reads on the gradient. */
 const TAB_ACTIVE = 'ui-chip-active border-transparent rd-btn-brand focus-visible:ring-on-brand/80'

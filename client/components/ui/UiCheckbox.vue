@@ -35,7 +35,7 @@
       <label
         :id="labelId"
         :for="inputId"
-        class="font-medium text-rd-muted transition-colors"
+        class="block py-3 font-medium text-rd-muted transition-colors sm:py-0"
         :class="disabled ? 'cursor-not-allowed' : 'cursor-pointer hover:text-rd-text'"
         @click.prevent="toggle"
       >

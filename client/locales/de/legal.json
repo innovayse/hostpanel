@@ -1,5 +1,7 @@
 {
   "legal": {
-    "toc": "Auf dieser Seite"
+    "toc": "Auf dieser Seite",
+    "taxId": "Steuer-ID",
+    "paymentMarks": "Akzeptierte Karten"
   }
 }

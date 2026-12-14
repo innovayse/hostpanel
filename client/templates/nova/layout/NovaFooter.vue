@@ -97,11 +97,10 @@
         :gap="UiGap.Md"
         class="mt-10 border-t border-nova-border pt-6 sm:mt-12 text-sm text-nova-muted"
       >
-        <UiText :size="UiTextSize.Inherit" :tone="UiTextTone.Inherit">© {{ year }} {{ BRAND_NAME }}. {{ t('nova.footer.rights') }}</UiText>
+        <LayoutLegalLine />
 
         <!-- Each channel is hidden when the operator has not filled it in. -->
         <UiList :list-style="UiListStyle.Bare" class="flex flex-wrap items-center gap-x-4 gap-y-1">
-          <UiText v-if="taxId" :as="UiTextTag.Li" :size="UiTextSize.Inherit" :tone="UiTextTone.Inherit">{{ t('nova.footer.taxId') }} {{ taxId }}</UiText>
           <UiStack v-if="contactEmail" :as="UiStackTag.Li" :gap="UiGap.None">
             <UiFooterLink
               :href="`mailto:${contactEmail}`"
@@ -121,6 +120,7 @@
             </UiFooterLink>
           </UiStack>
         </UiList>
+        <UiPaymentMarks testid="nova-footer-payment-marks" />
       </UiStack>
     </UiContainer>
   </UiText>
@@ -137,15 +137,14 @@
  *
  * Live chat is not repeated here: the layout already mounts UiFloatingActions.
  */
+import LayoutLegalLine from '~/components/layout/LegalLine.vue'
+import UiPaymentMarks from '~/components/ui/UiPaymentMarks.vue'
 import LogoLockup from '~/components/LogoLockup.vue'
 import { UiCrossAlign, UiDirection, UiFooterLinkVariant, UiGap, UiGridColumns, UiHeadingLevel, UiHeadingSize, UiJustify, UiLinkTone, UiListStyle, UiStackTag, UiTextSize, UiTextTag, UiTextTone } from '~/utils/ui/enums'
 import { PortalSettingKey } from '~/constants/portalSettingKey'
 import { useContactDetails } from '~/composables/useContactDetails'
 import { CONTACT_CHANNEL_ICON_COMPONENTS } from '~/utils/contactChannelIcon'
 import { FOOTER_COLUMNS } from '~/templates/nova/content'
-
-/** Name the footer signs with: the operator's site name. */
-const { name: BRAND_NAME } = useSiteIdentity()
 
 /** Translator for the copy. */
 const { t } = useI18n()
@@ -154,13 +153,8 @@ const localePath = useLocalePath()
 /** Reads the operator settings. */
 const { get } = usePortalSettings()
 
-/** Current year, for the copyright line. */
-const year = new Date().getFullYear()
-
 /** Operator contact email, phone (as written and as a dialable number) and contact channels; each empty when unset. */
 const { email: contactEmail, phone, phoneLink, channels } = useContactDetails()
-/** Operator tax id; empty hides the entry. */
-const taxId = computed(() => get(PortalSettingKey.LegalTaxId, 'portalLegalTaxId'))
 
 /** The social profiles the operator configured, in display order. */
 const socials = computed(() => [

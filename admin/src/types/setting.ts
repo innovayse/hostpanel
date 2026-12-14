@@ -55,6 +55,10 @@ export const SettingKey = {
   LegalTaxId: 'portal.legal.tax_id',
   /** Company registration number printed on invoices. */
   LegalRegistrationNumber: 'portal.legal.registration_number',
+  /** Registered company address shown in the storefront footer. */
+  LegalAddress: 'portal.legal.address',
+  /** Accepted card schemes, comma-separated mark names, shown in the storefront footer and at checkout. */
+  PaymentCardMarks: 'portal.payments.card_marks',
   /** The storefront template. */
   Template: 'portal.template',
   /** Default colour mode of the storefront. */
@@ -228,6 +232,8 @@ export const SettingEnv: Record<SettingKey, string> = {
   [SettingKey.LegalCompanyName]: `${SETTING_ENV_PREFIX}LEGAL_COMPANY_NAME`,
   [SettingKey.LegalTaxId]: `${SETTING_ENV_PREFIX}LEGAL_TAX_ID`,
   [SettingKey.LegalRegistrationNumber]: `${SETTING_ENV_PREFIX}LEGAL_REGISTRATION_NUMBER`,
+  [SettingKey.LegalAddress]: `${SETTING_ENV_PREFIX}LEGAL_ADDRESS`,
+  [SettingKey.PaymentCardMarks]: `${SETTING_ENV_PREFIX}PAYMENT_CARD_MARKS`,
   [SettingKey.Template]: `${SETTING_ENV_PREFIX}TEMPLATE`,
   [SettingKey.ThemeDefault]: `${SETTING_ENV_PREFIX}THEME_DEFAULT`,
   [SettingKey.ThemeUserToggle]: `${SETTING_ENV_PREFIX}THEME_USER_TOGGLE`,

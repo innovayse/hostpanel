@@ -274,6 +274,8 @@
                   </UiText>
                 </UiStack>
 
+                <CheckoutChargeNotice :method="chosenMethod" :amount="orderTotal" :currency="currencyStore.payerCode" class="mb-5" />
+
                 <UiAlert v-if="orderError" variant="error" class="mb-5" data-testid="checkout-error">
                   {{ orderError }}
                 </UiAlert>
@@ -343,6 +345,7 @@ import {
 import { CLIENT_LOGIN_PATH } from '~/constants/clientRoutes'
 import { BRAND_BUTTON } from '~/templates/aurora/buttons'
 import { useCheckoutPage } from '~/composables/useCheckoutPage'
+import CheckoutChargeNotice from '~/components/checkout/ChargeNotice.vue'
 import { SITE_CONTACT_PATH, SITE_HOSTING_PATH } from '~/constants/siteRoutes'
 import { UiStackTag, UiTextTag } from '~/utils/ui/enums'
 
@@ -364,6 +367,8 @@ const {
   submittingHint,
   paymentMethods,
   selectedMethod,
+  chosenMethod,
+  orderTotal,
   saveForRenewals,
   canSaveForRenewals,
   submitting,

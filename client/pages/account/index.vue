@@ -14,7 +14,7 @@
             <UiText tone="muted" size="sm" class="truncate">{{ displayName || $t('client.account.subtitle') }}</UiText>
           </UiStack>
         </UiStack>
-        <UiStack v-if="client.user" direction="row" align="center" gap="xs" wrap>
+        <UiStack v-if="client.user" direction="row" align="center" gap="xs" wrap class="w-full sm:w-auto">
           <UiBlock v-if="client.user.email" as="span" class="inline-flex items-center gap-1.5 rounded-pill border border-rd-line bg-rd-surface px-3 py-1 text-xs text-rd-muted">
             <Mail :size="13" :stroke-width="2" aria-hidden="true" />
             {{ client.user.email }}

@@ -78,7 +78,7 @@
 
     <!-- Theme and language on one row: the top bar carries them from `lg` up, so on a phone they live here -->
     <UiStack direction="row" align="center" gap="sm" class="flex-shrink-0 border-t border-rd-line px-3 py-3 lg:hidden" data-testid="client-sidebar-preferences">
-      <UiThemeSwitch testid="client-sidebar-theme" class="shrink-0" />
+      <UiThemeSwitch testid="client-sidebar-theme" class="relative shrink-0 before:absolute before:inset-x-0 before:-inset-y-1 before:content-[''] sm:before:hidden" />
       <UiLanguageSwitcher layout="responsive" class="min-w-0 flex-1" />
     </UiStack>
 

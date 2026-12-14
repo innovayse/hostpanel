@@ -1,6 +1,6 @@
 <template>
   <UiBlock :as="UiBlockTag.Header" class="relative border-b border-line font-aurora">
-    <UiContainer class="flex flex-wrap items-center justify-between gap-x-6 gap-y-4 py-[18px]">
+    <UiBlock class="mx-auto flex w-full max-w-[1600px] flex-nowrap items-center justify-between gap-x-6 px-4 py-[18px] sm:px-6 lg:px-8">
       <UiLink
         :to="localePath(SITE_HOME_PATH)"
         tone="inherit"
@@ -21,8 +21,7 @@
         :as="UiStackTag.Nav"
         direction="row"
         align="center"
-        wrap
-        class="hidden min-w-0 flex-auto gap-x-[26px] gap-y-3 text-[15px] xl:flex"
+        class="hidden min-w-0 flex-auto gap-x-[18px] whitespace-nowrap text-[15px] xl:flex 2xl:gap-x-[26px]"
       >
         <UiLink
           v-for="link in navLinks"
@@ -43,7 +42,7 @@
         never pushes the page sideways. Below the sm breakpoint the two pickers move to the menu panel: with
         them the bar needs more than a 390px phone and broke onto a second row under the logo.
       -->
-      <UiStack direction="row" align="center" wrap justify="end" gap="xs" class="min-w-0 max-w-full" data-testid="header-controls">
+      <UiStack direction="row" align="center" justify="end" gap="xs" class="min-w-0 max-w-full max-sm:flex-wrap sm:shrink-0" data-testid="header-controls">
         <UiBlock class="hidden sm:contents" data-testid="header-pickers">
           <UiLanguageSwitcher :trigger-class="PICKER_CONTROL" />
           <UiCurrencySwitcher :trigger-class="PICKER_CONTROL" />
@@ -97,7 +96,7 @@
             variant="bare"
             :to="localePath(SITE_HOSTING_PATH)"
             data-testid="nav-start"
-            class="hidden whitespace-nowrap rounded-xl bg-brand px-5 py-[11px] text-[15px] font-semibold text-on-brand hover:brightness-110 sm:inline-flex"
+            class="hidden whitespace-nowrap rounded-xl bg-brand px-5 py-[11px] text-[15px] font-semibold text-on-brand hover:brightness-110 sm:inline-flex xl:hidden 2xl:inline-flex"
           >
             {{ t('aurora.actions.getStarted') }}
           </UiButton>
@@ -115,7 +114,7 @@
           <Icon name="lucide:menu" class="h-[19px] w-[19px]" />
         </UiButton>
       </UiStack>
-    </UiContainer>
+    </UiBlock>
   </UiBlock>
 
   <UiBlock

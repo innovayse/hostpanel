@@ -266,7 +266,7 @@
               >
                 <UiText :as="UiTextTag.Span" size="sm" tone="muted">
                   {{ t('contact.form.consentPrefix') }}
-                  <UiLink tone="primary" :to="localePath(SITE_PRIVACY_PATH)" :underline="false" testid="contact-privacy-link">
+                  <UiLink tone="primary" :to="localePath(SITE_PRIVACY_PATH)" :underline="false" testid="contact-privacy-link" class="inline-flex min-h-11 items-center sm:min-h-0">
                     {{ t('contact.form.consentLink') }}
                   </UiLink>
                   {{ t('contact.form.consentSuffix') }}

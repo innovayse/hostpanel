@@ -27,15 +27,23 @@ interface SectionDraft {
   items: string[]
   /** The lines of the paragraph still being written. */
   pending: string[]
+  /** The anchor the operator gave the heading (`## Title {#anchor}`), or undefined for a numbered one. */
+  anchor?: string
 }
+
+/** A heading's trailing anchor, `{#name}`: lower-case letters, digits and dashes. */
+const ANCHOR = /\s*\{#([a-z0-9-]+)\}\s*$/
 
 /**
  * Creates an empty section draft.
  *
- * @param title The heading of the section.
- * @returns The draft.
+ * @param heading The heading line of the section, with an optional trailing `{#anchor}`.
+ * @returns The draft, its title without the anchor.
  */
-const draftOf = (title: string): SectionDraft => ({ title, paragraphs: [], items: [], pending: [] })
+const draftOf = (heading: string): SectionDraft => {
+  const anchor = ANCHOR.exec(heading)?.[1]
+  return { title: heading.replace(ANCHOR, ''), anchor, paragraphs: [], items: [], pending: [] }
+}
 
 /**
  * Ends the paragraph being written, if it has any text.
@@ -58,6 +66,9 @@ const endParagraph = (draft: SectionDraft): void => {
  *
  * @param text The operator's text; blank or whitespace-only gives no sections.
  * @param introTitle The heading of text that comes before the first section heading.
+ * A heading may end with an anchor, `## Payment card data {#card-data}`: the section then takes that id, so
+ * another page can link to it (`#legal-section-card-data`); other sections keep a numbered `custom-<n>` id.
+ *
  * @returns The sections in reading order, each with a stable `custom-<n>` id; empty when there is no text.
  */
 export const parseLegalText = (text: string, introTitle: string): LegalSection[] => {
@@ -98,6 +109,6 @@ export const parseLegalText = (text: string, introTitle: string): LegalSection[]
 
   return drafts.map((draft, index) => {
     endParagraph(draft)
-    return { id: `custom-${index + 1}`, title: draft.title, paragraphs: draft.paragraphs, items: draft.items }
+    return { id: draft.anchor ?? `custom-${index + 1}`, title: draft.title, paragraphs: draft.paragraphs, items: draft.items }
   })
 }

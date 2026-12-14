@@ -168,7 +168,7 @@ describe('UiCurrencySwitcher', () => {
 
     expect(wrapper.find('[data-testid="currency-switcher-trigger"]').exists()).toBe(false)
     expect(wrapper.find('[data-testid="currency-switcher-current"]').text()).toBe('AMD')
-    expect(wrapper.find('[data-testid="currency-switcher-fixed"]').attributes('title')).toBe('ui.currencyFixed')
+    expect(wrapper.find('[data-testid="currency-switcher-fixed"]').attributes('aria-label')).toBe('ui.currencyFixed')
 
     await wrapper.find('[data-testid="ui-tooltip-trigger"]').trigger('click')
 

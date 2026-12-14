@@ -363,9 +363,12 @@
    carry their role (data-phone) and their column header (data-label), set by UiTable. From sm up the table is
    untouched. The selectors outrank the cells' padding and the body's divider utilities without !important. */
 @media (max-width: 639.98px) {
-  .ui-table-cards {
+  /* The doubled selector outranks frame utilities a page adds to the table (rounded-panel, shadow-elevation-card);
+     the frame is removed, not made transparent, so the cards sit flush with the page with no 1px inset. */
+  .ui-table-cards.ui-table-cards {
     overflow: visible;
-    border-color: transparent;
+    border-width: 0;
+    border-radius: 0;
     background: transparent;
     box-shadow: none;
   }

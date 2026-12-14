@@ -4,6 +4,10 @@ What changed in each release, in short. The full list, with every fix, is in [CH
 
 ## 0.14.2 (2026-12-14) {#v0-14-2}
 
+**Added**
+
+- Footer legal line with your registered company name, tax ID and address, accepted card logos in the footer and at checkout, and a checkout note naming the amount, its currency and the payment provider, with a link to the new "Payment card data" section of the privacy policy. All set by the operator in the admin.
+
 **Changed**
 
 - Client portal addresses no longer start with `/client`: `/dashboard`, `/invoices`, `/services` and so on; your domains are at `/my-domains`. Old `/client/...` links redirect to the new pages.
@@ -21,6 +25,10 @@ What changed in each release, in short. The full list, with every fix, is in [CH
 - The loading spinner is centred on phone screens.
 - On phones the domain and hosting heroes are wider, with the trust chips two per row.
 - On phones: round Register / Transfer switch, no extra line around the domain search, even menu buttons, and the sign-in form at the top of the screen.
+- On phones: tables, tabs, tiles and small links are easier to read and tap, header buttons are the same size, and the locked currency tooltip points at its button.
+- A signed-in customer always sees prices with the right currency sign.
+- The aurora header stays on one row on desktop in every language.
+- Prices are always shown in the currency they were priced in; a price is never displayed with another currency's sign.
 - On phones, card links, the dashboard domain search and dialog buttons are easier to tap, and cards use tighter padding.
 - Row menus (such as "…" on an invoice) are no longer cut off by the table.
 - Scrollbars no longer show arrow buttons.

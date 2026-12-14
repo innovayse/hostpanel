@@ -70,5 +70,5 @@ const iconSize = computed(() => (props.size === UiAvatarSize.Sm ? 14 : 18))
 
 /** Diameter and type size for the chosen `size`. */
 const sizeClasses = computed(() =>
-  props.size === UiAvatarSize.Sm ? 'h-6 w-6 text-[11px]' : 'h-9 w-9 text-[13px]')
+  props.size === UiAvatarSize.Sm ? 'h-7 w-7 text-xs' : 'h-9 w-9 text-sm')
 </script>

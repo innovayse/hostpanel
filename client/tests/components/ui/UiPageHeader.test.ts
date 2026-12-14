@@ -87,7 +87,7 @@ describe('UiPageHeader', () => {
 
       const trigger = wrapper.find('[data-testid="ui-page-header-menu"]')
       expect(trigger.attributes('aria-label')).toBe('ui.pageHeader.actions')
-      expect(trigger.classes()).toContain('bg-primary-600')
+      expect(trigger.classes()).toContain('bg-rd-accent')
       expect(wrapper.find('[data-testid="hdr-new-menu"]').exists()).toBe(false)
 
       await trigger.trigger('click')
@@ -101,7 +101,7 @@ describe('UiPageHeader', () => {
     it('uses the overflow button when no action is primary', () => {
       const wrapper = mountWithKit(UiPageHeader, { props: { title: 'T', actions: [ACTIONS[0]!] } })
 
-      expect(wrapper.find('[data-testid="ui-page-header-menu"]').classes()).not.toContain('bg-primary-600')
+      expect(wrapper.find('[data-testid="ui-page-header-menu"]').classes()).not.toContain('bg-rd-accent')
     })
 
     it('runs a plain action from its button and from its menu row, and closes the menu', async () => {

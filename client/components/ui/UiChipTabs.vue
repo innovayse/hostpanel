@@ -73,7 +73,7 @@ const LIST_CLASSES = 'flex w-max min-w-full justify-center gap-2 px-1'
 const TAB_BASE = 'ui-chip inline-flex shrink-0 items-center justify-center whitespace-nowrap min-h-11 rounded-full border px-3.5 py-2 text-[13px] font-semibold leading-none sm:min-h-0 transition-colors duration-200 ease-[var(--rd-ease)] focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-offset-0'
 
 /** The chosen chip: brand gradient (`rd-btn-brand`, which sets its own white text); the ring takes the same colour so it reads on the gradient. */
-const TAB_ACTIVE = 'ui-chip-active border-transparent rd-btn-brand focus-visible:ring-white/80'
+const TAB_ACTIVE = 'ui-chip-active border-transparent rd-btn-brand focus-visible:ring-on-brand/80'
 
 /** An available chip: readable token text and a hairline frame that brighten on hover; its ring uses the rd accent. */
 const TAB_IDLE = 'border-rd-line bg-rd-surface text-rd-muted hover:bg-rd-surface-2 hover:text-rd-text hover:border-rd-line-strong focus-visible:ring-rd-accent/40'

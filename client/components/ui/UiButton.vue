@@ -79,12 +79,12 @@ const props = withDefaults(defineProps<Props>(), {
 
 /** Frame and colours per variant, light and dark. */
 const VARIANT_CLASSES: Record<UiButtonVariant, string> = {
-  [UiButtonVariant.Primary]: 'rd-btn-brand text-white active:brightness-95',
+  [UiButtonVariant.Primary]: 'rd-btn-brand text-on-brand active:brightness-95',
   [UiButtonVariant.Secondary]: 'border border-rd-line bg-rd-surface text-rd-text hover:bg-rd-surface-2 active:bg-rd-surface-3',
   [UiButtonVariant.Outline]: 'border-2 border-rd-accent-edge text-rd-accent hover:bg-rd-accent-soft active:bg-rd-accent/20',
   [UiButtonVariant.Ghost]: 'text-rd-muted hover:bg-rd-surface-2 hover:text-rd-text active:bg-rd-surface-3',
   [UiButtonVariant.Subtle]: 'bg-rd-accent-soft border border-rd-accent-edge text-rd-accent hover:bg-rd-accent/15 hover:border-rd-accent active:bg-rd-accent/25',
-  [UiButtonVariant.Danger]: 'bg-rd-bad text-white hover:brightness-110 active:brightness-95',
+  [UiButtonVariant.Danger]: 'bg-rd-bad text-on-brand hover:brightness-110 active:brightness-95',
   [UiButtonVariant.Bare]: '',
 }
 

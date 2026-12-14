@@ -60,7 +60,7 @@ const props = withDefaults(defineProps<Props>(), {
 const VARIANT_CLASSES: Record<UiIconButtonVariant, string> = {
   [UiIconButtonVariant.Subtle]: 'border-rd-line bg-rd-surface-2 text-rd-faint hover:text-rd-text hover:border-rd-accent-edge',
   [UiIconButtonVariant.Ghost]: 'border-transparent text-rd-faint hover:bg-rd-surface-2 hover:text-rd-text',
-  [UiIconButtonVariant.Primary]: 'border-transparent bg-rd-accent text-white hover:bg-rd-accent-ink',
+  [UiIconButtonVariant.Primary]: 'border-transparent bg-rd-accent text-on-brand hover:bg-rd-accent-ink',
   [UiIconButtonVariant.Danger]: 'border-transparent text-rd-bad hover:bg-rd-bad/12',
   [UiIconButtonVariant.Bare]: '',
 }

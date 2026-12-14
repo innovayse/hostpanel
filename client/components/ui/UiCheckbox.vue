@@ -29,7 +29,7 @@
       ]"
       @click="toggle"
     >
-      <Check v-if="modelValue" class="w-3 h-3 text-white" :stroke-width="3" aria-hidden="true" />
+      <Check v-if="modelValue" class="w-3 h-3 text-on-brand" :stroke-width="3" aria-hidden="true" />
     </button>
     <div v-if="label || $slots.default" class="flex-1 text-sm leading-relaxed">
       <label

@@ -29,7 +29,7 @@ const props = withDefaults(defineProps<Props>(), {
 
 /** Surface, border and text per side, from the theme tokens. */
 const SIDE_CLASSES: Readonly<Record<`${UiChatBubbleSide}`, string>> = {
-  [UiChatBubbleSide.Own]: 'whitespace-pre-line bg-rd-accent text-white shadow-[var(--rd-shadow-2)]',
+  [UiChatBubbleSide.Own]: 'whitespace-pre-line bg-rd-accent text-on-brand shadow-[var(--rd-shadow-2)]',
   [UiChatBubbleSide.Other]: 'border border-rd-line bg-rd-surface-2 text-rd-text',
 }
 

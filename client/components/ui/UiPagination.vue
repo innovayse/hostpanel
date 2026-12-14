@@ -97,7 +97,7 @@ const NAV_ENABLED = 'border-rd-line text-rd-muted hover:border-rd-accent-edge ho
 const NAV_DISABLED = 'border-rd-line text-rd-faint opacity-60 cursor-not-allowed'
 
 /** Look of the current page: solid rd accent with white text, in both themes. */
-const PAGE_CURRENT = 'bg-rd-accent border-rd-accent text-white font-semibold shadow-[var(--rd-shadow-1)] hover:bg-rd-accent-ink'
+const PAGE_CURRENT = 'bg-rd-accent border-rd-accent text-on-brand font-semibold shadow-[var(--rd-shadow-1)] hover:bg-rd-accent-ink'
 
 /** Options of the page-size select. */
 const sizeOptions = computed(() => props.pageSizes.map((size) => ({ value: size, label: String(size) })))

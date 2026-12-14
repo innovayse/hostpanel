@@ -64,7 +64,7 @@ describe('UiPagination', () => {
     const current = wrapper.find('[data-testid="ui-pagination-page-2"]')
     const other = wrapper.find('[data-testid="ui-pagination-page-1"]')
 
-    expect(current.classes()).toEqual(expect.arrayContaining(['bg-rd-accent', 'text-white']))
+    expect(current.classes()).toEqual(expect.arrayContaining(['bg-rd-accent', 'text-on-brand']))
     expect(other.classes()).not.toContain('bg-rd-accent')
     expect(other.classes()).toContain('focus-visible:ring-2')
     expect(wrapper.find('[data-testid="ui-pagination-next"]').classes()).toContain('focus-visible:ring-2')

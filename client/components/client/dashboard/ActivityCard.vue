@@ -5,7 +5,7 @@
       <NuxtLink
         v-if="store.mayDo(Permission.ViewPayInvoices)"
         :to="localePath(CLIENT_INVOICES_PATH)"
-        class="text-[13px] font-semibold text-rd-accent"
+        class="rd-card-action text-[13px] font-semibold text-rd-accent"
         data-testid="dashboard-activity-all"
       >
         {{ $t('rdShell.dashboard.activity.all') }}

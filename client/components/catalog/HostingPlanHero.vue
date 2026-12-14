@@ -1,5 +1,5 @@
 <template>
-  <UiStack :as="UiStackTag.Section" gap="none" class="rd-page relative px-4 pt-8 sm:px-6 lg:px-8" data-testid="hosting-plan-hero">
+  <UiStack :as="UiStackTag.Section" gap="none" class="rd-page relative pt-4 sm:pt-8" data-testid="hosting-plan-hero">
     <UiContainer class="rd-hero relative w-full p-4 sm:px-10 sm:py-14">
       <UiBlock as="span" class="rd-grid-bg" aria-hidden="true" />
       <UiLink :to="localePath(SITE_HOSTING_PATH)" tone="muted" :underline="false" class="group mb-6 inline-flex min-h-11 items-center gap-2 text-sm sm:mb-8" testid="hosting-plan-back">

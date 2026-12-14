@@ -1,5 +1,5 @@
 <template>
-  <UiBlock as="section" class="rd-page relative px-4 pt-8 sm:px-6 lg:px-8" :data-testid="testid">
+  <UiBlock as="section" class="rd-page relative pt-4 sm:pt-8" :data-testid="testid">
     <UiContainer>
       <UiBlock as="section" class="rd-hero p-4 sm:px-10 sm:py-14">
         <UiBlock as="span" class="rd-grid-bg" aria-hidden="true" />

@@ -13,9 +13,11 @@ Upgrade notes, read before upgrading:
 
 - No database migration and no configuration change; the production deploy is the usual rolling update.
 - `UiLanguageSwitcher` lost its `placement` and `align` props: it now always opens a dialog. A template that passed them only needs to drop them.
+- The client portal is served at the site root: `/client/invoices` is now `/invoices`, `/client/dashboard` is `/dashboard`, and so on; the client domain list moved to `/my-domains`, because `/domains` is the public domain search. Every old `/client/...` address (with or without a language prefix) answers a permanent redirect (301) to its new page, so links in e-mails already sent and bookmarks keep working. E-mails now link to the new addresses. The SSO callback (`/api/portal/auth/sso/callback`) did not move, so no change at the identity provider is needed. If you put `/client/...` links in custom e-mail templates, pages or a proxy rule, point them at the new addresses (the redirect covers them meanwhile).
 
 ### Changed
 
+- Client portal URLs no longer start with `/client`: the pages are at the site root (`/dashboard`, `/services`, `/invoices`, `/tickets`, `/account`, `/login`, ...), the domain list is at `/my-domains`. The route table in `constants/clientRoutes.ts` (`CLIENT_AREA_ROUTES`) is the one source for the browser-only and no-index route rules, the robots.txt disallow list, the sign-in guard and the old-address redirects.
 - Language switcher: one trigger (flag and code) opens a dialog with every language as a tile, instead of a dropdown list. The footer, the header and the client menu all use it.
 - Client "My services" page uses the same hero band with metrics as the Invoices and Domains pages; "Order hosting" is the hero action.
 - UI kit (`components/ui`): every component draws from the redesign tokens (`rd-*`: surfaces, hairlines, text, accent, status), so buttons, fields, menus, dialogs, tables, badges and tiles match the new pages in light and dark. Field frames, focus rings, picker triggers and icon tones (`utils/ui/tones.ts`) follow the same tokens.

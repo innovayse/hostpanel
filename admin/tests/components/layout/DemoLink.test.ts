@@ -39,7 +39,7 @@ const mountDemoLink = (
 
 describe('DemoLink', () => {
   it('renders nothing when both base URLs are empty', () => {
-    const wrapper = mountDemoLink('', '', '/servers', '/client/services')
+    const wrapper = mountDemoLink('', '', '/servers', '/services')
     expect(wrapper.find('a').exists()).toBe(false)
   })
 
@@ -58,11 +58,11 @@ describe('DemoLink', () => {
   })
 
   it('shows the client link with the correct href when base URL and clientPath are set', () => {
-    const wrapper = mountDemoLink('', 'https://client.example.com', undefined, '/client/invoices')
+    const wrapper = mountDemoLink('', 'https://client.example.com', undefined, '/invoices')
     const link = wrapper.find('a')
 
     expect(link.exists()).toBe(true)
-    expect(link.attributes('href')).toBe('https://client.example.com/client/invoices')
+    expect(link.attributes('href')).toBe('https://client.example.com/invoices')
   })
 
   it('trims a trailing slash from the base URL before joining the path', () => {
@@ -73,11 +73,11 @@ describe('DemoLink', () => {
   })
 
   it('shows both links when both base URLs and paths are set', () => {
-    const wrapper = mountDemoLink('https://demo.example.com', 'https://client.example.com', '/servers', '/client/services')
+    const wrapper = mountDemoLink('https://demo.example.com', 'https://client.example.com', '/servers', '/services')
     const links = wrapper.findAll('a')
 
     expect(links).toHaveLength(2)
     expect(links[0]!.attributes('href')).toBe('https://demo.example.com/servers')
-    expect(links[1]!.attributes('href')).toBe('https://client.example.com/client/services')
+    expect(links[1]!.attributes('href')).toBe('https://client.example.com/services')
   })
 })

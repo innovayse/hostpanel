@@ -94,7 +94,7 @@ public sealed class RequestPasswordResetHandler
 
         var encodedToken = Uri.EscapeDataString(tokenOutcome.Value);
         var encodedEmail = Uri.EscapeDataString(account.Email);
-        var resetLink = $"{_clientPortal.Value.BaseUrl}/client/reset-password?token={encodedToken}&email={encodedEmail}";
+        var resetLink = $"{_clientPortal.Value.BaseUrl}/reset-password?token={encodedToken}&email={encodedEmail}";
 
         // No idempotency key: this runs inside the caller's request and is never replayed by a queue, and a
         // repeated request is a deliberate new reset link that must be mailed again.

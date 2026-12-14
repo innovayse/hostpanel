@@ -95,7 +95,7 @@ describe('external login store', () => {
     table['POST /api/portal/auth/external/acme/start'] = { body: { authorizationUrl: 'https://idp.example/authorize' } }
     const store = useExternalLoginStore()
 
-    const left = await store.signIn('acme', '/client/invoices')
+    const left = await store.signIn('acme', '/invoices')
 
     expect(left).toBe(true)
     expect(assign).toHaveBeenCalledWith('https://idp.example/authorize')
@@ -116,7 +116,7 @@ describe('external login store', () => {
     table['POST /api/portal/auth/external/acme/link'] = { status: 409, body: { detail: 'Already linked.' } }
     const store = useExternalLoginStore()
 
-    const left = await store.link('acme', '/client/account')
+    const left = await store.link('acme', '/account')
 
     expect(left).toBe(false)
     expect(store.error).toBe('Already linked.')

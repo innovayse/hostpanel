@@ -113,7 +113,7 @@ public sealed class SendVerificationEmailHandler
         // and post them to the confirmation endpoint, but the paths differ.
         var landing = isStaff
             ? $"{_adminPanel.Value.BaseUrl}/verify-email"
-            : $"{_clientPortal.Value.BaseUrl}/client/confirm-email";
+            : $"{_clientPortal.Value.BaseUrl}/confirm-email";
         var verificationLink =
             $"{landing}?token={Uri.EscapeDataString(tokenOutcome.Value)}&email={Uri.EscapeDataString(account.Email)}";
 

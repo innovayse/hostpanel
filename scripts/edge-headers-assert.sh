@@ -79,7 +79,7 @@ check_edge() {
 
   # A plugin page gets a second, narrow policy from the portal; both must reach the browser, as two headers. The
   # second one is the stub's, not the portal middleware's: this proves the edge passes it, not that the portal sends it.
-  for path in /client/apps/demo /hy/client/apps/demo/page; do
+  for path in /apps/demo /hy/apps/demo/page; do
     fetch "$1" "$path"
     [ "$STATUS" = 200 ] || fail "$path answered $STATUS"
     [ "$(count content-security-policy)" -eq 2 ] || fail "$path carries $(count content-security-policy) Content-Security-Policy headers, expected 2"

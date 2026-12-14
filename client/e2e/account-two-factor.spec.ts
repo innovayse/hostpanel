@@ -16,7 +16,7 @@ test.beforeEach(async ({ page, context, request, baseURL }) => {
   await resetStub(request)
   await signIn(context, baseURL ?? 'http://127.0.0.1:3100')
 
-  await page.goto('/client/account')
+  await page.goto('/account')
   await waitForHydration(page)
   await expect(page.getByTestId('account-2fa-card')).toBeVisible()
 })
@@ -67,7 +67,7 @@ test('with two-factor on, the password and a code turn it off and sign this brow
   await page.getByTestId('account-2fa-submit').click()
 
   // Switching it off ends every session of the account, so the portal leaves for the sign-in page.
-  await expect(page).toHaveURL(/\/client\/login/)
+  await expect(page).toHaveURL(/\/login/)
   const sent = (await stubRequests(request)).find(r => r.method === 'POST' && r.path === '/api/me/2fa/disable')
   expect(sent?.body).toMatchObject({ code: TWO_FACTOR.code, currentPassword: 'current-password' })
 })

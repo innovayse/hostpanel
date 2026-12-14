@@ -21,7 +21,7 @@ export interface PlaceOrderInput {
   /**
    * Turns a site path into the visitor's localised path; a store has no router.
    *
-   * @param path - A path such as `/client/invoices`, optionally with a query string.
+   * @param path - A path such as `/invoices`, optionally with a query string.
    * @returns The same path under the active language.
    */
   localizePath: (path: string) => string

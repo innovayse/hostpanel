@@ -31,7 +31,7 @@ const boxOf = async (locator: Locator): Promise<{ x: number, y: number, width: n
 for (const { language, prefix, select } of LANGUAGES) {
   test(`an element is selected in the frame, labelled by the server and sent in ${language}`, async ({ page, request }) => {
     await resetStub(request)
-    await page.goto(`${prefix}/client/apps/${PLUGIN_ID}/workspace`)
+    await page.goto(`${prefix}/apps/${PLUGIN_ID}/workspace`)
     await waitForHydration(page)
     await signInThroughForm(page)
 
@@ -65,7 +65,7 @@ for (const { language, prefix, select } of LANGUAGES) {
 
 test('@phone an element is selected by a tap with the panes stacked', async ({ page, request }) => {
   await resetStub(request)
-  await page.goto(`/client/apps/${PLUGIN_ID}/workspace`)
+  await page.goto(`/apps/${PLUGIN_ID}/workspace`)
   await waitForHydration(page)
   await signInThroughForm(page)
 

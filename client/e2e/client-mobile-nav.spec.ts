@@ -17,7 +17,7 @@ const WIDTHS = [375, 768]
 const SCHEMES = ['light', 'dark'] as const
 
 /** Every link a person with all permissions sees in the drawer. */
-const NAV_IDS = ['nav-client-dashboard', 'nav-client-services', 'nav-client-domains', 'nav-client-invoices', 'nav-client-tickets', 'nav-announcements', 'nav-knowledgebase', 'nav-client-account']
+const NAV_IDS = ['nav-dashboard', 'nav-services', 'nav-my-domains', 'nav-invoices', 'nav-tickets', 'nav-announcements', 'nav-knowledgebase', 'nav-account']
 
 /**
  * Opens the client dashboard with the demo banner on and the menu pressed open.
@@ -26,7 +26,7 @@ const NAV_IDS = ['nav-client-dashboard', 'nav-client-services', 'nav-client-doma
  * @returns Nothing; resolves once the drawer is on screen.
  */
 const openMenu = async (page: Page): Promise<void> => {
-  await page.goto('/client/dashboard')
+  await page.goto('/dashboard')
   await waitForHydration(page)
   await page.getByTestId('client-menu-toggle').click()
   await expect(page.getByTestId('client-sidebar')).toHaveClass(/translate-x-0/)
@@ -96,7 +96,7 @@ for (const width of HEADER_WIDTHS) {
     await resetStub(request)
     await signIn(context, baseURL ?? 'http://127.0.0.1:3100')
     await page.setViewportSize({ width, height: 760 })
-    await page.goto('/client/dashboard')
+    await page.goto('/dashboard')
     await waitForHydration(page)
 
     // One brand at a time: in the top bar on a phone, atop the sidebar column on a desktop; either way at the left edge.

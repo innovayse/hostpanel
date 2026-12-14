@@ -58,7 +58,7 @@ public sealed class ApplyStoredChargeOutcomeMailTests(IntegrationTestFactory fac
     private static IReadOnlyList<EmailMessage> OutcomeMails(FakeEmailSender emailSender, string email, int invoiceId)
     {
         return emailSender.Sent
-            .Where(m => m.To == email && (m.Body.Contains($"/client/invoices/{invoiceId}") || m.Body.Contains(ActionAddress)))
+            .Where(m => m.To == email && (m.Body.Contains($"/invoices/{invoiceId}") || m.Body.Contains(ActionAddress)))
             .ToList();
     }
 
@@ -76,7 +76,7 @@ public sealed class ApplyStoredChargeOutcomeMailTests(IntegrationTestFactory fac
 
         var message = OutcomeMails(emailSender, email, invoiceId).Should().ContainSingle().Subject;
         message.Subject.Should().Contain($"#{invoiceId}");
-        message.Body.Should().Contain("10.05").And.Contain("USD").And.Contain($"/client/invoices/{invoiceId}");
+        message.Body.Should().Contain("10.05").And.Contain("USD").And.Contain($"/invoices/{invoiceId}");
         message.Body.Should().NotContain(ActionAddress);
     }
 
@@ -109,7 +109,7 @@ public sealed class ApplyStoredChargeOutcomeMailTests(IntegrationTestFactory fac
         await scenario.InvokeAndSettleAsync<Result<InvoiceChargeDto>>(
             new ApplyStoredChargeOutcomeCommand(claim.Id, StoredChargeOutcome.ActionRequired, null, null, null, null));
 
-        emailSender.Sent.Should().ContainSingle(m => m.To == email && m.Body.Contains($"/client/invoices/{invoiceId}"));
+        emailSender.Sent.Should().ContainSingle(m => m.To == email && m.Body.Contains($"/invoices/{invoiceId}"));
     }
 
     /// <summary>The same outcome applied again ends nothing new, so the client is mailed once.</summary>

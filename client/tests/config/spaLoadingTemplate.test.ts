@@ -1,5 +1,5 @@
 /**
- * Pins the loading shell of the browser-only routes (`/client/**`, `/cart/**`, `/checkout/**`): the
+ * Pins the loading shell of the browser-only routes (the client area, `/cart/**`, `/checkout/**`): the
  * config names the file, and the file is an accessible status region that fills the viewport, follows
  * the colour scheme, stops its motion when the visitor asks for less, and never writes the mode class
  * on `<html>` (that has one writer, `plugins/color-mode.ts`).

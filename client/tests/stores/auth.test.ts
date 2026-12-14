@@ -496,7 +496,7 @@ describe('useAuthStore.endLocalSession', () => {
 
   it('forgets the plugin menu and page of the person whose session ended', async () => {
     const plugins = usePluginsStore()
-    plugins.menu = [{ label: 'My sites', icon: null, url: '/client/apps/acme-sites/sites' }]
+    plugins.menu = [{ label: 'My sites', icon: null, url: '/apps/acme-sites/sites' }]
     plugins.uiLoaded = true
 
     await useAuthStore().endLocalSession()

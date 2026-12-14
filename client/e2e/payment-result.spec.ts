@@ -20,7 +20,7 @@ test('a paid invoice offers the way on to the invoice', async ({ page, request }
 
   await expect(page.getByTestId('payment-continue')).toBeVisible()
   await page.getByTestId('payment-continue').click()
-  await expect(page).toHaveURL(new RegExp(`/client/invoices/${GATEWAY_PAID_INVOICE}$`))
+  await expect(page).toHaveURL(new RegExp(`/invoices/${GATEWAY_PAID_INVOICE}$`))
 
   const asked = (await stubRequests(request)).some(r => r.method === 'POST' && r.path === `/api/me/invoices/${GATEWAY_PAID_INVOICE}/gateway-payment/complete`)
   expect(asked).toBe(true)
@@ -39,7 +39,7 @@ test('a declined payment leads back to the pay page', async ({ page }) => {
   await waitForHydration(page)
 
   await page.getByTestId('payment-try-again').click()
-  await expect(page).toHaveURL(new RegExp(`/client/invoices/${GATEWAY_DECLINED_INVOICE}/pay$`))
+  await expect(page).toHaveURL(new RegExp(`/invoices/${GATEWAY_DECLINED_INVOICE}/pay$`))
 })
 
 test('an address without an invoice or order is reported as missing, not as a payment result', async ({ page }) => {

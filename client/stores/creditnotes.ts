@@ -1,5 +1,5 @@
 /**
- * Pinia store for the signed-in client's credit notes (`pages/client/credit-notes`): the list of the notes issued to them and the
+ * Pinia store for the signed-in client's credit notes (`pages/credit-notes`): the list of the notes issued to them and the
  * download or print of one as a PDF.
  *
  * A credit note is not invoice credit: invoice credit is balance the client spends on an invoice (`stores/credit.ts`), a credit note is

@@ -19,7 +19,7 @@ import { AuthMode } from '~/types/authmode'
  *             route that mints PKCE state and redirects the browser on to
  *             `SSO_PUBLIC_URL/connect/authorize`. The local form is never used.
  * - `local`: the standalone open-source path, where hostpanel authenticates users
- *             from its own table through `/client/login`. This is the mode the
+ *             from its own table through `/login`. This is the mode the
  *             imported legacy client accounts sign in under, so the page stays.
  *
  * The mode arrives as `runtimeConfig.public.authMode` (env `AUTH_MODE`, passed
@@ -55,7 +55,7 @@ export const useAuthMode = () => {
    * CSRF state, and skipping it would produce an authorization request the
    * callback cannot complete.
    *
-   * Under `local` it is the localised `/client/login` page. Under `sso` the active language travels
+   * Under `local` it is the localised `/login` page. Under `sso` the active language travels
    * as `ui_locales`, so the provider's sign-in pages open in the language the visitor reads.
    */
   const signInHref = computed<string>(() =>

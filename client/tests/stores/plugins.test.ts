@@ -90,7 +90,7 @@ const CHAT = { method: 'post', path: '/sites/{siteId}/chat' }
  * @returns True for a page read of the test plugin.
  */
 const isPageRead = (request: StubRequest): boolean =>
-  request.method === 'GET' && /^\/api\/portal\/client\/plugins\/acme-sites\/page\?/.test(request.url)
+  request.method === 'GET' && /^\/api\/portal\/plugins\/acme-sites\/page\?/.test(request.url)
 
 /**
  * Answers the index and the page; anything else answers `fallback`.
@@ -136,7 +136,7 @@ describe('stores/plugins: the index', () => {
     expect(stub.requests.filter(request => request.url === '/api/portal/client/plugins/ui')).toHaveLength(1)
     expect(store.pages).toEqual(INDEX.pages)
     // The page that takes a site id cannot be opened from a menu, so only the list page is linked.
-    expect(store.menu).toEqual([{ label: 'My sites', icon: 'globe', url: '/client/apps/acme-sites/sites' }])
+    expect(store.menu).toEqual([{ label: 'My sites', icon: 'globe', url: '/apps/acme-sites/sites' }])
   })
 
   it('reads again when forced, and empties the menu when the read is refused', async () => {

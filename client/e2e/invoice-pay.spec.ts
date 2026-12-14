@@ -17,7 +17,7 @@ test.beforeEach(async ({ context, request, baseURL }) => {
 
 test('the gateway button starts the payment and leaves for the gateway page', async ({ page, request }) => {
   await enableHostedGateway(request)
-  await page.goto(`/client/invoices/${INVOICE.id}/pay`)
+  await page.goto(`/invoices/${INVOICE.id}/pay`)
   await waitForHydration(page)
 
   await expect(page.getByTestId('invoice-pay-security')).toBeVisible()
@@ -32,7 +32,7 @@ test('the gateway button starts the payment and leaves for the gateway page', as
 })
 
 test('without a card gateway the page offers the bank transfer and no security notice', async ({ page }) => {
-  await page.goto(`/client/invoices/${INVOICE.id}/pay`)
+  await page.goto(`/invoices/${INVOICE.id}/pay`)
   await waitForHydration(page)
 
   await expect(page.getByTestId('invoice-pay-bank-transfer')).toBeVisible()
@@ -44,7 +44,7 @@ test('without a card gateway the page offers the bank transfer and no security n
 
 test('with neither a card gateway nor the bank transfer the page says online payment is unavailable', async ({ page, request }) => {
   await disableBankTransfer(request)
-  await page.goto(`/client/invoices/${INVOICE.id}/pay`)
+  await page.goto(`/invoices/${INVOICE.id}/pay`)
   await waitForHydration(page)
 
   await expect(page.getByTestId('invoice-pay-unavailable')).toBeVisible()
@@ -54,7 +54,7 @@ test('with neither a card gateway nor the bank transfer the page says online pay
 })
 
 test('choosing the bank transfer shows the bank details, the reference and copy buttons, and the invoice page keeps them', async ({ page, request }) => {
-  await page.goto(`/client/invoices/${INVOICE.id}/pay`)
+  await page.goto(`/invoices/${INVOICE.id}/pay`)
   await waitForHydration(page)
 
   await page.getByTestId('invoice-pay-bank-transfer').click()
@@ -72,7 +72,7 @@ test('choosing the bank transfer shows the bank details, the reference and copy 
   const sent = (await stubRequests(request)).filter(r => r.method === 'POST' && r.path === `/api/me/invoices/${INVOICE.id}/bank-transfer`)
   expect(sent).toHaveLength(1)
 
-  await page.goto(`/client/invoices/${INVOICE.id}`)
+  await page.goto(`/invoices/${INVOICE.id}`)
   await waitForHydration(page)
 
   await expect(page.getByTestId('bank-transfer-card')).toBeVisible()
@@ -82,7 +82,7 @@ test('choosing the bank transfer shows the bank details, the reference and copy 
 
 test('a transfer with no bank details tells the payer to contact the provider and still shows the reference', async ({ page, request }) => {
   await emptyBankTransferDetails(request)
-  await page.goto(`/client/invoices/${INVOICE.id}/pay`)
+  await page.goto(`/invoices/${INVOICE.id}/pay`)
   await waitForHydration(page)
 
   await page.getByTestId('invoice-pay-bank-transfer').click()
@@ -94,7 +94,7 @@ test('a transfer with no bank details tells the payer to contact the provider an
 })
 
 test('the pay page of an invoice that waits for a transfer shows the details again after a reload', async ({ page }) => {
-  await page.goto(`/client/invoices/${INVOICE.id}/pay`)
+  await page.goto(`/invoices/${INVOICE.id}/pay`)
   await waitForHydration(page)
   await page.getByTestId('invoice-pay-bank-transfer').click()
   await expect(page.getByTestId('bank-transfer-card')).toBeVisible()

@@ -104,7 +104,7 @@ describe('GET /api/portal/auth/sso/callback', () => {
     expect(event.written['refresh_token']).toBeUndefined()
     expect(event.written['authed']?.value).toBe('1')
     expect(event.deleted).toContain('sso_silent_tried')
-    expect(event.redirectedTo).toBe('/client/dashboard')
+    expect(event.redirectedTo).toBe('/dashboard')
   })
 
   it('consumes the attempt: it deletes its transaction cookie, and the legacy flow cookies it sees, and nothing else', async () => {
@@ -163,12 +163,12 @@ describe('GET /api/portal/auth/sso/callback', () => {
   it('stores no refresh token when the SSO issued none, and returns to the remembered path', async () => {
     backend.respondWith(() => ({ body: { access_token: 'at', expires_in: 900, token_type: 'Bearer' } }))
 
-    const event = await returnFrom(startAttempt({}, '/client/invoices'))
+    const event = await returnFrom(startAttempt({}, '/invoices'))
 
     const stored = await storedSession({ portal_session: event.written['portal_session']?.value ?? '' })
     expect(stored?.refreshToken).toBeUndefined()
     expect(event.written['portal_session']?.options).toMatchObject({ maxAge: 900 })
-    expect(event.redirectedTo).toBe('/client/invoices')
+    expect(event.redirectedTo).toBe('/invoices')
   })
 
   it('returns a silent probe that found a session to the page it started on', async () => {
@@ -189,14 +189,14 @@ describe('GET /api/portal/auth/sso/callback', () => {
 
     await route.default(event)
 
-    expect(event.redirectedTo).toBe('/client/dashboard')
+    expect(event.redirectedTo).toBe('/dashboard')
   })
 })
 
 describe('GET /api/portal/auth/sso/callback with attempts started side by side', () => {
   it('completes the first attempt after a second one was started, then completes the second (the interrupted sign-in)', async () => {
     backend.respondWith(goodTokens)
-    const first = startAttempt({}, '/client/invoices')
+    const first = startAttempt({}, '/invoices')
     // A silent probe from another tab starts while the person is still on the provider's page.
     const second = startAttempt(first.cookies, '/pricing', SignonTransactionKind.Silent)
     expect(second.state).not.toBe(first.state)
@@ -204,7 +204,7 @@ describe('GET /api/portal/auth/sso/callback with attempts started side by side',
 
     const firstReturn = await returnFrom(first, { code: 'c1', state: first.state }, second.cookies)
 
-    expect(firstReturn.redirectedTo).toBe('/client/invoices')
+    expect(firstReturn.redirectedTo).toBe('/invoices')
     expect(firstReturn.written['portal_session']).toBeDefined()
     expect(firstReturn.deleted).toContain(first.cookieName)
     expect(firstReturn.deleted).not.toContain(second.cookieName)
@@ -224,18 +224,18 @@ describe('GET /api/portal/auth/sso/callback with attempts started side by side',
 
   it('completes the second attempt first when it returns first', async () => {
     backend.respondWith(goodTokens)
-    const first = startAttempt({}, '/client/invoices')
-    const second = startAttempt(first.cookies, '/client/tickets')
+    const first = startAttempt({}, '/invoices')
+    const second = startAttempt(first.cookies, '/tickets')
 
     const secondReturn = await returnFrom(second, { code: 'c2', state: second.state }, second.cookies)
 
-    expect(secondReturn.redirectedTo).toBe('/client/tickets')
+    expect(secondReturn.redirectedTo).toBe('/tickets')
     expect(secondReturn.deleted).toEqual(expect.arrayContaining([second.cookieName]))
     expect(secondReturn.deleted).not.toContain(first.cookieName)
   })
 
   it('does not let a provider error for one attempt end another one that is still in progress', async () => {
-    const first = startAttempt({}, '/client/invoices')
+    const first = startAttempt({}, '/invoices')
     const second = startAttempt(first.cookies, '/pricing', SignonTransactionKind.Silent)
 
     const event = await returnFrom(second, { error: 'login_required', state: second.state }, second.cookies)
@@ -248,7 +248,7 @@ describe('GET /api/portal/auth/sso/callback with attempts started side by side',
 
 describe('GET /api/portal/auth/sso/callback when no attempt matches the state', () => {
   it('sends an error answer with an unknown state to the sign-in prompt and deletes nothing', async () => {
-    const live = startAttempt({}, '/client/invoices')
+    const live = startAttempt({}, '/invoices')
 
     const event = await returnFrom(live, { error: 'x', state: 'never-started' })
 
@@ -314,7 +314,7 @@ describe('GET /api/portal/auth/sso/callback when no attempt matches the state', 
     vi.useFakeTimers({ toFake: ['Date'] })
     const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined)
     const info = vi.spyOn(console, 'info').mockImplementation(() => undefined)
-    const attempt = startAttempt({}, '/client/invoices')
+    const attempt = startAttempt({}, '/invoices')
     vi.setSystemTime(Date.now() + SSO_FLOW_COOKIE_MAX_AGE * 1000 + 1000)
 
     const event = await returnFrom(attempt)
@@ -329,7 +329,7 @@ describe('GET /api/portal/auth/sso/callback when no attempt matches the state', 
   it('ignores the old shared flow cookies: they cannot authorize a callback and are not deleted', async () => {
     const event = makeEvent({
       query: { code: 'c1', state: 'st' },
-      cookies: { oauth_state: 'st', pkce_verifier: 'ver', post_login_redirect: '/client/invoices' },
+      cookies: { oauth_state: 'st', pkce_verifier: 'ver', post_login_redirect: '/invoices' },
     })
 
     await route.default(event)
@@ -367,7 +367,7 @@ describe('GET /api/portal/auth/sso/callback when no attempt matches but the brow
    * @param held - The cookies that name the visitor's session.
    */
   const expectPassedOn = async (event: ReturnType<typeof makeEvent>, held: Record<string, string>): Promise<void> => {
-    expect(event.redirectedTo).toBe('/client/dashboard')
+    expect(event.redirectedTo).toBe('/dashboard')
     expect(event.written).toEqual({})
     expect(event.deleted).toEqual([])
     expect(backend.requests).toHaveLength(0)
@@ -510,13 +510,13 @@ describe('GET /api/portal/auth/sso/callback when the code exchange fails', () =>
     const info = vi.spyOn(console, 'info').mockImplementation(() => undefined)
     const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined)
     const error = vi.spyOn(console, 'error').mockImplementation(() => undefined)
-    const attempt = startAttempt({}, '/client/invoices')
+    const attempt = startAttempt({}, '/invoices')
 
     const event = makeEvent({ query: { code: 'c1', state: attempt.state }, cookies: attempt.cookies })
     const result = await route.default(event)
 
-    expect(event.redirectedTo).toBe('/client/invoices?signin=required')
-    expect(result).toBe('/client/invoices?signin=required')
+    expect(event.redirectedTo).toBe('/invoices?signin=required')
+    expect(result).toBe('/invoices?signin=required')
     expect(event.written['portal_session']).toBeUndefined()
     expect(event.deleted).toContain(attempt.cookieName)
     const visible = JSON.stringify([event.redirectedTo, event.written, event.responseHeaders, result, info.mock.calls, warn.mock.calls, error.mock.calls])
@@ -595,7 +595,7 @@ describe('GET /api/portal/auth/sso/callback issuer and ID token checks', () => {
    * @param info.mock.calls - The arguments of each call.
    */
   const expectRefused = (event: ReturnType<typeof makeEvent>, reason: string, info: { mock: { calls: unknown[][] } }): void => {
-    expect(event.redirectedTo).toBe('/client/invoices?signin=required')
+    expect(event.redirectedTo).toBe('/invoices?signin=required')
     expect(event.written['portal_session']).toBeUndefined()
     expect(event.written['authed']).toBeUndefined()
     expect(JSON.stringify(info.mock.calls)).toContain(reason)
@@ -615,12 +615,12 @@ describe('GET /api/portal/auth/sso/callback issuer and ID token checks', () => {
     const event = await returnFrom(attempt, { code: 'c1', state: attempt.state, iss: TEST_DECLARED_ISSUER })
 
     expect(event.written['portal_session']).toBeDefined()
-    expect(event.redirectedTo).toBe('/client/dashboard')
+    expect(event.redirectedTo).toBe('/dashboard')
   })
 
   it.each(['https://evil.test', '', TEST_ISSUER, `${TEST_DECLARED_ISSUER}/`])('ends the attempt before the code is exchanged when the callback names the issuer %j', async (iss) => {
     const info = vi.spyOn(console, 'info').mockImplementation(() => undefined)
-    const attempt = startAttempt({}, '/client/invoices')
+    const attempt = startAttempt({}, '/invoices')
 
     const event = await returnFrom(attempt, { code: 'c1', state: attempt.state, iss })
 
@@ -631,7 +631,7 @@ describe('GET /api/portal/auth/sso/callback issuer and ID token checks', () => {
 
   it('ends the attempt before the code is exchanged when the provider cannot be asked who it is', async () => {
     const info = vi.spyOn(console, 'info').mockImplementation(() => undefined)
-    const attempt = startAttempt({}, '/client/invoices')
+    const attempt = startAttempt({}, '/invoices')
     backend.respondWith(providerReplies({ keys: () => [signer.jwk], discoveryStatus: 503 }))
 
     const event = await returnFrom(attempt, { code: 'c1', state: attempt.state, iss: TEST_DECLARED_ISSUER })
@@ -642,7 +642,7 @@ describe('GET /api/portal/auth/sso/callback issuer and ID token checks', () => {
 
   it('ends the attempt when an explicit issuer differs from the one the provider declares', async () => {
     const info = vi.spyOn(console, 'info').mockImplementation(() => undefined)
-    const attempt = startAttempt({}, '/client/invoices')
+    const attempt = startAttempt({}, '/invoices')
     setRuntimeConfig({ ssoIssuer: TEST_ISSUER })
 
     const event = await returnFrom(attempt, { code: 'c1', state: attempt.state, iss: TEST_DECLARED_ISSUER })
@@ -653,7 +653,7 @@ describe('GET /api/portal/auth/sso/callback issuer and ID token checks', () => {
 
   it('refuses a mismatching issuer on an error answer too', async () => {
     const info = vi.spyOn(console, 'info').mockImplementation(() => undefined)
-    const attempt = startAttempt({}, '/client/invoices')
+    const attempt = startAttempt({}, '/invoices')
 
     const event = await returnFrom(attempt, { error: 'access_denied', state: attempt.state, iss: 'https://evil.test' })
 
@@ -662,8 +662,8 @@ describe('GET /api/portal/auth/sso/callback issuer and ID token checks', () => {
 
   it('refuses any named issuer when none is configured, and accepts a callback that names none', async () => {
     const info = vi.spyOn(console, 'info').mockImplementation(() => undefined)
-    const attempt = startAttempt({}, '/client/invoices')
-    const second = startAttempt({}, '/client/invoices')
+    const attempt = startAttempt({}, '/invoices')
+    const second = startAttempt({}, '/invoices')
     setRuntimeConfig({ ssoIssuer: '', public: { ssoPublicUrl: '' } })
 
     const named = await returnFrom(attempt, { code: 'c1', state: attempt.state, iss: TEST_DECLARED_ISSUER })
@@ -674,12 +674,12 @@ describe('GET /api/portal/auth/sso/callback issuer and ID token checks', () => {
   })
 
   it('accepts an ID token that verifies, and keeps the tokens', async () => {
-    const attempt = startAttempt({}, '/client/invoices')
+    const attempt = startAttempt({}, '/invoices')
     issued = { id_token: await signIdToken(signer, { nonce: attempt.nonce }) }
 
     const event = await returnFrom(attempt)
 
-    expect(event.redirectedTo).toBe('/client/invoices')
+    expect(event.redirectedTo).toBe('/invoices')
     expect(await storedSession({ portal_session: event.written['portal_session']?.value ?? '' })).toMatchObject({ accessToken: 'at', refreshToken: 'rt' })
   })
 
@@ -693,7 +693,7 @@ describe('GET /api/portal/auth/sso/callback issuer and ID token checks', () => {
   it('refuses an ID token that carries the nonce of another attempt', async () => {
     const info = vi.spyOn(console, 'info').mockImplementation(() => undefined)
     const other = startAttempt()
-    const attempt = startAttempt({}, '/client/invoices')
+    const attempt = startAttempt({}, '/invoices')
     issued = { id_token: await signIdToken(signer, { nonce: other.nonce }) }
 
     const event = await returnFrom(attempt)
@@ -704,7 +704,7 @@ describe('GET /api/portal/auth/sso/callback issuer and ID token checks', () => {
 
   it('refuses an ID token with no nonce', async () => {
     const info = vi.spyOn(console, 'info').mockImplementation(() => undefined)
-    const attempt = startAttempt({}, '/client/invoices')
+    const attempt = startAttempt({}, '/invoices')
     issued = { id_token: await signIdToken(signer, { nonce: undefined }) }
 
     expectRefused(await returnFrom(attempt), 'invalid_id_token', info)
@@ -718,7 +718,7 @@ describe('GET /api/portal/auth/sso/callback issuer and ID token checks', () => {
     ['that has expired', async () => ({ key: signer, claims: { exp: Math.floor(Date.now() / 1000) - 3600 } })],
   ])('refuses an ID token %s', async (_name, build) => {
     const info = vi.spyOn(console, 'info').mockImplementation(() => undefined)
-    const attempt = startAttempt({}, '/client/invoices')
+    const attempt = startAttempt({}, '/invoices')
     const { key, claims } = await build()
     issued = { id_token: await signIdToken(key, { nonce: attempt.nonce, ...claims }) }
 
@@ -729,7 +729,7 @@ describe('GET /api/portal/auth/sso/callback issuer and ID token checks', () => {
     'refuses an id_token that is %s',
     async (_name, value) => {
       const info = vi.spyOn(console, 'info').mockImplementation(() => undefined)
-      const attempt = startAttempt({}, '/client/invoices')
+      const attempt = startAttempt({}, '/invoices')
       issued = { id_token: value }
 
       expectRefused(await returnFrom(attempt), 'invalid_id_token', info)
@@ -738,7 +738,7 @@ describe('GET /api/portal/auth/sso/callback issuer and ID token checks', () => {
 
   it('fails closed when the provider keys cannot be fetched, with no JSON body and no detail', async () => {
     const info = vi.spyOn(console, 'info').mockImplementation(() => undefined)
-    const attempt = startAttempt({}, '/client/invoices')
+    const attempt = startAttempt({}, '/invoices')
     issued = { id_token: await signIdToken(signer, { nonce: attempt.nonce }) }
     serveProvider({ keysStatus: 503 })
 
@@ -746,7 +746,7 @@ describe('GET /api/portal/auth/sso/callback issuer and ID token checks', () => {
     const result = await route.default(event)
 
     expectRefused(event, 'invalid_id_token', info)
-    expect(result).toBe('/client/invoices?signin=required')
+    expect(result).toBe('/invoices?signin=required')
     expect(countRequests(backend.requests, '/.well-known/jwks')).toBe(1)
   })
 })

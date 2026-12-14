@@ -66,38 +66,38 @@ describe('completeExternalCallback', () => {
   it('starts the session and lands on the dashboard after a sign-in', async () => {
     const { event, answer } = await run({ outcome: 'SignedIn', accessToken: 'jwt', expiresIn: 600 })
 
-    expect(answer).toBe('/client/dashboard')
+    expect(answer).toBe('/dashboard')
     expect(await storedSession({ [SessionCookie.Session]: event.written[SessionCookie.Session]?.value ?? '' })).toMatchObject({ accessToken: 'jwt' })
   })
 
   it('returns to the local page the backend names after a sign-in', async () => {
-    const { answer } = await run({ outcome: 'SignedIn', accessToken: 'jwt', returnPath: '/client/invoices' })
+    const { answer } = await run({ outcome: 'SignedIn', accessToken: 'jwt', returnPath: '/invoices' })
 
-    expect(answer).toBe('/client/invoices')
+    expect(answer).toBe('/invoices')
   })
 
   it.each(['https://evil.example/x', '//evil.example', '/a\\b'])('ignores the return path %s, which is not inside this app', async (returnPath) => {
     const { answer } = await run({ outcome: 'SignedIn', accessToken: 'jwt', returnPath })
 
-    expect(answer).toBe('/client/dashboard')
+    expect(answer).toBe('/dashboard')
   })
 
   it('sends the pending token to the sign-in page in the fragment, never the query, for the second factor', async () => {
     const { answer } = await run({ outcome: 'TwoFactorRequired', pendingToken: 'a b' })
 
-    expect(answer).toBe('/client/login#externalTwoFactor=a%20b')
+    expect(answer).toBe('/login#externalTwoFactor=a%20b')
   })
 
   it('lands on the account details tab with the linked provider after a link', async () => {
     const { answer } = await run({ outcome: 'Linked', providerKey: 'github' })
 
-    expect(answer).toBe('/client/account?tab=details&externalLinked=github')
+    expect(answer).toBe('/account?tab=details&externalLinked=github')
   })
 
   it('names the route provider when the backend names none, and keeps a local return path', async () => {
-    const { answer } = await run({ outcome: 'Linked', returnPath: '/client/account?tab=payment' })
+    const { answer } = await run({ outcome: 'Linked', returnPath: '/account?tab=payment' })
 
-    expect(answer).toBe('/client/account?tab=payment&externalLinked=google')
+    expect(answer).toBe('/account?tab=payment&externalLinked=google')
   })
 
   it.each([
@@ -106,7 +106,7 @@ describe('completeExternalCallback', () => {
   ] as const)('answers %s with the generic error on the sign-in page', async (_name, result) => {
     const { answer } = await run(result)
 
-    expect(answer).toBe('/client/login?externalError=EXTERNAL_SIGN_IN_UNAUTHORIZED')
+    expect(answer).toBe('/login?externalError=EXTERNAL_SIGN_IN_UNAUTHORIZED')
   })
 
   it('sends the code of a refusal to the sign-in page', async () => {
@@ -116,7 +116,7 @@ describe('completeExternalCallback', () => {
       throw Object.assign(new Error('refused'), { data: { code: 'EXTERNAL_LINK_CONFLICT' } })
     })
 
-    expect(answer).toBe('/client/login?externalError=EXTERNAL_LINK_CONFLICT')
+    expect(answer).toBe('/login?externalError=EXTERNAL_LINK_CONFLICT')
   })
 
   it.each([
@@ -127,7 +127,7 @@ describe('completeExternalCallback', () => {
       throw Object.assign(new Error('refused'), thrown)
     })
 
-    expect(answer).toBe('/client/login?externalError=EXTERNAL_SIGN_IN_UNAUTHORIZED')
+    expect(answer).toBe('/login?externalError=EXTERNAL_SIGN_IN_UNAUTHORIZED')
   })
 })
 

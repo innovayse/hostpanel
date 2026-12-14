@@ -10,7 +10,7 @@ import { resetStub, stubRequests, waitForHydration } from './support/helpers'
 
 test('a refused registration marks the email field with the backend sentence', async ({ page, request }) => {
   await resetStub(request)
-  await page.goto('/client/register')
+  await page.goto('/register')
   await waitForHydration(page)
 
   await page.getByTestId('register-firstname').fill('Eve')
@@ -21,13 +21,13 @@ test('a refused registration marks the email field with the backend sentence', a
 
   await expect(page.getByTestId('register-email')).toHaveAttribute('aria-invalid', 'true')
   await expect(page.getByTestId('register-form')).toContainText(TAKEN_EMAIL_MESSAGE)
-  await expect(page).toHaveURL(/\/client\/register$/)
+  await expect(page).toHaveURL(/\/register$/)
 })
 
 test('a password recovery request reaches the backend and confirms to the visitor', async ({ page, request }) => {
   await resetStub(request)
-  await page.goto('/client/forgot')
-  await expect(page).toHaveURL(/\/client\/forgot-password$/)
+  await page.goto('/forgot')
+  await expect(page).toHaveURL(/\/forgot-password$/)
   await waitForHydration(page)
 
   await page.getByTestId('forgot-email').fill(CLIENT.email)

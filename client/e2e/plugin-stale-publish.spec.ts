@@ -28,7 +28,7 @@ test.beforeEach(async ({ context, request, baseURL }) => {
 })
 
 test('a stale button is refused and the next one publishes the version it shows', async ({ page, request }) => {
-  await page.goto(`/client/apps/${PLUGIN_ID}/stage`)
+  await page.goto(`/apps/${PLUGIN_ID}/stage`)
   await waitForHydration(page)
 
   const button = page.getByTestId('plugin-action-button')

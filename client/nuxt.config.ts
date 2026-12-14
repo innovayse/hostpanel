@@ -7,7 +7,13 @@
 
 import { readdirSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
-import { APP_LOCALES } from './constants/appLocales'
+import { APP_LOCALES, DEFAULT_APP_LOCALE } from './constants/appLocales'
+import {
+  CLIENT_AREA_ROUTES,
+  CLIENT_DASHBOARD_PATH,
+  LEGACY_CLIENT_AREA_PATH,
+  LEGACY_CLIENT_RENAMES,
+} from './constants/clientRoutes'
 import { AppLocale } from './types/applocale'
 import { localizedRuntimeConfig } from './utils/localizedSetting'
 
@@ -33,6 +39,45 @@ const localeFiles = (code: AppLocale): string[] =>
     .sort()
     .map(file => `${code}/${file}`)
 
+/** The path prefixes a page is served under: none for the default language, `/<code>` for each other one. */
+const LOCALE_PREFIXES: readonly string[] = APP_LOCALES.map(code => (code === DEFAULT_APP_LOCALE ? '' : `/${code}`))
+
+/** A route rule: rendered in the browser only and kept out of search engines. */
+const BROWSER_ONLY_PRIVATE = { ssr: false, headers: { 'X-Robots-Tag': 'noindex, nofollow' } } as const
+
+/**
+ * The route rules of the client-area pages: each top-level client page and everything below it, in
+ * every language, rendered in the browser only and never indexed.
+ *
+ * @returns Route rules keyed by path pattern.
+ */
+const clientAreaRouteRules = (): Record<string, typeof BROWSER_ONLY_PRIVATE> =>
+  Object.fromEntries(LOCALE_PREFIXES.flatMap(prefix => CLIENT_AREA_ROUTES.flatMap(root => [
+    [`${prefix}${root}`, BROWSER_ONLY_PRIVATE],
+    [`${prefix}${root}/**`, BROWSER_ONLY_PRIVATE],
+  ])))
+
+/**
+ * Permanent redirects from the old `/client/...` addresses, in every language, to the same page at
+ * the root: the bare old root to the dashboard, a renamed section to its new name, the rest as is.
+ *
+ * @returns Route rules keyed by path pattern.
+ */
+const legacyClientRedirects = (): Record<string, { redirect: { to: string, statusCode: 301 } }> => {
+  const moved = (to: string) => ({ redirect: { to, statusCode: 301 as const } })
+  return Object.fromEntries(LOCALE_PREFIXES.flatMap((prefix) => {
+    const legacy = `${prefix}${LEGACY_CLIENT_AREA_PATH}`
+    return [
+      [legacy, moved(`${prefix}${CLIENT_DASHBOARD_PATH}`)],
+      [`${legacy}/**`, moved(`${prefix}/**`)],
+      ...Object.entries(LEGACY_CLIENT_RENAMES).flatMap(([from, to]) => [
+        [`${legacy}/${from}`, moved(`${prefix}/${to}`)],
+        [`${legacy}/${from}/**`, moved(`${prefix}/${to}/**`)],
+      ]),
+    ]
+  }))
+}
+
 export default defineNuxtConfig({
   /**
    * Development only: render in the browser instead of on the server.
@@ -40,7 +85,7 @@ export default defineNuxtConfig({
    * The dev server's SSR transform runs in a vite-node worker that talks to Nitro over a
    * unix socket, and on this Docker-for-Windows setup that exchange never completes for this
    * app: every server-rendered route either hangs or answers 500 "IPC connection closed",
-   * while API routes, static assets and the `ssr: false` pages under /client all work. It is
+   * while API routes, static assets and the `ssr: false` client-area pages all work. It is
    * not the application code: the same routes render correctly in production, and the
    * failure reproduces on an unmodified checkout.
    *
@@ -67,15 +112,13 @@ export default defineNuxtConfig({
     // Public static assets: cache for 30 days
     '/images/**': { headers: { 'Cache-Control': 'public, max-age=2592000, stale-while-revalidate=86400' } },
     '/fonts/**': { headers: { 'Cache-Control': 'public, max-age=31536000, immutable' } },
-    // Auth-gated SPA pages: no SSR, no indexing
-    '/client/**': { ssr: false, headers: { 'X-Robots-Tag': 'noindex, nofollow' } },
-    // The same pages under a language prefix: a rule matches the path, and server-rendering them answers 500 on a block
-    // that reads the browser, a difference nobody sees in the default language.
-    '/ru/client/**': { ssr: false, headers: { 'X-Robots-Tag': 'noindex, nofollow' } },
-    '/hy/client/**': { ssr: false, headers: { 'X-Robots-Tag': 'noindex, nofollow' } },
-    '/de/client/**': { ssr: false, headers: { 'X-Robots-Tag': 'noindex, nofollow' } },
-    '/es/client/**': { ssr: false, headers: { 'X-Robots-Tag': 'noindex, nofollow' } },
-    '/fr/client/**': { ssr: false, headers: { 'X-Robots-Tag': 'noindex, nofollow' } },
+    // Client-area pages (constants/clientRoutes.ts), unprefixed and under every language prefix: rendered in the
+    // browser only and never indexed. Server-rendering them under a language prefix answers 500 on a block that
+    // reads the browser, so the prefixed twins need the rule as much as the default language does.
+    ...clientAreaRouteRules(),
+    // The client area used to live under /client: every old address answers a permanent redirect to its page at
+    // the root, so links in e-mails already sent and saved bookmarks keep working.
+    ...legacyClientRedirects(),
     '/cart/**': { ssr: false, headers: { 'X-Robots-Tag': 'noindex, nofollow' } },
     '/ru/cart/**': { ssr: false, headers: { 'X-Robots-Tag': 'noindex, nofollow' } },
     '/hy/cart/**': { ssr: false, headers: { 'X-Robots-Tag': 'noindex, nofollow' } },
@@ -430,7 +473,7 @@ export default defineNuxtConfig({
     }
   },
 
-  // The shell shown inside #__nuxt on the browser-only routes (/client/**, /cart/**, /checkout/**) until the
+  // The shell shown inside #__nuxt on the browser-only routes (the client area, /cart/**, /checkout/**) until the
   // app mounts, so they are never an empty page; the file is plain HTML because nothing of the app has loaded yet.
   spaLoadingTemplate: 'spa-loading-template.html',
 

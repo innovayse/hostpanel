@@ -23,7 +23,7 @@ public sealed class SendVerificationEmailTests(IntegrationTestFactory factory) :
 
         var mail = VerificationMailSeeds.VerificationMailsTo(sender, email).Should().ContainSingle().Subject;
         var link = VerificationMailSeeds.LinkOf(mail);
-        link.AbsolutePath.Should().Be("/client/confirm-email");
+        link.AbsolutePath.Should().Be("/confirm-email");
         VerificationMailSeeds.QueryOf(link, "email").Should().Be(email);
         VerificationMailSeeds.QueryOf(link, "token").Should().NotBeNullOrWhiteSpace();
     }

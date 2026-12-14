@@ -51,7 +51,7 @@ const submitted = async (request: APIRequestContext): Promise<Array<Record<strin
  */
 const openConfirmation = async (page: Page, size: { width: number, height: number }): Promise<void> => {
   await page.setViewportSize(size)
-  await page.goto(`/client/apps/${PLUGIN_ID}/settings`)
+  await page.goto(`/apps/${PLUGIN_ID}/settings`)
   await waitForHydration(page)
   await page.getByTestId('plugin-form-title').fill('First title')
   await page.getByTestId('plugin-form-submit').click()

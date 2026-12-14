@@ -137,13 +137,13 @@ const enterMode = async (wrapper: ReturnType<typeof mountBlocks>): Promise<void>
 }
 
 /** The route the block reads. */
-const routed = reactive({ params: {}, query: {}, path: `/client/apps/${TEST_PLUGIN}/sites/7`, fullPath: '/', meta: {} })
+const routed = reactive({ params: {}, query: {}, path: `/apps/${TEST_PLUGIN}/sites/7`, fullPath: '/', meta: {} })
 
 beforeEach(() => {
   asked = []
   sessionStorage.clear()
   vi.spyOn(performance, 'getEntriesByType').mockReturnValue([
-    { name: `${window.location.origin}/client/apps/${TEST_PLUGIN}/sites/7`, serverTiming: [{ name: 'plugin-frames' }] } as unknown as PerformanceEntry,
+    { name: `${window.location.origin}/apps/${TEST_PLUGIN}/sites/7`, serverTiming: [{ name: 'plugin-frames' }] } as unknown as PerformanceEntry,
   ])
   vi.stubGlobal('useRoute', () => routed)
 })

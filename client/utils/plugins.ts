@@ -192,7 +192,7 @@ export const pluginRouteRequest = (
  * Reads a page's parameter values from the address, by the path template the API answered for that address.
  *
  * @param template - The page's path template, e.g. `/sites/{siteId}`.
- * @param segments - The decoded address segments after `/client/apps/<plugin>`.
+ * @param segments - The decoded address segments after `/apps/<plugin>`.
  * @returns The values by parameter name; empty when the template and the address disagree, which the API's own
  *   match rules out.
  */
@@ -356,7 +356,7 @@ const RELATIVE_BASE = 'http://h'
 
 /**
  * Whether a host-relative address lands on the portal's API once the browser has resolved it: `..` segments are
- * collapsed by the URL parser and the path decoded once, so `/client/../api/x` and `/%61pi/x` are caught too.
+ * collapsed by the URL parser and the path decoded once, so `/../api/x` and `/%61pi/x` are caught too.
  *
  * @param href - A host-relative address (one leading `/`).
  * @returns True for `/api` and anything below it, in any case; also for a path that cannot be decoded.

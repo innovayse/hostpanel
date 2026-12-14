@@ -1,10 +1,10 @@
 /**
  * Pinia store for the client area.
  *
- * Used **only** on `/client/*` pages: these pages are behind authentication
+ * Used **only** on client-area pages (`CLIENT_AREA_ROUTES`): these pages are behind authentication
  * and do not require SSR / SEO, so a client-side store is appropriate. `nuxt.config.ts` makes
  * the split concrete: `routeRules` sets `ssr: false` and `X-Robots-Tag: noindex` for
- * `/client/**`, `/cart/**` and `/checkout/**`. The public pages read their data through
+ * the client-area pages, `/cart/**` and `/checkout/**`. The public pages read their data through
  * `stores/catalog.ts` and `stores/content.ts` instead.
  *
  * URLs and transport belong to {@link useClientApi}; this store owns only the state, the

@@ -35,17 +35,17 @@ const rows: ExpectedRequest[] = [
   },
   {
     name: 'start posts the return path to the provider',
-    call: () => api.start('acme', '/client/dashboard'),
+    call: () => api.start('acme', '/dashboard'),
     method: HttpMethod.Post,
     url: '/api/portal/auth/external/acme/start',
-    body: { returnPath: '/client/dashboard' }
+    body: { returnPath: '/dashboard' }
   },
   {
     name: 'link posts the return path to the provider',
-    call: () => api.link('acme', '/client/account'),
+    call: () => api.link('acme', '/account'),
     method: HttpMethod.Post,
     url: '/api/portal/auth/external/acme/link',
-    body: { returnPath: '/client/account' }
+    body: { returnPath: '/account' }
   },
   {
     name: 'fetchLogins reads the linked logins',

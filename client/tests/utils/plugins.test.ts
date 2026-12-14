@@ -268,7 +268,7 @@ describe('warnUnfilledConditionRoute', () => {
     const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined)
     const visibleWhen = { route: { method: 'get', path: '/sites/{siteId}/versions/{versionId}' }, field: 'live', equalsAny: [true] }
 
-    const card = parsePluginChatResult({ title: 'Ready', actions: [{ label: 'Open', href: '/client/dashboard', visibleWhen }] }, { siteId: '7' }, [])
+    const card = parsePluginChatResult({ title: 'Ready', actions: [{ label: 'Open', href: '/dashboard', visibleWhen }] }, { siteId: '7' }, [])
 
     expect(card?.actions).toEqual([])
     expect(warn).not.toHaveBeenCalled()
@@ -288,7 +288,7 @@ describe('pluginLinkTarget', () => {
   })
 
   it('admits a host-relative address as an internal link, a path that only starts like the API included', () => {
-    expect(pluginLinkTarget('/client/dashboard', origins)).toEqual({ href: '/client/dashboard', external: false })
+    expect(pluginLinkTarget('/dashboard', origins)).toEqual({ href: '/dashboard', external: false })
     expect(pluginLinkTarget('/apis-guide', origins)).toEqual({ href: '/apis-guide', external: false })
   })
 
@@ -305,11 +305,11 @@ describe('pluginLinkTarget', () => {
     ['/api/portal/client/me', 'the API under the portal'],
     ['/api', 'the API root'],
     ['/API/portal/client/me', 'the API in another case'],
-    ['/client/../api/x', 'the API behind a parent segment'],
+    ['/../api/x', 'the API behind a parent segment'],
     ['/%61pi/x', 'the API behind an encoded letter'],
     ['/%E0%A4%A', 'a path that cannot be decoded'],
     ['/client\\dashboard', 'a backslash'],
-    ['/client/\u0000', 'a control character'],
+    ['/\u0000', 'a control character'],
     ['https://user:pw@docs.example.test/', 'user info with a password'],
     ['sites/7', 'a relative path without a slash'],
     ['', 'an empty address'],
@@ -482,8 +482,8 @@ describe('pluginMenuLinks', () => {
     ]
 
     expect(pluginMenuLinks(menus, pages)).toEqual([
-      { label: 'Sites', icon: 'globe', url: '/client/apps/acme/sites' },
-      { label: 'Beta', icon: null, url: '/client/apps/beta/home' },
+      { label: 'Sites', icon: 'globe', url: '/apps/acme/sites' },
+      { label: 'Beta', icon: null, url: '/apps/beta/home' },
     ])
   })
 
@@ -534,19 +534,19 @@ describe('pluginDocumentLoaded', () => {
     ['nonsense', false],
     [undefined, false],
   ])('for %s answers %s', (address, expected) => {
-    expect(pluginDocumentLoaded({ name: address, serverTiming: [{ name: 'plugin-frames' }] }, '/client/apps/acme/sites/7')).toBe(expected)
+    expect(pluginDocumentLoaded({ name: address, serverTiming: [{ name: 'plugin-frames' }] }, '/apps/acme/sites/7')).toBe(expected)
   })
 
   it('refuses a document whose server wrote no origins: one opened signed out stays closed after a sign-in inside it', () => {
     const address = 'https://p.test/client/apps/acme/sites/7'
 
-    expect(pluginDocumentLoaded({ name: address, serverTiming: [] }, '/client/apps/acme/sites/7')).toBe(false)
-    expect(pluginDocumentLoaded({ name: address }, '/client/apps/acme/sites/7')).toBe(false)
-    expect(pluginDocumentLoaded(undefined, '/client/apps/acme/sites/7')).toBe(false)
+    expect(pluginDocumentLoaded({ name: address, serverTiming: [] }, '/apps/acme/sites/7')).toBe(false)
+    expect(pluginDocumentLoaded({ name: address }, '/apps/acme/sites/7')).toBe(false)
+    expect(pluginDocumentLoaded(undefined, '/apps/acme/sites/7')).toBe(false)
   })
 
   it('compares a language-prefixed page with its own address', () => {
-    expect(pluginDocumentLoaded({ name: 'https://p.test/hy/client/apps/acme/sites/7', serverTiming: [{ name: 'plugin-frames' }] }, '/hy/client/apps/acme/sites/7')).toBe(true)
+    expect(pluginDocumentLoaded({ name: 'https://p.test/hy/client/apps/acme/sites/7', serverTiming: [{ name: 'plugin-frames' }] }, '/hy/apps/acme/sites/7')).toBe(true)
   })
 })
 
@@ -563,10 +563,10 @@ describe('parsePluginChatStep', () => {
 
 describe('parsePluginChatResult', () => {
   it('drops actions past the fifth and any action with both or neither of route and href', () => {
-    const link = { label: 'L', href: '/client/x' }
+    const link = { label: 'L', href: '/x' }
     const result = parsePluginChatResult({
       text: 'T',
-      actions: [link, { label: 'Both', href: '/client/x', route: { method: 'post', path: '/x' } }, { label: 'Neither' }, link, link, link],
+      actions: [link, { label: 'Both', href: '/x', route: { method: 'post', path: '/x' } }, { label: 'Neither' }, link, link, link],
     }, {}, [])
 
     expect(result?.actions.map(action => action.key)).toEqual([0, 3, 4])
@@ -602,7 +602,7 @@ describe('parsePluginChatResult visibleWhen', () => {
     title: 'T',
     actions: [
       { label: 'Publish', route: { method: 'post', path: '/publish' }, visibleWhen },
-      { label: 'Open', href: '/client/x', visibleWhen },
+      { label: 'Open', href: '/x', visibleWhen },
       { label: 'Try again', resend: true, visibleWhen },
     ],
   })
@@ -760,7 +760,7 @@ describe('pluginOpenUrlTarget', () => {
   it.each<[unknown, string]>([
     [{ url: 'https://evil.test/' }, 'another origin'],
     [{ url: 'http://a.sites.example.test/' }, 'plain http'],
-    [{ url: '/client/dashboard' }, 'a path of the panel'],
+    [{ url: '/dashboard' }, 'a path of the panel'],
     [{ url: 'javascript:alert(1)' }, 'a script'],
     [{ other: 'https://a.sites.example.test/' }, 'a missing field'],
     [{ url: 5 }, 'a non-string'],

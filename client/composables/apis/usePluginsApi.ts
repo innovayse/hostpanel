@@ -37,7 +37,7 @@ export const usePluginsApi = () => {
    * Reads the plugin page an address names, with its view.
    *
    * @param pluginId - The plugin id.
-   * @param path - The address below `/client/apps/<plugin>`, with its leading `/`, decoded: it travels as a query
+   * @param path - The address below `/apps/<plugin>`, with its leading `/`, decoded: it travels as a query
    *   value, which the transport encodes once.
    * @returns The page.
    * @throws Whatever `apiFetch` throws, e.g. the `PLUGIN_PAGE_NOT_FOUND` refusal.

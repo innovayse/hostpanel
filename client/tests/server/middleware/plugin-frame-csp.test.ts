@@ -42,7 +42,7 @@ afterEach(async () => {
 
 describe('plugin-frame-csp middleware', () => {
   it('writes the origins the API answered, reading the page by its decoded address', async () => {
-    const { event, requests } = await run('/client/apps/acme-sites/services/7?x=1', { body: { frameOrigins: ['https://a.example', 'https://www.a.example'] } })
+    const { event, requests } = await run('/apps/acme-sites/services/7?x=1', { body: { frameOrigins: ['https://a.example', 'https://www.a.example'] } })
 
     expect(event.responseHeaders['Content-Security-Policy']).toBe('frame-src https://a.example https://www.a.example')
     expect(requests[0]?.url).toBe('/api/client/plugins/ui/acme-sites/pages/by-path?path=%2Fservices%2F7')
@@ -50,27 +50,27 @@ describe('plugin-frame-csp middleware', () => {
 
 
   it.each(['ru', 'hy'])('narrows a page under the %s language prefix too, reading the same page', async (language) => {
-    const { event, requests } = await run(`/${language}/client/apps/acme-sites/services/7`, { body: { frameOrigins: ['https://a.example'] } })
+    const { event, requests } = await run(`/${language}/apps/acme-sites/services/7`, { body: { frameOrigins: ['https://a.example'] } })
 
     expect(event.responseHeaders['Content-Security-Policy']).toBe('frame-src https://a.example')
     expect(requests[0]?.url).toBe('/api/client/plugins/ui/acme-sites/pages/by-path?path=%2Fservices%2F7')
   })
 
   it('marks a document that received origins, so the preview block can tell it from a closed one', async () => {
-    const { event } = await run('/client/apps/acme-sites/services/7', { body: { frameOrigins: ['https://a.example'] } })
+    const { event } = await run('/apps/acme-sites/services/7', { body: { frameOrigins: ['https://a.example'] } })
 
     expect(event.responseHeaders['Server-Timing']).toBe('plugin-frames')
   })
 
   it('leaves the mark off a closed document, such as one served to a signed-out visitor', async () => {
-    const { event } = await run('/client/apps/acme-sites/services/7', { status: 401, body: {} })
+    const { event } = await run('/apps/acme-sites/services/7', { status: 401, body: {} })
 
     expect(event.responseHeaders['Content-Security-Policy']).toBe("frame-src 'none'")
     expect(event.responseHeaders['Server-Timing']).toBeUndefined()
   })
 
   it('reads the root page for the plugin address itself', async () => {
-    const { requests } = await run('/client/apps/acme-sites', { body: { frameOrigins: [] } })
+    const { requests } = await run('/apps/acme-sites', { body: { frameOrigins: [] } })
 
     expect(requests[0]?.url).toBe('/api/client/plugins/ui/acme-sites/pages/by-path?path=%2F')
   })
@@ -83,12 +83,12 @@ describe('plugin-frame-csp middleware', () => {
     ['an upper-case origin', { body: { frameOrigins: ['https://A.example'] } }],
     ['a list missing from the answer', { body: {} }],
   ])('frames nothing on %s', async (_name, reply) => {
-    const { event } = await run('/client/apps/acme-sites/sites', reply)
+    const { event } = await run('/apps/acme-sites/sites', reply)
 
     expect(event.responseHeaders['Content-Security-Policy']).toBe("frame-src 'none'")
   })
 
-  it.each(['/client/apps/UI/x', '/client/apps/ui/x', '/client/apps/acme/%2e%2e/x', '/client/apps/acme/%E0%A4%A'])('frames nothing and asks nothing for the malformed address %s', async (path) => {
+  it.each(['/apps/UI/x', '/apps/ui/x', '/apps/acme/%2e%2e/x', '/apps/acme/%E0%A4%A'])('frames nothing and asks nothing for the malformed address %s', async (path) => {
     const { event, requests } = await run(path, { body: { frameOrigins: ['https://a.example'] } })
 
     expect(event.responseHeaders['Content-Security-Policy']).toBe("frame-src 'none'")
@@ -96,14 +96,14 @@ describe('plugin-frame-csp middleware', () => {
   })
 
   it('closes a request that is no navigation without asking the API', async () => {
-    const { event, requests } = await run('/client/apps/acme-sites/sites', { body: { frameOrigins: ['https://a.example'] } }, { 'sec-fetch-dest': 'empty', 'user-agent': navigation['user-agent'] })
+    const { event, requests } = await run('/apps/acme-sites/sites', { body: { frameOrigins: ['https://a.example'] } }, { 'sec-fetch-dest': 'empty', 'user-agent': navigation['user-agent'] })
 
     expect(event.responseHeaders['Content-Security-Policy']).toBe("frame-src 'none'")
     expect(requests).toHaveLength(0)
   })
 
   it('leaves every other address alone', async () => {
-    const { event, requests } = await run('/client/services/7', { body: {} })
+    const { event, requests } = await run('/services/7', { body: {} })
 
     expect(event.responseHeaders['Content-Security-Policy']).toBeUndefined()
     expect(requests).toHaveLength(0)

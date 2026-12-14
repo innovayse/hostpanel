@@ -16,7 +16,7 @@ test.beforeEach(async ({ page, context, request, baseURL }) => {
   await resetStub(request)
   await signIn(context, baseURL ?? 'http://127.0.0.1:3100')
 
-  await page.goto('/client/account')
+  await page.goto('/account')
   await waitForHydration(page)
   await page.getByTestId('ui-tab-users').click()
   await expect(page.getByTestId('account-team-tab')).toBeVisible()

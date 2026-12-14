@@ -188,7 +188,7 @@ public sealed class SendRenewalRemindersCronTests(IntegrationTestFactory factory
 
         var mail = sender.Sent.Where(m => m.To == email).Should().ContainSingle().Which;
         mail.Subject.Should().Contain($"Invoice #{invoiceId} is due on");
-        mail.Body.Should().Contain($"Invoice #{invoiceId} for ").And.Contain($"/client/invoices/{invoiceId}");
+        mail.Body.Should().Contain($"Invoice #{invoiceId} for ").And.Contain($"/invoices/{invoiceId}");
         var context = scope.ServiceProvider.GetRequiredService<IHostpanelDbContext>();
         (await context.EmailTemplates.AsNoTracking().AnyAsync(t => t.Slug == RenewalTemplatesSeeder.ReminderSlug)).Should().BeTrue();
     }

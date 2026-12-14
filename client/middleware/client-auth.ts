@@ -1,7 +1,7 @@
 /**
  * Client area route middleware
  *
- * Protects all /client/* routes except /client/login and /client/register.
+ * Protects every client-area page (`CLIENT_AREA_ROUTES`) except the public ones (`CLIENT_PUBLIC_ROUTES`).
  * Uses the `authed` cookie (non-httpOnly) which is readable on both
  * server and client, avoiding SSR/hydration mismatches.
  *

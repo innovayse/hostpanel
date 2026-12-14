@@ -10,19 +10,19 @@ import { ACCESS_TOKEN, CLIENT_CREDENTIALS, WRONG_PASSWORD } from './support/fixt
 import { waitForHydration } from './support/helpers'
 
 test('valid credentials open the dashboard', async ({ page }) => {
-  await page.goto('/client/login')
+  await page.goto('/login')
   await waitForHydration(page)
 
   await page.getByTestId('login-email').fill(CLIENT_CREDENTIALS.email)
   await page.getByTestId('login-password').fill(CLIENT_CREDENTIALS.password)
   await page.getByTestId('login-submit').click()
 
-  await expect(page).toHaveURL(/\/client\/dashboard$/)
+  await expect(page).toHaveURL(/\/dashboard$/)
   await expect(page.getByTestId('dashboard-title')).toBeVisible()
 })
 
 test('the session is one small opaque cookie, with no token in the browser', async ({ page, context }) => {
-  await page.goto('/client/login')
+  await page.goto('/login')
   await waitForHydration(page)
 
   await page.getByTestId('login-email').fill(CLIENT_CREDENTIALS.email)
@@ -41,7 +41,7 @@ test('the session is one small opaque cookie, with no token in the browser', asy
 })
 
 test('a wrong password is refused and the form stays', async ({ page }) => {
-  await page.goto('/client/login')
+  await page.goto('/login')
   await waitForHydration(page)
 
   await page.getByTestId('login-email').fill(CLIENT_CREDENTIALS.email)
@@ -49,5 +49,5 @@ test('a wrong password is refused and the form stays', async ({ page }) => {
   await page.getByTestId('login-submit').click()
 
   await expect(page.getByTestId('login-error')).toBeVisible()
-  await expect(page).toHaveURL(/\/client\/login/)
+  await expect(page).toHaveURL(/\/login/)
 })

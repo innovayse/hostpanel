@@ -58,9 +58,9 @@ beforeEach(() => {
 
 describe('auth-guard plugin', () => {
   it('forgets the plugin menu of the person whose session ended', async () => {
-    const handle = await loadHandler('/client')
+    const handle = await loadHandler('/dashboard')
     const plugins = usePluginsStore()
-    plugins.menu = [{ label: 'My sites', icon: null, url: '/client/apps/acme-sites/sites' }]
+    plugins.menu = [{ label: 'My sites', icon: null, url: '/apps/acme-sites/sites' }]
     plugins.uiLoaded = true
 
     handle()
@@ -72,7 +72,7 @@ describe('auth-guard plugin', () => {
   it('forgets the unsent chat drafts of the person whose session ended, and nothing else', async () => {
     window.sessionStorage.setItem('hostpanel.plugin-chat-draft:acme:/chat:[]', 'Half a thought')
     window.sessionStorage.setItem('unrelated', 'kept')
-    const handle = await loadHandler('/client')
+    const handle = await loadHandler('/dashboard')
 
     handle()
 
@@ -83,19 +83,19 @@ describe('auth-guard plugin', () => {
 
   it('clears the client state and the cookie, then goes to sign-in carrying the current page', async () => {
     const client = signIn()
-    const handle = await loadHandler('/client/invoices/7?tab=pay')
+    const handle = await loadHandler('/invoices/7?tab=pay')
 
     handle()
 
     expect(client.user).toBeNull()
     expect(client.userLoaded).toBe(false)
     expect(authed.value).toBeNull()
-    expect(navigateToMock).toHaveBeenCalledWith('/client/login?redirect=%2Fclient%2Finvoices%2F7%3Ftab%3Dpay')
+    expect(navigateToMock).toHaveBeenCalledWith('/login?redirect=%2Fclient%2Finvoices%2F7%3Ftab%3Dpay')
   })
 
   it('stays on a public page, keeping its return path, when a sign-in is refused there', async () => {
     const client = signIn()
-    const handle = await loadHandler('/client/login?redirect=/client/invoices/24')
+    const handle = await loadHandler('/login?redirect=/invoices/24')
 
     handle()
 
@@ -104,7 +104,7 @@ describe('auth-guard plugin', () => {
   })
 
   it('stays on a localized public page too', async () => {
-    const handle = await loadHandler('/ru/client/login?redirect=/client/invoices/24')
+    const handle = await loadHandler('/ru/login?redirect=/invoices/24')
 
     handle()
 
@@ -126,10 +126,10 @@ describe('auth-guard plugin', () => {
   )
 
   it('still sends a localized signed-in page to sign-in', async () => {
-    const handle = await loadHandler('/ru/client/invoices/7')
+    const handle = await loadHandler('/ru/invoices/7')
 
     handle()
 
-    expect(navigateToMock).toHaveBeenCalledWith('/client/login?redirect=%2Fru%2Fclient%2Finvoices%2F7')
+    expect(navigateToMock).toHaveBeenCalledWith('/login?redirect=%2Fru%2Fclient%2Finvoices%2F7')
   })
 })

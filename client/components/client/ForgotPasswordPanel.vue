@@ -41,7 +41,7 @@
 /**
  * The password-reset request form and its "mail sent" state.
  *
- * Rendered by `/client/forgot-password` (`/client/forgot` forwards there), so the two routes cannot drift
+ * Rendered by `/forgot-password` (`/forgot` forwards there), so the two routes cannot drift
  * apart. The request, its in-flight flag and a refusal's
  * sentence belong to the auth store; this component renders them.
  */

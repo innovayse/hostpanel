@@ -31,7 +31,7 @@ const props = withDefaults(defineProps<Props>(), {
 const COLOURS: Record<UiTone, string> = {
   [UiTone.Default]: 'bg-rd-faint',
   [UiTone.Primary]: 'bg-rd-accent',
-  [UiTone.Secondary]: 'bg-secondary-500',
+  [UiTone.Secondary]: 'bg-rd-info',
   [UiTone.Success]: 'bg-rd-ok',
   [UiTone.Warning]: 'bg-rd-warn',
   [UiTone.Danger]: 'bg-rd-bad',

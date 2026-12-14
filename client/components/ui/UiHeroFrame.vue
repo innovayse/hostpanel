@@ -2,7 +2,7 @@
   <section class="relative isolate overflow-hidden rounded-[var(--rd-r-lg)] border border-rd-line bg-rd-surface p-5 shadow-[var(--rd-shadow-1)] sm:p-7" data-testid="client-hero-frame">
     <!-- Two slow drifting glows and a faint grid that fades out from the top right corner, as in the mockup's hero. -->
     <UiDecor class="-right-32 -top-40 -z-10 h-80 w-[36rem] rounded-full bg-rd-accent-soft blur-3xl animate-float-particle motion-reduce:animate-none" />
-    <UiDecor class="right-16 top-6 -z-10 h-56 w-72 rounded-full bg-secondary-500/15 blur-3xl animate-float-particle [animation-delay:-5s] motion-reduce:animate-none" />
+    <UiDecor class="right-16 top-6 -z-10 h-56 w-72 rounded-full bg-rd-info/15 blur-3xl animate-float-particle [animation-delay:-5s] motion-reduce:animate-none" />
     <UiDecor :class="GRID_CLASSES" />
     <UiDecor class="inset-x-0 top-0 h-px bg-gradient-brand opacity-70" />
     <div class="relative animate-slide-up motion-reduce:animate-none">

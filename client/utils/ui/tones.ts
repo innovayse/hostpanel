@@ -21,13 +21,13 @@ export const FOCUS_RING_OFFSET = 'focus:outline-none focus-visible:ring-2 focus-
 
 /** Soft badge / chip colours per tone, light and dark. */
 export const BADGE_TONE_CLASSES: Record<UiTone, string> = {
-  [UiTone.Default]: 'bg-surface-hover text-text-secondary',
-  [UiTone.Primary]: 'bg-primary-100 text-primary-800 dark:bg-primary-500/25 dark:text-primary-200',
-  [UiTone.Secondary]: 'bg-tint-secondary text-accent-secondary-ink',
-  [UiTone.Success]: 'bg-tint-green text-status-green',
-  [UiTone.Warning]: 'bg-tint-yellow text-status-yellow',
-  [UiTone.Danger]: 'bg-tint-red text-status-red',
-  [UiTone.Info]: 'bg-tint-blue text-status-blue',
+  [UiTone.Default]: 'bg-rd-surface-2 text-rd-muted',
+  [UiTone.Primary]: 'bg-rd-accent-soft text-rd-accent-ink',
+  [UiTone.Secondary]: 'bg-rd-info/12 text-rd-info',
+  [UiTone.Success]: 'bg-rd-ok/12 text-rd-ok',
+  [UiTone.Warning]: 'bg-rd-warn/12 text-rd-warn',
+  [UiTone.Danger]: 'bg-rd-bad/12 text-rd-bad',
+  [UiTone.Info]: 'bg-rd-info/12 text-rd-info',
 }
 
 /** Icon colour per tone, used where an icon sits on a neutral surface (stat tiles). */
@@ -56,28 +56,28 @@ export interface AlertToneClasses {
 /** Alert banner colours per meaning, light and dark. */
 export const ALERT_TONE_CLASSES: Record<UiAlertVariant, AlertToneClasses> = {
   [UiAlertVariant.Warning]: {
-    wrap: 'bg-tint-yellow border-status-yellow/30',
-    icon: 'text-status-yellow',
-    title: 'text-status-yellow',
-    body: 'text-status-yellow',
+    wrap: 'bg-rd-warn/12 border-rd-warn/25',
+    icon: 'text-rd-warn',
+    title: 'text-rd-warn',
+    body: 'text-rd-text/80',
   },
   [UiAlertVariant.Error]: {
-    wrap: 'bg-tint-red border-status-red/20',
-    icon: 'text-status-red',
-    title: 'text-status-red',
-    body: 'text-status-red',
+    wrap: 'bg-rd-bad/12 border-rd-bad/25',
+    icon: 'text-rd-bad',
+    title: 'text-rd-bad',
+    body: 'text-rd-text/80',
   },
   [UiAlertVariant.Info]: {
-    wrap: 'bg-tint-blue border-status-blue/20',
-    icon: 'text-status-blue',
-    title: 'text-status-blue',
-    body: 'text-status-blue',
+    wrap: 'bg-rd-info/12 border-rd-info/25',
+    icon: 'text-rd-info',
+    title: 'text-rd-info',
+    body: 'text-rd-text/80',
   },
   [UiAlertVariant.Success]: {
-    wrap: 'bg-tint-green border-status-green/20',
-    icon: 'text-status-green',
-    title: 'text-status-green',
-    body: 'text-status-green',
+    wrap: 'bg-rd-ok/12 border-rd-ok/25',
+    icon: 'text-rd-ok',
+    title: 'text-rd-ok',
+    body: 'text-rd-text/80',
   },
 }
 
@@ -115,15 +115,15 @@ export const BUTTON_SIZE_CLASSES: Record<UiSize, string> = {
  */
 export const fieldStateClasses = (state: { error?: boolean; disabled?: boolean; open?: boolean }): string => {
   // `ui-field` (and `ui-field-error`) are template hooks that classic.css restyles.
-  const frame = 'ui-field block w-full border rounded-[var(--rd-r-sm)] transition-all duration-200 text-rd-text placeholder:text-rd-faint'
+  const frame = 'ui-field block w-full border rounded-[var(--rd-r)] transition-all duration-200 text-rd-text placeholder:text-rd-faint'
   let look: string
   if (state.error) {
-    look = 'ui-field-error border-rd-bad/50 focus-visible:border-rd-bad focus-visible:ring-rd-bad/30 bg-rd-bad/5'
+    look = 'ui-field-error border-rd-bad/60 bg-rd-bad/5 focus-visible:border-rd-bad focus-visible:ring-rd-bad/15'
   } else if (state.open) {
-    look = 'border-rd-accent ring-2 ring-rd-accent/30 bg-rd-surface'
+    look = 'border-rd-accent ring-4 ring-rd-accent/15 bg-rd-surface'
   } else {
-    look = 'border-rd-line hover:border-rd-line-strong focus-visible:border-rd-accent focus-visible:ring-rd-accent/30 bg-rd-surface'
+    look = 'bg-rd-surface-2 border-rd-line hover:border-rd-line-strong focus-visible:bg-rd-surface focus-visible:border-rd-accent focus-visible:ring-rd-accent/15'
   }
-  const disabled = state.disabled ? 'bg-rd-surface-2 cursor-not-allowed opacity-60' : ''
-  return [frame, 'focus:outline-none focus-visible:ring-2', look, disabled].filter(Boolean).join(' ')
+  const disabled = state.disabled ? 'bg-rd-surface-3 cursor-not-allowed opacity-60' : ''
+  return [frame, 'focus:outline-none focus-visible:ring-4', look, disabled].filter(Boolean).join(' ')
 }

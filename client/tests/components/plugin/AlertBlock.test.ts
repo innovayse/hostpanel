@@ -21,9 +21,9 @@ describe('PluginAlertBlock', () => {
   })
 
   it.each([
-    [PluginBlockTone.Danger, 'bg-tint-red'],
-    [PluginBlockTone.Success, 'bg-tint-green'],
-    [undefined, 'bg-tint-blue'],
+    [PluginBlockTone.Danger, 'bg-rd-bad/12'],
+    [PluginBlockTone.Success, 'bg-rd-ok/12'],
+    [undefined, 'bg-rd-info/12'],
   ])('draws the %s tone with the kit\'s variant', (tone, cls) => {
     const wrapper = mountBlocks([{ kind: PluginBlockKind.Alert, text: 'Note', tone }])
 

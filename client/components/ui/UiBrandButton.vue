@@ -43,6 +43,6 @@ const classes = computed(() => [
   'transition duration-base ease-spring hover:-translate-y-px hover:brightness-110 active:translate-y-0',
   'disabled:cursor-not-allowed disabled:opacity-60 disabled:hover:translate-y-0',
   FOCUS_RING_OFFSET,
-  'ring-offset-ui-surface',
+  'ring-offset-rd-surface',
 ].join(' '))
 </script>

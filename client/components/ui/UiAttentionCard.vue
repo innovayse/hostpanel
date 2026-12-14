@@ -50,7 +50,7 @@ const props = withDefaults(defineProps<Props>(), {
 const EDGE_CLASSES: Record<UiTone, string> = {
   [UiTone.Default]: 'bg-rd-line-strong',
   [UiTone.Primary]: 'bg-gradient-brand',
-  [UiTone.Secondary]: 'bg-accent-secondary',
+  [UiTone.Secondary]: 'bg-rd-info',
   [UiTone.Success]: 'bg-rd-ok',
   [UiTone.Warning]: 'bg-rd-warn',
   [UiTone.Danger]: 'bg-rd-bad',

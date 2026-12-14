@@ -55,7 +55,7 @@ const props = withDefaults(defineProps<Props>(), {
 const TONE_CLASSES: Record<UiTone, string> = {
   [UiTone.Default]: 'fill-rd-faint',
   [UiTone.Primary]: 'fill-rd-accent',
-  [UiTone.Secondary]: 'fill-secondary-500',
+  [UiTone.Secondary]: 'fill-rd-info',
   [UiTone.Success]: 'fill-rd-ok',
   [UiTone.Warning]: 'fill-rd-warn',
   [UiTone.Danger]: 'fill-rd-bad',

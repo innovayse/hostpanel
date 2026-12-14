@@ -22,6 +22,7 @@ Upgrade notes, read before upgrading:
 - Client "My services" page uses the same hero band with metrics as the Invoices and Domains pages; "Order hosting" is the hero action.
 - UI kit (`components/ui`): every component draws from the redesign tokens (`rd-*`: surfaces, hairlines, text, accent, status), so buttons, fields, menus, dialogs, tables, badges and tiles match the new pages in light and dark. Field frames, focus rings, picker triggers and icon tones (`utils/ui/tones.ts`) follow the same tokens.
 - Client portal pages (account, services, domains, invoices, credit, emails, tickets, knowledge base, ordering, sign-in, plugin pages) and the client shell (sidebar, top bar, menus, dashboard cards) use the same redesign tokens.
+- Form fields (`fieldStateClasses`) read as a recessed well inside a card (`bg-rd-surface-2`, a soft 4px accent ring on focus); alert, badge and form-message tones, rich text, markdown and the remaining kit leftovers use the redesign tokens.
 
 ### Fixed
 

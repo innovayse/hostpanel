@@ -48,6 +48,7 @@ services:
     restart: unless-stopped
 
   hostpanel-rabbitmq:
+    container_name: hostpanel-rabbitmq
     image: ${RABBITMQ_IMAGE:?RABBITMQ_IMAGE must be set}
     environment:
       RABBITMQ_DEFAULT_USER: ${RABBITMQ_USER}
@@ -61,6 +62,7 @@ services:
 
   # Holds the session cookie key ring: losing it signs everyone out, so it is persisted.
   hostpanel-redis:
+    container_name: hostpanel-redis
     image: ${REDIS_IMAGE:?REDIS_IMAGE must be set}
     command: ["redis-server", "--save", "60", "1", "--loglevel", "warning"]
     volumes:
@@ -78,6 +80,7 @@ services:
   # upload. It runs the API's own image as root with CAP_CHOWN alone (everything else dropped), which is all a chown needs,
   # so the API itself stays unprivileged with no capabilities. Add every new writable volume of the API here.
   hostpanel-volume-init:
+    container_name: hostpanel-volume-init
     image: ${DOCKERHUB_NAMESPACE:?DOCKERHUB_NAMESPACE must be set}/hostpanel:api-${IMAGE_TAG:?IMAGE_TAG must be set}
     user: "0"
     entrypoint: ["sh", "-c", "chown -R \"$$APP_UID\" /app/wwwroot/uploads/branding /app/plugins-installed"]
@@ -328,6 +331,7 @@ services:
     restart: unless-stopped
 
   hostpanel-caddy:
+    container_name: hostpanel-caddy
     image: ${CADDY_IMAGE:?CADDY_IMAGE must be set}
     ports:
       - "${EDGE_HTTP_PORT}:80"

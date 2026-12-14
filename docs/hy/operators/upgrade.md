@@ -273,6 +273,7 @@ curl -fsSL https://raw.githubusercontent.com/innovayse/hostpanel/main/install.sh
 - `GET /health`-ը վերադարձնում է `200`։
 - Կարող եք մուտք գործել ադմինի վահանակ։
 - Թեստային հաշիվ-ապրանքագրի PDF-ը ճիշտ է ներբեռնվում։
+- `docker ps`-ը ցույց է տալիս ստեկը մշտական անուններով՝ `hostpanel-db`, `hostpanel-rabbitmq`, `hostpanel-redis` և եզրային պրոքսին (`hostpanel-nginx` կամ `hostpanel-caddy`)։ Գեներացված անուններով տարբերակից (օրինակ՝ `hostpanel-hostpanel-rabbitmq-1`) թարմացնելուց հետո առաջին `up -d`-ը վերաստեղծում է այդ կոնտեյներները. դրանց տվյալների volume-ները պահպանվում են։
 - Պարբերական վճարումների աշխատանքները կատարվել են ըստ սպասվածի, տե՛ս [վճարումների ուղեցույցը](/hy/staff/billing)։
 
 ## Վերադարձ նախորդ տարբերակին {#go-back-to-a-previous-version}

@@ -25,6 +25,7 @@ services:
     restart: unless-stopped
 
   hostpanel-rabbitmq:
+    container_name: hostpanel-rabbitmq
     image: ${RABBITMQ_IMAGE:?RABBITMQ_IMAGE must be set}
     environment:
       RABBITMQ_DEFAULT_USER: ${RABBITMQ_USER}
@@ -38,6 +39,7 @@ services:
 
   # Holds the session cookie key ring: losing it signs everyone out, so it is persisted.
   hostpanel-redis:
+    container_name: hostpanel-redis
     image: ${REDIS_IMAGE:?REDIS_IMAGE must be set}
     command: ["redis-server", "--save", "60", "1", "--loglevel", "warning"]
     volumes:

@@ -1,6 +1,6 @@
 # Joins the shared external network and parks what the platform already provides. Goes last in every chain:
 #   local development: shared + dev + platform     deployed host: shared + prod + platform
-# Parked services carry no container_name, so their names never collide with the platform's.
+# Parked services drop their container_name (!reset), so their names never collide with the platform's.
 name: hostpanel
 
 networks:
@@ -12,9 +12,11 @@ networks:
 
 services:
   hostpanel-rabbitmq:
+    container_name: !reset null
     profiles: ["standalone-only"]
 
   hostpanel-redis:
+    container_name: !reset null
     profiles: ["standalone-only"]
 
   # Only prod.yml defines it; the edge proxy already owns :80 on a deployed host.

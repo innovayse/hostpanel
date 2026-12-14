@@ -59,6 +59,8 @@ export const PUBLIC_PORTAL_SETTING_KEYS: readonly string[] = [
   PortalSettingKey.LegalTaxId,
   PortalSettingKey.LegalCompanyName,
   PortalSettingKey.LegalRegistrationNumber,
+  PortalSettingKey.LegalAddress,
+  PortalSettingKey.PaymentCardMarks,
   PortalSettingKey.FeaturesBackups,
   PortalSettingKey.FeaturesStorage,
   PortalSettingKey.FeaturesCaching,

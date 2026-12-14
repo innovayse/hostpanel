@@ -135,7 +135,7 @@ CDN, серверное кеширование, межсетевой экран,
 `portal.contact.phone`, `portal.contact.address`, `portal.contact.map_url` (только https),
 `portal.stats.clients`, `portal.stats.uptime`, `portal.stats.regions`, `portal.hero.badge`,
 `portal.chat.provider`, `portal.newsletter.action_url`,
-`portal.legal.tax_id`, `portal.legal.company_name`, `portal.legal.registration_number`, `portal.social.{facebook,instagram,twitter,linkedin,youtube}`, а также
+`portal.legal.tax_id`, `portal.legal.company_name`, `portal.legal.registration_number`, `portal.legal.address`, `portal.payments.card_marks`, `portal.social.{facebook,instagram,twitter,linkedin,youtube}`, а также
 часы работы поддержки `portal.contact.hours` и их часовой пояс `portal.contact.timezone`.
 
 Электронная почта, телефон, адрес, карта, часы и часовой пояс редактируются в **Admin → Settings → Storefront**;
@@ -180,6 +180,16 @@ CDN, серверное кеширование, межсетевой экран,
 Язык без текста показывает английский, а страница без текста вовсе сохраняет встроенную формулировку,
 поэтому пока вы ничего не написали, ничего не меняется. Встроенная дата «последнее обновление» над вашим
 текстом не показывается.
+
+**Реквизиты компании, логотипы карт и раскрытие при оплате.** Каждый подвал заканчивается юридической строкой: © год,
+зарегистрированное название (`portal.legal.company_name`, иначе название сайта), налоговый номер (`portal.legal.tax_id`)
+и юридический адрес (`portal.legal.address`), каждое только если задано. Принимаемые платёжные системы
+(`portal.payments.card_marks`, через запятую: `visa`, `mastercard`, `amex`, `discover`, `jcb`, `unionpay`, `mir`, `arca`)
+показываются на светлой плашке в подвале и рядом с кнопкой оплаты. Официальные логотипы (из бренд-центров платёжных
+систем) положите в `client/public/img/payments/<name>.svg`; логотип без файла не показывается. Перед кнопкой оплаты
+страница оформления называет сумму, код валюты и платёжного провайдера (отображаемое имя шлюза), с пересчётом, если
+шлюз списывает в другой валюте, и ссылкой на раздел о данных карт в политике конфиденциальности. Во встроенной политике
+этот раздел есть; в своём тексте добавьте к заголовку `{#card-data}` (`## Данные платёжных карт {#card-data}`).
 
 Шаблон nova заявляет об оборудовании или коммерческом преимуществе только тогда, когда
 оператор это включил (`true`; пустое значение или `false` скрывает):

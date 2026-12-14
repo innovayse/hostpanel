@@ -195,7 +195,7 @@ describe('LayoutFooter', () => {
     const bottom = (await mountFooter()).find('[data-testid="footer-bottom"]')
 
     expect(bottom.text()).toContain(String(new Date().getFullYear()))
-    expect(bottom.text()).toContain('footer.bottom.rights')
+    expect(bottom.find('[data-testid="legal-line"]').exists()).toBe(true)
     expect(bottom.find('[data-testid="language-switcher"]').exists()).toBe(true)
     expect(bottom.find('[data-testid="currency-switcher"]').exists()).toBe(true)
     expect(bottom.find('[data-testid="theme-toggle"]').exists()).toBe(true)

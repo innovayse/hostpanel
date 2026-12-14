@@ -52,6 +52,13 @@
           "1": "Access to client account data is strictly limited to authorized team members involved in support or provisioning."
         }
       },
+      "card-data": {
+        "title": "Payment card data",
+        "content": {
+          "0": "When you pay by card, you enter the card details on a page or form provided by the payment provider, not in our systems, and the connection to the provider is encrypted. We do not receive or store your full card number or security code. The provider may ask your bank to confirm the payment (3-D Secure).",
+          "1": "For each payment we keep the order number, amount, currency, date and status, and, when the provider returns them, the card type and the last four digits, to keep billing records and handle refunds and disputes. A refund is returned to the card used for the payment."
+        }
+      },
       "rights": {
         "title": "Your Rights & Control",
         "content": {

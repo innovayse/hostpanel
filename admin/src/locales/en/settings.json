@@ -102,6 +102,14 @@
       "label": "Tax ID",
       "hint": "12-3456789"
     },
+    "legalAddress": {
+      "label": "Registered address",
+      "hint": "1 Main Street, City, 00000"
+    },
+    "paymentCardMarks": {
+      "label": "Accepted card marks (footer and checkout)",
+      "hint": "visa, mastercard"
+    },
     "legalRegistrationNumber": {
       "label": "Company registration number",
       "hint": "123456789"

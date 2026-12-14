@@ -82,9 +82,8 @@
       <UiContainer class="w-full py-6 max-sm:pb-24 sm:py-5">
         <UiStack gap="none" align="start" class="gap-3 sm:flex-row sm:items-center sm:justify-between sm:gap-4">
           <UiStack direction="row" wrap align="center" gap="none" class="gap-x-4 gap-y-2">
-            <UiText tone="inherit" size="sm" class="text-rd-faint">
-              © {{ currentYear }} {{ BRAND_NAME }}. {{ $t('footer.bottom.rights') }}
-            </UiText>
+            <LayoutLegalLine class="text-rd-faint" />
+            <UiPaymentMarks testid="footer-payment-marks" />
             <!-- A live link to the status page: the breathing dot says the site is up. -->
             <UiLink
               :to="localePath(SITE_STATUS_PATH)"
@@ -117,6 +116,8 @@
  * the theme toggle, beside a live link to the status page. It sits on the redesign's card surface with a visible top
  * border so it reads as its own block in both colour modes.
  */
+import LayoutLegalLine from '~/components/layout/LegalLine.vue'
+import UiPaymentMarks from '~/components/ui/UiPaymentMarks.vue'
 import { CreditCard, Lock, ShieldCheck } from 'lucide-vue-next'
 import type { Component } from 'vue'
 import LogoLockup from '~/components/LogoLockup.vue'
@@ -170,9 +171,6 @@ const { t } = useI18n()
 
 /** Prefixes a path with the active locale. */
 const localePath = useLocalePath()
-
-/** Company name shown in the copyright line: the operator's site name. */
-const { name: BRAND_NAME } = useSiteIdentity()
 
 /** Operator contact channels: email, phone as typed, phone for a `tel:` link, and address. */
 const { email: contactEmail, phone: contactPhone, phoneLink: contactPhoneLink, address: contactAddress } = useContactDetails()
@@ -245,8 +243,6 @@ const columns = computed<FooterColumn[]>(() => [
   },
 ])
 
-/** Current year for the copyright line. */
-const currentYear = new Date().getFullYear()
 
 /** Reads the plan groups once in the browser when no page has loaded them yet. */
 onMounted(async () => {

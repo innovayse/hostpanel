@@ -38,7 +38,7 @@ describe('pages/privacy', () => {
     const wrapper = await mountRenderedPage(Page, 'legal-document')
 
     const markers = wrapper.findAll('[data-testid="legal-section-marker"]')
-    expect(markers).toHaveLength(9)
+    expect(markers).toHaveLength(10)
     expect(markers[0]?.find('[data-icon="mdi:database"]').exists()).toBe(true)
     expect(markers[8]?.find('[data-icon="mdi:pencil"]').exists()).toBe(true)
   })

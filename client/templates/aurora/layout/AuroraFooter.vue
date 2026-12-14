@@ -118,10 +118,8 @@
         justify="between"
         class="mt-8 border-t border-line pt-6 sm:mt-11"
       >
-        <UiText :as="UiTextTag.Span" size="sm" tone="inherit" class="text-mut2">© {{ year }} {{ siteName }}</UiText>
+        <LayoutLegalLine class="text-mut2" />
         <UiStack direction="row" wrap align="center" gap="none" class="gap-x-2.5 gap-y-1 text-sm text-mut2">
-          <UiText v-if="taxId" :as="UiTextTag.Span" size="sm" tone="inherit">{{ t('aurora.footer.taxId') }} {{ taxId }}</UiText>
-          <UiText v-if="taxId && (contactEmail || phone)" :as="UiTextTag.Span" size="sm" tone="inherit">·</UiText>
           <UiFooterLink v-if="contactEmail" testid="aurora-footer-email" :href="`mailto:${contactEmail}`" :variant="UiFooterLinkVariant.Aurora">
             {{ contactEmail }}
           </UiFooterLink>
@@ -130,6 +128,7 @@
             {{ phone }}
           </UiFooterLink>
         </UiStack>
+        <UiPaymentMarks testid="aurora-footer-payment-marks" />
       </UiStack>
     </UiContainer>
   </UiBlock>
@@ -144,6 +143,8 @@
  * shows a subscribe button that goes nowhere. Live chat is not duplicated here:
  * the layout already mounts UiFloatingActions.
  */
+import LayoutLegalLine from '~/components/layout/LegalLine.vue'
+import UiPaymentMarks from '~/components/ui/UiPaymentMarks.vue'
 import LogoLockup from '~/components/LogoLockup.vue'
 import { PortalSettingKey } from '~/constants/portalSettingKey'
 import { useContactDetails } from '~/composables/useContactDetails'
@@ -168,17 +169,11 @@ const { t } = useI18n()
 const localePath = useLocalePath()
 /** Reads an operator setting by its key. */
 const { get } = usePortalSettings()
-/** The operator's site name, shown in the copyright line. */
-const { name: siteName } = useSiteIdentity()
 
 /** Subscribe endpoint of the newsletter provider; empty hides the block. */
 const newsletterUrl = computed(() => get(PortalSettingKey.NewsletterActionUrl, 'portalNewsletterUrl'))
 /** Public contact e-mail, phone (as written and as a dialable number) and contact channels; each empty when unset. */
 const { email: contactEmail, phone, phoneLink, channels } = useContactDetails()
-/** Legal tax identifier; empty hides it. */
-const taxId = computed(() => get(PortalSettingKey.LegalTaxId, 'portalLegalTaxId'))
-/** Current year for the copyright line. */
-const year = new Date().getFullYear()
 
 /**
  * Social profiles the operator has configured. Each is omitted when unset, so an

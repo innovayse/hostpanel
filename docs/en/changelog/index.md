@@ -4,6 +4,10 @@ What changed in each release, in short. The full list, with every fix, is in [CH
 
 ## 0.14.2 (2026-12-14) {#v0-14-2}
 
+**Added**
+
+- Footer legal line with your registered company name, tax ID and address, accepted card logos in the footer and at checkout, and a checkout note naming the amount, its currency and the payment provider, with a link to the new "Payment card data" section of the privacy policy. All set by the operator in the admin.
+
 **Changed**
 
 - Client portal addresses no longer start with `/client`: `/dashboard`, `/invoices`, `/services` and so on; your domains are at `/my-domains`. Old `/client/...` links redirect to the new pages.

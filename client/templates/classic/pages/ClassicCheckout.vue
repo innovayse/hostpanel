@@ -246,6 +246,8 @@
                 <UiText :as="UiTextTag.Span" tone="inherit" weight="bold" class="rd-grad-text font-display text-xl tabular-nums sm:text-3xl" data-testid="checkout-total">{{ totalLabel }}</UiText>
               </UiStack>
 
+              <CheckoutChargeNotice :method="chosenMethod" :amount="orderTotal" :currency="currencyStore.payerCode" class="mb-5" />
+
               <!-- Error box -->
               <UiAlert v-if="orderError" variant="error" class="mb-6 animate-shake" data-testid="checkout-error">
                 {{ orderError }}
@@ -317,6 +319,7 @@ import {
 import { CLIENT_LOGIN_PATH } from '~/constants/clientRoutes'
 import { UiHeadingLevel, UiStackTag, UiTextTag } from '~/utils/ui/enums'
 import { useCheckoutPage } from '~/composables/useCheckoutPage'
+import CheckoutChargeNotice from '~/components/checkout/ChargeNotice.vue'
 import { SITE_CONTACT_PATH, SITE_HOSTING_PATH } from '~/constants/siteRoutes'
 
 /** State and actions of the checkout flow, shared with the other checkout template. */
@@ -334,6 +337,8 @@ const {
   submittingHint,
   paymentMethods,
   selectedMethod,
+  chosenMethod,
+  orderTotal,
   saveForRenewals,
   canSaveForRenewals,
   submitting,

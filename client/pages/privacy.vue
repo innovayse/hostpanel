@@ -19,6 +19,7 @@
  */
 import { LEGAL_LAST_UPDATED } from '~/constants/legalUpdated'
 import { LegalPage } from '~/constants/legalPage'
+import { CARD_DATA_SECTION } from '~/constants/legalAnchors'
 import { useLegalSections } from '~/composables/useLegalSections'
 import type { LegalSection } from '~/types/legalsection'
 
@@ -35,6 +36,7 @@ const SECTION_DEFINITIONS = [
   { id: 'sharing', icon: 'mdi:share-variant', paragraphs: 2, listCount: 0 },
   { id: 'cookies', icon: 'mdi:cookie', paragraphs: 2, listCount: 0 },
   { id: 'security', icon: 'mdi:shield-check', paragraphs: 2, listCount: 0 },
+  { id: CARD_DATA_SECTION, icon: 'mdi:credit-card-lock', paragraphs: 2, listCount: 0 },
   { id: 'rights', icon: 'mdi:account-check', paragraphs: 1, listCount: 4 },
   { id: 'retention', icon: 'mdi:clock-outline', paragraphs: 2, listCount: 0 },
   { id: 'children', icon: 'mdi:baby-face', paragraphs: 1, listCount: 0 },

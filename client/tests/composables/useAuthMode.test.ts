@@ -39,6 +39,6 @@ describe('useAuthMode', () => {
     const { isSso, signInHref } = useAuthMode()
 
     expect(isSso.value).toBe(false)
-    expect(signInHref.value).toBe('/ru/client/login')
+    expect(signInHref.value).toBe('/ru/login')
   })
 })

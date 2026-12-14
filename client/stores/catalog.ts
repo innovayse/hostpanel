@@ -83,8 +83,8 @@ export const useCatalogStore = defineStore('catalog', () => {
    * @returns A stable key that also carries the payer's currency, so a currency change reads
    * through to a fresh list instead of showing the previous currency's prices.
    */
-  const productKey = (filter: CatalogFilter): string =>
-    JSON.stringify([filter.pid ?? '', filter.gid ?? '', filter.gids ?? '', currencyStore.payerCode ?? ''])
+  const productKey = (filter: CatalogFilter, currency: string | null = currencyStore.payerCode): string =>
+    JSON.stringify([filter.pid ?? '', filter.gid ?? '', filter.gids ?? '', currency ?? ''])
 
   /**
    * Runs one catalogue read with the loading flag and the failure sentence handled once.
@@ -114,18 +114,25 @@ export const useCatalogStore = defineStore('catalog', () => {
    * @returns The products; after a failure ({@link error} holds the sentence) the list already
    * kept for this filter and currency, empty when there is none. A failed read never replaces a
    * list that was read before, so a refused refresh cannot empty a page that is already showing it.
+   *
+   * The list is kept under the currency the server says it priced in (`pricingCurrency`), not the
+   * one asked for: the API prices a signed-in client in their own currency whatever the request
+   * says, and a list kept under the requested code would show one currency's amounts with another
+   * currency's sign. A page reading the payer's currency before it matches finds no list (and shows
+   * its loading state) instead of a wrong price.
    */
   const loadProducts = async (filter: CatalogFilter = {}): Promise<PortalProduct[]> => {
-    const key = productKey(filter)
+    const requested = currencyStore.payerCode
     const list = await guarded(
-      () => api.fetchProducts({ ...filter, currency: currencyStore.payerCode ?? undefined }),
+      () => api.fetchProducts({ ...filter, currency: requested ?? undefined }),
       null
     )
     if (list === null) {
-      return productsByKey.value[key] ?? []
+      return productsByKey.value[productKey(filter, requested)] ?? []
     }
-    productsByKey.value = { ...productsByKey.value, [key]: list }
-    return list
+    const pricedIn = list[0]?.pricingCurrency ?? requested
+    productsByKey.value = { ...productsByKey.value, [productKey(filter, pricedIn)]: list }
+    return pricedIn === requested ? list : []
   }
 
   /**

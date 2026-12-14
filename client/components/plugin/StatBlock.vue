@@ -9,7 +9,7 @@
     v-else
     :label="block.label"
     :value="error || formatted"
-    :class="['plugin-stat relative overflow-hidden transition duration-base ease-out hover:-translate-y-0.5 hover:shadow-elevation-hover', error ? 'plugin-stat-failed' : '']"
+    :class="['plugin-stat relative overflow-hidden transition duration-base ease-out hover:-translate-y-0.5 hover:shadow-[var(--rd-shadow-2)]', error ? 'plugin-stat-failed' : '']"
     data-testid="plugin-stat"
   >
     <template v-if="badge" #value>

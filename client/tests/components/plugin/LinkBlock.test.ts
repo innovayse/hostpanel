@@ -41,7 +41,7 @@ describe('PluginLinkBlock', () => {
   })
 
   it('draws a host-relative link as an outline button without the external-link mark', () => {
-    const wrapper = mountBlocks([{ kind: PluginBlockKind.Link, label: 'Services', href: '/client/services/7' }])
+    const wrapper = mountBlocks([{ kind: PluginBlockKind.Link, label: 'Services', href: '/services/7' }])
 
     const link = wrapper.get('[data-testid="plugin-link"]')
     expect(link.classes()).toContain('ui-btn-outline')
@@ -49,10 +49,10 @@ describe('PluginLinkBlock', () => {
   })
 
   it('links a host-relative path inside the panel', () => {
-    const wrapper = mountBlocks([{ kind: PluginBlockKind.Link, label: 'Services', href: '/client/services/7' }])
+    const wrapper = mountBlocks([{ kind: PluginBlockKind.Link, label: 'Services', href: '/services/7' }])
 
     const link = wrapper.get('[data-testid="plugin-link"]')
-    expect(link.attributes('href')).toBe('/client/services/7')
+    expect(link.attributes('href')).toBe('/services/7')
     expect(link.attributes('target')).toBeUndefined()
   })
 

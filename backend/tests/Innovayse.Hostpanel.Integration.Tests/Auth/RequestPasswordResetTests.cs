@@ -27,7 +27,7 @@ public sealed class RequestPasswordResetTests(IntegrationTestFactory factory) : 
         var outcome = await InvokeAsync(host.Services, email);
 
         outcome.IsSuccess.Should().BeTrue();
-        sender.Sent.Where(m => m.To == email && m.Body.Contains("/client/reset-password", StringComparison.Ordinal))
+        sender.Sent.Where(m => m.To == email && m.Body.Contains("/reset-password", StringComparison.Ordinal))
             .Should().ContainSingle();
     }
 

@@ -2,7 +2,7 @@
   <UiSection :contained="false" padding="lg" class="bg-transparent" data-testid="sections-support">
     <UiContainer>
       <ClassicSectionHeader
-        class="mb-12"
+        class="mb-6 sm:mb-12"
         :eyebrow="$t('hostingSections.support.badge')"
         :title="$t('hostingSections.support.title')"
         :subtitle="$t('hostingSections.support.subtitle')"
@@ -22,7 +22,7 @@
             <UiBadge v-if="item.responseTime" variant="success" rounded :data-testid="`support-response-${item.channel}`">
               {{ $t('hostingSections.support.responseTime', { time: item.responseTime }) }}
             </UiBadge>
-            <UiLink v-if="item.href" :href="item.href" tone="primary" :underline="false" :testid="`support-link-${item.channel}`">
+            <UiLink v-if="item.href" :href="item.href" tone="primary" :underline="false" :testid="`support-link-${item.channel}`" class="inline-flex min-h-11 items-center sm:min-h-0">
               {{ item.value ?? $t(`hostingSections.support.channels.${item.channel}.action`) }}
             </UiLink>
           </UiStack>

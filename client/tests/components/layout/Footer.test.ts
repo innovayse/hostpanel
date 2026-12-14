@@ -195,16 +195,16 @@ describe('LayoutFooter', () => {
     const bottom = (await mountFooter()).find('[data-testid="footer-bottom"]')
 
     expect(bottom.text()).toContain(String(new Date().getFullYear()))
-    expect(bottom.text()).toContain('footer.bottom.rights')
+    expect(bottom.find('[data-testid="legal-line"]').exists()).toBe(true)
     expect(bottom.find('[data-testid="language-switcher"]').exists()).toBe(true)
     expect(bottom.find('[data-testid="currency-switcher"]').exists()).toBe(true)
     expect(bottom.find('[data-testid="theme-toggle"]').exists()).toBe(true)
   })
 
-  it('stacks the columns on a phone and spreads them from the small breakpoint', async () => {
+  it('lays the link columns two up on a phone and spreads them from the small breakpoint', async () => {
     const grid = (await mountFooter()).find('[data-testid="footer-brand"]').element.parentElement!
 
-    expect(grid.className).toContain('grid-cols-1')
+    expect(grid.className).toContain('max-sm:grid-cols-2')
     expect(grid.className).toContain('sm:grid-cols-3')
   })
 

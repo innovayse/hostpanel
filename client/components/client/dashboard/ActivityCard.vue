@@ -1,11 +1,11 @@
 <template>
-  <UiBlock class="rd-card p-5" data-testid="dashboard-activity">
+  <UiBlock class="rd-card p-4 sm:p-5" data-testid="dashboard-activity">
     <UiBlock class="mb-2 flex items-center justify-between gap-3">
       <UiText :as="UiTextTag.H2" size="inherit" tone="inherit" class="rd-eyebrow">{{ $t('rdShell.dashboard.activity.title') }}</UiText>
       <NuxtLink
         v-if="store.mayDo(Permission.ViewPayInvoices)"
         :to="localePath(CLIENT_INVOICES_PATH)"
-        class="text-[13px] font-semibold text-rd-accent"
+        class="rd-card-action text-[13px] font-semibold text-rd-accent"
         data-testid="dashboard-activity-all"
       >
         {{ $t('rdShell.dashboard.activity.all') }}
@@ -14,7 +14,7 @@
 
     <UiBlock v-if="loading" class="flex flex-col gap-3 py-1">
       <UiBlock v-for="index in 3" :key="index" class="flex items-center gap-3">
-        <UiBlock class="rd-shimmer h-8 w-8 shrink-0 !rounded-lg" />
+        <UiBlock class="rd-shimmer h-10 w-10 shrink-0 !rounded-lg" />
         <UiBlock class="flex flex-1 flex-col gap-1.5">
           <UiBlock class="rd-shimmer h-3 w-3/4" />
           <UiBlock class="rd-shimmer h-2.5 w-1/3" />
@@ -38,7 +38,7 @@
           class="group flex gap-3 rounded-lg py-2.5 transition-colors"
           :data-testid="`dashboard-activity-${event.key}`"
         >
-          <UiBlock as="span" class="grid h-8 w-8 shrink-0 place-items-center rounded-[9px] transition-transform duration-200 group-hover:scale-110" :class="event.toneClass" aria-hidden="true">
+          <UiBlock as="span" class="grid h-10 w-10 shrink-0 place-items-center rounded-[9px] transition-transform duration-200 group-hover:scale-110" :class="event.toneClass" aria-hidden="true">
             <component :is="event.icon" :size="15" :stroke-width="2" />
           </UiBlock>
           <UiBlock as="span" class="min-w-0">
@@ -115,7 +115,7 @@ const events = computed<ActivityEvent[]>(() => {
       at,
       to: clientInvoicePath(invoice.id),
       icon: paid ? CheckCircle2 : FileText,
-      toneClass: paid ? 'bg-tint-green text-status-green' : 'bg-tint-yellow text-status-yellow',
+      toneClass: paid ? 'bg-rd-ok/12 text-rd-ok' : 'bg-rd-warn/12 text-rd-warn',
     })
   }
   for (const ticket of store.tickets) {
@@ -127,7 +127,7 @@ const events = computed<ActivityEvent[]>(() => {
       at,
       to: clientTicketPath(ticket.id),
       icon: LifeBuoy,
-      toneClass: 'bg-tint-blue text-status-blue',
+      toneClass: 'bg-rd-info/12 text-rd-info',
     })
   }
   for (const service of store.services) {
@@ -138,7 +138,7 @@ const events = computed<ActivityEvent[]>(() => {
       at: service.createdAt,
       to: clientServicePath(service.id),
       icon: Server,
-      toneClass: 'bg-primary-500/10 text-text-accent',
+      toneClass: 'bg-rd-accent/12 text-rd-accent-ink',
     })
   }
   return list

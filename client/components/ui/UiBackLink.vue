@@ -35,5 +35,5 @@ const props = withDefaults(defineProps<Props>(), {
 })
 
 /** Class list of the link: the gap follows the arrow size. */
-const linkClasses = computed(() => `inline-flex items-center text-sm ${props.compact ? 'gap-1.5' : 'gap-2'}`)
+const linkClasses = computed(() => `inline-flex min-h-11 items-center text-sm sm:min-h-0 ${props.compact ? 'gap-1.5' : 'gap-2'}`)
 </script>

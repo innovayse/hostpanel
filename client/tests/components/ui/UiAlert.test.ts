@@ -34,13 +34,13 @@ describe('UiAlert', () => {
   it('defaults to the warning look', () => {
     const wrapper = mountWithKit(UiAlert)
 
-    expect(wrapper.classes()).toContain('bg-tint-yellow')
+    expect(wrapper.classes()).toContain('bg-rd-warn/12')
   })
 
   it.each([
-    [UiAlertVariant.Error, 'bg-tint-red'],
-    [UiAlertVariant.Info, 'bg-tint-blue'],
-    [UiAlertVariant.Success, 'bg-tint-green'],
+    [UiAlertVariant.Error, 'bg-rd-bad/12'],
+    [UiAlertVariant.Info, 'bg-rd-info/12'],
+    [UiAlertVariant.Success, 'bg-rd-ok/12'],
   ])('paints the %s variant with %s', (variant, expected) => {
     const wrapper = mountWithKit(UiAlert, { props: { variant } })
 

@@ -1,19 +1,19 @@
 <template>
-  <UiBlock as="section" class="service-hero relative isolate overflow-hidden rounded-panel border border-border bg-ui-surface shadow-elevation-card" data-testid="service-header">
+  <UiBlock as="section" class="service-hero relative isolate overflow-hidden rounded-[var(--rd-r-lg)] border border-rd-line bg-rd-surface shadow-[var(--rd-shadow-1)]" data-testid="service-header">
     <!-- Decoration only: a fading grid and two slow glows in the brand colours. -->
     <UiBlock class="hero-grid pointer-events-none absolute inset-0 -z-10" aria-hidden="true" />
-    <UiBlock class="hero-glow hero-glow-a pointer-events-none absolute -z-10 rounded-full bg-primary-500/20 blur-3xl" aria-hidden="true" />
-    <UiBlock class="hero-glow hero-glow-b pointer-events-none absolute -z-10 rounded-full bg-secondary-500/20 blur-3xl" aria-hidden="true" />
+    <UiBlock class="hero-glow hero-glow-a pointer-events-none absolute -z-10 rounded-full bg-rd-accent/20 blur-3xl" aria-hidden="true" />
+    <UiBlock class="hero-glow hero-glow-b pointer-events-none absolute -z-10 rounded-full bg-rd-info/20 blur-3xl" aria-hidden="true" />
 
-    <UiBlock class="p-5 sm:p-7">
-      <UiBlock class="flex flex-col gap-5 lg:flex-row lg:items-center lg:justify-between">
+    <UiBlock class="p-4 sm:p-7">
+      <UiBlock class="flex flex-col gap-4 sm:gap-5 lg:flex-row lg:items-center lg:justify-between">
         <UiBlock class="flex min-w-0 items-center gap-4">
-          <UiBlock as="span" class="hero-tile relative grid h-14 w-14 shrink-0 place-items-center rounded-card bg-gradient-brand text-on-brand shadow-glow-primary">
+          <UiBlock as="span" class="hero-tile relative grid h-14 w-14 shrink-0 place-items-center rounded-[var(--rd-r-lg)] bg-gradient-brand text-on-brand shadow-glow-primary">
             <component :is="kindIcon" :size="26" :stroke-width="2" />
           </UiBlock>
           <UiBlock class="min-w-0">
             <UiBlock class="flex flex-wrap items-center gap-x-3 gap-y-1.5">
-              <UiHeading :level="1" size="bare" class="min-w-0 break-all font-display text-2xl font-bold tracking-tight text-text-primary sm:text-3xl">
+              <UiHeading :level="1" size="bare" class="min-w-0 break-words font-display text-xl font-bold tracking-tight text-rd-text sm:text-3xl">
                 {{ service.domain || service.productName }}
               </UiHeading>
               <UiBlock
@@ -22,14 +22,14 @@ as="span"
                 data-testid="service-live-status"
               >
                 <UiLiveDot :tone="statusTone(service.status)" :live="isActive" />
-                <UiBlock as="span" :class="STATUS_TEXT[statusTone(service.status)] ?? 'text-text-secondary'" data-testid="status-badge">{{ statusLabel }}</UiBlock>
+                <UiBlock as="span" :class="STATUS_TEXT[statusTone(service.status)] ?? 'text-rd-muted'" data-testid="status-badge">{{ statusLabel }}</UiBlock>
               </UiBlock>
               <ClientServicesTrialBadge :service="service" />
             </UiBlock>
-            <UiBlock class="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-text-secondary">
+            <UiBlock class="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-rd-muted">
               <UiBlock as="span" class="break-words" data-testid="service-header-plan">{{ planLine }}</UiBlock>
-              <UiBlock v-if="sinceText" as="span" class="text-text-muted" aria-hidden="true">·</UiBlock>
-              <UiBlock v-if="sinceText" as="span" class="text-text-muted" data-testid="service-header-since">{{ sinceText }}</UiBlock>
+              <UiBlock v-if="sinceText" as="span" class="text-rd-muted" aria-hidden="true">·</UiBlock>
+              <UiBlock v-if="sinceText" as="span" class="text-rd-muted" data-testid="service-header-since">{{ sinceText }}</UiBlock>
             </UiBlock>
           </UiBlock>
         </UiBlock>
@@ -63,7 +63,7 @@ as="span"
 
       <dl
         v-if="facts.length"
-        class="mt-6 grid grid-cols-1 gap-x-6 gap-y-4 border-t border-border pt-5 sm:grid-cols-2 lg:grid-cols-4"
+        class="mt-6 grid grid-cols-1 gap-x-6 gap-y-4 border-t border-rd-line pt-5 sm:grid-cols-2 lg:grid-cols-4"
         data-testid="service-facts"
       >
         <UiBlock
@@ -73,14 +73,14 @@ as="span"
           :class="FACT_DELAYS[index] ?? ''"
           :data-testid="`service-fact-${fact.key}`"
         >
-          <dt class="mb-1.5 text-xs font-semibold uppercase tracking-wider text-text-muted">{{ fact.label }}</dt>
+          <dt class="mb-1.5 text-xs font-semibold uppercase tracking-normal sm:tracking-wider text-rd-muted">{{ fact.label }}</dt>
           <dd class="min-w-0">
             <UiBlock
 v-if="fact.copy"
               as="span"
-              class="group/copy inline-flex max-w-full items-center gap-1 rounded-control border border-border bg-surface-inset py-0.5 pl-2.5 pr-0.5 transition-colors duration-fast hover:border-primary-500/60"
+              class="group/copy inline-flex max-w-full items-center gap-1 rounded-control border border-rd-line bg-rd-surface-2 py-0.5 pl-2.5 pr-0.5 transition-colors duration-fast hover:border-rd-accent/60"
             >
-              <UiBlock as="span" :class="['min-w-0 break-all text-sm font-medium text-text-primary', fact.mono ? 'font-mono text-[13px]' : '']">{{ fact.value }}</UiBlock>
+              <UiBlock as="span" :class="['min-w-0 break-all text-sm font-medium text-rd-text', fact.mono ? 'font-mono text-[13px]' : '']">{{ fact.value }}</UiBlock>
               <UiCopyButton
                 :value="fact.copy"
                 :label="`${$t('common.copy')}: ${fact.label}`"
@@ -88,7 +88,7 @@ v-if="fact.copy"
                 :testid="`service-copy-${fact.key}`"
               />
             </UiBlock>
-            <UiBlock v-else as="span" class="text-sm font-semibold text-text-primary tabular-nums">{{ fact.value }}</UiBlock>
+            <UiBlock v-else as="span" class="text-sm font-semibold text-rd-text tabular-nums">{{ fact.value }}</UiBlock>
           </dd>
         </UiBlock>
       </dl>
@@ -176,18 +176,18 @@ const KIND_ICONS: Record<ProductType, Component> = {
 
 /** Frame and tint of the status pill per tone. */
 const STATUS_PILL: Record<string, string> = {
-  success: 'border-status-green/25 bg-tint-green',
-  warning: 'border-status-yellow/25 bg-tint-yellow',
-  danger: 'border-status-red/25 bg-tint-red',
-  info: 'border-status-blue/25 bg-tint-blue',
+  success: 'border-rd-ok/25 bg-rd-ok/12',
+  warning: 'border-rd-warn/25 bg-rd-warn/12',
+  danger: 'border-rd-bad/25 bg-rd-bad/12',
+  info: 'border-rd-info/25 bg-rd-info/12',
 }
 
 /** Text colour of the status word per tone. */
 const STATUS_TEXT: Record<string, string> = {
-  success: 'text-status-green',
-  warning: 'text-status-yellow',
-  danger: 'text-status-red',
-  info: 'text-status-blue',
+  success: 'text-rd-ok',
+  warning: 'text-rd-warn',
+  danger: 'text-rd-bad',
+  info: 'text-rd-info',
 }
 
 /** Translates a key into the active locale, and tells whether one exists. */
@@ -212,7 +212,7 @@ const isActive = computed(() => props.service.status === ServiceStatus.Active)
 const kindIcon = computed<Component>(() => KIND_ICONS[props.service.productType] ?? Server)
 
 /** Frame and tint of the status pill. */
-const statusPillClasses = computed(() => STATUS_PILL[statusTone(props.service.status)] ?? 'border-border bg-surface-inset')
+const statusPillClasses = computed(() => STATUS_PILL[statusTone(props.service.status)] ?? 'border-rd-line bg-rd-surface-2')
 
 /** The line under the title: the plan (or "no domain" when the title already is the plan) and the server. */
 const planLine = computed(() => {

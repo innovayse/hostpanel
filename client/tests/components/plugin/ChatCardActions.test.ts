@@ -52,7 +52,7 @@ const PUBLISH: PluginChatResultAction = {
 }
 
 /** A link action with no condition. */
-const OPEN: PluginChatResultAction = { key: 1, label: 'Open', link: { href: '/client/services/7', external: false }, block: null }
+const OPEN: PluginChatResultAction = { key: 1, label: 'Open', link: { href: '/services/7', external: false }, block: null }
 
 /** A view holding the row, with the pieces of the view context the actions read. */
 const Host = defineComponent({

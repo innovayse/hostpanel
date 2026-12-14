@@ -40,11 +40,11 @@ describe('UiButton', () => {
   })
 
   it.each([
-    [UiButtonVariant.Primary, 'bg-primary-700'],
-    [UiButtonVariant.Danger, 'bg-status-red-fill'],
-    [UiButtonVariant.Outline, 'border-text-accent'],
-    [UiButtonVariant.Ghost, 'hover:bg-surface-hover'],
-    [UiButtonVariant.Subtle, 'bg-primary-500/10'],
+    [UiButtonVariant.Primary, 'rd-btn-brand'],
+    [UiButtonVariant.Danger, 'bg-rd-bad'],
+    [UiButtonVariant.Outline, 'border-rd-accent-edge'],
+    [UiButtonVariant.Ghost, 'hover:bg-rd-surface-2'],
+    [UiButtonVariant.Subtle, 'bg-rd-accent-soft'],
   ])('applies the %s variant classes', (variant, expected) => {
     const wrapper = mountWithKit(UiButton, { props: { variant } })
 
@@ -54,7 +54,7 @@ describe('UiButton', () => {
   it('applies the size classes', () => {
     const wrapper = mountWithKit(UiButton, { props: { size: UiSize.Lg } })
 
-    expect(wrapper.classes()).toContain('px-6')
+    expect(wrapper.classes()).toEqual(expect.arrayContaining(['px-5', 'sm:px-6']))
   })
 
   it('stretches with fullWidth', () => {
@@ -64,14 +64,14 @@ describe('UiButton', () => {
   })
 
   it('is large-radius by default and fully rounded with pill, bare included', () => {
-    expect(mountWithKit(UiButton).classes()).toContain('rounded-lg')
+    expect(mountWithKit(UiButton).classes()).toContain('rounded-[var(--rd-r)]')
     expect(mountWithKit(UiButton, { props: { pill: true } }).classes()).toContain('rounded-full')
-    expect(mountWithKit(UiButton, { props: { pill: true } }).classes()).not.toContain('rounded-lg')
+    expect(mountWithKit(UiButton, { props: { pill: true } }).classes()).not.toContain('rounded-[var(--rd-r)]')
     expect(mountWithKit(UiButton, { props: { variant: UiButtonVariant.Bare, pill: true } }).classes()).toContain('rounded-full')
   })
 
   it('is styled as the primary variant when no variant is given', () => {
-    expect(mountWithKit(UiButton).classes()).toEqual(expect.arrayContaining(['ui-btn-primary', 'bg-primary-700']))
+    expect(mountWithKit(UiButton).classes()).toEqual(expect.arrayContaining(['ui-btn-primary', 'rd-btn-brand']))
   })
 
   it('is disabled when disabled', () => {
@@ -126,22 +126,22 @@ describe('UiButton', () => {
   it('takes a kit size step on a bare button only when one is given', () => {
     const sized = mountWithKit(UiButton, { props: { variant: UiButtonVariant.Bare, size: UiSize.Lg } })
 
-    expect(sized.classes()).toEqual(expect.arrayContaining(['min-h-14', 'px-6', 'text-lg']))
+    expect(sized.classes()).toEqual(expect.arrayContaining(['sm:min-h-14', 'sm:px-6', 'sm:text-lg']))
     expect(sized.classes().some(name => name.startsWith('bg-'))).toBe(false)
   })
 
-  it('draws a bare button and a field of the same step with the same height, vertical padding and type size', () => {
+  it('draws a bare button and a field of the same step with the same height and vertical padding', () => {
     for (const size of Object.values(UiSize)) {
       const button = mountWithKit(UiButton, { props: { variant: UiButtonVariant.Bare, size } }).classes()
       const field = mountWithKit(UiInput, { props: { size, placeholder: 'x' } }).find('input').classes()
 
       /**
-       * Keeps the classes that set a control's height, vertical padding and type size.
+       * Keeps the classes that set a control's height and vertical padding (a field keeps 16px type on phones, so type size may differ).
        *
        * @param classes Class list of the rendered element.
-       * @returns The height, vertical padding and type size classes.
+       * @returns The height and vertical padding classes.
        */
-      const shape = (classes: string[]): string[] => classes.filter(name => /^(sm:)?min-h-|^py-|^text-(sm|base|lg)$/.test(name))
+      const shape = (classes: string[]): string[] => classes.filter(name => /^(sm:)?min-h-|^(sm:)?py-/.test(name))
 
       expect(shape(button)).toEqual(shape(field))
       expect(shape(button).length).toBeGreaterThan(0)
@@ -158,15 +158,15 @@ describe('UiButton', () => {
   it('offsets the focus ring from the surface in both themes', () => {
     const classes = mountWithKit(UiButton, { slots: { default: 'Go' } }).find('button').classes()
 
-    expect(classes).toContain('ring-offset-ui-surface')
-    expect(classes).toContain('focus-visible:ring-offset-ui-surface')
+    expect(classes).toContain('ring-offset-rd-surface')
+    expect(classes).toContain('focus-visible:ring-offset-rd-surface')
   })
 
   it('lightens the outline variant on dark surfaces', () => {
     const classes = mountWithKit(UiButton, { props: { variant: UiButtonVariant.Outline } }).classes()
 
-    expect(classes).toContain('text-text-accent')
-    expect(classes).toContain('border-text-accent')
+    expect(classes).toContain('text-rd-accent')
+    expect(classes).toContain('border-rd-accent-edge')
   })
 
   it('carries the template hook classes classic.css restyles', () => {

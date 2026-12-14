@@ -334,11 +334,11 @@ describe('PluginChatBlock', () => {
 
     reply.send('delta', { text: 'Ready.' })
     reply.send('link', { text: 'Open <b>preview</b>', url: 'https://blog.sites.example.test/' })
-    reply.send('link', { text: 'Your site', url: '/client/services/4' })
+    reply.send('link', { text: 'Your site', url: '/services/4' })
     reply.send('link', { text: 'Elsewhere', url: 'https://evil.example.test/' })
     reply.send('link', { text: 'Script', url: 'javascript:alert(1)' })
     reply.send('link', { text: 'Protocol relative', url: '//evil.example.test/' })
-    reply.send('link', { text: 'Host API', url: '/client/../api/x' })
+    reply.send('link', { text: 'Host API', url: '/../api/x' })
     reply.send('done', {})
     reply.close()
     await settle()
@@ -349,7 +349,7 @@ describe('PluginChatBlock', () => {
     expect(links[0]!.attributes('href')).toBe('https://blog.sites.example.test/')
     expect(links[0]!.attributes('target')).toBe('_blank')
     expect(links[0]!.attributes('rel')).toContain('noopener')
-    expect(links[1]!.attributes('href')).toBe('/client/services/4')
+    expect(links[1]!.attributes('href')).toBe('/services/4')
   })
 
   it('keeps a reply that is only a link', async () => {
@@ -561,7 +561,7 @@ describe('PluginChatBlock', () => {
       title: 'Version 5 is ready',
       actions: [
         { label: 'Publish version 5', route: TEST_ROUTES.publish, visibleWhen: stillFive },
-        { label: 'Open', href: '/client/services/7' },
+        { label: 'Open', href: '/services/7' },
       ],
     })
     await settle()

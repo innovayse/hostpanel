@@ -135,7 +135,7 @@ Related operator settings, all optional and hidden when empty:
 `portal.contact.phone`, `portal.contact.address`, `portal.contact.map_url` (https only),
 `portal.stats.clients`, `portal.stats.uptime`, `portal.stats.regions`, `portal.hero.badge`,
 `portal.chat.provider`, `portal.newsletter.action_url`,
-`portal.legal.tax_id`, `portal.legal.company_name`, `portal.legal.registration_number`, `portal.social.{facebook,instagram,twitter,linkedin,youtube}`, and the
+`portal.legal.tax_id`, `portal.legal.company_name`, `portal.legal.registration_number`, `portal.legal.address`, `portal.payments.card_marks`, `portal.social.{facebook,instagram,twitter,linkedin,youtube}`, and the
 support hours `portal.contact.hours` with their zone `portal.contact.timezone`.
 
 The email, phone, address, map, hours and zone are all editable in **Admin → Settings → Storefront**;
@@ -179,6 +179,18 @@ your own terms), write it in **Admin → Settings → General → Legal texts**,
 starts a paragraph and a `- ` line is a list entry; the text is shown as plain text, never as markup. A
 language left empty shows the English text, and a page with no text at all keeps the built-in wording, so
 nothing changes until you write one. The built-in "last updated" date is not shown above your own text.
+
+**Company details, card marks and the checkout disclosure.** Every footer ends with one legal line: © year, the
+registered company name (`portal.legal.company_name`, else the site name), the tax identifier (`portal.legal.tax_id`)
+and the registered address (`portal.legal.address`), each shown only when set. The card schemes you accept
+(`portal.payments.card_marks`, comma-separated: `visa`, `mastercard`, `amex`, `discover`, `jcb`, `unionpay`, `mir`,
+`arca`) are shown on a light panel in the footer and beside the checkout pay button. Place each scheme's official
+artwork, from the scheme's brand centre, at `client/public/img/payments/<name>.svg` (or the same path on your proxy);
+a mark whose file is missing is not shown. Before the pay button, checkout states the total, its currency code and
+the payment provider that charges it (the gateway's display name), converted when the gateway charges another
+currency, with a link to the privacy policy's card data section. The built-in privacy policy has that section;
+in your own text, end the matching heading with `{#card-data}` (`## Payment card data {#card-data}`), and any
+`## ` heading can carry such an anchor to be linked as `#legal-section-<name>`.
 
 The nova template states a hardware or commercial claim only when the operator switches it on
 (`true`; empty or `false` hides it): `portal.features.{backups,storage,caching,cdn,firewall,malware}`

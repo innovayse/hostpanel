@@ -3,23 +3,23 @@
     :model-value="open"
     size="sm"
     :closable="false"
-    :sheet="false"
+    :phone-layout="UiDialogPhoneLayout.Card"
     @update:model-value="emit('cancel')"
   >
     <div class="text-center" data-testid="ui-confirm-dialog">
       <div
         class="w-12 h-12 rounded-full flex items-center justify-center mx-auto mb-4 border"
-        :class="isDanger ? 'bg-tint-red border-status-red/20' : 'bg-tint-yellow border-status-yellow/20'"
+        :class="isDanger ? 'bg-rd-bad/12 border-rd-bad/30' : 'bg-rd-warn/12 border-rd-warn/30'"
       >
         <component
           :is="isDanger ? Trash2 : AlertTriangle"
           :size="22"
           :stroke-width="2"
-          :class="isDanger ? 'text-status-red' : 'text-status-yellow'"
+          :class="isDanger ? 'text-rd-bad' : 'text-rd-warn'"
         />
       </div>
-      <h3 class="text-base font-bold text-text-primary mb-2 break-words">{{ title }}</h3>
-      <p v-if="description" class="text-sm text-text-muted leading-relaxed break-words">{{ description }}</p>
+      <h3 class="text-base font-bold text-rd-text mb-2 break-words">{{ title }}</h3>
+      <p v-if="description" class="text-sm text-rd-muted leading-relaxed break-words">{{ description }}</p>
     </div>
 
     <div class="flex flex-wrap gap-3 mt-6">
@@ -54,7 +54,7 @@
  */
 import { computed } from 'vue'
 import { Trash2, AlertTriangle } from 'lucide-vue-next'
-import { UiConfirmVariant } from '~/utils/ui/enums'
+import { UiConfirmVariant, UiDialogPhoneLayout } from '~/utils/ui/enums'
 
 /** Props of UiConfirmDialog. */
 interface Props {

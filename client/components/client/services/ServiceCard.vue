@@ -1,12 +1,12 @@
 <template>
   <NuxtLink :to="target" :class="cardClasses" :data-testid="testid ?? `service-card-${service.id}`">
     <!-- Decoration: a brand glow that wakes on hover and a hairline of the brand gradient along the top edge. -->
-    <UiBlock as="span" class="pointer-events-none absolute -right-12 -top-12 h-32 w-32 rounded-full bg-primary-500/15 opacity-0 blur-2xl transition-opacity duration-slow group-hover:opacity-100" aria-hidden="true" />
+    <UiBlock as="span" class="pointer-events-none absolute -right-12 -top-12 h-32 w-32 rounded-full bg-rd-accent/15 opacity-0 blur-2xl transition-opacity duration-slow group-hover:opacity-100" aria-hidden="true" />
     <UiBlock as="span" class="pointer-events-none absolute inset-x-0 top-0 h-px origin-left scale-x-0 bg-gradient-brand transition-transform duration-slow ease-out group-hover:scale-x-100" aria-hidden="true" />
     <UiStack direction="row" align="center" gap="sm">
       <UiTile size="lg" :icon="look.icon" :tone="look.tone" :class="look.tone ? '' : 'bg-gradient-brand text-on-brand shadow-glow-primary'" />
       <UiStack gap="none" class="min-w-0 flex-1">
-        <UiText :as="UiTextTag.H3" size="sm" weight="semibold" truncate class="transition-colors duration-fast group-hover:text-text-accent">
+        <UiText :as="UiTextTag.H3" size="sm" weight="semibold" truncate class="transition-colors duration-fast group-hover:text-rd-accent">
           {{ service.productName }}
         </UiText>
         <UiText :as="UiTextTag.Span" size="xs" tone="subtle" truncate class="font-mono">{{ subtitle }}</UiText>
@@ -27,7 +27,7 @@
       :limit-mb="service.usage.diskLimitMb"
     />
 
-    <UiStack direction="row" justify="between" align="center" gap="xs" wrap class="mt-auto border-t border-dashed border-border pt-3">
+    <UiStack direction="row" justify="between" align="center" gap="xs" wrap class="mt-auto border-t border-dashed border-rd-line pt-3">
       <UiText :as="UiTextTag.Span" size="xs" tone="subtle">
         {{ $t('client.services.nextDue') }}
         <UiText :as="UiTextTag.Span" size="inherit" tone="muted" weight="medium" class="tabular-nums">{{ formatDate(service.nextRenewalAt) }}</UiText>
@@ -128,9 +128,9 @@ const dotTone = computed(() => (awaitsSetup.value ? UiTone.Info : statusTone(pro
 
 /** Class list of the card: frame, the lift on hover, and the accent frame while setup is due. */
 const cardClasses = computed(() => [
-  'group relative isolate flex h-full flex-col gap-4 overflow-hidden rounded-card border bg-ui-surface p-5 shadow-elevation-card',
-  'transition duration-base ease-out hover:-translate-y-0.5 hover:shadow-elevation-hover',
+  'group relative isolate flex h-full flex-col gap-4 overflow-hidden rounded-[var(--rd-r-lg)] border bg-rd-surface p-4 sm:p-5 shadow-[var(--rd-shadow-1)]',
+  'transition duration-base ease-out hover:-translate-y-0.5 hover:shadow-[var(--rd-shadow-2)]',
   FOCUS_RING,
-  awaitsSetup.value ? 'border-status-blue/30 hover:border-status-blue/50' : 'border-border hover:border-border-strong',
+  awaitsSetup.value ? 'border-rd-info/30 hover:border-rd-info/50' : 'border-rd-line hover:border-rd-line-strong',
 ].join(' '))
 </script>

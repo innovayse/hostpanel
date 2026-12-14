@@ -12,7 +12,7 @@
     <LayoutDemoBanner class="absolute inset-x-0 top-0 z-20" />
 
     <!-- Brand side (wide screens): the promise of the client area over the deep brand panel. -->
-    <UiStack gap="none" justify="between" class="rd-promo relative z-10 m-4 hidden !rounded-3xl p-10 lg:flex lg:w-5/12 xl:p-14" data-testid="auth-shell-brand">
+    <UiStack gap="none" justify="between" class="rd-promo relative z-10 m-4 hidden overflow-hidden !rounded-3xl p-10 lg:flex lg:w-5/12 xl:p-14" data-testid="auth-shell-brand">
       <UiDecor class="rd-float -right-16 top-24 h-56 w-56 rounded-full rd-glow-light blur-2xl" />
       <UiStack :as="UiStackTag.Span" direction="row" align="center" gap="xs" class="rd-eyebrow !text-on-brand/70">
         <UiBlock as="span" class="rd-live-dot text-on-brand" aria-hidden="true" />
@@ -51,12 +51,12 @@
     </UiStack>
 
     <!-- Form side -->
-    <UiStack direction="row" align="center" justify="center" gap="none" class="relative z-10 flex-1 px-4 py-16">
+    <UiStack direction="row" align="center" justify="center" gap="none" class="relative z-10 flex-1 px-4 pb-8 pt-12 max-sm:items-start sm:py-16">
       <!-- Auth card width: an intrinsically small card, not page layout. -->
       <UiStack gap="none" class="w-full max-w-md">
-        <UiStack align="center" gap="none" class="rd-rise mb-8 text-center">
+        <UiStack align="center" gap="none" class="rd-rise mb-6 sm:mb-8 text-center">
           <ClientAuthLogo v-if="showLogo" />
-          <UiHeading v-if="title" :level="1" size="bare" class="font-display text-3xl font-bold tracking-tight text-rd-text" data-testid="auth-shell-title">{{ title }}</UiHeading>
+          <UiHeading v-if="title" :level="1" size="bare" class="font-display text-xl font-bold break-words sm:text-3xl tracking-tight text-rd-text" data-testid="auth-shell-title">{{ title }}</UiHeading>
           <UiText v-if="subtitle" tone="inherit" size="sm" class="mt-2 text-rd-muted" data-testid="auth-shell-subtitle">{{ subtitle }}</UiText>
         </UiStack>
 

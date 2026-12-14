@@ -46,13 +46,12 @@ describe('AuroraHeader', () => {
     expect(wrapper.find('[data-testid="nav-cart"]').attributes('href')).toBe('/cart')
   })
 
-  it('lets the controls wrap inside the bar so a phone is not scrolled sideways', async () => {
+  it('lets the controls wrap on a phone, so it is not scrolled sideways, and keeps them on one row from sm', async () => {
     await loadGlobals()
     stubRoute()
     const controls = mountWithKit(AuroraHeader, {}).find('[data-testid="header-controls"]')
 
-    expect(controls.classes()).toEqual(expect.arrayContaining(['flex-wrap', 'min-w-0', 'max-w-full']))
-    expect(controls.classes()).not.toContain('shrink-0')
+    expect(controls.classes()).toEqual(expect.arrayContaining(['max-sm:flex-wrap', 'min-w-0', 'max-w-full', 'sm:shrink-0']))
   })
 
   it('emphasises the current entry only', async () => {
@@ -91,7 +90,7 @@ describe('AuroraHeader', () => {
     const wrapper = mountWithKit(AuroraHeader, {})
 
     for (const id of ['nav-cart', 'nav-menu-toggle']) {
-      expect(wrapper.find(`[data-testid="${id}"]`).classes()).toEqual(expect.arrayContaining(['h-10', 'w-10', 'rounded-xl', 'border-line2']))
+      expect(wrapper.find(`[data-testid="${id}"]`).classes()).toEqual(expect.arrayContaining(['sm:h-10', 'sm:w-10', 'rounded-xl', 'border-line2']))
     }
     expect(wrapper.find('[data-testid="nav-cart"]').classes()).toContain('relative')
   })
@@ -104,7 +103,7 @@ describe('AuroraHeader', () => {
     for (const picker of [UiLanguageSwitcher, UiCurrencySwitcher]) {
       expect(wrapper.findComponent(picker).props('triggerClass')).toEqual(expect.stringContaining('rounded-xl border border-line2'))
     }
-    expect(wrapper.find('[data-testid="theme-toggle"]').classes()).toEqual(expect.arrayContaining(['h-10', 'w-10', 'rounded-xl', 'border-line2']))
+    expect(wrapper.find('[data-testid="theme-toggle"]').classes()).toEqual(expect.arrayContaining(['sm:h-10', 'sm:w-10', 'rounded-xl', 'border-line2']))
   })
 
   it('draws the bundled cube mark and the site name, never a letter tile, when no logo is uploaded', async () => {

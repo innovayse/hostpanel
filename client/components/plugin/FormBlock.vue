@@ -1,5 +1,5 @@
 <template>
-  <UiCard tone="bare" padding="none" class="plugin-form rd-card overflow-hidden p-6 sm:p-8" data-testid="plugin-form">
+  <UiCard tone="bare" padding="none" class="plugin-form rd-card overflow-hidden p-4 sm:p-8" data-testid="plugin-form">
     <UiHeading v-if="block.title" :level="3" size="bare" class="mb-6 font-display text-lg font-semibold tracking-tight text-rd-text" data-testid="plugin-form-heading">{{ block.title }}</UiHeading>
     <UiForm :error="failed ? message : undefined" :success="failed ? undefined : message || undefined" @submit="start">
       <UiBlock :class="['plugin-form-fields grid gap-x-6 gap-y-5', paired ? 'sm:grid-cols-2' : '']">
@@ -46,7 +46,7 @@
         </template>
       </UiBlock>
       <template #actions>
-        <UiButton type="submit" :variant="UiButtonVariant.Primary" :loading="sending" :disabled="sending" class="w-full transition duration-base ease-out hover:-translate-y-0.5 hover:shadow-elevation-hover motion-reduce:hover:translate-y-0 sm:w-auto" data-testid="plugin-form-submit">{{ block.submit.label }}</UiButton>
+        <UiButton type="submit" :variant="UiButtonVariant.Primary" :loading="sending" :disabled="sending" class="w-full transition duration-base ease-out hover:-translate-y-0.5 hover:shadow-[var(--rd-shadow-2)] motion-reduce:hover:translate-y-0 sm:w-auto" data-testid="plugin-form-submit">{{ block.submit.label }}</UiButton>
       </template>
     </UiForm>
     <UiConfirmDialog
@@ -244,7 +244,7 @@ const submit = async (): Promise<void> => {
   inset: 0 0 auto;
   z-index: 1;
   height: 2px;
-  background: var(--gradient-brand);
+  background: var(--rd-grad);
   opacity: 0.85;
 }
 

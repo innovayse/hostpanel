@@ -1,7 +1,7 @@
 <template>
-  <UiStack v-if="items.length" :as="UiStackTag.Section" gap="none" class="relative py-12 md:py-20" data-testid="products-testimonials">
+  <UiStack v-if="items.length" :as="UiStackTag.Section" gap="none" class="relative py-10 sm:py-16 md:py-20" data-testid="products-testimonials">
     <UiContainer class="w-full">
-      <MarketingSectionHeader class="mb-12" :subtitle="$t('products.testimonials.subtitle')">
+      <MarketingSectionHeader class="mb-8 sm:mb-12" :subtitle="$t('products.testimonials.subtitle')">
         <template #title>
           <i18n-t keypath="products.testimonials.title" tag="span">
             <template #thousands>
@@ -11,12 +11,12 @@
         </template>
       </MarketingSectionHeader>
 
-      <UiGrid cols="1" gap="lg" class="md:grid-cols-3">
+      <UiGrid cols="1" gap="md" class="sm:gap-6 md:grid-cols-3">
         <UiCard
           v-for="(testimonial, index) in items"
           :key="testimonial.id"
           tone="bare"
-          class="rd-card rd-lift p-6 animate-reveal-up motion-reduce:animate-none"
+          class="rd-card rd-lift p-4 sm:p-6 animate-reveal-up motion-reduce:animate-none"
           :data-testid="`product-testimonial-${testimonial.id}`"
           :class="revealDelay(index * 100)"
         >

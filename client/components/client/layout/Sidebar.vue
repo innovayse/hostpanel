@@ -40,7 +40,7 @@
             size="inherit"
             tone="inherit"
             weight="semibold"
-            class="px-3 pb-1 pt-2 text-[11px] uppercase tracking-[0.07em] text-rd-faint transition-opacity duration-200"
+            class="px-3 pb-1 pt-2 text-xs uppercase tracking-normal sm:text-[11px] sm:tracking-[0.07em] text-rd-faint transition-opacity duration-200"
             :class="collapsed ? 'lg:h-px lg:overflow-hidden lg:p-0 lg:opacity-0' : ''"
           >
             {{ group.title }}
@@ -76,10 +76,10 @@
       </UiButton>
     </UiStack>
 
-    <!-- Theme and language: the top bar carries them from `lg` up, so on a phone they live here -->
-    <UiStack gap="sm" class="flex-shrink-0 border-t border-rd-line px-3 py-3 lg:hidden" data-testid="client-sidebar-preferences">
-      <UiThemeSwitch testid="client-sidebar-theme" class="self-start" />
-      <UiLanguageSwitcher layout="responsive" />
+    <!-- Theme and language on one row: the top bar carries them from `lg` up, so on a phone they live here -->
+    <UiStack direction="row" align="center" gap="sm" class="flex-shrink-0 border-t border-rd-line px-3 py-3 lg:hidden" data-testid="client-sidebar-preferences">
+      <UiThemeSwitch testid="client-sidebar-theme" class="relative shrink-0 before:absolute before:inset-x-0 before:-inset-y-1 before:content-[''] sm:before:hidden" />
+      <UiLanguageSwitcher layout="responsive" class="min-w-0 flex-1" />
     </UiStack>
 
     <!-- Who is signed in, sign out, and the fold control. -->
@@ -102,7 +102,7 @@
       <UiStack direction="row" gap="xs" :class="collapsed ? 'lg:flex-col' : ''">
         <UiButton
           variant="ghost"
-          class="min-w-0 flex-1 !justify-start gap-3 hover:!text-status-red"
+          class="min-w-0 flex-1 !justify-start gap-3 hover:!text-rd-bad"
           :class="collapsed ? 'lg:!justify-center' : ''"
           :hint="collapsed ? $t('common.signOut') : undefined"
           data-testid="client-sign-out"

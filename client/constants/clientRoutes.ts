@@ -5,71 +5,83 @@
  * @module constants/clientRoutes
  */
 
-import type { AccountTab } from '~/types/accounttab'
-import type { OrderSuccessQuery } from '~/types/ordersuccessquery'
+import type { AccountTab } from '../types/accounttab'
+import type { OrderSuccessQuery } from '../types/ordersuccessquery'
 
-/** The root of the customer area; every client page lives below it. */
-export const CLIENT_AREA_PATH = '/client'
+/**
+ * The address the customer area used to live under. Its pages are served at the site root now;
+ * an address below it is answered with a permanent redirect to the same page there, so links in
+ * e-mails already sent and saved bookmarks keep working.
+ */
+export const LEGACY_CLIENT_AREA_PATH = '/client'
+
+/**
+ * The old client sub-paths whose page moved to a different name at the root (the public domain
+ * search owns `/domains`). Every other `/client/<path>` maps to `/<path>`.
+ */
+export const LEGACY_CLIENT_RENAMES: Readonly<Record<string, string>> = {
+  domains: 'my-domains',
+}
 
 /** The sign-in page. */
-export const CLIENT_LOGIN_PATH = '/client/login'
+export const CLIENT_LOGIN_PATH = '/login'
 
 /** Where a signed-in customer lands when nothing more specific was asked for. */
-export const CLIENT_DASHBOARD_PATH = '/client/dashboard'
+export const CLIENT_DASHBOARD_PATH = '/dashboard'
 
 /** The registration page. */
-export const CLIENT_REGISTER_PATH = '/client/register'
+export const CLIENT_REGISTER_PATH = '/register'
 
 /** The page that starts a password reset. */
-export const CLIENT_FORGOT_PASSWORD_PATH = '/client/forgot-password'
+export const CLIENT_FORGOT_PASSWORD_PATH = '/forgot-password'
 
 /** The page that completes a password reset. */
-export const CLIENT_RESET_PASSWORD_PATH = '/client/reset-password'
+export const CLIENT_RESET_PASSWORD_PATH = '/reset-password'
 
 /** The page that confirms an e-mail address. */
-export const CLIENT_CONFIRM_EMAIL_PATH = '/client/confirm-email'
+export const CLIENT_CONFIRM_EMAIL_PATH = '/confirm-email'
 
 /** The page a sign-in address change link opens, on the new address. */
-export const CLIENT_CONFIRM_EMAIL_CHANGE_PATH = '/client/confirm-email-change'
+export const CLIENT_CONFIRM_EMAIL_CHANGE_PATH = '/confirm-email-change'
 
 /** The customer's services list. */
-export const CLIENT_SERVICES_PATH = '/client/services'
+export const CLIENT_SERVICES_PATH = '/services'
 
 /** The customer's domains list. */
-export const CLIENT_DOMAINS_PATH = '/client/domains'
+export const CLIENT_DOMAINS_PATH = '/my-domains'
 
 /** The customer's invoices list. */
-export const CLIENT_INVOICES_PATH = '/client/invoices'
+export const CLIENT_INVOICES_PATH = '/invoices'
 
 /** The customer's credit: balance, history and the way to add funds. */
-export const CLIENT_CREDIT_PATH = '/client/credit'
+export const CLIENT_CREDIT_PATH = '/credit'
 
 /** The page where the customer chooses how much to add to their credit balance. */
-export const CLIENT_CREDIT_ADD_PATH = '/client/credit/add'
+export const CLIENT_CREDIT_ADD_PATH = '/credit/add'
 
 /** The customer's credit notes: documents that reverse part of an invoice that was already paid. */
-export const CLIENT_CREDIT_NOTES_PATH = '/client/credit-notes'
+export const CLIENT_CREDIT_NOTES_PATH = '/credit-notes'
 
 /** The customer's support tickets list. */
-export const CLIENT_TICKETS_PATH = '/client/tickets'
+export const CLIENT_TICKETS_PATH = '/tickets'
 
 /** The customer's account page. */
-export const CLIENT_ACCOUNT_PATH = '/client/account'
+export const CLIENT_ACCOUNT_PATH = '/account'
 
 /** The older address of the page that starts a password reset. */
-export const CLIENT_FORGOT_PATH = '/client/forgot'
+export const CLIENT_FORGOT_PATH = '/forgot'
 
 /** The form that opens a new support ticket. */
-export const CLIENT_TICKET_NEW_PATH = '/client/tickets/new'
+export const CLIENT_TICKET_NEW_PATH = '/tickets/new'
 
 /** The domain transfer page. */
-export const CLIENT_DOMAIN_TRANSFER_PATH = '/client/domains/transfer'
+export const CLIENT_DOMAIN_TRANSFER_PATH = '/my-domains/transfer'
 
 /** The customer's e-mail history; forwards to the account page. */
-export const CLIENT_EMAILS_PATH = '/client/emails'
+export const CLIENT_EMAILS_PATH = '/emails'
 
 /** The order section of the client area: the catalogue drawn inside the client shell, so ordering never leaves it. */
-export const CLIENT_ORDER_PATH = '/client/order'
+export const CLIENT_ORDER_PATH = '/order'
 
 /** The hosting plans, inside the client area. */
 export const CLIENT_ORDER_HOSTING_PATH = `${CLIENT_ORDER_PATH}/hosting`
@@ -84,12 +96,12 @@ export const CLIENT_CHECKOUT_PATH = `${CLIENT_ORDER_PATH}/checkout`
  * Path of one product family's page inside the client area.
  *
  * @param key - The family key.
- * @returns `/client/order/<key>`.
+ * @returns `/order/<key>`.
  */
 export const clientOrderFamilyPath = (key: string): string => `${CLIENT_ORDER_PATH}/${key}`
 
 /** The page shown after an order was placed. */
-export const CLIENT_ORDER_SUCCESS_PATH = '/client/order-success'
+export const CLIENT_ORDER_SUCCESS_PATH = '/order-success'
 
 /** The Nitro route that starts the single sign-on authorisation. */
 export const SSO_AUTHORIZE_PATH = '/api/portal/auth/sso/authorize'
@@ -138,12 +150,60 @@ export const CLIENT_PUBLIC_ROUTES: readonly string[] = [
  * Path of one service's detail page.
  *
  * @param id - Service id.
- * @returns `/client/services/<id>`.
+ * @returns `/services/<id>`.
  */
 export const clientServicePath = (id: number | string): string => `${CLIENT_SERVICES_PATH}/${id}`
 
 /** The root of the pages plugins add to the client area. */
-export const CLIENT_APPS_PATH = '/client/apps'
+export const CLIENT_APPS_PATH = '/apps'
+
+/** The customer's profile page; forwards to the account page. */
+export const CLIENT_PROFILE_PATH = '/profile'
+
+/** The users who share the customer's account. */
+export const CLIENT_USERS_PATH = '/users'
+
+/** The page an invitation link opens. */
+export const CLIENT_ACCEPT_INVITE_PATH = '/accept-invite'
+
+/**
+ * Every top-level page of the customer area, signed-in or not. A path equal to one of these, or
+ * below it, is a client page: rendered in the browser only, kept out of search engines, and (unless
+ * it is in {@link CLIENT_PUBLIC_ROUTES}) behind the session.
+ */
+export const CLIENT_AREA_ROUTES: readonly string[] = [
+  CLIENT_DASHBOARD_PATH,
+  CLIENT_SERVICES_PATH,
+  CLIENT_DOMAINS_PATH,
+  CLIENT_INVOICES_PATH,
+  CLIENT_CREDIT_PATH,
+  CLIENT_CREDIT_NOTES_PATH,
+  CLIENT_TICKETS_PATH,
+  CLIENT_ACCOUNT_PATH,
+  CLIENT_PROFILE_PATH,
+  CLIENT_USERS_PATH,
+  CLIENT_EMAILS_PATH,
+  CLIENT_ORDER_PATH,
+  CLIENT_ORDER_SUCCESS_PATH,
+  CLIENT_APPS_PATH,
+  CLIENT_LOGIN_PATH,
+  CLIENT_REGISTER_PATH,
+  CLIENT_FORGOT_PATH,
+  CLIENT_FORGOT_PASSWORD_PATH,
+  CLIENT_RESET_PASSWORD_PATH,
+  CLIENT_CONFIRM_EMAIL_PATH,
+  CLIENT_CONFIRM_EMAIL_CHANGE_PATH,
+  CLIENT_ACCEPT_INVITE_PATH,
+]
+
+/**
+ * Whether an unprefixed path (no language prefix, no query) is a client page.
+ *
+ * @param pathname - The path as the page file names it.
+ * @returns True when it equals one of {@link CLIENT_AREA_ROUTES} or lies below one.
+ */
+export const isClientAreaRoute = (pathname: string): boolean =>
+  CLIENT_AREA_ROUTES.some(root => pathname === root || pathname.startsWith(`${root}/`))
 
 /**
  * Path of one plugin page.
@@ -151,7 +211,7 @@ export const CLIENT_APPS_PATH = '/client/apps'
  * @param pluginId - The plugin id.
  * @param pagePath - The page's path below the plugin's prefix with its parameters already filled and encoded,
  *   e.g. `sites/7`; a leading `/` is ignored.
- * @returns `/client/apps/<plugin>[/<path>]`, the plugin id percent-encoded.
+ * @returns `/apps/<plugin>[/<path>]`, the plugin id percent-encoded.
  */
 export const clientPluginPagePath = (pluginId: string, pagePath: string): string => {
   const rest = pagePath.replace(/^\/+/, '')
@@ -163,7 +223,7 @@ export const clientPluginPagePath = (pluginId: string, pagePath: string): string
  * Path of one service's first-time setup wizard.
  *
  * @param id - Service id.
- * @returns `/client/services/<id>/setup`.
+ * @returns `/services/<id>/setup`.
  */
 export const clientServiceSetupPath = (id: number | string): string => `${clientServicePath(id)}/setup`
 
@@ -171,7 +231,7 @@ export const clientServiceSetupPath = (id: number | string): string => `${client
  * Path of one support ticket.
  *
  * @param id - Ticket id.
- * @returns `/client/tickets/<id>`.
+ * @returns `/tickets/<id>`.
  */
 export const clientTicketPath = (id: number | string): string => `${CLIENT_TICKETS_PATH}/${id}`
 
@@ -179,7 +239,7 @@ export const clientTicketPath = (id: number | string): string => `${CLIENT_TICKE
  * Path of one invoice.
  *
  * @param id - Invoice id.
- * @returns `/client/invoices/<id>`.
+ * @returns `/invoices/<id>`.
  */
 export const clientInvoicePath = (id: number | string): string => `${CLIENT_INVOICES_PATH}/${id}`
 
@@ -187,7 +247,7 @@ export const clientInvoicePath = (id: number | string): string => `${CLIENT_INVO
  * Path of the page that pays one invoice.
  *
  * @param id - Invoice id.
- * @returns `/client/invoices/<id>/pay`.
+ * @returns `/invoices/<id>/pay`.
  */
 export const clientInvoicePayPath = (id: number | string): string => `${clientInvoicePath(id)}/pay`
 
@@ -195,7 +255,7 @@ export const clientInvoicePayPath = (id: number | string): string => `${clientIn
  * Path of one domain's management page.
  *
  * @param id - Domain id.
- * @returns `/client/domains/<id>`.
+ * @returns `/my-domains/<id>`.
  */
 export const clientDomainPath = (id: number | string): string => `${CLIENT_DOMAINS_PATH}/${id}`
 
@@ -203,7 +263,7 @@ export const clientDomainPath = (id: number | string): string => `${CLIENT_DOMAI
  * Path of one e-mail history entry.
  *
  * @param id - E-mail id.
- * @returns `/client/emails/<id>`.
+ * @returns `/emails/<id>`.
  */
 export const clientEmailPath = (id: number | string): string => `${CLIENT_EMAILS_PATH}/${id}`
 
@@ -211,7 +271,7 @@ export const clientEmailPath = (id: number | string): string => `${CLIENT_EMAILS
  * Path of the account page opened on a tab.
  *
  * @param tab - The tab to open, an `AccountTab` value.
- * @returns `/client/account?tab=<tab>`.
+ * @returns `/account?tab=<tab>`.
  */
 export const clientAccountTabPath = (tab: AccountTab): string => `${CLIENT_ACCOUNT_PATH}?tab=${tab}`
 
@@ -219,7 +279,7 @@ export const clientAccountTabPath = (tab: AccountTab): string => `${CLIENT_ACCOU
  * Path of the order-success page for an order; every query value is encoded.
  *
  * @param query - The order number and, when known, the invoice, the domain bought and whether the order was only digital.
- * @returns `/client/order-success?order=<order>` plus the optional values.
+ * @returns `/order-success?order=<order>` plus the optional values.
  */
 export const clientOrderSuccessPath = (query: OrderSuccessQuery): string => {
   const params = new URLSearchParams({ order: query.order })

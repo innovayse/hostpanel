@@ -339,6 +339,6 @@ public sealed class ChargeInvoiceStoredMethodHandler
     private string? ReturnUrl(int invoiceId)
     {
         var origin = _origins.Value.Origins.FirstOrDefault();
-        return origin is null ? null : string.Create(CultureInfo.InvariantCulture, $"{origin.TrimEnd('/')}/client/invoices/{invoiceId}");
+        return origin is null ? null : string.Create(CultureInfo.InvariantCulture, $"{origin.TrimEnd('/')}/invoices/{invoiceId}");
     }
 }

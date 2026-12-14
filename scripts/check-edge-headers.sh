@@ -65,7 +65,7 @@ server {
     location / {
         return 200 "ok";
     }
-    location ~ /client/apps/ {
+    location ~ /apps/ {
         add_header Content-Security-Policy "frame-src https://preview.example" always;
         return 200 "ok";
     }

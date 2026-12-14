@@ -14,7 +14,7 @@
  * hover for all four, in both colour modes. Add `w-10` for an icon-only control or `gap-2 px-3`
  * for one with text.
  */
-export const HEADER_CONTROL = 'inline-flex h-10 items-center justify-center rounded-xl border border-line2 bg-transparent text-tx transition-colors hover:border-ac1 hover:text-ac1'
+export const HEADER_CONTROL = 'inline-flex h-11 items-center sm:h-10 justify-center rounded-xl border border-line2 bg-transparent text-tx transition-colors hover:border-ac1 hover:text-ac1'
 
 /**
  * A header text link (navigation entry, "Sign in"): primary text colour, a brand-coloured underline

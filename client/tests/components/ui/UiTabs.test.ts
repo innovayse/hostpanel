@@ -31,7 +31,7 @@ describe('UiTabs', () => {
 
     expect(wrapper.find('[data-testid="ui-tab-billing"]').attributes('aria-selected')).toBe('true')
     expect(wrapper.find('[data-testid="ui-tab-overview"]').attributes('aria-selected')).toBe('false')
-    expect(wrapper.find('[data-testid="ui-tab-billing"]').classes()).toContain('border-primary-500')
+    expect(wrapper.find('[data-testid="ui-tab-billing"]').classes()).toContain('border-rd-accent')
   })
 
   it('emits the value of the clicked tab', async () => {

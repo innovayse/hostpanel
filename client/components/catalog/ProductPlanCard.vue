@@ -40,7 +40,7 @@
           size="inherit"
           tone="inherit"
           weight="bold"
-          :class="['rd-pop font-display text-4xl leading-none tabular-nums', popular ? 'rd-grad-text' : 'text-rd-text']"
+          :class="['rd-pop font-display text-xl leading-none tabular-nums sm:text-4xl', popular ? 'rd-grad-text' : 'text-rd-text']"
           data-testid="product-plan-price"
         >
           {{ price || '—' }}
@@ -183,7 +183,7 @@ const emit = defineEmits<{
 }>()
 
 /** The badge on the card's top edge, in the accent colour (the brand colour under classic). */
-const BADGE_CLASSES = 'rd-btn-brand absolute -top-3 left-1/2 z-10 -translate-x-1/2 whitespace-nowrap rounded-full px-3 py-1 uppercase tracking-wider'
+const BADGE_CLASSES = 'rd-btn-brand absolute -top-3 left-1/2 z-10 -translate-x-1/2 whitespace-nowrap rounded-full px-2.5 py-1 uppercase tracking-normal sm:tracking-wider'
 
 /** Structure of the card: it fills the height of its row and stacks its parts. */
 const CARD_CLASSES = 'rd-card rd-lift rd-spot relative flex h-full flex-col'

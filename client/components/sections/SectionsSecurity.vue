@@ -2,7 +2,7 @@
   <UiSection v-if="features.length" :contained="false" padding="lg" class="bg-transparent" data-testid="sections-security">
     <UiContainer>
       <ClassicSectionHeader
-        class="mb-12"
+        class="mb-6 sm:mb-12"
         :eyebrow="$t('hostingSections.security.badge')"
         :title="$t('hostingSections.security.title')"
         :subtitle="$t('hostingSections.security.subtitle')"

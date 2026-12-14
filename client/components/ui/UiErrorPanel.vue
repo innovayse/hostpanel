@@ -1,6 +1,6 @@
 <template>
-  <UiCard tone="bare" padding="lg" role="alert" class="relative overflow-hidden !rounded-panel border-status-red/25 bg-tint-red animate-rise" :data-testid="testid ? `${testid}-panel` : undefined">
-    <UiDecor class="-right-16 -top-16 h-48 w-48 rounded-full bg-status-red/10 blur-3xl" />
+  <UiCard tone="bare" padding="lg" role="alert" class="relative overflow-hidden !rounded-[var(--rd-r-lg)] border-rd-bad/30 bg-rd-bad/12 animate-rise" :data-testid="testid ? `${testid}-panel` : undefined">
+    <UiDecor class="-right-16 -top-16 h-48 w-48 rounded-full bg-rd-bad/10 blur-3xl" />
     <div class="relative flex flex-wrap items-start gap-4">
       <UiTile :icon="AlertTriangle" :tone="UiTone.Danger" size="lg" />
       <div class="min-w-0 flex-1">
@@ -15,7 +15,7 @@
         :data-testid="testid ? `${testid}-retry` : undefined"
         @click="emit('retry')"
       >
-        <RefreshCw :size="14" :stroke-width="2" class="mr-1.5" />
+        <RefreshCw :size="16" :stroke-width="2" class="mr-1.5" />
         {{ $t('common.retry') }}
       </UiButton>
     </div>

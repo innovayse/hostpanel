@@ -12,7 +12,7 @@
         <UiScrollReveal>
           <UiCard tone="bare" padding="xl" class="rd-card" data-testid="legal-section-story">
             <UiText :as="UiTextTag.Span" size="inherit" tone="inherit" class="rd-eyebrow">{{ t('rdHome.about.storyEyebrow') }}</UiText>
-            <UiHeading :level="UiHeadingLevel.H2" size="bare" class="mt-2 font-display text-2xl font-bold tracking-tight text-rd-text md:text-3xl">
+            <UiHeading :level="UiHeadingLevel.H2" size="bare" class="mt-2 font-display text-xl font-bold tracking-tight text-rd-text sm:text-3xl">
               {{ t('about.storyTitle', { site: siteName }) }}
             </UiHeading>
             <UiStack gap="md" class="mt-6">
@@ -30,7 +30,7 @@
 
         <!-- Aside: the way to a person -->
         <UiScrollReveal :step="2" class="lg:sticky lg:top-24">
-          <UiStack gap="none" class="rd-promo p-6" data-testid="about-contact">
+          <UiStack gap="none" class="rd-promo p-4 sm:p-6" data-testid="about-contact">
             <UiHeading :level="UiHeadingLevel.H2" size="bare" class="font-display text-xl font-bold text-on-brand">
               {{ t('rdHome.about.ctaTitle') }}
             </UiHeading>

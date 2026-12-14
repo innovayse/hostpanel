@@ -2,15 +2,36 @@
   <div ref="rootEl" class="relative">
     <slot name="trigger" :open="modelValue" :toggle="toggle" :close="close" />
 
-    <div
-      v-if="modelValue"
-      ref="panelEl"
-      role="menu"
-      data-testid="ui-popover-panel"
-      :class="panelClasses"
-    >
-      <slot :close="close" />
-    </div>
+    <!-- The panel lives on <body>, so no scrolling or clipping container (a table, a card) can cut it off. -->
+    <Teleport to="body">
+      <!-- On a phone a veil covers the page under the bottom sheet; a tap on it closes the sheet. -->
+      <div
+        v-if="modelValue && isSheet"
+        class="fixed inset-0 z-50 bg-overlay-backdrop"
+        aria-hidden="true"
+        data-testid="ui-popover-backdrop"
+        @click="close"
+      />
+      <Transition v-bind="isSheet ? SHEET_TRANSITION : {}">
+        <div
+          v-if="modelValue"
+          ref="panelEl"
+          role="menu"
+          data-testid="ui-popover-panel"
+          :class="panelClasses"
+          :style="isSheet ? undefined : panelStyle"
+          @pointerdown="drag.onPointerdown"
+          @pointermove="drag.onPointermove"
+          @pointerup="drag.onPointerup"
+          @pointercancel="drag.onPointercancel"
+        >
+          <div v-if="isSheet" data-sheet-handle :class="SHEET_HANDLE_AREA_CLASSES" aria-hidden="true">
+            <span :class="SHEET_HANDLE_CLASSES" />
+          </div>
+          <slot :close="close" />
+        </div>
+      </Transition>
+    </Teleport>
   </div>
 </template>
 
@@ -20,15 +41,30 @@
  *
  * The trigger lives in the `trigger` slot and receives `open`, `toggle` and `close`; the default
  * slot is the panel body and receives `close`. The panel closes on Escape and on a click anywhere
- * outside the component. The panel always hangs from the trigger: it opens right under it and
- * lines up with the trigger's right edge by default (`align="end"`, the right end of a header) or
- * its left edge (`align="start"`), and is capped to the viewport width, so it stays in the header
- * and on screen at every width. When the preferred edge would push the panel past the viewport
- * and the other edge would not, the panel opens from the other edge. The screen only chooses how wide the panel is, through `panelClass`.
+ * outside the trigger and the panel.
+ *
+ * The panel is teleported to `<body>` and placed with fixed coordinates taken from the trigger, so a
+ * container that scrolls or clips (a table row, a card with `overflow-hidden`) never cuts it off. It
+ * opens under the trigger, or above it when there is no room below and more room above, and lines up
+ * with the trigger's right edge by default (`align="end"`) or its left edge (`align="start"`); when the
+ * preferred edge would push it past the viewport and the other would not, it opens from the other edge.
+ * Its width is capped to the viewport and it follows the trigger while the page scrolls or resizes.
+ * The screen only chooses how wide the panel is, through `panelClass`.
+ *
+ * Below `sm` the panel is a bottom sheet instead: full width on the bottom edge with a grab handle,
+ * sliding up over a veil that closes it on tap, with the page scroll locked; `panelClass` does not
+ * apply there.
  */
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import type { CSSProperties } from 'vue'
 import { UiMenuAlign } from '~/utils/ui/enums'
-import { menuAlignClasses, resolveMenuAlign } from '~/utils/ui/menuAlign'
+import { MENU_VIEWPORT_CAP, MENU_VIEWPORT_GUTTER, resolveMenuAlign } from '~/utils/ui/menuAlign'
+import { lockBodyScroll, unlockBodyScroll } from '~/utils/ui/overlay'
+import { BOTTOM_SHEET_CLASSES, SHEET_HANDLE_AREA_CLASSES, SHEET_HANDLE_CLASSES, SHEET_TRANSITION, usePhoneSheet } from '~/composables/usePhoneSheet'
+import { useSheetDrag } from '~/composables/useSheetDrag'
+
+/** Gap, in pixels, between the trigger and the panel. */
+const PANEL_GAP = 8
 
 /** Props of UiPopover. */
 interface Props {
@@ -53,44 +89,96 @@ const emit = defineEmits<{
   'update:modelValue': [value: boolean]
 }>()
 
-/** Root element, used to tell an inside click from an outside one. */
+/** Root element (the trigger), used to place the panel and to tell an inside click from an outside one. */
 const rootEl = ref<HTMLElement | null>(null)
 
 /** Panel element, measured once open to keep it inside the viewport. */
 const panelEl = ref<HTMLElement | null>(null)
 
-/** Edge the panel is anchored to now: the preferred one unless it would leave the viewport. */
-const activeAlign = ref<UiMenuAlign>(props.align as UiMenuAlign)
+/** Fixed coordinates of the panel; hidden until the first measurement so it never flashes at the corner. */
+const panelStyle = ref<CSSProperties>({ visibility: 'hidden' })
 
-/** Class list of the panel: the anchoring under the trigger, the surface, then the screen's width. */
-const panelClasses = computed(() => [
-  menuAlignClasses(activeAlign.value),
-  'top-full mt-2 z-40 flex flex-col rounded-2xl border border-border bg-ui-popover p-2.5 shadow-2xl',
+/** Whether the panel opens as a bottom sheet (phone width) instead of next to the trigger. */
+const isSheet = usePhoneSheet()
+
+/** Drag-down-to-dismiss of the bottom sheet. */
+const drag = useSheetDrag({ panel: panelEl, enabled: isSheet, close: () => close() })
+
+/**
+ * Class list of the panel. On a phone: the bottom sheet, whatever width the screen asked for. Otherwise:
+ * fixed on top of the page, the surface, the width cap, then the screen's width.
+ */
+const panelClasses = computed(() => isSheet.value ? BOTTOM_SHEET_CLASSES : [
+  'fixed z-50 flex flex-col rounded-[var(--rd-r-lg)] border border-rd-line bg-rd-surface p-2.5 shadow-[var(--rd-shadow-3)]',
+  MENU_VIEWPORT_CAP,
   props.panelClass,
 ].filter(Boolean).join(' '))
 
-/** Re-anchors the open panel: starts from the preferred edge, then flips when only the other one fits. */
-const placePanel = async (): Promise<void> => {
-  activeAlign.value = props.align as UiMenuAlign
-  await nextTick()
+/** Places the open panel next to the trigger: below or above, from the edge that keeps it on screen. */
+const placePanel = (): void => {
   if (!rootEl.value || !panelEl.value) {
     return
   }
   const trigger = rootEl.value.getBoundingClientRect()
-  activeAlign.value = resolveMenuAlign(
-    props.align,
-    trigger.left,
-    trigger.right,
-    panelEl.value.offsetWidth,
-    document.documentElement.clientWidth,
-  )
+  const viewportWidth = document.documentElement.clientWidth
+  const viewportHeight = window.innerHeight
+  const width = panelEl.value.offsetWidth
+  const height = panelEl.value.offsetHeight
+
+  const align = resolveMenuAlign(props.align, trigger.left, trigger.right, width, viewportWidth)
+  const spaceBelow = viewportHeight - trigger.bottom - PANEL_GAP
+  const spaceAbove = trigger.top - PANEL_GAP
+  const above = height > spaceBelow && spaceAbove > spaceBelow
+
+  const style: CSSProperties = above
+    ? { bottom: `${viewportHeight - trigger.top + PANEL_GAP}px` }
+    : { top: `${trigger.bottom + PANEL_GAP}px` }
+  if (align === UiMenuAlign.End) {
+    style.right = `${Math.max(MENU_VIEWPORT_GUTTER, viewportWidth - trigger.right)}px`
+  } else {
+    style.left = `${Math.max(MENU_VIEWPORT_GUTTER, trigger.left)}px`
+  }
+  panelStyle.value = style
 }
+
+/** Measures and places the panel once it is in the DOM. */
+const openPanel = async (): Promise<void> => {
+  panelStyle.value = { visibility: 'hidden' }
+  await nextTick()
+  placePanel()
+}
+
+/** Keeps the open panel on its trigger while the page scrolls or resizes; a bottom sheet stays where it is. */
+const onViewportChange = (): void => {
+  if (props.modelValue && !isSheet.value) {
+    placePanel()
+  }
+}
+
+/** Whether this popover currently holds the page scroll lock (an open bottom sheet). */
+let holdsScrollLock = false
+
+/**
+ * Locks the page scroll while an open bottom sheet covers it, and releases it otherwise.
+ *
+ * @param locked Whether the lock should be held.
+ */
+const setScrollLock = (locked: boolean): void => {
+  if (locked && !holdsScrollLock) {
+    lockBodyScroll()
+  } else if (!locked && holdsScrollLock) {
+    unlockBodyScroll()
+  }
+  holdsScrollLock = locked
+}
+
+watch(() => props.modelValue && isSheet.value, setScrollLock, { immediate: true })
 
 watch(
   () => [props.modelValue, props.align] as const,
   ([open]) => {
     if (open) {
-      void placePanel()
+      void openPanel()
     }
   },
 )
@@ -106,12 +194,13 @@ const close = (): void => {
 }
 
 /**
- * Closes the panel when the click landed outside this component.
+ * Closes the panel when the click landed outside both the trigger and the panel.
  *
  * @param event The document click.
  */
 const onClickOutside = (event: MouseEvent): void => {
-  if (props.modelValue && rootEl.value && !rootEl.value.contains(event.target as Node)) { // target is always a Node for a document click
+  const target = event.target as Node // target is always a Node for a document click
+  if (props.modelValue && !rootEl.value?.contains(target) && !panelEl.value?.contains(target)) {
     close()
   }
 }
@@ -130,13 +219,18 @@ const onEscape = (event: KeyboardEvent): void => {
 onMounted(() => {
   document.addEventListener('click', onClickOutside)
   document.addEventListener('keydown', onEscape)
+  window.addEventListener('scroll', onViewportChange, true)
+  window.addEventListener('resize', onViewportChange)
   if (props.modelValue) {
-    void placePanel()
+    void openPanel()
   }
 })
 
 onBeforeUnmount(() => {
   document.removeEventListener('click', onClickOutside)
   document.removeEventListener('keydown', onEscape)
+  window.removeEventListener('scroll', onViewportChange, true)
+  window.removeEventListener('resize', onViewportChange)
+  setScrollLock(false)
 })
 </script>

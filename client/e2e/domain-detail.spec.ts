@@ -25,7 +25,7 @@ test.beforeEach(async ({ context, request, baseURL }) => {
 })
 
 test('the overview shows the domain and, while it is locked, no unlock warning', async ({ page }) => {
-  await page.goto(`/client/domains/${DOMAIN.id}`)
+  await page.goto(`/my-domains/${DOMAIN.id}`)
   await waitForHydration(page)
 
   await expect(page.getByTestId('domain-header')).toContainText(DOMAIN.name)
@@ -35,19 +35,19 @@ test('the overview shows the domain and, while it is locked, no unlock warning',
 })
 
 test('the list leads to the domain and the back link leads to the list', async ({ page }) => {
-  await page.goto('/client/domains')
+  await page.goto('/my-domains')
   await waitForHydration(page)
 
   await page.getByTestId(`domain-manage-${DOMAIN.id}`).click()
-  await expect(page).toHaveURL(new RegExp(`/client/domains/${DOMAIN.id}$`))
+  await expect(page).toHaveURL(new RegExp(`/my-domains/${DOMAIN.id}$`))
   await expect(page.getByTestId('domain-header')).toBeVisible()
 
   await page.getByTestId('domain-back').click()
-  await expect(page).toHaveURL(/\/client\/domains$/)
+  await expect(page).toHaveURL(/\/my-domains$/)
 })
 
 test('turning auto-renew off reaches the backend and moves the switch', async ({ page, request }) => {
-  await page.goto(`/client/domains/${DOMAIN.id}`)
+  await page.goto(`/my-domains/${DOMAIN.id}`)
   await waitForHydration(page)
   await page.getByTestId('domain-tab-autorenew').click()
 
@@ -61,7 +61,7 @@ test('turning auto-renew off reaches the backend and moves the switch', async ({
 })
 
 test('unlocking the domain raises the overview warning and ID protection can be turned on', async ({ page, request }) => {
-  await page.goto(`/client/domains/${DOMAIN.id}`)
+  await page.goto(`/my-domains/${DOMAIN.id}`)
   await waitForHydration(page)
   await page.getByTestId('domain-tab-lock').click()
 
@@ -83,7 +83,7 @@ test('unlocking the domain raises the overview warning and ID protection can be 
 test('a refused lock change leaves the switch where it was and says why', async ({ page, request }) => {
   await scriptStub(request, { method: HttpMethod.Put, path: domainPath('lock'), status: 400, code: 'LOCK_REFUSED', detail: 'E2E: the registrar refused the change.' })
 
-  await page.goto(`/client/domains/${DOMAIN.id}`)
+  await page.goto(`/my-domains/${DOMAIN.id}`)
   await waitForHydration(page)
   await page.getByTestId('domain-tab-lock').click()
   await page.getByTestId('domain-lock-row-toggle').click()
@@ -93,7 +93,7 @@ test('a refused lock change leaves the switch where it was and says why', async 
 })
 
 test('the authorisation code is requested and shown', async ({ page }) => {
-  await page.goto(`/client/domains/${DOMAIN.id}`)
+  await page.goto(`/my-domains/${DOMAIN.id}`)
   await waitForHydration(page)
   await page.getByTestId('domain-tab-lock').click()
 
@@ -103,7 +103,7 @@ test('the authorisation code is requested and shown', async ({ page }) => {
 })
 
 test('the nameservers are read and custom ones are saved', async ({ page, request }) => {
-  await page.goto(`/client/domains/${DOMAIN.id}`)
+  await page.goto(`/my-domains/${DOMAIN.id}`)
   await waitForHydration(page)
   await page.getByTestId('domain-tab-nameservers').click()
 
@@ -120,7 +120,7 @@ test('the nameservers are read and custom ones are saved', async ({ page, reques
 })
 
 test('a renewal is ordered with the gateway and leads to its invoice', async ({ page, request }) => {
-  await page.goto(`/client/domains/${DOMAIN.id}`)
+  await page.goto(`/my-domains/${DOMAIN.id}`)
   await waitForHydration(page)
   await page.getByTestId('domain-action-renew').click()
 
@@ -129,14 +129,14 @@ test('a renewal is ordered with the gateway and leads to its invoice', async ({ 
   await page.getByTestId('domain-renew-submit').click()
 
   await expect(page.getByTestId('domain-renew-success')).toBeVisible()
-  await expect(page.getByTestId('domain-renew-pay')).toHaveAttribute('href', `/client/invoices/${DOMAIN_ORDER.invoiceId}`)
+  await expect(page.getByTestId('domain-renew-pay')).toHaveAttribute('href', `/invoices/${DOMAIN_ORDER.invoiceId}`)
 
   const order = (await stubRequests(request)).find(r => r.method === 'POST' && r.path === domainPath('renew'))
   expect(order?.body).toMatchObject({ years: 1, paymentMethod: GATEWAY_METHODS[0]?.module })
 })
 
 test('the contact tab shows the registry record and saves the registrant contact wrapped in `contact`', async ({ page, request }) => {
-  await page.goto(`/client/domains/${DOMAIN.id}`)
+  await page.goto(`/my-domains/${DOMAIN.id}`)
   await waitForHydration(page)
   await page.getByTestId('domain-tab-contact').click()
 

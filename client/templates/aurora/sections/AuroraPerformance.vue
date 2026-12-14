@@ -5,7 +5,7 @@
       {{ t('aurora.performance.title') }}
     </UiHeading>
 
-    <UiBalancedGrid :count="stats.length" class="mt-8" data-testid="aurora-performance-grid">
+    <UiBalancedGrid :count="stats.length" class="mt-6 sm:mt-8" data-testid="aurora-performance-grid">
       <UiCard
         v-for="stat in stats"
         :key="stat.key"

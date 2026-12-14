@@ -166,7 +166,7 @@ describe('FloatingActions', () => {
     const wrapper = mountAttached()
     const toggle = wrapper.find('[data-testid="floating-toggle"]').classes()
 
-    expect(toggle).toEqual(expect.arrayContaining(['bg-primary-600', 'text-on-primary']))
+    expect(toggle).toEqual(expect.arrayContaining(['rd-btn-brand']))
     expect(toggle).not.toContain('from-channel-chat')
     wrapper.unmount()
   })

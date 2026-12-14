@@ -1,7 +1,7 @@
 <template>
   <UiStack gap="sm" class="flex-1 md:min-h-0" data-testid="plugin-preview">
     <UiText v-if="block.title" :as="UiTextTag.P" weight="semibold" data-testid="plugin-preview-title">{{ block.title }}</UiText>
-    <UiStack direction="row" gap="sm" align="center" wrap class="rounded-panel border border-border bg-surface-card p-1.5 shadow-elevation-card" data-testid="plugin-preview-bar">
+    <UiStack direction="row" gap="sm" align="center" wrap class="rounded-[var(--rd-r-lg)] border border-rd-line bg-rd-surface p-1.5 shadow-[var(--rd-shadow-1)]" data-testid="plugin-preview-bar">
       <UiSegmentedControl
         v-if="block.sources.length > 1"
         v-model="sourceId"
@@ -45,13 +45,13 @@
         data-testid="plugin-preview-open"
       >{{ $t('plugins.previewOpen') }}</UiButton>
     </UiStack>
-    <UiText v-if="canSelect && selection?.active.value" size="sm" role="status" class="flex animate-rise items-center gap-2 rounded-control border border-primary-500/30 bg-primary-500/5 px-3 py-2 text-text-accent" data-testid="plugin-preview-select-hint">
+    <UiText v-if="canSelect && selection?.active.value" size="sm" role="status" class="flex animate-rise items-center gap-2 rounded-control border border-rd-accent/30 bg-rd-accent/5 px-3 py-2 text-rd-accent" data-testid="plugin-preview-select-hint">
       <MousePointer2 :size="14" class="shrink-0" aria-hidden="true" />{{ $t('plugins.previewSelectHint') }}
     </UiText>
     <UiDeviceStage data-testid="plugin-preview-canvas">
       <UiDeviceFrame
         v-if="showFrame && address"
-        :class="[DEVICE_CLASSES[size] ?? DEVICE_CLASSES[PluginPreviewSize.Desktop], selection?.active.value ? 'ring-2 ring-primary-500 ring-offset-4 ring-offset-surface-base' : '']"
+        :class="[DEVICE_CLASSES[size] ?? DEVICE_CLASSES[PluginPreviewSize.Desktop], selection?.active.value ? 'ring-2 ring-rd-accent ring-offset-4 ring-offset-rd-bg' : '']"
         :data-device="size"
         data-testid="plugin-preview-viewport"
       >
@@ -60,10 +60,10 @@
       <UiAlert v-else-if="insecureContext" :variant="UiAlertVariant.Warning" class="w-full" data-testid="plugin-preview-insecure">{{ $t('plugins.previewInsecure') }}</UiAlert>
       <!-- While the address is read, a ghost window with a shimmering page stands where the site will be. -->
       <UiCard v-else-if="loading" padding="none" class="flex w-full max-w-[980px] flex-1 flex-col overflow-hidden" aria-hidden="true" data-testid="plugin-preview-loading">
-        <UiBlock class="flex h-7 shrink-0 items-center gap-1.5 border-b border-border bg-surface-inset px-3">
-          <UiBlock v-for="dot in DOTS" :key="dot" as="span" class="size-2 rounded-full bg-border-strong" />
+        <UiBlock class="flex h-7 shrink-0 items-center gap-1.5 border-b border-rd-line bg-rd-surface-2 px-3">
+          <UiBlock v-for="dot in DOTS" :key="dot" as="span" class="size-2 rounded-full bg-rd-line-strong" />
         </UiBlock>
-        <UiBlock class="flex flex-1 flex-col gap-4 p-6">
+        <UiBlock class="flex flex-1 flex-col gap-4 p-4 sm:p-6">
           <UiSkeleton shape="line" class="w-1/4" />
           <UiSkeleton shape="block" class="h-40" />
           <UiBlock class="grid grid-cols-3 gap-4">
@@ -73,7 +73,7 @@
       </UiCard>
       <UiEmptyState v-else :icon="MonitorSmartphone" :title="$t('plugins.previewEmpty')" :description="$t('rdPlugins.previewEmptyHint')" class="my-auto" data-testid="plugin-preview-empty" />
       <!-- What the plugin says about the frame (a build in progress, the version shown) floats over it as a card. -->
-      <UiCard v-if="showFrame && noteText" :key="noteText" padding="none" class="plugin-preview-note absolute bottom-4 right-4 z-10 flex max-w-xs items-center gap-2.5 py-2 pl-2 pr-3.5 !shadow-elevation-popover sm:bottom-8 sm:right-8" role="status" data-testid="plugin-preview-note">
+      <UiCard v-if="showFrame && noteText" :key="noteText" padding="none" class="plugin-preview-note absolute bottom-4 right-4 z-10 flex max-w-xs items-center gap-2.5 py-2 pl-2 pr-3.5 !shadow-[var(--rd-shadow-3)] sm:bottom-8 sm:right-8" role="status" data-testid="plugin-preview-note">
         <UiAssistantMark class="!size-7" />
         <UiText :as="UiTextTag.Span" size="sm" weight="medium" class="min-w-0">{{ noteText }}</UiText>
       </UiCard>
@@ -138,7 +138,7 @@ const TABLET = 'tablet'
 const DEVICE_CLASSES: Readonly<Record<string, string>> = {
   [PluginPreviewSize.Desktop]: 'max-w-[980px]',
   [TABLET]: 'max-w-[768px]',
-  [PluginPreviewSize.Phone]: 'max-w-[375px] !rounded-[1.75rem] !border-[6px] !border-surface-ink',
+  [PluginPreviewSize.Phone]: 'max-w-[375px] !rounded-[1.75rem] !border-[6px] !border-rd-text',
 }
 
 /** The three dots of the ghost window's title bar, as keys. */

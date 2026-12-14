@@ -27,7 +27,7 @@ public sealed class StartMyEmailChangeTests(IntegrationTestFactory factory) : IC
 
         response.StatusCode.Should().Be(HttpStatusCode.NoContent);
         var link = EmailChangeSeeds.LinkTo(account.Sender, newEmail);
-        link.AbsolutePath.Should().Be("/client/confirm-email-change");
+        link.AbsolutePath.Should().Be("/confirm-email-change");
         EmailChangeSeeds.QueryOf(link, "email").Should().Be(newEmail);
         EmailChangeSeeds.QueryOf(link, "token").Should().NotBeNullOrWhiteSpace();
         // The old address did get the verification mail its registration sent; what must not reach

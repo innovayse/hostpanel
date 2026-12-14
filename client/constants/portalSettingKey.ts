@@ -80,6 +80,10 @@ export enum PortalSettingKey {
   LegalCompanyName = 'portal.legal.company_name',
   /** Company registration number printed on invoices. */
   LegalRegistrationNumber = 'portal.legal.registration_number',
+  /** Registered company address shown in the footer. */
+  LegalAddress = 'portal.legal.address',
+  /** Accepted card schemes, comma-separated mark names, shown in the footer and at checkout. */
+  PaymentCardMarks = 'portal.payments.card_marks',
   /** Backups feature switch. */
   FeaturesBackups = 'portal.features.backups',
   /** Storage feature switch. */

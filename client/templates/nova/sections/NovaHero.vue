@@ -5,7 +5,7 @@
       class="-top-40 left-1/2 h-[560px] w-[900px] -translate-x-1/2 rounded-full bg-[radial-gradient(closest-side,var(--n-brand),transparent)] opacity-20"
     />
 
-    <UiContainer class="relative grid items-center gap-12 py-12 lg:grid-cols-2 lg:py-20">
+    <UiContainer class="relative grid items-center gap-8 py-10 sm:gap-12 sm:py-12 lg:grid-cols-2 lg:py-20">
       <UiStack gap="none" class="n-reveal min-w-0">
         <UiText
           size="inherit"
@@ -28,7 +28,7 @@
           {{ t('nova.hero.lead', { site: siteName }) }}
         </UiText>
 
-        <UiStack direction="row" wrap gap="sm" class="mt-8">
+        <UiStack direction="row" wrap gap="sm" class="mt-6 sm:mt-8">
           <NovaCta :to="localePath(SITE_HOSTING_PATH)" size="lg" lift data-testid="nova-hero-cta-primary">
             {{ t('nova.cta.getStarted') }}
           </NovaCta>
@@ -42,7 +42,7 @@
           </NovaCta>
         </UiStack>
 
-        <UiGrid :as="UiGridTag.Ul" cols="2" gap="none" class="mt-9 gap-x-6 gap-y-3">
+        <UiGrid :as="UiGridTag.Ul" cols="2" gap="none" class="mt-6 sm:mt-9 gap-x-6 gap-y-3">
           <UiStack
             v-for="benefit in benefits"
             :key="benefit.key"

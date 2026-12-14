@@ -44,11 +44,11 @@ afterEach(async () => {
 
 describe('sso-silent middleware', () => {
   it('redirects a signed-out page navigation to the silent authorize probe and hands it where it was going', () => {
-    const event = makeEvent({ path: '/client/dashboard', headers: navigation })
+    const event = makeEvent({ path: '/dashboard', headers: navigation })
 
     middleware.default(event)
 
-    expect(event.redirectedTo).toBe('/api/portal/auth/sso/authorize?prompt=none&returnTo=%2Fclient%2Fdashboard')
+    expect(event.redirectedTo).toBe('/api/portal/auth/sso/authorize?prompt=none&returnTo=%2Fdashboard')
     expect(event.written['sso_silent_return']).toBeUndefined()
     expect(event.written['sso_silent_tried']).toMatchObject({ value: '1', options: { httpOnly: true, maxAge: 30, secure: true } })
   })
@@ -63,7 +63,7 @@ describe('sso-silent middleware', () => {
 
   it('does nothing in local authentication mode', () => {
     setRuntimeConfig({ authMode: AuthMode.Local })
-    const event = makeEvent({ path: '/client/dashboard', headers: navigation })
+    const event = makeEvent({ path: '/dashboard', headers: navigation })
 
     middleware.default(event)
 
@@ -83,7 +83,7 @@ describe('sso-silent middleware', () => {
   })
 
   it('does nothing for a signed-in visitor', () => {
-    const event = makeEvent({ path: '/client/dashboard', headers: navigation, cookies: { authed: '1' } })
+    const event = makeEvent({ path: '/dashboard', headers: navigation, cookies: { authed: '1' } })
 
     middleware.default(event)
 
@@ -91,7 +91,7 @@ describe('sso-silent middleware', () => {
   })
 
   it('does not probe a second time once the probe was tried, so a login_required answer cannot loop', () => {
-    const event = makeEvent({ path: '/client/dashboard', headers: navigation, cookies: { sso_silent_tried: '1' } })
+    const event = makeEvent({ path: '/dashboard', headers: navigation, cookies: { sso_silent_tried: '1' } })
 
     middleware.default(event)
 
@@ -116,7 +116,7 @@ describe('sso-silent middleware', () => {
 
   it('does not probe while this browser has an interactive sign-in under way, and sets no loop guard', () => {
     const { cookies } = startAttempt()
-    const event = makeEvent({ path: '/client/dashboard', headers: navigation, cookies })
+    const event = makeEvent({ path: '/dashboard', headers: navigation, cookies })
 
     middleware.default(event)
 

@@ -124,8 +124,7 @@
       "cookies": "Политика cookie",
       "refund": "Возврат средств",
       "acceptableUse": "Допустимое использование",
-      "newsletterInvalid": "Укажите корректный адрес эл. почты.",
-      "taxId": "ИНН"
+      "newsletterInvalid": "Укажите корректный адрес эл. почты."
     },
     "hostingPage": {
       "eyebrow": "Хостинг",

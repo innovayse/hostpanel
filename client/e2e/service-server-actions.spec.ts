@@ -43,7 +43,7 @@ test.beforeEach(async ({ context, request, baseURL }) => {
  * @returns Resolves once the usage meters are drawn.
  */
 const openServer = async (page: Page): Promise<void> => {
-  await page.goto(`/client/services/${SERVICE_VIRTUAL_SERVER.id}`)
+  await page.goto(`/services/${SERVICE_VIRTUAL_SERVER.id}`)
   await waitForHydration(page)
   await expect(page.getByTestId('service-server-actions')).toBeVisible()
   await expect(page.getByTestId('server-meter')).toHaveCount(4)
@@ -146,7 +146,7 @@ for (const size of SIZES) {
 }
 
 test('a service that is not a virtual server shows no server controls', async ({ page }) => {
-  await page.goto(`/client/services/${SERVICE_MANAGED.id}`)
+  await page.goto(`/services/${SERVICE_MANAGED.id}`)
   await waitForHydration(page)
 
   await expect(page.getByTestId('service-details')).toBeVisible()

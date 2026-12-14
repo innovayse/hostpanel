@@ -65,19 +65,19 @@ describe('startSignonFlow', () => {
   it('writes one sealed transaction cookie httpOnly, Secure, SameSite=Lax for the sign-in attempt lifetime, and no shared cookie', () => {
     const event = makeEvent()
 
-    const { params } = startSignonFlow(event, '/client/invoices')
+    const { params } = startSignonFlow(event, '/invoices')
 
     const name = transactionCookieName(params.get('state') ?? '')
     expect(Object.keys(event.written)).toEqual([name])
     expect(event.written[name]?.options).toMatchObject({ httpOnly: true, secure: true, sameSite: 'lax', path: '/', maxAge: SSO_FLOW_COOKIE_MAX_AGE })
-    expect(event.written[name]?.value).not.toContain('/client/invoices')
+    expect(event.written[name]?.value).not.toContain('/invoices')
   })
 
   it('seals the return path and the kind of attempt into the transaction', () => {
     const interactive = makeEvent()
     const silent = makeEvent()
 
-    const first = startSignonFlow(interactive, '/client/invoices').params.get('state') ?? ''
+    const first = startSignonFlow(interactive, '/invoices').params.get('state') ?? ''
     const second = startSignonFlow(silent, null, SignonTransactionKind.Silent).params.get('state') ?? ''
 
     /**
@@ -91,7 +91,7 @@ describe('startSignonFlow', () => {
       const name = transactionCookieName(state)
       return openTransaction(makeEvent({ cookies: { [name]: event.written[name]?.value ?? '' } }), state).transaction
     }
-    expect(open(interactive, first)).toMatchObject({ returnTo: '/client/invoices', kind: SignonTransactionKind.Interactive })
+    expect(open(interactive, first)).toMatchObject({ returnTo: '/invoices', kind: SignonTransactionKind.Interactive })
     expect(open(silent, second)).toMatchObject({ returnTo: null, kind: SignonTransactionKind.Silent })
   })
 
@@ -112,7 +112,7 @@ describe('startSignonFlow', () => {
     setRuntimeConfig(config)
     const event = makeEvent()
 
-    const error = await refusal(() => startSignonFlow(event, '/client'))
+    const error = await refusal(() => startSignonFlow(event, '/dashboard'))
 
     expect(error).toMatchObject({ statusCode: 503, data: { code: 'SSO_NOT_CONFIGURED' } })
     expect(event.written).toEqual({})
@@ -121,7 +121,7 @@ describe('startSignonFlow', () => {
 
 describe('safeReturnPath', () => {
   it('keeps a path inside the app', () => {
-    expect(safeReturnPath('/client/domains')).toBe('/client/domains')
+    expect(safeReturnPath('/my-domains')).toBe('/my-domains')
   })
 
   it('limits the path by UTF-8 bytes, 512 of them', () => {
@@ -151,8 +151,8 @@ describe('safeReturnPath', () => {
   })
 
   it('keeps the pages the app builds, with a long query, under the limit', () => {
-    const invite = `/client/accept-invite?token=${'t'.repeat(86)}`
-    const filtered = '/client/invoices?status=unpaid&page=12&sort=dueDate&order=desc&search=example.test'
+    const invite = `/accept-invite?token=${'t'.repeat(86)}`
+    const filtered = '/invoices?status=unpaid&page=12&sort=dueDate&order=desc&search=example.test'
 
     expect(safeReturnPath(invite)).toBe(invite)
     expect(safeReturnPath(filtered)).toBe(filtered)

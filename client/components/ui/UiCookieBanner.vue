@@ -22,22 +22,22 @@
       ref="bannerRef"
       role="dialog"
       data-testid="cookie-banner"
-      class="fixed bottom-3 left-3 right-3 z-50 p-4 sm:bottom-5 sm:left-auto sm:right-5 sm:w-[400px] rounded-2xl bg-surface-glass-strong backdrop-blur-xl border border-border shadow-xl"
+      class="fixed bottom-3 left-3 right-3 z-50 p-4 sm:bottom-5 sm:left-auto sm:right-5 sm:w-[400px] rounded-[var(--rd-r-lg)] bg-rd-surface backdrop-blur-xl border border-rd-line shadow-[var(--rd-shadow-3)]"
     >
       <div>
         <div class="flex flex-col items-stretch gap-3">
           <!-- Content -->
           <div class="flex-1 flex items-start gap-4">
-            <div class="hidden sm:block p-2 rounded-lg bg-primary-500/10">
-              <Cookie :size="18" :stroke-width="2" class="text-text-accent" />
+            <div class="hidden sm:block p-2 rounded-[var(--rd-r-sm)] bg-rd-accent-soft">
+              <Cookie :size="18" :stroke-width="2" class="text-rd-accent" />
             </div>
             <div class="flex-1">
-              <h3 class="hidden sm:block text-sm font-semibold text-text-primary mb-1">
+              <h3 class="hidden sm:block text-sm font-semibold text-rd-text mb-1">
                 {{ $t('cookieBanner.title') }}
               </h3>
-              <p class="text-xs text-text-secondary leading-relaxed">
+              <p class="text-xs text-rd-muted leading-relaxed">
                 {{ $t('cookieBanner.descriptionShort') }}
-                <UiLink :to="localePath(SITE_COOKIE_POLICY_PATH)" testid="cookie-banner-learn-more">
+                <UiLink :to="localePath(SITE_COOKIE_POLICY_PATH)" testid="cookie-banner-learn-more" class="relative after:absolute after:-inset-x-1 after:-inset-y-4 after:content-['']">
                   {{ $t('cookieBanner.learnMore') }}
                 </UiLink>
               </p>

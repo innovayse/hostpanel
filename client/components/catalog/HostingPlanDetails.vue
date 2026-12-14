@@ -10,7 +10,7 @@
           tone="bare"
           padding="xl"
           data-testid="hosting-plan-cycles"
-          class="rd-card animate-reveal-up motion-reduce:animate-none"
+          class="rd-card animate-reveal-up motion-reduce:animate-none max-sm:p-4"
         >
           <UiText :as="UiTextTag.Span" size="inherit" tone="inherit" class="rd-eyebrow">{{ $t('hosting.billingCycles') }}</UiText>
           <UiGrid cols="2" gap="sm" class="mt-4 md:grid-cols-3 lg:grid-cols-6">
@@ -43,10 +43,10 @@
           tone="bare"
           padding="xl"
           data-testid="hosting-plan-features"
-          class="rd-card animate-reveal-up motion-reduce:animate-none"
+          class="rd-card animate-reveal-up motion-reduce:animate-none max-sm:p-4"
           :class="revealDelay(100)"
         >
-          <UiHeading :level="2" size="bare" class="mb-6 font-display text-2xl font-bold tracking-tight text-rd-text">{{ $t('hosting.includedFeatures') }}</UiHeading>
+          <UiHeading :level="2" size="bare" class="mb-4 break-words font-display text-lg font-bold tracking-tight text-rd-text sm:mb-6 sm:text-2xl">{{ $t('hosting.includedFeatures') }}</UiHeading>
           <UiGrid :as="UiGridTag.Ul" cols="1" gap="sm" class="md:grid-cols-2">
             <UiListItem
               v-for="(feature, index) in features"
@@ -72,11 +72,11 @@
           <UiButton
             variant="bare"
             size="lg"
-            class="rd-btn-brand rounded-xl px-8 font-semibold"
+            class="rd-btn-brand rounded-xl px-8 font-semibold max-sm:w-full"
             data-testid="hosting-plan-order-bottom"
             @click="emit('order')"
           >
-            <ShoppingCart :size="20" :stroke-width="2" class="mr-2" />
+            <ShoppingCart :size="18" :stroke-width="2" class="mr-2" />
             {{ inCart ? $t('hosting.inCart') : $t('hosting.orderNow') }}
           </UiButton>
           <UiText size="sm" tone="inherit" class="mt-3 text-rd-muted">

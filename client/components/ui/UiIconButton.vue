@@ -58,10 +58,10 @@ const props = withDefaults(defineProps<Props>(), {
 
 /** Frame and colours per variant. */
 const VARIANT_CLASSES: Record<UiIconButtonVariant, string> = {
-  [UiIconButtonVariant.Subtle]: 'border-border bg-surface-inset text-text-muted hover:text-text-primary hover:border-border-control-hover',
-  [UiIconButtonVariant.Ghost]: 'border-transparent text-text-muted hover:bg-surface-hover hover:text-text-primary',
-  [UiIconButtonVariant.Primary]: 'border-transparent bg-primary-600 text-on-primary hover:bg-primary-700 active:bg-primary-800',
-  [UiIconButtonVariant.Danger]: 'border-transparent text-status-red hover:bg-tint-red',
+  [UiIconButtonVariant.Subtle]: 'border-rd-line bg-rd-surface-2 text-rd-faint hover:text-rd-text hover:border-rd-accent-edge',
+  [UiIconButtonVariant.Ghost]: 'border-transparent text-rd-faint hover:bg-rd-surface-2 hover:text-rd-text',
+  [UiIconButtonVariant.Primary]: 'border-transparent bg-rd-accent text-on-brand hover:bg-rd-accent-ink',
+  [UiIconButtonVariant.Danger]: 'border-transparent text-rd-bad hover:bg-rd-bad/12',
   [UiIconButtonVariant.Bare]: '',
 }
 
@@ -74,8 +74,8 @@ const SIZE_CLASSES: Record<UiSize, string> = {
 
 /** Icon pixel size per size step. */
 const ICON_SIZES: Record<UiSize, number> = {
-  [UiSize.Sm]: 14,
-  [UiSize.Md]: 16,
+  [UiSize.Sm]: 16,
+  [UiSize.Md]: 18,
   [UiSize.Lg]: 20,
 }
 
@@ -84,7 +84,7 @@ const iconSize = computed(() => ICON_SIZES[props.size as UiSize])
 
 /** Class list of the button. */
 const classes = computed(() => [
-  'inline-flex items-center justify-center rounded-lg border transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed',
+  'inline-flex items-center justify-center rounded-[var(--rd-r)] border transition-all duration-200 ease-[var(--rd-ease)] disabled:opacity-50 disabled:cursor-not-allowed',
   FOCUS_RING,
   VARIANT_CLASSES[props.variant as UiIconButtonVariant],
   SIZE_CLASSES[props.size as UiSize],

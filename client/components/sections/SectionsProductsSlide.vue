@@ -1,7 +1,7 @@
 <template>
   <UiAccent :color="item.color">
     <!-- Split slide: the cover above the text on a phone, the text on the left and the cover on the right from md up. Both fill the slider height. -->
-    <UiContainer class="relative z-10 grid h-full grid-cols-1 grid-rows-[minmax(0,2fr)_minmax(0,3fr)] items-stretch gap-5 pb-16 pt-20 md:grid-cols-2 md:grid-rows-1 md:gap-12 md:pb-16 md:pt-14" :data-testid="`slider-slide-${item.id}`">
+    <UiContainer class="relative z-10 grid h-full grid-cols-1 grid-rows-[minmax(0,2fr)_minmax(0,3fr)] items-stretch gap-4 pb-10 pt-16 sm:gap-5 sm:pb-16 sm:pt-20 md:grid-cols-2 md:grid-rows-1 md:gap-12 md:pb-16 md:pt-14" :data-testid="`slider-slide-${item.id}`">
       <!-- Cover -->
       <UiStack
         gap="none"
@@ -29,7 +29,7 @@
 
         <UiHeading
           :level="2"
-          class="mb-2 text-3xl font-bold leading-tight tracking-tight sm:mb-4 sm:text-4xl xl:text-5xl animate-reveal-up motion-reduce:animate-none"
+          class="mb-2 break-words text-xl font-bold leading-tight tracking-tight sm:mb-4 sm:text-4xl xl:text-5xl animate-reveal-up motion-reduce:animate-none"
           :class="revealDelay(400)"
         >
           {{ item.name }}

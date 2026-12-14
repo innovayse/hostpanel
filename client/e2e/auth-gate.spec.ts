@@ -24,17 +24,17 @@ const signInThroughForm = async (page: Page): Promise<void> => {
 }
 
 test('a signed-out visitor is sent to sign in and returned to the page they asked for', async ({ page }) => {
-  await page.goto(`/client/invoices/${INVOICE.id}`)
+  await page.goto(`/invoices/${INVOICE.id}`)
 
-  await expect(page).toHaveURL(/\/client\/login\?redirect=/)
+  await expect(page).toHaveURL(/\/login\?redirect=/)
   await signInThroughForm(page)
 
-  await expect(page).toHaveURL(new RegExp(`/client/invoices/${INVOICE.id}$`))
+  await expect(page).toHaveURL(new RegExp(`/invoices/${INVOICE.id}$`))
   await expect(page.getByTestId('invoice-heading')).toBeVisible()
 })
 
 test('an invitation link without a token says it is invalid', async ({ page }) => {
-  await page.goto('/client/accept-invite')
+  await page.goto('/accept-invite')
   await waitForHydration(page)
 
   await expect(page.getByTestId('invite-invalid')).toBeVisible()
@@ -43,7 +43,7 @@ test('an invitation link without a token says it is invalid', async ({ page }) =
 
 test('accepting an invitation needs a session, then returns to the link and accepts', async ({ page, request }) => {
   await resetStub(request)
-  await page.goto('/client/accept-invite?token=invite-e2e')
+  await page.goto('/accept-invite?token=invite-e2e')
   await waitForHydration(page)
 
   // Signed out: the BFF refuses before any backend call and the page offers the sign-in step.
@@ -52,15 +52,15 @@ test('accepting an invitation needs a session, then returns to the link and acce
   expect((await stubRequests(request)).some(r => r.path === '/api/auth/accept-invite')).toBe(false)
 
   await page.getByTestId('invite-sign-in').click()
-  await expect(page).toHaveURL(/\/client\/login\?redirect=/)
+  await expect(page).toHaveURL(/\/login\?redirect=/)
   await signInThroughForm(page)
 
   // Back on the invitation, now signed in: accepting reaches the backend with the token.
-  await expect(page).toHaveURL(/\/client\/accept-invite\?token=invite-e2e$/)
+  await expect(page).toHaveURL(/\/accept-invite\?token=invite-e2e$/)
   await waitForHydration(page)
   await page.getByTestId('invite-submit').click()
 
-  await expect(page).toHaveURL(/\/client\/dashboard$/)
+  await expect(page).toHaveURL(/\/dashboard$/)
   const accepted = (await stubRequests(request)).find(r => r.method === 'POST' && r.path === '/api/auth/accept-invite')
   expect(accepted?.body).toMatchObject({ token: 'invite-e2e' })
 })

@@ -1,8 +1,8 @@
 <template>
   <div class="w-full">
-    <label v-if="label" :for="textareaId" class="block text-sm font-medium text-text-secondary mb-2">
+    <label v-if="label" :for="textareaId" class="block text-sm font-medium text-rd-muted mb-2">
       {{ label }}
-      <span v-if="required" class="text-text-accent">*</span>
+      <span v-if="required" class="text-rd-accent">*</span>
     </label>
 
     <textarea
@@ -23,15 +23,15 @@
 
     <div class="mt-2 flex items-center justify-between">
       <div>
-        <p v-if="error" class="text-sm text-status-red">
+        <p v-if="error" class="text-sm text-rd-bad">
           {{ error }}
         </p>
-        <p v-else-if="hint" class="text-sm text-text-muted">
+        <p v-else-if="hint" class="text-sm text-rd-faint">
           {{ hint }}
         </p>
       </div>
 
-      <p v-if="maxLength" class="text-sm text-text-muted">
+      <p v-if="maxLength" class="text-sm text-rd-faint">
         {{ characterCount }}/{{ maxLength }}
       </p>
     </div>
@@ -122,7 +122,7 @@ const characterCount = computed(() => props.modelValue?.length ?? 0)
 /** Class list of the `<textarea>`. */
 const textareaClasses = computed(() => [
   fieldStateClasses({ error: Boolean(props.error), disabled: props.disabled }),
-  'px-4 py-2.5 placeholder:text-text-muted',
+  'px-4 py-2.5 placeholder:text-rd-faint',
   props.resize ? 'resize-y' : 'resize-none',
 ].join(' '))
 </script>

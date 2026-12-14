@@ -35,7 +35,7 @@
         <!-- Product details -->
         <template #main>
           <UiStack :gap="UiGap.Xl">
-            <UiBlock as="section" class="rd-hero rd-rise px-6 py-8 sm:px-8">
+            <UiBlock as="section" class="rd-hero rd-rise p-4 sm:px-8 sm:py-8">
               <UiBlock as="span" class="rd-grid-bg" aria-hidden="true" />
               <UiStack :direction="UiDirection.Row" :align="UiCrossAlign.Center" :gap="UiGap.Md" class="mb-4">
                 <UiAccent v-if="icon && color" :color="color">
@@ -43,7 +43,7 @@
                 </UiAccent>
                 <UiStack :gap="UiGap.None">
                   <UiText :size="UiTextSize.Inherit" :tone="UiTextTone.Inherit" class="rd-eyebrow mb-1">{{ groupName }}</UiText>
-                  <UiHeading :level="UiHeadingLevel.H1" :size="UiHeadingSize.Bare" class="font-display text-2xl font-bold tracking-tight text-rd-text md:text-4xl" data-testid="configure-product-name">{{ productName }}</UiHeading>
+                  <UiHeading :level="UiHeadingLevel.H1" :size="UiHeadingSize.Bare" class="break-words font-display text-xl font-bold tracking-tight text-rd-text sm:text-3xl md:text-4xl" data-testid="configure-product-name">{{ productName }}</UiHeading>
                 </UiStack>
               </UiStack>
               <UiText v-if="description" :tone="UiTextTone.Inherit" class="leading-relaxed text-rd-muted">
@@ -158,11 +158,11 @@
         <!-- Order summary -->
         <template #aside>
           <UiCard :tone="UiCardTone.Bare" :padding="UiCardPadding.None" class="rd-card rd-gradient-border rd-rise overflow-hidden shadow-[var(--rd-shadow-3)]" data-testid="configure-summary">
-            <UiStack :gap="UiGap.None" class="border-b border-rd-line bg-rd-surface-2 px-6 py-4">
+            <UiStack :gap="UiGap.None" class="border-b border-rd-line bg-rd-surface-2 px-4 py-4 sm:px-6">
               <UiHeading :level="UiHeadingLevel.H2" :size="UiHeadingSize.Bare" class="font-display text-lg font-bold text-rd-text">{{ $t('configure.orderSummary') }}</UiHeading>
             </UiStack>
 
-            <UiStack :gap="UiGap.Md" class="p-6">
+            <UiStack :gap="UiGap.Md" class="p-4 sm:p-6">
               <UiStack :gap="UiGap.None">
                 <UiText :weight="UiTextWeight.Semibold">{{ productName }}</UiText>
                 <UiText :size="UiTextSize.Sm" :tone="UiTextTone.Muted" class="italic">{{ groupName }}</UiText>
@@ -185,7 +185,7 @@
               </UiStack>
 
               <UiStack v-else :gap="UiGap.None" class="border-t border-rd-line pt-3">
-                <UiText :key="selectedPrice" :as="UiTextTag.Span" :size="UiTextSize.Inherit" :weight="UiTextWeight.Bold" :tone="UiTextTone.Inherit" class="rd-pop rd-grad-text font-display text-3xl tracking-tight" data-testid="configure-total">{{ selectedPrice }}</UiText>
+                <UiText :key="selectedPrice" :as="UiTextTag.Span" :size="UiTextSize.Inherit" :weight="UiTextWeight.Bold" :tone="UiTextTone.Inherit" class="rd-pop rd-grad-text font-display text-xl tracking-tight sm:text-3xl" data-testid="configure-total">{{ selectedPrice }}</UiText>
                 <UiText :size="UiTextSize.Xs" :tone="UiTextTone.Muted" class="text-right mt-0.5">{{ $t('configure.totalDueToday') }}</UiText>
               </UiStack>
 

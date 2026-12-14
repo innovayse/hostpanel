@@ -11,7 +11,7 @@
         v-if="error"
         role="alert"
         data-testid="ui-form-error"
-        :class="['mb-5 p-4 rounded-xl border flex items-start gap-3', ALERT_TONE_CLASSES[UiAlertVariant.Error].wrap]"
+        :class="['mb-5 p-4 rounded-[var(--rd-r)] border flex items-start gap-3', ALERT_TONE_CLASSES[UiAlertVariant.Error].wrap]"
       >
         <AlertCircle :size="16" :stroke-width="2" :class="['flex-shrink-0 mt-0.5', ALERT_TONE_CLASSES[UiAlertVariant.Error].icon]" />
         <p :class="['text-sm', ALERT_TONE_CLASSES[UiAlertVariant.Error].title]">{{ error }}</p>
@@ -29,7 +29,7 @@
         v-if="success"
         role="status"
         data-testid="ui-form-success"
-        :class="['mb-5 p-4 rounded-xl border flex items-start gap-3', ALERT_TONE_CLASSES[UiAlertVariant.Success].wrap]"
+        :class="['mb-5 p-4 rounded-[var(--rd-r)] border flex items-start gap-3', ALERT_TONE_CLASSES[UiAlertVariant.Success].wrap]"
       >
         <CheckCircle :size="16" :stroke-width="2" :class="['flex-shrink-0 mt-0.5', ALERT_TONE_CLASSES[UiAlertVariant.Success].icon]" />
         <p :class="['text-sm', ALERT_TONE_CLASSES[UiAlertVariant.Success].title]">{{ success }}</p>

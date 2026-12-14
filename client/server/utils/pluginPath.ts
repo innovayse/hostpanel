@@ -73,7 +73,7 @@ export const requirePluginPath = (event: H3Event): string => {
 const MAX_PAGE_PATH_LENGTH = 1024
 
 /**
- * Reads the `path` query of the page lookup: the address below `/client/apps/<plugin>`, e.g. `/sites/blog`.
+ * Reads the `path` query of the page lookup: the address below `/apps/<plugin>`, e.g. `/sites/blog`.
  *
  * The query value arrives decoded once and is forwarded decoded, as the backend's `path` query value; only the
  * backend URL's own query encoding encodes it, so a segment such as `կայք` or `сайт` reaches the matcher as written.
@@ -90,7 +90,7 @@ export const requirePluginPagePath = (event: H3Event): string => {
 /**
  * Checks a page address that is already decoded once, wherever it was read from.
  *
- * @param raw - The address below `/client/apps/<plugin>`.
+ * @param raw - The address below `/apps/<plugin>`.
  * @returns The address with a leading `/` (`/` alone for the root page), each segment checked like a route segment.
  * @throws H3Error 400 carrying `data.code = PortalErrorCode.BadRouteParam` for a missing, repeated, overlong or malformed value.
  */
@@ -99,7 +99,7 @@ export const checkedPluginPagePath = (raw: unknown): string => {
   if (typeof raw !== 'string' || !raw.startsWith('/') || raw.length > MAX_PAGE_PATH_LENGTH) {
     throw badPath()
   }
-  // `/` alone is the plugin's root page (`/client/apps/<plugin>`); every other address is checked segment by segment.
+  // `/` alone is the plugin's root page (`/apps/<plugin>`); every other address is checked segment by segment.
   if (raw === '/') {
     return raw
   }

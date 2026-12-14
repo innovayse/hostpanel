@@ -39,7 +39,7 @@ test.afterEach(async ({ request }) => {
 })
 
 test('the demo banner shows the label, the time to the reset and the note', async ({ page }) => {
-  await page.goto('/client/login')
+  await page.goto('/login')
   await waitForHydration(page)
 
   await expect(page.getByTestId('demo-banner')).toBeVisible()
@@ -49,7 +49,7 @@ test('the demo banner shows the label, the time to the reset and the note', asyn
 })
 
 test('the sign-in page offers the client demo account and fills the form from it', async ({ page }) => {
-  await page.goto('/client/login')
+  await page.goto('/login')
   await waitForHydration(page)
 
   await expect(page.getByTestId('login-demo-hint')).toContainText(CLIENT_ACCOUNT.email)

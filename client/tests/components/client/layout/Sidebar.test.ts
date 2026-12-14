@@ -44,23 +44,23 @@ describe('ClientLayoutSidebar', () => {
     routeAt('/')
     const wrapper = mountClient(Sidebar, { props: { items: ITEMS, open: false } })
 
-    expect(wrapper.find('[data-testid="nav-client-services"]').exists()).toBe(true)
-    expect(wrapper.find('[data-testid="nav-client-domains"]').exists()).toBe(true)
+    expect(wrapper.find('[data-testid="nav-services"]').exists()).toBe(true)
+    expect(wrapper.find('[data-testid="nav-my-domains"]').exists()).toBe(true)
   })
 
   it('highlights the section the route is inside, including nested pages', () => {
     routeAt(`/ru${clientServiceSetupPath(16)}`)
     const wrapper = mountClient(Sidebar, { props: { items: ITEMS, open: false } })
 
-    expect(wrapper.find('[data-testid="nav-client-services"]').classes()).toContain('bg-primary-500/10')
-    expect(wrapper.find('[data-testid="nav-client-domains"]').classes()).not.toContain('bg-primary-500/10')
+    expect(wrapper.find('[data-testid="nav-services"]').classes()).toContain('bg-rd-accent/12')
+    expect(wrapper.find('[data-testid="nav-my-domains"]').classes()).not.toContain('bg-rd-accent/12')
   })
 
   it('does not treat a longer sibling path as the same section', () => {
-    routeAt('/ru/client/services-archive')
+    routeAt('/ru/services-archive')
     const wrapper = mountClient(Sidebar, { props: { items: ITEMS, open: false } })
 
-    expect(wrapper.find('[data-testid="nav-client-services"]').classes()).not.toContain('bg-primary-500/10')
+    expect(wrapper.find('[data-testid="nav-services"]').classes()).not.toContain('bg-rd-accent/12')
   })
 
   it('slides in when open and out when closed', () => {
@@ -93,7 +93,7 @@ describe('ClientLayoutSidebar', () => {
     routeAt('/')
     const wrapper = mountClient(Sidebar, { props: { items: ITEMS, open: true } })
 
-    await wrapper.find('[data-testid="nav-client-services"]').trigger('click')
+    await wrapper.find('[data-testid="nav-services"]').trigger('click')
     document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }))
 
     expect(wrapper.emitted('close')).toHaveLength(2)

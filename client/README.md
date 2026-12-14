@@ -1,7 +1,7 @@
 # hostpanel client
 
 The customer portal of hostpanel: a Nuxt 4 application with a public, server-rendered storefront
-(three templates: `aurora`, `nova`, `classic`) and a session-gated client area under `/client/**`.
+(three templates: `aurora`, `nova`, `classic`) and a session-gated client area at the site root (`/dashboard`, `/invoices`, ...; listed in `constants/clientRoutes.ts`).
 It talks only to its own Nitro routes (`server/api/portal/**`, the BFF), which forward to the C#
 API. The product rules are in `../rules/project.md` ("The client's shape"); the Vue and JSDoc
 conventions are in `../rules/vuejs-style.md` and `../rules/jsdoc.md`.

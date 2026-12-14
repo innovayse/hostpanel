@@ -16,7 +16,7 @@
         align="center"
         justify="center"
         gap="none"
-        class="rd-btn-brand absolute -top-1.5 -right-1.5 min-w-[18px] h-[18px] px-1 rounded-full text-[10px] font-bold ring-2 ring-rd-bg"
+        class="rd-btn-brand absolute -top-1.5 -right-1.5 min-w-[18px] h-[18px] px-1 rounded-full text-[11px] font-bold ring-2 ring-rd-bg"
         data-testid="layout-cart-count"
       >
         {{ cart.count }}

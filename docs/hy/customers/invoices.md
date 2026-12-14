@@ -8,7 +8,7 @@ keywords: "հաճախորդի հաշիվ-ապրանքագրեր, հաշիվ-ապ
 
 ## Ձեր հաշիվ-ապրանքագրերը {#your-invoices}
 
-<DemoLink clientPath="/client/invoices" />
+<DemoLink clientPath="/invoices" />
 
 Բացեք **Invoices** բաժինը։ Էջն ունի երեք ներդիր՝ **All**, **Unpaid** և **Paid**։ Հաշիվ-ապրանքագիրը բացելու համար սեղմեք դրա վրա։
 
@@ -31,7 +31,7 @@ keywords: "հաճախորդի հաշիվ-ապրանքագրեր, հաշիվ-ապ
 
 ## Վճարեք հաշիվ-ապրանքագիրը {#pay-an-invoice}
 
-<DemoLink clientPath="/client/invoices" />
+<DemoLink clientPath="/invoices" />
 
 <Steps>
 <li>

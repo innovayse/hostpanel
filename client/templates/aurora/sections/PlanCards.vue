@@ -35,7 +35,7 @@
       class="mt-8 border-line-brand bg-surf shadow-card p-[clamp(24px,4vw,40px)] transition-colors duration-200 hover:border-ac1"
     >
       <UiStack direction="row" wrap align="center" justify="between" gap="xl">
-        <UiStack gap="none" class="min-w-[260px] flex-1">
+        <UiStack gap="none" class="min-w-0 flex-1 sm:min-w-[260px]">
           <UiBadge variant="primary" rounded size="sm" class="self-start uppercase tracking-[0.1em]">
             {{ t('aurora.plans.freeBadge') }}
           </UiBadge>
@@ -54,7 +54,7 @@
           </UiList>
         </UiStack>
 
-        <UiStack align="start" gap="md" class="min-w-[220px]">
+        <UiStack align="start" gap="md" class="w-full sm:w-auto sm:min-w-[220px]">
           <UiStack gap="none">
             <UiText
               :as="UiTextTag.Span"
@@ -82,7 +82,7 @@
       </UiStack>
     </UiCard>
 
-    <UiBalancedGrid v-if="paidPlans.length" :count="paidPlans.length" class="mt-10" data-testid="plan-grid">
+    <UiBalancedGrid v-if="paidPlans.length" :count="paidPlans.length" class="mt-6 sm:mt-10" data-testid="plan-grid">
       <UiCard
         v-for="plan in paidPlans"
         :key="plan.id"

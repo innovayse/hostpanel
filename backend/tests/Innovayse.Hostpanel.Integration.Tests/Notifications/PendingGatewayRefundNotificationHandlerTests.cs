@@ -121,7 +121,7 @@ public sealed class PendingGatewayRefundNotificationHandlerTests(IntegrationTest
     private static IReadOnlyList<EmailMessage> RefundMails(FakeEmailSender emailSender, string email, int invoiceId)
     {
         return emailSender.Sent
-            .Where(m => m.To == email && m.Body.Contains($"/client/invoices/{invoiceId}"))
+            .Where(m => m.To == email && m.Body.Contains($"/invoices/{invoiceId}"))
             .ToList();
     }
 

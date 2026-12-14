@@ -26,16 +26,16 @@
         <!-- What the bundle is made of -->
         <template #start>
           <UiStack :gap="UiGap.Lg">
-            <UiBlock as="section" class="rd-hero rd-rise px-6 py-8 sm:px-8">
+            <UiBlock as="section" class="rd-hero rd-rise p-4 sm:px-8 sm:py-8">
               <UiBlock as="span" class="rd-grid-bg" aria-hidden="true" />
               <UiStack :gap="UiGap.Sm" :align="UiCrossAlign.Start">
                 <UiStack :as="UiStackTag.Span" :direction="UiDirection.Row" :align="UiCrossAlign.Center" :gap="UiGap.Xs" class="rd-eyebrow">
                   <Package :size="14" :stroke-width="2" class="text-rd-accent" />
                   {{ $t('bundles.orderSummary') }}
                 </UiStack>
-                <UiHeading :level="UiHeadingLevel.H1" :size="UiHeadingSize.Bare" class="font-display text-3xl font-bold tracking-tight text-rd-text md:text-4xl" data-testid="bundle-name">{{ bundle.name }}</UiHeading>
+                <UiHeading :level="UiHeadingLevel.H1" :size="UiHeadingSize.Bare" class="break-words font-display text-xl font-bold tracking-tight text-rd-text sm:text-3xl md:text-4xl" data-testid="bundle-name">{{ bundle.name }}</UiHeading>
                 <UiText v-if="bundle.description" :tone="UiTextTone.Inherit" class="leading-relaxed text-rd-muted">{{ bundle.description }}</UiText>
-                <UiText v-if="discountLabel" :as="UiTextTag.Span" :size="UiTextSize.Sm" :weight="UiTextWeight.Semibold" :tone="UiTextTone.Inherit" class="rd-btn-brand rd-pop rounded-full px-3 py-1" data-testid="bundle-discount">{{ discountLabel }}</UiText>
+                <UiText v-if="discountLabel" :as="UiTextTag.Span" :size="UiTextSize.Sm" :weight="UiTextWeight.Semibold" :tone="UiTextTone.Inherit" class="rd-btn-brand rd-pop rounded-full px-2.5 py-1 max-sm:text-xs" data-testid="bundle-discount">{{ discountLabel }}</UiText>
               </UiStack>
             </UiBlock>
 
@@ -102,7 +102,7 @@
 
               <UiStack :gap="UiGap.Xs">
                 <CheckoutBundleSummary :name="bundle.name" :offer="discountLabel" :discount="discount" />
-                <UiText :key="total" :size="UiTextSize.Inherit" :weight="UiTextWeight.Bold" :tone="UiTextTone.Inherit" class="rd-pop rd-grad-text font-display text-3xl tracking-tight" data-testid="bundle-total">{{ total }}</UiText>
+                <UiText :key="total" :size="UiTextSize.Inherit" :weight="UiTextWeight.Bold" :tone="UiTextTone.Inherit" class="rd-pop rd-grad-text font-display text-xl tracking-tight sm:text-3xl" data-testid="bundle-total">{{ total }}</UiText>
                 <UiText :size="UiTextSize.Xs" :tone="UiTextTone.Subtle" class="text-right">{{ $t('bundles.summary.estimate') }}</UiText>
               </UiStack>
 

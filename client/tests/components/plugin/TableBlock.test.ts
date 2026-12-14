@@ -76,7 +76,7 @@ describe('PluginTableBlock', () => {
 
     await wrapper.get('[data-testid="plugin-table-row-open"]').trigger('click')
 
-    expect(navigateTo).toHaveBeenCalledWith('/client/apps/acme-sites/sites/9')
+    expect(navigateTo).toHaveBeenCalledWith('/apps/acme-sites/sites/9')
   })
 
   it('draws each row as a card when the view asks for cards', async () => {

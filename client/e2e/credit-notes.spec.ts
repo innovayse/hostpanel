@@ -14,7 +14,7 @@ test.beforeEach(async ({ context, request, baseURL }) => {
 })
 
 test('the page lists the notes issued to the client and says a credit note is not the credit balance', async ({ page }) => {
-  await page.goto('/client/credit-notes')
+  await page.goto('/credit-notes')
   await waitForHydration(page)
 
   await expect(page.getByTestId('credit-notes-explain')).toContainText('not the same as your credit balance')
@@ -23,11 +23,11 @@ test('the page lists the notes issued to the client and says a credit note is no
   await expect(page.getByTestId('credit-note-total-41')).toContainText('60.00')
   await expect(page.getByTestId('credit-note-status-40')).toContainText('Voided')
   await expect(page.getByTestId('credit-note-method-40')).toContainText('payment method')
-  await expect(page.getByTestId('credit-note-invoice-41')).toHaveAttribute('href', '/client/invoices/12')
+  await expect(page.getByTestId('credit-note-invoice-41')).toHaveAttribute('href', '/invoices/12')
 })
 
 test('a note downloads as a PDF named after its number', async ({ page, request }) => {
-  await page.goto('/client/credit-notes')
+  await page.goto('/credit-notes')
   await waitForHydration(page)
 
   const download = page.waitForEvent('download')
@@ -40,11 +40,11 @@ test('a note downloads as a PDF named after its number', async ({ page, request 
 })
 
 test('the navigation reaches the page from the client area', async ({ page }) => {
-  await page.goto('/client/dashboard')
+  await page.goto('/dashboard')
   await waitForHydration(page)
 
-  await page.getByTestId('nav-client-credit-notes').click()
+  await page.getByTestId('nav-credit-notes').click()
 
-  await expect(page).toHaveURL(/\/client\/credit-notes$/)
+  await expect(page).toHaveURL(/\/credit-notes$/)
   await expect(page.getByTestId('client-credit-notes')).toBeVisible()
 })

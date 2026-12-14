@@ -42,9 +42,9 @@ const props = withDefaults(defineProps<Props>(), {
 
 /** Box utilities per size. */
 const SIZE_CLASSES: Record<UiTileSize, string> = {
-  [UiTileSize.Sm]: 'h-5 min-w-[1.25rem] px-1 text-[11px]',
+  [UiTileSize.Sm]: 'h-5 min-w-[1.25rem] px-1 text-xs',
   [UiTileSize.Md]: 'h-8 w-8 text-sm',
-  [UiTileSize.Lg]: 'h-10 w-10 text-base',
+  [UiTileSize.Lg]: 'h-10 w-10 text-base sm:h-11 sm:w-11',
   [UiTileSize.Xl]: 'h-12 w-12 text-lg',
 }
 

@@ -102,6 +102,14 @@
       "label": "Steuernummer",
       "hint": "12/345/67890"
     },
+    "legalAddress": {
+      "label": "Eingetragene Anschrift",
+      "hint": "Hauptstraße 1, 00000 Stadt"
+    },
+    "paymentCardMarks": {
+      "label": "Akzeptierte Kartenlogos (Fußzeile und Kasse)",
+      "hint": "visa, mastercard"
+    },
     "legalRegistrationNumber": {
       "label": "Handelsregisternummer",
       "hint": "123456789"

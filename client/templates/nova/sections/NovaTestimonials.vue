@@ -3,7 +3,7 @@
     <NovaSectionHeader :eyebrow="t('nova.testimonials.eyebrow')" :title="t('nova.testimonials.title')" />
 
     <!-- Compact cards at up to three per row; fewer quotes than columns stay centred at the normal width. -->
-    <UiStack :as="UiStackTag.Ul" direction="row" wrap justify="center" gap="md" class="mt-8">
+    <UiStack :as="UiStackTag.Ul" direction="row" wrap justify="center" gap="md" class="mt-6 sm:mt-8">
       <UiStack v-for="testimonial in testimonials" :key="testimonial.id" :as="UiStackTag.Li" gap="none" class="w-full sm:w-[calc((100%-1.25rem)/2)] lg:w-[calc((100%-2.5rem)/3)]">
         <UiCard padding="md" class="flex h-full flex-col !border-nova-border !bg-nova-bg">
           <UiStack :as="UiStackTag.Figure" gap="none" class="h-full">

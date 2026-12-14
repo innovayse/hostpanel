@@ -65,7 +65,7 @@ export const useAuthStore = defineStore('auth', () => {
    * Fetch and cache current user data from the server.
    * Safe to call multiple times: skips if user is already loaded.
    *
-   * Delegates to {@link useClientStore} rather than calling `/client/me` itself: both stores
+   * Delegates to {@link useClientStore} rather than calling `/me` itself: both stores
    * want the same record, and `apiFetch` is `$fetch`-based and dedupes nothing, so two
    * callers would ask for the identity twice per page load. The dedupe lives one layer down,
    * in the store that owns the record.

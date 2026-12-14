@@ -73,7 +73,7 @@ public sealed class InvoicePaymentReversedHandlerTests(IntegrationTestFactory fa
     private static IReadOnlyList<EmailMessage> ReversalMails(FakeEmailSender emailSender, string email, int invoiceId)
     {
         return emailSender.Sent
-            .Where(m => m.To == email && m.Body.Contains($"/client/invoices/{invoiceId}"))
+            .Where(m => m.To == email && m.Body.Contains($"/invoices/{invoiceId}"))
             .ToList();
     }
 

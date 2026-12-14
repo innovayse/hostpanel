@@ -1,8 +1,8 @@
 <template>
   <div class="w-full">
-    <label v-if="label" :for="selectId" class="block text-sm font-medium text-text-primary mb-2">
+    <label v-if="label" :for="selectId" class="block text-sm font-medium text-rd-text mb-2">
       {{ label }}
-      <span v-if="required" class="text-text-accent">*</span>
+      <span v-if="required" class="text-rd-accent">*</span>
     </label>
 
     <div ref="wrapperRef" class="relative">
@@ -23,32 +23,26 @@
         @keydown.arrow-down.prevent="open"
         @keydown.arrow-up.prevent="open"
       >
-        <Icon v-if="icon" :name="icon" class="absolute left-3 top-1/2 -translate-y-1/2 text-text-secondary pointer-events-none z-10" />
-        <span :class="selectedOption ? 'text-text-primary' : 'text-text-muted'">
+        <Icon v-if="icon" :name="icon" class="absolute left-3 top-1/2 -translate-y-1/2 text-rd-muted pointer-events-none z-10" />
+        <span :class="selectedOption ? 'text-rd-text' : 'text-rd-faint'">
           {{ selectedOption?.label ?? placeholder ?? $t('ui.selectPlaceholder') }}
         </span>
         <ChevronDown
           :size="18"
           :stroke-width="2"
-          class="absolute right-3 top-1/2 -translate-y-1/2 text-text-secondary transition-transform duration-200"
+          class="absolute right-3 top-1/2 -translate-y-1/2 text-rd-muted transition-transform duration-200"
           :class="isOpen ? 'rotate-180' : ''"
         />
       </button>
 
       <!-- Dropdown list -->
-      <Transition
-        enter-active-class="transition duration-150 ease-out"
-        enter-from-class="opacity-0 translate-y-1 scale-95"
-        enter-to-class="opacity-100 translate-y-0 scale-100"
-        leave-active-class="transition duration-100 ease-in"
-        leave-from-class="opacity-100 translate-y-0 scale-100"
-        leave-to-class="opacity-0 translate-y-1 scale-95"
+      <UiSheetPanel
+        :open="isOpen"
+        :transition="LIST_TRANSITION"
+        anchored-class="absolute z-50 mt-1.5 w-full overflow-hidden rounded-[var(--rd-r-lg)] border border-rd-line bg-rd-surface shadow-[var(--rd-shadow-3)]"
+        @close="close"
       >
-        <ul
-          v-if="isOpen"
-          role="listbox"
-          class="absolute z-50 mt-1.5 max-h-60 w-full overflow-y-auto overscroll-contain rounded-xl border border-border bg-ui-popover shadow-elevation-popover py-1"
-        >
+        <ul role="listbox" class="max-h-60 overflow-y-auto overscroll-contain py-1 max-sm:max-h-[60dvh]">
           <li
             v-for="option in options"
             :key="option.value"
@@ -57,27 +51,27 @@
             :data-testid="`ui-select-option-${option.value}`"
             class="flex min-h-11 items-center sm:min-h-0 gap-2 px-4 py-2.5 text-sm cursor-pointer transition-colors duration-150 select-none"
             :class="modelValue === option.value
-              ? 'bg-primary-500/15 text-text-accent'
-              : 'text-text-secondary hover:bg-surface-hover hover:text-text-primary'"
+              ? 'bg-rd-accent-soft text-rd-accent'
+              : 'text-rd-muted hover:bg-rd-surface-2 hover:text-rd-text'"
             @click="select(option)"
           >
             <Check
               v-if="modelValue === option.value"
               :size="14"
               :stroke-width="2.5"
-              class="text-text-accent flex-shrink-0"
+              class="text-rd-accent flex-shrink-0"
             />
             <span class="min-w-0 break-words" :class="modelValue !== option.value ? 'ml-[22px]' : ''">{{ option.label }}</span>
           </li>
-          <li v-if="!options.length" class="px-4 py-2.5 text-sm text-text-muted text-center">
+          <li v-if="!options.length" class="px-4 py-2.5 text-sm text-rd-faint text-center">
             {{ $t('ui.noOptions') }}
           </li>
         </ul>
-      </Transition>
+      </UiSheetPanel>
     </div>
 
-    <p v-if="error" class="mt-2 text-sm text-status-red">{{ error }}</p>
-    <p v-else-if="hint" class="mt-2 text-sm text-text-muted">{{ hint }}</p>
+    <p v-if="error" class="mt-2 text-sm text-rd-bad">{{ error }}</p>
+    <p v-else-if="hint" class="mt-2 text-sm text-rd-faint">{{ hint }}</p>
   </div>
 </template>
 
@@ -93,6 +87,14 @@ import { ChevronDown, Check } from 'lucide-vue-next'
 import { onClickOutside } from '@vueuse/core'
 import { UiSize } from '~/utils/ui/enums'
 import { CONTROL_SIZE_CLASSES, fieldStateClasses } from '~/utils/ui/tones'
+
+/** Pop of the list under the field from `sm` up (a phone gets the bottom sheet's slide). */
+const LIST_TRANSITION = {
+  enterActiveClass: 'transition duration-150 ease-out',
+  enterFromClass: 'opacity-0 translate-y-1 scale-95',
+  leaveActiveClass: 'transition duration-100 ease-in',
+  leaveToClass: 'opacity-0 translate-y-1 scale-95',
+}
 
 /** One choice of the list. */
 interface SelectOption {
@@ -196,7 +198,8 @@ const select = (option: SelectOption): void => {
   close()
 }
 
-onClickOutside(wrapperRef, close)
+// A click inside the phone bottom sheet (moved to <body>) is not outside the select.
+onClickOutside(wrapperRef, close, { ignore: ['[data-ui-sheet]'] })
 
 /** Class list of the trigger button. */
 const triggerClasses = computed(() => [

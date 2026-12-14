@@ -1,7 +1,7 @@
 <template>
-  <UiLinkCard :to="to" :testid="testid" class="rd-lift relative h-full overflow-hidden !bg-ui-surface !p-6">
+  <UiLinkCard :to="to" :testid="testid" class="rd-lift relative h-full overflow-hidden !bg-rd-surface !p-4 sm:!p-6">
     <!-- A soft glow that wakes up under the pointer. -->
-    <UiDecor class="-right-12 -top-12 h-36 w-36 rounded-full bg-primary-500/15 opacity-0 blur-2xl transition-opacity duration-500 group-hover:opacity-100" />
+    <UiDecor class="-right-12 -top-12 h-36 w-36 rounded-full bg-rd-accent/15 opacity-0 blur-2xl transition-opacity duration-500 group-hover:opacity-100" />
 
     <UiStack gap="md" class="relative h-full">
       <UiStack direction="row" justify="between" align="start" gap="sm">
@@ -12,7 +12,7 @@
       </UiStack>
 
       <UiStack gap="xs" class="flex-1">
-        <UiText weight="semibold" size="lg" class="transition-colors group-hover:text-text-accent">
+        <UiText weight="semibold" size="lg" class="transition-colors group-hover:text-rd-accent">
           {{ name }}
         </UiText>
         <UiText v-if="description" size="sm" tone="subtle" class="line-clamp-2">

@@ -1,7 +1,7 @@
 <template>
   <button
     type="button"
-    class="group flex h-10 w-full items-center gap-2.5 rounded-xl border border-rd-line bg-rd-surface px-3 text-left text-rd-faint transition duration-200 hover:border-rd-line-strong hover:shadow-[var(--rd-shadow-1)]"
+    class="group flex h-11 w-full items-center gap-2.5 rounded-xl border border-rd-line bg-rd-surface px-3 text-left text-rd-faint transition duration-200 hover:border-rd-line-strong hover:shadow-[var(--rd-shadow-1)]"
     :class="FOCUS_RING"
     :aria-label="label"
     :data-testid="testid"

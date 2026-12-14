@@ -4,13 +4,13 @@
       <ListTree :size="14" :stroke-width="2" />
       {{ t('rdSupport.article.toc') }}
     </UiText>
-    <UiStack gap="none" class="border-l border-border">
+    <UiStack gap="none" class="border-l border-rd-line">
       <UiButton
         v-for="entry in entries"
         :key="entry.index"
         variant="bare"
         size="sm"
-        :class="['-ml-px !justify-start border-l-2 py-1.5 text-left !whitespace-normal transition-colors', entry.level === 3 ? 'pl-6' : 'pl-3', entry.index === active ? 'border-primary-500 font-medium text-text-accent' : 'border-transparent text-text-muted hover:border-border-strong hover:text-text-primary']"
+        :class="['-ml-px !justify-start border-l-2 py-1.5 text-left !whitespace-normal transition-colors', entry.level === 3 ? 'pl-6' : 'pl-3', entry.index === active ? 'border-rd-accent font-medium text-rd-accent' : 'border-transparent text-rd-muted hover:border-rd-line-strong hover:text-rd-text']"
         :data-testid="`kb-article-toc-${entry.index}`"
         @click="emit('go', entry.index)"
       >

@@ -1,5 +1,5 @@
 <template>
-  <th :class="[padding, 'text-xs font-semibold text-text-muted uppercase tracking-wider', alignClass]">
+  <th :data-actions="actions || undefined" :class="[padding, 'text-xs font-semibold text-rd-faint uppercase tracking-normal sm:tracking-wider', alignClass]">
     <slot>{{ actions ? $t('common.actions') : '' }}</slot>
   </th>
 </template>

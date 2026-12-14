@@ -271,6 +271,7 @@ current compose file, which already has both.
 - `GET /health` returns `200`.
 - You can sign in to the admin panel.
 - A test invoice PDF downloads correctly.
+- `docker ps` lists the stack under fixed names: `hostpanel-db`, `hostpanel-rabbitmq`, `hostpanel-redis` and the edge proxy (`hostpanel-nginx` or `hostpanel-caddy`). The first `up -d` after upgrading from a version with generated names (such as `hostpanel-hostpanel-rabbitmq-1`) recreates those containers; their data volumes stay.
 - The recurring billing jobs ran as expected, see the [billing guide](/staff/billing).
 
 ## Go back to a previous version

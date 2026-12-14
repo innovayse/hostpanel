@@ -62,8 +62,8 @@ const routed = reactive({ params: {}, query: {}, path: '/', fullPath: '/', meta:
 
 beforeEach(() => {
   sessionStorage.clear()
-  documentAt(`/client/apps/${TEST_PLUGIN}/sites/7`)
-  routed.path = `/client/apps/${TEST_PLUGIN}/sites/7`
+  documentAt(`/apps/${TEST_PLUGIN}/sites/7`)
+  routed.path = `/apps/${TEST_PLUGIN}/sites/7`
   vi.stubGlobal('useRoute', () => routed)
 })
 
@@ -93,7 +93,7 @@ describe('PluginPreviewBlock', () => {
     ['data:', 'data:text/html,<script>alert(1)</script>'],
     ['http in production', 'http://site.example.test/'],
     ['user info', 'https://user:pw@site.example.test/'],
-    ['a relative address', '/client/services'],
+    ['a relative address', '/services'],
     ['a value that is no string', 42],
   ])('shows no frame and no link for %s', async (_name, address) => {
     const wrapper = await mountPreview(address)
@@ -141,7 +141,7 @@ describe('PluginPreviewBlock', () => {
   })
 
   it('loads the page in full, once, when the document was served for another page of the same plugin', async () => {
-    documentAt(`/client/apps/${TEST_PLUGIN}/overview`)
+    documentAt(`/apps/${TEST_PLUGIN}/overview`)
     const assign = vi.fn()
     vi.stubGlobal('location', { origin: window.location.origin, href: 'https://panel.test/client/apps/x', assign })
 
@@ -161,7 +161,7 @@ describe('PluginPreviewBlock', () => {
     expect(wrapper.find('iframe').exists()).toBe(true)
     vi.stubGlobal('location', { origin: window.location.origin, href: 'https://panel.test/client/apps/x', assign })
 
-    routed.path = `/client/apps/${TEST_PLUGIN}/sites/8`
+    routed.path = `/apps/${TEST_PLUGIN}/sites/8`
     await settle()
 
     expect(wrapper.find('iframe').exists()).toBe(false)
@@ -169,7 +169,7 @@ describe('PluginPreviewBlock', () => {
   })
 
   it('loads the page in full, once, when the document was loaded for something else, and frames nothing meanwhile', async () => {
-    documentAt('/client/dashboard')
+    documentAt('/dashboard')
     const assign = vi.fn()
     vi.stubGlobal('location', { origin: window.location.origin, href: 'https://panel.test/client/apps/x', assign })
 
@@ -184,7 +184,7 @@ describe('PluginPreviewBlock', () => {
   })
 
   it('loads the page in full once when its document holds no origins, the address being the same (a sign-in inside it)', async () => {
-    const path = `/client/apps/${TEST_PLUGIN}/sites/7`
+    const path = `/apps/${TEST_PLUGIN}/sites/7`
     vi.spyOn(performance, 'getEntriesByType').mockReturnValue([
       { name: `${window.location.origin}${path}`, serverTiming: [] } as unknown as PerformanceEntry,
     ])
@@ -211,7 +211,7 @@ describe('PluginPreviewBlock', () => {
     const assign = vi.fn()
     vi.stubGlobal('location', { origin: window.location.origin, href: 'http://panel.test/client/apps/x', assign })
     vi.spyOn(performance, 'getEntriesByType').mockReturnValue([
-      { name: `${window.location.origin}/client/apps/${TEST_PLUGIN}/sites/7`, serverTiming: [] } as unknown as PerformanceEntry,
+      { name: `${window.location.origin}/apps/${TEST_PLUGIN}/sites/7`, serverTiming: [] } as unknown as PerformanceEntry,
     ])
     const wrapper = await mountPreview(`${ORIGIN}/a`, `${ORIGIN}/b`)
 

@@ -7,7 +7,7 @@
             {{ t('aurora.faq.title') }}
           </UiHeading>
           <UiText tone="inherit" class="mt-4 text-[17px] leading-relaxed text-mut">{{ t('aurora.faq.lead') }}</UiText>
-          <UiStack direction="row" wrap class="mt-8">
+          <UiStack direction="row" wrap class="mt-6 sm:mt-8">
             <UiButton
               variant="bare"
               :to="localePath(SITE_CONTACT_PATH)"
@@ -30,7 +30,7 @@
       <template #end>
         <!-- Answers stay in the DOM: this is indexable content and a crawler should read every one. -->
         <UiAccordion :items="entries" keep-content :default-open="[0]" data-testid="aurora-faq" />
-        <UiStack v-if="hasMore" direction="row" class="mt-8">
+        <UiStack v-if="hasMore" direction="row" class="mt-6 sm:mt-8">
           <UiButton
             variant="bare"
             :to="localePath(SITE_FAQ_PATH)"

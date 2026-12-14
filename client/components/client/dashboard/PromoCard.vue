@@ -1,5 +1,5 @@
 <template>
-  <UiBlock class="rd-promo p-6" data-testid="dashboard-register-domain">
+  <UiBlock class="rd-promo p-4 sm:p-6" data-testid="dashboard-register-domain">
     <UiBlock as="span" class="mb-3 inline-flex h-6 items-center gap-1.5 rounded-full bg-on-brand/15 px-2.5 text-xs font-semibold text-on-brand">
       <Sparkles :size="13" :stroke-width="2" aria-hidden="true" />
       {{ $t('rdShell.dashboard.promo.eyebrow') }}

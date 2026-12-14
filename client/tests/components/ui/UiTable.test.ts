@@ -9,7 +9,7 @@ describe('UiTable', () => {
   it('frames a table that holds the slot', () => {
     const wrapper = mountWithKit(UiTable, { slots: { default: '<tbody><tr><td>cell</td></tr></tbody>' } })
 
-    expect(wrapper.classes()).toEqual(expect.arrayContaining(['rounded-2xl', 'border', 'overflow-hidden']))
+    expect(wrapper.classes()).toEqual(expect.arrayContaining(['rounded-[var(--rd-r-lg)]', 'border', 'overflow-hidden']))
     expect(wrapper.find('table td').text()).toBe('cell')
   })
 
@@ -45,11 +45,11 @@ describe('UiTable', () => {
     const framed = mountWithKit(UiTable)
     const flush = mountWithKit(UiTable, { props: { flush: true } })
 
-    expect(framed.classes()).toEqual(expect.arrayContaining(['border', 'rounded-2xl', 'bg-ui-surface']))
+    expect(framed.classes()).toEqual(expect.arrayContaining(['border', 'rounded-[var(--rd-r-lg)]', 'bg-rd-surface']))
     expect(flush.classes()).toContain('overflow-hidden')
     expect(flush.classes()).not.toContain('border')
-    expect(flush.classes()).not.toContain('rounded-2xl')
-    expect(flush.classes()).not.toContain('bg-ui-surface')
+    expect(flush.classes()).not.toContain('rounded-[var(--rd-r-lg)]')
+    expect(flush.classes()).not.toContain('bg-rd-surface')
   })
 
   it('draws the head and the body slots', () => {

@@ -11,7 +11,7 @@
     <template #action>
       <NuxtLink
         :to="localePath(CLIENT_TICKET_NEW_PATH)"
-        class="group inline-flex items-center gap-1 text-[13px] font-semibold text-rd-accent"
+        class="group rd-card-action"
         data-testid="dashboard-ticket-new"
       >
         <Plus :size="14" :stroke-width="2.2" class="transition-transform duration-200 group-hover:rotate-90" aria-hidden="true" />
@@ -37,7 +37,7 @@
       :testid="`dashboard-ticket-${ticket.id}`"
     >
       <UiBlock as="span" class="flex min-w-0 flex-1 items-center gap-3">
-        <UiBlock as="span" class="grid h-8 w-8 shrink-0 place-items-center rounded-[9px] bg-tint-blue text-status-blue transition-transform duration-200 group-hover:scale-110" aria-hidden="true">
+        <UiBlock as="span" class="grid h-10 w-10 shrink-0 place-items-center rounded-[9px] bg-rd-info/12 text-rd-info transition-transform duration-200 group-hover:scale-110" aria-hidden="true">
           <LifeBuoy :size="15" :stroke-width="2" />
         </UiBlock>
         <UiBlock as="span" class="min-w-0">

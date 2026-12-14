@@ -1,17 +1,17 @@
 <template>
   <UiCard
     padding="md"
-    class="usage-tile group relative flex h-full flex-col gap-3 overflow-hidden transition duration-base ease-out hover:-translate-y-0.5 hover:border-border-strong hover:shadow-elevation-hover"
+    class="usage-tile group relative flex h-full flex-col gap-3 overflow-hidden transition duration-base ease-out hover:-translate-y-0.5 hover:border-rd-line-strong hover:shadow-[var(--rd-shadow-2)]"
     data-testid="usage-bar"
   >
-    <UiBlock as="span" class="pointer-events-none absolute -right-10 -top-10 h-28 w-28 rounded-full bg-primary-500/10 blur-2xl transition-opacity duration-slow group-hover:opacity-100" aria-hidden="true" />
+    <UiBlock as="span" class="pointer-events-none absolute -right-10 -top-10 h-28 w-28 rounded-full bg-rd-accent/10 blur-2xl transition-opacity duration-slow group-hover:opacity-100" aria-hidden="true" />
     <UiStack direction="row" align="center" justify="between" gap="sm">
-      <UiText :as="UiTextTag.Span" size="xs" weight="semibold" tone="subtle" class="uppercase tracking-wider">{{ label }}</UiText>
-      <UiBlock as="span" :class="['rounded-pill px-2 py-0.5 text-xs font-medium', nearlyFull ? 'bg-tint-red text-status-red' : 'bg-surface-inset text-text-secondary']">
+      <UiText :as="UiTextTag.Span" size="xs" weight="semibold" tone="subtle" class="uppercase tracking-normal sm:tracking-wider">{{ label }}</UiText>
+      <UiBlock as="span" :class="['rounded-pill px-2 py-0.5 text-xs font-medium', nearlyFull ? 'bg-rd-bad/12 text-rd-bad' : 'bg-rd-surface-2 text-rd-muted']">
         {{ usageText }}
       </UiBlock>
     </UiStack>
-    <UiText :as="UiTextTag.Span" weight="bold" class="font-display text-3xl tracking-tight" data-testid="usage-bar-percent">
+    <UiText :as="UiTextTag.Span" weight="bold" class="font-display text-xl sm:text-3xl tracking-tight" data-testid="usage-bar-percent">
       <UiCountUp :value="Math.round(percent)" :decimals="0" :suffix="percentSuffix" />
     </UiText>
     <UiBlock class="usage-meter relative mt-auto">

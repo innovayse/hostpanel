@@ -37,7 +37,7 @@ import { apiErrorMessage, apiFieldErrors } from '~/lib/errorHandler'
 import { translate } from '~/utils/translate'
 
 /**
- * Store behind `pages/client/account/index.vue`.
+ * Store behind `pages/account/index.vue`.
  *
  * @returns The loading/error state per section and the actions that change the account.
  */

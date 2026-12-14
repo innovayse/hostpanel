@@ -7,6 +7,48 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+
+
+### Changed
+
+- Docker: the broker, redis, the volume-ownership step and the edge proxy have fixed container names (`hostpanel-rabbitmq`, `hostpanel-redis`, `hostpanel-volume-init`, `hostpanel-nginx`, `hostpanel-caddy`; `hostpanel-demo-volume-init` in the demo) instead of generated ones such as `hostpanel-hostpanel-rabbitmq-1`. The platform overlay drops the names of the services it parks. On upgrade, `docker compose up -d` recreates these containers under the new names; their data volumes stay. The API, client and admin still have no fixed name, so the rolling update can run two side by side.
+
+## [0.14.2] - 2026-12-14
+
+Upgrade notes, read before upgrading:
+
+- No database migration and no configuration change; the production deploy is the usual rolling update.
+- `UiLanguageSwitcher` lost its `placement` and `align` props: it now always opens a dialog. A template that passed them only needs to drop them.
+- `UiDialog`: the `sheet` prop is replaced by `phoneLayout` (`fullscreen`, `card` or `bottom`). A custom template that passed `:sheet="false"` passes `phone-layout="card"` instead.
+- The client portal is served at the site root: `/client/invoices` is now `/invoices`, `/client/dashboard` is `/dashboard`, and so on; the client domain list moved to `/my-domains`, because `/domains` is the public domain search. Every old `/client/...` address (with or without a language prefix) answers a permanent redirect (301) to its new page, so links in e-mails already sent and bookmarks keep working. E-mails now link to the new addresses. The SSO callback (`/api/portal/auth/sso/callback`) did not move, so no change at the identity provider is needed. If you put `/client/...` links in custom e-mail templates, pages or a proxy rule, point them at the new addresses (the redirect covers them meanwhile).
+
+### Changed
+
+- Client portal URLs no longer start with `/client`: the pages are at the site root (`/dashboard`, `/services`, `/invoices`, `/tickets`, `/account`, `/login`, ...), the domain list is at `/my-domains`. The route table in `constants/clientRoutes.ts` (`CLIENT_AREA_ROUTES`) is the one source for the browser-only and no-index route rules, the robots.txt disallow list, the sign-in guard and the old-address redirects.
+- Language switcher: one trigger (flag and code) opens a dialog with every language as a tile, instead of a dropdown list. The footer, the header and the client menu all use it.
+- Phones: every menu (row "…" menus, the account and notification menus, selects, the currency and phone-country pickers, the language dialog) opens as a sheet from the bottom of the screen, with a grab handle; drag it down (or flick) to close, or tap the dimmed page. In the client and storefront mobile menus the theme switch and the language picker share one row. `UiDialog` replaces the `sheet` boolean with `phoneLayout` (`fullscreen` default, `card`, `bottom`); `:sheet="false"` becomes `phone-layout="card"`.
+- Client "My services" page uses the same hero band with metrics as the Invoices and Domains pages; "Order hosting" is the hero action.
+- UI kit (`components/ui`): every component draws from the redesign tokens (`rd-*`: surfaces, hairlines, text, accent, status), so buttons, fields, menus, dialogs, tables, badges and tiles match the new pages in light and dark. Field frames, focus rings, picker triggers and icon tones (`utils/ui/tones.ts`) follow the same tokens.
+- Client portal pages (account, services, domains, invoices, credit, emails, tickets, knowledge base, ordering, sign-in, plugin pages) and the client shell (sidebar, top bar, menus, dashboard cards) use the same redesign tokens.
+- Form fields (`fieldStateClasses`) read as a recessed well inside a card (`bg-rd-surface-2`, a soft 4px accent ring on focus); alert, badge and form-message tones, rich text, markdown and the remaining kit leftovers use the redesign tokens.
+
+### Fixed
+
+- Phones: the Register / Transfer pill keeps its round shape under the classic template (the template button radius no longer overrides `pill`); the domain search drops its card frame on phones instead of drawing a faint second line; every header control (language, currency, theme, cart, menu) is 44px tall on phones and 40px from `sm`, so the menu preferences row is even; the sign-in page sits at the top of a phone screen instead of being centred below the fold.
+- Phones: tables drop their outer frame so the row cards no longer sit inside a second line; tab bars and filter chips scroll sideways with a fade instead of running off the screen; portal hero stat tiles are compact and every tile has an icon box; links and toggles that were 16 to 30px tall (password toggle, forgot password, sign-in and register switches, privacy, FAQ and breadcrumb links, footer status, cookie link, carousel dots, plan details) get a 44px hit area; small avatars and badge counts are at least 12px; the header sign-in and menu buttons share one size and radius (`ui-header-control` keeps the classic button radius off header controls); the locked currency tooltip shows once (no duplicate browser tooltip), points at its button and closes on Escape. The development seed gives every plan storefront copy, so plan pages show a summary and included features locally.
+- Prices: a signed-in client with no currency on their record was shown prices in the base currency (what the API returns for them) with the sign of the currency last chosen as a guest, for example "3 ֏" for $2.99. The portal now prices a signed-in client exactly as the API does (their configured currency, else the base) and shows their currency read-only.
+- Aurora header on desktop: with longer labels (Armenian, Russian) the links, pickers and buttons no longer wrap onto a second row. The header row is up to 1600px wide and keeps everything on one row: the links show from 1280px as before, and between 1280 and 1535px the "Get started" button steps aside (the links already lead to the plans) so the links, pickers and sign-in fit; narrower screens use the menu button.
+- Prices could show one currency's amounts with another currency's sign (for example USD $1,078.00 for a plan of 1,078 AMD) when a visitor was signed in silently: the portal asked for the guest currency while the API, seeing a signed-in client, priced in the client's own currency. The public catalogue now says which currency it priced in (`pricingCurrency` on every product of `GET /api/public/products`), and the portal keeps each list under that currency only, so a price is shown with its own currency or not at all (a loading state) — never converted or guessed. No exchange rate is involved: every currency keeps the prices the operator set for it.
+- Phones: every table (invoices, credit notes, credit history, tickets, services, domains, emails, users and the rest) shows each row as a card: the first column as the title, a status badge top right, the other columns as "label: value" lines and the row actions in the footer. `UiTable` does it for every table (`phoneCards`, on by default; a cell can set its role with `phone` and its label with `label`); the services rows view moved onto `UiTable`.
+- Domains: the domain search and the transfer page share one register / transfer switch (`DomainsModeTabs`), so both look the same. Phone table cards no longer fail when a table has no header row section in the DOM.
+- The loading spinner is centred in the visible screen on phones: it now sits in a `100dvh` box instead of the large viewport, which is taller than the screen while the browser bar shows.
+- Phones: the catalogue heroes (domains, transfer, hosting plans) no longer add a second page gutter inside the container, so the hero card is wider and the trust chips sit two per row.
+- Phones: card header actions ("View all", "Add funds") and the dashboard domain search have 44px targets; cards use tighter padding on phones (`p-4`, growing at `sm` and `lg`); dialog footers stack their buttons full width; icon buttons draw 16/18/20px icons per size; icon tiles grow to 44px from `sm`.
+- Row action menus (for example the "…" menu on an invoice) were cut off by the table that holds them. `UiPopover` now draws its panel over the page, next to the trigger, and opens upward when there is no room below.
+- Scrollbars no longer show the arrow buttons that Chromium 121+ draws at their ends.
+- Phone sizes: every client top-bar control (brand, search, bell, account, menu) is one 44px target with the same focus ring, which no longer draws an offset box; search fields, back links, view toggles, dashboard actions, chips, checkbox and radio rows, carousel dots and the header logo give a 44px target below the sm breakpoint; small fields use a 16px font on a phone so iOS does not zoom; headings, hero metrics and stat values step down a size on a phone.
+
+
 ## [0.14.1] - 2026-12-13
 
 Upgrade notes, read before upgrading:

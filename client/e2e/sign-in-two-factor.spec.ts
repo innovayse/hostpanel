@@ -17,7 +17,7 @@ import { resetStub, stubRequests, waitForHydration } from './support/helpers'
 
 test.beforeEach(async ({ page, request }) => {
   await resetStub(request)
-  await page.goto('/client/login')
+  await page.goto('/login')
   await waitForHydration(page)
 
   await page.getByTestId('login-email').fill(TWO_FACTOR_CREDENTIALS.email)
@@ -28,14 +28,14 @@ test.beforeEach(async ({ page, request }) => {
 
 test('the password step opens the code step instead of the dashboard', async ({ page }) => {
   await expect(page.getByTestId('login-form')).toHaveCount(0)
-  await expect(page).toHaveURL(/\/client\/login/)
+  await expect(page).toHaveURL(/\/login/)
 })
 
 test('an accepted code finishes the sign-in and opens the dashboard', async ({ page, request }) => {
   // The sixth digit completes the code and submits it; no button press is needed.
   await enterOtp(page, TWO_FACTOR_LOGIN_CODE)
 
-  await expect(page).toHaveURL(/\/client\/dashboard$/)
+  await expect(page).toHaveURL(/\/dashboard$/)
   await expect(page.getByTestId('dashboard-title')).toBeVisible()
 
   const sent = (await stubRequests(request)).find(r => r.method === 'POST' && r.path === '/api/auth/2fa-login')
@@ -47,7 +47,7 @@ test('a refused code keeps the step open with the backend sentence', async ({ pa
 
   await expect(page.getByTestId('login-error')).toContainText(TWO_FACTOR_REFUSED)
   await expect(page.getByTestId('login-2fa-form')).toBeVisible()
-  await expect(page).toHaveURL(/\/client\/login/)
+  await expect(page).toHaveURL(/\/login/)
 })
 
 test('going back returns to the password form', async ({ page }) => {

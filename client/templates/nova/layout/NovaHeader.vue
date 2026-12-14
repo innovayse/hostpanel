@@ -262,7 +262,7 @@ const route = useRoute()
 
 /**
  * Where "Sign in" goes is a deployment decision, not a constant: see
- * `useAuthMode`. Hard-coding /client/login sent an SSO deployment's visitors to a
+ * `useAuthMode`. Hard-coding /login sent an SSO deployment's visitors to a
  * form their accounts have no credentials for.
  */
 const { signInHref } = useAuthMode()

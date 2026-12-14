@@ -789,9 +789,9 @@ docker/                              compose set (shared·dev·prod·platform), 
       header. The list is cut at 2048 characters for the proxies' header limits; what falls off shows nothing.
     - **Link origins.** `externalOrigins` of a page (`PluginPageViewDto`) and of a slot widget view is `PluginFrameOriginResolver.LinkOrigins`: the manifest's entries as written (wildcards allowed) followed by the `https` origins of the same list, so a plugin links to the live site of the reader's own bound service without naming its domain. The slot widget handler gets the resolver from DI; the admin panel has no frame origins, so there only the manifest applies.
     - **Browser enforcement.** The panel frames an address only when its origin is exactly on that list and is not the
-      panel's own. The edges this repository ships (`docker/caddy/Caddyfile`, `docker/nginx/templates/default.conf.template`, held to one policy by `scripts/check-edge-csp.sh`, which compares the text, and run as they are in front of a stub upstream by `scripts/check-edge-headers.sh` with `edge-headers-assert.sh`, which asserts the response headers: one policy on `/`, the edge policy plus the plugin page's narrow `frame-src` as two headers on `/client/apps/*` (also under a language prefix), the upload policy on `/uploads/`, the admin upstream's policy passed through alone, and every location of the admin image's own configuration (`docker/nginx/admin.conf` with `snippets/admin-csp.conf`) sending exactly one; the plugin page's narrow policy there comes from the stub upstream, not from the portal middleware, so the script proves that the edges pass it and not that the portal sends it; the same script runs in the GitHub `edge-csp` job and the GitLab `edge:test:headers` job) keep `frame-src 'self' https: blob:` (operator content on public pages, and domains cannot be
+      panel's own. The edges this repository ships (`docker/caddy/Caddyfile`, `docker/nginx/templates/default.conf.template`, held to one policy by `scripts/check-edge-csp.sh`, which compares the text, and run as they are in front of a stub upstream by `scripts/check-edge-headers.sh` with `edge-headers-assert.sh`, which asserts the response headers: one policy on `/`, the edge policy plus the plugin page's narrow `frame-src` as two headers on `/apps/*` (also under a language prefix), the upload policy on `/uploads/`, the admin upstream's policy passed through alone, and every location of the admin image's own configuration (`docker/nginx/admin.conf` with `snippets/admin-csp.conf`) sending exactly one; the plugin page's narrow policy there comes from the stub upstream, not from the portal middleware, so the script proves that the edges pass it and not that the portal sends it; the same script runs in the GitHub `edge-csp` job and the GitLab `edge:test:headers` job) keep `frame-src 'self' https: blob:` (operator content on public pages, and domains cannot be
       listed statically; `blob:` is the hidden frame a PDF is printed from, which the admin image's policy allows as `frame-src 'self' blob:`). An operator's own edge may send that same policy as `Content-Security-Policy-Report-Only` while it is reviewed (#938), and a report-only policy does not intersect with an enforcing one, so on such a deployment, and on a deployment whose edge sends no policy, the header below is the only one enforced. `client/server/middleware/plugin-frame-csp.ts` adds a second header to the document of
-      `/client/apps/<plugin>/**` (a language prefix names the same page), `Content-Security-Policy: frame-src <origins>` or
+      `/apps/<plugin>/**` (a language prefix names the same page), `Content-Security-Policy: frame-src <origins>` or
       `'none'` on any failure. Policies intersect. A document that got the API's origins also carries `Server-Timing:
       plugin-frames`, the one response header script can read (secure contexts only, which localhost and https are). A CSP belongs to
       the document, so the renderer loads the page once in full when it arrived by a router move from another document, or
@@ -2787,7 +2787,7 @@ FAQ: the default language `SupportedLanguages.Default` (`en`) is required, `en/r
 
 ## The frontend: three templates, one live header, and one env-var trap
 
-`client/` is Nuxt 4 with SSR on the public site and `ssr: false` route rules for `/client/**`,
+`client/` is Nuxt 4 with SSR on the public site and `ssr: false` route rules for the client-area pages (`CLIENT_AREA_ROUTES` in `constants/clientRoutes.ts`),
 `/cart/**` and `/checkout/**`.
 
 - `utils/domainName.ts` is the browser's copy of `DomainNameRules`, and `tests/utils/domainName.test.ts` holds the same name tables as `DomainNameRulesTests`; a change to one rule is made in both. The domain searches check the typed name with it before any request, and the API's refusal stays the source of truth (#1489).
@@ -2900,7 +2900,7 @@ twin** of that list; it cannot import the class, so a new key is added in both p
 ### The client's shape (Nuxt)
 
 `client/` is a Nuxt app, where `admin/` is a Vite SPA: it has public, crawlable pages
-(SEO, SSR) beside the session-gated `/client/**` area. The frontend rules in this folder
+(SEO, SSR) beside the session-gated client area (`CLIENT_AREA_ROUTES`). The frontend rules in this folder
 ([vuejs-style.md](vuejs-style.md), [jsdoc.md](jsdoc.md)) hold in full; the Nuxt specifics
 are these, and **no part of the client is exempt any more, the ratchet that once scoped the
 rules is deleted and the ESLint conformance block applies to every `.vue` and `.ts` file.**
@@ -3012,8 +3012,8 @@ rules is deleted and the ESLint conformance block applies to every `.vue` and `.
   identity provider with the caller's token for a screen's convenience; until the identity profile is an
   API concern, this stays the one exception to "a route forwards one backend call". In local mode the
   route forwards `/clients/me` and adds the permissions.
-- **Plugin pages in the client area (#645).** A page a serving plugin (#818) adds lives at `/client/apps/<plugin>/<path>`
-  (`pages/client/apps/[plugin]/[...page].vue`; `/client/**` is `ssr: false`, so it is read in the browser like every
+- **Plugin pages in the client area (#645).** A page a serving plugin (#818) adds lives at `/apps/<plugin>/<path>`
+  (`pages/apps/[plugin]/[...page].vue`; the client area is `ssr: false`, so it is read in the browser like every
   client page). The page is found by its address, not by an id the client guesses: the store asks
   `GET /api/portal/client/plugins/<plugin>/page?path=/…` (`server/api/portal/client/plugins/[plugin]/page.get.ts`, the
   address checked by `requirePluginPagePath`, `/` alone being the plugin's root page), which forwards to the API's

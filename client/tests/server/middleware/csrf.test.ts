@@ -35,7 +35,7 @@ describe('csrf middleware', () => {
   })
 
   it('does not touch page navigations', async () => {
-    await expect(Promise.resolve(csrf.default(makeEvent({ method: HttpMethod.Post, path: '/client/login' })))).resolves.toBeUndefined()
+    await expect(Promise.resolve(csrf.default(makeEvent({ method: HttpMethod.Post, path: '/login' })))).resolves.toBeUndefined()
   })
 
   it('lets a provider form_post reach the external sign-in callback without the header', async () => {

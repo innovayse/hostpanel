@@ -13,7 +13,7 @@
           role="dialog"
           aria-modal="true"
           :aria-label="title"
-          class="rd-pop relative flex max-h-[70vh] w-full max-w-xl flex-col overflow-hidden rounded-2xl border border-rd-line bg-rd-surface shadow-[var(--rd-shadow-3)]"
+          class="rd-pop relative flex max-h-[70vh] w-full max-w-xl flex-col overflow-hidden rounded-[var(--rd-r-lg)] border border-rd-line bg-rd-surface shadow-[var(--rd-shadow-3)]"
         >
           <div class="flex items-center gap-3 border-b border-rd-line px-4">
             <Search :size="18" :stroke-width="1.9" class="shrink-0 text-rd-faint" aria-hidden="true" />
@@ -26,7 +26,7 @@
               :aria-controls="listId"
               :aria-activedescendant="activeId"
               :placeholder="placeholder"
-              class="h-14 min-w-0 flex-1 bg-transparent text-[15px] text-rd-text outline-none placeholder:text-rd-faint"
+              class="h-14 min-w-0 flex-1 bg-transparent text-base sm:text-[15px] text-rd-text outline-none placeholder:text-rd-faint"
               :data-testid="`${testid}-input`"
               @keydown.down.prevent="move(1)"
               @keydown.up.prevent="move(-1)"
@@ -37,7 +37,7 @@
 
           <ul :id="listId" role="listbox" class="min-h-0 flex-1 overflow-y-auto p-2">
             <template v-for="section in sections" :key="section.key">
-              <li class="px-3 pb-1 pt-2 text-[11px] font-semibold uppercase tracking-[0.07em] text-rd-faint" role="presentation">
+              <li class="px-3 pb-1 pt-2 text-xs font-semibold uppercase tracking-normal sm:tracking-[0.07em] text-rd-faint" role="presentation">
                 {{ section.title }}
               </li>
               <li
@@ -46,13 +46,13 @@
                 :key="entry.command.key"
                 role="option"
                 :aria-selected="entry.index === cursor"
-                class="flex cursor-pointer items-center gap-3 rounded-xl px-3 py-2.5 text-sm transition-colors duration-150"
+                class="flex min-h-11 cursor-pointer items-center gap-3 rounded-[var(--rd-r)] px-3 py-2.5 text-sm transition-colors duration-150"
                 :class="entry.index === cursor ? 'bg-rd-accent-soft text-rd-accent-ink' : 'text-rd-text'"
                 :data-testid="`${testid}-${entry.command.key}`"
                 @mousemove="cursor = entry.index"
                 @click="choose(entry.command)"
               >
-                <span class="grid h-8 w-8 shrink-0 place-items-center rounded-lg bg-rd-surface-2" aria-hidden="true">
+                <span class="grid h-8 w-8 shrink-0 place-items-center rounded-[var(--rd-r-sm)] bg-rd-surface-2" aria-hidden="true">
                   <component :is="entry.command.icon" :size="16" :stroke-width="1.9" />
                 </span>
                 <span class="min-w-0 flex-1 truncate font-medium">{{ entry.command.label }}</span>

@@ -8,8 +8,8 @@ import {
 
 describe('header control classes', () => {
   it('gives every control the same height, radius and border', () => {
-    expect(HEADER_CONTROL).toContain('h-10')
-    expect(HEADER_CONTROL).toContain('rounded-[10px]')
+    expect(HEADER_CONTROL).toEqual(expect.stringContaining('h-11 sm:h-10'))
+    expect(HEADER_CONTROL).toContain('rounded-[var(--rd-r)]')
     expect(HEADER_CONTROL).toContain('border-rd-line-strong')
     expect(HEADER_NAV_ITEM).toContain('h-9')
   })

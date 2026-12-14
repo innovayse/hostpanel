@@ -91,11 +91,11 @@ describe('ExternalSignIn', () => {
   it('starts the sign-in with the return path and hands the browser to the provider', async () => {
     table[`GET ${PROVIDERS}`] = { body: providers }
     table[`POST ${START_ACME}`] = { body: { authorizationUrl: 'https://idp.example/authorize' } }
-    const wrapper = await mountBlock({ returnPath: '/client/invoices' })
+    const wrapper = await mountBlock({ returnPath: '/invoices' })
 
     await wrapper.find('[data-testid="external-sign-in-acme"]').trigger('click')
 
     await waitUntil(() => expect(assign).toHaveBeenCalledWith('https://idp.example/authorize'))
-    expect(bodyOf(requestsTo(stub.requests, START_ACME)[0])).toEqual({ returnPath: '/client/invoices' })
+    expect(bodyOf(requestsTo(stub.requests, START_ACME)[0])).toEqual({ returnPath: '/invoices' })
   })
 })

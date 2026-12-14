@@ -3,16 +3,16 @@
     <UiBackdrop variant="aurora" />
 
     <UiContainer class="relative">
-      <UiStack :as="UiStackTag.Section" align="center" gap="none" class="relative pb-9 pt-[clamp(48px,7vw,80px)] text-center">
+      <UiStack :as="UiStackTag.Section" align="center" gap="none" class="relative pb-6 pt-10 sm:pb-9 sm:pt-[clamp(48px,7vw,80px)] text-center">
         <UiText tone="inherit" size="inherit" :class="[EYEBROW_CLASS, 'text-ac1']">{{ t('aurora.domainsPage.eyebrow') }}</UiText>
         <UiHeading :level="1" size="bare" :class="[PAGE_TITLE_CLASS, 'mt-3.5']" data-testid="domains-title">
           {{ t('aurora.domainsPage.title') }}
         </UiHeading>
-        <UiText size="inherit" tone="inherit" class="mx-auto mt-4 max-w-[75ch] text-[17px] leading-relaxed text-mut">
+        <UiText size="inherit" tone="inherit" class="mx-auto mt-3 max-w-[75ch] text-base sm:mt-4 sm:text-[17px] leading-relaxed text-mut">
           {{ t('aurora.domainsPage.lead') }}
         </UiText>
 
-        <UiStack gap="none" class="mt-[30px] w-full">
+        <UiStack gap="none" class="mt-6 w-full sm:mt-[30px]">
           <AuroraDomainSearchBar
             :categories="categories"
             :active="activeCategory"

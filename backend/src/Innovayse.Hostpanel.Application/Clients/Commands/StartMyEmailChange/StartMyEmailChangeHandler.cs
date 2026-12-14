@@ -98,7 +98,7 @@ public sealed class StartMyEmailChangeHandler
         await EmailChangeTemplateSeeder.EnsureSeededAsync(_context, ct);
 
         // To the new address only: following the link is what proves the person holds it.
-        var confirmationLink = $"{_clientPortal.Value.BaseUrl}/client/confirm-email-change"
+        var confirmationLink = $"{_clientPortal.Value.BaseUrl}/confirm-email-change"
             + $"?token={Uri.EscapeDataString(token.Value!)}&email={Uri.EscapeDataString(cmd.NewEmail)}";
 
         var account = await _identity.FindBySubjectAsync(subject, ct);

@@ -1,6 +1,6 @@
 <template>
   <li :class="classes">
-    <component :is="icon" v-if="icon" :size="18" :stroke-width="2" class="flex-shrink-0 mt-0.5 text-text-accent" />
+    <component :is="icon" v-if="icon" :size="18" :stroke-width="2" class="flex-shrink-0 mt-0.5 text-rd-accent" />
     <span v-if="icon" class="min-w-0"><slot /></span>
     <slot v-else />
   </li>
@@ -26,7 +26,7 @@ const props = withDefaults(defineProps<Props>(), {
 
 /** Class list of the item. */
 const classes = computed(() => [
-  'leading-relaxed text-text-secondary',
+  'leading-relaxed text-rd-muted',
   props.icon ? 'flex items-start gap-2' : '',
 ].filter(Boolean).join(' '))
 </script>

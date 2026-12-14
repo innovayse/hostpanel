@@ -55,7 +55,7 @@ beforeEach(async () => {
   setActivePinia(createPinia())
   table = {}
   replace = vi.fn()
-  stubRoute({ path: '/client/account', query: {} })
+  stubRoute({ path: '/account', query: {} })
   vi.stubGlobal('useRouter', () => ({ push: vi.fn(), replace, back: vi.fn() }))
   stub = await startTransport(routeTable(table))
 })
@@ -129,7 +129,7 @@ describe('ExternalLoginsCard', () => {
   })
 
   it('shows the sentence for the error code in the address and removes it', async () => {
-    stubRoute({ path: '/client/account', query: { externalError: 'EXTERNAL_LOGIN_ALREADY_LINKED' } })
+    stubRoute({ path: '/account', query: { externalError: 'EXTERNAL_LOGIN_ALREADY_LINKED' } })
     table[`GET ${PROVIDERS}`] = { body: providers }
     table[`GET ${LOGINS}`] = { body: { hasPassword: true, logins: [] } }
 
@@ -141,7 +141,7 @@ describe('ExternalLoginsCard', () => {
   })
 
   it('confirms a link that just succeeded and removes the parameter', async () => {
-    stubRoute({ path: '/client/account', query: { externalLinked: 'acme' } })
+    stubRoute({ path: '/account', query: { externalLinked: 'acme' } })
     table[`GET ${PROVIDERS}`] = { body: providers }
     table[`GET ${LOGINS}`] = { body: { hasPassword: true, logins: [acmeLogin] } }
 

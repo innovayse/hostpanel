@@ -1,7 +1,7 @@
 <template>
   <div class="flex items-start justify-between gap-4 text-sm" data-testid="ui-key-value">
-    <span class="text-text-muted">{{ label }}</span>
-    <span :class="strong ? 'min-w-0 break-words text-text-primary font-semibold text-right' : 'min-w-0 break-words text-text-primary font-medium text-right'">
+    <span class="text-rd-faint">{{ label }}</span>
+    <span :class="strong ? 'min-w-0 break-words text-rd-text font-semibold text-right' : 'min-w-0 break-words text-rd-text font-medium text-right'">
       <slot>{{ value }}</slot>
     </span>
   </div>

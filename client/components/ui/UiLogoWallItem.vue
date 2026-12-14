@@ -2,7 +2,7 @@
   <component
     :is="item.url ? UiLink : UiStack"
     v-bind="item.url ? { href: item.url, tone: 'inherit', underline: false } : {}"
-    class="group flex h-12 w-full items-center justify-center rounded-md px-2 transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-current motion-reduce:transition-none"
+    class="group flex h-12 w-full items-center justify-center rounded-[var(--rd-r-sm)] px-2 transition-colors duration-200 ease-[var(--rd-ease)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-current motion-reduce:transition-none"
     :class="{ 'dark:hover:bg-surface-paper dark:focus-visible:bg-surface-paper': item.logoUrl }"
     :data-testid="`${testidPrefix}-${item.id}`"
   >

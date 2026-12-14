@@ -5,7 +5,7 @@
       {{ t('aurora.services.title') }}
     </UiHeading>
 
-    <UiGrid cols="auto" gap="lg" class="mt-8">
+    <UiGrid cols="auto" gap="lg" class="mt-6 sm:mt-8">
       <UiCard
         v-for="service in services"
         :key="service.key"
@@ -23,7 +23,7 @@
     </UiGrid>
 
     <!-- The header's Services entry lands here, so the full catalogue stays one click away. -->
-    <UiStack direction="row" class="mt-8">
+    <UiStack direction="row" class="mt-6 sm:mt-8">
       <UiButton
         variant="bare"
         :to="localePath(SITE_PRODUCTS_PATH)"

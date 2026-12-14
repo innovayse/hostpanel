@@ -3,7 +3,7 @@
     :to="localePath(item.to)"
     class="group relative flex min-h-11 items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-colors duration-200"
     :class="[
-      active ? 'bg-primary-500/10 text-rd-accent-ink' : 'text-rd-muted hover:bg-rd-surface-2 hover:text-rd-text',
+      active ? 'bg-rd-accent/12 text-rd-accent-ink' : 'text-rd-muted hover:bg-rd-surface-2 hover:text-rd-text',
       collapsed ? 'lg:justify-center lg:px-0' : '',
       FOCUS_RING,
     ]"
@@ -31,8 +31,8 @@
     <UiBlock
 v-if="badge"
       as="span"
-      class="shrink-0 rounded-full px-1.5 py-px font-mono text-[11px] font-semibold leading-4"
-      :class="[badgeClass, collapsed ? 'lg:absolute lg:right-1.5 lg:top-1 lg:px-1 lg:text-[10px]' : '']"
+      class="shrink-0 rounded-full px-1.5 py-px font-mono text-xs font-semibold leading-4"
+      :class="[badgeClass, collapsed ? 'lg:absolute lg:right-1.5 lg:top-1 lg:px-1' : '']"
       aria-hidden="true"
     >{{ badge.label }}</UiBlock>
   </NuxtLink>
@@ -87,13 +87,13 @@ defineEmits<{
 /** Prefixes a path with the reader's language, so following the link keeps it. */
 const localePath = useLocalePath()
 
-/** `data-testid` derived from the target: `/client/domains` becomes `nav-client-domains`. */
+/** `data-testid` derived from the target: `/my-domains` becomes `nav-my-domains`. */
 const testid = computed(() => `nav-${props.item.to.replace(/^\//, '').replace(/\//g, '-')}`)
 
 /** Colours of the badge per tone. */
 const badgeClass = computed(() => {
   if (props.badge?.tone === 'warn') {
-    return 'bg-tint-yellow text-status-yellow'
+    return 'bg-rd-warn/12 text-rd-warn'
   }
   if (props.badge?.tone === 'new') {
     return 'bg-gradient-brand font-sans text-on-brand'

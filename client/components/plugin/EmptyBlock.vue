@@ -1,8 +1,8 @@
 <template>
-  <UiCard tone="bare" padding="none" class="plugin-empty relative overflow-hidden border-dashed border-border-strong bg-surface-card" data-testid="plugin-empty">
+  <UiCard tone="bare" padding="none" class="plugin-empty relative overflow-hidden border-dashed border-rd-line-strong bg-rd-surface" data-testid="plugin-empty">
     <!-- A quiet dot grid and a soft brand glow behind the icon, so an empty place still looks designed. -->
-    <UiBlock as="span" class="pointer-events-none absolute inset-0 opacity-60 [background-image:radial-gradient(var(--border-strong)_1px,transparent_1px)] [background-size:20px_20px] [mask-image:radial-gradient(ellipse_at_center,black,transparent_70%)]" aria-hidden="true" />
-    <UiBlock as="span" class="pointer-events-none absolute left-1/2 top-8 size-32 -translate-x-1/2 rounded-full bg-primary-500/15 blur-3xl" aria-hidden="true" />
+    <UiBlock as="span" class="pointer-events-none absolute inset-0 opacity-60 [background-image:radial-gradient(var(--rd-line-strong)_1px,transparent_1px)] [background-size:20px_20px] [mask-image:radial-gradient(ellipse_at_center,black,transparent_70%)]" aria-hidden="true" />
+    <UiBlock as="span" class="pointer-events-none absolute left-1/2 top-8 size-32 -translate-x-1/2 rounded-full bg-rd-accent/15 blur-3xl" aria-hidden="true" />
     <UiEmptyState :icon="Inbox" :title="block.title" :description="block.text" class="relative" />
   </UiCard>
 </template>

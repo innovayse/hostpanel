@@ -20,7 +20,7 @@
         :navigation="{ nextEl: '.swiper-button-next-custom', prevEl: '.swiper-button-prev-custom' }"
                 :loop="sliderItems.length > 1"
         :speed="800"
-        class="h-full w-full"
+        class="h-full w-full min-w-0 overflow-hidden"
         @swiper="onSwiper"
         @slide-change="onSlideChange"
       >

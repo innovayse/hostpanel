@@ -24,8 +24,8 @@ withDefaults(defineProps<Props>(), {
 
 /** Class list of the chip. */
 const classes = computed(() => [
-  'inline-flex h-8 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-pill border border-border bg-surface-card px-3 text-xs font-medium text-text-secondary',
-  'transition duration-base ease-out hover:border-primary-500/50 hover:text-text-primary disabled:cursor-not-allowed disabled:opacity-50',
+  'inline-flex h-11 shrink-0 items-center gap-1.5 whitespace-nowrap sm:h-8 rounded-full border border-rd-line bg-rd-surface px-3 text-xs font-medium text-rd-muted',
+  'transition duration-base ease-[var(--rd-ease)] hover:border-rd-accent-edge hover:bg-rd-surface-2 hover:text-rd-text disabled:cursor-not-allowed disabled:opacity-50',
   FOCUS_RING,
 ].join(' '))
 </script>

@@ -2,8 +2,8 @@
   <UiCard data-testid="account-2fa-card">
     <UiStack direction="row" align="center" justify="between" gap="md">
       <UiStack direction="row" align="center" gap="sm" class="min-w-0">
-        <ShieldCheck v-if="enabled" :size="22" :stroke-width="1.5" class="text-status-green flex-shrink-0" />
-        <ShieldOff v-else :size="22" :stroke-width="1.5" class="text-text-muted flex-shrink-0" />
+        <ShieldCheck v-if="enabled" :size="22" :stroke-width="1.5" class="text-rd-ok flex-shrink-0" />
+        <ShieldOff v-else :size="22" :stroke-width="1.5" class="text-rd-muted flex-shrink-0" />
         <UiStack gap="none" class="min-w-0">
           <UiText size="sm" weight="semibold">{{ $t('client.twoFactor.title') }}</UiText>
           <UiText size="xs" tone="muted">

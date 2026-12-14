@@ -12,11 +12,11 @@
           <UiBlock as="span" :class="EYEBROW_CLASSES">{{ $t('client.services.disk') }}</UiBlock>
           <UiBlock as="span" :class="PILL_CLASSES">{{ usage ? $t('rdService.kpi.unlimited') : $t('rdService.kpi.noData') }}</UiBlock>
         </UiBlock>
-        <UiBlock as="span" class="font-display text-3xl font-bold tracking-tight text-text-primary">
+        <UiBlock as="span" class="font-display text-xl font-bold tracking-tight text-rd-text sm:text-3xl">
           <template v-if="usage"><UiCountUp :value="usage.diskUsedMb" :decimals="0" /> <UiBlock as="small" :class="UNIT_CLASSES">MB</UiBlock></template>
           <template v-else>—</template>
         </UiBlock>
-        <UiBlock as="span" class="mt-auto text-xs text-text-muted">{{ usage ? $t('rdService.kpi.used') : $t('rdService.kpi.noDataHint') }}</UiBlock>
+        <UiBlock as="span" class="mt-auto text-xs text-rd-muted">{{ usage ? $t('rdService.kpi.used') : $t('rdService.kpi.noDataHint') }}</UiBlock>
       </UiBlock>
     </UiReveal>
 
@@ -33,14 +33,14 @@
           <UiBlock as="span" :class="EYEBROW_CLASSES">{{ $t('client.services.bandwidth') }}</UiBlock>
           <UiBlock as="span" :class="PILL_CLASSES">{{ usage ? $t('rdService.kpi.unlimited') : $t('rdService.kpi.noData') }}</UiBlock>
         </UiBlock>
-        <UiBlock as="span" class="font-display text-3xl font-bold tracking-tight text-text-primary">
+        <UiBlock as="span" class="font-display text-xl font-bold tracking-tight text-rd-text sm:text-3xl">
           <template v-if="usage"><UiCountUp :value="usage.bandwidthUsedMb" :decimals="0" /> <UiBlock as="small" :class="UNIT_CLASSES">MB</UiBlock></template>
           <template v-else>—</template>
         </UiBlock>
         <UiBlock v-if="usage" class="mt-auto h-6 w-full">
           <UiSparkline :points="SPARK_POINTS" color="var(--rd-grad-to)" />
         </UiBlock>
-        <UiBlock v-else as="span" class="mt-auto text-xs text-text-muted">{{ $t('rdService.kpi.noDataHint') }}</UiBlock>
+        <UiBlock v-else as="span" class="mt-auto text-xs text-rd-muted">{{ $t('rdService.kpi.noDataHint') }}</UiBlock>
       </UiBlock>
     </UiReveal>
 
@@ -50,11 +50,11 @@
           <UiBlock as="span" :class="EYEBROW_CLASSES">{{ $t('rdService.kpi.security') }}</UiBlock>
           <UiBlock as="span" :class="['rounded-pill px-2 py-0.5 text-xs font-semibold', sslPill.classes]">{{ sslPill.label }}</UiBlock>
         </UiBlock>
-        <UiBlock as="span" class="flex items-center gap-2 font-display text-3xl font-bold tracking-tight text-text-primary">
-          <component :is="ssl?.valid ? ShieldCheck : ShieldAlert" :size="26" :stroke-width="2" :class="ssl?.valid ? 'text-status-green' : 'text-status-yellow'" />
+        <UiBlock as="span" class="flex items-center gap-2 font-display text-xl font-bold tracking-tight text-rd-text sm:text-3xl">
+          <component :is="ssl?.valid ? ShieldCheck : ShieldAlert" :size="26" :stroke-width="2" :class="ssl?.valid ? 'text-rd-ok' : 'text-rd-warn'" />
           SSL
         </UiBlock>
-        <UiBlock as="span" class="mt-auto text-xs text-text-muted">{{ sslLine }}</UiBlock>
+        <UiBlock as="span" class="mt-auto text-xs text-rd-muted">{{ sslLine }}</UiBlock>
       </UiBlock>
     </UiReveal>
 
@@ -64,16 +64,16 @@
           <UiBlock as="span" :class="EYEBROW_CLASSES">{{ $t('rdService.kpi.renewal') }}</UiBlock>
           <UiBlock as="span" :class="PILL_CLASSES">{{ amount }}</UiBlock>
         </UiBlock>
-        <UiBlock as="span" class="font-display text-3xl font-bold tracking-tight text-text-primary">
+        <UiBlock as="span" class="font-display text-xl font-bold tracking-tight text-rd-text sm:text-3xl">
           <template v-if="daysLeft !== null">
             <UiCountUp :value="daysLeft" :decimals="0" /> <UiBlock as="small" :class="UNIT_CLASSES">{{ $t('rdService.kpi.days') }}</UiBlock>
           </template>
           <template v-else>—</template>
         </UiBlock>
-        <UiBlock v-if="daysLeft !== null" class="mt-auto h-1.5 w-full overflow-hidden rounded-full bg-surface-track" aria-hidden="true">
-          <UiBlock :class="['renew-fill h-full rounded-full', daysLeft <= 7 ? 'bg-status-yellow' : 'bg-gradient-brand', CYCLE_WIDTHS[cycleStep]]" />
+        <UiBlock v-if="daysLeft !== null" class="mt-auto h-1.5 w-full overflow-hidden rounded-full bg-rd-surface-3" aria-hidden="true">
+          <UiBlock :class="['renew-fill h-full rounded-full', daysLeft <= 7 ? 'bg-rd-warn' : 'bg-gradient-brand', CYCLE_WIDTHS[cycleStep]]" />
         </UiBlock>
-        <UiBlock as="span" class="text-xs text-text-muted">{{ renewalLine }}</UiBlock>
+        <UiBlock as="span" class="text-xs text-rd-muted">{{ renewalLine }}</UiBlock>
       </UiBlock>
     </UiReveal>
   </UiBlock>
@@ -112,16 +112,16 @@ const props = withDefaults(defineProps<Props>(), {
 })
 
 /** Frame of a tile, the same as the quota tile's. */
-const TILE_CLASSES = 'group flex h-full flex-col gap-3 rounded-card border border-border bg-ui-surface p-5 shadow-elevation-card transition duration-base ease-out hover:-translate-y-0.5 hover:border-border-strong hover:shadow-elevation-hover'
+const TILE_CLASSES = 'group flex h-full flex-col gap-3 rounded-[var(--rd-r-lg)] border border-rd-line bg-rd-surface p-4 sm:p-5 shadow-[var(--rd-shadow-1)] transition duration-base ease-out hover:-translate-y-0.5 hover:border-rd-line-strong hover:shadow-[var(--rd-shadow-2)]'
 
 /** The small uppercase label of a tile. */
-const EYEBROW_CLASSES = 'text-xs font-semibold uppercase tracking-wider text-text-muted'
+const EYEBROW_CLASSES = 'text-xs font-semibold uppercase tracking-normal sm:tracking-wider text-rd-muted'
 
 /** A quiet pill beside the label. */
-const PILL_CLASSES = 'rounded-pill bg-surface-inset px-2 py-0.5 text-xs font-medium text-text-secondary'
+const PILL_CLASSES = 'rounded-pill bg-rd-surface-2 px-2 py-0.5 text-xs font-medium text-rd-muted'
 
 /** The unit after a large figure. */
-const UNIT_CLASSES = 'font-sans text-sm font-medium tracking-normal text-text-muted'
+const UNIT_CLASSES = 'font-sans text-sm font-medium tracking-normal text-rd-muted'
 
 /** The rising line drawn under an unlimited bandwidth figure: an ornament, not a history (none is kept). */
 const SPARK_POINTS: number[] = [4, 6, 12, 10, 15, 16, 17]
@@ -147,11 +147,11 @@ const ssl = computed(() => props.hostingInfo.ssl)
 /** The pill of the certificate tile. */
 const sslPill = computed(() => {
   if (!ssl.value) {
-    return { label: t('rdService.kpi.sslMissing'), classes: 'bg-tint-yellow text-status-yellow' }
+    return { label: t('rdService.kpi.sslMissing'), classes: 'bg-rd-warn/12 text-rd-warn' }
   }
   return ssl.value.valid
-    ? { label: t('rdService.kpi.sslValid'), classes: 'bg-tint-green text-status-green' }
-    : { label: t('rdService.kpi.sslInvalid'), classes: 'bg-tint-red text-status-red' }
+    ? { label: t('rdService.kpi.sslValid'), classes: 'bg-rd-ok/12 text-rd-ok' }
+    : { label: t('rdService.kpi.sslInvalid'), classes: 'bg-rd-bad/12 text-rd-bad' }
 })
 
 /** The line under the certificate: until when it runs, or that none was found. */

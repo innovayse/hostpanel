@@ -2,7 +2,7 @@
   <UiSection v-if="USE_CASES.length" padding="lg" class="border-b border-nova-border bg-nova-surface">
     <NovaSectionHeader :eyebrow="t('nova.useCases.eyebrow')" :title="t('nova.useCases.title')" />
 
-    <UiGrid :as="UiGridTag.Ul" cols="3" gap="lg" class="mt-10">
+    <UiGrid :as="UiGridTag.Ul" cols="3" gap="lg" class="mt-6 sm:mt-10">
       <UiStack v-for="useCase in USE_CASES" :key="useCase.key" :as="UiStackTag.Li" gap="none" class="h-full">
         <UiCard
           padding="lg"

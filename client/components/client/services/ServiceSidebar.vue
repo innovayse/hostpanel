@@ -1,7 +1,7 @@
 <template>
   <UiBlock class="flex flex-col gap-3" data-testid="service-sidebar">
     <UiBlock class="min-w-0">
-      <UiBlock role="tablist" :aria-label="$t('client.services.sectionManage')" class="flex flex-wrap items-center gap-1 border-b border-border">
+      <UiBlock role="tablist" :aria-label="$t('client.services.sectionManage')" class="flex flex-wrap items-center gap-1 border-b border-rd-line">
         <UiButton
           v-for="(tab, index) in tabs"
           :key="tab.key"
@@ -15,13 +15,13 @@
           @click="emit('update:activeTab', tab.key)"
           @keydown="onKeydown($event, index)"
         >
-          <component :is="tab.icon" :size="15" :stroke-width="2" :class="tab.plugin ? 'text-text-accent' : ''" aria-hidden="true" />
+          <component :is="tab.icon" :size="15" :stroke-width="2" :class="tab.plugin ? 'text-rd-accent' : ''" aria-hidden="true" />
           <UiBlock as="span">{{ tab.label }}</UiBlock>
           <!-- The word is drawn by CSS from the attribute, so the tab's name stays exactly the plugin's label. -->
           <UiBlock
 v-if="tab.plugin"
             as="span"
-            class="plugin-badge ml-0.5 rounded-pill bg-gradient-brand px-1.5 py-px text-[10px] font-semibold uppercase leading-4 tracking-wide text-on-brand"
+            class="plugin-badge ml-0.5 rounded-pill bg-gradient-brand px-1.5 py-px text-[11px] font-semibold uppercase leading-4 tracking-wide text-on-brand"
             :data-label="$t('rdService.tabs.new')"
             data-testid="service-tab-plugin-badge"
             aria-hidden="true"
@@ -63,7 +63,7 @@ v-if="tab.plugin"
         v-if="canSetUp"
         variant="bare"
         :to="clientServiceSetupPath(serviceId)"
-        :class="[CHIP_CLASSES, '!border-status-yellow/40 !text-status-yellow']"
+        :class="[CHIP_CLASSES, '!border-rd-warn/40 !text-rd-warn']"
         data-testid="service-nav-setup"
       >
         <Zap :size="15" :stroke-width="2" />
@@ -142,7 +142,7 @@ const emit = defineEmits<{
 }>()
 
 /** Frame of one action chip. */
-const CHIP_CLASSES = 'inline-flex items-center gap-2 rounded-pill border border-border bg-ui-surface px-3 py-1.5 text-xs font-semibold text-text-secondary transition duration-fast hover:-translate-y-px hover:border-border-strong hover:text-text-primary'
+const CHIP_CLASSES = 'inline-flex items-center gap-2 rounded-pill border border-rd-line bg-rd-surface px-3 py-1.5 text-xs font-semibold text-rd-muted transition duration-fast hover:-translate-y-px hover:border-rd-line-strong hover:text-rd-text'
 
 /** The client store, which knows what the signed-in person may do. */
 const store = useClientStore()
@@ -205,7 +205,7 @@ const tabClasses = (tab: TabEntry): string => {
   const active = props.activeTab === tab.key
   return [
     'relative shrink-0 gap-2 !whitespace-nowrap !rounded-b-none !rounded-t-control px-3.5 py-2.5 text-sm transition-colors duration-fast',
-    active ? 'font-medium text-text-primary' : 'text-text-secondary hover:bg-surface-hover hover:text-text-primary',
+    active ? 'font-medium text-rd-text' : 'text-rd-muted hover:bg-rd-surface-2 hover:text-rd-text',
     tab.plugin ? 'plugin-tab' : '',
   ].filter(Boolean).join(' ')
 }

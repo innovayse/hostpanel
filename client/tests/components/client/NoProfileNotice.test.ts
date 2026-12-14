@@ -36,6 +36,6 @@ describe('ClientNoProfileNotice', () => {
   it('is an info notice, not an error', () => {
     const wrapper = mountClient(NoProfileNotice)
 
-    expect(wrapper.find('[data-testid="no-profile-notice"]').classes().join(' ')).toContain('blue')
+    expect(wrapper.find('[data-testid="no-profile-notice"]').classes().join(' ')).toContain('rd-info')
   })
 })

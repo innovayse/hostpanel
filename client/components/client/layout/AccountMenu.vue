@@ -1,5 +1,5 @@
 <template>
-  <UiPopover v-model="open" panel-class="w-[280px]">
+  <UiPopover v-model="open" panel-class="w-full sm:w-[280px]">
     <template #trigger="{ toggle }">
       <UiButton
         variant="ghost"
@@ -7,7 +7,7 @@
         :aria-expanded="open"
         aria-haspopup="menu"
         data-testid="client-account-trigger"
-        class="h-11 w-11 !p-0"
+        class="h-11 w-11 !p-0 sm:h-10 sm:w-10"
         @click="toggle"
       >
         <UiAvatar :first-name="firstName" :last-name="lastName" :email="email" size="sm" />
@@ -65,7 +65,7 @@
         variant="ghost"
         role="menuitem"
         full-width
-        class="!justify-start gap-3 hover:!text-status-red"
+        class="!justify-start gap-3 hover:!text-rd-bad"
         data-testid="client-account-sign-out"
         @click="onSignOut"
       >

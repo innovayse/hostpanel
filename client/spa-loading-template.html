@@ -1,5 +1,5 @@
 <!--
-  The loading shell of the pages rendered in the browser only (/client/**, /cart/**, /checkout/**).
+  The loading shell of the pages rendered in the browser only (the client area, /cart/**, /checkout/**).
 
   Those routes send an empty #__nuxt, so the visitor saw a blank page until the bundle and the first
   data had arrived. Nuxt puts this fragment inside #__nuxt and removes it when the app mounts.
@@ -8,20 +8,28 @@
   translation and no theme token to use. It fills the viewport (nothing around it moves when the
   app replaces it), takes the page colour from the visitor's colour scheme (or the mode class on
   <html> when one is already there; this file never writes that class, plugins/color-mode.ts is
-  its one writer), and carries no sentence, so there is nothing to translate: the spinner is a
+  its one writer), centres the spinner in the visible viewport (100dvh), and carries no sentence, so there is nothing to translate: the spinner is a
   status region the page marks busy.
 -->
 <div class="spa-loading" role="status" aria-busy="true" data-testid="spa-loading">
-  <div class="spa-loading-spinner" aria-hidden="true"></div>
+  <div class="spa-loading-box">
+    <div class="spa-loading-spinner" aria-hidden="true"></div>
+  </div>
 </div>
 <style>
   .spa-loading {
     position: fixed;
     inset: 0;
+    background: #f9fafb;
+  }
+
+  /* Centred in the visible viewport: inset 0 spans the large viewport, which is taller than the screen while the browser bar shows. */
+  .spa-loading-box {
     display: flex;
     align-items: center;
     justify-content: center;
-    background: #f9fafb;
+    height: 100vh;
+    height: 100dvh;
   }
 
   .spa-loading-spinner {

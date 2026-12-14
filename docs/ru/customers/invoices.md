@@ -8,7 +8,7 @@ keywords: "счета клиента, оплата счёта, PDF счёта, �
 
 ## Ваши счета {#your-invoices}
 
-<DemoLink clientPath="/client/invoices" />
+<DemoLink clientPath="/invoices" />
 
 Откройте **Счета**. На странице три вкладки: **Все**, **Неоплаченные** и **Оплаченные**. Нажмите на счёт, чтобы открыть его.
 
@@ -31,7 +31,7 @@ keywords: "счета клиента, оплата счёта, PDF счёта, �
 
 ## Оплата счёта {#pay-an-invoice}
 
-<DemoLink clientPath="/client/invoices" />
+<DemoLink clientPath="/invoices" />
 
 <Steps>
 <li>

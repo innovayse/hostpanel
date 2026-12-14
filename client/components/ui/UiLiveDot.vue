@@ -29,13 +29,13 @@ const props = withDefaults(defineProps<Props>(), {
 
 /** Fill per tone. */
 const COLOURS: Record<UiTone, string> = {
-  [UiTone.Default]: 'bg-text-muted',
-  [UiTone.Primary]: 'bg-primary-500',
-  [UiTone.Secondary]: 'bg-secondary-500',
-  [UiTone.Success]: 'bg-status-green',
-  [UiTone.Warning]: 'bg-status-yellow',
-  [UiTone.Danger]: 'bg-status-red',
-  [UiTone.Info]: 'bg-status-blue',
+  [UiTone.Default]: 'bg-rd-faint',
+  [UiTone.Primary]: 'bg-rd-accent',
+  [UiTone.Secondary]: 'bg-rd-info',
+  [UiTone.Success]: 'bg-rd-ok',
+  [UiTone.Warning]: 'bg-rd-warn',
+  [UiTone.Danger]: 'bg-rd-bad',
+  [UiTone.Info]: 'bg-rd-info',
 }
 
 /** Fill of the dot and its halo. */

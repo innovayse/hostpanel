@@ -102,6 +102,14 @@
       "label": "NIF",
       "hint": "B12345678"
     },
+    "legalAddress": {
+      "label": "Domicilio social",
+      "hint": "Calle Mayor 1, 00000 Ciudad"
+    },
+    "paymentCardMarks": {
+      "label": "Logotipos de tarjetas aceptadas (pie y pago)",
+      "hint": "visa, mastercard"
+    },
     "legalRegistrationNumber": {
       "label": "Número de registro mercantil",
       "hint": "123456789"

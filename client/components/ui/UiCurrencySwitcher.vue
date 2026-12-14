@@ -7,11 +7,10 @@
         type="button"
         data-testid="currency-switcher-fixed"
         :aria-label="$t('ui.currencyFixed')"
-        :title="$t('ui.currencyFixed')"
         :class="triggerClasses"
       >
-        <span class="text-sm font-medium text-text-primary" data-testid="currency-switcher-current">{{ currentCode }}</span>
-        <Lock :size="12" :stroke-width="2" class="text-text-muted" />
+        <span class="text-sm font-medium text-rd-text" data-testid="currency-switcher-current">{{ currentCode }}</span>
+        <Lock :size="12" :stroke-width="2" class="text-rd-faint" />
       </button>
       <template #content>
         <span data-testid="currency-switcher-hint">{{ $t('ui.currencyFixed') }}</span>
@@ -28,37 +27,34 @@
         :class="triggerClasses"
         @click="isOpen = !isOpen"
       >
-        <span class="text-sm font-medium text-text-primary" data-testid="currency-switcher-current">{{ currentCode }}</span>
-        <ChevronDown :size="14" :stroke-width="2" class="text-text-muted transition-transform duration-200" :class="isOpen ? 'rotate-180' : ''" />
+        <span class="text-sm font-medium text-rd-text" data-testid="currency-switcher-current">{{ currentCode }}</span>
+        <ChevronDown :size="14" :stroke-width="2" class="text-rd-faint transition-transform duration-200" :class="isOpen ? 'rotate-180' : ''" />
       </button>
 
-      <Transition
-        enter-active-class="transition duration-150 ease-out"
-        enter-from-class="opacity-0 scale-95"
-        enter-to-class="opacity-100 scale-100"
-        leave-active-class="transition duration-100 ease-in"
-        leave-from-class="opacity-100 scale-100"
-        leave-to-class="opacity-0 scale-95"
+      <UiSheetPanel
+        :open="isOpen"
+        :anchored-class="menuClasses"
+        :transition="MENU_TRANSITION"
+        role="menu"
+        @close="isOpen = false"
       >
-        <div v-if="isOpen" role="menu" :class="menuClasses">
-          <button
-            v-for="option in options"
-            :key="option.code"
-            type="button"
-            role="menuitem"
-            :data-testid="`currency-option-${option.code}`"
-            class="w-full flex items-center gap-3 px-4 py-2.5 text-sm transition-colors duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary-500"
-            :class="option.code === currentCode
-              ? 'bg-primary-500/15 text-text-accent font-medium'
-              : 'text-text-secondary hover:bg-surface-hover hover:text-text-primary'"
-            @click="choose(option.code)"
-          >
-            <span class="flex-1 text-left">{{ option.code }}</span>
-            <span class="text-text-muted">{{ option.symbol }}</span>
-            <Check v-if="option.code === currentCode" :size="14" :stroke-width="2.5" class="text-text-accent flex-shrink-0" />
-          </button>
-        </div>
-      </Transition>
+        <button
+          v-for="option in options"
+          :key="option.code"
+          type="button"
+          role="menuitem"
+          :data-testid="`currency-option-${option.code}`"
+          class="w-full flex min-h-11 items-center gap-3 px-4 py-2.5 text-sm transition-colors duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-rd-accent/40"
+          :class="option.code === currentCode
+            ? 'bg-rd-accent-soft text-rd-accent font-medium'
+            : 'text-rd-muted hover:bg-rd-surface-2 hover:text-rd-text'"
+          @click="choose(option.code)"
+        >
+          <span class="flex-1 text-left">{{ option.code }}</span>
+          <span class="text-rd-faint">{{ option.symbol }}</span>
+          <Check v-if="option.code === currentCode" :size="14" :stroke-width="2.5" class="text-rd-accent flex-shrink-0" />
+        </button>
+      </UiSheetPanel>
     </template>
   </div>
 </template>
@@ -81,6 +77,14 @@ import { useCurrencyStore } from '~/stores/currency'
 import { UiMenuAlign, UiPlacement } from '~/utils/ui/enums'
 import { menuAlignClasses } from '~/utils/ui/menuAlign'
 import { FOCUS_RING, PICKER_TRIGGER } from '~/utils/ui/tones'
+
+/** Pop of the menu next to the chip from `sm` up (a phone gets the bottom sheet's slide). */
+const MENU_TRANSITION = {
+  enterActiveClass: 'transition duration-150 ease-out',
+  enterFromClass: 'opacity-0 scale-95',
+  leaveActiveClass: 'transition duration-100 ease-in',
+  leaveToClass: 'opacity-0 scale-95',
+}
 
 /** Props of CurrencySwitcher. */
 interface Props {
@@ -108,9 +112,10 @@ const isOpen = ref(false)
 /** The root element, used to detect outside clicks. */
 const wrapperRef = ref<HTMLElement | null>(null)
 
+// A click inside the phone bottom sheet (moved to <body>) is not outside the switcher.
 onClickOutside(wrapperRef, () => {
   isOpen.value = false
-})
+}, { ignore: ['[data-ui-sheet]'] })
 
 // The selection lives in localStorage, which only the browser can read, so restore and load on mount.
 onMounted(() => {
@@ -143,14 +148,14 @@ const visible = computed(() => {
 /** Class list of the trigger chip. */
 const triggerClasses = computed(() => [
   'flex',
-  props.triggerClass ?? `items-center gap-2 px-3 py-2 rounded-lg ${PICKER_TRIGGER}`,
+  props.triggerClass ?? `min-h-11 items-center gap-2 px-3 py-2 sm:min-h-0 rounded-[var(--rd-r)] ${PICKER_TRIGGER}`,
   FOCUS_RING,
 ].join(' '))
 
 /** Class list of the menu panel. */
 const menuClasses = computed(() => [
   menuAlignClasses(props.align),
-  'w-36 rounded-xl border border-border bg-ui-popover shadow-elevation-popover overflow-hidden py-1 z-50',
+  'w-36 rounded-[var(--rd-r-lg)] border border-rd-line bg-rd-surface shadow-[var(--rd-shadow-3)] overflow-hidden py-1 z-50',
   props.placement === UiPlacement.Top ? 'bottom-full mb-2' : 'top-full mt-2',
 ].join(' '))
 

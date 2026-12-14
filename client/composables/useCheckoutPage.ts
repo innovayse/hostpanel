@@ -159,6 +159,12 @@ export const useCheckoutPage = async () => {
   /** Whether the payment-method list is still loading. */
   const { pending: methodsPending } = await useAsyncData('checkout:payment-methods', () => checkout.loadPaymentMethods())
 
+  /** The chosen payment method's row; null before one is chosen. */
+  const chosenMethod = computed(() => paymentMethods.value.find(method => method.module === selectedMethod.value) ?? null)
+
+  /** The order total in the payer's currency, what the charge notice states before the pay button. */
+  const orderTotal = computed(() => (cart.items.length ? cart.total(currencyStore.payerCode) : 0))
+
   return {
     localePath,
     cart,
@@ -173,6 +179,8 @@ export const useCheckoutPage = async () => {
     submittingHint,
     paymentMethods,
     selectedMethod,
+    chosenMethod,
+    orderTotal,
     saveForRenewals,
     canSaveForRenewals,
     submitting,

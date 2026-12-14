@@ -18,21 +18,21 @@ describe('UiWidgetFrame', () => {
   it('is neutral by default', () => {
     const wrapper = mountWithKit(UiWidgetFrame)
 
-    expect(wrapper.classes()).toContain('border-border-control')
-    expect(wrapper.classes()).not.toContain('border-status-cyan/50')
-    expect(wrapper.classes()).not.toContain('border-status-red/60')
+    expect(wrapper.classes()).toContain('border-rd-line-strong')
+    expect(wrapper.classes()).not.toContain('border-rd-info/50')
+    expect(wrapper.classes()).not.toContain('border-rd-bad/60')
   })
 
   it('shows the ready colour once the widget has drawn', () => {
     const wrapper = mountWithKit(UiWidgetFrame, { props: { ready: true } })
 
-    expect(wrapper.classes()).toContain('border-status-cyan/50')
+    expect(wrapper.classes()).toContain('border-rd-info/50')
   })
 
   it('shows the error colour, which outranks ready', () => {
     const wrapper = mountWithKit(UiWidgetFrame, { props: { ready: true, invalid: true } })
 
-    expect(wrapper.classes()).toContain('border-status-red/60')
-    expect(wrapper.classes()).not.toContain('border-status-cyan/50')
+    expect(wrapper.classes()).toContain('border-rd-bad/60')
+    expect(wrapper.classes()).not.toContain('border-rd-info/50')
   })
 })

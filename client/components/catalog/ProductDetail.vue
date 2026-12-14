@@ -11,7 +11,7 @@
         <UiContainer class="relative z-10">
           <slot name="breadcrumbs" />
 
-          <UiBlock as="section" class="rd-hero px-6 py-10 sm:px-10 sm:py-14">
+          <UiBlock as="section" class="rd-hero p-4 sm:px-10 sm:py-14">
           <UiBlock as="span" class="rd-grid-bg" aria-hidden="true" />
           <UiDecor class="rd-float -left-10 bottom-0 h-40 w-40 rounded-full bg-accent-item-tint-hover blur-3xl" />
           <UiStack direction="row" align="center" gap="md" class="rd-rise">
@@ -19,7 +19,7 @@
             <UiHeading
               :level="UiHeadingLevel.H1"
               size="bare"
-              class="min-w-0 break-words font-display text-3xl font-bold leading-[1.1] tracking-tight text-rd-text sm:text-5xl"
+              class="min-w-0 break-words font-display text-xl font-bold leading-[1.1] tracking-tight text-rd-text sm:text-5xl"
               data-testid="product-name"
             >
               {{ product.name }}
@@ -40,7 +40,7 @@
           <UiList
             v-if="product.features.length"
             list-style="bare"
-            class="mt-8 grid gap-3 sm:grid-cols-2 lg:grid-cols-3"
+            class="mt-6 grid gap-3 sm:mt-8 sm:grid-cols-2 lg:grid-cols-3"
             data-testid="product-features"
           >
             <UiListItem
@@ -55,7 +55,7 @@
           </UiList>
 
           <!-- Lowest price and the way to the plans. -->
-          <UiStack direction="row" wrap align="center" gap="md" class="rd-rise mt-8 [animation-delay:160ms]" data-testid="product-hero-actions">
+          <UiStack direction="row" wrap align="center" gap="md" class="rd-rise mt-6 sm:mt-8 [animation-delay:160ms]" data-testid="product-hero-actions">
             <UiButton
               :variant="UiButtonVariant.Bare"
               :size="UiSize.Lg"
@@ -68,7 +68,7 @@
             </UiButton>
             <UiStack v-if="lowestPrice" gap="none" data-testid="product-hero-from">
               <UiText :as="UiTextTag.Span" size="xs" tone="inherit" class="text-rd-faint">{{ $t('products.products.from') }}</UiText>
-              <UiText :as="UiTextTag.Span" size="inherit" tone="inherit" weight="bold" class="font-display text-2xl tracking-tight text-rd-text">
+              <UiText :as="UiTextTag.Span" size="inherit" tone="inherit" weight="bold" class="font-display text-xl tracking-tight text-rd-text sm:text-2xl">
                 {{ lowestPrice }}<UiText :as="UiTextTag.Span" size="sm" weight="normal" tone="inherit" class="ml-0.5 text-rd-muted">{{ $t(`products.pricing.period.${PRICING_CYCLE_I18N_KEY[selectedCycle]}`) }}</UiText>
               </UiText>
             </UiStack>
@@ -134,18 +134,18 @@
       <!-- Bottom band: for a visitor who is still unsure. -->
       <UiSection :contained="false" padding="lg" :class="SURFACE_CLASSES" data-testid="product-help">
         <UiContainer>
-          <UiStack align="center" gap="none" class="rd-promo px-6 py-12 text-center sm:px-12">
+          <UiStack align="center" gap="none" class="rd-promo p-4 py-8 text-center sm:px-12 sm:py-12">
             <UiHeading
               :level="UiHeadingLevel.H2"
               size="bare"
-              class="mb-4 font-display text-3xl font-bold tracking-tight text-on-brand md:text-4xl"
+              class="mb-4 break-words font-display text-lg font-bold tracking-tight text-on-brand sm:text-3xl md:text-4xl"
             >
               {{ $t('products.help.title') }}
             </UiHeading>
-            <UiText size="lg" tone="inherit" class="mb-8 max-w-[75ch] text-on-brand/80">{{ $t('products.help.subtitle') }}</UiText>
+            <UiText size="lg" tone="inherit" class="mb-6 max-w-[75ch] text-on-brand/80 max-sm:text-sm sm:mb-8">{{ $t('products.help.subtitle') }}</UiText>
             <UiStack direction="row" wrap justify="center" gap="md">
-              <UiButton :to="compareHref" variant="bare" size="lg" class="rounded-xl bg-on-brand px-6 font-semibold text-rd-promo-bg transition-transform hover:-translate-y-0.5" data-testid="product-compare-link">{{ $t('products.help.compare') }}</UiButton>
-              <UiButton :to="localePath(SITE_CONTACT_PATH)" variant="bare" size="lg" class="rounded-xl border border-on-brand/40 px-6 font-semibold text-on-brand hover:bg-on-brand/10" data-testid="product-contact">
+              <UiButton :to="compareHref" variant="bare" size="lg" class="rounded-xl bg-on-brand px-6 font-semibold max-sm:w-full text-rd-promo-bg transition-transform hover:-translate-y-0.5" data-testid="product-compare-link">{{ $t('products.help.compare') }}</UiButton>
+              <UiButton :to="localePath(SITE_CONTACT_PATH)" variant="bare" size="lg" class="rounded-xl border border-on-brand/40 px-6 font-semibold max-sm:w-full text-on-brand hover:bg-on-brand/10" data-testid="product-contact">
                 {{ $t('products.help.contact') }}
               </UiButton>
             </UiStack>

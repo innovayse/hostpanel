@@ -64,7 +64,7 @@ describe('UiInput', () => {
     expect(wrapper.text()).toContain('Required')
     expect(wrapper.text()).not.toContain('Help')
     expect(wrapper.find('input').attributes('aria-invalid')).toBe('true')
-    expect(wrapper.find('input').classes()).toContain('border-status-red/50')
+    expect(wrapper.find('input').classes()).toContain('border-rd-bad/60')
   })
 
   it('shows the hint when there is no error', () => {

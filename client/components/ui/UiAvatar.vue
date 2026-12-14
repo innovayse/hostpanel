@@ -1,7 +1,7 @@
 <template>
   <span
     :class="sizeClasses"
-    class="grid flex-shrink-0 place-items-center rounded-full bg-primary-500/20 font-bold uppercase leading-none text-primary-700 dark:text-primary-300 select-none"
+    class="grid flex-shrink-0 place-items-center rounded-full bg-rd-accent-soft font-bold uppercase leading-none text-rd-accent select-none"
     :title="label || undefined"
     aria-hidden="true"
   >
@@ -70,5 +70,5 @@ const iconSize = computed(() => (props.size === UiAvatarSize.Sm ? 14 : 18))
 
 /** Diameter and type size for the chosen `size`. */
 const sizeClasses = computed(() =>
-  props.size === UiAvatarSize.Sm ? 'h-6 w-6 text-[11px]' : 'h-9 w-9 text-[13px]')
+  props.size === UiAvatarSize.Sm ? 'h-7 w-7 text-xs' : 'h-9 w-9 text-sm')
 </script>

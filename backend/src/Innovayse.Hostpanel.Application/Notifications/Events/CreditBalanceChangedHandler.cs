@@ -56,7 +56,7 @@ public sealed class CreditBalanceChangedHandler
             evt.Change,
             evt.BalanceAfter,
             evt.Currency,
-            $"{_clientPortal.Value.BaseUrl.TrimEnd('/')}/client/credit"));
+            $"{_clientPortal.Value.BaseUrl.TrimEnd('/')}/credit"));
 
         await _bus.InvokeAsync(
             new SendEmailCommand(

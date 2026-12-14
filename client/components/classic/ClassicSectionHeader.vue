@@ -3,7 +3,7 @@
     <UiText v-if="eyebrow" :as="UiTextTag.Span" tone="inherit" size="sm" weight="bold" class="rd-eyebrow !text-rd-accent" data-testid="classic-section-header-eyebrow">
       {{ eyebrow }}
     </UiText>
-    <UiHeading :level="2" size="bare" class="font-display text-3xl md:text-4xl font-bold tracking-tight text-rd-text" data-testid="classic-section-header-title">
+    <UiHeading :level="2" size="bare" class="break-words font-display text-xl sm:text-3xl md:text-4xl font-bold tracking-tight text-rd-text" data-testid="classic-section-header-title">
       {{ title }}
     </UiHeading>
     <UiText v-if="subtitle" tone="inherit" size="lg" class="max-w-[75ch] text-rd-muted" data-testid="classic-section-header-subtitle">

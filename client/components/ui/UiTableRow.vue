@@ -1,10 +1,10 @@
 <template>
   <tr
     :class="[
-      'transition-colors',
-      hoverable && 'hover:bg-surface-row',
+      'ui-tr transition-colors',
+      hoverable && 'hover:bg-rd-surface-2',
       group && 'group',
-      to && 'cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary-500'
+      to && 'cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-rd-accent/40'
     ]"
     :role="to ? 'link' : undefined"
     :tabindex="to ? 0 : undefined"

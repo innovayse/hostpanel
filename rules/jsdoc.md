@@ -54,7 +54,7 @@ export function useInvoices() {
     loading.value = true
     error.value = null
     try {
-      invoices.value = await useApi<InvoiceDto[]>('/client/invoices')
+      invoices.value = await useApi<InvoiceDto[]>('/invoices')
     } catch (e) {
       error.value = e instanceof Error ? e.message : 'Unknown error'
     } finally {

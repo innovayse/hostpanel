@@ -29,14 +29,14 @@ afterEach(async () => {
 describe('POST /api/portal/auth/external/:providerKey/start', () => {
   it('forwards the body anonymously and answers with the authorization address only', async () => {
     backend.respondWith(() => ({ body: { authorizationUrl: 'https://idp.example/auth', bindingToken: 'bind-1' } }))
-    const event = makeEvent({ params: { providerKey: 'google' }, body: { returnPath: '/client/dashboard' } })
+    const event = makeEvent({ params: { providerKey: 'google' }, body: { returnPath: '/dashboard' } })
 
     const result = await route.default(event)
 
     expect(result).toEqual({ authorizationUrl: 'https://idp.example/auth' })
     expect(backend.requests[0]?.method).toBe('POST')
     expect(backend.requests[0]?.url).toBe('/api/auth/external/google/start')
-    expect(JSON.parse(backend.requests[0]?.body ?? '')).toEqual({ returnPath: '/client/dashboard' })
+    expect(JSON.parse(backend.requests[0]?.body ?? '')).toEqual({ returnPath: '/dashboard' })
     expect(backend.requests[0]?.headers['authorization']).toBeUndefined()
   })
 

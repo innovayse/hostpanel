@@ -78,14 +78,14 @@ describe('UiCurrencySwitcher', () => {
     const classes = wrapper.find('[data-testid="currency-switcher-trigger"]').classes()
 
     expect(classes).toEqual(expect.arrayContaining(['h-10', 'rounded-xl', 'border-line2']))
-    expect(classes).not.toContain('border-primary-500/30')
+    expect(classes).not.toContain('border-rd-line')
   })
 
-  it('draws the trigger as a brand-tinted outline, not a grey fill', async () => {
+  it('draws the trigger as a hairline outline with an accent hover', async () => {
     const wrapper = await mountSwitcher()
     const classes = wrapper.find('[data-testid="currency-switcher-trigger"]').classes()
 
-    expect(classes).toEqual(expect.arrayContaining(['border-primary-500/30', 'hover:bg-primary-500/10']))
+    expect(classes).toEqual(expect.arrayContaining(['border-rd-line', 'hover:bg-rd-accent-soft']))
     expect(classes).not.toContain('bg-surface-hover')
   })
 
@@ -168,7 +168,7 @@ describe('UiCurrencySwitcher', () => {
 
     expect(wrapper.find('[data-testid="currency-switcher-trigger"]').exists()).toBe(false)
     expect(wrapper.find('[data-testid="currency-switcher-current"]').text()).toBe('AMD')
-    expect(wrapper.find('[data-testid="currency-switcher-fixed"]').attributes('title')).toBe('ui.currencyFixed')
+    expect(wrapper.find('[data-testid="currency-switcher-fixed"]').attributes('aria-label')).toBe('ui.currencyFixed')
 
     await wrapper.find('[data-testid="ui-tooltip-trigger"]').trigger('click')
 

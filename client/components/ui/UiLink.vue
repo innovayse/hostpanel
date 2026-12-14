@@ -49,8 +49,8 @@ const props = withDefaults(defineProps<Props>(), {
 
 /** Colour utilities per tone. */
 const TONE_CLASSES: Record<UiLinkTone, string> = {
-  [UiLinkTone.Primary]: 'ui-link-primary text-text-accent hover:text-primary-700 dark:hover:text-primary-300',
-  [UiLinkTone.Muted]: 'text-text-muted hover:text-text-primary',
+  [UiLinkTone.Primary]: 'ui-link-primary text-rd-accent hover:text-rd-accent-ink',
+  [UiLinkTone.Muted]: 'text-rd-faint hover:text-rd-text',
   [UiLinkTone.Inherit]: 'hover:opacity-80',
 }
 
@@ -72,7 +72,7 @@ const tagAttrs = computed(() => {
 
 /** Class list of the link. */
 const classes = computed(() => [
-  'transition-colors rounded-sm',
+  'transition-colors rounded-[var(--rd-r-sm)]',
   FOCUS_RING,
   TONE_CLASSES[props.tone as UiLinkTone],
   props.underline ? 'underline' : '',

@@ -1,6 +1,6 @@
 <template>
   <UiCard tone="bare" padding="xl" class="rd-card rd-gradient-border shadow-[var(--rd-shadow-3)]">
-    <UiStack direction="row" align="center" class="mb-8">
+    <UiStack direction="row" align="center" class="mb-6 sm:mb-8">
       <UiTile :icon="icon" :tone="tone" size="xl" class="shrink-0" />
       <UiStack gap="none" class="min-w-0">
         <UiHeading :level="2" size="subsection" class="font-display tracking-tight">{{ title }}</UiHeading>

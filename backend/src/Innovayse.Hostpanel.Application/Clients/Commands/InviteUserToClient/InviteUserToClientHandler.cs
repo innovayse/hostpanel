@@ -123,7 +123,7 @@ public sealed class InviteUserToClientHandler
         await UserInviteTemplateSeeder.EnsureSeededAsync(_context, ct);
 
         var clientBaseUrl = _clientPortal.Value.BaseUrl;
-        var inviteLink = $"{clientBaseUrl}/client/accept-invite?token={Uri.EscapeDataString(invitation.Token)}";
+        var inviteLink = $"{clientBaseUrl}/accept-invite?token={Uri.EscapeDataString(invitation.Token)}";
 
         // A person who already has an account reads their own language; a newcomer has chosen none
         // yet, so they get the language of the client they are invited to.

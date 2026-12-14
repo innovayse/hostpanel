@@ -246,7 +246,7 @@
                         <UiTile size="lg" :icon="Server" class="bg-acbg text-ac1" />
                         <UiStack gap="none" class="min-w-0">
                           <UiText :as="UiTextTag.Span" size="sm" tone="inherit" weight="bold" truncate class="text-tx">{{ item.name }}</UiText>
-                          <UiText :as="UiTextTag.Span" size="inherit" tone="inherit" weight="bold" class="mt-0.5 text-[10px] uppercase tracking-widest text-ac1">
+                          <UiText :as="UiTextTag.Span" size="inherit" tone="inherit" weight="bold" class="mt-0.5 text-xs uppercase tracking-normal sm:text-[10px] sm:tracking-widest text-ac1">
                             {{ item.cycleLabel }}
                           </UiText>
                         </UiStack>
@@ -267,12 +267,14 @@
                     size="inherit"
                     tone="inherit"
                     weight="bold"
-                    class="text-3xl -tracking-[0.02em] text-tx"
+                    class="text-xl sm:text-3xl -tracking-[0.02em] text-tx"
                     data-testid="checkout-total"
                   >
                     {{ totalLabel }}
                   </UiText>
                 </UiStack>
+
+                <CheckoutChargeNotice :method="chosenMethod" :amount="orderTotal" :currency="currencyStore.payerCode" class="mb-5" />
 
                 <UiAlert v-if="orderError" variant="error" class="mb-5" data-testid="checkout-error">
                   {{ orderError }}
@@ -343,6 +345,7 @@ import {
 import { CLIENT_LOGIN_PATH } from '~/constants/clientRoutes'
 import { BRAND_BUTTON } from '~/templates/aurora/buttons'
 import { useCheckoutPage } from '~/composables/useCheckoutPage'
+import CheckoutChargeNotice from '~/components/checkout/ChargeNotice.vue'
 import { SITE_CONTACT_PATH, SITE_HOSTING_PATH } from '~/constants/siteRoutes'
 import { UiStackTag, UiTextTag } from '~/utils/ui/enums'
 
@@ -364,6 +367,8 @@ const {
   submittingHint,
   paymentMethods,
   selectedMethod,
+  chosenMethod,
+  orderTotal,
   saveForRenewals,
   canSaveForRenewals,
   submitting,

@@ -134,7 +134,7 @@ aurora-ի դոմենի որոնումը և checkout-ը. checkout-ը պատվիր
 `portal.contact.phone`, `portal.contact.address`, `portal.contact.map_url` (միայն https),
 `portal.stats.clients`, `portal.stats.uptime`, `portal.stats.regions`, `portal.hero.badge`,
 `portal.chat.provider`, `portal.newsletter.action_url`,
-`portal.legal.tax_id`, `portal.legal.company_name`, `portal.legal.registration_number`, `portal.social.{facebook,instagram,twitter,linkedin,youtube}`, և
+`portal.legal.tax_id`, `portal.legal.company_name`, `portal.legal.registration_number`, `portal.legal.address`, `portal.payments.card_marks`, `portal.social.{facebook,instagram,twitter,linkedin,youtube}`, և
 աջակցության աշխատանքային ժամերը՝ `portal.contact.hours`՝ իրենց գոտով `portal.contact.timezone`։
 
 Էլ. փոստը, հեռախոսը, հասցեն, քարտեզը, ժամերը և գոտին բոլորը խմբագրվում են **Ադմին → Կարգավորումներ → Հանրային կայք** բաժնում.
@@ -179,6 +179,16 @@ aurora-ի դոմենի որոնումը և checkout-ը. checkout-ը պատվիր
 մարկապ։ Դատարկ թողած լեզուն ցույց է տալիս անգլերենը, իսկ առանց տեքստի էջը պահում է ներկառուցված
 ձևակերպումը, ուստի քանի դեռ ոչինչ չեք գրել, ոչինչ չի փոխվում։ Ներկառուցված «վերջին թարմացում» ամսաթիվը
 ձեր տեքստի վերևում չի ցուցադրվում։
+
+**Ընկերության տվյալներ, քարտերի նշաններ և վճարման պահի բացահայտում։** Յուրաքանչյուր footer ավարտվում է իրավական տողով՝ © տարի,
+գրանցված անվանում (`portal.legal.company_name`, հակառակ դեպքում՝ կայքի անունը), ՀՎՀՀ (`portal.legal.tax_id`) և
+իրավաբանական հասցե (`portal.legal.address`), յուրաքանչյուրը՝ միայն եթե լրացված է։ Ընդունվող քարտային համակարգերը
+(`portal.payments.card_marks`, ստորակետով՝ `visa`, `mastercard`, `amex`, `discover`, `jcb`, `unionpay`, `mir`, `arca`)
+ցուցադրվում են բաց վահանակի վրա footer-ում և վճարման կոճակի կողքին։ Պաշտոնական լոգոները (համակարգերի բրենդ կենտրոններից)
+դրեք `client/public/img/payments/<name>.svg`; առանց ֆայլի նշանը չի ցուցադրվում։ Վճարման կոճակից առաջ checkout-ը
+նշում է գումարը, արժույթի կոդը և գանձող վճարային մատուցողին (gateway-ի ցուցադրվող անունը), փոխարկված, եթե gateway-ը
+այլ արժույթով է գանձում, և հղում գաղտնիության քաղաքականության քարտային տվյալների բաժնին։ Ներկառուցված քաղաքականությունում
+այդ բաժինը կա. ձեր տեքստում վերնագրին ավելացրեք `{#card-data}` (`## Վճարային քարտերի տվյալներ {#card-data}`)։
 
 Nova ձևանմուշը ապարատային կամ առևտրային պնդում ներկայացնում է միայն այն դեպքում, երբ օպերատորը միացնում է այն
 (`true`. դատարկը կամ `false`-ը թաքցնում է)՝ `portal.features.{backups,storage,caching,cdn,firewall,malware}`

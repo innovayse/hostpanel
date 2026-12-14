@@ -8,7 +8,7 @@ keywords: "client invoices, pay invoice, invoice pdf, service suspended"
 
 ## Your invoices
 
-<DemoLink clientPath="/client/invoices" />
+<DemoLink clientPath="/invoices" />
 
 Go to **Invoices**. The page has three tabs: **All**, **Unpaid** and **Paid**. Click an invoice to open it.
 
@@ -31,7 +31,7 @@ Draft invoices are not shown to customers.
 
 ## Pay an invoice
 
-<DemoLink clientPath="/client/invoices" />
+<DemoLink clientPath="/invoices" />
 
 <Steps>
 <li>

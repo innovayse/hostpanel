@@ -1,5 +1,5 @@
 <template>
-  <span class="inline-flex h-7 max-w-full items-center gap-1.5 rounded-control bg-primary-500/10 pl-2.5 pr-0.5 text-xs font-semibold text-text-accent">
+  <span class="inline-flex h-7 max-w-full items-center gap-1.5 rounded-[var(--rd-r-sm)] bg-rd-accent-soft pl-2.5 pr-0.5 text-xs font-semibold text-rd-accent">
     <MousePointerClick :size="12" :stroke-width="2" class="shrink-0" aria-hidden="true" />
     <span class="min-w-0 truncate">{{ label }}</span>
     <button
@@ -44,5 +44,5 @@ const emit = defineEmits<{
 }>()
 
 /** Class list of the remove button: a small square that lights up on hover. */
-const REMOVE_CLASSES = `grid size-6 shrink-0 place-items-center rounded-control opacity-70 transition duration-fast hover:bg-primary-500/15 hover:opacity-100 ${FOCUS_RING}`
+const REMOVE_CLASSES = `relative grid size-6 shrink-0 place-items-center before:absolute before:-inset-2.5 before:content-[''] rounded-[var(--rd-r-sm)] opacity-70 transition duration-fast hover:bg-rd-accent/15 hover:opacity-100 ${FOCUS_RING}`
 </script>

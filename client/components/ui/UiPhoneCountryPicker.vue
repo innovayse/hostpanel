@@ -23,23 +23,19 @@
       <ChevronDown
         :size="16"
         :stroke-width="2"
-        class="shrink-0 text-text-muted transition-transform duration-200"
+        class="shrink-0 text-rd-faint transition-transform duration-200"
         :class="isOpen ? 'rotate-180' : ''"
         aria-hidden="true"
       />
     </button>
 
     <!-- Panel: search field and the country listbox; anchored to the nearest positioned ancestor (the whole phone row) -->
-    <div
-      v-if="isOpen"
-      :class="panelClasses"
-      data-testid="phone-country-panel"
-    >
-      <div class="relative border-b border-border p-2">
+    <UiSheetPanel :open="isOpen" :anchored-class="panelClasses" data-testid="phone-country-panel" @close="close">
+      <div class="relative border-b border-rd-line p-2">
         <Search
           :size="16"
           :stroke-width="2"
-          class="pointer-events-none absolute left-5 top-1/2 -translate-y-1/2 text-text-muted"
+          class="pointer-events-none absolute left-5 top-1/2 -translate-y-1/2 text-rd-faint"
           aria-hidden="true"
         />
         <input
@@ -54,7 +50,7 @@
           :aria-controls="listId"
           :aria-activedescendant="activeOptionId"
           data-testid="phone-country-search"
-          class="min-h-11 w-full sm:min-h-9 rounded-md border border-border bg-transparent py-1.5 pl-9 pr-3 text-sm text-text-primary placeholder:text-text-muted focus:border-primary-500 focus:outline-none focus:ring-2 focus:ring-primary-500/40"
+          class="min-h-11 w-full sm:min-h-9 rounded-[var(--rd-r-sm)] border border-rd-line bg-rd-surface-2 py-1.5 pl-9 pr-3 text-base text-rd-text sm:text-sm placeholder:text-rd-faint focus:border-rd-accent-edge focus:outline-none focus:ring-2 focus:ring-rd-accent/40"
           @keydown.arrow-down.prevent="move(1)"
           @keydown.arrow-up.prevent="move(-1)"
           @keydown.enter.prevent="chooseActive"
@@ -68,7 +64,7 @@
         ref="listRef"
         role="listbox"
         :aria-label="t('ui.phoneCountry')"
-        class="max-h-64 overflow-y-auto overscroll-contain py-1"
+        class="max-h-64 overflow-y-auto overscroll-contain py-1 max-sm:max-h-[60dvh]"
         data-testid="phone-country-list"
       >
         <li
@@ -87,28 +83,28 @@
           </span>
           <span class="min-w-0 flex-1 truncate">
             <span>{{ country.name }}</span>
-            <span v-if="country.nativeName" class="ml-2 text-text-muted">{{ country.nativeName }}</span>
+            <span v-if="country.nativeName" class="ml-2 text-rd-faint">{{ country.nativeName }}</span>
           </span>
-          <span class="shrink-0 text-text-muted tabular-nums">{{ country.dialCode }}</span>
+          <span class="shrink-0 text-rd-faint tabular-nums">{{ country.dialCode }}</span>
           <span class="flex h-4 w-4 shrink-0 items-center justify-center">
             <Check
               v-if="country.iso === modelValue"
               :size="14"
               :stroke-width="2.5"
-              class="text-text-accent"
+              class="text-rd-accent"
               aria-hidden="true"
             />
           </span>
         </li>
         <li
           v-if="!visibleCountries.length"
-          class="px-4 py-3 text-center text-sm text-text-muted"
+          class="px-4 py-3 text-center text-sm text-rd-faint"
           data-testid="phone-country-empty"
         >
           {{ t('ui.noCountries') }}
         </li>
       </ul>
-    </div>
+    </UiSheetPanel>
   </div>
 </template>
 
@@ -221,7 +217,7 @@ const triggerClasses = computed(() => [
 
 /** Class list of the panel: the popover surface, above or below the trigger. */
 const panelClasses = computed(() => [
-  'absolute left-0 z-50 w-full min-w-[19rem] max-w-[calc(100vw-2rem)] overflow-hidden rounded-xl border border-border bg-ui-popover shadow-elevation-popover',
+  'absolute left-0 z-50 w-full min-w-[19rem] max-w-[calc(100vw-2rem)] overflow-hidden rounded-[var(--rd-r-lg)] border border-rd-line bg-rd-surface shadow-[var(--rd-shadow-3)]',
   placeAbove.value ? 'bottom-full mb-1.5' : 'top-full mt-1.5',
 ].join(' '))
 
@@ -235,12 +231,12 @@ const panelClasses = computed(() => [
 const rowClasses = (iso: string, index: number): string => {
   const base = 'flex min-h-11 sm:min-h-0 cursor-pointer select-none items-center gap-3 px-3 py-2 text-sm font-normal transition-colors duration-100'
   if (iso === props.modelValue) {
-    return `${base} bg-primary-50 text-text-primary dark:bg-primary-500/20`
+    return `${base} bg-rd-accent-soft text-rd-text`
   }
   if (index === activeIndex.value) {
-    return `${base} bg-surface-hover text-text-primary`
+    return `${base} bg-rd-surface-2 text-rd-text`
   }
-  return `${base} text-text-secondary`
+  return `${base} text-rd-muted`
 }
 
 /** Decides whether the panel opens below or above the trigger, from the room the viewport has. */
@@ -331,5 +327,6 @@ watch(query, () => {
   activeIndex.value = 0
 })
 
-onClickOutside(rootRef, close)
+// A click inside the phone bottom sheet (moved to <body>) is not outside the picker.
+onClickOutside(rootRef, close, { ignore: ['[data-ui-sheet]'] })
 </script>

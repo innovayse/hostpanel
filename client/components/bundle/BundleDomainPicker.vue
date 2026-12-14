@@ -35,10 +35,10 @@
                 v-model="term"
                 :placeholder="$t('domains.placeholder')"
                 :disabled="!hasZones"
-                class="min-w-[200px] flex-1"
+                class="w-full flex-1 sm:min-w-[200px] sm:w-auto"
                 testid="bundle-domain-input"
               />
-              <UiButton type="submit" variant="bare" icon="mdi:magnify" class="rd-btn-brand rounded-xl font-semibold" :disabled="!hasZones" data-testid="bundle-domain-search">{{ $t('domains.search') }}</UiButton>
+              <UiButton type="submit" variant="bare" icon="mdi:magnify" class="rd-btn-brand rounded-xl font-semibold max-sm:w-full" :disabled="!hasZones" data-testid="bundle-domain-search">{{ $t('domains.search') }}</UiButton>
             </UiStack>
           </UiForm>
 

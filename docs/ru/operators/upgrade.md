@@ -274,6 +274,7 @@ curl -fsSL https://raw.githubusercontent.com/innovayse/hostpanel/main/install.sh
 - `GET /health` возвращает `200`.
 - Вы можете войти в панель администратора.
 - Тестовый PDF счёта скачивается без ошибок.
+- `docker ps` показывает стек под постоянными именами: `hostpanel-db`, `hostpanel-rabbitmq`, `hostpanel-redis` и пограничный прокси (`hostpanel-nginx` или `hostpanel-caddy`). Первый `up -d` после обновления с версии со сгенерированными именами (например, `hostpanel-hostpanel-rabbitmq-1`) пересоздаёт эти контейнеры; их тома с данными сохраняются.
 - Регулярные задания биллинга выполнились как ожидалось, см. [руководство по биллингу](/ru/staff/billing).
 
 ## Возврат к предыдущей версии {#go-back-to-a-previous-version}

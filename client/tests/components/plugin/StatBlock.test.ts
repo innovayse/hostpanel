@@ -35,7 +35,7 @@ describe('PluginStatBlock', () => {
     const wrapper = mountBlocks([{ kind: PluginBlockKind.Stat, label: 'Pages', value: 3 }])
 
     const tile = wrapper.get('[data-testid="plugin-stat"]')
-    expect(tile.classes()).toContain('rounded-2xl')
+    expect(tile.classes()).toContain('rounded-[var(--rd-r-lg)]')
     expect(tile.get('[data-testid="ui-stat-tile-value"]').text()).toBe('3')
   })
 

@@ -46,8 +46,8 @@ describe('fieldStateClasses', () => {
   it('uses the idle look by default', () => {
     const classes = fieldStateClasses({})
 
-    expect(classes).toContain('border-border-control')
-    expect(classes).toContain('focus-visible:ring-primary-500/50')
+    expect(classes).toContain('border-rd-line')
+    expect(classes).toContain('focus-visible:ring-rd-accent/15')
     expect(classes).not.toContain('opacity-60')
     expect(classes).not.toMatch(/(^|\s)focus:(ring|border)/)
   })
@@ -55,19 +55,19 @@ describe('fieldStateClasses', () => {
   it('uses the error look', () => {
     const classes = fieldStateClasses({ error: true })
 
-    expect(classes).toContain('border-status-red/50')
-    expect(classes).not.toContain('border-border-control')
+    expect(classes).toContain('border-rd-bad/60')
+    expect(classes).not.toContain('border-rd-line')
   })
 
   it('keeps the focus look while a popup is open', () => {
-    expect(fieldStateClasses({ open: true })).toContain('ring-2 ring-primary-500/50')
+    expect(fieldStateClasses({ open: true })).toContain('ring-4 ring-rd-accent/15')
   })
 
   it('lets the error win over the open look', () => {
     const classes = fieldStateClasses({ error: true, open: true })
 
-    expect(classes).toContain('border-status-red/50')
-    expect(classes).not.toContain('ring-primary-500/50 bg-surface-field')
+    expect(classes).toContain('border-rd-bad/60')
+    expect(classes).not.toContain('ring-4 ring-rd-accent/15')
   })
 
   it('dims a disabled field', () => {
@@ -88,18 +88,19 @@ describe('focus rings', () => {
 
   it('use a solid theme-token ring colour so the ring stays visible in both themes', () => {
     for (const ring of [FOCUS_RING, FOCUS_RING_OFFSET]) {
-      expect(ring).toContain('focus-visible:ring-text-accent')
-      expect(ring).not.toContain('ring-primary-500/50')
+      expect(ring).toContain('focus-visible:ring-rd-accent/40')
+      expect(ring).not.toContain('ring-rd-accent/30')
     }
   })
 
   it('offsets the filled-button ring from the theme surface, not plain white', () => {
-    expect(FOCUS_RING_OFFSET).toContain('focus-visible:ring-offset-ui-surface')
+    expect(FOCUS_RING_OFFSET).toContain('focus-visible:ring-offset-rd-surface')
   })
 
   it('gives the small control and button a 44px height on a phone and 36px from sm', () => {
     expect(CONTROL_SIZE_CLASSES[UiSize.Sm]).toContain('min-h-11')
     expect(CONTROL_SIZE_CLASSES[UiSize.Sm]).toContain('sm:min-h-9')
-    expect(BUTTON_SIZE_CLASSES[UiSize.Sm]).toBe(CONTROL_SIZE_CLASSES[UiSize.Sm])
+    expect(BUTTON_SIZE_CLASSES[UiSize.Sm]).toContain('min-h-11')
+    expect(BUTTON_SIZE_CLASSES[UiSize.Sm]).toContain('sm:min-h-9')
   })
 })

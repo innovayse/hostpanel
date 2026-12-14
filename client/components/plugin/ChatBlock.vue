@@ -50,7 +50,7 @@
           </UiStack>
         </UiScrollArea>
         <UiStack v-if="!following" :align="UiCrossAlign.Center" class="pointer-events-none absolute inset-x-0 bottom-2">
-          <UiButton :variant="UiButtonVariant.Secondary" :size="UiSize.Sm" class="pointer-events-auto animate-rise rounded-pill shadow-elevation-popover" data-testid="plugin-chat-jump" @click="jumpToLatest">
+          <UiButton :variant="UiButtonVariant.Secondary" :size="UiSize.Sm" class="pointer-events-auto animate-rise rounded-pill shadow-[var(--rd-shadow-3)]" data-testid="plugin-chat-jump" @click="jumpToLatest">
             <ArrowDown :size="14" class="mr-1" aria-hidden="true" />
             {{ $t('plugins.chatJumpToLatest') }}
           </UiButton>
@@ -70,7 +70,7 @@
           :data-testid="`plugin-chat-quick-${position}`"
           @click="pick(suggestion.text ?? suggestion.label)"
         >
-          <Sparkles :size="12" :stroke-width="2" class="text-primary-500" aria-hidden="true" />
+          <Sparkles :size="12" :stroke-width="2" class="text-rd-accent" aria-hidden="true" />
           {{ suggestion.label }}
         </UiSuggestionChip>
       </UiStack>

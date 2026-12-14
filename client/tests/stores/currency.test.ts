@@ -70,13 +70,13 @@ describe('useCurrencyStore.payerCode', () => {
     expect(store.payerCode).toBe('USD')
   })
 
-  it('falls through to the guest selection when the signed-in client has no currency set', () => {
+  it('uses the base currency, not the guest selection, for a signed-in client with no currency set', () => {
     signIn(null)
     const store = useCurrencyStore()
     store.currencies = CURRENCIES
     store.selectedCode = 'USD'
 
-    expect(store.payerCode).toBe('USD')
+    expect(store.payerCode).toBe('AMD')
   })
 })
 
@@ -91,10 +91,10 @@ describe('useCurrencyStore.isFixed and select', () => {
     expect(useCurrencyStore().isFixed).toBe(false)
   })
 
-  it('is not fixed for a signed-in client with no currency on record', () => {
+  it('is fixed for a signed-in client even with no currency on record, since the API ignores the selection', () => {
     signIn(null)
 
-    expect(useCurrencyStore().isFixed).toBe(false)
+    expect(useCurrencyStore().isFixed).toBe(true)
   })
 
   it('is fixed once the signed-in client has a currency on record', () => {

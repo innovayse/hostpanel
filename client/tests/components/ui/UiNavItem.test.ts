@@ -36,7 +36,7 @@ describe('UiNavItem', () => {
     const wrapper = mountWithKit(UiNavItem, { props: { active: true } })
 
     expect(wrapper.classes()).toContain('font-medium')
-    expect(wrapper.classes()).toContain('text-primary-700')
+    expect(wrapper.classes()).toContain('text-rd-accent')
   })
 
   it('greys out and disables a disabled entry', () => {
@@ -49,7 +49,7 @@ describe('UiNavItem', () => {
   it('draws the warning tone in yellow', () => {
     const wrapper = mountWithKit(UiNavItem, { props: { tone: UiNavTone.Warning } })
 
-    expect(wrapper.classes()).toContain('text-status-yellow')
+    expect(wrapper.classes()).toContain('text-rd-warn')
   })
 
   it('swaps the icon for a spinner while loading and disables the button', () => {

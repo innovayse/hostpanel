@@ -12,7 +12,7 @@
     <template #action>
       <NuxtLink
         :to="localePath(CLIENT_DOMAINS_PATH)"
-        class="group inline-flex items-center gap-1 text-[13px] font-semibold text-rd-accent"
+        class="group rd-card-action"
         data-testid="dashboard-domains-all"
       >
         {{ $t('client.dashboard.viewAll') }}
@@ -34,7 +34,7 @@
       :testid="`dashboard-domain-${domain.id}`"
     >
       <UiBlock as="span" class="flex min-w-0 items-center gap-3">
-        <UiBlock as="span" class="grid h-8 w-8 shrink-0 place-items-center rounded-[9px] bg-rd-accent-soft text-rd-accent transition-transform duration-200 group-hover:scale-110" aria-hidden="true">
+        <UiBlock as="span" class="grid h-10 w-10 shrink-0 place-items-center rounded-[9px] bg-rd-accent-soft text-rd-accent transition-transform duration-200 group-hover:scale-110" aria-hidden="true">
           <Globe :size="15" :stroke-width="2" />
         </UiBlock>
         <UiBlock as="span" class="min-w-0">

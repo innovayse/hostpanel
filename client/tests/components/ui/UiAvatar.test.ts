@@ -44,6 +44,6 @@ describe('UiAvatar', () => {
 
   it('maps the sizes to diameters', () => {
     expect(mountWithKit(UiAvatar).classes()).toContain('h-9')
-    expect(mountWithKit(UiAvatar, { props: { size: UiAvatarSize.Sm } }).classes()).toContain('h-6')
+    expect(mountWithKit(UiAvatar, { props: { size: UiAvatarSize.Sm } }).classes()).toContain('h-7')
   })
 })

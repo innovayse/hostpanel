@@ -193,7 +193,7 @@
             class="rd-card rd-gradient-border rd-rise relative overflow-hidden shadow-[var(--rd-shadow-3)]"
           >
             <UiText :as="UiTextTag.Span" size="inherit" tone="inherit" class="rd-eyebrow">{{ t('rdHome.contact.formEyebrow') }}</UiText>
-            <UiHeading :level="2" size="bare" class="mt-1 font-display text-2xl font-bold tracking-tight text-rd-text">
+            <UiHeading :level="2" size="bare" class="mt-1 font-display text-xl font-bold tracking-tight text-rd-text sm:text-2xl">
               {{ t('contact.form.title') }}
             </UiHeading>
             <UiText size="sm" tone="inherit" class="mb-6 mt-1 text-rd-muted">
@@ -266,7 +266,7 @@
               >
                 <UiText :as="UiTextTag.Span" size="sm" tone="muted">
                   {{ t('contact.form.consentPrefix') }}
-                  <UiLink tone="primary" :to="localePath(SITE_PRIVACY_PATH)" :underline="false" testid="contact-privacy-link">
+                  <UiLink tone="primary" :to="localePath(SITE_PRIVACY_PATH)" :underline="false" testid="contact-privacy-link" class="inline-flex min-h-11 items-center sm:min-h-0">
                     {{ t('contact.form.consentLink') }}
                   </UiLink>
                   {{ t('contact.form.consentSuffix') }}

@@ -1,10 +1,10 @@
 <template>
   <UiCard tone="bare" padding="none" class="rd-card rd-gradient-border rd-rise overflow-hidden shadow-[var(--rd-shadow-3)] lg:sticky lg:top-24" data-testid="pay-summary">
-    <UiBlock class="border-b border-[var(--rd-line)] px-6 py-5">
+    <UiBlock class="border-b border-[var(--rd-line)] px-4 py-4 sm:px-6 sm:py-5">
       <UiHeading :level="2" size="subsection" class="font-display tracking-tight">{{ $t('invoicePay.invoiceNum', { id: invoice.id }) }}</UiHeading>
     </UiBlock>
 
-    <UiStack gap="sm" class="px-6 pt-5">
+    <UiStack gap="sm" class="px-4 pt-4 sm:px-6 sm:pt-5">
       <UiStack direction="row" justify="between">
         <UiHeading :level="3" size="bare" class="rd-eyebrow">{{ $t('client.invoices.colDescription') }}</UiHeading>
         <UiHeading :level="3" size="bare" class="rd-eyebrow">{{ $t('client.invoices.colAmount') }}</UiHeading>
@@ -19,9 +19,9 @@
       <UiKeyValue :label="$t('invoicePay.paymentsToDate')" :value="money(received)" />
     </UiStack>
 
-    <UiBlock class="mt-5 bg-[var(--rd-surface-2)] px-6 py-5" data-testid="pay-balance-due">
+    <UiBlock class="mt-5 bg-[var(--rd-surface-2)] px-4 py-4 sm:px-6 sm:py-5" data-testid="pay-balance-due">
       <UiText :as="UiTextTag.Span" size="inherit" tone="inherit" class="rd-eyebrow">{{ $t('invoicePay.balanceDue') }}</UiText>
-      <UiBlock as="span" class="mt-1 block font-display text-3xl font-bold tabular-nums tracking-tight rd-grad-text">{{ money(outstanding) }}</UiBlock>
+      <UiBlock as="span" class="mt-1 block font-display text-xl sm:text-3xl font-bold tabular-nums tracking-tight rd-grad-text">{{ money(outstanding) }}</UiBlock>
     </UiBlock>
   </UiCard>
 </template>

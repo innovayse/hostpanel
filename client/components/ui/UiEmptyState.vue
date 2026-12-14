@@ -2,12 +2,12 @@
   <div class="flex flex-col items-center justify-center text-center py-12 px-4" data-testid="ui-empty-state">
     <div
       v-if="icon"
-      class="w-14 h-14 rounded-full bg-surface-inset flex items-center justify-center mb-4"
+      class="w-14 h-14 rounded-full bg-rd-surface-2 flex items-center justify-center mb-4"
     >
-      <component :is="icon" :size="26" :stroke-width="1.75" class="text-text-muted" />
+      <component :is="icon" :size="26" :stroke-width="1.75" class="text-rd-faint" />
     </div>
-    <h3 class="text-base font-semibold text-text-primary">{{ title }}</h3>
-    <p v-if="description" class="mt-1 max-w-sm text-sm text-text-muted">{{ description }}</p>
+    <h3 class="text-base font-semibold text-rd-text">{{ title }}</h3>
+    <p v-if="description" class="mt-1 max-w-sm text-sm text-rd-muted">{{ description }}</p>
     <div v-if="$slots.default" class="mt-5">
       <slot />
     </div>

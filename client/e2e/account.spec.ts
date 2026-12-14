@@ -16,7 +16,7 @@ test.beforeEach(async ({ context, request, baseURL }) => {
 })
 
 test('editing the first name saves it and the summary shows the new name', async ({ page, request }) => {
-  await page.goto('/client/account')
+  await page.goto('/account')
   await waitForHydration(page)
   await expect(page.getByTestId('account-full-name')).toContainText(CLIENT.firstName)
 
@@ -35,7 +35,7 @@ test('editing the first name saves it and the summary shows the new name', async
 test('an unreadable profile shows the failure state, not an editable empty form', async ({ page, request }) => {
   await scriptStub(request, { method: HttpMethod.Get, path: '/api/clients/me', status: 503, code: 'SERVICE_UNAVAILABLE', detail: 'E2E: the service is unavailable.' })
 
-  await page.goto('/client/account')
+  await page.goto('/account')
   await waitForHydration(page)
 
   await expect(page.getByTestId('account-profile-failed')).toBeVisible()

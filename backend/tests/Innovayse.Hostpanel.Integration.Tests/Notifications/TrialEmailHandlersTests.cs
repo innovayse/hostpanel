@@ -40,7 +40,7 @@ public sealed class TrialEmailHandlersTests(IntegrationTestFactory factory) : IC
 
         var mail = Assert.Single(sender.Sent);
         Assert.Equal(email, mail.To);
-        mail.Body.Should().Contain("Trial Starter").And.Contain("2026-12-05").And.Contain($"/client/services/{serviceId}");
+        mail.Body.Should().Contain("Trial Starter").And.Contain("2026-12-05").And.Contain($"/services/{serviceId}");
         mail.Subject.Should().Contain("3");
     }
 
@@ -54,7 +54,7 @@ public sealed class TrialEmailHandlersTests(IntegrationTestFactory factory) : IC
 
         var mail = Assert.Single(sender.Sent);
         Assert.Equal(email, mail.To);
-        mail.Body.Should().Contain("Trial Starter").And.Contain("2026-12-08").And.Contain($"/client/services/{serviceId}");
+        mail.Body.Should().Contain("Trial Starter").And.Contain("2026-12-08").And.Contain($"/services/{serviceId}");
     }
 
     /// <summary>The ended event mails that the trial is over, with the service link.</summary>
@@ -66,7 +66,7 @@ public sealed class TrialEmailHandlersTests(IntegrationTestFactory factory) : IC
 
         var mail = Assert.Single(sender.Sent);
         Assert.Equal(email, mail.To);
-        mail.Body.Should().Contain("Trial Starter").And.Contain("2026-12-05").And.Contain($"/client/services/{serviceId}");
+        mail.Body.Should().Contain("Trial Starter").And.Contain("2026-12-05").And.Contain($"/services/{serviceId}");
     }
 
     /// <summary>A real client whose brief carries no address gets nothing, for each of the three events.</summary>

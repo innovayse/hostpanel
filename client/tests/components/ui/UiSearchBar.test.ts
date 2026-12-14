@@ -53,8 +53,8 @@ describe('SearchBar', () => {
     const height = (wrapper: typeof large, id: string): string | undefined =>
       wrapper.find(`[data-testid="${id}"]`).classes().find(c => c.startsWith('min-h-'))
 
-    expect(height(large, 'search-bar-input')).toBe('min-h-14')
-    expect(height(large, 'search-bar-submit')).toBe('min-h-14')
+    expect(height(large, 'search-bar-input')).toBe('min-h-11')
+    expect(height(large, 'search-bar-submit')).toBe('min-h-11')
     expect(height(medium, 'search-bar-input')).toBe('min-h-11')
     expect(height(medium, 'search-bar-submit')).toBe('min-h-11')
   })

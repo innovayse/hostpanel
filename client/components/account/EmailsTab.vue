@@ -32,8 +32,8 @@
       </template>
       <UiTableBody>
         <UiTableRow v-for="email in paged" :key="email.id" :to="localePath(clientEmailPath(email.id))" :data-testid="`account-email-${email.id}`">
-          <UiTableTd class="text-text-muted whitespace-nowrap text-sm">{{ formatDateTime(email.sentAt) }}</UiTableTd>
-          <UiTableTd class="text-text-primary font-medium">{{ email.subject }}</UiTableTd>
+          <UiTableTd phone="field" class="text-rd-muted whitespace-nowrap text-sm">{{ formatDateTime(email.sentAt) }}</UiTableTd>
+          <UiTableTd phone="title" class="text-rd-text font-medium">{{ email.subject }}</UiTableTd>
           <UiTableTd align="right">
             <UiButton data-testid="emails-view" size="sm" variant="subtle" :to="clientEmailPath(email.id)">
               {{ $t('common.view') }}

@@ -8,7 +8,7 @@
     <UiBadge v-if="badge" variant="primary" rounded class="px-4 py-1.5 mb-4" data-testid="section-header-badge">
       {{ badge }}
     </UiBadge>
-    <UiHeading :level="2" class="text-3xl md:text-5xl mb-4" data-testid="section-header-title">
+    <UiHeading :level="2" class="text-xl break-words sm:text-3xl md:text-5xl mb-4" data-testid="section-header-title">
       <slot name="title">{{ title }}</slot>
     </UiHeading>
     <UiText v-if="subtitle" tone="muted" size="lg" class="max-w-[75ch] mx-auto" data-testid="section-header-subtitle">

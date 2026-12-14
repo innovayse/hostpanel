@@ -6,7 +6,7 @@
       :lead="t('nova.guarantees.lead')"
     />
 
-    <UiBalancedGrid :as="UiGridTag.Ul" :count="items.length" class="mt-10" data-testid="nova-guarantees-grid">
+    <UiBalancedGrid :as="UiGridTag.Ul" :count="items.length" class="mt-6 sm:mt-10" data-testid="nova-guarantees-grid">
       <UiStack v-for="item in items" :key="item.key" :as="UiStackTag.Li" gap="none" class="h-full" :data-testid="`nova-guarantee-${item.key}`">
         <UiCard padding="lg" class="flex h-full flex-col !border-nova-border !bg-nova-bg">
           <UiIconTile :icon="GUARANTEE_CARDS[item.key].icon" size="lg" tone="nova" />

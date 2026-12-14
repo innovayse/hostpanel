@@ -2,13 +2,13 @@
   <UiStack gap="sm" class="plugin-table" data-testid="plugin-table">
     <UiStack v-if="block.title" direction="row" gap="sm" align="center">
       <UiHeading :level="3" size="subsection">{{ block.title }}</UiHeading>
-      <UiBlock v-if="!loading && !error && rows.length" as="span" class="inline-flex h-5 min-w-5 items-center justify-center rounded-pill bg-primary-500/10 px-1.5 text-xs font-semibold tabular-nums text-text-accent" data-testid="plugin-table-count">{{ rows.length }}</UiBlock>
+      <UiBlock v-if="!loading && !error && rows.length" as="span" class="inline-flex h-5 min-w-5 items-center justify-center rounded-pill bg-rd-accent/10 px-1.5 text-xs font-semibold tabular-nums text-rd-accent" data-testid="plugin-table-count">{{ rows.length }}</UiBlock>
     </UiStack>
     <UiAlert v-if="!loading && error" :variant="UiAlertVariant.Error" :live="false">
       <UiText :as="UiTextTag.Span" size="sm" data-testid="plugin-table-error">{{ error }}</UiText>
     </UiAlert>
     <UiStack v-else-if="showCards" gap="sm" data-testid="plugin-table-cards">
-      <UiCard v-for="row in visibleRows" :key="row.key" padding="sm" class="plugin-table-card transition duration-base ease-out hover:-translate-y-0.5 hover:border-primary-500/40 hover:shadow-elevation-hover" data-testid="plugin-table-card">
+      <UiCard v-for="row in visibleRows" :key="row.key" padding="sm" class="plugin-table-card transition duration-base ease-out hover:-translate-y-0.5 hover:border-rd-accent/40 hover:shadow-[var(--rd-shadow-2)]" data-testid="plugin-table-card">
         <UiStack direction="row" gap="sm" align="center" wrap>
           <template v-for="cell in row.cells" :key="cell.key">
             <UiBadge v-if="cell.badge" size="sm">{{ cell.text }}</UiBadge>

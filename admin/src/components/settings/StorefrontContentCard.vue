@@ -175,6 +175,24 @@ const FIELDS: StorefrontField[] = [
     hintKey: 'settings.storefrontContent.legalRegistrationNumber.hint',
     draft: useSettingDraft(settings, SettingKey.LegalRegistrationNumber),
   },
+  {
+    group: StorefrontGroup.Company,
+    key: SettingKey.LegalAddress,
+    env: SettingEnv[SettingKey.LegalAddress],
+    testid: 'legal-address',
+    labelKey: 'settings.storefrontContent.legalAddress.label',
+    hintKey: 'settings.storefrontContent.legalAddress.hint',
+    draft: useSettingDraft(settings, SettingKey.LegalAddress),
+  },
+  {
+    group: StorefrontGroup.Company,
+    key: SettingKey.PaymentCardMarks,
+    env: SettingEnv[SettingKey.PaymentCardMarks],
+    testid: 'payment-card-marks',
+    labelKey: 'settings.storefrontContent.paymentCardMarks.label',
+    hintKey: 'settings.storefrontContent.paymentCardMarks.hint',
+    draft: useSettingDraft(settings, SettingKey.PaymentCardMarks),
+  },
 ]
 
 /** The contact channel list: a JSON text edited entry by entry, so it has its own field. */

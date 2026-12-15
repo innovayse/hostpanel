@@ -1,5 +1,6 @@
 <template>
-  <!-- The marks sit on a light panel with clear space around each, as the schemes' artwork rules ask, on any page colour. -->
+  <!-- The marks sit on a light panel with clear space around each, as the schemes' artwork rules ask, on any page colour.
+       Each is fitted into the same box: at one height a wide wordmark would be more than twice the size of a compact symbol. -->
   <ul
     v-if="shown.length"
     ref="list"
@@ -7,11 +8,11 @@
     :aria-label="$t('legal.paymentMarks')"
     :data-testid="testid"
   >
-    <li v-for="mark in shown" :key="mark" class="flex h-7 items-center px-1">
+    <li v-for="mark in shown" :key="mark" class="flex items-center px-1">
       <img
         :src="paymentCardMarkSrc(mark)"
         :alt="PAYMENT_CARD_MARK_LABELS[mark]"
-        class="h-6 w-auto"
+        class="h-5 w-12 object-contain"
         loading="lazy"
         :data-mark="mark"
         :data-testid="`${testid}-${mark}`"

@@ -61,13 +61,15 @@ describe('formatCurrency', () => {
     // Only reachable once the BFF forwards `ClientDto.Currency`; the presentation half is
     // ready for it. The placement is `Intl`'s call, not a table in this file, which is the
     // point of delegating rather than concatenating a symbol.
-    expect(formatCurrency('9.99', { code: 'USD', locale: 'en' })).toBe('$9.99')
+    expect(formatCurrency('9.99', { code: 'USD', locale: 'en' })).toBe('$9.99\u00a0USD')
 
     // The same code renders differently per locale, and that is `Intl` doing its job: an
     // English reader gets the unambiguous `AMD`, an Armenian reader the native `֏`. A
     // hand-rolled prefix table cannot express that, which is the argument for delegating.
     expect(formatCurrency(PRODUCTION_AMOUNT, { code: 'AMD', locale: 'en' })).toContain('AMD')
-    expect(formatCurrency(PRODUCTION_AMOUNT, { code: 'AMD', locale: 'hy' })).toContain('֏')
+    expect(formatCurrency(PRODUCTION_AMOUNT, { code: 'AMD', locale: 'hy' })).toMatch(/֏.*AMD$/)
+    // `Intl` already prints the code there, so it is not added a second time.
+    expect(formatCurrency(PRODUCTION_AMOUNT, { code: 'AMD', locale: 'en' }).split('AMD')).toHaveLength(2)
     expect(digitsOf(formatCurrency(PRODUCTION_AMOUNT, { code: 'AMD', locale: 'en' })))
       .toBe('2400000')
   })

@@ -165,7 +165,7 @@
                       <UiText :as="UiTextTag.Span" size="inherit" tone="inherit" weight="bold" class="font-display text-[44px] leading-none tracking-tight text-rd-text" :class="{ 'rd-grad-text': isFeatured(plan) }" data-testid="classic-hosting-price">
                         <UiCountUp :value="planPrice(plan, selectedCycle) ?? 0" :format="formatAmount" :duration="650" />
                       </UiText>
-                      <UiText v-if="payerCurrency.suffix" :as="UiTextTag.Span" size="inherit" tone="inherit" weight="semibold" class="text-lg ml-1 text-rd-muted">{{ payerCurrency.suffix }}</UiText>
+                      <UiText v-if="activeCurrencySuffix" :as="UiTextTag.Span" size="inherit" tone="inherit" weight="semibold" class="text-lg ml-1 text-rd-muted">{{ activeCurrencySuffix }}</UiText>
                       <UiText :as="UiTextTag.Span" size="xs" tone="inherit" weight="medium" class="ml-1 uppercase tracking-wider text-rd-faint">/ {{ cycleLabel(selectedCycle) }}</UiText>
                     </UiStack>
                     <Transition enter-active-class="rd-pop" mode="out-in">
@@ -280,7 +280,7 @@
                       <UiText size="inherit" :as="UiTextTag.Span" tone="inherit" weight="bold" class="text-xl tabular-nums sm:text-5xl leading-none text-rd-text">
                         {{ formatAmount(planPrice(agencyPlan, selectedCycle)) }}
                       </UiText>
-                      <UiText v-if="payerCurrency.suffix" size="inherit" :as="UiTextTag.Span" tone="inherit" weight="semibold" class="text-2xl ml-2 text-rd-muted">{{ payerCurrency.suffix }}</UiText>
+                      <UiText v-if="activeCurrencySuffix" size="inherit" :as="UiTextTag.Span" tone="inherit" weight="semibold" class="text-2xl ml-2 text-rd-muted">{{ activeCurrencySuffix }}</UiText>
                     </UiStack>
                     <UiText size="xs" tone="inherit" weight="medium" class="mt-2 uppercase tracking-wider text-rd-muted">/ {{ cycleLabel(selectedCycle) }}</UiText>
                   </UiStack>
@@ -398,6 +398,7 @@ import { useCurrencyStore } from '~/stores/currency'
 import { useCatalogStore } from '~/stores/catalog'
 import { HOSTING_GROUP_ID } from '~/constants/catalogGroup'
 import { PRICING_CYCLES, PRICING_CYCLE_I18N_KEY, PRICING_CYCLE_MONTHS } from '~/constants/pricingCycle'
+import { withCurrencyCode } from '~/utils/currencyCode'
 import { formatMoney, formatMoneyDigits } from '~/utils/formatMoney'
 import { cycleAmount, pricedCycles } from '~/utils/productFamilies'
 import { parseDescription } from '~/utils/catalogGroups'
@@ -457,6 +458,9 @@ const payerCurrency = computed(() => currencyStore.moneyCurrencyFor(currencyStor
 
 /** Currency symbol shown before an amount, when the currency puts it there. */
 const activeCurrencyPrefix = computed(() => payerCurrency.value.prefix ?? '')
+
+/** What follows the digits of the large price: the currency's suffix and its code. */
+const activeCurrencySuffix = computed(() => withCurrencyCode(payerCurrency.value.suffix ?? '', payerCurrency.value.code).trim())
 
 /** Filter that picks the hosting group out of the catalogue. */
 const hostingFilter = { gid: HOSTING_GROUP_ID }

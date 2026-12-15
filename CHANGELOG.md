@@ -7,6 +7,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.14.5] - 2026-12-15
+
+Upgrade notes, read before upgrading:
+
+- No database migration and no configuration change.
+- Prices are longer by the currency code. If a currency's prefix or suffix in Settings, Currencies already is the code, nothing is repeated.
+
+### Changed
+
+- Client portal: every amount shows its ISO currency code after the symbol (`$2.99 USD`, `1,078 ֏ AMD`), in the storefront, cart, checkout, invoices, credit, services, domains and plugin pages. An amount whose configured prefix or suffix already is the code does not repeat it.
+- Checkout: the line before the pay button no longer names the payment processor. It states the total and how it is paid: by card on the bank's secure payment page when the operator lists card marks, on a secure payment page when not, or by bank transfer.
+
 ## [0.14.4] - 2026-12-15
 
 Upgrade notes, read before upgrading:

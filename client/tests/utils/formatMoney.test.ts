@@ -8,15 +8,15 @@ import { describe, expect, it } from 'vitest'
 import { formatMoney, formatMoneyDigits } from '~/utils/formatMoney'
 
 describe('formatMoney', () => {
-  it('formats USD with two decimal places and the prefix', () => {
-    expect(formatMoney(2.99, { code: 'USD', prefix: '$', suffix: '', decimals: 2 })).toBe('$2.99')
+  it('formats USD with two decimal places, the prefix and the code', () => {
+    expect(formatMoney(2.99, { code: 'USD', prefix: '$', suffix: '', decimals: 2 })).toBe('$2.99\u00a0USD')
   })
 
-  it('formats AMD with no decimal places and the suffix', () => {
+  it('formats AMD with no decimal places, the suffix and the code', () => {
     const formatted = formatMoney(1200, { code: 'AMD', prefix: '', suffix: ' ֏', decimals: 0 })
-    // Grouping separator varies by ICU build; assert digits and suffix, not the exact separator.
+    // Grouping separator varies by ICU build; assert digits, suffix and code, not the exact separator.
     expect(formatted.replace(/[^0-9]/g, '')).toBe('1200')
-    expect(formatted.endsWith(' ֏')).toBe(true)
+    expect(formatted.endsWith(' ֏\u00a0AMD')).toBe(true)
     expect(formatted).not.toContain('.')
   })
 

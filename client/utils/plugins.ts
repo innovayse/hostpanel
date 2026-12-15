@@ -14,6 +14,7 @@ import { PluginSelectionEvent } from '~/types/pluginselectionevent'
 import { PLUGIN_FRAME_REVISION_PARAM, PLUGIN_FRAME_TIMING } from '~/constants/pluginFrames'
 import type { Component } from 'vue'
 import { AppWindow, BarChart3, Bot, Boxes, Cloud, Globe, LayoutGrid, Mail, MessageSquare, Puzzle, Rocket, Settings, Shield, Sparkles } from 'lucide-vue-next'
+import { withCurrencyCode } from '~/utils/currencyCode'
 import { formatDateTime } from '~/utils/formatDate'
 import { clientPluginPagePath } from '~/constants/clientRoutes'
 import type { PluginMenuItem } from '~/types/pluginmenuitem'
@@ -786,7 +787,7 @@ export const formatPluginValue = (value: unknown, format: PluginValueFormat | un
   }
   if (format === PluginValueFormat.Money && isMoney(value)) {
     try {
-      return new Intl.NumberFormat(locale, { style: 'currency', currency: value.currency }).format(value.amount)
+      return withCurrencyCode(new Intl.NumberFormat(locale, { style: 'currency', currency: value.currency }).format(value.amount), value.currency)
     } catch {
       return `${value.amount} ${value.currency}`
     }

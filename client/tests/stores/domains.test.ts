@@ -283,8 +283,8 @@ describe('useDomainsStore storefront lookup', () => {
   it('turns the price table into rows with dotted extensions and one-year prices', () => {
     const store = withPricing()
 
-    expect(store.priceRows[0]).toMatchObject({ tld: '.com', register: '12.50', renew: '12.50', transfer: '12.50', registerAmount: 12.5, transferAmount: 12.5, sellCurrency: 'USD' })
-    expect(store.priceRows[1]).toMatchObject({ tld: '.net', renew: '11.00' })
+    expect(store.priceRows[0]).toMatchObject({ tld: '.com', register: '12.50\u00a0USD', renew: '12.50\u00a0USD', transfer: '12.50\u00a0USD', registerAmount: 12.5, transferAmount: 12.5, sellCurrency: 'USD' })
+    expect(store.priceRows[1]).toMatchObject({ tld: '.net', renew: '11.00\u00a0USD' })
     expect(store.currencyCode).toBe('USD')
   })
 
@@ -313,7 +313,7 @@ describe('useDomainsStore storefront lookup', () => {
     await store.searchOfferedTlds('My Site.xyz')
 
     expect(store.lookupResults).toEqual([
-      { name: 'my-site.com', price: '12.50', status: 'available' },
+      { name: 'my-site.com', price: '12.50\u00a0USD', status: 'available' },
       { name: 'my-site.net', price: EMPTY_AMOUNT, status: 'unknown' },
       { name: 'my-site.org', price: EMPTY_AMOUNT, status: 'taken' },
       { name: 'my-site.io', price: EMPTY_AMOUNT, status: 'taken' }

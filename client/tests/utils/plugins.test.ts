@@ -332,7 +332,7 @@ describe('formatPluginValue', () => {
   })
 
   it('formats money in the reader\'s locale and a date with the host formatter', () => {
-    expect(formatPluginValue({ amount: 12.5, currency: 'USD' }, PluginValueFormat.Money, 'en')).toBe('$12.50')
+    expect(formatPluginValue({ amount: 12.5, currency: 'USD' }, PluginValueFormat.Money, 'en')).toBe('$12.50\u00a0USD')
     expect(formatPluginValue('2026-10-30T12:00:00Z', PluginValueFormat.DateTime, 'en')).toMatch(/2026/)
   })
 })

@@ -119,7 +119,7 @@ describe('CartDrawer', () => {
     cart.bundle = { id: 7, name: 'Starter pack', discountType: BundleDiscountType.Percentage, discountAmount: 10, discountCurrency: null }
     await nextTick()
 
-    expect(wrapper.find('[data-testid="bundle-summary-amount"]').text()).toBe('-$10.00')
+    expect(wrapper.find('[data-testid="bundle-summary-amount"]').text()).toBe('-$10.00\u00a0USD')
     expect(wrapper.find('[data-testid="cart-drawer-total"]').text()).toContain('90.00')
   })
 

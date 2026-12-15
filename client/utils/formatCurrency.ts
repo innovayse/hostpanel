@@ -37,6 +37,7 @@
  */
 
 import type { AppWithI18n } from '~/types/appwithi18n'
+import { withCurrencyCode } from '~/utils/currencyCode'
 
 /**
  * What an amount renders as when there is no number to render.
@@ -121,7 +122,8 @@ const toNumber = (amount: string | number | null | undefined): number | null => 
  * Three outcomes, in order of how much the API told us:
  *
  * - An ISO 4217 `code`: `Intl` places the symbol and picks the minor-unit count itself, so
- *   `AMD` renders with no decimals and `USD` with two, in the right position for the locale.
+ *   `AMD` renders with no decimals and `USD` with two, in the right position for the locale. The code
+ *   follows the amount (`$2.99 USD`).
  * - A `prefix` and/or `suffix` and no code: the operator's own symbols wrap a grouped number.
  * - Neither: a grouped number with two decimals and **no symbol**. This is the honest answer
  *   and currently the production one; see the module note for why guessing is worse.
@@ -144,8 +146,9 @@ export const formatCurrency = (
 
   if (code && ISO_4217.test(code)) {
     try {
-      return new Intl.NumberFormat(locale, { style: 'currency', currency: code.toUpperCase() })
+      const text = new Intl.NumberFormat(locale, { style: 'currency', currency: code.toUpperCase() })
         .format(value)
+      return withCurrencyCode(text, code)
     }
     catch {
       // `Intl` accepts any three-letter code and only throws on a malformed one, which the

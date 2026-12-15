@@ -188,9 +188,9 @@ value shows the default (English) one. The card schemes you accept
 (`portal.payments.card_marks`, comma-separated: `visa`, `mastercard`, `amex`, `discover`, `jcb`, `unionpay`, `mir`,
 `arca`) are shown on a light panel in the footer and beside the checkout pay button. The Visa, Mastercard and ArCa
 marks ship with the storefront; place the official artwork of any other scheme, from its brand centre, at `client/public/img/payments/<name>.svg` (or the same path on your proxy);
-a mark whose file is missing is not shown. Before the pay button, checkout states the total, its currency code and
-the payment provider that charges it (the gateway's display name), converted when the gateway charges another
-currency, with a link to the privacy policy's card data section. The built-in privacy policy has that section;
+a mark whose file is missing is not shown. Before the pay button, checkout states the total with its currency code,
+converted when the gateway charges another currency, and how it is paid, without naming the gateway: by card on the
+bank's secure payment page when card marks are set, on a secure payment page when none are, or by bank transfer. A link to the privacy policy's card data section follows. The built-in privacy policy has that section;
 in your own text, end the matching heading with `{#card-data}` (`## Payment card data {#card-data}`), and any
 `## ` heading can carry such an anchor to be linked as `#legal-section-<name>`.
 

@@ -55,7 +55,10 @@
     "saveForRenewals": "Enregistrer ce moyen de paiement pour les renouvellements automatiques",
     "saveForRenewalsAgreement": "J'accepte que le moyen de paiement que je saisis pour ce paiement soit enregistré auprès du prestataire de paiement et débité automatiquement pour mes factures de renouvellement, jusqu'à ce que je retire cette autorisation. Je ne le saisis qu'une seule fois, maintenant. Je peux le supprimer à tout moment dans « Moyens de paiement enregistrés » de mon compte.",
     "chargeNotice": {
-      "charged": "Total : {amount} ({currency}), débité en {currency} par {provider}.",
+      "total": "Total : {amount}.",
+      "card": "Le paiement se fait par carte sur la page de paiement sécurisée de la banque.",
+      "online": "Le paiement se fait sur une page de paiement sécurisée.",
+      "bankTransfer": "Le paiement se fait par virement bancaire.",
       "cardData": "Comment nous traitons vos données de carte"
     },
     "conversion": {

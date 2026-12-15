@@ -106,7 +106,7 @@ describe('ClassicCheckout', () => {
     const summary = wrapper.find('[data-testid="checkout-summary"]')
     expect(summary.findAll('[data-testid="checkout-item"]')).toHaveLength(2)
     expect(summary.text()).toContain('$5.00')
-    expect(wrapper.find('[data-testid="checkout-total"]').text()).toBe('$12.00')
+    expect(wrapper.find('[data-testid="checkout-total"]').text()).toBe('$12.00\u00a0USD')
   })
 
   it('warns about lines left in another currency and leaves them out', async () => {

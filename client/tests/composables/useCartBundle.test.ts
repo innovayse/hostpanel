@@ -40,6 +40,6 @@ describe('useCartBundle', () => {
 
     expect(bundleName.value).toBe('Starter pack')
     expect(bundleOffer.value).toBe('bundles.discount.percentage')
-    expect(bundleDiscount.value).toBe('$5.00')
+    expect(bundleDiscount.value).toBe('$5.00\u00a0USD')
   })
 })

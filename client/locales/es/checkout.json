@@ -55,7 +55,10 @@
     "saveForRenewals": "Guardar este método de pago para renovaciones automáticas",
     "saveForRenewalsAgreement": "Acepto que el método de pago que introduzco para este pago se guarde con el proveedor de pagos y se cargue automáticamente en mis facturas de renovación hasta que retire este permiso. Lo introduzco una sola vez, ahora. Puedo eliminarlo en cualquier momento en Métodos de pago guardados, dentro de mi cuenta.",
     "chargeNotice": {
-      "charged": "Total: {amount} ({currency}), cobrado en {currency} por {provider}.",
+      "total": "Total: {amount}.",
+      "card": "El pago se realiza con tarjeta en la página de pago segura del banco.",
+      "online": "El pago se realiza en una página de pago segura.",
+      "bankTransfer": "El pago se realiza por transferencia bancaria.",
       "cardData": "Cómo tratamos los datos de tu tarjeta"
     },
     "conversion": {

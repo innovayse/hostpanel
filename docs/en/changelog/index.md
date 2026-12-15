@@ -2,6 +2,16 @@
 
 What changed in each release, in short. The full list, with every fix, is in [CHANGELOG.md](https://github.com/innovayse/hostpanel/blob/main/CHANGELOG.md) and the [GitHub releases](https://github.com/innovayse/hostpanel/releases).
 
+## 0.14.7 (2026-12-15) {#v0-14-7}
+
+**Fixed**
+
+- Guests at checkout see the payment methods of the currency they chose. Before, the list was for the base currency, so a gateway that charges only another currency was missing.
+
+**Upgrade notes**
+
+- No database migration and no configuration change.
+
 ## 0.14.6 (2026-12-15) {#v0-14-6}
 
 **Fixed**

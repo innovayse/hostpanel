@@ -156,8 +156,12 @@ export const useCheckoutPage = async () => {
     }
   }
 
-  /** Whether the payment-method list is still loading. */
-  const { pending: methodsPending } = await useAsyncData('checkout:payment-methods', () => checkout.loadPaymentMethods())
+  /**
+   * Whether the payment-method list is still loading. The list follows the payer's currency: a guest's choice is
+   * restored only in the browser, after the server listed the methods of the base currency, and may change here.
+   */
+  const { pending: methodsPending } = await useAsyncData(
+    'checkout:payment-methods', () => checkout.loadPaymentMethods(), { watch: [() => currencyStore.payerCode] })
 
   /** The chosen payment method's row; null before one is chosen. */
   const chosenMethod = computed(() => paymentMethods.value.find(method => method.module === selectedMethod.value) ?? null)

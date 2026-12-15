@@ -54,8 +54,8 @@ export const useBillingApi = () => {
    * Note the path: this is under `/api/portal/order`, not `/api/portal/client`, because the
    * list is the same whether or not anybody is signed in.
    *
-   * @param scope - What is being paid for (the cart's products or an invoice), so a gateway the product groups do not
-   * allow is left out; omitted lists every gateway on offer.
+   * @param scope - What is being paid for (the cart's products or an invoice) and in which currency, so a gateway the
+   * product groups do not allow or that cannot charge the currency is left out; omitted lists every gateway on offer.
    * @returns Every gateway the order can be paid through.
    * @throws Whatever `apiFetch` throws, among them the `PAYMENT_NO_COMMON_METHOD` refusal when the groups share no method.
    */
@@ -64,6 +64,7 @@ export const useBillingApi = () => {
       query: {
         productIds: scope.productIds?.length ? scope.productIds.join(',') : undefined,
         invoiceId: scope.invoiceId,
+        currency: scope.currency,
       },
     })
 

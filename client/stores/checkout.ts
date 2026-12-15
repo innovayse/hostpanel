@@ -60,6 +60,9 @@ export const useCheckoutStore = defineStore('checkout', () => {
   /** Whether the gateway list is being read. */
   const methodsLoading = ref(false)
 
+  /** Number of the latest gateway read; an earlier one that answers later is for a currency no longer chosen and is dropped. */
+  let methodsRead = 0
+
   /** The gateway module the payer picked; defaults to the first one offered. */
   const selectedMethod = ref('')
 
@@ -193,27 +196,39 @@ export const useCheckoutStore = defineStore('checkout', () => {
   }
 
   /**
-   * Reads the gateways the cart may be paid through and preselects the first one. The cart's products go with the
-   * request, because their product groups may allow only some gateways; a cart whose groups share none leaves the list
-   * empty with the sentence in {@link error}.
+   * Reads the gateways the cart may be paid through and keeps the payer's choice while it is still offered, else
+   * preselects the first one. The cart's products go with the request, because their product groups may allow only
+   * some gateways, and so does the payer's currency, because a gateway may charge only some currencies and the API
+   * does not know which one a guest chose. A cart whose groups share none leaves the list empty with the sentence in
+   * {@link error}.
    *
    * @returns Nothing; a failure leaves the list empty and {@link error} holding the sentence.
    */
   const loadPaymentMethods = async (): Promise<void> => {
+    const read = ++methodsRead
     methodsLoading.value = true
     try {
-      paymentMethods.value = await billing.fetchGatewayMethods({
+      const methods = await billing.fetchGatewayMethods({
         productIds: cart.itemsInCurrency(currencyStore.payerCode).map(i => i.pid),
+        currency: currencyStore.payerCode ?? undefined,
       })
-      const first = paymentMethods.value[0]
-      if (first && !selectedMethod.value) {
-        selectedMethod.value = first.module
+      if (read !== methodsRead) {
+        return
+      }
+      paymentMethods.value = methods
+      if (!methods.some(method => method.module === selectedMethod.value)) {
+        selectedMethod.value = methods[0]?.module ?? ''
       }
     } catch (e: unknown) {
+      if (read !== methodsRead) {
+        return
+      }
       paymentMethods.value = []
       error.value = apiErrorMessage(e)
     } finally {
-      methodsLoading.value = false
+      if (read === methodsRead) {
+        methodsLoading.value = false
+      }
     }
   }
 

@@ -169,6 +169,19 @@ afterEach(async () => {
 })
 
 describe('useCheckoutPage', () => {
+  it('reads the payment methods again when the guest changes the currency', async () => {
+    await preloadCurrencies()
+    offer([HOSTED_GATEWAY])
+    await runInPage()
+
+    useCurrencyStore().select('EUR')
+
+    await waitUntil(() => expect(requestsTo(stub.requests, BillingEndpoint.OrderPaymentMethods).map(r => r.url)).toEqual([
+      `${BillingEndpoint.OrderPaymentMethods}?currency=USD`,
+      `${BillingEndpoint.OrderPaymentMethods}?currency=EUR`,
+    ]))
+  })
+
   it('offers the currencies as select options and the signed-in e-mail', async () => {
     signIn(makeClientUser({ email: 'ann@acme.test' }))
     window.localStorage.setItem(CART_STORAGE_KEY, JSON.stringify([HOSTING]))

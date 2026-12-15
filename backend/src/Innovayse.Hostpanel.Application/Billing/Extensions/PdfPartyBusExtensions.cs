@@ -22,9 +22,9 @@ public static class PdfPartyBusExtensions
     /// <summary>The shade step the accent falls back to when the brand colour is too light to read on white.</summary>
     private const int AccentFallbackStep = 700;
 
-    /// <summary>Reads the seller from the portal settings, the address in the language of the document.</summary>
+    /// <summary>Reads the seller from the portal settings, the company name and the address in the language of the document.</summary>
     /// <param name="bus">The message bus the settings are asked for over.</param>
-    /// <param name="labels">The words of the document, which name the language the localized address is read in.</param>
+    /// <param name="labels">The words of the document, which name the language the localized name and address are read in.</param>
     /// <param name="ct">Cancellation token.</param>
     /// <returns>
     /// The seller party, the logo setting and the accent colour. The name is the company name, else the site name, else the
@@ -36,10 +36,12 @@ public static class PdfPartyBusExtensions
         ArgumentNullException.ThrowIfNull(labels);
 
         var localizedAddressKey = PortalSettingKeys.ForLanguage(PortalSettingKeys.ContactAddress, labels.Language);
+        var localizedNameKey = PortalSettingKeys.ForLanguage(PortalSettingKeys.LegalCompanyName, labels.Language);
         List<string> keys =
         [
             PortalSettingKeys.SiteName,
             PortalSettingKeys.LegalCompanyName,
+            localizedNameKey,
             PortalSettingKeys.ContactAddress,
             localizedAddressKey,
             PortalSettingKeys.LegalTaxId,
@@ -55,7 +57,7 @@ public static class PdfPartyBusExtensions
             .ToDictionary(s => s.Key, s => s.Value!.Trim(), StringComparer.Ordinal);
         string Setting(string key) => settings.GetValueOrDefault(key) ?? string.Empty;
 
-        // A language with no address of its own prints the default one, as the storefront does.
+        // A language with no name or address of its own prints the default one, as the storefront does.
         var address = Setting(localizedAddressKey).Length > 0 ? Setting(localizedAddressKey) : Setting(PortalSettingKeys.ContactAddress);
         var lines = address
             .ReplaceLineEndings("\n")
@@ -66,7 +68,7 @@ public static class PdfPartyBusExtensions
         AddLabelled(lines, null, Setting(PortalSettingKeys.ContactEmail));
         AddLabelled(lines, null, Setting(PortalSettingKeys.ContactPhone));
 
-        var name = new[] { Setting(PortalSettingKeys.LegalCompanyName), Setting(PortalSettingKeys.SiteName) }
+        var name = new[] { Setting(localizedNameKey), Setting(PortalSettingKeys.LegalCompanyName), Setting(PortalSettingKeys.SiteName) }
             .FirstOrDefault(n => n.Length > 0) ?? EmailBranding.DefaultSiteName;
         var logo = Setting(PortalSettingKeys.Logo);
         return new InvoicePdfSeller(new InvoicePdfParty(name, lines), logo.Length > 0 ? logo : null, AccentOf(Setting(PortalSettingKeys.BrandPrimary)));

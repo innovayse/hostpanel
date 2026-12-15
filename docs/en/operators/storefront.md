@@ -182,7 +182,9 @@ nothing changes until you write one. The built-in "last updated" date is not sho
 
 **Company details, card marks and the checkout disclosure.** Every footer ends with one legal line: © year, the
 registered company name (`portal.legal.company_name`, else the site name), the tax identifier (`portal.legal.tax_id`)
-and the registered address (`portal.legal.address`), each shown only when set. The card schemes you accept
+and the registered address (`portal.legal.address`), each shown only when set. The name and the address have one
+value per language (`portal.legal.company_name.hy`, `portal.legal.address.ru`, and so on); a language without its own
+value shows the default (English) one. The card schemes you accept
 (`portal.payments.card_marks`, comma-separated: `visa`, `mastercard`, `amex`, `discover`, `jcb`, `unionpay`, `mir`,
 `arca`) are shown on a light panel in the footer and beside the checkout pay button. Place each scheme's official
 artwork, from the scheme's brand centre, at `client/public/img/payments/<name>.svg` (or the same path on your proxy);

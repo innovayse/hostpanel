@@ -411,7 +411,7 @@ Click **Download PDF** or **Print** on the invoice page to generate a PDF.
 
 - The PDF prints in the client's language (English, Russian, Armenian, German or Spanish), with a small coloured status label beside the title: green for paid, red for overdue, amber for unpaid or payment pending, grey for draft, cancelled or refunded. Draft invoices are only accessible by staff.
 - An unpaid invoice shows what is due and when, a **Pay online** link to the invoice page in the client portal and, when bank transfer is enabled and filled in, the bank details with the invoice reference.
-- The seller block is read from System Settings: the company name (**portal.legal.company_name**, the site name when empty), the address in the client's language (**portal.contact.address**, with its language variants), the tax ID (**portal.legal.tax_id**), the registration number (**portal.legal.registration_number**), the e-mail (**portal.contact.email**) and the phone (**portal.contact.phone**). The accent colour is **portal.brand.primary**.
+- The seller block is read from System Settings: the company name (**portal.legal.company_name**, the site name when empty) and the address (**portal.contact.address**), both in the client's language when that language variant is set, the tax ID (**portal.legal.tax_id**), the registration number (**portal.legal.registration_number**), the e-mail (**portal.contact.email**) and the phone (**portal.contact.phone**). The accent colour is **portal.brand.primary**.
 - Invoices with more than 500 lines cannot be downloaded as a PDF (`INVOICE_PDF_EXCEEDS_LIMIT`). The limit is set by `InvoicePdf__MaxLines` in the configuration.
 
 <Callout type="note">

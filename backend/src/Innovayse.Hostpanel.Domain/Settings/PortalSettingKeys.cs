@@ -89,13 +89,13 @@ public static class PortalSettingKeys
     /// <summary>Company tax identifier shown in the footer.</summary>
     public const string LegalTaxId = "portal.legal.tax_id";
 
-    /// <summary>Registered company name printed as the seller on invoices and credit notes.</summary>
+    /// <summary>Registered company name shown in the storefront footer and printed as the seller on invoices and credit notes, in the default language (see <see cref="LocalizedBases"/>).</summary>
     public const string LegalCompanyName = "portal.legal.company_name";
 
     /// <summary>Company registration number printed on invoices and credit notes.</summary>
     public const string LegalRegistrationNumber = "portal.legal.registration_number";
 
-    /// <summary>Registered address of the company, shown in the storefront footer and next to its legal name.</summary>
+    /// <summary>Registered address of the company, shown in the storefront footer and next to its legal name, in the default language (see <see cref="LocalizedBases"/>).</summary>
     public const string LegalAddress = "portal.legal.address";
 
     /// <summary>
@@ -304,7 +304,7 @@ public static class PortalSettingKeys
     /// </summary>
     public static readonly IReadOnlyList<string> LocalizedBases =
     [
-        ChatWebsiteToken, AboutText, ContactAddress, ContactHours,
+        ChatWebsiteToken, AboutText, ContactAddress, ContactHours, LegalCompanyName, LegalAddress,
         LegalTerms, LegalPrivacy, LegalRefund, LegalAcceptableUse, LegalCookies,
     ];
 

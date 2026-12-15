@@ -13,6 +13,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Docker: the broker, redis, the volume-ownership step and the edge proxy have fixed container names (`hostpanel-rabbitmq`, `hostpanel-redis`, `hostpanel-volume-init`, `hostpanel-nginx`, `hostpanel-caddy`; `hostpanel-demo-volume-init` in the demo) instead of generated ones such as `hostpanel-hostpanel-rabbitmq-1`. The platform overlay drops the names of the services it parks. On upgrade, `docker compose up -d` recreates these containers under the new names; their data volumes stay. The API, client and admin still have no fixed name, so the rolling update can run two side by side.
 
+### Fixed
+
+- Legal company name and registered address: each now has one value per language (Settings, General, Company), like the contact address. The storefront footer shows them in the visitor's language and the seller name on invoice and credit note PDFs follows the client's language, instead of one text on every language of the site. A language left empty shows the default (English) value, so existing installs keep what they show today; the new empty rows are added on the next start, no migration.
+
 ## [0.14.2] - 2026-12-14
 
 Upgrade notes, read before upgrading:

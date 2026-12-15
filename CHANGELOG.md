@@ -7,7 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.14.3] - 2026-12-15
 
+Upgrade notes, read before upgrading:
+
+- No database migration and no configuration change. The per-language rows of the company name and registered address are seeded empty on the first start.
+- The stored company name and address stay as the default (English) value. If they are written in another language, copy them to that language's tab in Settings, General, Company and write the English ones in the first tab.
 
 ### Changed
 

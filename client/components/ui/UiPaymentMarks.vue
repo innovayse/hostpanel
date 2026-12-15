@@ -28,7 +28,8 @@
  * instead of showing a broken image; with no mark left the list renders nothing.
  */
 import { PAYMENT_CARD_MARK_LABELS, paymentCardMarkSrc, type PaymentCardMark } from '~/constants/paymentCardMarks'
-import { computed, onMounted, ref, useTemplateRef } from 'vue'
+import { computed, ref, useTemplateRef } from 'vue'
+import { useFailedImages } from '~/composables/useFailedImages'
 import { useLegalIdentity } from '~/composables/useLegalIdentity'
 
 /** Props of UiPaymentMarks. */
@@ -62,13 +63,6 @@ const hide = (mark: PaymentCardMark): void => {
 /** The rendered list; null while no mark is shown. */
 const list = useTemplateRef<HTMLUListElement>('list')
 
-// The server sends the images in the page, so one can fail before hydration attaches the error listener and its
-// event is lost. An image already settled at mount is decoded, which rejects exactly when it did not load.
-onMounted(() => {
-  for (const image of list.value?.querySelectorAll('img') ?? []) {
-    if (image.complete) {
-      image.decode().catch(() => hide(image.dataset.mark as PaymentCardMark))
-    }
-  }
-})
+// A mark that failed before hydration never reaches the `error` listener.
+useFailedImages(list, image => hide(image.dataset.mark as PaymentCardMark))
 </script>

@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- Accepted card marks: every mark is fitted into the same box in the footer and beside the pay button. They shared only a height, so the wide ArCa and Visa marks were drawn about twice as wide as Mastercard.
+
 ## [0.14.3] - 2026-12-15
 
 Upgrade notes, read before upgrading:

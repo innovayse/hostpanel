@@ -2,6 +2,7 @@
  * Unit tests for UiPaymentMarks: the operator's accepted card schemes, known marks only, a mark whose
  * image fails dropped, nothing at all when none is set.
  */
+import { existsSync } from 'node:fs'
 import { flushPromises } from '@vue/test-utils'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import { mountWithKit } from '~/tests/helpers/mountWithKit'
@@ -30,10 +31,26 @@ afterEach(() => {
 describe('UiPaymentMarks', () => {
   it('draws each known accepted mark from its public image, in the operator\'s order', async () => {
     await loadGlobals({ settings: { 'portal.payments.card_marks': 'mastercard, Visa, unknown, visa' } })
-    const images = mountWithKit(UiPaymentMarks).findAll('img')
+    const images = mountWithKit(UiPaymentMarks).findAll('img:not([data-testid$="-dark"])')
 
     expect(images.map(image => image.attributes('src'))).toEqual(['/img/payments/mastercard.svg', '/img/payments/visa.svg'])
     expect(images.map(image => image.attributes('alt'))).toEqual(['Mastercard', 'Visa'])
+  })
+
+  it('swaps a mark to its dark image on a dark page, keeps Mastercard, and leaves the operator\'s own image a light ground', async () => {
+    await loadGlobals({ settings: { 'portal.payments.card_marks': 'visa,mastercard,arca,amex' } })
+    const wrapper = mountWithKit(UiPaymentMarks)
+
+    for (const mark of ['visa', 'arca']) {
+      expect(wrapper.find(`[data-testid="payment-marks-${mark}"]`).classes()).toContain('dark:hidden')
+      expect(wrapper.find(`[data-testid="payment-marks-${mark}-dark"]`).attributes('src')).toBe(`/img/payments/${mark}-dark.svg`)
+      expect(existsSync(`public/img/payments/${mark}-dark.svg`)).toBe(true)
+    }
+    for (const mark of ['mastercard', 'amex']) {
+      expect(wrapper.find(`[data-testid="payment-marks-${mark}"]`).classes()).not.toContain('dark:hidden')
+      expect(wrapper.find(`[data-testid="payment-marks-${mark}-dark"]`).exists()).toBe(false)
+    }
+    expect(wrapper.findAll('li').map(item => item.classes().includes('dark:bg-on-brand'))).toEqual([false, false, false, true])
   })
 
   it('drops a mark whose image is not served', async () => {

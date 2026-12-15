@@ -186,7 +186,7 @@ and the registered address (`portal.legal.address`), each shown only when set. T
 value per language (`portal.legal.company_name.hy`, `portal.legal.address.ru`, and so on); a language without its own
 value shows the default (English) one. The card schemes you accept
 (`portal.payments.card_marks`, comma-separated: `visa`, `mastercard`, `amex`, `discover`, `jcb`, `unionpay`, `mir`,
-`arca`) are shown on a light panel in the footer and beside the checkout pay button. The Visa, Mastercard and ArCa
+`arca`) are shown in the footer and beside the checkout pay button, on a panel that follows the light or dark theme (a mark you add yourself keeps a light ground on the dark one). The Visa, Mastercard and ArCa
 marks ship with the storefront; place the official artwork of any other scheme, from its brand centre, at `client/public/img/payments/<name>.svg` (or the same path on your proxy);
 a mark whose file is missing is not shown. Before the pay button, checkout states the total with its currency code,
 converted when the gateway charges another currency, and how it is paid, without naming the gateway: by card on the

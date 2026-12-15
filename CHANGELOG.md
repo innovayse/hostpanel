@@ -7,6 +7,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.14.6] - 2026-12-15
+
+Upgrade notes, read before upgrading:
+
+- No database migration and no configuration change.
+
+### Fixed
+
+- Accepted card marks follow the theme: on a dark page the panel takes the page's colour with a thin border and Visa and ArCa are drawn in white, instead of a white panel. Marks whose image the operator added keep a light ground there, as their artwork may be dark.
+
 ## [0.14.5] - 2026-12-15
 
 Upgrade notes, read before upgrading:

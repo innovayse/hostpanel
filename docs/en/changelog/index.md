@@ -2,6 +2,16 @@
 
 What changed in each release, in short. The full list, with every fix, is in [CHANGELOG.md](https://github.com/innovayse/hostpanel/blob/main/CHANGELOG.md) and the [GitHub releases](https://github.com/innovayse/hostpanel/releases).
 
+## 0.14.6 (2026-12-15) {#v0-14-6}
+
+**Fixed**
+
+- The accepted card logos follow the light or dark theme: no more white panel on a dark page. Logos you added yourself keep a light ground there.
+
+**Upgrade notes**
+
+- No database migration and no configuration change.
+
 ## 0.14.5 (2026-12-15) {#v0-14-5}
 
 **Changed**

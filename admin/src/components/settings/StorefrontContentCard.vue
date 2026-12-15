@@ -150,15 +150,6 @@ const FIELDS: StorefrontField[] = [
   },
   {
     group: StorefrontGroup.Company,
-    key: SettingKey.LegalCompanyName,
-    env: SettingEnv[SettingKey.LegalCompanyName],
-    testid: 'legal-company-name',
-    labelKey: 'settings.storefrontContent.legalCompanyName.label',
-    hintKey: 'settings.storefrontContent.legalCompanyName.hint',
-    draft: useSettingDraft(settings, SettingKey.LegalCompanyName),
-  },
-  {
-    group: StorefrontGroup.Company,
     key: SettingKey.LegalTaxId,
     env: SettingEnv[SettingKey.LegalTaxId],
     testid: 'legal-tax-id',
@@ -177,15 +168,6 @@ const FIELDS: StorefrontField[] = [
   },
   {
     group: StorefrontGroup.Company,
-    key: SettingKey.LegalAddress,
-    env: SettingEnv[SettingKey.LegalAddress],
-    testid: 'legal-address',
-    labelKey: 'settings.storefrontContent.legalAddress.label',
-    hintKey: 'settings.storefrontContent.legalAddress.hint',
-    draft: useSettingDraft(settings, SettingKey.LegalAddress),
-  },
-  {
-    group: StorefrontGroup.Company,
     key: SettingKey.PaymentCardMarks,
     env: SettingEnv[SettingKey.PaymentCardMarks],
     testid: 'payment-card-marks',
@@ -201,7 +183,7 @@ const CHANNELS = useSettingDraft(settings, SettingKey.ContactChannels)
 /** The time zone the working hours are stated in: a list pick, not text, so it has its own field. */
 const TIMEZONE = useSettingDraft(settings, SettingKey.ContactTimezone)
 
-/** One contact detail written once per language, shown as a single field with a tab per language. */
+/** One contact or company detail written once per language, shown as a single field with a tab per language. */
 interface LocalizedStorefrontField {
   /** The group the field is drawn in. */
   group: StorefrontGroup
@@ -233,10 +215,12 @@ const localizedField = (
   key: SettingKey,
 ): LocalizedStorefrontField => ({ group, testid, labelKey, hintKey, localized: useLocalizedSettingDrafts(settings, key) })
 
-/** The contact details written per language: an empty language shows the English text on the storefront. */
+/** The contact and company details written per language: an empty language shows the English text on the storefront. */
 const LOCALIZED_FIELDS: LocalizedStorefrontField[] = [
   localizedField(StorefrontGroup.Address, 'contact-address', 'settings.storefrontContent.contactAddress.label', 'settings.storefrontContent.contactAddress.hint', SettingKey.ContactAddress),
   localizedField(StorefrontGroup.Address, 'contact-hours', 'settings.storefrontContent.contactHours.label', 'settings.storefrontContent.contactHours.hint', SettingKey.ContactHours),
+  localizedField(StorefrontGroup.Company, 'legal-company-name', 'settings.storefrontContent.legalCompanyName.label', 'settings.storefrontContent.legalCompanyName.hint', SettingKey.LegalCompanyName),
+  localizedField(StorefrontGroup.Company, 'legal-address', 'settings.storefrontContent.legalAddress.label', 'settings.storefrontContent.legalAddress.hint', SettingKey.LegalAddress),
 ]
 
 /**

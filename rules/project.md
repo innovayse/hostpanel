@@ -3172,7 +3172,7 @@ that once scoped the rules is deleted, and `strictRules` in `eslint.config.ts` a
   (`localizedSettingKey`); no per-language key is written out in the admin. A label such as "(Russian)" or a key such
   as `addressRu` in a locale file is the sign someone wrote the second implementation.
 - **Settings kept once per language (backend).** `PortalSettingKeys.LocalizedBases` names them (chat website token, About
-  text, contact address and hours, the five legal texts); the row of a language is `PortalSettingKeys.ForLanguage(key, code)`
+  text, contact address and hours, legal company name and registered address, the five legal texts); the row of a language is `PortalSettingKeys.ForLanguage(key, code)`
   (the key itself for `en`, else `<key>.<code>`), and `PortalSettingKeys.Defaults`, `LegalTexts` and the public set are built
   from `LanguageCodes.All` (SharedKernel, the one list `SupportedLanguages` is also built from). A language added there gets
   its empty rows seeded on the next start, editable and (but for the legal texts) public, with no constant, migration or

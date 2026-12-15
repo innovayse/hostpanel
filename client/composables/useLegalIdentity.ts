@@ -9,6 +9,7 @@
 import { PortalSettingKey } from '~/constants/portalSettingKey'
 import { PAYMENT_CARD_MARKS, type PaymentCardMark } from '~/constants/paymentCardMarks'
 import { computed } from 'vue'
+import { useLocalizedSetting } from '~/composables/useLocalizedSetting'
 import { usePortalSettings } from '~/composables/usePortalSettings'
 import { useSiteIdentity } from '~/composables/useSiteIdentity'
 
@@ -33,20 +34,21 @@ export const parseCardMarks = (raw: string): PaymentCardMark[] => {
  * Reads the operator's legal name, tax identifier, registered address and accepted card schemes.
  *
  * @returns Reactive `legalName` (the registered name, else the site name; never empty), `taxId` and
- * `address` (empty when unset) and `cardMarks` (empty when none is set).
+ * `address` (empty when unset), the name and the address in the visitor's language when one is set, and `cardMarks` (empty when none is set).
  */
 export const useLegalIdentity = () => {
   const { get } = usePortalSettings()
+  const { getLocalized } = useLocalizedSetting()
   const { name: siteName } = useSiteIdentity()
 
   /** The contracting party's name: the registered company name, else the site name. */
-  const legalName = computed(() => get(PortalSettingKey.LegalCompanyName, 'portalLegalCompanyName') || siteName.value)
+  const legalName = computed(() => getLocalized({ key: PortalSettingKey.LegalCompanyName, envKey: 'portalLegalCompanyName' }) || siteName.value)
 
   /** The company's tax identifier; empty hides it. */
   const taxId = computed(() => get(PortalSettingKey.LegalTaxId, 'portalLegalTaxId'))
 
   /** The company's registered address; empty hides it. */
-  const address = computed(() => get(PortalSettingKey.LegalAddress, 'portalLegalAddress'))
+  const address = computed(() => getLocalized({ key: PortalSettingKey.LegalAddress, envKey: 'portalLegalAddress' }))
 
   /** The card schemes the operator accepts, in their order. */
   const cardMarks = computed(() => parseCardMarks(get(PortalSettingKey.PaymentCardMarks, 'portalPaymentCardMarks')))

@@ -20,7 +20,9 @@ const LOCALIZED_PUBLIC_SETTINGS: readonly PortalSettingKey[] = [
   PortalSettingKey.ChatWebsiteToken,
   PortalSettingKey.AboutText,
   PortalSettingKey.ContactAddress,
-  PortalSettingKey.ContactHours
+  PortalSettingKey.ContactHours,
+  PortalSettingKey.LegalCompanyName,
+  PortalSettingKey.LegalAddress
 ]
 
 /** The only setting keys `GET /api/portal/public/settings` will ever return. */
@@ -57,9 +59,7 @@ export const PUBLIC_PORTAL_SETTING_KEYS: readonly string[] = [
   PortalSettingKey.StatsRegions,
   PortalSettingKey.HeroBadge,
   PortalSettingKey.LegalTaxId,
-  PortalSettingKey.LegalCompanyName,
   PortalSettingKey.LegalRegistrationNumber,
-  PortalSettingKey.LegalAddress,
   PortalSettingKey.PaymentCardMarks,
   PortalSettingKey.FeaturesBackups,
   PortalSettingKey.FeaturesStorage,

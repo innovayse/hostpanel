@@ -355,6 +355,9 @@ export default defineNuxtConfig({
       portalLegalTaxId: process.env.NUXT_PUBLIC_PORTAL_LEGAL_TAX_ID || '',
       portalLegalCompanyName: process.env.NUXT_PUBLIC_PORTAL_LEGAL_COMPANY_NAME || '',
       portalLegalAddress: process.env.NUXT_PUBLIC_PORTAL_LEGAL_ADDRESS || '',
+      // Per-language legal name and registered address; empty uses the default ones above.
+      ...localizedRuntimeConfig('portalLegalCompanyName', 'NUXT_PUBLIC_PORTAL_LEGAL_COMPANY_NAME', process.env),
+      ...localizedRuntimeConfig('portalLegalAddress', 'NUXT_PUBLIC_PORTAL_LEGAL_ADDRESS', process.env),
       // Accepted card schemes shown in the footer and at checkout, comma-separated mark names (visa,mastercard,...).
       portalPaymentCardMarks: process.env.NUXT_PUBLIC_PORTAL_PAYMENT_CARD_MARKS || '',
       // Company story on the About page, per language with the first as the fallback; empty sends visitors to contact.

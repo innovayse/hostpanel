@@ -1,7 +1,7 @@
 /**
  * Card scheme marks the storefront can show, by the name an operator lists in `portal.payments.card_marks`.
- * Each is served from `/img/payments/<name>.svg`; the operator places the scheme's official artwork there
- * (schemes publish it in their brand centres), and a mark whose file is absent is simply not shown.
+ * Each is served from `/img/payments/<name>.svg`: visa, mastercard and arca ship with the storefront, the operator places the others'
+ * official artwork there (schemes publish it in their brand centres), and a mark whose file is absent is not shown.
  *
  * @module constants/paymentCardMarks
  */

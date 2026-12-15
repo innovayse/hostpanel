@@ -2,6 +2,7 @@
   <!-- The marks sit on a light panel with clear space around each, as the schemes' artwork rules ask, on any page colour. -->
   <ul
     v-if="shown.length"
+    ref="list"
     class="flex flex-wrap items-center gap-2 rounded-[var(--rd-r)] bg-on-brand px-3 py-2"
     :aria-label="$t('legal.paymentMarks')"
     :data-testid="testid"
@@ -12,6 +13,7 @@
         :alt="PAYMENT_CARD_MARK_LABELS[mark]"
         class="h-6 w-auto"
         loading="lazy"
+        :data-mark="mark"
         :data-testid="`${testid}-${mark}`"
         @error="hide(mark)"
       >
@@ -26,7 +28,7 @@
  * instead of showing a broken image; with no mark left the list renders nothing.
  */
 import { PAYMENT_CARD_MARK_LABELS, paymentCardMarkSrc, type PaymentCardMark } from '~/constants/paymentCardMarks'
-import { computed, ref } from 'vue'
+import { computed, onMounted, ref, useTemplateRef } from 'vue'
 import { useLegalIdentity } from '~/composables/useLegalIdentity'
 
 /** Props of UiPaymentMarks. */
@@ -52,6 +54,21 @@ const shown = computed(() => cardMarks.value.filter(mark => !missing.value.inclu
  * @param mark - The mark whose image failed.
  */
 const hide = (mark: PaymentCardMark): void => {
-  missing.value = [...missing.value, mark]
+  if (!missing.value.includes(mark)) {
+    missing.value = [...missing.value, mark]
+  }
 }
+
+/** The rendered list; null while no mark is shown. */
+const list = useTemplateRef<HTMLUListElement>('list')
+
+// The server sends the images in the page, so one can fail before hydration attaches the error listener and its
+// event is lost. An image already settled at mount is decoded, which rejects exactly when it did not load.
+onMounted(() => {
+  for (const image of list.value?.querySelectorAll('img') ?? []) {
+    if (image.complete) {
+      image.decode().catch(() => hide(image.dataset.mark as PaymentCardMark))
+    }
+  }
+})
 </script>

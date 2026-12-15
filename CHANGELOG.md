@@ -16,6 +16,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Fixed
 
 - Legal company name and registered address: each now has one value per language (Settings, General, Company), like the contact address. The storefront footer shows them in the visitor's language and the seller name on invoice and credit note PDFs follows the client's language, instead of one text on every language of the site. A language left empty shows the default (English) value, so existing installs keep what they show today; the new empty rows are added on the next start, no migration.
+- Accepted card marks: a mark whose image file is missing is now hidden also when the image failed before the page became interactive; it used to show a broken image in the footer. The Visa, Mastercard and ArCa marks ship with the storefront, so those three need no file from the operator.
 
 ## [0.14.2] - 2026-12-14
 

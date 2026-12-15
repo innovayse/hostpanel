@@ -58,13 +58,22 @@ describe('GET /api/portal/order/payment-methods', () => {
     expect(backend.requests[0]?.url).toBe('/api/payment-methods?productIds=4&productIds=9&invoiceId=12')
   })
 
+  it('forwards the currency a guest chose under the backend name', async () => {
+    await route.default(makeEvent({ query: { productIds: '4', currency: 'AMD' } }))
+
+    expect(backend.requests[0]?.url).toBe('/api/payment-methods?productIds=4&currencyCode=AMD')
+  })
+
   it.each([
+    [{ currency: 'A&b' }],
+    [{ currency: 'DRAM' }],
+    [{ currency: ['AMD', 'USD'] }],
     [{ productIds: '4,x' }],
     [{ productIds: '4,' }],
     [{ productIds: ['4', '9'] }],
     [{ invoiceId: 'abc' }],
     [{ productIds: Array.from({ length: 101 }, (_, i) => i + 1).join(',') }],
-  ])('refuses a query that is not ids (%j) before the backend is called', async (query) => {
+  ])('refuses a query that is not ids or a currency code (%j) before the backend is called', async (query) => {
     const error = await refusal(async () => route.default(makeEvent({ query, cookies: await signedIn('jwt') })))
 
     expect(error).toMatchObject({ statusCode: 400, data: { code: 'BAD_QUERY' } })

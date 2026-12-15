@@ -189,11 +189,33 @@ describe('useCheckoutStore.loadPaymentMethods', () => {
 
     await useCheckoutStore().loadPaymentMethods()
 
-    expect(requestsTo(stub.requests, BillingEndpoint.OrderPaymentMethods)[0]?.url).toBe(`${BillingEndpoint.OrderPaymentMethods}?productIds=5,6`)
+    expect(requestsTo(stub.requests, BillingEndpoint.OrderPaymentMethods)[0]?.url).toBe(`${BillingEndpoint.OrderPaymentMethods}?productIds=5,6&currency=USD`)
+  })
+
+  it('lists for the currency a guest chose, which the API cannot know', async () => {
+    table[METHODS_ROUTE] = { body: [] }
+    useCurrencyStore().select('AMD')
+
+    await useCheckoutStore().loadPaymentMethods()
+
+    expect(requestsTo(stub.requests, BillingEndpoint.OrderPaymentMethods)[0]?.url).toBe(`${BillingEndpoint.OrderPaymentMethods}?currency=AMD`)
+  })
+
+  it('replaces a chosen method the new list no longer offers', async () => {
+    table[METHODS_ROUTE] = { body: [{ module: 'card_gateway', displayName: 'Card', supportsStoredCredentials: false }] }
+    const store = useCheckoutStore()
+    store.selectedMethod = 'dollar_gateway'
+
+    await store.loadPaymentMethods()
+    expect(store.selectedMethod).toBe('card_gateway')
+
+    table[METHODS_ROUTE] = { body: [] }
+    await store.loadPaymentMethods()
+    expect(store.selectedMethod).toBe('')
   })
 
   it('does not override a method the payer already chose', async () => {
-    table[METHODS_ROUTE] = { body: [{ module: 'card_gateway', displayName: 'Card', supportsStoredCredentials: false }] }
+    table[METHODS_ROUTE] = { body: [{ module: 'card_gateway', displayName: 'Card', supportsStoredCredentials: false }, { module: 'bank_transfer', displayName: 'Bank', supportsStoredCredentials: false }] }
     const store = useCheckoutStore()
     store.selectedMethod = 'bank_transfer'
 

@@ -7,6 +7,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.14.7] - 2026-12-15
+
+Upgrade notes, read before upgrading:
+
+- No database migration and no configuration change.
+
+### Fixed
+
+- Checkout: a guest is offered the payment methods of the currency they chose. The list was read for the base currency, so a gateway that charges only another currency was missing and the guest could not pay. The list is read again when the currency changes, and a chosen method the new currency does not offer is dropped.
+
 ## [0.14.6] - 2026-12-15
 
 Upgrade notes, read before upgrading:

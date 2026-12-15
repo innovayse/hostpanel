@@ -2,6 +2,16 @@
 
 What changed in each release, in short. The full list, with every fix, is in [CHANGELOG.md](https://github.com/innovayse/hostpanel/blob/main/CHANGELOG.md) and the [GitHub releases](https://github.com/innovayse/hostpanel/releases).
 
+## 0.14.4 (2026-12-15) {#v0-14-4}
+
+**Fixed**
+
+- The accepted card logos are drawn at an even size in the footer and beside the pay button; ArCa and Visa used to overpower Mastercard.
+
+**Upgrade notes**
+
+- No database migration and no configuration change.
+
 ## 0.14.3 (2026-12-15) {#v0-14-3}
 
 **Added**

@@ -278,7 +278,7 @@ public sealed class RecurringJobsTests(IntegrationTestFactory factory) : IClassF
         var (first, session) = await TrackedAsync(() => jobs.StartAsync<CheckOverdueInvoicesCronCommand>(Daily, CancellationToken.None));
 
         first.Should().Be(Now);
-        ScheduledRuns(session).Should().Be(1);
+        RunsDueAtOnce(session).Should().Be(1);
         ShouldBeDueAfter(session, TimeSpan.Zero);
     }
 
@@ -390,6 +390,19 @@ public sealed class RecurringJobsTests(IntegrationTestFactory factory) : IClassF
             .ExecuteAndWaitAsync(async Task (IMessageContext _) => result = await action());
 
         return (result, session);
+    }
+
+    /// <summary>
+    /// How many runs of the job were scheduled with no delay during a tracked session. A run due at once may be delivered before
+    /// the session ends, and its pass then schedules the next regular run, so a case that schedules one counts only these.
+    /// </summary>
+    /// <param name="session">The tracked session.</param>
+    /// <returns>The number of runs due at once.</returns>
+    private static int RunsDueAtOnce(ITrackedSession session)
+    {
+        return session.Sent.Envelopes()
+            .Count(e => e.Message is CheckOverdueInvoicesCronCommand && e.Status == EnvelopeStatus.Scheduled
+                && e.ScheduleDelay < TimeSpan.FromSeconds(1));
     }
 
     /// <summary>

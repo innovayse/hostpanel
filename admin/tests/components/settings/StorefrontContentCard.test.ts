@@ -36,6 +36,10 @@ const rows: Setting[] = [
   { id: 18, key: 'portal.contact.address.es', value: 'Calle Ejemplo 1' },
   { id: 19, key: 'portal.contact.hours.de', value: 'Mo-Fr 09:00-18:00' },
   { id: 20, key: 'portal.contact.hours.es', value: 'Lu-Vi 09:00-18:00' },
+  { id: 21, key: 'portal.legal.company_name', value: 'Example LLC' },
+  { id: 22, key: 'portal.legal.company_name.ru', value: 'ООО «Пример»' },
+  { id: 23, key: 'portal.legal.address', value: '2 Main St' },
+  { id: 24, key: 'portal.legal.address.ru', value: 'ул. Главная, 2' },
 ]
 
 /**
@@ -123,6 +127,18 @@ describe('StorefrontContentCard', () => {
     expect(valueOf(wrapper, 'storefront-contact-address-es')).toBe('Calle Ejemplo 1')
     await wrapper.get('[data-testid="storefront-contact-hours-tab-de"]').trigger('click')
     expect(valueOf(wrapper, 'storefront-contact-hours-de')).toBe('Mo-Fr 09:00-18:00')
+  })
+
+  it('keeps the legal company name and the registered address per language, in the Company group', async () => {
+    const { wrapper } = await mountSettingsCard(StorefrontContentCard, rows)
+    const company = wrapper.get('[data-testid="storefront-group-company"]')
+    expect(company.find('[data-testid="storefront-legal-company-name"]').exists()).toBe(true)
+    expect(valueOf(wrapper, 'storefront-legal-address')).toBe('2 Main St')
+
+    await wrapper.get('[data-testid="storefront-legal-company-name-tab-ru"]').trigger('click')
+    expect(valueOf(wrapper, 'storefront-legal-company-name-ru')).toBe('ООО «Пример»')
+    await wrapper.get('[data-testid="storefront-legal-address-tab-ru"]').trigger('click')
+    expect(valueOf(wrapper, 'storefront-legal-address-ru')).toBe('ул. Главная, 2')
   })
 
   it('draws a tab for every supported language, German and Spanish included', async () => {

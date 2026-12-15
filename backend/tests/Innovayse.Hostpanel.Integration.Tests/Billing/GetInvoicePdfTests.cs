@@ -6,6 +6,7 @@ using System.Text.Json;
 using Innovayse.Hostpanel.API.Controllers;
 using Innovayse.Hostpanel.Application.Common.Errors;
 using Innovayse.Hostpanel.Application.Common.Interfaces;
+using Innovayse.Hostpanel.Domain.Settings;
 using Innovayse.Hostpanel.Infrastructure.Pdf;
 using Innovayse.Hostpanel.Shared.Models;
 using Microsoft.AspNetCore.Http;
@@ -214,6 +215,40 @@ public sealed class GetInvoicePdfTests(IntegrationTestFactory factory) : IClassF
 
         response.StatusCode.Should().Be(HttpStatusCode.OK);
         (await PdfText.CompactAsync(response)).Should().NotContain("INTERNAL-ONLY-7731");
+    }
+
+    /// <summary>The seller is named in the client's language when that language has a company name, else by the default one.</summary>
+    /// <param name="language">The client's language.</param>
+    /// <param name="expected">The company name printed, without spaces.</param>
+    /// <returns>A task that completes when the test has run.</returns>
+    [Theory]
+    [InlineData("ru", "ПримерХостинг")]
+    [InlineData("de", "ExampleHostingLLC")]
+    public async Task GetPdf_NamesTheSellerInTheClientLanguage(string language, string expected)
+    {
+        var admin = await AuthTestSeeds.AdminClientAsync(factory, factory);
+        var signedIn = await BillingTestSeeds.RegisterClientAsync(factory, factory, $"pdf-seller-{language}");
+        var update = await admin.PutAsJsonAsync($"/api/admin/users/{signedIn.UserId}", new
+        {
+            firstName = "Billing",
+            lastName = "Seller",
+            email = signedIn.Email,
+            language,
+        });
+        update.StatusCode.Should().Be(HttpStatusCode.NoContent);
+        var defaultId = await AdminTestSeeds.FindSettingIdAsync(admin, PortalSettingKeys.LegalCompanyName);
+        var russianId = await AdminTestSeeds.FindSettingIdAsync(admin, PortalSettingKeys.ForLanguage(PortalSettingKeys.LegalCompanyName, "ru"));
+        await admin.PutAsJsonAsync($"/api/admin/settings/{defaultId}", new { value = "Example Hosting LLC" });
+        await admin.PutAsJsonAsync($"/api/admin/settings/{russianId}", new { value = "Пример Хостинг" });
+        var invoiceId = await BillingTestSeeds.CreateInvoiceAsync(admin, signedIn.ClientId, 12.50m);
+
+        var response = await admin.GetAsync($"/api/billing/{invoiceId}/pdf");
+
+        response.StatusCode.Should().Be(HttpStatusCode.OK);
+        (await PdfText.CompactAsync(response)).Should().Contain(expected);
+
+        await admin.PutAsJsonAsync($"/api/admin/settings/{defaultId}", new { value = string.Empty });
+        await admin.PutAsJsonAsync($"/api/admin/settings/{russianId}", new { value = string.Empty });
     }
 
     /// <summary>An invoice in a currency with no row still renders, with the code written after each amount.</summary>

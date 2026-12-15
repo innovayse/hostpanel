@@ -288,7 +288,7 @@ public class PortalSettingKeysTests
         Assert.Equal(valid, pattern.Regex.IsMatch(value));
     }
 
-    /// <summary>The address and hours have a row for every supported language, German and Spanish included, seeded empty and public.</summary>
+    /// <summary>The contact address and hours and the legal company name and address have a row for every supported language, German and Spanish included, seeded empty and public.</summary>
     [Fact]
     public void ContactLocaleKeys_AreSeededEmptyAndPublicForEverySupportedLanguage()
     {
@@ -296,10 +296,14 @@ public class PortalSettingKeysTests
         [
             .. PortalSettingKeys.RowsOf(PortalSettingKeys.ContactAddress),
             .. PortalSettingKeys.RowsOf(PortalSettingKeys.ContactHours),
+            .. PortalSettingKeys.RowsOf(PortalSettingKeys.LegalCompanyName),
+            .. PortalSettingKeys.RowsOf(PortalSettingKeys.LegalAddress),
         ];
 
         Assert.Contains("portal.contact.address.de", keys);
         Assert.Contains("portal.contact.hours.es", keys);
+        Assert.Contains("portal.legal.company_name.hy", keys);
+        Assert.Contains("portal.legal.address.ru", keys);
         foreach (var key in keys)
         {
             Assert.Contains(key, PortalSettingKeys.Public);

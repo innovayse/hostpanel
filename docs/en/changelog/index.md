@@ -2,6 +2,26 @@
 
 What changed in each release, in short. The full list, with every fix, is in [CHANGELOG.md](https://github.com/innovayse/hostpanel/blob/main/CHANGELOG.md) and the [GitHub releases](https://github.com/innovayse/hostpanel/releases).
 
+## 0.14.3 (2026-12-15) {#v0-14-3}
+
+**Added**
+
+- The Visa, Mastercard and ArCa logos ship with the storefront; other schemes' logos are still yours to add.
+
+**Changed**
+
+- The broker, Redis and edge proxy containers have fixed names such as `hostpanel-rabbitmq` and `hostpanel-redis`.
+
+**Fixed**
+
+- The company name and registered address can be written in every language. The footer shows them in the visitor's language, and the seller name on invoice and credit note PDFs follows the client's language.
+- A card logo whose file is missing is hidden instead of showing a broken image.
+
+**Upgrade notes**
+
+- No database migration and no configuration change; the new language fields appear empty after the first start.
+- The existing company name and address stay as the default (English) value, shown in every language without its own. If they are not in English, copy them to their own language tab in **Settings → General → Company** and write the English ones in the first tab.
+
 ## 0.14.2 (2026-12-14) {#v0-14-2}
 
 **Added**

@@ -7,11 +7,21 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.14.3] - 2026-12-15
 
+Upgrade notes, read before upgrading:
+
+- No database migration and no configuration change. The per-language rows of the company name and registered address are seeded empty on the first start.
+- The stored company name and address stay as the default (English) value. If they are written in another language, copy them to that language's tab in Settings, General, Company and write the English ones in the first tab.
 
 ### Changed
 
 - Docker: the broker, redis, the volume-ownership step and the edge proxy have fixed container names (`hostpanel-rabbitmq`, `hostpanel-redis`, `hostpanel-volume-init`, `hostpanel-nginx`, `hostpanel-caddy`; `hostpanel-demo-volume-init` in the demo) instead of generated ones such as `hostpanel-hostpanel-rabbitmq-1`. The platform overlay drops the names of the services it parks. On upgrade, `docker compose up -d` recreates these containers under the new names; their data volumes stay. The API, client and admin still have no fixed name, so the rolling update can run two side by side.
+
+### Fixed
+
+- Legal company name and registered address: each now has one value per language (Settings, General, Company), like the contact address. The storefront footer shows them in the visitor's language and the seller name on invoice and credit note PDFs follows the client's language, instead of one text on every language of the site. A language left empty shows the default (English) value, so existing installs keep what they show today; the new empty rows are added on the next start, no migration.
+- Accepted card marks: a mark whose image file is missing is now hidden also when the image failed before the page became interactive; it used to show a broken image in the footer. The Visa, Mastercard and ArCa marks ship with the storefront, so those three need no file from the operator.
 
 ## [0.14.2] - 2026-12-14
 

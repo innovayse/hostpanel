@@ -4,6 +4,7 @@
  */
 import { describe, expect, it } from 'vitest'
 import { mountWithKit } from '~/tests/helpers/mountWithKit'
+import { stubLocale } from '~/tests/helpers/runtimeStubs'
 import { useTemplateGlobals } from '~/tests/helpers/templateGlobals'
 import LayoutLegalLine from '~/components/layout/LegalLine.vue'
 
@@ -16,6 +17,21 @@ describe('LayoutLegalLine', () => {
 
     expect(wrapper.find('[data-testid="legal-line-name"]').text()).toBe(`© ${new Date().getFullYear()} Example LLC`)
     expect(wrapper.find('[data-testid="legal-line-tax-id"]').text()).toBe('legal.taxId TIN-1')
+    expect(wrapper.find('[data-testid="legal-line-address"]').text()).toBe('1 Main St')
+  })
+
+  it('shows the name and the address in the visitor language, and the default where that language has none', async () => {
+    await loadGlobals({
+      settings: {
+        'portal.legal.company_name': 'Example LLC',
+        'portal.legal.company_name.ru': 'ООО «Пример»',
+        'portal.legal.address': '1 Main St'
+      }
+    })
+    stubLocale('ru')
+    const wrapper = mountWithKit(LayoutLegalLine)
+
+    expect(wrapper.find('[data-testid="legal-line-name"]').text()).toContain('ООО «Пример»')
     expect(wrapper.find('[data-testid="legal-line-address"]').text()).toBe('1 Main St')
   })
 

@@ -147,7 +147,7 @@ The backend list above covers the core error and validation messages. The follow
 
 **Settings with a language suffix:**
 
-The contact address, the working hours, the live chat token, the company story of the About page (`portal.about.text`) and the five legal texts each have one value per language, for example `portal.contact.address.ru` and `portal.chat.website_token.de`. A language without its own value uses the default one. The rows of every language are named from the default key and the language code (`PortalSettingKeys.ForLanguage`, `localizedSettingKey` in the admin and the portal), so a new language needs no key written out anywhere:
+The contact address, the working hours, the legal company name, the registered address, the live chat token, the company story of the About page (`portal.about.text`) and the five legal texts each have one value per language, for example `portal.contact.address.ru` and `portal.chat.website_token.de`. A language without its own value uses the default one. The rows of every language are named from the default key and the language code (`PortalSettingKeys.ForLanguage`, `localizedSettingKey` in the admin and the portal), so a new language needs no key written out anywhere:
 
 - The backend seeds the empty row of the new language for each of these settings on its next start, from `LanguageCodes.All`. Nothing is added to `PortalSettingKeys.cs`, and no migration is needed.
 - The admin panel draws a tab for the new language in each of these fields as soon as the language is in `ContentLanguage`, because `UiLocalizedField` reads `STOREFRONT_LOCALES`.

@@ -729,7 +729,7 @@ describe('useCheckoutStore billed total', () => {
 
     const destination = await arrange('bank_transfer').placeOrder(input(confirmTotalChange))
 
-    expect(confirmTotalChange).toHaveBeenCalledWith('$12.00', '$15.00')
+    expect(confirmTotalChange).toHaveBeenCalledWith('$12.00\u00a0USD', '$15.00\u00a0USD')
     expect(destination).toMatchObject({ kind: CheckoutDestinationKind.Route })
   })
 
@@ -798,13 +798,13 @@ describe('useCheckoutStore cart helpers', () => {
   it('totals only items in the payer currency and flags the others', () => {
     const store = arrange('card_gateway', [hosting, { ...hosting, pid: 6, currency: 'AMD', amount: 5000 }])
 
-    expect(store.totalLabel).toBe('$12.00')
+    expect(store.totalLabel).toBe('$12.00\u00a0USD')
     expect(store.staleItems).toHaveLength(1)
-    expect(store.itemPrice(hosting)).toBe('$12.00')
+    expect(store.itemPrice(hosting)).toBe('$12.00\u00a0USD')
   })
 
   it('formats an empty cart as zero', () => {
-    expect(useCheckoutStore().totalLabel).toBe('$0.00')
+    expect(useCheckoutStore().totalLabel).toBe('$0.00\u00a0USD')
   })
 
   it('explains the bank hand-off in a separate hint, only while a hosted gateway order is in flight', () => {

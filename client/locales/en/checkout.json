@@ -55,7 +55,10 @@
     "saveForRenewals": "Save this payment method for automatic renewals",
     "saveForRenewalsAgreement": "I agree that the payment method I enter for this payment is saved with the payment provider and charged automatically for my renewal invoices until I withdraw this permission. I enter it only once, now. I can remove it at any time under Saved payment methods in my account.",
     "chargeNotice": {
-      "charged": "Total: {amount} ({currency}), charged in {currency} by {provider}.",
+      "total": "Total: {amount}.",
+      "card": "Payment is made by card on the bank's secure payment page.",
+      "online": "Payment is made on a secure payment page.",
+      "bankTransfer": "Payment is made by bank transfer.",
       "cardData": "How we handle your card details"
     },
     "conversion": {

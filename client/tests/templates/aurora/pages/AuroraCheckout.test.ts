@@ -155,7 +155,7 @@ describe('AuroraCheckout', () => {
 
     expect(wrapper.find('[data-testid="checkout-item-7"]').text()).toContain(ITEM.name)
     expect(wrapper.find('[data-testid="checkout-item-7"]').text()).toContain('$9.99')
-    expect(wrapper.find('[data-testid="checkout-total"]').text()).toBe('$9.99')
+    expect(wrapper.find('[data-testid="checkout-total"]').text()).toBe('$9.99\u00a0USD')
   })
 
   it('shows the order refusal as an alert above the button', async () => {

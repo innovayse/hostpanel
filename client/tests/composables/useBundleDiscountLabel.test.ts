@@ -33,7 +33,7 @@ describe('useBundleDiscountLabel', () => {
   it('words a fixed discount with the amount formatted in its currency', () => {
     const label = useBundleDiscountLabel()
 
-    expect(label({ discountType: BundleDiscountType.Fixed, discountAmount: 7, discountCurrency: 'USD' })).toBe('bundles.discount.fixed:$7.00')
+    expect(label({ discountType: BundleDiscountType.Fixed, discountAmount: 7, discountCurrency: 'USD' })).toBe('bundles.discount.fixed:$7.00\u00a0USD')
   })
 
   it('has no words for a bundle without a discount', () => {

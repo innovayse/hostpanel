@@ -11,11 +11,12 @@
  * @module utils/formatMoney
  */
 
+import { withCurrencyCode } from '~/utils/currencyCode'
 import { EMPTY_AMOUNT } from '~/utils/formatCurrency'
 
 /** The formatting is a fixed number of decimal places wrapped in the operator's own symbols. */
 export interface MoneyCurrency {
-  /** ISO 4217 alpha code, e.g. `AMD`. Not used for formatting: kept for callers that log it. */
+  /** ISO 4217 alpha code, e.g. `AMD`, printed after the amount. */
   code?: string
   /** Text printed before the amount, e.g. `$`. */
   prefix?: string | null
@@ -51,7 +52,7 @@ export const formatMoneyDigits = (amount: number, decimals: number): string =>
  * @param amount - The numeric amount, in the given currency. `null`/`undefined` renders as
  * an em dash, matching {@link EMPTY_AMOUNT} in `utils/formatCurrency.ts`.
  * @param currency - The currency's own prefix, suffix and decimal count.
- * @returns The formatted amount, e.g. `$2.99` or `1 200 ֏`.
+ * @returns The formatted amount with its currency code, e.g. `$2.99 USD` or `1 200 ֏ AMD`.
  */
 export const formatMoney = (
   amount: number | null | undefined,
@@ -61,5 +62,6 @@ export const formatMoney = (
     return EMPTY_AMOUNT
   }
 
-  return `${currency.prefix ?? ''}${formatMoneyDigits(amount, currency.decimals)}${currency.suffix ?? ''}`
+  const text = `${currency.prefix ?? ''}${formatMoneyDigits(amount, currency.decimals)}${currency.suffix ?? ''}`
+  return withCurrencyCode(text, currency.code)
 }

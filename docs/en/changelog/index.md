@@ -2,6 +2,17 @@
 
 What changed in each release, in short. The full list, with every fix, is in [CHANGELOG.md](https://github.com/innovayse/hostpanel/blob/main/CHANGELOG.md) and the [GitHub releases](https://github.com/innovayse/hostpanel/releases).
 
+## 0.14.5 (2026-12-15) {#v0-14-5}
+
+**Changed**
+
+- Every amount in the client portal shows its currency code (`$2.99 USD`, `1,078 ֏ AMD`), from the storefront to invoices. A currency whose prefix or suffix already is the code does not repeat it.
+- The line before the pay button states the total and how it is paid (by card, online or by bank transfer) and no longer names the payment processor.
+
+**Upgrade notes**
+
+- No database migration and no configuration change.
+
 ## 0.14.4 (2026-12-15) {#v0-14-4}
 
 **Fixed**

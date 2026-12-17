@@ -83,6 +83,7 @@
         :max-length="block.maxLength"
         :streaming="streaming"
         :can-send="canSend"
+        :voice-route="block.voice"
         @send="send"
         @stop="stop"
       >

@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- Voice input in plugin chats (SDK 3.22.0): a chat block may name a `voice` route, and the panel then shows a microphone beside the message field. While the reader speaks, the clip so far goes to that route every 1.2 s so the words appear in the field; after 3 s of silence the recording stops, the whole clip is read once more and the text stays in the field for the reader to send. Hands-free mode listens for "Hi Sonik" (kept per browser). The panel's `Permissions-Policy` now allows the microphone for its own origin only (`microphone=(self)`, Caddy and nginx); a framed page never gets it. The submodule moves to SDK 3.22.0. Upgrade notes: no database migration and no configuration change.
+
 ## [0.14.7] - 2026-12-15
 
 Upgrade notes, read before upgrading:

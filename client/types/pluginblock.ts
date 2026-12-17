@@ -285,6 +285,11 @@ export interface PluginChatBlock extends PluginBlockBase {
   selection?: boolean
   /** The GET route answering the earlier messages. */
   history?: PluginViewRoute
+  /**
+   * The POST route that turns a clip recorded at the microphone into text: it takes `{ audio, mimeType }` (base64 and
+   * its container) and answers `{ text }` for the field. No microphone is shown when absent.
+   */
+  voice?: PluginViewRoute
   /** The placeholder of the message field. */
   placeholder?: string
   /** The most characters a message may have; the field stops there. */

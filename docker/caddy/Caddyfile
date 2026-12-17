@@ -48,7 +48,8 @@
 		# with no-referrer, keeps it instead of carrying two headers the browser resolves to the looser one.
 		?Referrer-Policy "strict-origin-when-cross-origin"
 		X-Frame-Options "DENY"
-		Permissions-Policy "camera=(), microphone=(), geolocation=(), usb=()"
+		# The microphone is the panel's own, for dictating a message to a plugin chat; never a framed page's.
+		Permissions-Policy "camera=(), microphone=(self), geolocation=(), usb=()"
 	}
 }
 

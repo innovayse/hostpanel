@@ -291,7 +291,7 @@ defineExpose({ focus })
 }
 
 .plugin-voice-recording .plugin-voice-orb {
-  color: #fff;
+  color: var(--rd-surface);
   background: var(--rd-bad);
   transform: scale(calc(1 + var(--voice-level) * 0.25));
   transition: transform 100ms linear;

@@ -6,7 +6,7 @@
  */
 
 import { describe, expect, it } from 'vitest'
-import { defineComponent, h, nextTick, ref } from 'vue'
+import { defineComponent, h, nextTick, ref, type Component } from 'vue'
 import type { VueWrapper } from '@vue/test-utils'
 import PluginChatComposer from '~/components/plugin/ChatComposer.vue'
 import { providePluginView } from '~/composables/usePluginView'
@@ -41,7 +41,7 @@ const mountComposer = (props: Record<string, unknown> = {}): MountedComposer => 
         adopt: () => () => undefined,
         track: () => undefined,
       })
-      return () => h(PluginChatComposer, current.value)
+      return () => h(PluginChatComposer as Component, current.value)
     },
   })
   const host = mountWithKit(Host)

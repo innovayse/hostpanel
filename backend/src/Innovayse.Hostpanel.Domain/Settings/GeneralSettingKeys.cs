@@ -20,6 +20,7 @@ public static class GeneralSettingKeys
         .Concat(FraudSettingKeys.Defaults)
         .Concat(CertificateSettingKeys.Defaults)
         .Concat(SignInSettingKeys.Defaults)
+        .Concat(HostingSettingKeys.Defaults)
         .Select(d => d.Key)
         .ToHashSet(StringComparer.Ordinal);
 
@@ -31,6 +32,7 @@ public static class GeneralSettingKeys
         .Concat(FraudSettingKeys.Defaults)
         .Concat(CertificateSettingKeys.Defaults)
         .Concat(SignInSettingKeys.Defaults)
+        .Concat(HostingSettingKeys.Defaults)
         .ToList();
 
     /// <summary>Tells whether a key belongs to the general settings catalogue.</summary>
@@ -57,7 +59,8 @@ public static class GeneralSettingKeys
             || CampaignSettingKeys.Patterns.TryGetValue(key, out pattern!)
             || FraudSettingKeys.Patterns.TryGetValue(key, out pattern!)
             || CertificateSettingKeys.Patterns.TryGetValue(key, out pattern!)
-            || SignInSettingKeys.Patterns.TryGetValue(key, out pattern!);
+            || SignInSettingKeys.Patterns.TryGetValue(key, out pattern!)
+            || HostingSettingKeys.Patterns.TryGetValue(key, out pattern!);
     }
 
     /// <summary>Tells whether a catalogue key may be saved empty although it seeds with a value or has a shape.</summary>
@@ -68,6 +71,6 @@ public static class GeneralSettingKeys
         ArgumentNullException.ThrowIfNull(key);
 
         return PortalSettingKeys.AllowsEmpty(key) || BillingSettingKeys.AllowsEmpty(key) || PluginSettingKeys.AllowsEmpty(key)
-            || CertificateSettingKeys.AllowsEmpty(key);
+            || CertificateSettingKeys.AllowsEmpty(key) || HostingSettingKeys.AllowsEmpty(key);
     }
 }

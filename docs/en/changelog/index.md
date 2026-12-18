@@ -2,6 +2,17 @@
 
 What changed in each release, in short. The full list, with every fix, is in [CHANGELOG.md](https://github.com/innovayse/hostpanel/blob/main/CHANGELOG.md) and the [GitHub releases](https://github.com/innovayse/hostpanel/releases).
 
+## 0.15.0 (2026-12-18) {#v0-15-0}
+
+**Added**
+
+- Shared zones (System Settings → Hosting): list the zones you hand out one name of per service, such as `sites.example.net`. A plugin then puts a site's stage next to its domain (`shop-stage.sites.example.net` for `shop.sites.example.net`), which your wildcard DNS record and certificate already cover, and the builder can show it.
+
+**Upgrade notes**
+
+- No database migration. The new setting starts empty, which keeps today's behaviour.
+- Plugins built on SDK 3.22.0 need this release.
+
 ## 0.14.7 (2026-12-15) {#v0-14-7}
 
 **Fixed**

@@ -997,6 +997,14 @@ bound service domains, never to a domain your plugin names (a stored `www.` is d
 refused at install with `PLUGIN_MANIFEST_FRAME_SUBDOMAINS_INVALID`. These origins are link origins as well. An older host
 ignores the member, so set `minHostVersion` when your preview depends on it.
 
+**Under a shared zone the named host is a sibling.** An operator who hands out one label per service under a zone with a
+wildcard DNS record and certificate (`shop.sites.example.net` under `*.sites.example.net`) lists that zone in System
+Settings → Hosting → Shared zones. `stage.shop.sites.example.net` would be two levels deep, which the wildcard does not
+cover, so for such a domain the host frames the sibling `https://shop-stage.sites.example.net` as well and accepts it as a
+website of the service. Do not build the name yourself: read `PluginHostingCapabilities.SharedZones` and call
+`PluginCompanionHostnames.For(domain, "stage", zones)` (SDK 3.22.0, host 0.15.0), which gives `stage.<domain>` everywhere
+else, the same name the host checks.
+
 **The frame is `sandbox="allow-scripts allow-forms"`.** Scripts run, but the frame has an opaque origin: no cookies or
 storage of the site's own, no pop-ups, no top navigation, no access to the panel. A site that needs its own session
 will look signed out there, and a site that refuses framing (`X-Frame-Options`, `frame-ancestors`) stays blank, so send

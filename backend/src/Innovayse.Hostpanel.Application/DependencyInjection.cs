@@ -164,6 +164,7 @@ public static class DependencyInjection
         // Which plans a service can move to and what each move costs, shared by the client's option list and the request itself.
         services.AddScoped<ServicePlanChangeQuoter>();
         services.AddScoped<ServicePlanChangeSettingsReader>();
+        services.AddScoped<HostingSettingsReader>();
         services.AddScoped<SettingSource>();
         services.AddScoped<ExchangeRateSettingsReader>();
 

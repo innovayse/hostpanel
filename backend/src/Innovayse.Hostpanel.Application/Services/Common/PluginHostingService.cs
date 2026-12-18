@@ -71,6 +71,9 @@ public sealed class PluginHostingService
     /// <summary>Records a provider failure without putting its detail on the wire.</summary>
     private readonly ILogger<PluginHostingService> _logger;
 
+    /// <summary>Reads the operator's shared zones, under which a companion host of a service is a sibling name.</summary>
+    private readonly HostingSettingsReader _settings;
+
     /// <summary>Initializes the service.</summary>
     /// <param name="gate">The gate every host access passes: declared access, ownership, operator binding and availability.</param>
     /// <param name="resolver">Resolves the service's server, agent settings and account.</param>
@@ -79,6 +82,7 @@ public sealed class PluginHostingService
     /// <param name="activity">Stages the activity log line in the same save as the record.</param>
     /// <param name="context">Data context the records and activity lines are saved through.</param>
     /// <param name="logger">Records a provider failure without putting its detail on the wire.</param>
+    /// <param name="settings">Reads the operator's shared zones, under which a companion host of a service is a sibling name.</param>
     public PluginHostingService(
         PluginHostingGate gate,
         ISshServiceContextResolver resolver,
@@ -86,7 +90,8 @@ public sealed class PluginHostingService
         IPluginHostAccessLimiter limiter,
         IActivityLogger activity,
         IHostpanelDbContext context,
-        ILogger<PluginHostingService> logger)
+        ILogger<PluginHostingService> logger,
+        HostingSettingsReader settings)
     {
         _gate = gate;
         _resolver = resolver;
@@ -95,6 +100,7 @@ public sealed class PluginHostingService
         _activity = activity;
         _context = context;
         _logger = logger;
+        _settings = settings;
     }
 
     /// <summary>Reads what the service's hosting account can do for the plugin of <paramref name="binding"/>.</summary>
@@ -129,12 +135,12 @@ public sealed class PluginHostingService
         var available = context.State is SshAccessState.Available;
         if (!available || !(websites || databases) || context.Target is not { } target)
         {
-            return PluginHostOutcome<HostedCapabilities>.Granted(new HostedCapabilities(ssh && available, false, false, []));
+            return PluginHostOutcome<HostedCapabilities>.Granted(new HostedCapabilities(ssh && available, false, false, [], []));
         }
 
         if (_providers.CreateFor(target) is not { } provider)
         {
-            return PluginHostOutcome<HostedCapabilities>.Granted(new HostedCapabilities(ssh, false, false, []));
+            return PluginHostOutcome<HostedCapabilities>.Granted(new HostedCapabilities(ssh, false, false, [], []));
         }
 
         // Asking opens a connection to the server, so it is counted like a change.
@@ -150,7 +156,8 @@ public sealed class PluginHostingService
                 ssh,
                 websites && reported.Websites,
                 databases && reported.Databases,
-                websites && reported.Websites ? reported.PhpVersions : []));
+                websites && reported.Websites ? reported.PhpVersions : [],
+                await _settings.SharedZonesAsync(ct)));
         }
         catch (SshProviderException ex)
         {
@@ -192,7 +199,7 @@ public sealed class PluginHostingService
         var documentRoot = spec.DocumentRoot.Trim();
         var php = spec.PhpVersion?.Trim();
         if (!HostingSpecRules.IsHostname(hostname)
-            || !HostingSpecRules.IsHostnameOfDomain(hostname, context.Service.Domain)
+            || !await IsHostnameOfServiceAsync(hostname, context.Service.Domain, ct)
             || !HostingSpecRules.IsDocumentRoot(documentRoot)
             || (php is not null && !HostingSpecRules.IsPhpVersion(php))
             || (spec.DocumentRootMayBeLink && php is null))
@@ -311,6 +318,37 @@ public sealed class PluginHostingService
         }
 
         return PluginHostOutcome<HostedWebsite>.Granted(Describe(website));
+    }
+
+    /// <summary>
+    /// Whether a website named <paramref name="hostname"/> may be set up for a service on <paramref name="serviceDomain"/>:
+    /// the domain itself, a subdomain of it, or its companion under one of the operator's shared zones
+    /// (<see cref="HostingSpecRules.IsCompanionOfDomain"/>). A companion is a sibling in a zone other clients get names
+    /// in too, so one that is the domain of another service that is not terminated is refused: it is theirs.
+    /// </summary>
+    /// <param name="hostname">The host name, already trimmed and lower-cased.</param>
+    /// <param name="serviceDomain">The domain of the service, or <see langword="null"/> when it has none.</param>
+    /// <param name="ct">Cancellation token.</param>
+    /// <returns><see langword="true"/> when the host name belongs to the service.</returns>
+    private async Task<bool> IsHostnameOfServiceAsync(string hostname, string? serviceDomain, CancellationToken ct)
+    {
+        if (HostingSpecRules.IsHostnameOfDomain(hostname, serviceDomain))
+        {
+            return true;
+        }
+
+        var zones = await _settings.SharedZonesAsync(ct);
+        if (!HostingSpecRules.IsCompanionOfDomain(hostname, serviceDomain, zones))
+        {
+            return false;
+        }
+
+        var www = "www." + hostname;
+        var taken = await _context.ClientServices.AnyAsync(
+            s => s.Status != ServiceStatus.Terminated && s.Domain != null
+                && (s.Domain.ToLower() == hostname || s.Domain.ToLower() == www),
+            ct);
+        return !taken;
     }
 
     /// <summary>Removes a website the plugin of <paramref name="binding"/> set up on <paramref name="serviceId"/>.</summary>

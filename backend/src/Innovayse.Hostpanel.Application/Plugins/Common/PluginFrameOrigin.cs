@@ -1,5 +1,6 @@
 using System.Globalization;
 using System.Text.RegularExpressions;
+using Hostpanel.Sdk.Plugins.Host;
 using Hostpanel.Sdk.Plugins.Manifest;
 
 namespace Innovayse.Hostpanel.Application.Plugins.Common;
@@ -83,6 +84,21 @@ public static partial class PluginFrameOrigin
     /// <returns>The origins; empty when the domain is not a plain DNS name or no label is usable.</returns>
     public static IReadOnlyList<string> FromSubdomains(string domain, IReadOnlyList<string> labels)
     {
+        return FromSubdomains(domain, labels, []);
+    }
+
+    /// <summary>
+    /// The origins of the named hosts a plugin declares in <c>frameSubdomains</c> for a site's domain, named by
+    /// <see cref="PluginCompanionHostnames.For"/>: <c>https://label.domain</c>, or the sibling
+    /// <c>https://first-label.zone</c> when the domain is one label under one of the operator's shared zones, the name the
+    /// host also accepts for the plugin's website. Under a shared zone both are listed, so a site set up before the zone was.
+    /// </summary>
+    /// <param name="domain">The domain as stored on a service.</param>
+    /// <param name="labels">The manifest's labels; one that is not a single well formed DNS label is skipped.</param>
+    /// <param name="sharedZones">The operator's shared zones; empty when none.</param>
+    /// <returns>The origins; empty when the domain is not a plain DNS name or no label is usable.</returns>
+    public static IReadOnlyList<string> FromSubdomains(string domain, IReadOnlyList<string> labels, IReadOnlyCollection<string> sharedZones)
+    {
         if (labels.Count == 0 || !TryToAscii(domain, out var name) || !DnsNamePattern().IsMatch(name))
         {
             return [];
@@ -100,6 +116,15 @@ public static partial class PluginFrameOrigin
             if (PluginFrameSubdomains.IsWellFormed(label) && DnsNamePattern().IsMatch($"{label}.{bare}"))
             {
                 origins.Add($"{SecureScheme}{Uri.SchemeDelimiter}{label}.{bare}");
+            }
+
+            if (sharedZones.Count > 0
+                && PluginCompanionHostnames.For(bare, label, sharedZones) is { } companion
+                && DnsNamePattern().IsMatch(companion)
+                && !origins.Contains($"{SecureScheme}{Uri.SchemeDelimiter}{companion}", StringComparer.Ordinal))
+            {
+                // Outside a zone the companion falls back to the subdomain already listed, so it is added only once.
+                origins.Add($"{SecureScheme}{Uri.SchemeDelimiter}{companion}");
             }
         }
 

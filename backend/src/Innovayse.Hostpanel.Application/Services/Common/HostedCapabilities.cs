@@ -5,4 +5,10 @@ namespace Innovayse.Hostpanel.Application.Services.Common;
 /// <param name="Websites">Whether websites can be created on the service.</param>
 /// <param name="Databases">Whether databases can be created on the service.</param>
 /// <param name="PhpVersions">The PHP versions a website of the service can use; empty when none.</param>
-public sealed record HostedCapabilities(bool Ssh, bool Websites, bool Databases, IReadOnlyList<string> PhpVersions);
+/// <param name="SharedZones">The operator's shared zones, under which a companion host is a sibling name; empty when none.</param>
+public sealed record HostedCapabilities(
+    bool Ssh,
+    bool Websites,
+    bool Databases,
+    IReadOnlyList<string> PhpVersions,
+    IReadOnlyList<string> SharedZones);

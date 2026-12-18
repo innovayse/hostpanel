@@ -44,6 +44,31 @@ public sealed class HostingSpecRulesTests
         HostingSpecRules.IsHostnameOfDomain(hostname, domain).Should().Be(expected);
     }
 
+    /// <summary>
+    /// Under a shared zone the companion of a domain one label under it is the sibling <c>first-label.zone</c>; nothing else
+    /// in the zone is, and without zones nothing is.
+    /// </summary>
+    /// <param name="hostname">The host name.</param>
+    /// <param name="domain">The service's domain.</param>
+    /// <param name="zones">The shared zones, comma separated.</param>
+    /// <param name="expected">Whether the host name is a companion.</param>
+    [Theory]
+    [InlineData("shop-stage.sites.example.net", "shop.sites.example.net", "sites.example.net", true)]
+    [InlineData("shop-stage.sites.example.net", "www.Shop.sites.example.net", "sites.example.net", true)]
+    [InlineData("shop-stage.sites.example.net", "shop.sites.example.net", "", false)]
+    [InlineData("other-stage.sites.example.net", "shop.sites.example.net", "sites.example.net", false)]
+    [InlineData("shop-.sites.example.net", "shop.sites.example.net", "sites.example.net", false)]
+    [InlineData("shop-a.b.sites.example.net", "shop.sites.example.net", "sites.example.net", false)]
+    [InlineData("shop-stage.sites.example.net", "a.shop.sites.example.net", "sites.example.net", false)]
+    [InlineData("shop-stage.example.net", "shop.example.net", "sites.example.net", false)]
+    [InlineData("shop-stage.sites.example.net", null, "sites.example.net", false)]
+    public void IsCompanionOfDomain_AcceptsOnlyTheSiblingUnderASharedZone(string hostname, string? domain, string zones, bool expected)
+    {
+        var list = zones.Split(',', StringSplitOptions.RemoveEmptyEntries);
+
+        HostingSpecRules.IsCompanionOfDomain(hostname, domain, list).Should().Be(expected);
+    }
+
     /// <summary>A document root is one to six plain relative segments, none starting with a dot, at most 200 characters.</summary>
     /// <param name="documentRoot">The text.</param>
     /// <param name="expected">Whether it is accepted.</param>

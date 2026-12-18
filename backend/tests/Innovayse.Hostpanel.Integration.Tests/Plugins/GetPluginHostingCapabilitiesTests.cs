@@ -24,7 +24,7 @@ public sealed class GetPluginHostingCapabilitiesTests(PluginHostAccessFixture fi
 
         var caps = await CapabilitiesAsync(PluginHostAccessFixture.ClientCall(fixture.HostingPluginId, owner.ClientId), owner.ServiceId);
 
-        caps.Should().BeEquivalentTo(new PluginHostingCapabilities(false, true, true, ["8.2", "8.3"]));
+        caps.Should().BeEquivalentTo(new PluginHostingCapabilities(false, true, true, ["8.2", "8.3"], []));
         fixture.HostingAgents().AgentFor(owner.ServerId).Calls.Should().ContainSingle().Which.Should().StartWith("ping:");
     }
 
@@ -38,7 +38,7 @@ public sealed class GetPluginHostingCapabilitiesTests(PluginHostAccessFixture fi
 
         var caps = await CapabilitiesAsync(PluginHostAccessFixture.ClientCall(fixture.WebsitesPluginId, owner.ClientId), owner.ServiceId);
 
-        caps.Should().BeEquivalentTo(new PluginHostingCapabilities(false, true, false, ["8.3"]));
+        caps.Should().BeEquivalentTo(new PluginHostingCapabilities(false, true, false, ["8.3"], []));
     }
 
     /// <summary>A plugin that declares only SSH reads whether SSH is available and never asks the hosting agent.</summary>
@@ -50,7 +50,7 @@ public sealed class GetPluginHostingCapabilitiesTests(PluginHostAccessFixture fi
 
         var caps = await CapabilitiesAsync(PluginHostAccessFixture.ClientCall(fixture.SshPluginId, owner.ClientId), owner.ServiceId);
 
-        caps.Should().BeEquivalentTo(new PluginHostingCapabilities(true, false, false, []));
+        caps.Should().BeEquivalentTo(new PluginHostingCapabilities(true, false, false, [], []));
         fixture.HostingAgents().AgentFor(owner.ServerId).Calls.Should().BeEmpty();
     }
 
@@ -64,7 +64,7 @@ public sealed class GetPluginHostingCapabilitiesTests(PluginHostAccessFixture fi
 
         var caps = await CapabilitiesAsync(PluginHostAccessFixture.ClientCall(fixture.HostingPluginId, owner.ClientId), owner.ServiceId);
 
-        caps.Should().BeEquivalentTo(new PluginHostingCapabilities(false, false, false, []));
+        caps.Should().BeEquivalentTo(new PluginHostingCapabilities(false, false, false, [], []));
         fixture.HostingAgents().AgentFor(owner.ServerId).Calls.Should().BeEmpty();
     }
 

@@ -887,6 +887,14 @@
     "unsaved": "{count} unsaved change | {count} unsaved changes",
     "clean": "No unsaved changes"
   },
+  "sharedZones": {
+    "title": "Shared zones",
+    "description": "DNS zones under which every service gets one label (wildcard DNS and certificate).",
+    "label": "Shared zones",
+    "placeholder": "sites.example.net",
+    "hint": "One zone per line, lower case, no scheme, no wildcard. For a service domain exactly one label under a zone, companion hosts are named as siblings: shop.sites.example.net gets shop-stage.sites.example.net instead of stage.shop.sites.example.net.",
+    "invalid": "\"{line}\" is not a valid DNS zone (use a name like sites.example.net, without scheme or *)."
+  },
   "certificates": {
     "title": "Certificates",
     "description": "How the host treats the SSL certificates it sells when a certificate service is terminated. An order not issued yet is always cancelled.",

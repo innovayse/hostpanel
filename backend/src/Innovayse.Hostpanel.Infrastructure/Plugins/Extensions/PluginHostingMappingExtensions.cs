@@ -23,7 +23,7 @@ public static class PluginHostingMappingExtensions
     public static PluginHostingCapabilities ToPlugin(this HostedCapabilities capabilities)
     {
         return new PluginHostingCapabilities(
-            capabilities.Ssh, capabilities.Websites, capabilities.Databases, capabilities.PhpVersions);
+            capabilities.Ssh, capabilities.Websites, capabilities.Databases, capabilities.PhpVersions, capabilities.SharedZones);
     }
 
     /// <summary>Maps a website the host holds to the record a plugin receives.</summary>

@@ -1,6 +1,7 @@
 using Hostpanel.Sdk.Plugins.Manifest;
 using Innovayse.Hostpanel.Application.Common.Interfaces;
 using Innovayse.Hostpanel.Application.Common.Settings;
+using Innovayse.Hostpanel.Application.Services.Common;
 using Innovayse.Hostpanel.Domain.Clients.Enums;
 using Microsoft.Extensions.Options;
 
@@ -42,24 +43,30 @@ public sealed class PluginFrameOriginResolver
     /// <summary>The panel's own address, whose origin is never framed.</summary>
     private readonly IOptions<ClientPortalOptions> _portal;
 
+    /// <summary>Reads the operator's shared zones, under which a named host is a sibling of the domain.</summary>
+    private readonly HostingSettingsReader _hosting;
+
     /// <summary>Initializes the resolver.</summary>
     /// <param name="callerClient">The account the caller acts for.</param>
     /// <param name="facts">Reads the domains of that account's services.</param>
     /// <param name="slots">Reads the products the operator bound the plugin's slot widgets to (#823).</param>
     /// <param name="options">The origins allowed over plain http on a developer machine.</param>
     /// <param name="portal">The panel's own address, whose origin is never framed.</param>
+    /// <param name="hosting">Reads the operator's shared zones, under which a named host is a sibling of the domain.</param>
     public PluginFrameOriginResolver(
         ICallerClientResolver callerClient,
         IPluginHostFactsReader facts,
         IPluginSlotContextReader slots,
         IOptions<PluginPreviewOptions> options,
-        IOptions<ClientPortalOptions> portal)
+        IOptions<ClientPortalOptions> portal,
+        HostingSettingsReader hosting)
     {
         _callerClient = callerClient;
         _facts = facts;
         _slots = slots;
         _options = options;
         _portal = portal;
+        _hosting = hosting;
     }
 
     /// <summary>Lists the origins, first what the plugin declares, then the caller's own, then the development ones.</summary>
@@ -90,7 +97,8 @@ public sealed class PluginFrameOriginResolver
 
                 // The named hosts come after every bare and www name, so a long label list is what the header bound cuts
                 // first. A label only ever goes under one of these same domains, never under one the plugin names.
-                origins.AddRange(domains.SelectMany(domain => PluginFrameOrigin.FromSubdomains(domain, manifest.FrameSubdomains)));
+                var zones = manifest.FrameSubdomains.Count > 0 ? await _hosting.SharedZonesAsync(ct) : [];
+                origins.AddRange(domains.SelectMany(domain => PluginFrameOrigin.FromSubdomains(domain, manifest.FrameSubdomains, zones)));
             }
         }
 

@@ -1,4 +1,5 @@
 using System.Text.RegularExpressions;
+using Hostpanel.Sdk.Plugins.Host;
 
 /*
  * The shapes a plugin's website or database request must have (#1294). They mirror what the hosting agent accepts
@@ -48,6 +49,39 @@ public static partial class HostingSpecRules
 
         var domain = serviceDomain.Trim().ToLowerInvariant();
         return hostname == domain || hostname.EndsWith("." + domain, StringComparison.Ordinal);
+    }
+
+    /// <summary>
+    /// Whether the host name is a companion of the service's domain under one of the operator's shared zones: the sibling
+    /// <c>first-label.zone</c> that <see cref="PluginCompanionHostnames.For"/> names for <c>first.zone</c>. A host name of the
+    /// domain itself (<see cref="IsHostnameOfDomain"/>) is not a companion.
+    /// </summary>
+    /// <param name="hostname">The host name, already trimmed and lower-cased.</param>
+    /// <param name="serviceDomain">The domain of the service, or <see langword="null"/> when it has none.</param>
+    /// <param name="sharedZones">The operator's shared zones.</param>
+    /// <returns><see langword="true"/> when the host name is exactly the companion of the domain for one label.</returns>
+    public static bool IsCompanionOfDomain(string hostname, string? serviceDomain, IReadOnlyCollection<string> sharedZones)
+    {
+        if (string.IsNullOrWhiteSpace(serviceDomain) || sharedZones.Count == 0
+            || PluginCompanionHostnames.SharedZoneOf(serviceDomain, sharedZones) is not { } zone
+            || !hostname.EndsWith("." + zone, StringComparison.Ordinal))
+        {
+            return false;
+        }
+
+        // The sibling is "first-label": the label is what follows the domain's first label and a hyphen, and naming it
+        // again must give back exactly this host name.
+        var domain = serviceDomain.Trim().TrimEnd('.').ToLowerInvariant();
+        domain = domain.StartsWith("www.", StringComparison.Ordinal) ? domain[4..] : domain;
+        var prefix = domain[..^(zone.Length + 1)] + "-";
+        var sibling = hostname[..^(zone.Length + 1)];
+        if (!sibling.StartsWith(prefix, StringComparison.Ordinal) || sibling.Length == prefix.Length)
+        {
+            return false;
+        }
+
+        var label = sibling[prefix.Length..];
+        return string.Equals(PluginCompanionHostnames.For(domain, label, sharedZones), hostname, StringComparison.Ordinal);
     }
 
     /// <summary>Whether <paramref name="documentRoot"/> is a relative path of one to six plain segments inside the home.</summary>

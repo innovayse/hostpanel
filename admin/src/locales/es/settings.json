@@ -887,6 +887,14 @@
     "unsaved": "{count} cambio sin guardar | {count} cambios sin guardar",
     "clean": "Sin cambios sin guardar"
   },
+  "sharedZones": {
+    "title": "Zonas compartidas",
+    "description": "Zonas DNS bajo las que cada servicio recibe una etiqueta (DNS comodín y certificado).",
+    "label": "Zonas compartidas",
+    "placeholder": "sites.example.net",
+    "hint": "Una zona por línea, en minúsculas, sin esquema ni comodín. Si el dominio del servicio está exactamente una etiqueta bajo una zona, los hosts acompañantes se nombran como hermanos: shop.sites.example.net recibe shop-stage.sites.example.net en lugar de stage.shop.sites.example.net.",
+    "invalid": "«{line}» no es una zona DNS válida (p. ej. sites.example.net, sin esquema ni *)."
+  },
   "certificates": {
     "title": "Certificados",
     "description": "Cómo trata el host los certificados SSL que vende cuando se da de baja un servicio de certificado. Un pedido aún no emitido siempre se cancela.",

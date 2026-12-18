@@ -886,6 +886,14 @@
       "UTC": "UTC"
     }
   },
+  "sharedZones": {
+    "title": "Gemeinsame Zonen",
+    "description": "DNS-Zonen, unter denen jeder Dienst ein Label erhält (Wildcard-DNS und Zertifikat).",
+    "label": "Gemeinsame Zonen",
+    "placeholder": "sites.example.net",
+    "hint": "Eine Zone pro Zeile, Kleinbuchstaben, ohne Schema und ohne Wildcard. Liegt die Dienst-Domain genau ein Label unter einer Zone, werden Begleit-Hosts als Geschwister benannt: shop.sites.example.net erhält shop-stage.sites.example.net statt stage.shop.sites.example.net.",
+    "invalid": "„{line}“ ist keine gültige DNS-Zone (z. B. sites.example.net, ohne Schema und *)."
+  },
   "certificates": {
     "title": "Zertifikate",
     "description": "Wie der Host verkaufte SSL-Zertifikate behandelt, wenn ein Zertifikatsdienst beendet wird. Eine noch nicht ausgestellte Bestellung wird immer storniert.",

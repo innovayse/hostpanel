@@ -5,7 +5,15 @@ All notable changes to HostPanel are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [Unreleased]
+## [0.15.0] - 2026-12-18
+
+Upgrade notes, read before upgrading:
+
+- No database migration. A new setting `hosting.shared_zones` is seeded empty, which keeps today's behaviour. An operator who hands out one label per service under a zone with a wildcard DNS record and certificate (`sites.example.net` for `*.sites.example.net`) lists that zone in System Settings → Hosting.
+
+### Added
+
+- Shared zones (`hosting.shared_zones`, System Settings → Hosting): zones the operator hands out one label of per service. For a service domain exactly one label under such a zone, a plugin's companion host (a site's stage or private preview) is the sibling `shop-stage.sites.example.net` instead of `stage.shop.sites.example.net`, which a one-level wildcard DNS record and certificate would not cover. The host accepts that sibling as a website of the service (`EnsureWebsiteAsync`), unless it is the domain of another service that is not terminated, and frames it for the manifest's `frameSubdomains` beside `https://<label>.<domain>`. Plugins read the zones from `PluginHostingCapabilities.SharedZones` and name the host with `PluginCompanionHostnames.For`, the same rule the host checks. The submodule moves to SDK 3.22.0, which first ships with this release.
 
 ## [0.14.7] - 2026-12-15
 

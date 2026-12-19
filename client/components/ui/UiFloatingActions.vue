@@ -93,7 +93,7 @@
 import { revealDelay } from '~/utils/reveal'
 import { PortalSettingKey } from '~/constants/portalSettingKey'
 import { useContactDetails } from '~/composables/useContactDetails'
-import { useNavMenuOpen } from '~/composables/useNavMenuOpen'
+import { NAV_MENU_OPEN_STATE } from '~/constants/navMenu'
 import { CONTACT_CHANNEL_ICON_COMPONENTS } from '~/utils/contactChannelIcon'
 import { ChatProvider } from '~/types/chatprovider'
 import { computed, onMounted, onUnmounted, ref } from 'vue'
@@ -107,7 +107,7 @@ const fabRef = ref<HTMLElement | null>(null)
 const isOpen = ref(false)
 
 /** Whether the site's narrow-screen menu sheet is open; the button hides so it never covers the sheet. */
-const navMenuOpen = useNavMenuOpen()
+const navMenuOpen = useState<boolean>(NAV_MENU_OPEN_STATE, () => false)
 
 /**
  * Closes the fan when a click lands outside the component.

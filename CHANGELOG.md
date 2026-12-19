@@ -9,7 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
-- Aurora header: a wide uploaded logo (a wordmark with a tagline) is no longer squeezed to 140px; it may take up to 180px on a phone and 240px from `sm` up, in the header and the footer.
+- Aurora header: a wide uploaded logo (a wordmark with a tagline) is no longer squeezed to 140px; it may take up to 240px in the header and the footer.
 
 ### Changed
 

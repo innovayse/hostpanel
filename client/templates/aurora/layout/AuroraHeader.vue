@@ -143,9 +143,8 @@
     tabindex="-1"
     :aria-label="t('aurora.nav.menu')"
     data-testid="nav-mobile-menu"
-    :class="[BOTTOM_SHEET_CLASSES, 'mx-auto font-aurora sm:max-w-xl xl:hidden']"
+    :class="[BOTTOM_SHEET_CLASSES, 'font-aurora xl:hidden']"
   >
-    <span :class="SHEET_HANDLE_AREA_CLASSES" aria-hidden="true"><span :class="SHEET_HANDLE_CLASSES" /></span>
     <UiContainer class="pb-2">
       <UiStack :as="UiStackTag.Nav" gap="none">
         <UiLink
@@ -236,7 +235,7 @@ import { HomeSectionId } from '~/types/homesectionid'
 import { HEADER_CONTROL, NAV_LINK, NAV_LINK_ACTIVE } from '~/templates/aurora/buttons'
 import { UiBlockTag, UiIconButtonVariant, UiSize, UiStackTag } from '~/utils/ui/enums'
 import { useCartStore } from '~/stores/cart'
-import { BOTTOM_SHEET_CLASSES, SHEET_HANDLE_AREA_CLASSES, SHEET_HANDLE_CLASSES, SHEET_TRANSITION } from '~/composables/usePhoneSheet'
+import { BOTTOM_SHEET_CLASSES, SHEET_TRANSITION } from '~/composables/usePhoneSheet'
 import { useOverlay } from '~/utils/ui/overlay'
 import {
   SITE_CART_PATH,

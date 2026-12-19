@@ -60,7 +60,7 @@ import { SITE_PRODUCTS_PATH, siteProductFamilyPath } from '~/constants/siteRoute
 const { t, locale } = useI18n()
 
 /** Site name the operator set; the brand is the fallback. */
-const { name: siteName } = useSiteIdentity()
+const { name: siteName, shareCardDir: brandCardDir } = useSiteIdentity()
 /** Prefixes a path with the active language. */
 const localePath = useLocalePath()
 /** The current route. */
@@ -237,9 +237,6 @@ const familyOffers = computed(() => {
       : []
   })
 })
-
-/** Where the share cards drawn from the operator's logo live, or `''` for the bundled card. */
-const { cardDir: brandCardDir } = useBrandShareCard()
 
 watchEffect(() => {
   const product = productData.value

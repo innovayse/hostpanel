@@ -43,7 +43,7 @@ export const useSeo = (options: MaybeRefOrGetter<SeoOptions>) => {
   const { locale } = useI18n()
   const config = useRuntimeConfig()
   const route = useRoute()
-  const { name: siteName } = useSiteIdentity()
+  const { name: siteName, shareCardDir: cardDir } = useSiteIdentity()
 
   const baseUrl = config.public.baseUrl
 
@@ -61,7 +61,6 @@ export const useSeo = (options: MaybeRefOrGetter<SeoOptions>) => {
   // names the page, or the site when the page has no title.
   // A page with no image of its own uses the cards drawn from the operator's logo when there
   // are any, in both sizes; the bundled card otherwise.
-  const { cardDir } = useBrandShareCard()
   const image = computed(() => {
     const alt = page.value.title || siteName.value
     if (!page.value.image && cardDir.value) {

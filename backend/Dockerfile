@@ -62,6 +62,9 @@ COPY tests/Innovayse.Hostpanel.Domain.Tests/Innovayse.Hostpanel.Domain.Tests.csp
 COPY tests/Innovayse.Hostpanel.Architecture.Tests/Innovayse.Hostpanel.Architecture.Tests.csproj ./tests/Innovayse.Hostpanel.Architecture.Tests/
 COPY tests/Innovayse.Hostpanel.Integration.Tests/Innovayse.Hostpanel.Integration.Tests.csproj ./tests/Innovayse.Hostpanel.Integration.Tests/
 ARG AUTH_MODE
+# "true" only for the demo image (docker-compose.demo.yml): the demo swaps its outward ports for offline fakes in DI, and
+# the handler code generated below constructs the adapters it finds registered, so it must be generated with the demo on.
+ARG DEMO_ENABLED=false
 
 RUN dotnet restore Innovayse.Hostpanel.sln
 
@@ -78,9 +81,11 @@ COPY . .
 # registers). Sign-on mode refuses to build the host without its sign-on settings; the placeholders below only let it be built here, nothing is contacted
 # because the host is never started, and the running container takes its own from the environment.
 # The durable message store refuses to build the host without a connection string, so it gets a
-# placeholder too; codegen never opens it.
+# placeholder too; codegen never opens it. Demo__Enabled follows DEMO_ENABLED for the same reason as the auth mode:
+# Wolverine builds each handler's dependencies with their constructors, so code generated without the demo would
+# call the real panel, registrar, payment and probe adapters on the demo instead of its fakes.
 RUN cd src/Innovayse.Hostpanel.API && \
-    ASPNETCORE_ENVIRONMENT=Testing Auth__Mode="${AUTH_MODE:-local}" \
+    ASPNETCORE_ENVIRONMENT=Testing Auth__Mode="${AUTH_MODE:-local}" Demo__Enabled="${DEMO_ENABLED}" \
     ConnectionStrings__DefaultConnection="Host=codegen.invalid;Database=codegen;Username=codegen;Password=codegen" \
     Sso__Authority=https://sign-on.invalid Sso__ClientId=codegen \
     Auth__AppName=codegen Auth__BearerIssuer=https://sign-on.invalid Auth__ClientSecret=codegen \

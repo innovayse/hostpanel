@@ -11,7 +11,7 @@
         <!-- The operator's upload when there is one, otherwise the cube mark and the site name. -->
         <!-- Logo image cap: intrinsically small UI, not page layout. -->
         <LogoLockup
-          img-class="h-[34px] w-auto max-w-[140px]"
+          img-class="h-[34px] w-auto max-w-[180px] sm:max-w-[240px]"
           mark-class="h-9 w-9"
           name-class="text-lg font-bold"
         />
@@ -47,7 +47,9 @@
           <UiLanguageSwitcher :trigger-class="PICKER_CONTROL" />
           <UiCurrencySwitcher :trigger-class="PICKER_CONTROL" />
         </UiBlock>
-        <UiThemeToggle :variant="UiIconButtonVariant.Bare" :size="UiSize.Lg" :class="ICON_CONTROL" />
+        <UiBlock class="hidden sm:contents" data-testid="header-theme">
+          <UiThemeToggle :variant="UiIconButtonVariant.Bare" :size="UiSize.Lg" :class="ICON_CONTROL" />
+        </UiBlock>
 
         <UiButton
           variant="bare"
@@ -117,12 +119,33 @@
     </UiBlock>
   </UiBlock>
 
+  <!-- The narrow-screen navigation opens as a sheet from the bottom edge, over a backdrop that closes it. -->
+  <Teleport to="body">
+    <Transition
+      enter-active-class="transition-opacity duration-200 ease-out motion-reduce:transition-none"
+      leave-active-class="transition-opacity duration-150 ease-in motion-reduce:transition-none"
+      enter-from-class="opacity-0"
+      leave-to-class="opacity-0"
+    >
+      <UiBlock
+        v-if="menuOpen"
+        class="fixed inset-0 z-50 bg-overlay-backdrop backdrop-blur-sm xl:hidden"
+        data-testid="nav-mobile-backdrop"
+        @click="menuOpen = false"
+      />
+    </Transition>
+    <Transition v-bind="SHEET_TRANSITION">
   <UiBlock
     v-if="menuOpen"
+    ref="menuPanel"
+    role="dialog"
+    aria-modal="true"
+    tabindex="-1"
+    :aria-label="t('aurora.nav.menu')"
     data-testid="nav-mobile-menu"
-    class="relative z-30 border-b border-line bg-panel font-aurora xl:hidden"
+    :class="[BOTTOM_SHEET_CLASSES, 'font-aurora xl:hidden']"
   >
-    <UiContainer class="pb-5 pt-3">
+    <UiContainer class="pb-2">
       <UiStack :as="UiStackTag.Nav" gap="none">
         <UiLink
           v-for="link in navLinks"
@@ -178,14 +201,17 @@
           </UiButton>
         </UiStack>
 
-        <!-- The bar drops the language and currency pickers below the sm breakpoint, so the panel carries them there. -->
+        <!-- The bar drops the language and currency pickers and the colour-mode toggle below the sm breakpoint, so the panel carries them there. -->
         <UiStack direction="row" align="center" wrap gap="xs" class="mt-3 border-t border-line pt-4 sm:hidden" data-testid="nav-mobile-pickers">
           <UiLanguageSwitcher :trigger-class="PICKER_CONTROL" />
           <UiCurrencySwitcher :trigger-class="PICKER_CONTROL" />
+          <UiThemeToggle :variant="UiIconButtonVariant.Bare" :size="UiSize.Lg" :class="ICON_CONTROL" />
         </UiStack>
       </UiStack>
     </UiContainer>
   </UiBlock>
+    </Transition>
+  </Teleport>
 </template>
 
 <script setup lang="ts">
@@ -209,6 +235,8 @@ import { HomeSectionId } from '~/types/homesectionid'
 import { HEADER_CONTROL, NAV_LINK, NAV_LINK_ACTIVE } from '~/templates/aurora/buttons'
 import { UiBlockTag, UiIconButtonVariant, UiSize, UiStackTag } from '~/utils/ui/enums'
 import { useCartStore } from '~/stores/cart'
+import { BOTTOM_SHEET_CLASSES, SHEET_TRANSITION } from '~/composables/usePhoneSheet'
+import { useOverlay } from '~/utils/ui/overlay'
 import {
   SITE_CART_PATH,
   SITE_DOMAINS_PATH,
@@ -250,6 +278,22 @@ const { isLoggedIn } = storeToRefs(useAuthStore())
 
 /** Whether the narrow-screen navigation panel is open. */
 const menuOpen = ref(false)
+
+/** The menu sheet; the overlay helper traps focus inside it. */
+const menuPanel = ref<{ $el?: HTMLElement } | HTMLElement | null>(null)
+
+// Scroll lock, Escape, focus trap and focus return, like every other overlay of the portal.
+useOverlay(
+  () => menuOpen.value,
+  () => { menuOpen.value = false },
+  () => {
+    const panel = menuPanel.value
+    return panel instanceof HTMLElement ? panel : panel?.$el ?? null
+  },
+)
+
+// A route change (a link in the sheet, or the browser's back button) closes the sheet.
+watch(() => route.fullPath, () => { menuOpen.value = false })
 
 /** Number of lines in the cart, shown on the cart button. */
 const cartCount = computed(() => cart.items.length)

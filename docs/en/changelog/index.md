@@ -2,6 +2,16 @@
 
 What changed in each release, in short. The full list, with every fix, is in [CHANGELOG.md](https://github.com/innovayse/hostpanel/blob/main/CHANGELOG.md) and the [GitHub releases](https://github.com/innovayse/hostpanel/releases).
 
+## 0.15.3 (2026-12-19) {#v0-15-3}
+
+**Fixed**
+
+- A wide logo with a tagline is no longer shrunk in the storefront header and footer.
+
+**Changed**
+
+- On a phone or tablet the storefront menu opens from the bottom of the screen, and the light/dark switch is inside it.
+
 ## 0.15.2 (2026-12-19) {#v0-15-2}
 
 **Added**

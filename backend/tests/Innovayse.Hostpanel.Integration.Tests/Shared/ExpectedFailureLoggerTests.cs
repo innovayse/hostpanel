@@ -1,6 +1,8 @@
 using FluentValidation;
 using Innovayse.Hostpanel.Shared.Extensions;
+using Innovayse.Hostpanel.Shared.Infrastructure;
 using Innovayse.Hostpanel.Shared.Infrastructure.Observability;
+using Innovayse.Hostpanel.SharedKernel.Domain;
 using Microsoft.AspNetCore.Http;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
@@ -102,5 +104,35 @@ public sealed class ExpectedFailureLoggerTests
         var entries = LogError(new ValidationException("rejected"), requestAborted: false);
 
         entries.Should().ContainSingle().Which.Level.Should().Be(LogLevel.Debug);
+    }
+
+    /// <summary>A business rule refusal answered with a client status (the demo's 403) is written at Warning.</summary>
+    [Fact]
+    public void DomainRefusalWithClientStatus_IsWrittenAtWarning()
+    {
+        var entries = LogError(
+            new InvalidOperationException("wrapped", new DemoActionDisabledException("DeleteClientCommand")),
+            requestAborted: false);
+
+        entries.Should().ContainSingle().Which.Level.Should().Be(LogLevel.Warning);
+    }
+
+    /// <summary>A domain code the API answers with a server status stays an Error.</summary>
+    [Fact]
+    public void DomainExceptionWithServerStatus_StaysError()
+    {
+        var entries = LogError(new ServerStatusDomainException(), requestAborted: false);
+
+        entries.Should().ContainSingle().Which.Level.Should().Be(LogLevel.Error);
+    }
+
+    /// <summary>A domain exception whose code maps to 503, standing in for a dependency the deployment lacks.</summary>
+    private sealed class ServerStatusDomainException : DomainException
+    {
+        /// <summary>Creates the exception with the <c>NO_ELIGIBLE_SERVER</c> code.</summary>
+        public ServerStatusDomainException()
+            : base("NO_ELIGIBLE_SERVER", "No server can take the account.")
+        {
+        }
     }
 }

@@ -1,9 +1,13 @@
 using Innovayse.Hostpanel.Application.Common.Interfaces;
 using Innovayse.Hostpanel.Infrastructure.Auth;
+using Innovayse.Hostpanel.Infrastructure.Persistence;
 using Innovayse.Hostpanel.Integration.Tests.Shared;
+using Microsoft.AspNetCore.DataProtection.EntityFrameworkCore;
+using Microsoft.AspNetCore.DataProtection.KeyManagement;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Options;
 using Testcontainers.PostgreSql;
 
 namespace Innovayse.Hostpanel.Integration.Tests.Auth;
@@ -66,5 +70,17 @@ public sealed class SsoModeHandlerChainTests : IAsyncLifetime
         services.GetRequiredService<ITwoFactorChallengeService>().Should().BeOfType<SsoTwoFactorChallengeService>();
         services.GetRequiredService<ITwoFactorCodeGuard>().Should().BeOfType<SsoTwoFactorCodeGuard>();
         services.GetService<UserManager<AppUser>>().Should().BeNull();
+    }
+
+    /// <summary>
+    /// The Data Protection key ring that protects the sign-on session cookie lives in the database in this mode
+    /// too: a ring on the container's disk was lost on every redeploy and signed everyone out.
+    /// </summary>
+    [Fact]
+    public void KeyRing_IsKeptInTheDatabase()
+    {
+        var keyManagement = _factory!.Services.GetRequiredService<IOptions<KeyManagementOptions>>().Value;
+
+        keyManagement.XmlRepository.Should().BeOfType<EntityFrameworkCoreXmlRepository<AppDbContext>>();
     }
 }

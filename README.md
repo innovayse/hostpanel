@@ -19,6 +19,7 @@
   <a href="https://github.com/innovayse/hostpanel/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/innovayse/hostpanel/actions/workflows/ci.yml/badge.svg"></a>
   <a href="https://www.nuget.org/packages/Hostpanel.Sdk"><img alt="Hostpanel.Sdk on NuGet" src="https://img.shields.io/nuget/v/Hostpanel.Sdk?label=Hostpanel.Sdk"></a>
   <a href="https://discord.gg/KUdQxTkXHC"><img alt="Chat on Discord" src="https://img.shields.io/badge/chat-on%20Discord-5865F2?logo=discord&logoColor=white"></a>
+  <a href="https://sonikai.io"><img alt="Work on issues with Sonik AI" src="https://img.shields.io/badge/AI%20agent-Sonik%20AI-0A7CFF"><img alt="Sonik AI" src="https://sonik.innovayse.com/favicon.svg" height="20"></a>
 </p>
 
 <p align="center">
@@ -361,6 +362,27 @@ Start with [docs/en/developers/write-a-plugin.md](docs/en/developers/write-a-plu
    `develop`**. A first review comes within 3 working days.
 
 More detail, including the rules for pull requests, is in [CONTRIBUTING.md](CONTRIBUTING.md).
+
+## Working on HostPanel with Sonik AI
+
+[Sonik AI](https://sonikai.io) is an AI coding agent that runs in your editor. It already knows this repository.
+[`SONIK.md`](SONIK.md) gives it the project rules, how to run the project and what to check. The [`.sonik/`](.sonik/)
+folder gives it project memory, an architecture map and workflows such as
+[fixing an issue](.sonik/workflows/fix-an-issue.md).
+
+1. Install Sonik AI from [sonikai.io](https://sonikai.io) and open your clone of `hostpanel`.
+2. Pick an [open issue](https://github.com/innovayse/hostpanel/issues) and ask Sonik to work on it, for example:
+   *"Fix issue #123 following .sonik/workflows/fix-an-issue.md"*.
+3. Review what it changed, run the checks, and open the pull request against `develop` as usual.
+
+**Free credits for contributors.** If you want to work on HostPanel issues with Sonik AI, we give you free Sonik AI
+credits. Contact us and tell us which issue you want to work on:
+
+- **GitHub:** comment on the issue or start a thread in [Discussions](https://github.com/innovayse/hostpanel/discussions).
+- **Discord:** write to us on the [HostPanel Discord](https://discord.gg/KUdQxTkXHC).
+- **Email:** [support@sonikai.io](mailto:support@sonikai.io).
+
+We will add free credits to your Sonik AI account.
 
 ## Contributing, security, license
 

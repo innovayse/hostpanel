@@ -2,15 +2,29 @@
 
 What changed in each release, in short. The full list, with every fix, is in [CHANGELOG.md](https://github.com/innovayse/hostpanel/blob/main/CHANGELOG.md) and the [GitHub releases](https://github.com/innovayse/hostpanel/releases).
 
+## 0.15.4 (2026-12-19) {#v0-15-4}
+
+**Fixed**
+
+- The chat button no longer covers the bottom of the open menu on a phone.
+
 ## 0.15.3 (2026-12-19) {#v0-15-3}
 
 **Fixed**
 
 - A wide logo with a tagline is no longer shrunk in the storefront header and footer.
+- With single sign-on, a deploy no longer signs everyone out: the session keys are kept in the database. You can encrypt them with a certificate of your own.
+- The demo answers the hosting info of a service at once again, and uses its demo panel, registrar and payment instead of real ones.
+- A request refused by a business rule is logged as a warning, not an error.
 
 **Changed**
 
 - On a phone or tablet the storefront menu opens from the bottom of the screen, and the light/dark switch is inside it.
+
+**Upgrade notes**
+
+- No database migration. With single sign-on everyone is signed out once by this upgrade.
+- Optional: `DATA_PROTECTION_CERTIFICATE` and `DATA_PROTECTION_CERTIFICATE_PASSWORD` in `docker/.env` encrypt the stored keys (see `docker/.env.example`). Keep the same certificate across deploys.
 
 ## 0.15.2 (2026-12-19) {#v0-15-2}
 

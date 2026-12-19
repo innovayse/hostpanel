@@ -2,6 +2,16 @@
 
 What changed in each release, in short. The full list, with every fix, is in [CHANGELOG.md](https://github.com/innovayse/hostpanel/blob/main/CHANGELOG.md) and the [GitHub releases](https://github.com/innovayse/hostpanel/releases).
 
+## 0.15.1 (2026-12-18) {#v0-15-1}
+
+**Fixed**
+
+- A payment gateway you disabled no longer fills the log with errors. An unpaid invoice that still holds a payment session of that gateway is now logged as a warning, and it settles by itself once you enable the gateway again.
+
+**Upgrade notes**
+
+- No database migration and no configuration change.
+
 ## 0.15.0 (2026-12-18) {#v0-15-0}
 
 **Added**

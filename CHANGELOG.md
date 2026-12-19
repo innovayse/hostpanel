@@ -5,6 +5,16 @@ All notable changes to HostPanel are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.15.1] - 2026-12-18
+
+Upgrade notes, read before upgrading:
+
+- No database migration and no configuration change.
+
+### Fixed
+
+- Gateway payment reconciliation: an invoice that still holds a session of a payment plugin the operator disabled, or left without its required settings, is logged as a warning naming the module (`Reconciliation skipped invoice {id}: payment plugin {module} is disabled or not configured.`) instead of the error `Reconciliation failed for invoice {id}: PAYMENT_PLUGIN_NOT_CONFIGURED` on every back-off. The session stays on its back-off, so it settles by itself once the gateway is enabled again; every other failure code is still an error.
+
 ## [0.15.0] - 2026-12-18
 
 Upgrade notes, read before upgrading:

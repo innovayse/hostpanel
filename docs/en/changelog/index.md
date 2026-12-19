@@ -2,6 +2,12 @@
 
 What changed in each release, in short. The full list, with every fix, is in [CHANGELOG.md](https://github.com/innovayse/hostpanel/blob/main/CHANGELOG.md) and the [GitHub releases](https://github.com/innovayse/hostpanel/releases).
 
+## 0.15.4 (2026-12-19) {#v0-15-4}
+
+**Fixed**
+
+- The chat button no longer covers the bottom of the open menu on a phone.
+
 ## 0.15.3 (2026-12-19) {#v0-15-3}
 
 **Fixed**

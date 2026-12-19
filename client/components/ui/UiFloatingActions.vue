@@ -5,7 +5,7 @@
     this button until it was dismissed. The button stayed visible the whole time,
     which is the worst version of the problem: it looked live and was not.
   -->
-  <div ref="fabRef" class="fixed bottom-[calc(1.5rem+var(--cookie-banner-height,0px))] right-6 z-[60]" data-testid="floating-actions">
+  <div v-show="!navMenuOpen" ref="fabRef" class="fixed bottom-[calc(1.5rem+var(--cookie-banner-height,0px))] right-6 z-[60]" data-testid="floating-actions">
 
     <!-- Actions: stacked above the toggle, the nearest one first -->
     <Transition
@@ -93,6 +93,7 @@
 import { revealDelay } from '~/utils/reveal'
 import { PortalSettingKey } from '~/constants/portalSettingKey'
 import { useContactDetails } from '~/composables/useContactDetails'
+import { useNavMenuOpen } from '~/composables/useNavMenuOpen'
 import { CONTACT_CHANNEL_ICON_COMPONENTS } from '~/utils/contactChannelIcon'
 import { ChatProvider } from '~/types/chatprovider'
 import { computed, onMounted, onUnmounted, ref } from 'vue'
@@ -104,6 +105,9 @@ const fabRef = ref<HTMLElement | null>(null)
 
 /** Whether the fan is open. */
 const isOpen = ref(false)
+
+/** Whether the site's narrow-screen menu sheet is open; the button hides so it never covers the sheet. */
+const navMenuOpen = useNavMenuOpen()
 
 /**
  * Closes the fan when a click lands outside the component.

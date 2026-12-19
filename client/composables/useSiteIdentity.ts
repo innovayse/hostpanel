@@ -6,6 +6,7 @@
  */
 
 import { PortalSettingKey } from '~/constants/portalSettingKey'
+import { brandShareCardDir } from '~/utils/shareImage'
 
 /** Product name shown when the operator has not set one. */
 export const NEUTRAL_SITE_NAME = 'Hostpanel'
@@ -24,5 +25,14 @@ export const useSiteIdentity = () => {
   /** A one-line description for the default meta description. Empty when unset. */
   const tagline = computed(() => get(PortalSettingKey.SiteTagline, 'portalSiteTagline'))
 
-  return { name, tagline }
+  /**
+   * Where the share cards drawn from the operator's uploaded logo live, ending in `/`, or `''`
+   * when no generated logo upload is set and pages keep the bundled card.
+   */
+  const shareCardDir = computed(() => brandShareCardDir(
+    get(PortalSettingKey.LogoDark, 'portalLogoDark'),
+    get(PortalSettingKey.Logo, 'portalLogo'),
+  ))
+
+  return { name, tagline, shareCardDir }
 }

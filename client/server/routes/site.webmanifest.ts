@@ -30,6 +30,12 @@ const MANIFEST_ICON_SIZES = [
  */
 const UPLOADS_PREFIX = '/uploads/branding/'
 
+/**
+ * The name used when the operator has set none. Duplicated from `NEUTRAL_SITE_NAME` in
+ * `composables/useSiteIdentity.ts` for the same reason as {@link UPLOADS_PREFIX}.
+ */
+const NEUTRAL_SITE_NAME = 'Hostpanel'
+
 export default defineReadOnlyEventHandler(async (event) => {
   // No baseURL on purpose. Nitro's $fetch dispatches a leading-slash path straight into this
   // same process; giving it an absolute origin instead sends a real HTTP request, which on a
@@ -40,6 +46,10 @@ export default defineReadOnlyEventHandler(async (event) => {
     .catch(() => ({} as Record<string, string>))
 
   const favicon = (settings[PortalSettingKey.Favicon] ?? '').trim()
+
+  // The operator's site name, the same value the storefront's <title> and og:site_name use, so
+  // the install prompt and the home-screen label name the same site the pages do.
+  const siteName = (settings[PortalSettingKey.SiteName] ?? '').trim() || NEUTRAL_SITE_NAME
 
   // An upload has its generated set in its own directory; anything else (nothing set, a URL
   // the operator pasted, or an upload from before the generator existed) falls back to the
@@ -75,10 +85,8 @@ export default defineReadOnlyEventHandler(async (event) => {
   })
 
   return {
-    // There is no operator-settable site name today, so this stays the product's own. When
-    // one is added it belongs here and in the storefront's <title>, not in this file alone.
-    name: 'Hostpanel',
-    short_name: 'Hostpanel',
+    name: siteName,
+    short_name: siteName,
     icons,
     theme_color: '#0B0B14',
     background_color: '#0B0B14',

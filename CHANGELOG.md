@@ -20,6 +20,16 @@ Upgrade notes, read before upgrading:
 - The web app manifest's `name` and `short_name` follow the operator's site name (System Settings → General → Site name) instead of always reading `Hostpanel`.
 - The home page's meta description is the operator's tagline when one is set; the built-in copy only fills in for none.
 
+## [0.15.1] - 2026-12-18
+
+Upgrade notes, read before upgrading:
+
+- No database migration and no configuration change.
+
+### Fixed
+
+- Gateway payment reconciliation: an invoice that still holds a session of a payment plugin the operator disabled, or left without its required settings, is logged as a warning naming the module (`Reconciliation skipped invoice {id}: payment plugin {module} is disabled or not configured.`) instead of the error `Reconciliation failed for invoice {id}: PAYMENT_PLUGIN_NOT_CONFIGURED` on every back-off. The session stays on its back-off, so it settles by itself once the gateway is enabled again; every other failure code is still an error.
+
 ## [0.15.0] - 2026-12-18
 
 Upgrade notes, read before upgrading:

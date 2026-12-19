@@ -12,7 +12,7 @@ import type { MaybeRefOrGetter } from 'vue'
 import { AppLocale } from '~/types/applocale'
 import { SeoPageType } from '~/types/seopagetype'
 import { buildSeoLinks, localizedUrl, stripLocalePrefix } from '~/utils/seoLinks'
-import { shareImageMeta } from '~/utils/shareImage'
+import { brandShareImageMeta, shareImageMeta } from '~/utils/shareImage'
 
 /** What a page tells the SEO composable about itself. */
 export interface SeoOptions {
@@ -43,7 +43,7 @@ export const useSeo = (options: MaybeRefOrGetter<SeoOptions>) => {
   const { locale } = useI18n()
   const config = useRuntimeConfig()
   const route = useRoute()
-  const { name: siteName } = useSiteIdentity()
+  const { name: siteName, shareCardDir: cardDir } = useSiteIdentity()
 
   const baseUrl = config.public.baseUrl
 
@@ -59,7 +59,16 @@ export const useSeo = (options: MaybeRefOrGetter<SeoOptions>) => {
 
   // Share image: the page's own, or the bundled card with its size and type. The alt text
   // names the page, or the site when the page has no title.
-  const image = computed(() => shareImageMeta(baseUrl, page.value.title || siteName.value, page.value.image))
+  // A page with no image of its own uses the cards drawn from the operator's logo when there
+  // are any, in both sizes; the bundled card otherwise.
+  const image = computed(() => {
+    const alt = page.value.title || siteName.value
+    if (!page.value.image && cardDir.value) {
+      const brand = brandShareImageMeta(baseUrl, alt, cardDir.value)
+      return { ...brand, ogImageAlt: alt, ogImageWidth: undefined, ogImageHeight: undefined, ogImageType: undefined }
+    }
+    return shareImageMeta(baseUrl, alt, page.value.image)
+  })
 
   // OG Locale mapping
   const ogLocaleMap: Record<string, string> = {

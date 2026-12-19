@@ -36,7 +36,7 @@ import { SITE_HOME_PATH, siteConfigurePath } from '~/constants/siteRoutes'
 const { t, locale } = useI18n()
 
 /** Operator-set site name that the SEO copy interpolates as `{site}`. */
-const { name: siteName } = useSiteIdentity()
+const { name: siteName, tagline: siteTagline } = useSiteIdentity()
 
 /** Localised path builder from the i18n module. */
 const localePath = useLocalePath()
@@ -49,7 +49,8 @@ const home = slot(TemplateSlot.Home)
 // SEO setup with canonical, hreflang, OG, Twitter tags
 useSeo({
   title: t('seo.home.title', { site: siteName.value }),
-  description: t('seo.home.description', { site: siteName.value }),
+  // The operator's tagline is the site's own description; the built-in copy only fills in for none.
+  description: siteTagline.value || t('seo.home.description', { site: siteName.value }),
   keywords: t('seo.home.keywords', { site: siteName.value }),
   type: SeoPageType.Website,
   path: SITE_HOME_PATH

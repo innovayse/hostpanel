@@ -95,6 +95,12 @@ services:
     extends:
       file: docker-compose.prod.yml
       service: hostpanel-api
+    # The handler code is generated at build time with the adapters the container registers, so the demo's image is
+    # generated with the demo on: otherwise its handlers construct the real panel, registrar, payment and probe adapters
+    # instead of the offline fakes (backend/Dockerfile, DEMO_ENABLED). Merged into the build block it extends.
+    build:
+      args:
+        DEMO_ENABLED: "true"
     container_name: hostpanel-demo-api
     networks: !override
       default: {}

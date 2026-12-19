@@ -2439,7 +2439,10 @@ adds the weights and holds the sum to 0 to 100. A block list hit weighs 100, so 
 
 - **Fakes, chosen once in DI.** `Infrastructure/Demo/DemoServiceRegistration` replaces every outward
   port (payment, registrar, provisioning, rates, contact notifier, monitoring) with an `internal`
-  offline fake. Mail is not replaced. No adapter or handler asks whether it is a demo.
+  offline fake. Mail is not replaced. No adapter or handler asks whether it is a demo. The handler code
+  Wolverine generates at image build time constructs the adapters registered while it is generated, so the
+  demo's image is generated with the demo on (`DEMO_ENABLED` build argument of `backend/Dockerfile`, set by
+  `docker-compose.demo.yml`); an image generated without it calls the real adapters on the demo.
 - **Guard.** A command that must not run on a demo carries `IDemoRestricted` (`Shared/Contracts/Interfaces`);
   `DemoGuardPolicy` puts `DemoGuardMiddleware` on exactly those chains and it answers 403
   `DEMO_ACTION_DISABLED`. A new dangerous command is covered by adding the marker, never an `if`.
@@ -3432,8 +3435,11 @@ Never spread one of these, and never restructure as a side effect of a feature.
   over the logger factory every logger comes from) writes that Error at Debug when its exception
   is, or wraps, a validation rejection or a cancellation of a request the client aborted
   (`HttpContextExtensions.IsClientAbort`, the one answer shared with `ExceptionHandlingMiddleware`
-  and `ActionTimingFilter`). A cancellation of any other cause and every other exception stay
-  Errors; extend the logger rather than removing it.
+  and `ActionTimingFilter`). It writes an Error at Warning when its exception is, or wraps, a
+  `DomainException` whose code `StatusMapping` answers with a client status (below 500), such as the
+  demo's `DemoActionDisabledException`: a business rule refused the request, which is worth seeing but is
+  no fault. A domain code answered with a server status, a cancellation of any other cause and every other
+  exception stay Errors; extend the logger rather than removing it.
 - **The two-factor attempt cap and replay guard are per API instance.** `TwoFactorChallengeService`
   and `TwoFactorCodeGuard` keep their counters in `IMemoryCache` with `CacheItemPriority.NeverRemove`,
   so memory pressure cannot evict a counter and reopen the cap; they fail closed. They hold for one API

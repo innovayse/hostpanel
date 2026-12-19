@@ -5,6 +5,16 @@ All notable changes to HostPanel are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.15.3] - 2026-12-19
+
+### Fixed
+
+- Aurora header: a wide uploaded logo (a wordmark with a tagline) is no longer squeezed to 140px; it may take up to 180px on a phone and 240px from `sm` up, in the header and the footer.
+
+### Changed
+
+- Aurora header: the narrow-screen menu opens as a sheet from the bottom of the screen, over a backdrop, and closes on the backdrop, Escape or a route change. On a phone the colour-mode toggle moves from the bar into that sheet, beside the language and currency pickers, so the bar stays on one row.
+
 ## [0.15.2] - 2026-12-19
 
 Upgrade notes, read before upgrading:

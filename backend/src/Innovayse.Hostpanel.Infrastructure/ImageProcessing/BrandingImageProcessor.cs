@@ -165,12 +165,38 @@ public sealed class BrandingImageProcessor : IBrandingImageProcessor
         IReadOnlyList<BrandingRendition> renditions = kind switch
         {
             BrandingKind.Favicon => RenderFaviconSet(image),
-            BrandingKind.Logo => [.. RenderLogo(image), .. RenderShareCards(image, LightCardField)],
-            BrandingKind.LogoDark => [.. RenderLogo(image), .. RenderShareCards(image, DarkCardField)],
             _ => RenderLogo(image),
         };
 
         return Result<IReadOnlyList<BrandingRendition>>.Success(renditions);
+    }
+
+    /// <inheritdoc />
+    public IReadOnlyList<BrandingRendition> RenderShareCards(BrandingRendition logo, BrandingKind kind)
+    {
+        ArgumentNullException.ThrowIfNull(logo);
+
+        SKColor? field = kind switch
+        {
+            BrandingKind.Logo => LightCardField,
+            BrandingKind.LogoDark => DarkCardField,
+            _ => null,
+        };
+        if (field is null)
+        {
+            return [];
+        }
+
+        // The logo was already validated and re-encoded by RenderAsync, so decoding it again is
+        // safe; a failure here only means no cards, never a failed upload.
+        using var image = SKBitmap.Decode(logo.Content);
+        if (image is null)
+        {
+            _logger.LogWarning("Share cards were skipped: the rendered {Kind} logo did not decode.", kind);
+            return [];
+        }
+
+        return RenderShareCards(image, field.Value);
     }
 
     /// <summary>Reads a stream into memory, stopping once <paramref name="limit"/> bytes are held.</summary>

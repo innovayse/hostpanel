@@ -84,6 +84,9 @@ services:
       Auth__RedisConnection: ${REDIS_CONNECTION}
       # The client portal's sign-in sessions live in the same Redis; a back-channel logout ends them.
       PortalSessions__RedisConnection: ${REDIS_CONNECTION}
+      # Encrypts the Data Protection key ring kept in the database (optional, see docker/.env.example).
+      DataProtection__Certificate: ${DATA_PROTECTION_CERTIFICATE:-}
+      DataProtection__CertificatePassword: ${DATA_PROTECTION_CERTIFICATE_PASSWORD:-}
 
       RabbitMQ__Host: ${RABBITMQ_HOST}
       RabbitMQ__Port: ${RABBITMQ_PORT}

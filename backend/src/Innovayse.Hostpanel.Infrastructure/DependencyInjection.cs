@@ -1,3 +1,5 @@
+using System.Security.Cryptography;
+using System.Security.Cryptography.X509Certificates;
 using Innovayse.Hostpanel.Application.Billing.Common;
 using Innovayse.Hostpanel.Application.Common.Interfaces;
 using Innovayse.Hostpanel.Application.Common.Settings;
@@ -271,6 +273,8 @@ public static class DependencyInjection
         // the sign-on provider issues the client portal's tokens. Singleton: it holds no per-request state.
         services.AddSingleton<IJwtService, JwtTokenService>();
 
+        AddKeyRing(services, configuration);
+
         if (ownsItsUsers)
         {
             // ASP.NET Core Identity: use AddIdentityCore to avoid overriding the JWT Bearer
@@ -309,20 +313,9 @@ public static class DependencyInjection
                 });
 
             // The pending token between the password step and the one-time code: signed, encrypted
-            // with the Data Protection key ring, short-lived, spendable once, attempt-limited.
-            // Local mode only, because that is the only mode that signs anyone in with a password.
-            //
-            // The key ring lives in the database (DataProtectionKeys), not in the container: a ring
-            // kept on the container's disk is lost on every redeploy and differs per instance, so a
-            // challenge issued by one instance, or before a deploy, could not be read by the next,
-            // and neither could Identity's email confirmation and password reset tokens. One
-            // application name on every instance makes them derive the same keys from that ring.
-            // The key XML is stored as the framework writes it, not encrypted again: it is guarded
-            // by the database's access control, the same boundary as every row it protects.
-            // (Single sign-on mode is left alone: the sign-on library keeps its own shared ring.)
-            services.AddDataProtection()
-                .SetApplicationName(DataProtectionApplicationName)
-                .PersistKeysToDbContext<AppDbContext>();
+            // with the Data Protection key ring (registered above for every mode), short-lived,
+            // spendable once, attempt-limited. Local mode only, because that is the only mode that
+            // signs anyone in with a password.
             services.AddOptions<TwoFactorChallengeOptions>()
                 .Bind(configuration.GetSection(TwoFactorChallengeOptions.SectionName))
                 .ValidateDataAnnotations()
@@ -913,6 +906,55 @@ public static class DependencyInjection
             .Bind(configuration.GetSection(ProvisioningOptions.SectionName));
 
         return services;
+    }
+
+    /// <summary>
+    /// Registers the Data Protection key ring in every auth mode. It protects the sign-on session cookie, the OpenID
+    /// Connect correlation and nonce cookies, and in local mode the two-factor challenge and Identity's confirmation and
+    /// reset tokens. The ring lives in the database (<c>DataProtectionKeys</c>), not in the container: a ring kept on
+    /// the container's disk is lost on every redeploy and differs per instance, which signed everyone out on each deploy
+    /// and made anything protected before it unreadable. One application name on every instance makes them derive the
+    /// same keys from that ring. With <c>DataProtection:Certificate</c> set, each key is encrypted with that certificate
+    /// before it is stored; without it the key XML is stored as the framework writes it, guarded by the database's
+    /// access control.
+    /// </summary>
+    /// <param name="services">The service collection to configure.</param>
+    /// <param name="configuration">Application configuration.</param>
+    /// <exception cref="InvalidOperationException">The configured certificate is not a readable PKCS#12 archive.</exception>
+    private static void AddKeyRing(IServiceCollection services, IConfiguration configuration)
+    {
+        var keyRing = configuration.GetSection(KeyRingOptions.SectionName).Get<KeyRingOptions>() ?? new KeyRingOptions();
+        var builder = services.AddDataProtection()
+            .SetApplicationName(DataProtectionApplicationName)
+            .PersistKeysToDbContext<AppDbContext>();
+
+        if (string.IsNullOrWhiteSpace(keyRing.Certificate))
+        {
+            return;
+        }
+
+        X509Certificate2 certificate;
+        try
+        {
+            certificate = X509CertificateLoader.LoadPkcs12(
+                Convert.FromBase64String(keyRing.Certificate.Trim()),
+                string.IsNullOrEmpty(keyRing.CertificatePassword) ? null : keyRing.CertificatePassword);
+        }
+        catch (Exception ex) when (ex is FormatException or CryptographicException)
+        {
+            // Refused at startup: running on with an unreadable certificate would store new keys unencrypted, or
+            // fail later on the first key it cannot decrypt.
+            throw new InvalidOperationException(
+                "DataProtection:Certificate must be a base64 PKCS#12 archive that DataProtection:CertificatePassword opens.", ex);
+        }
+
+        if (!certificate.HasPrivateKey)
+        {
+            throw new InvalidOperationException(
+                "DataProtection:Certificate must hold its private key: without it the stored keys cannot be decrypted.");
+        }
+
+        builder.ProtectKeysWithCertificate(certificate);
     }
 
     /// <summary>Reads the password out of a PostgreSQL connection string.</summary>

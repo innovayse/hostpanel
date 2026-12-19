@@ -1,8 +1,13 @@
+using System.Security.Cryptography;
+using System.Security.Cryptography.X509Certificates;
 using Innovayse.Hostpanel.Infrastructure.Persistence;
 using Microsoft.AspNetCore.DataProtection;
+using Microsoft.AspNetCore.DataProtection.KeyManagement;
+using Microsoft.AspNetCore.DataProtection.XmlEncryption;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Options;
 
 namespace Innovayse.Hostpanel.Integration.Tests.Security;
 
@@ -46,6 +51,43 @@ public sealed class SharedDataProtectionKeyRingTests(IntegrationTestFactory fact
             .AsNoTracking()
             .CountAsync();
         keys.Should().BePositive("the key ring is persisted in the database, not on the host");
+    }
+
+    /// <summary>With a certificate configured, every key is encrypted with it before it is stored.</summary>
+    [Fact]
+    public void ConfiguredCertificate_EncryptsTheStoredKeys()
+    {
+        using var certificate = CreateKeyRingCertificate();
+        using var host = factory.WithWebHostBuilder(builder =>
+        {
+            builder.UseSetting("DataProtection:Certificate", Convert.ToBase64String(certificate.Export(X509ContentType.Pkcs12, "secret")));
+            builder.UseSetting("DataProtection:CertificatePassword", "secret");
+        });
+
+        var keyManagement = host.Services.GetRequiredService<IOptions<KeyManagementOptions>>().Value;
+
+        keyManagement.XmlEncryptor.Should().BeOfType<CertificateXmlEncryptor>();
+    }
+
+    /// <summary>A certificate that is not a readable archive refuses startup rather than storing keys unencrypted.</summary>
+    [Fact]
+    public void UnreadableCertificate_RefusesStartup()
+    {
+        using var host = factory.WithWebHostBuilder(builder =>
+            builder.UseSetting("DataProtection:Certificate", Convert.ToBase64String("not an archive"u8.ToArray())));
+
+        var start = () => host.Services;
+
+        start.Should().Throw<InvalidOperationException>().WithMessage("*DataProtection:Certificate*");
+    }
+
+    /// <summary>Creates a self-signed certificate with its private key, as an operator would for the key ring.</summary>
+    /// <returns>The certificate; the caller disposes it.</returns>
+    private static X509Certificate2 CreateKeyRingCertificate()
+    {
+        using var rsa = RSA.Create(2048);
+        var request = new CertificateRequest("CN=hostpanel-keyring-test", rsa, HashAlgorithmName.SHA256, RSASignaturePadding.Pkcs1);
+        return request.CreateSelfSigned(DateTimeOffset.UtcNow.AddDays(-1), DateTimeOffset.UtcNow.AddYears(1));
     }
 
     /// <summary>

@@ -20,6 +20,20 @@ Upgrade notes, read before upgrading:
 - The web app manifest's `name` and `short_name` follow the operator's site name (System Settings → General → Site name) instead of always reading `Hostpanel`.
 - The home page's meta description is the operator's tagline when one is set; the built-in copy only fills in for none.
 
+## [0.15.2] - 2026-12-19
+
+Upgrade notes, read before upgrading:
+
+- No database migration. Under `AUTH_MODE=sso` everyone is signed out once by this upgrade: the session key ring moves from the container into the database, where it then survives every later deploy.
+- Optional: set `DATA_PROTECTION_CERTIFICATE` (a base64 PKCS#12 archive with its private key) and `DATA_PROTECTION_CERTIFICATE_PASSWORD` in `docker/.env` to encrypt the stored keys; see `docker/.env.example`. Keep the same certificate across deploys. An unreadable certificate refuses startup.
+- Demo deployments: the demo image is now built with `DEMO_ENABLED=true` (set by `docker-compose.demo.yml`).
+
+### Fixed
+
+- The Data Protection key ring is kept in the database in every auth mode, not only in local mode. Under single sign-on the session cookie and the OpenID Connect correlation cookies were protected by a ring on the container's disk, so every deploy signed everyone out and logged `Storing keys in a directory ... that may not be persisted`. With `DataProtection:Certificate` set the keys are encrypted with that certificate (`ProtectKeysWithCertificate`).
+- Demo: the handler code generated at image build time now uses the demo's offline adapters. The demo image was generated with the demo off, so its handlers called the real hosting probe (about 11 seconds per hosting-info request), panel connection tester, registrar and payment resolver.
+- Logging: an error caused by a domain refusal the API answers with a client status (such as `DEMO_ACTION_DISABLED`) is written as a warning, both Wolverine's `Invocation of ... failed!` and `ACTION FAILED`. Server-status codes stay errors.
+
 ## [0.15.1] - 2026-12-18
 
 Upgrade notes, read before upgrading:

@@ -17,6 +17,19 @@ What changed in each release, in short. The full list, with every fix, is in [CH
 
 - No database migration. Upload your logo again in System Settings → Appearance → Branding to create its share cards.
 
+## 0.15.2 (2026-12-19) {#v0-15-2}
+
+**Fixed**
+
+- With single sign-on, a deploy no longer signs everyone out: the session keys are kept in the database. You can encrypt them with a certificate of your own.
+- The demo answers the hosting info of a service at once again, and uses its demo panel, registrar and payment instead of real ones.
+- A request refused by a business rule is logged as a warning, not an error.
+
+**Upgrade notes**
+
+- No database migration. With single sign-on everyone is signed out once by this upgrade.
+- Optional: `DATA_PROTECTION_CERTIFICATE` and `DATA_PROTECTION_CERTIFICATE_PASSWORD` in `docker/.env` encrypt the stored keys (see `docker/.env.example`). Keep the same certificate across deploys.
+
 ## 0.15.1 (2026-12-18) {#v0-15-1}
 
 **Fixed**

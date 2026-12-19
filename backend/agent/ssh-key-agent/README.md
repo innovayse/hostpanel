@@ -129,6 +129,7 @@ additive; older HostPanels ignore them and older agents simply omit them.
 | `helper_dir` | Absolute directory of the provider helpers behind the 1.5.0 website and database ops (default `/usr/local/libexec/hostpanel-ssh-key-agent`). A missing helper makes its op `not_supported`. |
 | `host_key_file` | Public host key reported by ping and add (1.8.0+), default `/etc/ssh/ssh_host_ed25519_key.pub`. Point it at the key of the sshd the customers connect to. Empty, a missing file, or a file that is not exactly one ED25519 key line reports no host key. |
 | `web_server` | `apache` or `nginx`, read by the generic-linux helpers (1.6.0+). Empty: the one that is running. Set it when both or neither is running, or the website ops are refused. |
+| `shared_zones` | Comma-separated zones (`sites.example.com`), read by a provider's `ensure-website` helper, not by the agent itself (the CWP plugin's helpers from its next release). Under such a zone a helper also accepts the companion site beside the account's domain (`intera-stage.sites.example.com` for `intera.sites.example.com`). Keep it equal to HostPanel's "Shared zones" hosting setting. Empty: only the account's domain and its subdomains. |
 
 ## Jailed SSH enrolment (`jail_enrol`, agent 1.2.0+)
 

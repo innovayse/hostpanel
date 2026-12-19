@@ -237,6 +237,7 @@ import { UiBlockTag, UiIconButtonVariant, UiSize, UiStackTag } from '~/utils/ui/
 import { useCartStore } from '~/stores/cart'
 import { BOTTOM_SHEET_CLASSES, SHEET_TRANSITION } from '~/composables/usePhoneSheet'
 import { useOverlay } from '~/utils/ui/overlay'
+import { NAV_MENU_OPEN_STATE } from '~/constants/navMenu'
 import {
   SITE_CART_PATH,
   SITE_DOMAINS_PATH,
@@ -277,7 +278,7 @@ const { signInHref } = useAuthMode()
 const { isLoggedIn } = storeToRefs(useAuthStore())
 
 /** Whether the narrow-screen navigation panel is open. */
-const menuOpen = ref(false)
+const menuOpen = useState<boolean>(NAV_MENU_OPEN_STATE, () => false)
 
 /** The menu sheet; the overlay helper traps focus inside it. */
 const menuPanel = ref<{ $el?: HTMLElement } | HTMLElement | null>(null)

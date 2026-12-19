@@ -72,6 +72,23 @@ public sealed class BrandingImageProcessor : IBrandingImageProcessor
     ];
 
     /// <summary>
+    /// The share cards drawn from a wordmark upload: file name, width and height. 1200x630 is the
+    /// 1.91:1 card Facebook, LinkedIn, X, Reddit, Telegram and Google read; 1200x1200 is the square
+    /// one WhatsApp, iMessage and square previews prefer.
+    /// </summary>
+    private static readonly (string File, int Width, int Height)[] ShareCards =
+    [
+        ("og-image.png", 1200, 630),
+        ("og-image-square.png", 1200, 1200),
+    ];
+
+    /// <summary>The share card field behind a logo for dark backgrounds.</summary>
+    private static readonly SKColor DarkCardField = new(0x0A, 0x0B, 0x10);
+
+    /// <summary>The share card field behind a logo for light backgrounds.</summary>
+    private static readonly SKColor LightCardField = SKColors.White;
+
+    /// <summary>
     /// Formats this deployment accepts.
     /// </summary>
     /// <remarks>
@@ -145,9 +162,13 @@ public sealed class BrandingImageProcessor : IBrandingImageProcessor
 
         using var image = decoded.Value!;
 
-        IReadOnlyList<BrandingRendition> renditions = kind == BrandingKind.Favicon
-            ? RenderFaviconSet(image)
-            : RenderLogo(image);
+        IReadOnlyList<BrandingRendition> renditions = kind switch
+        {
+            BrandingKind.Favicon => RenderFaviconSet(image),
+            BrandingKind.Logo => [.. RenderLogo(image), .. RenderShareCards(image, LightCardField)],
+            BrandingKind.LogoDark => [.. RenderLogo(image), .. RenderShareCards(image, DarkCardField)],
+            _ => RenderLogo(image),
+        };
 
         return Result<IReadOnlyList<BrandingRendition>>.Success(renditions);
     }
@@ -372,6 +393,41 @@ public sealed class BrandingImageProcessor : IBrandingImageProcessor
         [
             new BrandingRendition("logo.png", Encode(logo), "image/png", null, BrandingRole.Primary),
         ];
+    }
+
+    /// <summary>
+    /// Renders the share cards from a wordmark: the logo centred on a solid field.
+    /// </summary>
+    /// <remarks>
+    /// The logo is fitted into a box 70% of the card's width and 30% of its height, so a wide
+    /// wordmark and a square-ish lockup both land at a readable size and keep clear of the edges
+    /// that some networks crop. The field is opaque, because a transparent card is shown on
+    /// whatever background the network picks, often the wrong one for the logo's colours.
+    /// </remarks>
+    /// <param name="source">The decoded upload.</param>
+    /// <param name="field">The card background.</param>
+    /// <returns>One rendition per entry in <see cref="ShareCards"/>.</returns>
+    private static List<BrandingRendition> RenderShareCards(SKBitmap source, SKColor field)
+    {
+        var renditions = new List<BrandingRendition>(ShareCards.Length);
+        foreach (var (file, width, height) in ShareCards)
+        {
+            var boxWidth = width * 0.7f;
+            var boxHeight = height * 0.3f;
+            var left = (width - boxWidth) / 2f;
+            var top = (height - boxHeight) / 2f;
+
+            using var card = NewCanvasBitmap(width, height);
+            using (var canvas = new SKCanvas(card))
+            {
+                canvas.Clear(field);
+                DrawFitted(canvas, source, new SKRect(left, top, left + boxWidth, top + boxHeight));
+            }
+
+            renditions.Add(new BrandingRendition(file, Encode(card), "image/png", null, BrandingRole.ShareCard));
+        }
+
+        return renditions;
     }
 
     /// <summary>

@@ -5,6 +5,21 @@ All notable changes to HostPanel are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+Upgrade notes, read before upgrading:
+
+- No database migration. Logos uploaded before this release have no share cards beside them: upload the logo again in System Settings → Appearance → Branding to get them.
+
+### Added
+
+- Share cards from the operator's logo. Uploading a logo (light or dark) also stores `og-image.png` (1200x630) and `og-image-square.png` (1200x1200) beside it: the logo centred on a white or dark field. Pages with no image of their own declare both as `og:image`, each with its `secure_url`, type, size and alt, and the wide one as `twitter:image`, preferring the dark logo's cards. With no logo uploaded the bundled card stays.
+
+### Changed
+
+- The web app manifest's `name` and `short_name` follow the operator's site name (System Settings → General → Site name) instead of always reading `Hostpanel`.
+- The home page's meta description is the operator's tagline when one is set; the built-in copy only fills in for none.
+
 ## [0.15.0] - 2026-12-18
 
 Upgrade notes, read before upgrading:

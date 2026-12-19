@@ -2,6 +2,21 @@
 
 What changed in each release, in short. The full list, with every fix, is in [CHANGELOG.md](https://github.com/innovayse/hostpanel/blob/main/CHANGELOG.md) and the [GitHub releases](https://github.com/innovayse/hostpanel/releases).
 
+## 0.15.2 (2026-12-19) {#v0-15-2}
+
+**Added**
+
+- Share cards from your logo. Uploading a light or dark logo in System Settings → Appearance → Branding also creates the images social networks show when someone shares your storefront: a wide card (1200x630) and a square one (1200x1200).
+
+**Changed**
+
+- The installable app's name follows your site name (System Settings → General → Site name) instead of always reading Hostpanel.
+- The home page's description is your tagline when you set one.
+
+**Upgrade notes**
+
+- No database migration. Upload your logo again in System Settings → Appearance → Branding to create its share cards.
+
 ## 0.15.1 (2026-12-18) {#v0-15-1}
 
 **Fixed**

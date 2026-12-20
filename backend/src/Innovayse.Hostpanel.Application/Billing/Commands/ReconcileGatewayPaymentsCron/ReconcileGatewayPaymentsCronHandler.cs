@@ -3,6 +3,7 @@ using Innovayse.Hostpanel.Application.Billing.Commands.ReconcileInvoicePaymentCl
 using Innovayse.Hostpanel.Application.Billing.Common;
 using Innovayse.Hostpanel.Application.Billing.Common.Enums;
 using Innovayse.Hostpanel.Application.Common;
+using Innovayse.Hostpanel.Application.Common.Errors;
 using Innovayse.Hostpanel.Application.Common.Interfaces;
 using Innovayse.Hostpanel.Domain.Billing;
 using Innovayse.Hostpanel.Domain.Billing.Events;
@@ -189,6 +190,17 @@ public sealed class ReconcileGatewayPaymentsCronHandler
         {
             var result = await _bus.InvokeAsync<Result<GatewayCompletionDto>>(
                 new CompleteGatewayPaymentCommand(session.InvoiceId), ct);
+            if (result.ErrorCode == HostpanelErrorCodes.PAYMENT_PLUGIN_NOT_CONFIGURED)
+            {
+                // The operator disabled or unconfigured the session's gateway: a setting, not a failure
+                // of this job. The session is asked about again after its back-off, so it settles by
+                // itself once the gateway is enabled again.
+                _logger.LogWarning(
+                    "Reconciliation skipped invoice {InvoiceId}: payment plugin {Module} is disabled or not configured.",
+                    session.InvoiceId, session.Module);
+                return false;
+            }
+
             if (result.IsFailure)
             {
                 // Logged rather than thrown: the failure already arrived as a Result, and wrapping a

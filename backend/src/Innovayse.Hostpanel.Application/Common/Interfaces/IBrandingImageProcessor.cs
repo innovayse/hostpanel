@@ -45,4 +45,13 @@ public interface IBrandingImageProcessor
         BrandingSource source,
         BrandingKind kind,
         CancellationToken ct);
+
+    /// <summary>
+    /// Renders the social share cards (the wide and the square card) that carry an uploaded logo,
+    /// so the storefront's og:image follows the logo without a second upload.
+    /// </summary>
+    /// <param name="logo">The <see cref="BrandingRole.Primary"/> rendition <see cref="RenderAsync"/> returned for the logo.</param>
+    /// <param name="kind">The logo kind: <see cref="BrandingKind.Logo"/> gets a light card, <see cref="BrandingKind.LogoDark"/> a dark one.</param>
+    /// <returns>The <see cref="BrandingRole.ShareCard"/> renditions; empty for every other kind.</returns>
+    public IReadOnlyList<BrandingRendition> RenderShareCards(BrandingRendition logo, BrandingKind kind);
 }

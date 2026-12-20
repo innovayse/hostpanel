@@ -9,7 +9,7 @@
         <UiStack gap="none" class="min-w-0 max-sm:col-span-2">
           <UiStack direction="row" align="center" gap="sm" class="text-tx">
             <!-- Logo image cap: intrinsically small UI, not page layout. -->
-            <LogoLockup img-class="h-[34px] w-auto max-w-[140px]" mark-class="h-9 w-9" name-class="text-lg font-bold" />
+            <LogoLockup img-class="h-[34px] w-auto max-w-[240px]" mark-class="h-9 w-9" name-class="text-lg font-bold" />
           </UiStack>
           <UiText tone="inherit" class="mt-4 leading-relaxed text-mut2">
             {{ t('aurora.footer.tagline') }}

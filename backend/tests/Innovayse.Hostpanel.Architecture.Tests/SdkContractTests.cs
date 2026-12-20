@@ -578,7 +578,7 @@ public sealed class SdkContractTests
             "Hostname", "DocumentRoot", "PhpVersion", "DocumentRootMayBeLink");
         typeof(PluginDatabase).GetProperties().Select(p => p.Name).Should().BeEquivalentTo("Id", "Name", "Username", "Host", "Port", "Password");
         typeof(PluginHostingCapabilities).GetProperties().Select(p => p.Name).Should().BeEquivalentTo(
-            "Ssh", "Websites", "Databases", "PhpVersions");
+            "Ssh", "Websites", "Databases", "PhpVersions", "SharedZones");
         new PluginDatabase(Guid.NewGuid(), "web_shop", "web_shop", "127.0.0.1", 3306, "s3cret-value").ToString()
             .Should().NotContain("s3cret-value");
     }

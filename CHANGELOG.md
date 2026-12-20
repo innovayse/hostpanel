@@ -9,7 +9,67 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
-- Voice input in plugin chats (SDK 3.22.0): a chat block may name a `voice` route, and the panel then shows a microphone beside the message field. While the reader speaks, the clip so far goes to that route every 1.2 s so the words appear in the field; after 3 s of silence the recording stops, the whole clip is read once more and the text stays in the field for the reader to send. Hands-free mode listens for "Hi Sonik" (kept per browser). The panel's `Permissions-Policy` now allows the microphone for its own origin only (`microphone=(self)`, Caddy and nginx); a framed page never gets it. The submodule moves to SDK 3.22.0. Upgrade notes: no database migration and no configuration change.
+- Voice input in plugin chats (SDK 3.23.0): a chat block may name a `voice` route, and the panel then shows a microphone beside the message field. While the reader speaks, the clip so far goes to that route every 1.2 s so the words appear in the field; after 3 s of silence the recording stops, the whole clip is read once more and the text stays in the field for the reader to send. Hands-free mode listens for "Hi Sonik" (kept per browser). The panel's `Permissions-Policy` now allows the microphone for its own origin only (`microphone=(self)`, Caddy and nginx); a framed page never gets it. The submodule moves to SDK 3.23.0, which first ships with this release. Upgrade notes: no database migration and no configuration change.
+
+## [0.15.4] - 2026-12-19
+
+### Fixed
+
+- The floating chat button hides while the narrow-screen menu sheet is open, so it no longer covers the sheet's pickers.
+
+## [0.15.3] - 2026-12-19
+
+Upgrade notes, read before upgrading:
+
+- No database migration. Under `AUTH_MODE=sso` everyone is signed out once by this upgrade: the session key ring moves from the container into the database, where it then survives every later deploy.
+- Optional: set `DATA_PROTECTION_CERTIFICATE` (a base64 PKCS#12 archive with its private key) and `DATA_PROTECTION_CERTIFICATE_PASSWORD` in `docker/.env` to encrypt the stored keys; see `docker/.env.example`. Keep the same certificate across deploys. An unreadable certificate refuses startup.
+- Demo deployments: the demo image is now built with `DEMO_ENABLED=true` (set by `docker-compose.demo.yml`).
+
+### Fixed
+
+- Aurora header: a wide uploaded logo (a wordmark with a tagline) is no longer squeezed to 140px; it may take up to 240px in the header and the footer.
+- The Data Protection key ring is kept in the database in every auth mode, not only in local mode. Under single sign-on the session cookie and the OpenID Connect correlation cookies were protected by a ring on the container's disk, so every deploy signed everyone out and logged `Storing keys in a directory ... that may not be persisted`. With `DataProtection:Certificate` set the keys are encrypted with that certificate (`ProtectKeysWithCertificate`).
+- Demo: the handler code generated at image build time now uses the demo's offline adapters. The demo image was generated with the demo off, so its handlers called the real hosting probe (about 11 seconds per hosting-info request), panel connection tester, registrar and payment resolver.
+- Logging: an error caused by a domain refusal the API answers with a client status (such as `DEMO_ACTION_DISABLED`) is written as a warning, both Wolverine's `Invocation of ... failed!` and `ACTION FAILED`. Server-status codes stay errors.
+
+### Changed
+
+- Aurora header: the narrow-screen menu opens as a sheet from the bottom of the screen, over a backdrop, and closes on the backdrop, Escape or a route change. On a phone the colour-mode toggle moves from the bar into that sheet, beside the language and currency pickers, so the bar stays on one row.
+
+## [0.15.2] - 2026-12-19
+
+Upgrade notes, read before upgrading:
+
+- No database migration. Logos uploaded before this release have no share cards beside them: upload the logo again in System Settings → Appearance → Branding to get them.
+
+### Added
+
+- Share cards from the operator's logo. Uploading a logo (light or dark) also stores `og-image.png` (1200x630) and `og-image-square.png` (1200x1200) beside it: the logo centred on a white or dark field. Pages with no image of their own declare both as `og:image`, each with its `secure_url`, type, size and alt, and the wide one as `twitter:image`, preferring the dark logo's cards. With no logo uploaded the bundled card stays.
+
+### Changed
+
+- The web app manifest's `name` and `short_name` follow the operator's site name (System Settings → General → Site name) instead of always reading `Hostpanel`.
+- The home page's meta description is the operator's tagline when one is set; the built-in copy only fills in for none.
+
+## [0.15.1] - 2026-12-18
+
+Upgrade notes, read before upgrading:
+
+- No database migration and no configuration change.
+
+### Fixed
+
+- Gateway payment reconciliation: an invoice that still holds a session of a payment plugin the operator disabled, or left without its required settings, is logged as a warning naming the module (`Reconciliation skipped invoice {id}: payment plugin {module} is disabled or not configured.`) instead of the error `Reconciliation failed for invoice {id}: PAYMENT_PLUGIN_NOT_CONFIGURED` on every back-off. The session stays on its back-off, so it settles by itself once the gateway is enabled again; every other failure code is still an error.
+
+## [0.15.0] - 2026-12-18
+
+Upgrade notes, read before upgrading:
+
+- No database migration. A new setting `hosting.shared_zones` is seeded empty, which keeps today's behaviour. An operator who hands out one label per service under a zone with a wildcard DNS record and certificate (`sites.example.net` for `*.sites.example.net`) lists that zone in System Settings → Hosting.
+
+### Added
+
+- Shared zones (`hosting.shared_zones`, System Settings → Hosting): zones the operator hands out one label of per service. For a service domain exactly one label under such a zone, a plugin's companion host (a site's stage or private preview) is the sibling `shop-stage.sites.example.net` instead of `stage.shop.sites.example.net`, which a one-level wildcard DNS record and certificate would not cover. The host accepts that sibling as a website of the service (`EnsureWebsiteAsync`), unless it is the domain of another service that is not terminated, and frames it for the manifest's `frameSubdomains` beside `https://<label>.<domain>`. Plugins read the zones from `PluginHostingCapabilities.SharedZones` and name the host with `PluginCompanionHostnames.For`, the same rule the host checks. The submodule moves to SDK 3.22.0, which first ships with this release.
 
 ## [0.14.7] - 2026-12-15
 

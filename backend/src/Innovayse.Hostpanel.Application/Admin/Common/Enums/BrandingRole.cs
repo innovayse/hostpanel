@@ -34,4 +34,14 @@ public enum BrandingRole
     /// smaller, lopsided square.
     /// </remarks>
     Maskable = 4,
+
+    /// <summary>
+    /// A social share card (Open Graph and Twitter) drawn from a wordmark upload: the logo
+    /// centred on a solid field, at 1200x630 and at 1200x1200.
+    /// </summary>
+    /// <remarks>
+    /// Stored beside the logo under fixed names (<c>og-image.png</c>, <c>og-image-square.png</c>),
+    /// so the storefront finds them from the logo's own URL without a setting of their own.
+    /// </remarks>
+    ShareCard = 5,
 }

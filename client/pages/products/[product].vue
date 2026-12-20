@@ -53,14 +53,14 @@ import { formatMoney } from '~/utils/formatMoney'
 import { detailTitle } from '~/utils/seoTitle'
 import { findProductDetail, firstOfferedPrice, pricedCycles } from '~/utils/productFamilies'
 import { buildSeoLinks, localizedUrl } from '~/utils/seoLinks'
-import { shareImageMeta } from '~/utils/shareImage'
+import { brandShareImageMeta, shareImageMeta } from '~/utils/shareImage'
 import { SITE_PRODUCTS_PATH, siteProductFamilyPath } from '~/constants/siteRoutes'
 
 /** Translation helpers and the active language. */
 const { t, locale } = useI18n()
 
 /** Site name the operator set; the brand is the fallback. */
-const { name: siteName } = useSiteIdentity()
+const { name: siteName, shareCardDir: brandCardDir } = useSiteIdentity()
 /** Prefixes a path with the active language. */
 const localePath = useLocalePath()
 /** The current route. */
@@ -252,7 +252,7 @@ watchEffect(() => {
     description: metaDescription,
     ogTitle: fullTitle,
     ogDescription: metaDescription,
-    ...shareImageMeta(baseUrl, fullTitle),
+    ...(brandCardDir.value ? brandShareImageMeta(baseUrl, fullTitle, brandCardDir.value) : shareImageMeta(baseUrl, fullTitle)),
     ogType: 'website',
     ogUrl: productCanonical.value,
     twitterCard: 'summary_large_image',

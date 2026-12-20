@@ -66,7 +66,15 @@ public sealed class UploadBrandingImageHandler
             return Result<BrandingUploadResultDto>.FailureFrom(rendered);
         }
 
-        var stored = await _storage.SaveAsync(command.Kind, rendered.Value!, ct);
+        // A light or dark logo also gets the share cards that carry it, stored beside it.
+        IReadOnlyList<BrandingRendition> renditions = rendered.Value!;
+        var logo = renditions.FirstOrDefault(r => r.Role == BrandingRole.Primary);
+        if (logo is not null)
+        {
+            renditions = [.. renditions, .. _processor.RenderShareCards(logo, command.Kind) ?? []];
+        }
+
+        var stored = await _storage.SaveAsync(command.Kind, renditions, ct);
         if (stored.IsFailure)
         {
             return Result<BrandingUploadResultDto>.FailureFrom(stored);

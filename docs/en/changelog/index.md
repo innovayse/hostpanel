@@ -2,6 +2,66 @@
 
 What changed in each release, in short. The full list, with every fix, is in [CHANGELOG.md](https://github.com/innovayse/hostpanel/blob/main/CHANGELOG.md) and the [GitHub releases](https://github.com/innovayse/hostpanel/releases).
 
+## 0.15.4 (2026-12-19) {#v0-15-4}
+
+**Fixed**
+
+- The chat button no longer covers the bottom of the open menu on a phone.
+
+## 0.15.3 (2026-12-19) {#v0-15-3}
+
+**Fixed**
+
+- A wide logo with a tagline is no longer shrunk in the storefront header and footer.
+- With single sign-on, a deploy no longer signs everyone out: the session keys are kept in the database. You can encrypt them with a certificate of your own.
+- The demo answers the hosting info of a service at once again, and uses its demo panel, registrar and payment instead of real ones.
+- A request refused by a business rule is logged as a warning, not an error.
+
+**Changed**
+
+- On a phone or tablet the storefront menu opens from the bottom of the screen, and the light/dark switch is inside it.
+
+**Upgrade notes**
+
+- No database migration. With single sign-on everyone is signed out once by this upgrade.
+- Optional: `DATA_PROTECTION_CERTIFICATE` and `DATA_PROTECTION_CERTIFICATE_PASSWORD` in `docker/.env` encrypt the stored keys (see `docker/.env.example`). Keep the same certificate across deploys.
+
+## 0.15.2 (2026-12-19) {#v0-15-2}
+
+**Added**
+
+- Share cards from your logo. Uploading a light or dark logo in System Settings → Appearance → Branding also creates the images social networks show when someone shares your storefront: a wide card (1200x630) and a square one (1200x1200).
+
+**Changed**
+
+- The installable app's name follows your site name (System Settings → General → Site name) instead of always reading Hostpanel.
+- The home page's description is your tagline when you set one.
+
+**Upgrade notes**
+
+- No database migration. Upload your logo again in System Settings → Appearance → Branding to create its share cards.
+
+## 0.15.1 (2026-12-18) {#v0-15-1}
+
+**Fixed**
+
+- A payment gateway you disabled no longer fills the log with errors. An unpaid invoice that still holds a payment session of that gateway is now logged as a warning, and it settles by itself once you enable the gateway again.
+
+**Upgrade notes**
+
+- No database migration and no configuration change.
+
+## 0.15.0 (2026-12-18) {#v0-15-0}
+
+**Added**
+
+- Shared zones (System Settings → Hosting): list the zones you hand out one name of per service, such as `sites.example.net`. A plugin then puts a site's stage next to its domain (`shop-stage.sites.example.net` for `shop.sites.example.net`), which your wildcard DNS record and certificate already cover, and the builder can show it.
+
+**Upgrade notes**
+
+- No database migration. The new setting starts empty, which keeps today's behaviour.
+- Plugins built on SDK 3.22.0 need this release.
+
 ## 0.14.7 (2026-12-15) {#v0-14-7}
 
 **Fixed**

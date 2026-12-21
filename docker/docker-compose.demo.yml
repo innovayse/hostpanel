@@ -109,7 +109,9 @@ services:
     ports:
       - "${DEMO_PUBLISH_ADDRESS:?DEMO_PUBLISH_ADDRESS must be set}:${DEMO_API_HOST_PORT}:${API_PORT}"
     environment:
-      ConnectionStrings__DefaultConnection: "Host=hostpanel-demo-db;Port=${POSTGRES_PORT};Database=${POSTGRES_DB};Username=${POSTGRES_USER};Password=${POSTGRES_PASSWORD:?POSTGRES_PASSWORD is required}"
+      # A reset publishes hundreds of events at once. EF Core and the message store each keep a pool, and the
+      # driver's default of 100 per pool overruns the database's max_connections (100). Capped, they wait instead.
+      ConnectionStrings__DefaultConnection: "Host=hostpanel-demo-db;Port=${POSTGRES_PORT};Database=${POSTGRES_DB};Username=${POSTGRES_USER};Password=${POSTGRES_PASSWORD:?POSTGRES_PASSWORD is required};Maximum Pool Size=40"
       Auth__RedisConnection: hostpanel-demo-redis:${DEMO_REDIS_PORT}
       PortalSessions__RedisConnection: hostpanel-demo-redis:${DEMO_REDIS_PORT}
       RabbitMQ__Host: hostpanel-demo-rabbitmq

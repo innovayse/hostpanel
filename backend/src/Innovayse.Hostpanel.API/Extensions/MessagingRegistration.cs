@@ -232,6 +232,11 @@ public static class MessagingRegistration
     /// same scoped instance, so a handler and everything it saves through share one unit of work.
     /// </description></item>
     /// <item><description>
+    /// <b>The domain event gate.</b> It is constructible, but it holds state: the interceptor on
+    /// <see cref="AppDbContext"/> gets the container scope's instance, so a gate built inline for a handler's
+    /// dependency would be a second one, and suppressing it would leave the events of that save going out.
+    /// </description></item>
+    /// <item><description>
     /// <b>Identity's <see cref="UserManager{TUser}"/>.</b> Its constructor takes the
     /// <see cref="IServiceProvider"/> itself (it resolves the token providers by name at run time), so
     /// no registration of ours can make it constructible; every local-mode account adapter depends on it.
@@ -268,6 +273,7 @@ public static class MessagingRegistration
         [
             typeof(AppDbContext),
             typeof(IHostpanelDbContext),
+            typeof(IDomainEventGate),
             typeof(UserManager<AppUser>),
             typeof(PluginActivator),
         ];

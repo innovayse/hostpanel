@@ -95,6 +95,7 @@ const KNOWN_GAPS: Readonly<Record<string, string>> = {
   'components/ui/UiSuggestionChip.vue': 'Added by the client redesign after the owner decision of 2026-11-27 that no new tests are written.',
   'components/ui/UiThemeSwitch.vue': 'Added by the client redesign after the owner decision of 2026-11-27 that no new tests are written.',
   'composables/useDocumentLanguage.ts': 'Added after the owner decision of 2026-11-27 that no new tests are written.',
+  'composables/usePluginChatVoice.ts': 'Added after the owner decision of 2026-11-27 that no new tests are written.',
   'server/api/portal/client/payment-method-names.get.ts': 'Added after the owner decision of 2026-11-27 that no new tests are written.',
   'stores/paymentmethodnames.ts': 'Added after the owner decision of 2026-11-27 that no new tests are written.',
 }

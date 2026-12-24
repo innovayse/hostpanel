@@ -7,8 +7,6 @@
 
 import { defineStore } from 'pinia'
 import { ref } from 'vue'
-import { useApi } from '@/composables/useApi'
-import { ApiPath } from '@/lib/apiPaths'
 import { useClientHistoryApi } from '@/composables/apis/useClientHistoryApi'
 import { DEFAULT_PAGE_SIZE } from '@/lib/limits'
 import { runAction } from '@/lib/runAction'
@@ -61,10 +59,7 @@ export const useClientEmailStore = defineStore('clientEmail', () => {
    * @returns True when the resend was accepted and the caller should reload the log.
    */
   const resend = async (id: number): Promise<boolean> => {
-    const { request } = useApi()
-    const result = await runAction(error, () =>
-      request<{ emailLogId: number }>(`${ApiPath.AdminEmailLogs}/${id}/resend`, { method: 'POST' }),
-    )
+    const result = await runAction(error, () => api.resendEmailLog(id))
     return result.ok
   }
 

@@ -6,7 +6,7 @@
  * link and the back button restore the same log, and the API narrows the entries before it pages. A refused load
  * shows the sentence with a Retry.
  */
-import { computed } from 'vue'
+import { computed, ref } from 'vue'
 import { useRoute } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import { useClientEmailStore } from '@/stores/clientEmail'
@@ -20,6 +20,8 @@ import { statusLabel } from '@/lib/tones'
 import { EmailLogOutcome } from '@/types/emaillog'
 import type { EmailLogFilters } from '@/types/emaillog'
 import UiBadge from '@/components/ui/UiBadge.vue'
+import UiButton from '@/components/ui/UiButton.vue'
+import UiDialog from '@/components/ui/UiDialog.vue'
 import UiDataTable from '@/components/ui/UiDataTable.vue'
 import UiDateRangePicker from '@/components/ui/UiDateRangePicker.vue'
 import UiErrorState from '@/components/ui/UiErrorState.vue'
@@ -36,6 +38,8 @@ import schema from '@/views/ClientEmailsView.schema'
 import { UiHeadingVariant } from '@/utils/ui/text'
 import { UiTone } from '@/utils/ui/tone'
 import { UiTableDensity } from '@/utils/ui/injection'
+import { UiButtonVariant } from '@/utils/ui/button'
+import { UiDialogVariant } from '@/utils/ui/dialog'
 
 const { t } = useI18n()
 
@@ -96,15 +100,36 @@ const clientId = computed(() => Number(route.params.id))
  */
 const load = (): Promise<void> => store.fetchClientEmails(clientId.value, page.value, filters.value)
 
+/** ID of the failed e-mail awaiting resend confirmation, null when nothing is staged. */
+const resendTarget = ref<number | null>(null)
+
+/** True while the staged e-mail is being sent again. */
+const resending = ref(false)
+
 /**
- * Asks for confirmation, sends a failed e-mail again and reloads the log.
+ * Sends the staged failed e-mail again, clears the prompt and reloads the log.
  *
- * @param id - The failed e-mail log entry id.
  * @returns Promise that resolves when the log is reloaded.
  */
-const resend = async (id: number): Promise<void> => {
-  if (!window.confirm(t('clients.clientEmails.resendConfirm'))) return
-  if (await store.resend(id)) await load()
+const resend = async (): Promise<void> => {
+  const id = resendTarget.value
+  if (id === null) {
+    return
+  }
+  resending.value = true
+  const sent = await store.resend(id)
+  resending.value = false
+  resendTarget.value = null
+  if (sent) {
+    await load()
+  }
+}
+
+/** Closes the resend confirmation; ignored while the resend runs. */
+const dismissResend = (): void => {
+  if (!resending.value) {
+    resendTarget.value = null
+  }
 }
 
 // Every change of a filter, the search or the page loads the log the address names.
@@ -182,17 +207,29 @@ loadOnChange(load)
             </UiBadge>
           </UiTableCell>
           <UiTableCell>
-            <button
+            <UiButton
               v-if="!email.success"
-              type="button"
+              :variant="UiButtonVariant.Link"
               :data-testid="`client-emails-resend-${email.id}`"
-              @click="resend(email.id)"
+              @click="resendTarget = email.id"
             >
               {{ t('clients.clientEmails.resend') }}
-            </button>
+            </UiButton>
           </UiTableCell>
         </UiTableRow>
       </UiTableBody>
     </UiDataTable>
+
+    <UiDialog
+      v-if="resendTarget !== null"
+      :variant="UiDialogVariant.Confirm"
+      :title="t('clients.clientEmails.resend')"
+      :message="t('clients.clientEmails.resendConfirm')"
+      :confirm-label="t('clients.clientEmails.resend')"
+      :loading="resending"
+      data-testid="client-emails-resend-dialog"
+      @confirm="resend"
+      @close="dismissResend"
+    />
   </UiStack>
 </template>

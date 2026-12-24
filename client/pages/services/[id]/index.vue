@@ -166,6 +166,8 @@ const serviceId = route.params.id as string
 
 /** The service management store; reset so a previous visit's success or error does not linger. */
 const mgmt = useServiceManagementStore()
+
+usePortalTitle('client.nav.services', () => mgmt.service?.domain || mgmt.service?.productName)
 mgmt.reset()
 /** Reactive state of the store this component renders. */
 const { ssoLoading, ssoError, panelLogin } = storeToRefs(mgmt)

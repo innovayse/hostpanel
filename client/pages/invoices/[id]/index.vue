@@ -208,6 +208,8 @@ const localePath = useLocalePath()
 /** The invoice payment store that owns the invoice being read. */
 const paymentStore = useInvoicePaymentStore()
 
+usePortalTitle('client.invoices.title', () => (route.params.id ? `#${String(route.params.id)}` : ''))
+
 /** Names the stored payment method the way the admin panel and the invoice PDF do. */
 const paymentMethodNames = usePaymentMethodNamesStore()
 

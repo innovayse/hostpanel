@@ -16,6 +16,10 @@ import { vi } from 'vitest'
 import type { VueWrapper } from '@vue/test-utils'
 import type { Component } from 'vue'
 import Logo from '~/components/Logo.vue'
+import { usePortalSettings } from '~/composables/usePortalSettings'
+import { usePortalTitle } from '~/composables/usePortalTitle'
+import { useSeo } from '~/composables/useSeo'
+import { useSiteIdentity } from '~/composables/useSiteIdentity'
 import { mountAsyncPage, mountWithKit } from '~/tests/helpers/mountWithKit'
 import { nuxtComponentName } from '~/tests/helpers/nuxtComponentName'
 import type { MountWithKitOptions } from '~/tests/helpers/mountWithKit'
@@ -44,6 +48,22 @@ const buildClientComponents = (): Record<string, Component> => {
 const CLIENT_COMPONENTS = buildClientComponents()
 
 /**
+ * Registers the real `usePortalTitle` and what it needs under their auto-import names; the Nuxt stand-ins
+ * (`useSeoMeta`, `useHead`, `useRuntimeConfig`, `useRoute`) only where a test has not set them.
+ */
+const registerPortalTitle = (): void => {
+  const g = globalThis as Record<string, unknown>
+  vi.stubGlobal('usePortalSettings', usePortalSettings)
+  vi.stubGlobal('useSiteIdentity', useSiteIdentity)
+  vi.stubGlobal('useSeo', useSeo)
+  vi.stubGlobal('usePortalTitle', usePortalTitle)
+  if (g.useSeoMeta === undefined) vi.stubGlobal('useSeoMeta', vi.fn())
+  if (g.useHead === undefined) vi.stubGlobal('useHead', vi.fn())
+  if (g.useRuntimeConfig === undefined) vi.stubGlobal('useRuntimeConfig', () => ({ public: { baseUrl: 'https://portal.test' } }))
+  if (g.useRoute === undefined) vi.stubGlobal('useRoute', () => ({ path: '/', params: {}, query: {} }))
+}
+
+/**
  * Mounts a client component with the kit and every client component registered.
  *
  * @param component The component under test.
@@ -63,8 +83,10 @@ export const mountClient = (component: Component, options: MountWithKitOptions =
  * @param options Extra global components or stubs for this mount, and optionally a Pinia the test filled.
  * @returns The wrapper around the page's rendered output.
  */
-export const mountPage = (page: Component, options: Pick<MountWithKitOptions, 'components' | 'stubs' | 'pinia'> = {}): Promise<VueWrapper> =>
-  mountAsyncPage(page, { components: { ...CLIENT_COMPONENTS, ...options.components }, stubs: options.stubs, pinia: options.pinia })
+export const mountPage = (page: Component, options: Pick<MountWithKitOptions, 'components' | 'stubs' | 'pinia'> = {}): Promise<VueWrapper> => {
+  registerPortalTitle()
+  return mountAsyncPage(page, { components: { ...CLIENT_COMPONENTS, ...options.components }, stubs: options.stubs, pinia: options.pinia })
+}
 
 /** What a test can change about the stood-in runtime. */
 export interface ClientRuntimeOptions {
@@ -90,5 +112,6 @@ export const stubClientRuntime = (options: ClientRuntimeOptions = {}): { useHead
   vi.stubGlobal('useHead', useHead)
   vi.stubGlobal('clearNuxtData', clearNuxtData)
   vi.stubGlobal('storeToRefs', storeToRefs)
+  registerPortalTitle()
   return { useHead, clearNuxtData }
 }

@@ -155,6 +155,8 @@ const authorName = computed(() => {
 
 /** The support store: the ticket, the reply flags and the refusal sentences. */
 const supportStore = useSupportStore()
+
+usePortalTitle('client.tickets.title', () => (route.params.id ? `#${String(route.params.id)}` : ''))
 /** Loading flag and reload function of the data this page reads. */
 const { pending, refresh } = await useAsyncData(
   () => `client-ticket-${String(route.params.id)}`,

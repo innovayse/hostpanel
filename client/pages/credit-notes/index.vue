@@ -80,6 +80,8 @@ import { UiTone } from '~/utils/ui/enums'
 
 definePageMeta({ layout: 'client', middleware: 'client-auth' })
 
+usePortalTitle('client.creditNotes.title')
+
 /** The store that owns the notes and their loading and failure state. */
 const store = useCreditNotesStore()
 

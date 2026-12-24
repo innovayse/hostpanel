@@ -11,6 +11,7 @@ import type { ClientDomain } from '~/types/clientdomain'
 import type { ClientInvoice } from '~/types/clientinvoice'
 import type { ClientTicket } from '~/types/clientticket'
 
+/** One record of each kind, the input every case starts from. */
 const base = {
   services: [{ id: 3, productName: 'Hosting Pro', domain: 'shop.example.com' }] as unknown as ClientService[],
   domains: [{ id: 5, name: 'example.com' }] as unknown as ClientDomain[],

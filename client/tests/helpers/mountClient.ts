@@ -57,10 +57,18 @@ const registerPortalTitle = (): void => {
   vi.stubGlobal('useSiteIdentity', useSiteIdentity)
   vi.stubGlobal('useSeo', useSeo)
   vi.stubGlobal('usePortalTitle', usePortalTitle)
-  if (g.useSeoMeta === undefined) vi.stubGlobal('useSeoMeta', vi.fn())
-  if (g.useHead === undefined) vi.stubGlobal('useHead', vi.fn())
-  if (g.useRuntimeConfig === undefined) vi.stubGlobal('useRuntimeConfig', () => ({ public: { baseUrl: 'https://portal.test' } }))
-  if (g.useRoute === undefined) vi.stubGlobal('useRoute', () => ({ path: '/', params: {}, query: {} }))
+  if (g.useSeoMeta === undefined) {
+    vi.stubGlobal('useSeoMeta', vi.fn())
+  }
+  if (g.useHead === undefined) {
+    vi.stubGlobal('useHead', vi.fn())
+  }
+  if (g.useRuntimeConfig === undefined) {
+    vi.stubGlobal('useRuntimeConfig', () => ({ public: { baseUrl: 'https://portal.test' } }))
+  }
+  if (g.useRoute === undefined) {
+    vi.stubGlobal('useRoute', () => ({ path: '/', params: {}, query: {} }))
+  }
 }
 
 /**

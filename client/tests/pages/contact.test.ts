@@ -171,14 +171,29 @@ describe('pages/contact', () => {
     expect(wrapper.find('[data-testid="contact-privacy-link"]').attributes('href')).toBe('/en/privacy')
   })
 
-  it('refuses a submit without consent before any request', async () => {
+  it('sends an empty form as is and shows every field the API names at once, the consent included', async () => {
+    replies[`POST ${CONTACT_PATH}`] = {
+      status: 400,
+      body: {
+        errors: {
+          name: ['Name is required.'],
+          email: ['Email is required.'],
+          service: ['Service is required.'],
+          message: ['Message is required.'],
+          consent: ['Agree to the privacy policy.'],
+        },
+      },
+    }
     const wrapper = await mountPage(Page)
-    await fillForm(wrapper)
 
     await submit(wrapper)
 
-    expect(requestsTo(stub().requests, CONTACT_PATH)).toHaveLength(0)
-    expect(wrapper.find('[data-testid="contact-error"]').text()).toContain('contact.form.error.consentRequired')
+    expect(requestsTo(stub().requests, CONTACT_PATH)).toHaveLength(1)
+    expect(wrapper.find('[data-testid="contact-name"]').text()).toContain('Name is required.')
+    expect(wrapper.find('[data-testid="contact-email"]').text()).toContain('Email is required.')
+    expect(wrapper.find('[data-testid="contact-service"]').text()).toContain('Service is required.')
+    expect(wrapper.find('[data-testid="contact-message"]').text()).toContain('Message is required.')
+    expect(wrapper.find('[data-testid="contact-consent-error"]').text()).toContain('Agree to the privacy policy.')
   })
 
   it('posts the enquiry, shows the success message and empties the form', async () => {
@@ -196,6 +211,7 @@ describe('pages/contact', () => {
       phone: '+10000000',
       service: ContactService.Support,
       message: 'I need a website',
+      consent: true,
     }))
     expect(wrapper.find('[data-testid="contact-success"]').text()).toContain('contact.form.success.title')
     expect(wrapper.find('[data-testid="contact-error"]').exists()).toBe(false)

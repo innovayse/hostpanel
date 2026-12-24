@@ -103,6 +103,8 @@ import { UiTone } from '~/utils/ui/enums'
 
 definePageMeta({ layout: 'client', middleware: 'client-auth' })
 
+usePortalTitle('client.tickets.title')
+
 /** Translates a key into the active locale. */
 const { t } = useI18n()
 

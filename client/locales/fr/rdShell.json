@@ -16,8 +16,8 @@
     "search": {
       "trigger": "Chercher un service, une facture, un domaine ou une action…",
       "title": "Recherche rapide",
-      "placeholder": "Saisissez une rubrique ou une action",
       "empty": "Aucun résultat pour « {query} ».",
+      "loading": "Recherche en cours…",
       "pages": "Rubriques",
       "actions": "Actions",
       "hint": "↑↓ pour choisir · Entrée pour ouvrir · Échap pour fermer"
@@ -26,6 +26,9 @@
       "order": "Commander",
       "notifications": "Notifications",
       "noNotifications": "Tout est calme. Rien ne vous attend.",
+      "notificationsLoading": "Nous vérifions ce qui vous attend…",
+      "notificationsFailed": "Impossible de vérifier ce qui vous attend.",
+      "notificationsRetry": "Réessayer",
       "unpaid": "Factures impayées : {count}",
       "openTickets": "Tickets ouverts : {count}",
       "setup": "Services à configurer : {count}",

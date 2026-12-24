@@ -148,6 +148,8 @@ const { t } = useI18n()
 /** The current route; its params name the record shown. */
 const route = useRoute()
 
+usePortalTitle('client.domainTransfer.title')
+
 /** The form fields; the domain and EPP code may arrive in the query from the domain search. */
 const form = reactive({
   domain: (route.query.domain as string) || '',

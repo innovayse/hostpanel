@@ -30,6 +30,7 @@ import type { ProductLocation } from '~/types/productlocation'
 import type { ClientInvoice } from '~/types/clientinvoice'
 import type { ClientDomain } from '~/types/clientdomain'
 import type { ClientTicket } from '~/types/clientticket'
+import type { PortalSummary } from '~/stores/portalSummary'
 import type { CancellationStatus } from '~/types/cancellationstatus'
 import type { CancellationType } from '~/types/cancellationtype'
 import type { HostingInfo } from '~/types/hostinginfo'
@@ -61,6 +62,15 @@ export const useClientApi = () => {
    */
   const fetchMe = (): Promise<ClientUser> =>
     apiFetch<ClientUser>('/api/portal/client/me')
+
+  /**
+   * Reads the counts the portal's bell and side menu show on every page.
+   *
+   * @returns The counts; a count the person's permissions do not cover is null.
+   * @throws Whatever `apiFetch` throws.
+   */
+  const fetchSummary = (): Promise<PortalSummary> =>
+    apiFetch<PortalSummary>('/api/portal/client/summary')
 
   /**
    * Lists the client's hosting services.
@@ -552,6 +562,7 @@ export const useClientApi = () => {
 
   return {
     fetchMe,
+    fetchSummary,
     fetchMeOnce,
     updateMe,
     fetchNotificationConsents,

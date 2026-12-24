@@ -3,18 +3,17 @@
     <!-- Decoration: a brand glow that wakes on hover and a hairline of the brand gradient along the top edge. -->
     <UiBlock as="span" class="pointer-events-none absolute -right-12 -top-12 h-32 w-32 rounded-full bg-rd-accent/15 opacity-0 blur-2xl transition-opacity duration-slow group-hover:opacity-100" aria-hidden="true" />
     <UiBlock as="span" class="pointer-events-none absolute inset-x-0 top-0 h-px origin-left scale-x-0 bg-gradient-brand transition-transform duration-slow ease-out group-hover:scale-x-100" aria-hidden="true" />
-    <UiStack direction="row" align="center" gap="sm">
+    <UiStack direction="row" align="center" gap="sm" wrap>
       <UiTile size="lg" :icon="look.icon" :tone="look.tone" :class="look.tone ? '' : 'bg-gradient-brand text-on-brand shadow-glow-primary'" />
-      <UiStack gap="none" class="min-w-0 flex-1">
-        <UiText :as="UiTextTag.H3" size="sm" weight="semibold" truncate class="transition-colors duration-fast group-hover:text-rd-accent">
+      <UiStack gap="none" class="min-w-0 flex-1 basis-56">
+        <UiText :as="UiTextTag.H3" size="sm" weight="semibold" truncate :title="service.productName" class="transition-colors duration-fast group-hover:text-rd-accent">
           {{ service.productName }}
         </UiText>
-        <UiText :as="UiTextTag.Span" size="xs" tone="subtle" truncate class="font-mono">{{ subtitle }}</UiText>
+        <UiText :as="UiTextTag.Span" size="xs" tone="subtle" truncate :title="subtitle" class="font-mono">{{ subtitle }}</UiText>
       </UiStack>
-      <UiStack direction="row" align="center" gap="xs" class="flex-shrink-0">
+      <UiStack direction="row" align="center" gap="xs" wrap class="ml-auto justify-end">
         <slot name="actions" />
         <ClientServicesTrialBadge :service="service" />
-        <UiLiveDot :tone="dotTone" :live="isLive" />
         <UiBadge v-if="awaitsSetup" variant="info" size="sm" data-testid="service-needs-setup">{{ $t('client.dashboard.needsSetup') }}</UiBadge>
         <ClientStatusBadge v-else :status="service.status" />
       </UiStack>
@@ -43,7 +42,7 @@
 <script setup lang="ts">
 /**
  * ServiceCard. One service as a card, shared by the service list and the dashboard: a tile that marks the kind of service,
- * the name with the domain (and server) in a monospace line, a live status dot with the status badge (or a "needs setup"
+ * the name with the domain (and server) in a monospace line, the status badge (one dot, drawn by the badge) (or a "needs setup"
  * badge, never for a digital service), a disk-usage bar when the server reported a limit, and under a dashed rule the next
  * renewal date and the recurring amount. The whole card links to the service, or to its setup wizard while it has no
  * control-panel account yet, and lifts a little when hovered, a soft brand glow waking in its corner and a gradient
@@ -56,8 +55,6 @@ import { Archive, Box, Cpu, Globe, HardDrive, KeyRound, Mail, Package, Puzzle, S
 import { clientServicePath, clientServiceSetupPath } from '~/constants/clientRoutes'
 import type { ClientService } from '~/types/clientservice'
 import { ProductType } from '~/types/producttype'
-import { ServiceStatus } from '~/types/servicestatus'
-import { statusTone } from '~/utils/clientStatus'
 import type { CurrencyInfo } from '~/utils/formatCurrency'
 import { formatCurrency } from '~/utils/formatCurrency'
 import { formatDate } from '~/utils/formatDate'
@@ -119,12 +116,6 @@ const subtitle = computed(() => {
   const domain = props.service.domain || t('client.dashboard.noDomain')
   return props.service.server?.name ? `${domain} · ${props.service.server.name}` : domain
 })
-
-/** Whether the status dot breathes: only a running service is live. */
-const isLive = computed(() => !awaitsSetup.value && props.service.status === ServiceStatus.Active)
-
-/** Colour of the status dot: the badge's tone, or the setup badge's. */
-const dotTone = computed(() => (awaitsSetup.value ? UiTone.Info : statusTone(props.service.status)))
 
 /** Class list of the card: frame, the lift on hover, and the accent frame while setup is due. */
 const cardClasses = computed(() => [

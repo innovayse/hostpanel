@@ -5,7 +5,7 @@
     :data-testid="testid"
     @pointermove="spotlight"
   >
-    <UiBlock class="flex items-center gap-3">
+    <UiBlock class="flex flex-wrap items-center gap-x-3 gap-y-2">
       <UiBlock as="span"
         class="grid h-11 w-11 shrink-0 place-items-center rounded-xl transition-transform duration-300 ease-out group-hover:scale-105"
         :class="look.tone ? ICON_TONE_CLASSES[look.tone] : 'bg-gradient-brand text-on-brand shadow-[var(--rd-glow)]'"
@@ -13,25 +13,25 @@
       >
         <component :is="look.icon" :size="20" :stroke-width="1.9" />
       </UiBlock>
-      <UiBlock class="min-w-0 flex-1">
+      <UiBlock class="min-w-0 flex-1 basis-56">
         <UiText
           :as="UiTextTag.H3"
           size="inherit"
           tone="inherit"
           weight="semibold"
           truncate
+          :title="service.productName"
           class="text-[15px] tracking-tight text-rd-text transition-colors duration-150 group-hover:text-rd-accent"
         >
           {{ service.productName }}
         </UiText>
-        <UiText :as="UiTextTag.P" size="xs" tone="inherit" truncate class="font-mono text-rd-faint">{{ subtitle }}</UiText>
+        <UiText :as="UiTextTag.P" size="xs" tone="inherit" truncate :title="subtitle" class="font-mono text-rd-faint">{{ subtitle }}</UiText>
       </UiBlock>
-      <UiBlock class="flex shrink-0 items-center gap-1.5">
+      <UiBlock class="ml-auto flex flex-wrap items-center justify-end gap-1.5">
         <slot name="actions" />
         <ClientServicesTrialBadge :service="service" />
         <UiBadge v-if="awaitsSetup" variant="info" size="sm" data-testid="service-needs-setup">{{ $t('client.dashboard.needsSetup') }}</UiBadge>
         <template v-else>
-          <UiBlock as="span" v-if="isLive" class="rd-live-dot text-rd-ok" aria-hidden="true" />
           <ClientStatusBadge :status="service.status" />
         </template>
       </UiBlock>
@@ -72,7 +72,6 @@ import { Archive, Box, Cpu, Globe, HardDrive, KeyRound, Mail, Package, Puzzle, S
 import { clientServicePath, clientServiceSetupPath } from '~/constants/clientRoutes'
 import type { ClientService } from '~/types/clientservice'
 import { ProductType } from '~/types/producttype'
-import { ServiceStatus } from '~/types/servicestatus'
 import type { CurrencyInfo } from '~/utils/formatCurrency'
 import { formatCurrency } from '~/utils/formatCurrency'
 import { formatDate } from '~/utils/formatDate'
@@ -149,9 +148,6 @@ const subtitle = computed(() => {
   const domain = props.service.domain || t('client.dashboard.noDomain')
   return props.service.server?.name ? `${domain} · ${props.service.server.name}` : domain
 })
-
-/** Whether the status dot breathes: only a running service is live. */
-const isLive = computed(() => !awaitsSetup.value && props.service.status === ServiceStatus.Active)
 
 /**
  * Writes megabytes the short way: gigabytes from one up, megabytes below.

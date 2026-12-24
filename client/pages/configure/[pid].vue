@@ -68,7 +68,7 @@ import type { ProductLocation } from '~/types/productlocation'
 import { familyConfig, parseDescription } from '~/utils/catalogGroups'
 import { formatMoney } from '~/utils/formatMoney'
 import { cycleAmount } from '~/utils/productFamilies'
-import { detailTitle } from '~/utils/seoTitle'
+import { joinTitle } from '~/composables/usePortalTitle'
 import { SITE_CHECKOUT_PATH, TRIAL_QUERY, TRIAL_QUERY_VALUE, siteConfigurePath } from '~/constants/siteRoutes'
 
 /** The current route. */
@@ -286,9 +286,11 @@ const addToCart = (): void => {
   navigateTo(localePath(SITE_CHECKOUT_PATH))
 }
 
-useSeo({
-  title: detailTitle(t('configure.title'), productName.value),
+const { name: siteName } = useSiteIdentity()
+
+useSeo(() => ({
+  title: joinTitle([productName.value, t('configure.title'), siteName.value]),
   description: productDesc.value,
   path: siteConfigurePath(pid),
-})
+}))
 </script>

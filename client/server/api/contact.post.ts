@@ -45,6 +45,7 @@ export default defineEventHandler(async (event: H3Event) => {
       phone: body?.phone,
       service: body?.service,
       message: body?.message,
+      consent: body?.consent,
       submittedAt: body?.timestamp,
     },
   })

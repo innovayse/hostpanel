@@ -84,6 +84,8 @@ import { UiTone } from '~/utils/ui/enums'
 
 definePageMeta({ layout: 'client', middleware: 'client-auth' })
 
+usePortalTitle('client.credit.title')
+
 /** The credit store that owns the credit and its loading and failure state. */
 const store = useCreditStore()
 

@@ -105,6 +105,8 @@ const domain = computed(() => domainsStore.domain)
 /** Full domain name (the backend's Name field is already the FQDN). */
 const fullDomainName = computed(() => domain.value?.name ?? '')
 
+usePortalTitle('client.domains.title', fullDomainName)
+
 /** The panel shown beside the side menu, a `DomainTab` value (a string so the menu can v-model it). */
 const activeTab = ref<string>(DomainTab.Overview)
 

@@ -45,10 +45,12 @@
           :nav-items="visibleNavItems"
           :sidebar-open="sidebarOpen"
           :notifications="notifications"
+          :notifications-status="notificationsStatus"
           :scrolled="scrolled"
           @toggle-sidebar="sidebarOpen = !sidebarOpen"
           @sign-out="handleLogout"
           @open-search="searchOpen = true"
+          @retry-notifications="summaryStore.load()"
         />
 
         <!-- Main: only this scrolls -->
@@ -116,13 +118,12 @@ import { useClientStore } from '~/stores/client'
 import { usePluginsStore } from '~/stores/plugins'
 import type { ClientNavItem } from '~/types/clientnavitem'
 import type { NavBadge } from '~/components/client/layout/NavItem.vue'
-import type { ShellNotification } from '~/components/client/layout/NotificationsMenu.vue'
+import type { NotificationsStatus, ShellNotification } from '~/components/client/layout/NotificationsMenu.vue'
 import { PluginPageLayout } from '~/types/pluginpagelayout'
 import { pluginIcon } from '~/utils/plugins'
 import { SITE_ANNOUNCEMENTS_PATH, SITE_KNOWLEDGEBASE_PATH } from '~/constants/siteRoutes'
 import { UiStackTag } from '~/utils/ui/enums'
-import { EXPIRY_WARNING_DAYS, isExpiringWithin } from '~/utils/domainExpiry'
-import { serviceAwaitsSetup } from '~/utils/serviceSetup'
+import { usePortalSummaryStore } from '~/stores/portalSummary'
 
 /** A sidebar link and the permission needed to see it. */
 interface NavEntry extends ClientNavItem {
@@ -144,6 +145,8 @@ const authStore = useAuthStore()
 const store = useClientStore()
 /** Plugin store: the menu links plugins add, already filtered by the API to what the person may open. */
 const pluginsStore = usePluginsStore()
+/** Summary store: the counts behind the bell and the side menu's badges, read once for every page. */
+const summaryStore = usePortalSummaryStore()
 
 /** The address, which tells whether the plugin page the store still holds is the one on screen. */
 const route = useRoute()
@@ -205,31 +208,44 @@ const visibleNavItems = computed(() => {
   return [...permitted.slice(0, at), ...pluginNavItems.value, ...permitted.slice(at)]
 })
 
-/** Unpaid invoices among those loaded, by the store's own rule. */
-const unpaidCount = computed(() => store.unpaidCount)
+/** Unpaid invoices from the summary; 0 until read or where the person may not see invoices. */
+const unpaidCount = computed(() => summaryStore.summary?.unpaidInvoices ?? 0)
 
-/** Services ordered but not set up yet, among those loaded. */
-const setupCount = computed(() => store.services.filter(serviceAwaitsSetup).length)
+/** Services ordered but not set up yet, from the summary. */
+const setupCount = computed(() => summaryStore.summary?.servicesAwaitingSetup ?? 0)
 
-/** Domains close to expiry, among those loaded. */
-const expiringCount = computed(() => store.domains.filter(domain => isExpiringWithin(domain.expiresAt, EXPIRY_WARNING_DAYS, true)).length)
+/** Domains past or close to expiry, from the summary. */
+const expiringCount = computed(() => summaryStore.summary?.domainsExpiringSoon ?? 0)
 
-/** Counts beside the links, from whatever sections are loaded; a section not loaded yet has no badge. */
+/** Tickets that are not closed, from the summary. */
+const openTicketCount = computed(() => summaryStore.summary?.openTickets ?? 0)
+
+/** Counts beside the links, from the summary the layout reads on mount, so they do not depend on the page. */
 const navBadges = computed<Record<string, NavBadge>>(() => {
   const badges: Record<string, NavBadge> = {}
-  if (store.services.length) {
-    badges[CLIENT_SERVICES_PATH] = { label: String(store.services.length), tone: setupCount.value ? 'warn' : 'neutral' }
+  const services = summaryStore.summary?.services ?? 0
+  const domains = summaryStore.summary?.domains ?? 0
+  if (services) {
+    badges[CLIENT_SERVICES_PATH] = { label: String(services), tone: setupCount.value ? 'warn' : 'neutral' }
   }
-  if (store.domains.length) {
-    badges[CLIENT_DOMAINS_PATH] = { label: String(store.domains.length), tone: expiringCount.value ? 'warn' : 'neutral' }
+  if (domains) {
+    badges[CLIENT_DOMAINS_PATH] = { label: String(domains), tone: expiringCount.value ? 'warn' : 'neutral' }
   }
   if (unpaidCount.value) {
     badges[CLIENT_INVOICES_PATH] = { label: String(unpaidCount.value), tone: 'warn' }
   }
-  if (store.openTicketCount) {
-    badges[CLIENT_TICKETS_PATH] = { label: String(store.openTicketCount), tone: 'neutral' }
+  if (openTicketCount.value) {
+    badges[CLIENT_TICKETS_PATH] = { label: String(openTicketCount.value), tone: 'neutral' }
   }
   return badges
+})
+
+/** Whether the bell's figures are known: an empty bell says "all quiet" only after a successful read. */
+const notificationsStatus = computed<NotificationsStatus>(() => {
+  if (summaryStore.error) {
+    return 'error'
+  }
+  return summaryStore.loaded ? 'ready' : 'loading'
 })
 
 /** What the bell lists, most pressing first; only the sections the person may see. */
@@ -244,8 +260,8 @@ const notifications = computed<ShellNotification[]>(() => {
   if (expiringCount.value && store.mayDo(Permission.ViewDomains)) {
     list.push({ key: 'expiring', label: t('rdShell.topbar.expiring', { count: expiringCount.value }), to: CLIENT_DOMAINS_PATH, icon: Globe, toneClass: 'bg-tint-yellow text-status-yellow' })
   }
-  if (store.openTicketCount && store.mayDo(Permission.ViewOpenSupportTickets)) {
-    list.push({ key: 'tickets', label: t('rdShell.topbar.openTickets', { count: store.openTicketCount }), to: CLIENT_TICKETS_PATH, icon: MessageSquare, toneClass: 'bg-tint-blue text-status-blue' })
+  if (openTicketCount.value && store.mayDo(Permission.ViewOpenSupportTickets)) {
+    list.push({ key: 'tickets', label: t('rdShell.topbar.openTickets', { count: openTicketCount.value }), to: CLIENT_TICKETS_PATH, icon: MessageSquare, toneClass: 'bg-tint-blue text-status-blue' })
   }
   return list
 })
@@ -299,7 +315,8 @@ onMounted(async () => {
   // and the flag read here answered "not loaded yet" for a request that was already on the
   // wire, which is how the same page load asked for the identity more than once.
   // Read together: the plugin index never waits for the identity, and a failed index only leaves its links out.
-  await Promise.all([store.fetchUser(), pluginsStore.loadUi()])
+  // The summary follows the identity only: it needs to know whether the person has a client record.
+  await Promise.all([store.fetchUser().then(() => summaryStore.load()), pluginsStore.loadUi()])
 })
 
 onUnmounted(() => {

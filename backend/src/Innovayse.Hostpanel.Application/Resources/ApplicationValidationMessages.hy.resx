@@ -71,6 +71,10 @@
     <value>«{0}» դաշտը պարտադիր է։</value>
     <comment>SendContactMessageHandler. {0} is the localised field label.</comment>
   </data>
+  <data name="ContactConsentRequired" xml:space="preserve">
+    <value>Ուղարկելուց առաջ համաձայնեք գաղտնիության քաղաքականությանը։</value>
+    <comment>SendContactMessageValidator. The privacy-policy box was not ticked.</comment>
+  </data>
   <data name="ContactFieldTooLong" xml:space="preserve">
     <value>«{0}» դաշտը պետք է պարունակի առավելագույնը {1} նիշ։</value>
     <comment>SendContactMessageHandler. {0} is the localised field label, {1} the limit.</comment>

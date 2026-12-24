@@ -37,8 +37,9 @@ public sealed class SendContactMessageTests(IntegrationTestFactory factory) : IC
         Name: "Jane Visitor",
         Email: "jane@example.com",
         Phone: null,
-        Service: null,
+        Service: "support",
         Message: "I would like a quote.",
+        Consent: true,
         SubmittedAt: null);
 
     /// <summary>Reads the problem+json body's <c>type</c> (error code) field.</summary>
@@ -77,8 +78,9 @@ public sealed class SendContactMessageTests(IntegrationTestFactory factory) : IC
             name = "Jane Visitor",
             email = "jane@example.com",
             phone = (string?)null,
-            service = (string?)null,
+            service = "support",
             message = "I would like a quote.",
+            consent = true,
             submittedAt = (string?)null,
         });
 
@@ -98,8 +100,9 @@ public sealed class SendContactMessageTests(IntegrationTestFactory factory) : IC
             name = "",
             email = "jane@example.com",
             phone = (string?)null,
-            service = (string?)null,
+            service = "support",
             message = "I would like a quote.",
+            consent = true,
             submittedAt = (string?)null,
         });
 
@@ -118,8 +121,9 @@ public sealed class SendContactMessageTests(IntegrationTestFactory factory) : IC
             name = "Jane Visitor",
             email = "not-an-email",
             phone = (string?)null,
-            service = (string?)null,
+            service = "support",
             message = "I would like a quote.",
+            consent = true,
             submittedAt = (string?)null,
         });
 

@@ -56,9 +56,14 @@ public sealed class SendContactMessageValidator : LocalizedValidator<SendContact
             .When(x => !string.IsNullOrWhiteSpace(x.Phone));
 
         RuleFor(x => x.Service)
+            .NotEmpty()
+            .WithMessage(L["ContactFieldRequired", L["ContactFieldService"]])
             .MaximumLength(ShortFieldMaxLength)
-            .WithMessage(L["ContactFieldTooLong", L["ContactFieldService"], ShortFieldMaxLength])
-            .When(x => !string.IsNullOrWhiteSpace(x.Service));
+            .WithMessage(L["ContactFieldTooLong", L["ContactFieldService"], ShortFieldMaxLength]);
+
+        RuleFor(x => x.Consent)
+            .Equal(true)
+            .WithMessage(L["ContactConsentRequired"]);
 
         RuleFor(x => x.SubmittedAt)
             .MaximumLength(ShortFieldMaxLength)

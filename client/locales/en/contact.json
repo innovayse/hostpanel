@@ -35,9 +35,6 @@
       "success": {
         "title": "Message sent successfully!",
         "subtitle": "We'll get back to you soon."
-      },
-      "error": {
-        "consentRequired": "Please accept the privacy policy to continue"
       }
     },
     "info": {

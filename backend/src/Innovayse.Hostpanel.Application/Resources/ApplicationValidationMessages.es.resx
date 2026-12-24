@@ -71,6 +71,10 @@
     <value>El campo {0} es obligatorio.</value>
     <comment>SendContactMessageHandler. {0} is the localised field label.</comment>
   </data>
+  <data name="ContactConsentRequired" xml:space="preserve">
+    <value>Acepte la Política de privacidad antes de enviar.</value>
+    <comment>SendContactMessageValidator. The privacy-policy box was not ticked.</comment>
+  </data>
   <data name="ContactFieldTooLong" xml:space="preserve">
     <value>El campo {0} debe tener {1} caracteres como máximo.</value>
     <comment>SendContactMessageHandler. {0} is the localised field label, {1} the limit.</comment>

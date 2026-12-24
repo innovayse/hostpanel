@@ -171,8 +171,9 @@ public sealed class ApiStatusContractTests(IntegrationTestFactory factory) : ICl
             name = "Status Contract",
             email = "status-contract@example.test",
             phone = (string?)null,
-            service = (string?)null,
+            service = "support",
             message = "Checking the 503 contract.",
+            consent = true,
             submittedAt = (string?)null,
         });
 

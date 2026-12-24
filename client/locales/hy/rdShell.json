@@ -42,7 +42,6 @@
       "updatedAt": "Թարմացվել է {time}-ին",
       "reasonSuspended": "կասեցված է",
       "reasonPending": "պահանջվում է կարգավորում",
-      "healthHint": "{total}-ից {online}-ը աշխատում են",
       "healthNone": "Դեռ հետևելու բան չկա",
       "attention": "Պահանջում է ուշադրություն",
       "services": "Իմ ծառայությունները",

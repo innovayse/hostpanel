@@ -42,7 +42,6 @@
       "updatedAt": "Aktualisiert um {time}",
       "reasonSuspended": "gesperrt",
       "reasonPending": "Einrichtung erforderlich",
-      "healthHint": "{online} von {total} laufen",
       "healthNone": "Noch nichts zu beobachten",
       "attention": "Braucht Ihre Aufmerksamkeit",
       "services": "Meine Dienste",

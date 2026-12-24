@@ -42,7 +42,6 @@
       "updatedAt": "Actualizado a las {time}",
       "reasonSuspended": "suspendido",
       "reasonPending": "requiere configuración",
-      "healthHint": "{online} de {total} funcionando",
       "healthNone": "Aún no hay nada que vigilar",
       "attention": "Requiere tu atención",
       "services": "Mis servicios",

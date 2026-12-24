@@ -42,7 +42,6 @@
       "updatedAt": "Обновлено в {time}",
       "reasonSuspended": "приостановлена",
       "reasonPending": "требуется настройка",
-      "healthHint": "{online} из {total} работают",
       "healthNone": "Пока нечего отслеживать",
       "attention": "Требует внимания",
       "services": "Мои услуги",

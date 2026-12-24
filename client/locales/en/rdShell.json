@@ -42,7 +42,6 @@
       "updatedAt": "Updated at {time}",
       "reasonSuspended": "suspended",
       "reasonPending": "setup required",
-      "healthHint": "{online} of {total} running",
       "healthNone": "Nothing to watch yet",
       "attention": "Needs your attention",
       "services": "My services",

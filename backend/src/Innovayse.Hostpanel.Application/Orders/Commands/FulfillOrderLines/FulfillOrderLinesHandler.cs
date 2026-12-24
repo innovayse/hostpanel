@@ -489,6 +489,7 @@ public sealed class FulfillOrderLinesHandler
     /// <param name="item">The product line.</param>
     /// <param name="serviceId">The service the line created.</param>
     /// <param name="ct">Cancellation token.</param>
+    /// <returns>A task that completes once the link was attempted.</returns>
     private async Task LinkServiceToInvoiceAsync(Order order, OrderItem item, int serviceId, CancellationToken ct)
     {
         if (order.InvoiceId is not { } invoiceId)

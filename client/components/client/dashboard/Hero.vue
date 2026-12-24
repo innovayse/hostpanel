@@ -36,7 +36,7 @@
               class="flex items-center gap-2 text-sm font-semibold text-rd-text after:absolute after:inset-0 after:rounded-2xl after:content-['']"
               data-testid="dashboard-health-link"
             >
-              <UiBlock as="span" v-if="onlineCount > 0" class="rd-live-dot shrink-0" :class="healthTone.text" aria-hidden="true" />
+              <UiBlock v-if="onlineCount > 0" as="span" class="rd-live-dot shrink-0" :class="healthTone.text" aria-hidden="true" />
               <UiBlock as="span" class="min-w-0 break-words">{{ $t('rdShell.dashboard.healthTitle') }}</UiBlock>
             </NuxtLink>
             <UiBlock as="span" class="text-sm font-bold tabular-nums" :class="healthTone.text" data-testid="dashboard-health-value">

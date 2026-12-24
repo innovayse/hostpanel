@@ -4,9 +4,9 @@
     :commands="commands"
     :groups="groups"
     :title="$t('rdShell.search.title')"
-    :placeholder="$t('rdShell.search.placeholder')"
+    :placeholder="$t('rdShell.search.trigger')"
     :hint="$t('rdShell.search.hint')"
-    :empty-text="(query: string) => $t('rdShell.search.empty', { query })"
+    :empty-text="(query: string) => loading ? $t('rdShell.search.loading') : $t('rdShell.search.empty', { query })"
     testid="client-command-palette"
     @update:model-value="emit('update:modelValue', $event)"
     @select="open"
@@ -21,6 +21,8 @@
 import { CreditCard, Globe, LifeBuoy, ShoppingCart } from 'lucide-vue-next'
 import { CLIENT_CREDIT_ADD_PATH, CLIENT_TICKET_NEW_PATH } from '~/constants/clientRoutes'
 import { SITE_DOMAINS_PATH, SITE_HOSTING_PATH } from '~/constants/siteRoutes'
+import { useClientStore } from '~/stores/client'
+import { RECORD_GROUPS, buildRecordCommands } from '~/components/client/layout/palette/recordCommands'
 import type { ClientNavItem } from '~/types/clientnavitem'
 import type { UiCommand, UiCommandGroup } from '~/components/ui/UiCommandPalette.vue'
 
@@ -53,11 +55,45 @@ const { t } = useI18n()
 /** Prefixes a path with the reader's language. */
 const localePath = useLocalePath()
 
-/** The two lists: pages, then actions. */
+/** Client store: the records the palette searches. */
+const store = useClientStore()
+
+/** Whether every record list was loaded; stays false after a failed load so the next open retries. */
+const loaded = ref(false)
+
+/** Whether the records are being requested now. */
+const loading = ref(false)
+
+/** Loads the records the first time the palette opens; each action skips what the person may not see. */
+watch(() => props.modelValue, (open) => {
+  if (open && !loaded.value && !loading.value) {
+    loading.value = true
+    void Promise.allSettled([store.fetchServices(), store.fetchDomains(), store.fetchInvoices(), store.fetchTickets()]).then((results) => {
+      loaded.value = results.every(result => result.status === 'fulfilled')
+      loading.value = false
+    })
+  }
+}, { immediate: true })
+
+/** The lists: pages, actions, then the records. */
 const groups = computed<UiCommandGroup[]>(() => [
   { key: 'pages', title: t('rdShell.search.pages') },
+  { key: RECORD_GROUPS.services, title: t('client.nav.services') },
+  { key: RECORD_GROUPS.domains, title: t('client.nav.domains') },
+  { key: RECORD_GROUPS.invoices, title: t('client.nav.invoices') },
+  { key: RECORD_GROUPS.tickets, title: t('client.nav.support') },
   { key: 'actions', title: t('rdShell.search.actions') },
 ])
+
+/** The records of the sections the person may see. */
+const records = computed(() => buildRecordCommands({
+  services: store.services,
+  domains: store.domains,
+  invoices: store.invoices,
+  tickets: store.tickets,
+  mayDo: flag => store.mayDo(flag),
+  names: { invoice: t('client.nav.invoices') },
+}))
 
 /** Every entry: the permitted sections, then the common actions. */
 const commands = computed<ClientCommand[]>(() => [
@@ -66,6 +102,7 @@ const commands = computed<ClientCommand[]>(() => [
   { key: 'register-domain', label: t('rdShell.dashboard.quick.registerDomain'), icon: Globe, to: SITE_DOMAINS_PATH, group: 'actions' },
   { key: 'new-ticket', label: t('rdShell.dashboard.quick.newTicket'), icon: LifeBuoy, to: CLIENT_TICKET_NEW_PATH, group: 'actions' },
   { key: 'add-funds', label: t('rdShell.dashboard.quick.addFunds'), icon: CreditCard, to: CLIENT_CREDIT_ADD_PATH, group: 'actions' },
+  ...records.value,
 ])
 
 /**

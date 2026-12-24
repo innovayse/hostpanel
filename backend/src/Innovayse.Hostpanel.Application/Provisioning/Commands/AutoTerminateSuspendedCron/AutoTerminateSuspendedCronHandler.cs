@@ -3,6 +3,7 @@ using Innovayse.Hostpanel.Application.Common;
 using Innovayse.Hostpanel.Application.Common.Errors;
 using Innovayse.Hostpanel.Application.Common.Interfaces;
 using Innovayse.Hostpanel.Application.Services.Commands.TerminateService;
+using Innovayse.Hostpanel.Application.Services.Commands.TerminateService.Enums;
 using Innovayse.Hostpanel.Application.Services.Common;
 using Innovayse.Hostpanel.Application.Services.Queries.ListEndOfCycleTerminationsDue;
 using Innovayse.Hostpanel.Application.Services.Queries.ListOverdueSuspensionsPastLimit;

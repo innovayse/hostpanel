@@ -2,6 +2,7 @@ using Innovayse.Hostpanel.Application.Common.Interfaces;
 using Innovayse.Hostpanel.Application.Services.Commands.LiftDomainExpirySuspension;
 using Innovayse.Hostpanel.Application.Services.Commands.SuspendService;
 using Innovayse.Hostpanel.Application.Services.Commands.TerminateService;
+using Innovayse.Hostpanel.Application.Services.Commands.TerminateService.Enums;
 using Innovayse.Hostpanel.Application.Services.Commands.UnsuspendService;
 using Innovayse.Hostpanel.Domain.Clients;
 using Innovayse.Hostpanel.Domain.Clients.Enums;

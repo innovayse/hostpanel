@@ -1,4 +1,4 @@
-namespace Innovayse.Hostpanel.Application.Services.Commands.TerminateService;
+namespace Innovayse.Hostpanel.Application.Services.Commands.TerminateService.Enums;
 
 /// <summary>Why a service is terminated, as the activity log words it.</summary>
 public enum TerminationSource

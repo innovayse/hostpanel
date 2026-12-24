@@ -43,6 +43,7 @@ public sealed class MyServicesRoutesAreOwnershipScopedTests(IntegrationTestFacto
         { "GET", "panel-sso", "panel-sso", null },
         { "GET", "panel-login", "panel-login", null },
         { "POST", "cancel", "cancel", new { type = "Immediate", reason = "no longer needed" } },
+        { "DELETE", "cancellation", "cancellation", null },
         { "POST", "setup", "setup", new { domain = "example.com", username = "abcd", password = "Passw0rd!x" } },
         { "GET", "invoices", "invoices", null },
         { "GET", "cancellation-status", "cancellation-status", null },

@@ -77,6 +77,11 @@ export const useServiceManagementStore = defineStore('serviceManagement', () => 
   /** True once the cancellation request was accepted. */
   const cancelDone = ref(false)
 
+  /** True while a withdrawal of the open cancellation is in flight. */
+  const withdrawing = ref(false)
+  /** The sentence for the last refused withdrawal; empty when there is nothing to report. */
+  const withdrawError = ref('')
+
   /** Invoices raised against the service. */
   const relatedInvoices = ref<ServiceInvoice[]>([])
   /**
@@ -128,6 +133,8 @@ export const useServiceManagementStore = defineStore('serviceManagement', () => 
     cancelSubmitting.value = false
     cancelError.value = ''
     cancelDone.value = false
+    withdrawing.value = false
+    withdrawError.value = ''
     relatedInvoices.value = []
     unattributedInvoices.value = 0
     invoicesLoading.value = true
@@ -294,6 +301,30 @@ export const useServiceManagementStore = defineStore('serviceManagement', () => 
     } finally {
       cancelSubmitting.value = false
     }
+  }
+
+  /**
+   * Withdraws the open end-of-billing-period cancellation of a service, then reads the cancellation status and the service again so
+   * the screen shows it renewing as before.
+   *
+   * @param serviceId - Service id.
+   * @returns How the attempt ended; on failure {@link withdrawError} holds the sentence to show.
+   */
+  const withdrawCancellation = async (serviceId: string): Promise<ActionOutcome> => {
+    withdrawError.value = ''
+    withdrawing.value = true
+    try {
+      await api.withdrawCancellation(serviceId)
+    } catch (e: unknown) {
+      withdrawError.value = apiErrorMessage(e)
+      withdrawing.value = false
+      return ActionOutcome.Failed
+    }
+    cancelDone.value = false
+    await Promise.all([loadCancellationStatus(serviceId), loadService(serviceId, true)])
+    useClientStore().servicesLoaded = false
+    withdrawing.value = false
+    return ActionOutcome.Succeeded
   }
 
   /**
@@ -480,6 +511,9 @@ export const useServiceManagementStore = defineStore('serviceManagement', () => 
     cancelSubmitting,
     cancelError,
     cancelDone,
+    withdrawing,
+    withdrawError,
+    withdrawCancellation,
     relatedInvoices,
     unattributedInvoices,
     invoicesLoading,

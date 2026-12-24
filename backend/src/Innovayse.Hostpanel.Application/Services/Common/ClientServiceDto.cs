@@ -37,6 +37,11 @@ namespace Innovayse.Hostpanel.Application.Services.Common;
 /// The type of the ordered product, so a screen shows only the panels that kind of service has (the certificate panel for an
 /// <see cref="Innovayse.Hostpanel.Domain.Products.Enums.ProductType.Ssl"/> service) and asks no endpoint the service cannot answer.
 /// </param>
+/// <param name="EndsAtPeriodEnd">
+/// Whether the service ends at the end of its paid period instead of renewing: it is set to terminate at the end of its cycle or a
+/// cancellation request is open, the rule billing uses, so a screen shows the end date and offers no cancellation or plan change.
+/// </param>
+/// <param name="EndsAt">When the service ends: its next renewal date while <paramref name="EndsAtPeriodEnd"/> holds, otherwise <see langword="null"/>.</param>
 public sealed record ClientServiceDto(
     int Id,
     int ProductId,
@@ -61,4 +66,6 @@ public sealed record ClientServiceDto(
     string? LocationId = null,
     string? LicenceBinding = null,
     bool MayReinstall = false,
-    ProductType ProductType = ProductType.Other);
+    ProductType ProductType = ProductType.Other,
+    bool EndsAtPeriodEnd = false,
+    DateTimeOffset? EndsAt = null);

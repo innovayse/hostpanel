@@ -138,7 +138,7 @@
               <UiBadge v-if="serviceAwaitsSetup(service)" variant="info" size="sm" rounded>{{ $t('client.dashboard.needsSetup') }}</UiBadge>
               <ClientStatusBadge v-else :status="service.status" />
             </UiTableTd>
-            <UiTableTd class="tabular-nums text-rd-muted">{{ formatDate(service.nextRenewalAt) }}</UiTableTd>
+            <UiTableTd class="tabular-nums text-rd-muted">{{ formatDate(service.endsAtPeriodEnd ? (service.endsAt ?? service.nextRenewalAt) : service.nextRenewalAt) }}<UiBlock v-if="service.endsAtPeriodEnd" as="span" class="block text-xs">{{ $t('client.services.endsOn') }}</UiBlock></UiTableTd>
             <UiTableTd align="right" class="font-semibold tabular-nums text-rd-text">{{ formatCurrency(service.price, clientCurrency) }}</UiTableTd>
             <UiTableTd phone="hidden" align="right">
               <ChevronRight :size="16" :stroke-width="2" class="inline-block text-rd-muted transition-transform duration-fast group-hover:translate-x-0.5" aria-hidden="true" />

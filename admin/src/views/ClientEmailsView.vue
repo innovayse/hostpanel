@@ -6,7 +6,7 @@
  * link and the back button restore the same log, and the API narrows the entries before it pages. A refused load
  * shows the sentence with a Retry.
  */
-import { computed } from 'vue'
+import { computed, ref } from 'vue'
 import { useRoute } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import { useClientEmailStore } from '@/stores/clientEmail'
@@ -18,8 +18,9 @@ import { formatDate } from '@/lib/format'
 import { emailOutcomeLabelKey, successOfOutcome } from '@/lib/emailLogStatus'
 import { statusLabel } from '@/lib/tones'
 import { EmailLogOutcome } from '@/types/emaillog'
-import type { EmailLogFilters } from '@/types/emaillog'
+import type { EmailLog, EmailLogFilters } from '@/types/emaillog'
 import UiBadge from '@/components/ui/UiBadge.vue'
+import UiDialog from '@/components/ui/UiDialog.vue'
 import UiDataTable from '@/components/ui/UiDataTable.vue'
 import UiDateRangePicker from '@/components/ui/UiDateRangePicker.vue'
 import UiErrorState from '@/components/ui/UiErrorState.vue'
@@ -32,10 +33,14 @@ import UiTableBody from '@/components/ui/UiTableBody.vue'
 import UiTableCell from '@/components/ui/UiTableCell.vue'
 import UiSchemaTableHead from '@/components/ui/UiSchemaTableHead.vue'
 import UiTableRow from '@/components/ui/UiTableRow.vue'
+import UiRowActions from '@/components/ui/UiRowActions.vue'
+import type { UiMenuAction } from '@/utils/ui/menu'
+import { Icon } from '@/lib/icons'
 import schema from '@/views/ClientEmailsView.schema'
 import { UiHeadingVariant } from '@/utils/ui/text'
 import { UiTone } from '@/utils/ui/tone'
 import { UiTableDensity } from '@/utils/ui/injection'
+import { UiDialogVariant } from '@/utils/ui/dialog'
 
 const { t } = useI18n()
 
@@ -95,6 +100,58 @@ const clientId = computed(() => Number(route.params.id))
  * @returns Promise that resolves when data is loaded.
  */
 const load = (): Promise<void> => store.fetchClientEmails(clientId.value, page.value, filters.value)
+
+/** ID of the failed e-mail awaiting resend confirmation, null when nothing is staged. */
+const resendTarget = ref<number | null>(null)
+
+/** True while the staged e-mail is being sent again. */
+const resending = ref(false)
+
+/**
+ * Sends the staged failed e-mail again, clears the prompt and reloads the log.
+ *
+ * @returns Promise that resolves when the log is reloaded.
+ */
+const resend = async (): Promise<void> => {
+  const id = resendTarget.value
+  if (id === null) {
+    return
+  }
+  resending.value = true
+  const sent = await store.resend(id)
+  resending.value = false
+  resendTarget.value = null
+  if (sent) {
+    await load()
+  }
+}
+
+/** Closes the resend confirmation; ignored while the resend runs. */
+const dismissResend = (): void => {
+  if (!resending.value) {
+    resendTarget.value = null
+  }
+}
+
+/**
+ * Row actions for a logged e-mail: a resend for a failed one, nothing for a sent one.
+ *
+ * @param email - The logged e-mail.
+ * @returns The action list passed to UiRowActions.
+ */
+const emailActions = (email: EmailLog): UiMenuAction[] => {
+  if (email.success) {
+    return []
+  }
+  /**
+   * Stages this e-mail for the resend confirmation.
+   * @returns Nothing.
+   */
+  const onResend = (): void => {
+    resendTarget.value = email.id
+  }
+  return [{ label: t('clients.clientEmails.resend'), icon: Icon.Send, testid: `client-emails-resend-${email.id}`, onSelect: onResend }]
+}
 
 // Every change of a filter, the search or the page loads the log the address names.
 loadOnChange(load)
@@ -170,8 +227,23 @@ loadOnChange(load)
               {{ t(emailOutcomeLabelKey(email)) }}
             </UiBadge>
           </UiTableCell>
+          <UiTableCell actions>
+            <UiRowActions :actions="emailActions(email)" :testid="`client-emails-actions-${email.id}`" />
+          </UiTableCell>
         </UiTableRow>
       </UiTableBody>
     </UiDataTable>
+
+    <UiDialog
+      v-if="resendTarget !== null"
+      :variant="UiDialogVariant.Confirm"
+      :title="t('clients.clientEmails.resend')"
+      :message="t('clients.clientEmails.resendConfirm')"
+      :confirm-label="t('clients.clientEmails.resend')"
+      :loading="resending"
+      data-testid="client-emails-resend-dialog"
+      @confirm="resend"
+      @close="dismissResend"
+    />
   </UiStack>
 </template>

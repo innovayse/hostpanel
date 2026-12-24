@@ -193,7 +193,7 @@ const dismissDelete = (): void => {
  */
 const cancellationActions = (item: CancellationRequestItem): UiMenuAction[] => [
   {
-    label: t('shared.delete'),
+    label: t('clients.cancellationRequests.withdrawCancellation'),
     icon: Icon.Trash,
     testid: `cancellations-delete-${item.id}`,
     /**
@@ -329,7 +329,7 @@ const cancellationActions = (item: CancellationRequestItem): UiMenuAction[] => [
       :variant="UiDialogVariant.Confirm"
       :title="t('clients.cancellationRequests.deleteCancellationRequest')"
       :message="t('clients.cancellationRequests.areYouSureYouWant')"
-      :confirm-label="t('shared.delete')"
+      :confirm-label="t('clients.cancellationRequests.withdrawCancellation')"
       :loading="deleting"
       :tone="UiTone.Danger"
       data-testid="cancellations-delete-dialog"

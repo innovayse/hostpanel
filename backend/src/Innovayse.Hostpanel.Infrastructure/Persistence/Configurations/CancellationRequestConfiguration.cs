@@ -15,6 +15,7 @@ public sealed class CancellationRequestConfiguration : IEntityTypeConfiguration<
         builder.Property(x => x.Type).IsRequired().HasConversion<string>().HasMaxLength(30);
         builder.Property(x => x.Reason).HasMaxLength(2000);
         builder.Property(x => x.Status).IsRequired().HasConversion<string>().HasMaxLength(20);
+        builder.Property(x => x.SetAutoTerminate).IsRequired();
         builder.Property(x => x.CreatedAt).IsRequired();
 
         // A cancellation request has no meaning without its service.

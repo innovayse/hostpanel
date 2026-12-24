@@ -450,6 +450,7 @@ const CANCELLATION_TYPE_TONES: Record<CancellationType, UiTone> = {
 const CANCELLATION_STATUS_TONES: Record<CancellationStatus, UiTone> = {
   [CancellationStatus.Open]: UiTone.Success,
   [CancellationStatus.Closed]: UiTone.Neutral,
+  [CancellationStatus.Withdrawn]: UiTone.Neutral,
 }
 
 /**
@@ -497,6 +498,8 @@ export const cancellationStatusLabel = (status: CancellationStatus): string => {
       return translate('cancellationTypes.statusOpen')
     case CancellationStatus.Closed:
       return translate('cancellationTypes.statusClosed')
+    case CancellationStatus.Withdrawn:
+      return translate('cancellationTypes.statusWithdrawn')
     default:
       return status
   }

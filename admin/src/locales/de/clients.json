@@ -127,8 +127,9 @@
     "noCancellationRequestsFound": "Keine Kündigungsanfragen gefunden",
     "searchRequests": "Nach Grund, Dienst, Kunde oder ID suchen",
     "noRequestsMatchYourFilters": "Keine Kündigungsanfragen entsprechen Ihren Filtern",
-    "deleteCancellationRequest": "Kündigungsanfrage löschen",
-    "areYouSureYouWant": "Sind Sie sicher, dass Sie diese Kündigungsanfrage löschen möchten?",
+    "deleteCancellationRequest": "Kündigung zurückziehen",
+    "withdrawCancellation": "Kündigung zurückziehen",
+    "areYouSureYouWant": "Der Service wird am Ende des Abrechnungszeitraums nicht mehr beendet, es sei denn, das Personal hat dies separat festgelegt.",
     "requestDeleted": "Kündigungsanfrage gelöscht."
   },
   "clientBillableItems": {
@@ -228,6 +229,8 @@
       "senderRejected": "Absenderadresse abgelehnt",
       "messageRejected": "Nachricht abgelehnt"
     },
+    "resend": "Erneut senden",
+    "resendConfirm": "Diese E-Mail erneut senden?",
     "searchEmails": "Nach Betreff oder Empfänger suchen"
   },
   "clientInvoices": {

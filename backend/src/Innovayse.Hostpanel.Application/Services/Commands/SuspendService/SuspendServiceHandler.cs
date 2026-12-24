@@ -1,7 +1,9 @@
+using Innovayse.Hostpanel.Application.Audit.Common;
 using Innovayse.Hostpanel.Application.Common.Errors;
 using Innovayse.Hostpanel.Application.Common.Interfaces;
 using Innovayse.Hostpanel.Application.Provisioning.Common;
 using Innovayse.Hostpanel.Application.Provisioning.Common.Enums;
+using Innovayse.Hostpanel.Domain.Services.Enums;
 using Innovayse.Hostpanel.Shared.Models;
 using Microsoft.EntityFrameworkCore;
 
@@ -27,12 +29,18 @@ public sealed class SuspendServiceHandler
     /// <summary>Reads the current moment.</summary>
     private readonly IClock _clock;
 
+    /// <summary>Stages the activity log line in the same save as the status change.</summary>
+    private readonly IActivityLogger _activity;
+
     /// <summary>Initializes the handler.</summary>
     /// <param name="context">The module's data context.</param>
     /// <param name="hostedAccounts">Sends the operation to the panel the account lives on.</param>
     /// <param name="clock">Reads the current moment.</param>
-    public SuspendServiceHandler(IHostpanelDbContext context, IHostedAccountOperations hostedAccounts, IClock clock)
+    /// <param name="activity">Stages the activity log line in the same save as the status change.</param>
+    public SuspendServiceHandler(
+        IHostpanelDbContext context, IHostedAccountOperations hostedAccounts, IClock clock, IActivityLogger activity)
     {
+        _activity = activity;
         _context = context;
         _hostedAccounts = hostedAccounts;
         _clock = clock;
@@ -75,7 +83,25 @@ public sealed class SuspendServiceHandler
         // The panel was asked above and its failure answered, so the event that would ask again is skipped.
         service.Suspend(_clock.UtcNow, cmd.Reason, hostingAlreadyUpdated: true, source: cmd.Source);
 
+        // Staged only now, after the panel agreed and the transition was accepted, so a refusal never logs a success.
+        await _activity.RecordAsync(
+            new ActivityLogEntry(
+                service.ClientId,
+                $"Suspended Service - Service ID: {service.Id} - Source: {DescribeSource(cmd.Source)}"),
+            ct);
+
         await _context.SaveChangesAsync(ct);
         return Result.Success();
     }
+
+    /// <summary>Words the cause of a suspension for the activity log.</summary>
+    /// <param name="source">Why the service is suspended.</param>
+    /// <returns>The cause in the operator's words.</returns>
+    private static string DescribeSource(SuspensionSource source) => source switch
+    {
+        SuspensionSource.Overdue => "overdue invoice",
+        SuspensionSource.DomainExpired => "domain expiry",
+        SuspensionSource.Other => "client account closed",
+        _ => "staff",
+    };
 }

@@ -127,8 +127,9 @@
     "noCancellationRequestsFound": "Չեղարկման հայտեր չեն գտնվել",
     "searchRequests": "Որոնում ըստ պատճառի, ծառայության, հաճախորդի կամ համարի",
     "noRequestsMatchYourFilters": "Ֆիլտրերին համապատասխան չեղարկման հայտեր չկան",
-    "deleteCancellationRequest": "Ջնջել չեղարկման հայտը",
-    "areYouSureYouWant": "Վստա՞հ եք, որ ցանկանում եք ջնջել այս չեղարկման հայտը։",
+    "deleteCancellationRequest": "Հետ կանչել չեղարկումը",
+    "withdrawCancellation": "Հետ կանչել չեղարկումը",
+    "areYouSureYouWant": "Ծառայությունն այլևս չի դադարեցվի վճարային ժամանակաշրջանի վերջում, եթե աշխատակիցները դա առանձին չեն սահմանել։",
     "requestDeleted": "Չեղարկման հայտը ջնջվեց։"
   },
   "clientBillableItems": {
@@ -228,6 +229,8 @@
       "senderRejected": "Ուղարկողի հասցեն մերժվեց",
       "messageRejected": "Նամակը մերժվեց"
     },
+    "resend": "Նորից ուղարկել",
+    "resendConfirm": "Այս նամակը նորից ուղարկե՞լ։",
     "searchEmails": "Որոնում ըստ թեմայի կամ ստացողի"
   },
   "clientInvoices": {

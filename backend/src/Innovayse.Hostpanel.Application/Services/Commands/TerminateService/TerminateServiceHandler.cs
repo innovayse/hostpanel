@@ -1,8 +1,10 @@
+using Innovayse.Hostpanel.Application.Audit.Common;
 using Innovayse.Hostpanel.Application.Common.Errors;
 using Innovayse.Hostpanel.Application.Common.Interfaces;
 using Innovayse.Hostpanel.Application.Provisioning.Common;
 using Innovayse.Hostpanel.Application.Provisioning.Common.Enums;
 using Innovayse.Hostpanel.Application.Services.Commands.RemoveTerminatedAccountJail;
+using Innovayse.Hostpanel.Application.Services.Commands.TerminateService.Enums;
 using Innovayse.Hostpanel.Shared.Constants;
 using Innovayse.Hostpanel.Shared.Infrastructure;
 using Innovayse.Hostpanel.Shared.Models;
@@ -42,15 +44,25 @@ public sealed class TerminateServiceHandler
     /// <summary>Logs a termination the platform could not record after the panel removed the account.</summary>
     private readonly ILogger<TerminateServiceHandler> _logger;
 
+    /// <summary>Stages the activity log line in the same save as the status change.</summary>
+    private readonly IActivityLogger _activity;
+
     /// <summary>Initializes the handler.</summary>
     /// <param name="context">The module's data context.</param>
     /// <param name="hostedAccounts">Sends the operation to the panel the account lives on.</param>
     /// <param name="clock">Reads the current moment.</param>
     /// <param name="bus">Queues the removal of the deleted account's SSH jail.</param>
     /// <param name="logger">Logs a termination the platform could not record after the panel removed the account.</param>
+    /// <param name="activity">Stages the activity log line in the same save as the status change.</param>
     public TerminateServiceHandler(
-        IHostpanelDbContext context, IHostedAccountOperations hostedAccounts, IClock clock, IMessageBus bus, ILogger<TerminateServiceHandler> logger)
+        IHostpanelDbContext context,
+        IHostedAccountOperations hostedAccounts,
+        IClock clock,
+        IMessageBus bus,
+        ILogger<TerminateServiceHandler> logger,
+        IActivityLogger activity)
     {
+        _activity = activity;
         _bus = bus;
         _logger = logger;
         _context = context;
@@ -93,11 +105,15 @@ public sealed class TerminateServiceHandler
             return Result.FailureCode(HostpanelErrorCodes.SERVICE_TERMINATE_UPSTREAM_FAILED);
         }
 
+        // Read before the transition: it clears the trial flag, and the log words the state the service was in.
+        var source = cmd.Source ?? InferSource(service);
+
         // The panel was asked above and its failure answered, so the event that would ask again is skipped.
         service.Terminate(
             _clock.UtcNow, cmd.Reason, hostingAlreadyUpdated: true, platformRemovalScheduledAt: termination.RemovalScheduledAt);
+        await StageLogAsync(service, source, ct);
 
-        if (!await TrySaveAsync(ct) && !await ReapplyAsync(service.Id, cmd.Reason, termination.RemovalScheduledAt, ct))
+        if (!await TrySaveAsync(ct) && !await ReapplyAsync(service.Id, cmd.Reason, termination.RemovalScheduledAt, source, ct))
         {
             return Result.FailureCode(SharedErrorCodes.Conflict);
         }
@@ -109,6 +125,39 @@ public sealed class TerminateServiceHandler
         }
 
         return Result.Success();
+    }
+
+    /// <summary>Infers why a service is terminated when the caller did not say.</summary>
+    /// <param name="service">The service about to be terminated.</param>
+    /// <returns>The inferred source.</returns>
+    private static TerminationSource InferSource(Domain.Services.ClientService service)
+    {
+        if (service.IsTrialRunning)
+        {
+            return TerminationSource.Trial;
+        }
+
+        return service.SuspensionSource == Domain.Services.Enums.SuspensionSource.Overdue
+            ? TerminationSource.Overdue
+            : TerminationSource.Manual;
+    }
+
+    /// <summary>Stages the one activity log line of the termination, in the save that records it.</summary>
+    /// <param name="service">The service just terminated.</param>
+    /// <param name="source">Why it was terminated.</param>
+    /// <param name="ct">Cancellation token.</param>
+    /// <returns>A task.</returns>
+    private Task StageLogAsync(Domain.Services.ClientService service, TerminationSource source, CancellationToken ct)
+    {
+        var cause = source switch
+        {
+            TerminationSource.Overdue => "overdue invoice",
+            TerminationSource.Cancellation => "cancellation or end of billing cycle",
+            TerminationSource.Trial => "free trial ended",
+            _ => "staff",
+        };
+        return _activity.RecordAsync(
+            new ActivityLogEntry(service.ClientId, $"Terminated Service - Service ID: {service.Id} - Source: {cause}"), ct);
     }
 
     /// <summary>Saves the termination, dropping everything tracked when another change of the service was saved first.</summary>
@@ -136,10 +185,11 @@ public sealed class TerminateServiceHandler
     /// <param name="serviceId">The service whose account the panel removed.</param>
     /// <param name="reason">The reason passed to the panel.</param>
     /// <param name="platformRemovalScheduledAt">When the platform removes the server it kept, or <see langword="null"/>.</param>
+    /// <param name="source">Why the service is terminated, for the activity log.</param>
     /// <param name="ct">Cancellation token.</param>
     /// <returns><see langword="true"/> when this call recorded the termination.</returns>
     private async Task<bool> ReapplyAsync(
-        int serviceId, string? reason, DateTimeOffset? platformRemovalScheduledAt, CancellationToken ct)
+        int serviceId, string? reason, DateTimeOffset? platformRemovalScheduledAt, TerminationSource source, CancellationToken ct)
     {
         var current = await _context.ClientServices.FirstOrDefaultAsync(s => s.Id == serviceId, ct);
         if (current is { CanTerminate: false })
@@ -152,6 +202,7 @@ public sealed class TerminateServiceHandler
         {
             current.Terminate(
                 _clock.UtcNow, reason, hostingAlreadyUpdated: true, platformRemovalScheduledAt: platformRemovalScheduledAt);
+            await StageLogAsync(current, source, ct);
             if (await TrySaveAsync(ct))
             {
                 return true;

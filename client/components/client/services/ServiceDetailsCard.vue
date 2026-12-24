@@ -21,7 +21,10 @@
       />
       <UiDescriptionItem :label="$t('client.services.billingCycle')" :value="$t(`products.pricing.cycles.${BILLING_CYCLE_I18N_KEY[service.billingCycle]}`)" />
       <UiDescriptionItem :label="$t('client.services.regDate')" :value="formatDate(service.createdAt)" />
-      <UiDescriptionItem :label="$t('client.services.nextDueDate')" :value="formatDate(service.nextRenewalAt)" />
+      <UiDescriptionItem
+        :label="$t(service.endsAtPeriodEnd ? 'client.services.endsOn' : 'client.services.nextDueDate')"
+        :value="formatDate(service.endsAtPeriodEnd ? (service.endsAt ?? service.nextRenewalAt) : service.nextRenewalAt)"
+      />
       <UiDescriptionItem :label="$t('client.services.billingAmount')" :value="formatCurrency(service.price, currency)" value-class="font-medium" />
       <UiDescriptionItem :label="$t('client.services.firstPayment')" :value="formatCurrency(service.firstPaymentAmount, currency)" />
       <UiDescriptionItem :label="$t('client.services.paymentMethod')" :value="service.paymentMethod ? paymentMethodNames.label(service.paymentMethod) : null" />

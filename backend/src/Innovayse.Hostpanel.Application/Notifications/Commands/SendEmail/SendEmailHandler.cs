@@ -3,9 +3,11 @@ using Innovayse.Hostpanel.Application.Common.Errors;
 using Innovayse.Hostpanel.Application.Common.Interfaces;
 using Innovayse.Hostpanel.Application.Common.Settings;
 using Innovayse.Hostpanel.Application.Notifications.Common;
+using Innovayse.Hostpanel.Application.Notifications.Common.TemplateModels;
 using Innovayse.Hostpanel.Application.Notifications.Queries.FindEmailTemplate;
 using Innovayse.Hostpanel.Application.Notifications.Rendering;
 using Innovayse.Hostpanel.Domain.Notifications;
+using Innovayse.Hostpanel.Domain.Notifications.Enums;
 using Innovayse.Hostpanel.Shared.Infrastructure;
 using Innovayse.Hostpanel.Shared.Models;
 using Innovayse.Hostpanel.SharedKernel.Domain;
@@ -113,7 +115,7 @@ public sealed class SendEmailHandler
         // unsubscribe link) are masked there; the relay still gets the real body.
         var loggedBody = SecretMembers.Conceal(body, cmd.TemplateData);
 
-        await DeliverAsync(new EmailMessage(cmd.To, subject, body, UnsubscribeUrl: cmd.UnsubscribeUrl), loggedBody, cmd.TemplateSlug, cmd.IdempotencyKey, ct);
+        var transient = await DeliverAsync(new EmailMessage(cmd.To, subject, body, UnsubscribeUrl: cmd.UnsubscribeUrl), loggedBody, cmd.TemplateSlug, cmd.IdempotencyKey, ct);
 
         // The contacts who switched this kind of mail on get the same message. Each copy is its own
         // delivery and its own log line, and an address already written to is not mailed twice.
@@ -122,11 +124,19 @@ public sealed class SendEmailHandler
             var contacts = await _bus.ListContactNotificationEmailsAsync(copy.ClientId, copy.Topic, ct);
             foreach (var address in contacts.Where(a => !string.Equals(a, cmd.To, StringComparison.OrdinalIgnoreCase)))
             {
-                await DeliverAsync(new EmailMessage(address, subject, body, UnsubscribeUrl: cmd.UnsubscribeUrl), loggedBody, cmd.TemplateSlug, cmd.IdempotencyKey, ct);
+                transient |= await DeliverAsync(new EmailMessage(address, subject, body, UnsubscribeUrl: cmd.UnsubscribeUrl), loggedBody, cmd.TemplateSlug, cmd.IdempotencyKey, ct);
             }
         }
 
         await _context.SaveChangesAsync(ct);
+
+        if (transient)
+        {
+            // Every outcome is saved; the queued handler that dispatched this mail is retried with backoff, and the keyed
+            // row is reclaimed on the replay so addresses already delivered to are skipped.
+            throw new TransientEmailDeliveryException(
+                $"Email from template {cmd.TemplateSlug} met a transient relay failure and will be retried.");
+        }
 
         return Result.Success();
     }
@@ -137,8 +147,8 @@ public sealed class SendEmailHandler
     /// <param name="templateSlug">The template the message was rendered from, for the log.</param>
     /// <param name="messageKey">The command's idempotency key; null sends without a claim.</param>
     /// <param name="ct">Cancellation token.</param>
-    /// <returns>A task that completes once the address was delivered to, skipped, or staged for saving.</returns>
-    private Task DeliverAsync(
+    /// <returns><see langword="true"/> when the relay failed transiently and the delivery should be retried.</returns>
+    private Task<bool> DeliverAsync(
         EmailMessage message, string loggedBody, string templateSlug, string? messageKey, CancellationToken ct)
     {
         return messageKey is null
@@ -156,8 +166,8 @@ public sealed class SendEmailHandler
     /// <param name="templateSlug">The template the message was rendered from, for the log.</param>
     /// <param name="key">This recipient's idempotency key.</param>
     /// <param name="ct">Cancellation token.</param>
-    /// <returns>A task that completes once the outcome is saved, or at once when another delivery owns it.</returns>
-    private async Task DeliverOnceAsync(
+    /// <returns><see langword="true"/> when the relay failed transiently; false when delivered, skipped or refused for good.</returns>
+    private async Task<bool> DeliverOnceAsync(
         EmailMessage message, string loggedBody, string templateSlug, string key, CancellationToken ct)
     {
         var now = _clock.UtcNow;
@@ -176,7 +186,7 @@ public sealed class SendEmailHandler
             // Sent already, or claimed by a delivery still inside its lease: this replay adds nothing.
             _logger.LogInformation(
                 "Email from template {TemplateSlug} was already sent or is being sent; skipped", templateSlug);
-            return;
+            return false;
         }
 
         try
@@ -190,10 +200,11 @@ public sealed class SendEmailHandler
             _context.DetachAll();
             _logger.LogInformation(
                 "Email from template {TemplateSlug} was claimed by another delivery; skipped", templateSlug);
-            return;
+            return false;
         }
 
         var sent = await _emailSender.SendAsync(message, ct);
+        EmailSendFailure? undelivered = sent.Failure;
         if (sent.Failure is { } failure)
         {
             _logger.LogWarning(
@@ -216,6 +227,62 @@ public sealed class SendEmailHandler
             _logger.LogWarning(
                 "Email from template {TemplateSlug} was reclaimed by another delivery before its outcome was saved",
                 templateSlug);
+            return false;
+        }
+
+        if (undelivered is not { } reason)
+        {
+            return false;
+        }
+
+        if (reason.IsTransient())
+        {
+            return true;
+        }
+
+        await AlertStaffAsync(message, reason, templateSlug, key, ct);
+        return false;
+    }
+
+    /// <summary>Tells staff once that the relay refused a message for good. Never alerts about the alert itself.</summary>
+    /// <param name="message">The refused message.</param>
+    /// <param name="reason">Why the relay refused it.</param>
+    /// <param name="templateSlug">The template the refused message came from.</param>
+    /// <param name="key">The refused delivery's key; null for an unkeyed send.</param>
+    /// <param name="ct">Cancellation token.</param>
+    /// <returns>A task that completes once the alert was handed on or skipped.</returns>
+    private async Task AlertStaffAsync(
+        EmailMessage message, EmailSendFailure reason, string templateSlug, string? key, CancellationToken ct)
+    {
+        if (templateSlug == EmailDeliveryFailedAlert.Slug)
+        {
+            return;
+        }
+
+        var to = StaffAlertAddress.Resolve(_options.Value);
+        if (to is null)
+        {
+            _logger.LogError(
+                "Email from template {TemplateSlug} was refused for good ({Reason}) and no staff address is set: configure Notifications:AdminEmail",
+                templateSlug, reason);
+            return;
+        }
+
+        try
+        {
+            await EmailDeliveryFailedAlert.EnsureSeededAsync(_context, ct);
+            await _bus.InvokeAsync(
+                new SendEmailCommand(
+                    to,
+                    null,
+                    EmailDeliveryFailedAlert.Slug,
+                    new EmailDeliveryFailedAdminTemplateModel(message.To, message.Subject, reason.ToString(), templateSlug),
+                    IdempotencyKey: key is null ? null : EmailIdempotencyKey.ForParts("email-delivery-failed", key)),
+                ct);
+        }
+        catch (Exception ex) when (ex is not OperationCanceledException)
+        {
+            _logger.LogError(ex, "The staff alert about an undelivered {TemplateSlug} mail could not be sent", templateSlug);
         }
     }
 
@@ -224,8 +291,8 @@ public sealed class SendEmailHandler
     /// <param name="loggedBody">The body as the log keeps it, with the secrets masked.</param>
     /// <param name="templateSlug">The template the message was rendered from, for the log.</param>
     /// <param name="ct">Cancellation token.</param>
-    /// <returns>A task that completes once the relay has answered; the log line is saved by the caller.</returns>
-    private async Task DeliverUnkeyedAsync(
+    /// <returns><see langword="false"/> always: an unkeyed send is never retried; a permanent refusal alerts staff.</returns>
+    private async Task<bool> DeliverUnkeyedAsync(
         EmailMessage message, string loggedBody, string templateSlug, CancellationToken ct)
     {
         // The relay is a port this platform does not own; a failed send is recorded on the log
@@ -239,5 +306,12 @@ public sealed class SendEmailHandler
         }
 
         _context.EmailLogs.Add(EmailLog.Create(message.To, message.Subject, loggedBody, sent.Failure, _clock.UtcNow));
+
+        if (sent.Failure is { } refused && !refused.IsTransient())
+        {
+            await AlertStaffAsync(message, refused, templateSlug, null, ct);
+        }
+
+        return false;
     }
 }

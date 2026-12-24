@@ -1,6 +1,7 @@
 using Innovayse.Hostpanel.Application.Common.Errors;
 using Innovayse.Hostpanel.Application.Common.Interfaces;
 using Innovayse.Hostpanel.Application.Services.Commands.TerminateService;
+using Innovayse.Hostpanel.Application.Services.Commands.TerminateService.Enums;
 using Innovayse.Hostpanel.Domain.Services;
 using Innovayse.Hostpanel.Domain.Services.Enums;
 using Innovayse.Hostpanel.Shared.Models;
@@ -66,13 +67,18 @@ public sealed class CancelServiceHandler
             return Result.FailureCode(HostpanelErrorCodes.CANCELLATION_ALREADY_PENDING);
         }
 
-        _context.CancellationRequests.Add(CancellationRequest.Create(service.Id, cmd.Type, cmd.Reason));
-        if (cmd.Type is CancellationType.EndOfBillingPeriod)
+        // Whether this request itself switches the end-of-cycle termination on. When staff already set it,
+        // the flag and its reason are theirs and stay untouched, and a later withdrawal leaves them alone.
+        var setAutoTerminate = false;
+        if (cmd.Type is CancellationType.EndOfBillingPeriod && !service.AutoTerminateEndOfCycle)
         {
             // The suspension hold is the staff's setting and stays as it is; only the end of the
             // service is added.
             service.ConfigureAutomation(service.AutoRenew, service.OverrideAutoSuspend, service.SuspendUntil, autoTerminateEndOfCycle: true, cmd.Reason);
+            setAutoTerminate = true;
         }
+
+        _context.CancellationRequests.Add(CancellationRequest.Create(service.Id, cmd.Type, cmd.Reason, setAutoTerminate));
 
         // Saved before an immediate termination, so the request exists for the termination's event
         // handler to close, and stays open for staff when the termination fails.
@@ -80,7 +86,7 @@ public sealed class CancelServiceHandler
 
         if (cmd.Type is CancellationType.Immediate)
         {
-            return await _bus.InvokeAsync<Result>(new TerminateServiceCommand(service.Id), ct);
+            return await _bus.InvokeAsync<Result>(new TerminateServiceCommand(service.Id, null, TerminationSource.Cancellation), ct);
         }
 
         return Result.Success();

@@ -92,6 +92,9 @@ public sealed class SmtpEmailSender : IEmailSender
     /// <returns>The reason.</returns>
     private static EmailSendFailure Classify(Exception ex) => ex switch
     {
+        // A temporary refusal (SMTP 4xx: greylisting, mailbox busy) may clear by itself, whatever command it answered: it is
+        // recorded as the relay being temporarily unavailable, which is retried, unlike a permanent 5xx refusal.
+        SmtpCommandException ex4xx when (int)ex4xx.StatusCode is >= 400 and < 500 => EmailSendFailure.RelayUnreachable,
         SmtpCommandException { ErrorCode: SmtpErrorCode.RecipientNotAccepted } => EmailSendFailure.RecipientRejected,
         SmtpCommandException { ErrorCode: SmtpErrorCode.SenderNotAccepted } => EmailSendFailure.SenderRejected,
         SmtpCommandException { ErrorCode: SmtpErrorCode.MessageNotAccepted } => EmailSendFailure.MessageRejected,

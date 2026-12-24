@@ -21,6 +21,7 @@ const schema: ListSkeletonSchema = {
       { key: 'date', label: 'shared.date', kind: UiColumnKind.Date },
       { key: 'subject', label: 'shared.subject', size: UiColumnSize.Grow },
       { key: 'status', label: 'clients.clientEmails.status', kind: UiColumnKind.Status },
+      { key: 'actions', label: 'clients.clientEmails.resend' },
     ],
   },
 }

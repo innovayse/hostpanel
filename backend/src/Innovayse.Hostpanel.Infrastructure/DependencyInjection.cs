@@ -6,6 +6,7 @@ using Innovayse.Hostpanel.Application.Common.Settings;
 using Innovayse.Hostpanel.Application.Domains.Registrar;
 using Innovayse.Hostpanel.Application.Migration.Importers;
 using Innovayse.Hostpanel.Application.Migration.Pull;
+using Innovayse.Hostpanel.Application.Notifications.Common;
 using Innovayse.Hostpanel.Application.Notifications.Rendering;
 using Innovayse.Hostpanel.Infrastructure.Auth;
 using Innovayse.Hostpanel.Infrastructure.Auth.Settings;
@@ -586,6 +587,7 @@ public static class DependencyInjection
         services.AddOptions<NotificationOptions>()
             .Bind(configuration.GetSection(NotificationOptions.SectionName))
             .ValidateDataAnnotations()
+            .Validate(NotificationAddressRules.IsValid, NotificationAddressRules.FailureMessage)
             .ValidateOnStart();
         services.AddScoped<IEmailSender, SmtpEmailSender>();
         services.AddScoped<IContactNotifier, ChannelContactNotifier>();

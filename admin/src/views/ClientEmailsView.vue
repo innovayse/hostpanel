@@ -96,6 +96,17 @@ const clientId = computed(() => Number(route.params.id))
  */
 const load = (): Promise<void> => store.fetchClientEmails(clientId.value, page.value, filters.value)
 
+/**
+ * Asks for confirmation, sends a failed e-mail again and reloads the log.
+ *
+ * @param id - The failed e-mail log entry id.
+ * @returns Promise that resolves when the log is reloaded.
+ */
+const resend = async (id: number): Promise<void> => {
+  if (!window.confirm(t('clients.clientEmails.resendConfirm'))) return
+  if (await store.resend(id)) await load()
+}
+
 // Every change of a filter, the search or the page loads the log the address names.
 loadOnChange(load)
 </script>
@@ -169,6 +180,16 @@ loadOnChange(load)
             <UiBadge :tone="email.success ? UiTone.Success : UiTone.Danger" :data-testid="`client-emails-outcome-${email.id}`">
               {{ t(emailOutcomeLabelKey(email)) }}
             </UiBadge>
+          </UiTableCell>
+          <UiTableCell>
+            <button
+              v-if="!email.success"
+              type="button"
+              :data-testid="`client-emails-resend-${email.id}`"
+              @click="resend(email.id)"
+            >
+              {{ t('clients.clientEmails.resend') }}
+            </button>
           </UiTableCell>
         </UiTableRow>
       </UiTableBody>

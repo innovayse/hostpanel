@@ -19,35 +19,54 @@
         <UiText v-else :as="UiTextTag.P" size="sm" tone="inherit" class="text-rd-muted" data-testid="dashboard-health-line">{{ summary }}</UiText>
       </UiBlock>
 
-      <UiBlock class="flex flex-wrap items-center gap-3">
-        <UiBlock
-          class="rd-glass-card flex items-center gap-4 rounded-2xl px-4 py-3"
-          data-testid="dashboard-health"
-        >
-          <UiRing :value="healthPercent" :size="60">
+      <UiBlock
+        class="rd-glass-card relative flex w-full flex-col gap-3 rounded-2xl border-l-4 px-4 py-3 lg:w-auto lg:min-w-[22rem] lg:max-w-md lg:shrink-0"
+        :class="healthTone.border"
+        data-testid="dashboard-health"
+      >
+        <UiBlock class="flex items-center gap-4">
+          <UiRing :value="healthPercent" :size="60" class="shrink-0">
             <UiBlock as="span" class="font-mono text-sm font-bold text-rd-text">
               <UiCountUp :value="healthPercent" />
             </UiBlock>
           </UiRing>
-          <UiBlock class="flex flex-col gap-0.5">
-            <UiBlock as="span" class="flex items-center gap-2 text-sm font-semibold text-rd-text">
-              <UiBlock as="span" v-if="onlineCount > 0" class="rd-live-dot text-rd-ok" aria-hidden="true" />
-              {{ $t('rdShell.dashboard.healthTitle') }}
+          <UiBlock class="flex min-w-0 flex-1 flex-col gap-0.5">
+            <NuxtLink
+              :to="localePath(totalCount ? CLIENT_SERVICES_PATH : CLIENT_ORDER_PATH)"
+              class="flex items-center gap-2 text-sm font-semibold text-rd-text after:absolute after:inset-0 after:rounded-2xl after:content-['']"
+              data-testid="dashboard-health-link"
+            >
+              <UiBlock as="span" v-if="onlineCount > 0" class="rd-live-dot shrink-0" :class="healthTone.text" aria-hidden="true" />
+              <UiBlock as="span" class="min-w-0 break-words">{{ $t('rdShell.dashboard.healthTitle') }}</UiBlock>
+            </NuxtLink>
+            <UiBlock as="span" class="text-sm font-bold tabular-nums" :class="healthTone.text" data-testid="dashboard-health-value">
+              {{ totalCount ? $t('rdShell.dashboard.healthValue', { online: onlineCount, total: totalCount }) : $t('rdShell.dashboard.healthNone') }}
             </UiBlock>
-            <UiBlock as="span" class="text-[13px] text-rd-muted">
-              {{ totalCount ? $t('rdShell.dashboard.healthHint', { online: onlineCount, total: totalCount }) : $t('rdShell.dashboard.healthNone') }}
+            <UiBlock v-if="!totalCount" as="span" class="text-[13px] text-rd-muted">{{ $t('rdShell.dashboard.healthOrder') }}</UiBlock>
+          </UiBlock>
+          <UiBlock class="relative z-10 flex shrink-0 flex-col items-end gap-1 self-start">
+            <UiIconButton
+              :icon="refreshing ? Loader2 : RefreshCw"
+              :label="$t('common.refresh')"
+              variant="subtle"
+              :disabled="refreshing"
+              :class="refreshing ? '[&>svg]:animate-spin' : ''"
+              testid="dashboard-refresh"
+              @click.stop="$emit('refresh')"
+            />
+            <UiBlock v-if="updatedAt" as="span" class="text-[11px] text-rd-faint" data-testid="dashboard-updated">
+              {{ $t('rdShell.dashboard.updatedAt', { time: updatedAt }) }}
             </UiBlock>
           </UiBlock>
         </UiBlock>
-        <UiIconButton
-          :icon="refreshing ? Loader2 : RefreshCw"
-          :label="$t('common.refresh')"
-          variant="subtle"
-          :disabled="refreshing"
-          :class="refreshing ? '[&>svg]:animate-spin' : ''"
-          testid="dashboard-refresh"
-          @click="$emit('refresh')"
-        />
+        <UiList v-if="troubled.length" list-style="bare" class="relative z-10 flex flex-col gap-1 border-t border-rd-line pt-2" data-testid="dashboard-health-issues">
+          <UiListItem v-for="service in troubled" :key="service.id" class="min-w-0 text-[13px]">
+            <NuxtLink :to="localePath(clientServicePath(service.id))" class="break-words font-medium text-rd-text underline-offset-2 hover:underline">
+              {{ service.domain || service.productName }}
+            </NuxtLink>
+            <UiBlock as="span" class="text-rd-warn"> · {{ reasonOf(service.status) }}</UiBlock>
+          </UiListItem>
+        </UiList>
       </UiBlock>
     </UiBlock>
   </UiBlock>
@@ -63,7 +82,9 @@
 import { Loader2, RefreshCw } from 'lucide-vue-next'
 import { useClientStore } from '~/stores/client'
 import { ServiceStatus } from '~/types/servicestatus'
-import { formatDate } from '~/utils/formatDate'
+import { format } from 'date-fns'
+import { CLIENT_ORDER_PATH, CLIENT_SERVICES_PATH, clientServicePath } from '~/constants/clientRoutes'
+import { formatDate, formatLongDate } from '~/utils/formatDate'
 import { UiTextTag } from '~/utils/ui/enums'
 
 /** Props of ClientDashboardHero. */
@@ -96,6 +117,36 @@ const store = useClientStore()
 /** Today's date in the reader's language; empty until mounted, so the server never prints another timezone's day. */
 const today = ref('')
 
+/** Prefixes a path with the reader's language. */
+const localePath = useLocalePath()
+
+/** Time of the last finished load, "HH:mm"; empty until the first one ends. */
+const updatedAt = ref('')
+
+/** Services that are not running, with the reason the person should know. */
+const troubled = computed(() => liveServices.value.filter(service => service.status !== ServiceStatus.Active))
+
+/**
+ * The reason a service is not running, in the reader's language.
+ *
+ * @param status - Billing status of the service.
+ * @returns The reason as text.
+ */
+const reasonOf = (status: string): string => {
+  if (status === ServiceStatus.Suspended) {
+    return t('rdShell.dashboard.reasonSuspended')
+  }
+  return status === ServiceStatus.Pending ? t('rdShell.dashboard.reasonPending') : status
+}
+
+/** Colour of the health card by state: all fine, some need attention, none running. */
+const healthTone = computed(() => {
+  if (!totalCount.value || onlineCount.value === totalCount.value) {
+    return totalCount.value ? { border: 'border-l-rd-ok', text: 'text-rd-ok' } : { border: 'border-l-rd-line', text: 'text-rd-muted' }
+  }
+  return onlineCount.value === 0 ? { border: 'border-l-rd-bad', text: 'text-rd-bad' } : { border: 'border-l-rd-warn', text: 'text-rd-warn' }
+})
+
 /** Services not removed by staff: what the ring counts. */
 const liveServices = computed(() => store.services.filter(service => service.status !== ServiceStatus.Terminated))
 
@@ -108,7 +159,7 @@ const totalCount = computed(() => liveServices.value.length)
 /** Share of services online, 0 to 100; a full ring when there is nothing to watch and nothing needs the person. */
 const healthPercent = computed(() => {
   if (!totalCount.value) {
-    return props.attentionCount ? 0 : 100
+    return 0
   }
   return Math.round((onlineCount.value / totalCount.value) * 100)
 })
@@ -153,8 +204,27 @@ const summary = computed(() => {
   return parts.join(' · ')
 })
 
+/**
+ * Stamps "now" as the time of the last update.
+ *
+ * @returns Nothing.
+ */
+const stamp = (): void => {
+  updatedAt.value = format(new Date(), 'HH:mm')
+}
+
 onMounted(() => {
   const now = new Date()
-  today.value = new Intl.DateTimeFormat(locale.value, { weekday: 'long', day: 'numeric', month: 'long' }).format(now)
+  // date-fns, not Intl: Chrome has no `hy` data in Intl and printed the English date on /hy (#1687).
+  today.value = formatLongDate(now, locale.value, { weekday: true })
+  if (!props.loading) {
+    stamp()
+  }
+})
+
+watch(() => [props.loading, props.refreshing], ([isLoading, isRefreshing]) => {
+  if (!isLoading && !isRefreshing) {
+    stamp()
+  }
 })
 </script>

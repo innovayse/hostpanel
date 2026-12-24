@@ -234,7 +234,7 @@ import type { SegmentedOption } from '~/types/segmentedoption'
 import { SeoPageType } from '~/types/seopagetype'
 import { StatusComponentState, StatusIncidentState, StatusUptimeWindow } from '~/types/statuspage'
 import type { StatusComponentUptime, StatusUptimeDay } from '~/types/statuspage'
-import { formatDate } from '~/utils/formatDate'
+import { formatDate, formatTime } from '~/utils/formatDate'
 import { componentStateTone, formatUptime } from '~/utils/statusPage'
 import { UiTextTag } from '~/utils/ui/enums'
 
@@ -283,7 +283,7 @@ const checkedAt = ref('')
 
 /** Writes the time of the last read in the reader's language. */
 const stampCheckedAt = (): void => {
-  checkedAt.value = new Intl.DateTimeFormat(locale.value, { hour: '2-digit', minute: '2-digit' }).format(new Date())
+  checkedAt.value = formatTime(new Date(), locale.value)
 }
 
 /** Reads the overview, the uptime and the history again. */

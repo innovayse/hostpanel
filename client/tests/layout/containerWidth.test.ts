@@ -33,8 +33,9 @@ const ALLOWED_BY_FILE: Record<string, string[]> = {
   'components/client/dashboard/Hero.vue': ['max-w-md'],
   'components/client/dashboard/ListCard.vue': ['max-w-xs'],
   'components/client/dashboard/ServicesCard.vue': ['max-w-sm'],
-  // The top bar's search field and the clipped account name beside the avatar.
-  'components/client/layout/TopBar.vue': ['max-w-[440px]', 'max-w-[180px]'],
+  // The top bar's search field, the clipped account name beside the avatar, and the phone logo,
+  // capped so a wide logo never pushes the icons off the bar (#1679).
+  'components/client/layout/TopBar.vue': ['max-w-[440px]', 'max-w-[180px]', 'max-w-[40%]', 'max-w-[10rem]'],
   'components/client/layout/Sidebar.vue': ['max-w-[85vw]'],
   'components/client/services/ServiceUsageChart.vue': ['max-w-xs'],
   // A ticket message is a share of the thread's width, like a chat bubble.

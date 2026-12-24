@@ -19,7 +19,10 @@
  */
 
 import { describe, expect, it } from 'vitest'
-import { EMPTY_DATE, formatDate, formatDateTime, formatTime } from '~/utils/formatDate'
+import { EMPTY_DATE, formatDate, formatDateTime, formatLongDate, formatMonthName, formatShortMonth, formatTime } from '~/utils/formatDate'
+
+/** Every language the portal ships. */
+const SHIPPED_LOCALES = ['en', 'ru', 'hy', 'de', 'es', 'fr']
 
 /** The renewal date production served for service 16, microseconds and offset included. */
 const PRODUCTION_NEXT_DUE = '2026-09-08T08:19:37.756135+00:00'
@@ -105,6 +108,40 @@ describe('formatDate', () => {
     // `useNuxtApp()` does not exist here: it is a Nuxt auto-import. The util must survive
     // that, or no page util is testable and no util is callable from a Nitro route.
     expect(formatDate(PRODUCTION_NEXT_DUE)).toBe(formatDate(PRODUCTION_NEXT_DUE, 'en'))
+  })
+})
+
+describe('month names in every shipped language', () => {
+  it.each(SHIPPED_LOCALES)('gives twelve different short and full months and distinct dates in %s', (locale) => {
+    const short = Array.from({ length: 12 }, (_, i) => formatShortMonth(new Date(2027, i, 5), locale))
+    const full = Array.from({ length: 12 }, (_, i) => formatMonthName(i, locale))
+    const dates = Array.from({ length: 12 }, (_, i) => formatDate(new Date(2027, i, 5), locale))
+
+    expect(new Set(short).size).toBe(12)
+    expect(new Set(full).size).toBe(12)
+    expect(new Set(dates).size).toBe(12)
+  })
+
+  it('does not print the same Armenian month for January and June', () => {
+    expect(formatDate('2027-01-24', 'hy')).toBe('24 հունվար, 2027')
+    expect(formatDate('2027-06-24', 'hy')).toBe('24 հունիս, 2027')
+    expect(formatDate('2027-06-24', 'hy')).not.toBe(formatDate('2027-01-24', 'hy'))
+  })
+})
+
+describe('formatLongDate', () => {
+  it('writes the weekday and the day in English', () => {
+    expect(formatLongDate(new Date(2026, 11, 24), 'en', { weekday: true })).toBe('Thursday, December 24')
+  })
+
+  it('is localised in every shipped language and never empty', () => {
+    const texts = SHIPPED_LOCALES.map(locale => formatLongDate(new Date(2026, 11, 24), locale, { weekday: true }))
+    expect(new Set(texts).size).toBe(SHIPPED_LOCALES.length)
+    expect(formatLongDate(null, 'en')).toBe(EMPTY_DATE)
+  })
+
+  it('appends the year on request', () => {
+    expect(formatLongDate(new Date(2026, 11, 24), 'en', { year: true })).toBe('December 24, 2026')
   })
 })
 

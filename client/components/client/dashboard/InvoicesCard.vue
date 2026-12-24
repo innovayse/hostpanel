@@ -29,10 +29,10 @@
         <UiBlock
 as="span"
           class="grid h-10 w-10 shrink-0 place-items-center rounded-[9px] transition-transform duration-200 group-hover:scale-110"
-          :class="isInvoiceOutstanding(invoice) ? 'bg-rd-warn/12 text-rd-warn' : 'bg-rd-ok/12 text-rd-ok'"
+          :class="isInvoiceAwaitingPayment(invoice) ? 'bg-rd-warn/12 text-rd-warn' : 'bg-rd-ok/12 text-rd-ok'"
           aria-hidden="true"
         >
-          <component :is="isInvoiceOutstanding(invoice) ? FileText : CheckCircle2" :size="15" :stroke-width="2" />
+          <component :is="isInvoiceAwaitingPayment(invoice) ? FileText : CheckCircle2" :size="15" :stroke-width="2" />
         </UiBlock>
         <UiBlock as="span" class="min-w-0">
           <b class="block truncate font-mono text-[13px] font-semibold text-rd-text">#{{ invoice.id }}</b>
@@ -58,7 +58,7 @@ import { ArrowRight, CheckCircle2, FileText } from 'lucide-vue-next'
 import { useClientStore } from '~/stores/client'
 import { formatCurrency } from '~/utils/formatCurrency'
 import { formatDate } from '~/utils/formatDate'
-import { isInvoiceOutstanding } from '~/utils/invoice'
+import { isInvoiceAwaitingPayment } from '~/utils/invoice'
 
 /** Client store: the signed-in person and their services, invoices, domains and tickets. */
 const store = useClientStore()

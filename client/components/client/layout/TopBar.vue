@@ -12,16 +12,16 @@
   >
     <!-- Left: the brand on a phone (the sidebar carries it on desktop), then the quick search. -->
     <UiStack direction="row" align="center" gap="sm" class="min-w-0 flex-1">
-      <UiBlock class="shrink-0 lg:hidden">
-        <UiLink :to="localePath(CLIENT_DASHBOARD_PATH)" tone="inherit" :underline="false" testid="client-topbar-brand" class="flex min-h-11 min-w-11 items-center gap-2">
-          <LogoLockup img-class="h-8 w-auto object-contain" mark-class="h-8 w-8" name-class="hidden text-lg font-bold sm:inline" />
+      <UiBlock class="max-w-[40%] min-w-0 shrink sm:max-w-[10rem] lg:hidden">
+        <UiLink :to="localePath(CLIENT_DASHBOARD_PATH)" tone="inherit" :underline="false" testid="client-topbar-brand" class="flex min-h-11 min-w-0 items-center gap-2">
+          <LogoLockup img-class="h-8 w-auto max-w-full object-contain" mark-class="h-8 w-8" name-class="hidden text-lg font-bold sm:inline" />
         </UiLink>
       </UiBlock>
       <UiSearchTrigger
         :label="$t('rdShell.search.title')"
         :placeholder="$t('rdShell.search.trigger')"
         :shortcut="shortcut"
-        class="!hidden max-w-[440px] md:!flex"
+        class="!hidden min-w-0 max-w-[440px] flex-1 truncate md:!flex"
         testid="client-search-trigger"
         @click="$emit('openSearch')"
       />
@@ -33,7 +33,7 @@
         :icon="Search"
         :label="$t('rdShell.search.title')"
         variant="ghost"
-        class="md:hidden"
+        class="shrink-0 md:hidden"
         :size="UiSize.Lg"
         testid="client-search-trigger-mobile"
         @click="$emit('openSearch')"

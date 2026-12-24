@@ -111,6 +111,18 @@ describe('useCatalogStore.loadProducts', () => {
     expect(firstQueryTo(PRODUCTS_PATH)).toEqual({ gids: '1,3' })
   })
 
+  it('shows the list while the payer currency is not known yet, whatever currency it is priced in (#1677)', async () => {
+    // The server render has no currencies: the configure page showed "Product not found" for a product that exists.
+    useCurrencyStore().currencies = []
+    table[PRODUCTS_ROUTE] = { body: [{ id: 2, name: 'Starter', pricingCurrency: 'USD' }] }
+    const store = useCatalogStore()
+
+    const list = await store.loadProducts({ pid: 2 })
+
+    expect(list).toEqual([{ id: 2, name: 'Starter', pricingCurrency: 'USD' }])
+    expect(store.productsFor({ pid: 2 })[0]?.name).toBe('Starter')
+  })
+
   it('keeps one list per filter and per currency', async () => {
     /**
      * Answers each currency its own list, as the backend prices per currency.
@@ -144,6 +156,28 @@ describe('useCatalogStore.loadProducts', () => {
     expect(store.productsFor({ gid: 1 })).toEqual([])
     currencies.selectedCode = 'AMD'
     expect(store.productsFor({ gid: 1 })[0]?.pricing?.monthly).toBe(1078)
+  })
+
+  it('tells a product priced in another currency apart from no product at all (#1677)', async () => {
+    // productsFor answers empty for both; the configure page showed "Product not found" for the first.
+    table[PRODUCTS_ROUTE] = { body: [{ id: 1, name: 'Starter', pricingCurrency: 'AMD' }] }
+    const store = useCatalogStore()
+
+    expect(store.hasProductsInAnyCurrency({ gid: 1 })).toBe(false)
+    await store.loadProducts({ gid: 1 })
+
+    expect(store.productsFor({ gid: 1 })).toEqual([])
+    expect(store.hasProductsInAnyCurrency({ gid: 1 })).toBe(true)
+    expect(store.hasProductsInAnyCurrency({ gid: 12 })).toBe(false)
+  })
+
+  it('does not count an empty list as products in some currency', async () => {
+    table[PRODUCTS_ROUTE] = { body: [] }
+    const store = useCatalogStore()
+
+    await store.loadProducts({ pid: 9 })
+
+    expect(store.hasProductsInAnyCurrency({ pid: 9 })).toBe(false)
   })
 
   it('shows no price at all while the read hangs or after it fails', async () => {

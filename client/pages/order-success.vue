@@ -105,20 +105,26 @@ const domainAction = computed(() => (route.query.action as DomainOrderAction) ||
 const digitalOnly = computed(() => route.query.digital === '1')
 
 onMounted(async () => {
-  if (invoiceId.value) {
-    await invoiceStore.loadInvoice(invoiceId.value)
-  }
+  // The order may have just created this person's client profile: read the identity again so
+  // every section stops treating the account as one that has never ordered (#1678).
+  await Promise.all([
+    store.fetchUser(true),
+    invoiceId.value ? invoiceStore.loadInvoice(invoiceId.value) : Promise.resolve(),
+  ])
 })
 
 /**
  * Loads the services afresh, then opens the services page.
  *
  * The order just created one, so the list the store cached before checkout is stale and the
- * services page would otherwise show it without the new service.
+ * services page would otherwise show it without the new service. The identity is read again
+ * first: a first order creates the client profile, and the cached identity still says there is
+ * none, which made the services read return before it asked (#1678).
  *
  * @returns Nothing.
  */
 const openServices = async (): Promise<void> => {
+  await store.fetchUser(true)
   await store.fetchServices(true)
   await navigateTo(localePath(CLIENT_SERVICES_PATH))
 }

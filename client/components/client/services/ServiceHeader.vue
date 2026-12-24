@@ -34,14 +34,14 @@ as="span"
           </UiBlock>
         </UiBlock>
 
-        <UiBlock class="flex flex-wrap items-center gap-2">
+        <UiBlock class="flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-center lg:shrink-0 lg:flex-nowrap">
           <UiButton
             v-if="service.domain"
             :href="websiteUrl(service.domain)"
             target="_blank"
             rel="noopener noreferrer"
             variant="secondary"
-            class="rounded-control"
+            class="w-full justify-center rounded-control sm:w-auto"
             data-testid="service-hero-website"
           >
             <ExternalLink :size="16" :stroke-width="2" class="mr-2" />
@@ -51,7 +51,7 @@ as="span"
             v-if="canLogin"
             variant="primary"
             :loading="ssoLoading"
-            class="hero-cta rounded-control shadow-glow-primary transition duration-base ease-out hover:-translate-y-0.5"
+            class="hero-cta w-full justify-center rounded-control shadow-glow-primary sm:w-auto transition duration-base ease-out hover:-translate-y-0.5"
             data-testid="service-panel-login"
             @click="emit('panel')"
           >

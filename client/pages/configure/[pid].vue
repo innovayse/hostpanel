@@ -4,7 +4,7 @@
     v-model:selected-location="selectedLocation"
     v-model:licence-binding="licenceBinding"
     v-model:ssh-public-key="sshPublicKey"
-    :pending="pending"
+    :pending="pending || awaitingPayerPrices"
     :found="product !== null"
     :group-name="groupName"
     :product-name="productName"
@@ -129,6 +129,12 @@ const selectedLocation = ref<string | null>(null)
 
 /** The product, or null when the id matches none. */
 const product = computed<PortalProduct | null>(() => catalogStore.productsFor(pidFilter)[0] ?? null)
+
+/**
+ * Whether the product was read, but in another currency than the payer's: the read under the payer's
+ * currency is still to come, so the page shows its loading state rather than "not found".
+ */
+const awaitingPayerPrices = computed(() => product.value === null && catalogStore.hasProductsInAnyCurrency(pidFilter))
 
 /** Whether the product is a licence, which must be bound to the address of the customer's server. */
 const isLicence = computed(() => product.value?.type === ProductType.Licence)
@@ -286,9 +292,11 @@ const addToCart = (): void => {
   navigateTo(localePath(SITE_CHECKOUT_PATH))
 }
 
-useSeo({
+// A getter, so the head follows the product once it is read instead of keeping the empty name of
+// the first render (`Configure | `).
+useSeo(() => ({
   title: detailTitle(t('configure.title'), productName.value),
   description: productDesc.value,
   path: siteConfigurePath(pid),
-})
+}))
 </script>

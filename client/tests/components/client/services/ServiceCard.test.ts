@@ -66,6 +66,14 @@ describe('ServiceCard', () => {
     expect(wrapper.text()).toContain('$10.00')
   })
 
+  it('shows one status dot and a title on the name and the domain', () => {
+    const wrapper = mountClient(ServiceCard, { props: { service: service({ domain: 'a-very-long-subdomain.example-hosting.com' }), currency: {} } })
+
+    expect(wrapper.findAll('[data-testid="ui-live-dot"]')).toHaveLength(1)
+    expect(wrapper.find('h3').attributes('title')).toBe('Starter')
+    expect(wrapper.find('[title^="a-very-long-subdomain.example-hosting.com"]').exists()).toBe(true)
+  })
+
   it('draws the disk bar only when the server reported a disk limit', () => {
     const limited = mountClient(ServiceCard, { props: { service: service({ usage: { diskUsedMb: 256, diskLimitMb: 1024, bandwidthUsedMb: 10, bandwidthLimitMb: 0, updatedAt: '2026-10-01T00:00:00Z' } }), currency: {} } })
     const unlimited = mountClient(ServiceCard, { props: { service: service({ usage: { ...{ diskUsedMb: 256, diskLimitMb: 1024, bandwidthUsedMb: 10, bandwidthLimitMb: 0, updatedAt: '2026-10-01T00:00:00Z' }, diskLimitMb: 0 } }), currency: {} } })

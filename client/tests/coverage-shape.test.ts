@@ -45,8 +45,6 @@ const KNOWN_GAPS: Readonly<Record<string, string>> = {
   'components/client/dashboard/QuickActions.vue': 'Added by the client redesign after the owner decision of 2026-11-27 that no new tests are written.',
   'components/client/dashboard/ServiceTile.vue': 'Added by the client redesign after the owner decision of 2026-11-27 that no new tests are written.',
   'components/client/emails/ForwardNotice.vue': 'Added by the client redesign after the owner decision of 2026-11-27 that no new tests are written.',
-  'components/client/layout/CommandPalette.vue': 'Added by the client redesign after the owner decision of 2026-11-27 that no new tests are written.',
-  'components/client/layout/NotificationsMenu.vue': 'Added by the client redesign after the owner decision of 2026-11-27 that no new tests are written.',
   'components/client/services/ServiceKpis.vue': 'Added by the client redesign after the owner decision of 2026-11-27 that no new tests are written.',
   'components/client/services/ServicePageSkeleton.vue': 'Added by the client redesign after the owner decision of 2026-11-27 that no new tests are written.',
   'components/client/services/ServicePluginPane.vue': 'Added by the client redesign after the owner decision of 2026-11-27 that no new tests are written.',

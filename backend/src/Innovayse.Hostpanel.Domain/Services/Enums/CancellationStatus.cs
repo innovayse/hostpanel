@@ -8,4 +8,7 @@ public enum CancellationStatus
 
     /// <summary>The cancellation request has been processed and closed.</summary>
     Closed = 1,
+
+    /// <summary>The cancellation request was taken back before it took effect; it no longer counts as pending.</summary>
+    Withdrawn = 2,
 }

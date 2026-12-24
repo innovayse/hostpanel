@@ -35,9 +35,6 @@
       "success": {
         "title": "¡Mensaje enviado correctamente!",
         "subtitle": "Le responderemos en breve."
-      },
-      "error": {
-        "consentRequired": "Acepte la política de privacidad para continuar"
       }
     },
     "info": {

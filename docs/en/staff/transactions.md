@@ -135,7 +135,9 @@ Each request shows the service, the client, and the type: **Immediate** (cancel 
 
 Type in the search box to find a request by its reason or its id. The **Filters** button opens the Type and Status (Open or Closed) fields, shown as removable chips once applied. The product and the client name cannot be searched.
 
-Staff act on the service record itself; this screen only lists and deletes requests.
+Use **Withdraw cancellation** on an open request to take it back. The request stays in the list with the status Withdrawn. If the request itself had switched on termination at the end of the billing period, that is switched off again and the service is no longer terminated then; if staff had set it separately on the service, it stays as staff left it. The client can also withdraw their own end-of-period request. Withdrawing is recorded in the activity log.
+
+Staff act on the service record itself; this screen only lists and withdraws requests.
 
 ## Client statement
 

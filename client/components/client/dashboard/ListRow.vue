@@ -1,7 +1,7 @@
 <template>
   <NuxtLink
     :to="to"
-    class="group flex items-center justify-between gap-3 rounded-xl border border-transparent px-3 py-2.5 transition-[background-color,border-color,transform] duration-200 hover:border-rd-line hover:bg-rd-surface-2 active:scale-[0.99]"
+    class="group flex flex-wrap items-center justify-between gap-x-3 gap-y-2 rounded-xl border border-transparent px-3 py-2.5 transition-[background-color,border-color,transform] duration-200 hover:border-rd-line hover:bg-rd-surface-2 active:scale-[0.99]"
     :data-testid="testid"
   >
     <slot />

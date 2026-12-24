@@ -200,7 +200,7 @@ describe('CancellationRequestsView', () => {
     const optionsOf = (testid: string) =>
       (selectOf(wrapper, testid).props() as unknown as { options: { value: string }[] }).options.map((option) => option.value)
     expect(optionsOf('cancellations-filter-type')).toEqual(['', 'Immediate', 'EndOfBillingPeriod'])
-    expect(optionsOf('cancellations-filter-status')).toEqual(['', 'Open', 'Closed'])
+    expect(optionsOf('cancellations-filter-status')).toEqual(['', 'Open', 'Closed', 'Withdrawn'])
   })
 
   it('clears a filter from its chip and reloads', async () => {

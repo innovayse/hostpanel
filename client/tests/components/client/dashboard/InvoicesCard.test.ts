@@ -49,6 +49,16 @@ describe('ClientDashboardInvoicesCard', () => {
     expect(row.find('[data-testid="status-badge"]').exists()).toBe(true)
   })
 
+  it('does not truncate the invoice number', async () => {
+    const wrapper = mountClient(InvoicesCard)
+    useClientStore().invoices = [invoice(123456)]
+    await nextTick()
+    const number = wrapper.find('[data-testid="dashboard-invoice-123456"] b')
+
+    expect(number.text()).toBe('#123456')
+    expect(number.classes()).not.toContain('truncate')
+  })
+
   it('links the header button to the full list', () => {
     const wrapper = mountClient(InvoicesCard)
 

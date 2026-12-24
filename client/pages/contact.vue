@@ -272,6 +272,9 @@
                   {{ t('contact.form.consentSuffix') }}
                 </UiText>
               </UiCheckbox>
+              <UiText v-if="fieldErrors.consent" size="sm" class="text-rd-danger" role="alert" data-testid="contact-consent-error">
+                {{ fieldErrors.consent }}
+              </UiText>
 
               <!-- Submit Button -->
               <UiButton
@@ -469,11 +472,8 @@ const { sendContactMessage } = useSupportStore()
 /** True for a few seconds after the message was accepted. */
 const showSuccess = ref(false)
 
-/** A client-side refusal (missing consent); the API's own refusal lives in the store. */
-const localError = ref('')
-
 /** The failure currently shown under the form, or `''` when the last attempt did not fail. */
-const errorMessage = computed(() => localError.value || contactError.value)
+const errorMessage = computed(() => contactError.value)
 
 /**
  * Submits the contact form.
@@ -490,22 +490,15 @@ const errorMessage = computed(() => localError.value || contactError.value)
  * beside the form rather than inviting a retry. No sentence is written here.
  */
 const handleSubmit = async (): Promise<void> => {
-  localError.value = ''
-
-  // A guard before any request is possible, which `api-driven-frontend.md` allows as one of its
-  // two exceptions. The consent box is not part of the endpoint's contract, so there is no
-  // server-side rule whose wording this could borrow.
-  if (!formData.value.consent) {
-    localError.value = t('contact.form.error.consentRequired')
-    return
-  }
-
+  // No required-field rules here: the API validates every field, the consent included, and
+  // answers all the missing ones at once; the store keeps them in `fieldErrors`.
   const outcome = await sendContactMessage({
     name: formData.value.name,
     email: formData.value.email,
     phone: formData.value.phone,
     service: formData.value.serviceType,
     message: formData.value.message,
+    consent: formData.value.consent,
     timestamp: new Date().toLocaleString()
   })
 

@@ -176,7 +176,13 @@ const cycleStep = computed(() => {
 const amount = computed(() => formatCurrency(props.service.price, props.currency))
 
 /** The renewal date line. */
-const renewalLine = computed(() => (props.service.nextRenewalAt ? t('rdService.kpi.renewsOn', { date: formatDate(props.service.nextRenewalAt) }) : t('rdService.kpi.noRenewal')))
+const renewalLine = computed(() => {
+  if (props.service.endsAtPeriodEnd) {
+    const endDate = props.service.endsAt ?? props.service.nextRenewalAt
+    return endDate ? t('client.services.endsNotice', { date: formatDate(endDate) }) : t('rdService.kpi.noRenewal')
+  }
+  return props.service.nextRenewalAt ? t('rdService.kpi.renewsOn', { date: formatDate(props.service.nextRenewalAt) }) : t('rdService.kpi.noRenewal')
+})
 </script>
 
 <style scoped>

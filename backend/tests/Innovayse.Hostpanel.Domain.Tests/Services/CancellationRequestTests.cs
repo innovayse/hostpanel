@@ -18,4 +18,26 @@ public sealed class CancellationRequestTests
         request.CreatedAt.Should().Be(made);
         request.Status.Should().Be(CancellationStatus.Open);
     }
+
+    /// <summary>Withdraw moves an open request to Withdrawn and keeps what it recorded.</summary>
+    [Fact]
+    public void Withdraw_MarksTheRequestWithdrawn()
+    {
+        var request = CancellationRequest.Create(serviceId: 1, CancellationType.EndOfBillingPeriod, "Budget cut", setAutoTerminate: true);
+
+        request.Withdraw();
+
+        request.Status.Should().Be(CancellationStatus.Withdrawn);
+        request.SetAutoTerminate.Should().BeTrue();
+    }
+
+    /// <summary>A new request records that it did not switch the termination on unless told so.</summary>
+    [Fact]
+    public void Create_DefaultsSetAutoTerminateToFalse()
+    {
+        var request = CancellationRequest.Create(serviceId: 1, CancellationType.Immediate, null);
+
+        request.SetAutoTerminate.Should().BeFalse();
+        request.Status.Should().Be(CancellationStatus.Open);
+    }
 }

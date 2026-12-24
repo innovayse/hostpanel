@@ -8,6 +8,7 @@ using Innovayse.Hostpanel.Application.Common.Interfaces;
 using Innovayse.Hostpanel.Application.Products.Extensions;
 using Innovayse.Hostpanel.Application.Services.Commands.CompleteServiceChange;
 using Innovayse.Hostpanel.Application.Services.Common;
+using Innovayse.Hostpanel.Application.Services.Extensions;
 using Innovayse.Hostpanel.Domain.Billing;
 using Innovayse.Hostpanel.Domain.Services;
 using Innovayse.Hostpanel.Domain.Services.Enums;
@@ -108,7 +109,8 @@ public sealed class RequestMyServicePlanChangeHandler
     /// <param name="ct">Cancellation token.</param>
     /// <returns>
     /// Where the request stands, or <c>SERVICE_NOT_FOUND</c> when the service is not the caller's, <c>CLIENT_SUSPENDED</c> or
-    /// <c>CLIENT_CLOSED</c> when the account may not transact, <c>SERVICE_CHANGE_ALREADY_PENDING</c> when an open request exists,
+    /// <c>CLIENT_CLOSED</c> when the account may not transact, <c>CANCELLATION_ALREADY_PENDING</c> when the service ends at the end of
+    /// its period (set to terminate at the end of the cycle or a cancellation is open), <c>SERVICE_CHANGE_ALREADY_PENDING</c> when an open request exists,
     /// any refusal of <see cref="ServicePlanChangeQuoter.QuoteAsync"/>, the invoice use case's failure, or the failure of
     /// applying an approved change; the request stays Approved for staff to retry in that last case.
     /// </returns>
@@ -136,6 +138,12 @@ public sealed class RequestMyServicePlanChangeHandler
         if (mayTransact.IsFailure)
         {
             return Result<ServicePlanChangeResultDto>.FailureCode(mayTransact.ErrorCode!);
+        }
+
+        // A service that ends at its period end is not changed: the plan change and its invoice would outlive the service.
+        if (await _context.EndsAtPeriodEndAsync(service, ct))
+        {
+            return Result<ServicePlanChangeResultDto>.FailureCode(HostpanelErrorCodes.CANCELLATION_ALREADY_PENDING);
         }
 
         // A pending or an approved request is still open: the second would charge or credit the same cycle twice.

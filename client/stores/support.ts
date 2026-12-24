@@ -19,6 +19,7 @@ import type { SupportDepartment } from '~/types/supportdepartment'
 import type { TicketThread } from '~/types/ticketthread'
 import { SubmitOutcome } from '~/types/submitoutcome'
 import { apiErrorMessage, apiFieldErrors } from '~/lib/errorHandler'
+import { usePortalSummaryStore } from '~/stores/portalSummary'
 
 /**
  * Central store for support submissions.
@@ -127,6 +128,8 @@ export const useSupportStore = defineStore('support', () => {
     ticketLoading.value = true
     try {
       await api.createTicket(ticket)
+      // The bell and the side menu count open tickets; read them again in the background.
+      void usePortalSummaryStore().refresh()
       return SubmitOutcome.Sent
     } catch (e: unknown) {
       ticketError.value = apiErrorMessage(e)

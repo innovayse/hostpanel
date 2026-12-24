@@ -153,7 +153,7 @@ const tools = computed<Tool[]>(() => {
   if (props.service.domain && store.mayDo(Permission.ViewDomains)) {
     list.push({ key: 'dns', icon: Globe, label: t('rdService.tools.dns'), hint: t('rdService.tools.dnsHint'), to: CLIENT_DOMAINS_PATH })
   }
-  if (mayOrder && props.service.status === ServiceStatus.Active) {
+  if (mayOrder && props.service.status === ServiceStatus.Active && !props.service.endsAtPeriodEnd) {
     list.push({ key: 'plan', icon: ArrowUpDown, label: t('client.services.tabPlanChange'), hint: t('rdService.tools.planHint'), onClick: () => emit('tab', ServiceTab.PlanChange) })
   }
   if (store.mayDo(Permission.ViewPayInvoices)) {
@@ -162,7 +162,7 @@ const tools = computed<Tool[]>(() => {
   if (store.mayDo(Permission.ViewOpenSupportTickets)) {
     list.push({ key: 'ticket', icon: LifeBuoy, label: t('client.services.actionOpenTicket'), hint: t('rdService.tools.ticketHint'), to: CLIENT_TICKET_NEW_PATH })
   }
-  if (mayOrder) {
+  if (mayOrder && !props.service.endsAtPeriodEnd) {
     list.push({ key: 'cancel', icon: XCircle, label: t('client.services.cancelBtn'), hint: t('rdService.tools.cancelHint'), onClick: () => emit('cancel'), danger: true })
   }
   return list

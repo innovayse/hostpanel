@@ -52,7 +52,7 @@
         <UiLanguageSwitcher />
         <UiThemeSwitch />
       </UiStack>
-      <ClientLayoutNotificationsMenu :items="notifications" />
+      <ClientLayoutNotificationsMenu :items="notifications" :status="notificationsStatus" @retry="$emit('retryNotifications')" />
       <UiText :as="UiTextTag.Span" size="sm" tone="muted" truncate class="hidden max-w-[180px] xl:block">
         {{ $t('client.nav.welcomeBack') }}
         <UiText :as="UiTextTag.Span" size="sm" weight="medium" data-testid="client-topbar-name">{{ fullName }}</UiText>
@@ -89,7 +89,7 @@
 import { Menu, Plus, Search, X } from 'lucide-vue-next'
 import { CLIENT_DASHBOARD_PATH, CLIENT_ORDER_PATH } from '~/constants/clientRoutes'
 import type { ClientNavItem } from '~/types/clientnavitem'
-import type { ShellNotification } from '~/components/client/layout/NotificationsMenu.vue'
+import type { NotificationsStatus, ShellNotification } from '~/components/client/layout/NotificationsMenu.vue'
 import LogoLockup from '~/components/LogoLockup.vue'
 import { UiSize, UiStackTag, UiTextTag } from '~/utils/ui/enums'
 
@@ -109,6 +109,8 @@ interface Props {
   sidebarOpen: boolean
   /** What needs the person, for the bell. */
   notifications?: ShellNotification[]
+  /** Whether the figures behind the bell are known, so an empty bell says "all quiet" only once they are. */
+  notificationsStatus?: NotificationsStatus
   /** Whether the page under the bar has scrolled, so the bar draws its hairline. */
   scrolled?: boolean
 }
@@ -119,6 +121,7 @@ withDefaults(defineProps<Props>(), {
   email: '',
   navItems: () => [],
   notifications: () => [],
+  notificationsStatus: 'ready',
   scrolled: false,
 })
 
@@ -130,6 +133,8 @@ defineEmits<{
   signOut: []
   /** The person asked for the quick search. */
   openSearch: []
+  /** The person asked to read the bell's figures again after they failed. */
+  retryNotifications: []
 }>()
 
 /** Prefixes a path with the reader's language. */

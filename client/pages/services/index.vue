@@ -23,7 +23,7 @@
     <!-- Loading: the filters and the cards in the shape they will take (the hero counters shimmer on their own). -->
     <UiBlock v-if="store.servicesLoading" class="flex flex-col gap-4 sm:gap-6" role="status" :aria-label="$t('ui.loading')" data-testid="services-loading">
       <UiSkeleton shape="block" class="h-11" />
-      <UiBlock class="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
+      <UiBlock class="grid grid-cols-[repeat(auto-fill,minmax(min(100%,20rem),1fr))] gap-4">
         <UiSkeleton v-for="i in 6" :key="`card-${i}`" shape="block" class="h-44" />
       </UiBlock>
     </UiBlock>
@@ -61,7 +61,7 @@
           <UiChipTabs v-model="filter" :tabs="filterTabs" :label="$t('rdService.list.filterLabel')" class="[&>div]:!justify-start" testid="services-filter" />
         </UiBlock>
         <UiBlock class="flex w-full items-center gap-2 lg:w-auto">
-          <UiSearchInput v-model="query" :placeholder="$t('rdService.list.search')" class="min-w-0 flex-1 lg:w-64 lg:flex-none" testid="services-search" />
+          <UiSearchInput v-model="query" :placeholder="$t('rdService.list.search')" class="min-w-0 flex-1 lg:w-96 lg:flex-none" testid="services-search" />
           <UiBlock as="span" class="inline-flex rounded-[var(--rd-r)] border border-rd-line bg-rd-surface-2 p-0.5" role="group" :aria-label="$t('rdService.list.viewLabel')">
             <UiButton
               v-for="option in VIEW_OPTIONS"
@@ -95,7 +95,7 @@
         v-else-if="view === ListView.Cards"
         tag="div"
         name="service-list"
-        class="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3"
+        class="grid grid-cols-[repeat(auto-fill,minmax(min(100%,20rem),1fr))] gap-4"
         data-testid="services-list"
       >
         <UiReveal v-for="(service, index) in visibleServices" :key="service.id" :step="Math.min(index, 8)" class="flex flex-col gap-3">
@@ -138,7 +138,7 @@
               <UiBadge v-if="serviceAwaitsSetup(service)" variant="info" size="sm" rounded>{{ $t('client.dashboard.needsSetup') }}</UiBadge>
               <ClientStatusBadge v-else :status="service.status" />
             </UiTableTd>
-            <UiTableTd class="tabular-nums text-rd-muted">{{ formatDate(service.nextRenewalAt) }}</UiTableTd>
+            <UiTableTd class="tabular-nums text-rd-muted">{{ formatDate(service.endsAtPeriodEnd ? (service.endsAt ?? service.nextRenewalAt) : service.nextRenewalAt) }}<UiBlock v-if="service.endsAtPeriodEnd" as="span" class="block text-xs">{{ $t('client.services.endsOn') }}</UiBlock></UiTableTd>
             <UiTableTd align="right" class="font-semibold tabular-nums text-rd-text">{{ formatCurrency(service.price, clientCurrency) }}</UiTableTd>
             <UiTableTd phone="hidden" align="right">
               <ChevronRight :size="16" :stroke-width="2" class="inline-block text-rd-muted transition-transform duration-fast group-hover:translate-x-0.5" aria-hidden="true" />
@@ -176,6 +176,8 @@ import { formatDate } from '~/utils/formatDate'
 import { UiTone } from '~/utils/ui/enums'
 
 definePageMeta({ layout: 'client', middleware: 'client-auth' })
+
+usePortalTitle('client.nav.services')
 
 /** Which services the list shows. */
 enum ListFilter {

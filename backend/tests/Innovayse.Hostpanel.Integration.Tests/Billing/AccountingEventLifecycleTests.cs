@@ -118,9 +118,33 @@ public sealed class AccountingEventLifecycleTests(IntegrationTestFactory factory
         (await scenario.InvoiceRecordsAsync(invoiceId))[^1].Status.Should().Be(AccountingEventStatus.Pending, "it waits behind the failed one");
 
         (await RetryAsync(scenario, issued.Id)).IsSuccess.Should().BeTrue();
-        await scenario.RunPassAsync();
 
-        (await scenario.InvoiceRecordsAsync(invoiceId)).Should().OnlyContain(r => r.Status == AccountingEventStatus.Done);
+        (await DeliveredAfterRetryAsync(scenario, invoiceId)).Should().OnlyContain(r => r.Status == AccountingEventStatus.Done);
+    }
+
+    /// <summary>
+    /// Runs passes until every record of the invoice is delivered or the bounded wait runs out. The retry also publishes a
+    /// dispatch of its own, which may claim a record while the test's pass runs, so one pass alone can see it still processing.
+    /// </summary>
+    /// <param name="scenario">The scenario.</param>
+    /// <param name="invoiceId">The invoice.</param>
+    /// <returns>The records of the invoice after the last pass.</returns>
+    private static async Task<List<AccountingEventRecord>> DeliveredAfterRetryAsync(AccountingSyncScenario scenario, int invoiceId)
+    {
+        var records = new List<AccountingEventRecord>();
+        for (var attempt = 0; attempt < 50; attempt++)
+        {
+            await scenario.RunPassAsync();
+            records = await scenario.InvoiceRecordsAsync(invoiceId);
+            if (records.All(r => r.Status == AccountingEventStatus.Done))
+            {
+                break;
+            }
+
+            await Task.Delay(TimeSpan.FromMilliseconds(100));
+        }
+
+        return records;
     }
 
     /// <summary>A record that has not failed is not retried, and an unknown id is not found.</summary>

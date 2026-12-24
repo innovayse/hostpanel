@@ -1,3 +1,4 @@
+using Innovayse.Hostpanel.Application.Audit.Common;
 using Innovayse.Hostpanel.Application.Common.Errors;
 using Innovayse.Hostpanel.Application.Common.Interfaces;
 using Innovayse.Hostpanel.Domain.Services.Enums;
@@ -23,14 +24,19 @@ public sealed class LiftDomainExpirySuspensionHandler
     /// <summary>Reads the current moment.</summary>
     private readonly IClock _clock;
 
+    /// <summary>Stages the activity log line in the same save as the status change.</summary>
+    private readonly IActivityLogger _activity;
+
     /// <summary>Initializes the handler.</summary>
     /// <param name="context">The module's data context.</param>
     /// <param name="logger">Structured logger.</param>
     /// <param name="clock">Reads the current moment.</param>
+    /// <param name="activity">Stages the activity log line in the same save as the status change.</param>
     public LiftDomainExpirySuspensionHandler(
         IHostpanelDbContext context, ILogger<LiftDomainExpirySuspensionHandler> logger,
-        IClock clock)
+        IClock clock, IActivityLogger activity)
     {
+        _activity = activity;
         _context = context;
         _logger = logger;
         _clock = clock;
@@ -65,6 +71,11 @@ public sealed class LiftDomainExpirySuspensionHandler
         }
 
         service.Unsuspend(_clock.UtcNow);
+        await _activity.RecordAsync(
+            new ActivityLogEntry(
+                service.ClientId,
+                $"Unsuspended Service - Service ID: {service.Id} - Was suspended by: domain expiry"),
+            ct);
         await _context.SaveChangesAsync(ct);
 
         _logger.LogInformation("Lifted the domain expiry suspension of service {ServiceId}.", service.Id);

@@ -13,6 +13,8 @@ import { AccountTab } from '~/types/accounttab'
 
 definePageMeta({ layout: 'client', middleware: 'client-auth' })
 
+usePortalTitle('client.account.tabUsers')
+
 /** Builds a path in the active language. */
 const localePath = useLocalePath()
 

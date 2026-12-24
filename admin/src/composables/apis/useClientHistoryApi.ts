@@ -11,6 +11,7 @@ import type { ActivityLog, ActivityLogFilters } from '@/types/activitylog'
 import type { EmailLog, EmailLogFilters } from '@/types/emaillog'
 import type { PaginatedList } from '@/types/paginatedlist'
 import { ApiPath } from '@/lib/apiPaths'
+import { HttpMethod } from '@/types/http'
 
 /**
  * Endpoint functions for the client history views.
@@ -65,5 +66,14 @@ export const useClientHistoryApi = () => {
       })}`,
     )
 
-  return { activityLogs, emailLogs }
+  /**
+   * Sends a failed e-mail again.
+   *
+   * @param id - The failed e-mail log entry id.
+   * @returns The id of the new e-mail log entry.
+   */
+  const resendEmailLog = (id: number): Promise<{ emailLogId: number }> =>
+    request<{ emailLogId: number }>(`${ApiPath.AdminEmailLogs}/${id}/resend`, { method: HttpMethod.Post })
+
+  return { activityLogs, emailLogs, resendEmailLog }
 }

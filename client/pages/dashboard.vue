@@ -96,6 +96,8 @@ import { UiStackTag, UiTextTag } from '~/utils/ui/enums'
 
 definePageMeta({ layout: 'client', middleware: 'client-auth' })
 
+usePortalTitle('client.nav.dashboard')
+
 /** Client store: the signed-in person and their services, invoices, domains and tickets. */
 const store = useClientStore()
 /** Content store: the announcements the dashboard shows. */

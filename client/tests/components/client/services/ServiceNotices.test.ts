@@ -91,6 +91,28 @@ describe('ServiceNotices', () => {
     expect(banner.text()).not.toContain('client.services.cancelEndOfPeriod')
   })
 
+  it('offers to withdraw an open end-of-period cancellation and names the end date', () => {
+    const ending = makeClientService({ endsAtPeriodEnd: true, endsAt: '2026-12-01T00:00:00Z' })
+    const wrapper = mountClient(ServiceNotices, { props: { service: ending, serviceId: '4', cancelStatus: { pending: true, type: CancellationType.EndOfBillingPeriod } } })
+
+    expect(wrapper.find('[data-testid="service-withdraw"]').exists()).toBe(true)
+    expect(wrapper.find('[data-testid="service-cancel-pending"]').text()).toContain('client.services.endsNotice')
+  })
+
+  it('offers no withdrawal of an immediate cancellation', () => {
+    const wrapper = mountClient(ServiceNotices, { props: { service: service(ServiceStatus.Active), serviceId: '4', cancelStatus: { pending: true, type: CancellationType.Immediate } } })
+
+    expect(wrapper.find('[data-testid="service-withdraw"]').exists()).toBe(false)
+  })
+
+  it('says a service set to end at its period end ends, with no request to withdraw', () => {
+    const ending = makeClientService({ endsAtPeriodEnd: true, endsAt: '2026-12-01T00:00:00Z' })
+    const wrapper = mountClient(ServiceNotices, { props: { service: ending, serviceId: '4', cancelStatus: { pending: false } } })
+
+    expect(wrapper.find('[data-testid="service-ends-notice"]').exists()).toBe(true)
+    expect(wrapper.find('[data-testid="service-withdraw"]').exists()).toBe(false)
+  })
+
   it('sends a pending service to its setup wizard', () => {
     const wrapper = mountClient(ServiceNotices, { props: { service: service(ServiceStatus.Pending), serviceId: '4', cancelStatus: { pending: false } } })
 

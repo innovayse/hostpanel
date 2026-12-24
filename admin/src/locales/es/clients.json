@@ -127,8 +127,9 @@
     "noCancellationRequestsFound": "No se encontraron solicitudes de cancelación",
     "searchRequests": "Buscar por motivo, servicio, cliente o ID",
     "noRequestsMatchYourFilters": "Ninguna solicitud de cancelación coincide con tus filtros",
-    "deleteCancellationRequest": "Eliminar solicitud de cancelación",
-    "areYouSureYouWant": "¿Estás seguro de que quieres eliminar esta solicitud de cancelación?",
+    "deleteCancellationRequest": "Retirar la cancelación",
+    "withdrawCancellation": "Retirar la cancelación",
+    "areYouSureYouWant": "El servicio ya no se dará de baja al final de su periodo de facturación, salvo que el personal lo haya configurado por separado.",
     "requestDeleted": "Solicitud de cancelación eliminada."
   },
   "clientBillableItems": {
@@ -228,6 +229,8 @@
       "senderRejected": "Dirección de remitente rechazada",
       "messageRejected": "Mensaje rechazado"
     },
+    "resend": "Reenviar",
+    "resendConfirm": "¿Enviar este correo de nuevo?",
     "searchEmails": "Buscar por asunto o destinatario"
   },
   "clientInvoices": {

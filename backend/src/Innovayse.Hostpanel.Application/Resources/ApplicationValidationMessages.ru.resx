@@ -71,6 +71,10 @@
     <value>Поле «{0}» обязательно.</value>
     <comment>SendContactMessageHandler. {0} is the localised field label.</comment>
   </data>
+  <data name="ContactConsentRequired" xml:space="preserve">
+    <value>Перед отправкой согласитесь с Политикой конфиденциальности.</value>
+    <comment>SendContactMessageValidator. The privacy-policy box was not ticked.</comment>
+  </data>
   <data name="ContactFieldTooLong" xml:space="preserve">
     <value>Поле «{0}» должно содержать не более {1} символов.</value>
     <comment>SendContactMessageHandler. {0} is the localised field label, {1} the limit.</comment>

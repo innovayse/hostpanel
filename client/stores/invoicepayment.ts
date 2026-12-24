@@ -13,6 +13,7 @@
 import { defineStore } from 'pinia'
 import { useBillingApi } from '~/composables/apis/useBillingApi'
 import { apiErrorMessage } from '~/lib/errorHandler'
+import { usePortalSummaryStore } from '~/stores/portalSummary'
 import { printBlob } from '~/utils/printBlob'
 import { saveBlob } from '~/utils/saveBlob'
 import type { BankTransferDetails } from '~/types/banktransferdetails'
@@ -163,6 +164,10 @@ export const useInvoicePaymentStore = defineStore('invoicePayment', () => {
       const { state, orderNumber, failureReason } = await billing.completeGatewayPayment(target, id, paymentToken, returnParameters)
       verifiedOrderNumber.value = orderNumber ?? ''
       verifiedFailureReason.value = state === GatewayPaymentState.Paid ? undefined : asGatewayFailureReason(failureReason)
+      if (state === GatewayPaymentState.Paid) {
+        // The bell and the side menu count unpaid invoices; read them again in the background.
+        void usePortalSummaryStore().refresh()
+      }
       return state
     } catch {
       verifiedFailureReason.value = undefined

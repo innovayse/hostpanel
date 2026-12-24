@@ -70,4 +70,8 @@ export interface ClientService {
   trialEndsAt?: string | null
   /** Whole days left of a running trial, rounded up; null when no trial runs or it has no end date yet. */
   trialDaysLeft?: number | null
+  /** Whether the service ends at the end of its paid period instead of renewing (set to terminate at cycle end, or a cancellation is open). */
+  endsAtPeriodEnd?: boolean
+  /** When the service ends (ISO 8601) while `endsAtPeriodEnd` holds; null otherwise. */
+  endsAt?: string | null
 }

@@ -5,6 +5,7 @@ using Innovayse.Hostpanel.Application.Products.Extensions;
 using Innovayse.Hostpanel.Application.Reports.Common;
 using Innovayse.Hostpanel.Application.Reports.Queries.GetDiskUsageByDomains;
 using Innovayse.Hostpanel.Application.Services.Common;
+using Innovayse.Hostpanel.Application.Services.Extensions;
 using Innovayse.Hostpanel.Domain.Services.Enums;
 using Innovayse.Hostpanel.Shared.Models;
 using Microsoft.EntityFrameworkCore;
@@ -94,6 +95,16 @@ public sealed class GetMyServicesHandler
             new GetDiskUsageByDomainsQuery(domains), ct);
         var usage = (samples.Value ?? []).ToDictionary(u => (u.ServerName, u.Domain));
 
+        // The one rule billing uses: set to terminate at the end of the cycle, or a cancellation request is open.
+        var endingIds = new HashSet<int>();
+        foreach (var svc in services)
+        {
+            if (await _context.EndsAtPeriodEndAsync(svc, ct))
+            {
+                endingIds.Add(svc.Id);
+            }
+        }
+
         var now = _clock.UtcNow;
         var dtos = services
             .Select(svc =>
@@ -135,7 +146,9 @@ public sealed class GetMyServicesHandler
                     svc.LocationId,
                     svc.LicenceBinding,
                     products[svc.ProductId].ClientMayReinstall && svc.Status == ServiceStatus.Active && svc.ProvisioningRef != null,
-                    products[svc.ProductId].Type);
+                    products[svc.ProductId].Type,
+                    endingIds.Contains(svc.Id),
+                    endingIds.Contains(svc.Id) ? svc.NextRenewalAt : null);
             })
             .ToList();
 

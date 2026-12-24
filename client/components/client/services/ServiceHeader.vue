@@ -245,8 +245,10 @@ const facts = computed<Fact[]>(() => {
   if (props.service.nextRenewalAt) {
     list.push({
       key: 'next-due',
-      label: t('client.services.nextDueDate'),
-      value: `${formatDate(props.service.nextRenewalAt)} · ${formatCurrency(props.service.price, props.currency)}`,
+      label: props.service.endsAtPeriodEnd ? t('client.services.endsOn') : t('client.services.nextDueDate'),
+      value: props.service.endsAtPeriodEnd
+        ? formatDate(props.service.endsAt ?? props.service.nextRenewalAt)
+        : `${formatDate(props.service.nextRenewalAt)} · ${formatCurrency(props.service.price, props.currency)}`,
     })
   }
   return list

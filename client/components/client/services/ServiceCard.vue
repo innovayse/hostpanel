@@ -29,8 +29,8 @@
 
     <UiStack direction="row" justify="between" align="center" gap="xs" wrap class="mt-auto border-t border-dashed border-rd-line pt-3">
       <UiText :as="UiTextTag.Span" size="xs" tone="subtle">
-        {{ $t('client.services.nextDue') }}
-        <UiText :as="UiTextTag.Span" size="inherit" tone="muted" weight="medium" class="tabular-nums">{{ formatDate(service.nextRenewalAt) }}</UiText>
+        {{ $t(service.endsAtPeriodEnd ? 'client.services.endsOn' : 'client.services.nextDue') }}
+        <UiText :as="UiTextTag.Span" size="inherit" tone="muted" weight="medium" class="tabular-nums">{{ formatDate(service.endsAtPeriodEnd ? (service.endsAt ?? service.nextRenewalAt) : service.nextRenewalAt) }}</UiText>
       </UiText>
       <UiText :as="UiTextTag.Span" size="xs" tone="subtle">
         {{ $t('client.services.amount') }}

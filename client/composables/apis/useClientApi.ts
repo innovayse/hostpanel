@@ -390,6 +390,16 @@ export const useClientApi = () => {
     apiFetch(`/api/portal/client/services/${id}/cancel`, { method: HttpMethod.Post, body })
 
   /**
+   * Withdraws the open end-of-billing-period cancellation request of one hosting service.
+   *
+   * @param id - Service id.
+   * @returns Whatever the endpoint answers with (nothing on success).
+   * @throws Whatever `apiFetch` throws; the API answers 404 when none is open and 409 when it is not an end-of-period one.
+   */
+  const withdrawCancellation = (id: string): Promise<unknown> =>
+    apiFetch(`/api/portal/client/services/${id}/cancellation`, { method: HttpMethod.Delete })
+
+  /**
    * Lists the plans one hosting service can move to, each with its prorated amount.
    *
    * @param id - Service id.
@@ -570,6 +580,7 @@ export const useClientApi = () => {
     startTrial,
     upgradeTrial,
     cancelService,
+    withdrawCancellation,
     fetchPlanChangeOptions,
     fetchServiceLocations,
     requestPlanChange,

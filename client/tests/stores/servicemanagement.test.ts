@@ -333,6 +333,33 @@ describe('useServiceManagementStore reads', () => {
     expect(store.cancelStatus).toEqual({ pending: false })
   })
 
+  it('withdrawCancellation deletes the request, then reads the status and the service again', async () => {
+    table[`${HttpMethod.Delete} ${SERVICE_3}/cancellation`] = { status: 204 }
+    table[`${HttpMethod.Get} ${SERVICE_3}/cancellation-status`] = { body: { pending: false } }
+    table[`${HttpMethod.Get} ${SERVICE_3}`] = { body: { id: 3, endsAtPeriodEnd: false } }
+    const store = useServiceManagementStore()
+    store.cancelStatus = { pending: true, type: CancellationType.EndOfBillingPeriod }
+
+    const outcome = await store.withdrawCancellation('3')
+
+    expect(outcome).toBe(ActionOutcome.Succeeded)
+    expect(requestsTo(stub.requests, `${SERVICE_3}/cancellation`)).toHaveLength(1)
+    expect(store.cancelStatus).toEqual({ pending: false })
+    expect(store.service).toMatchObject({ id: 3, endsAtPeriodEnd: false })
+    expect(store.withdrawing).toBe(false)
+  })
+
+  it('withdrawCancellation keeps the sentence when the API refuses', async () => {
+    table[`${HttpMethod.Delete} ${SERVICE_3}/cancellation`] = REFUSED
+    const store = useServiceManagementStore()
+
+    const outcome = await store.withdrawCancellation('3')
+
+    expect(outcome).toBe(ActionOutcome.Failed)
+    expect(store.withdrawError).not.toBe('')
+    expect(store.withdrawing).toBe(false)
+  })
+
   it('clears the previous service when a service page opens', async () => {
     table[`${HttpMethod.Get} ${SERVICE_3}`] = { body: { id: 3 } }
     const store = useServiceManagementStore()

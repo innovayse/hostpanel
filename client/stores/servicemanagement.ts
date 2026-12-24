@@ -13,6 +13,7 @@
 import { defineStore } from 'pinia'
 import { useClientApi } from '~/composables/apis/useClientApi'
 import { useClientStore } from '~/stores/client'
+import { usePortalSummaryStore } from '~/stores/portalSummary'
 import { ActionOutcome } from '~/types/actionoutcome'
 import type { CancellationStatus } from '~/types/cancellationstatus'
 import type { CancellationType } from '~/types/cancellationtype'
@@ -446,6 +447,8 @@ export const useServiceManagementStore = defineStore('serviceManagement', () => 
     try {
       await api.setUpService(serviceId, data)
       useClientStore().servicesLoaded = false
+      // The bell and the side menu count services waiting for setup; read them again in the background.
+      void usePortalSummaryStore().refresh()
       return ActionOutcome.Succeeded
     } catch (e: unknown) {
       setupError.value = apiErrorMessage(e)

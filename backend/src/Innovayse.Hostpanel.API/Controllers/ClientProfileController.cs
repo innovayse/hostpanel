@@ -7,6 +7,7 @@ using Innovayse.Hostpanel.Application.Clients.Commands.UpdateMyContact;
 using Innovayse.Hostpanel.Application.Clients.Commands.UpdateMyProfile;
 using Innovayse.Hostpanel.Application.Clients.Common;
 using Innovayse.Hostpanel.Application.Clients.Queries.GetMyContacts;
+using Innovayse.Hostpanel.Application.Clients.Queries.GetMyPortalSummary;
 using Innovayse.Hostpanel.Application.Clients.Queries.GetMyProfile;
 using Innovayse.Hostpanel.Domain.Clients.Enums;
 using Innovayse.Hostpanel.Shared.Authorization;
@@ -60,6 +61,30 @@ public sealed class ClientProfileController : BaseApiController
     public async Task<IActionResult> GetMyProfileAsync(CancellationToken ct)
     {
         var outcome = await _bus.InvokeAsync<Result<MyProfileDto>>(new GetMyProfileQuery(), ct);
+        return HandleResult(outcome);
+    }
+
+    /// <summary>
+    /// Returns the counts the portal's bell and side menu show on every page (unpaid invoices, services,
+    /// services waiting for setup, domains, domains close to expiry, open tickets). Every user of the account
+    /// may ask; each count the caller's permissions do not cover comes back null.
+    /// </summary>
+    /// <param name="ct">Cancellation token.</param>
+    /// <returns>
+    /// 200 with the counts; 404 with <c>CLIENT_PROFILE_NOT_FOUND</c>; 400 when the body, query or route fails validation; 401 without a session; 403 for a caller who is not a client;
+    /// 429 when the rate limit is hit.
+    /// </returns>
+    [HttpGet("summary")]
+    [Authorize(Policy = Policies.Client)]
+    [AvailableToEveryClientUser]
+    [ProducesResponseType(typeof(MyPortalSummaryDto), StatusCodes.Status200OK)]
+    [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status403Forbidden)]
+    [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status404NotFound)]
+    public async Task<IActionResult> GetMyPortalSummaryAsync(CancellationToken ct)
+    {
+        var outcome = await _bus.InvokeAsync<Result<MyPortalSummaryDto>>(new GetMyPortalSummaryQuery(), ct);
         return HandleResult(outcome);
     }
 

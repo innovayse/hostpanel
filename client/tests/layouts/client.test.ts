@@ -28,6 +28,12 @@ const LOGOUT_URL = '/api/portal/auth/logout'
 /** The BFF path of the plugin index. */
 const PLUGIN_INDEX_URL = '/api/portal/client/plugins/ui'
 
+/** The BFF path of the counts behind the bell and the side menu. */
+const SUMMARY_URL = '/api/portal/client/summary'
+
+/** A summary with nothing waiting: every section visible, nothing to act on. */
+const QUIET_SUMMARY = { unpaidInvoices: 0, services: 0, servicesAwaitingSetup: 0, domains: 0, domainsExpiringSoon: 0, openTickets: 0 }
+
 const { default: ClientLayout } = await import('~/layouts/client.vue')
 const { Permission } = await import('~/types/permission')
 const { useAuthStore } = await import('~/stores/auth')
@@ -35,6 +41,7 @@ const { useClientStore } = await import('~/stores/client')
 const { useCookieConsent } = await import('~/composables/useCookieConsent')
 const { usePluginsStore } = await import('~/stores/plugins')
 const { default: ClientLayoutSidebar } = await import('~/components/client/layout/Sidebar.vue')
+const { default: ClientLayoutNotificationsMenu } = await import('~/components/client/layout/NotificationsMenu.vue')
 
 /** The signed-in person the identity call answers with. */
 const ME = makeClientUser({ email: 'ada@example.com', permissions: Permission.All })
@@ -55,11 +62,18 @@ let bff: StubServer
 /** What the stub answers for the plugin index in the current test. */
 let pluginIndex: () => StubReply = () => ({ body: { menus: [], pages: [] } })
 
+/** What the stub answers for the summary in the current test. */
+let summary: () => StubReply = () => ({ body: QUIET_SUMMARY })
+
 beforeEach(async () => {
   pluginIndex = () => ({ body: { menus: [], pages: [] } })
+  summary = () => ({ body: QUIET_SUMMARY })
   bff = await startStubServer((request) => {
     if (request.url === PLUGIN_INDEX_URL) {
       return pluginIndex()
+    }
+    if (request.method === 'GET' && request.url === SUMMARY_URL) {
+      return summary()
     }
     if (request.method === 'GET' && request.url === ME_URL) {
       return { body: ME }
@@ -339,7 +353,7 @@ describe('client layout', () => {
     const wrapper = mountClient(ClientLayout, { slots: { default: 'page content' }, attachToBody: true })
     await settle()
     const toggle = wrapper.find('[data-testid="client-menu-toggle"]')
-    ;(toggle.element as HTMLElement).focus()
+      ; (toggle.element as HTMLElement).focus()
 
     await toggle.trigger('click')
     await settle()
@@ -361,6 +375,70 @@ describe('client layout', () => {
     await wrapper.find('[data-testid="nav-dashboard"]').trigger('click')
 
     expect(wrapper.find('[data-testid="client-sidebar-backdrop"]').exists()).toBe(false)
+  })
+
+  describe('counts from the summary', () => {
+    it('reads the summary once on mount, whatever page is open', async () => {
+      await mountLayout()
+
+      expect(callsTo('GET', SUMMARY_URL)).toBe(1)
+    })
+
+    it('shows the badges and the bell items from the summary, without any page loading a list', async () => {
+      summary = () => ({ body: { unpaidInvoices: 2, services: 5, servicesAwaitingSetup: 1, domains: 3, domainsExpiringSoon: 1, openTickets: 4 } })
+      const wrapper = await mountLayout()
+
+      // No page loaded a list: the counts can only come from the summary.
+      expect(callsTo('GET', '/api/portal/client/invoices')).toBe(0)
+      expect(callsTo('GET', '/api/portal/client/services')).toBe(0)
+
+      expect(wrapper.get('[data-testid="nav-invoices"]').text()).toContain('2')
+      expect(wrapper.get('[data-testid="nav-services"]').text()).toContain('5')
+      expect(wrapper.get('[data-testid="nav-my-domains"]').text()).toContain('3')
+      expect(wrapper.get('[data-testid="nav-tickets"]').text()).toContain('4')
+      const bell = wrapper.getComponent(ClientLayoutNotificationsMenu)
+      expect(bell.props('status')).toBe('ready')
+      expect((bell.props('items') as { key: string }[]).map(item => item.key)).toEqual(['unpaid', 'setup', 'expiring', 'tickets'])
+    })
+
+    it('leaves the bell empty and ready when the summary has nothing waiting', async () => {
+      const wrapper = await mountLayout()
+
+      const bell = wrapper.getComponent(ClientLayoutNotificationsMenu)
+      expect(bell.props('status')).toBe('ready')
+      expect(bell.props('items')).toEqual([])
+    })
+
+    it('marks the bell failed, not quiet, when the summary cannot be read, and reads it again on retry', async () => {
+      summary = () => ({ status: 500, body: {} })
+      const wrapper = await mountLayout()
+
+      const bell = wrapper.getComponent(ClientLayoutNotificationsMenu)
+      expect(bell.props('status')).toBe('error')
+      await wrapper.get('[data-testid="client-notifications-trigger"]').trigger('click')
+      expect(wrapper.find('[data-testid="client-notifications-empty"]').exists()).toBe(false)
+      expect(wrapper.find('[data-testid="client-notifications-retry"]').exists()).toBe(true)
+
+      // The fetch client may retry a failed GET on its own, so count the calls the retry adds.
+      const before = callsTo('GET', SUMMARY_URL)
+      summary = () => ({ body: { ...QUIET_SUMMARY, unpaidInvoices: 1 } })
+      bell.vm.$emit('retry')
+      await settle()
+
+      expect(callsTo('GET', SUMMARY_URL)).toBe(before + 1)
+      expect(bell.props('status')).toBe('ready')
+      expect((bell.props('items') as { key: string }[]).map(item => item.key)).toEqual(['unpaid'])
+    })
+
+    it('keeps the bell loading while the summary is on its way', async () => {
+      summary = () => ({ hold: true })
+      const wrapper = await mountLayout()
+
+      expect(wrapper.getComponent(ClientLayoutNotificationsMenu).props('status')).toBe('loading')
+      await wrapper.get('[data-testid="client-notifications-trigger"]').trigger('click')
+      expect(wrapper.find('[data-testid="client-notifications-loading"]').exists()).toBe(true)
+      expect(wrapper.find('[data-testid="client-notifications-empty"]').exists()).toBe(false)
+    })
   })
 
   it('signs out through the auth store and returns to the sign-in page', async () => {

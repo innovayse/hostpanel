@@ -18,9 +18,8 @@ import { formatDate } from '@/lib/format'
 import { emailOutcomeLabelKey, successOfOutcome } from '@/lib/emailLogStatus'
 import { statusLabel } from '@/lib/tones'
 import { EmailLogOutcome } from '@/types/emaillog'
-import type { EmailLogFilters } from '@/types/emaillog'
+import type { EmailLog, EmailLogFilters } from '@/types/emaillog'
 import UiBadge from '@/components/ui/UiBadge.vue'
-import UiButton from '@/components/ui/UiButton.vue'
 import UiDialog from '@/components/ui/UiDialog.vue'
 import UiDataTable from '@/components/ui/UiDataTable.vue'
 import UiDateRangePicker from '@/components/ui/UiDateRangePicker.vue'
@@ -34,11 +33,13 @@ import UiTableBody from '@/components/ui/UiTableBody.vue'
 import UiTableCell from '@/components/ui/UiTableCell.vue'
 import UiSchemaTableHead from '@/components/ui/UiSchemaTableHead.vue'
 import UiTableRow from '@/components/ui/UiTableRow.vue'
+import UiRowActions from '@/components/ui/UiRowActions.vue'
+import type { UiMenuAction } from '@/utils/ui/menu'
+import { Icon } from '@/lib/icons'
 import schema from '@/views/ClientEmailsView.schema'
 import { UiHeadingVariant } from '@/utils/ui/text'
 import { UiTone } from '@/utils/ui/tone'
 import { UiTableDensity } from '@/utils/ui/injection'
-import { UiButtonVariant } from '@/utils/ui/button'
 import { UiDialogVariant } from '@/utils/ui/dialog'
 
 const { t } = useI18n()
@@ -132,6 +133,26 @@ const dismissResend = (): void => {
   }
 }
 
+/**
+ * Row actions for a logged e-mail: a resend for a failed one, nothing for a sent one.
+ *
+ * @param email - The logged e-mail.
+ * @returns The action list passed to UiRowActions.
+ */
+const emailActions = (email: EmailLog): UiMenuAction[] => {
+  if (email.success) {
+    return []
+  }
+  /**
+   * Stages this e-mail for the resend confirmation.
+   * @returns Nothing.
+   */
+  const onResend = (): void => {
+    resendTarget.value = email.id
+  }
+  return [{ label: t('clients.clientEmails.resend'), icon: Icon.Send, testid: `client-emails-resend-${email.id}`, onSelect: onResend }]
+}
+
 // Every change of a filter, the search or the page loads the log the address names.
 loadOnChange(load)
 </script>
@@ -206,15 +227,8 @@ loadOnChange(load)
               {{ t(emailOutcomeLabelKey(email)) }}
             </UiBadge>
           </UiTableCell>
-          <UiTableCell>
-            <UiButton
-              v-if="!email.success"
-              :variant="UiButtonVariant.Link"
-              :data-testid="`client-emails-resend-${email.id}`"
-              @click="resendTarget = email.id"
-            >
-              {{ t('clients.clientEmails.resend') }}
-            </UiButton>
+          <UiTableCell actions>
+            <UiRowActions :actions="emailActions(email)" :testid="`client-emails-actions-${email.id}`" />
           </UiTableCell>
         </UiTableRow>
       </UiTableBody>

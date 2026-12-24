@@ -386,6 +386,8 @@ export enum CancellationStatus {
   Open = 'Open',
   /** Handled. */
   Closed = 'Closed',
+  /** Taken back before it took effect. */
+  Withdrawn = 'Withdrawn',
 }
 
 /** Path segment of each separately saved section of a service, under `/services/{id}/`. */

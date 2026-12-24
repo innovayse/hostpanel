@@ -2,5 +2,6 @@
   "immediate": "Немедленно",
   "endOfBillingPeriod": "В конце периода оплаты",
   "statusOpen": "Открыт",
-  "statusClosed": "Закрыт"
+  "statusClosed": "Закрыт",
+  "statusWithdrawn": "Отозван"
 }

@@ -94,7 +94,7 @@ public sealed class TerminateTrialHandler
             }
         }
 
-        return await _bus.InvokeAsync<Result>(new TerminateServiceCommand(cmd.ServiceId, cmd.Reason ?? DefaultReason), ct);
+        return await _bus.InvokeAsync<Result>(new TerminateServiceCommand(cmd.ServiceId, cmd.Reason ?? DefaultReason, TerminationSource.Trial), ct);
     }
 
     /// <summary>Cancels the conversion invoice while it is still unpaid.</summary>

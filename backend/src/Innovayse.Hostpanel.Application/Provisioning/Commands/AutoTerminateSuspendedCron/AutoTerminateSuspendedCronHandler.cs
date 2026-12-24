@@ -95,7 +95,7 @@ public sealed class AutoTerminateSuspendedCronHandler
         var pastLimit = await _bus.InvokeAsync<Result<IReadOnlyList<int>>>(
             new ListOverdueSuspensionsPastLimitQuery(now.AddDays(-limitDays)), ct);
         var suspendedTerminated = await TerminateAllAsync(
-            (pastLimit.Value ?? []).Select(id => new TerminateServiceCommand(id)).ToList(), now, ct);
+            (pastLimit.Value ?? []).Select(id => new TerminateServiceCommand(id, null, TerminationSource.Overdue)).ToList(), now, ct);
         _logger.LogInformation(
             "AutoTerminateSuspendedCron terminated {Count} services suspended over {Days} days.",
             suspendedTerminated,
@@ -104,7 +104,7 @@ public sealed class AutoTerminateSuspendedCronHandler
         var ended = await _bus.InvokeAsync<Result<IReadOnlyList<EndOfCycleTerminationDto>>>(
             new ListEndOfCycleTerminationsDueQuery(now), ct);
         var endedTerminated = await TerminateAllAsync(
-            (ended.Value ?? []).Select(s => new TerminateServiceCommand(s.ServiceId, s.Reason)).ToList(), now, ct);
+            (ended.Value ?? []).Select(s => new TerminateServiceCommand(s.ServiceId, s.Reason, TerminationSource.Cancellation)).ToList(), now, ct);
         _logger.LogInformation("AutoTerminateSuspendedCron terminated {Count} services at the end of their cycle.", endedTerminated);
     }
 

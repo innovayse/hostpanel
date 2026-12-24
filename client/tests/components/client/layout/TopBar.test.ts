@@ -63,6 +63,13 @@ describe('ClientLayoutTopBar', () => {
     expect(wrapper.get('[data-testid="client-topbar-brand"]').find('[data-testid="app-logo-mark"]').exists()).toBe(true)
   })
 
+  it('lets the quick search field shrink below its placeholder width', () => {
+    const wrapper = mountClient(TopBar, { props: { fullName: 'Ada', sidebarOpen: false } })
+    const trigger = wrapper.get('[data-testid="client-search-trigger"]')
+
+    expect(trigger.classes()).toEqual(expect.arrayContaining(['min-w-0', 'flex-1']))
+  })
+
   it('puts the welcome line on the right, after the brand and before the controls', () => {
     const wrapper = mountClient(TopBar, { props: { fullName: 'Ada Lovelace', sidebarOpen: false } })
     const header = wrapper.get('[data-testid="client-topbar"]')

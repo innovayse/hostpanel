@@ -31,7 +31,7 @@
         <UiHeroMetric v-if="client.mayDo(Permission.ViewManageContacts)" :label="$t('client.contacts.title')" :value="account.contacts.length" :icon="Contact" :tone="UiTone.Primary" :loading="account.contactsLoading" testid="account-metric-contacts" />
         <UiHeroMetric v-if="client.mayDo(Permission.All)" :label="$t('client.account.tabUsers')" :value="account.users.length" :icon="Users" :tone="UiTone.Secondary" :loading="account.usersLoading" testid="account-metric-users" />
         <UiHeroMetric v-if="client.mayDo(Permission.ViewEmails)" :label="$t('client.account.tabEmails')" :value="account.emails.length" :icon="Mail" :tone="UiTone.Info" :loading="account.emailsLoading" testid="account-metric-emails" />
-        <UiHeroMetric :label="$t('client.account.tabPayment')" :value="account.gatewayMethods.length" :icon="CreditCard" :tone="UiTone.Success" testid="account-metric-payment" />
+        <UiHeroMetric v-if="client.mayDo(Permission.ViewPayInvoices)" :label="$t('client.account.tabPayment')" :value="storedMethods.methods.length" :icon="CreditCard" :tone="UiTone.Success" :loading="storedMethods.loading" testid="account-metric-payment" />
       </UiBlock>
     </UiHeroFrame>
 
@@ -70,10 +70,13 @@ import { Permission } from '~/types/permission'
 import { useAccountStore } from '~/stores/account'
 import { useCatalogStore } from '~/stores/catalog'
 import { useClientStore } from '~/stores/client'
+import { useStoredMethodsStore } from '~/stores/storedmethods'
 import { AccountTab } from '~/types/accounttab'
 import { UiHeadingSize, UiTone } from '~/utils/ui/enums'
 
 definePageMeta({ layout: 'client', middleware: 'client-auth' })
+
+usePortalTitle('client.account.title')
 
 /** Translator for the tab labels. */
 const { t } = useI18n()
@@ -127,6 +130,9 @@ const account = useAccountStore()
 /** The catalogue store that holds the country list the forms offer. */
 const catalog = useCatalogStore()
 
+/** The stored payment methods the header figure counts; the tab's card reads the same list. */
+const storedMethods = useStoredMethodsStore()
+
 /** The person's full name, empty until the profile is read. */
 const displayName = computed(() => `${client.user?.firstName ?? ''} ${client.user?.lastName ?? ''}`.trim())
 
@@ -138,6 +144,13 @@ const initials = computed(() => {
 })
 
 await useAsyncData('client-user', () => client.fetchUser())
+await useAsyncData('client-stored-methods', async () => {
+  // The list is behind the invoices permission, like the tab that shows it.
+  if (client.mayDo(Permission.ViewPayInvoices)) {
+    await storedMethods.load()
+  }
+  return true
+})
 await useAsyncData('client-account', () => Promise.all([
   catalog.loadCountries(),
   account.loadGatewayMethods(),

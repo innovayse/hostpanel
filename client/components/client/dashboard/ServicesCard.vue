@@ -12,7 +12,7 @@
       </NuxtLink>
     </UiBlock>
 
-    <UiBlock v-if="store.servicesLoading" class="grid grid-cols-1 gap-4 md:grid-cols-2">
+    <UiBlock v-if="store.servicesLoading" class="grid grid-cols-[repeat(auto-fill,minmax(min(100%,20rem),1fr))] gap-4">
       <UiSkeleton v-for="i in 3" :key="i" shape="block" class="h-44 !rounded-2xl" />
     </UiBlock>
 
@@ -39,7 +39,7 @@
     </UiStack>
 
     <!-- Cards, two abreast where the column is wide enough. -->
-    <UiBlock v-else class="grid grid-cols-1 gap-4 md:grid-cols-2">
+    <UiBlock v-else class="grid grid-cols-[repeat(auto-fill,minmax(min(100%,20rem),1fr))] gap-4">
       <UiScrollReveal v-for="(service, index) in store.services.slice(0, 4)" :key="service.id" :step="index">
         <ClientDashboardServiceTile
           :service="service"

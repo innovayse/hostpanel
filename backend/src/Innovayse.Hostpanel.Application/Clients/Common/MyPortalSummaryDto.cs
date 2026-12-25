@@ -5,7 +5,7 @@ namespace Innovayse.Hostpanel.Application.Clients.Common;
 /// <see langword="null"/> when the caller's permissions do not cover its section, so "not yours to
 /// see" is never confused with "none".
 /// </summary>
-/// <param name="UnpaidInvoices">Client-visible invoices still awaiting payment (Unpaid or Overdue); needs the invoices permission.</param>
+/// <param name="UnpaidInvoices">Client-visible invoices still awaiting payment (Unpaid, Overdue or PaymentPending); needs the invoices permission.</param>
 /// <param name="Services">Every service of the account; needs the services permission.</param>
 /// <param name="ServicesAwaitingSetup">Pending services the client still sets up (not digital, no licence binding); needs the services permission.</param>
 /// <param name="Domains">Every domain of the account; needs the domains permission.</param>

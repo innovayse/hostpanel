@@ -10,7 +10,7 @@
 
 import { useClientStore } from '~/stores/client'
 import { EXPIRY_WARNING_DAYS, isExpiringWithin } from '~/utils/domainExpiry'
-import { isInvoiceOutstanding } from '~/utils/invoice'
+import { isInvoiceAwaitingPayment } from '~/utils/invoice'
 import { serviceAwaitsSetup } from '~/utils/serviceSetup'
 
 /**
@@ -44,11 +44,11 @@ export const useDashboardSummary = () => {
   const servicesNeedingSetup = computed(() => store.services.filter(serviceAwaitsSetup))
 
   /**
-   * Invoices still awaiting payment.
+   * Invoices still awaiting payment, a bank transfer still to make included (#1686).
    *
-   * Shares {@link isInvoiceOutstanding} with the unpaid stat tile, so the two cannot disagree.
+   * Shares {@link isInvoiceAwaitingPayment} with the unpaid stat tile, so the two cannot disagree.
    */
-  const unpaidInvoices = computed(() => store.invoices.filter(isInvoiceOutstanding))
+  const unpaidInvoices = computed(() => store.invoices.filter(isInvoiceAwaitingPayment))
 
   return { statsLoading, loadErrors, expiringDomains, servicesNeedingSetup, unpaidInvoices }
 }

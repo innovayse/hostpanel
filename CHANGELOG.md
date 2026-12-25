@@ -15,7 +15,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Client portal: the dashboard and the services page show a new customer's first service right after the order, without a reload (#1678).
 - Client portal: a direct link to a plan no longer opens on "Product not found." before the product loads (#1677).
-- Client portal: an invoice awaiting a bank transfer counts as unpaid on the invoices page, the dashboard, the bell and the side menu, instead of "All settled" (#1686).
+- Client portal: an invoice awaiting a bank transfer counts as unpaid on the invoices page, the dashboard, the bell and the side menu, instead of "All settled", and the dashboard flags it as needing attention (#1686).
 - Client portal: the service page opens at once; nameservers and certificate fill in when the domain's check answers (#1682).
 - Client portal: the SSH keys tab no longer says "No SSH keys yet" while the keys load (#1680).
 - Billing: an order's invoice is linked to the service it paid for and is listed on that service. Invoices of earlier orders are not linked afterwards (#1681).

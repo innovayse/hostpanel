@@ -21,6 +21,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Billing: an order's invoice is linked to the service it paid for and is listed on that service. Invoices of earlier orders are not linked afterwards (#1681).
 - Client portal: Armenian dates tell January and June apart, and dates that stayed in English follow the reader's language (#1687).
 - Client portal: the service header buttons, the services card and the top bar fit phones, tablets and narrow desktops (#1679, #1683, #1685).
+- Admin: a line can be removed from an invoice again; the save was refused with a validation error (#1718).
 - Client portal: the dashboard's active services card no longer breaks its title mid-word on phones, and it sits under the greeting until the screen is wide enough for both.
 
 ## [0.15.4] - 2026-12-19

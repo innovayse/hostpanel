@@ -38,7 +38,8 @@ public sealed class UpdateInvoiceItemsTests(IntegrationTestFactory factory) : IC
 
     /// <summary>
     /// One call can add a line, change the quantity of another and remove a third; every change is
-    /// stored and the totals are recomputed from what is left.
+    /// stored and the totals are recomputed from what is left. The removed line carries no description, as the admin
+    /// panel sends it.
     /// </summary>
     /// <returns>A task that completes when the test has run.</returns>
     [Fact]
@@ -62,7 +63,7 @@ public sealed class UpdateInvoiceItemsTests(IntegrationTestFactory factory) : IC
             items = new[]
             {
                 new { id = (int?)firstId, description = "First", unitPrice = 10m, quantity = 3, isDeleted = false },
-                new { id = (int?)secondId, description = "Second", unitPrice = 5m, quantity = 1, isDeleted = true },
+                new { id = (int?)secondId, description = "", unitPrice = 0m, quantity = 1, isDeleted = true },
                 new { id = (int?)null, description = "Third", unitPrice = 2m, quantity = 2, isDeleted = false },
             },
         });

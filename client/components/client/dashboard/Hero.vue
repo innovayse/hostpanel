@@ -1,7 +1,7 @@
 <template>
   <UiBlock as="section" class="rd-hero p-4 sm:p-6 lg:p-8" data-testid="dashboard-hero">
     <UiBlock class="rd-grid-bg" aria-hidden="true" />
-    <UiBlock class="flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between">
+    <UiBlock class="flex flex-col gap-6 xl:flex-row xl:items-center xl:justify-between">
       <UiBlock class="flex min-w-0 flex-col gap-2">
         <UiBlock as="span" class="rd-eyebrow" data-testid="dashboard-hero-date">{{ today }}</UiBlock>
         <UiText
@@ -20,11 +20,11 @@
       </UiBlock>
 
       <UiBlock
-        class="rd-glass-card relative flex w-full flex-col gap-3 rounded-2xl border-l-4 px-4 py-3 lg:w-auto lg:min-w-[22rem] lg:max-w-md lg:shrink-0"
+        class="rd-glass-card relative flex w-full flex-col gap-3 rounded-2xl border-l-4 px-4 py-3 xl:w-auto xl:min-w-[22rem] xl:max-w-md xl:shrink-0"
         :class="healthTone.border"
         data-testid="dashboard-health"
       >
-        <UiBlock class="flex items-center gap-4">
+        <UiBlock class="flex flex-wrap items-center gap-x-4 gap-y-2 sm:flex-nowrap">
           <UiRing :value="healthPercent" :size="60" class="shrink-0">
             <UiBlock as="span" class="font-mono text-sm font-bold text-rd-text">
               <UiCountUp :value="healthPercent" />
@@ -44,7 +44,8 @@
             </UiBlock>
             <UiBlock v-if="!totalCount" as="span" class="text-[13px] text-rd-muted">{{ $t('rdShell.dashboard.healthOrder') }}</UiBlock>
           </UiBlock>
-          <UiBlock class="relative z-10 flex shrink-0 flex-col items-end gap-1 self-start">
+          <!-- A row of its own on a phone, so the longest word of the card's title fits beside the ring. -->
+          <UiBlock class="relative z-10 flex w-full shrink-0 flex-row-reverse items-center justify-between gap-1 sm:w-auto sm:flex-col sm:items-end sm:self-start">
             <UiIconButton
               :icon="refreshing ? Loader2 : RefreshCw"
               :label="$t('common.refresh')"

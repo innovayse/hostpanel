@@ -2,6 +2,33 @@
 
 What changed in each release, in short. The full list, with every fix, is in [CHANGELOG.md](https://github.com/innovayse/hostpanel/blob/main/CHANGELOG.md) and the [GitHub releases](https://github.com/innovayse/hostpanel/releases).
 
+## 0.16.0 (2026-12-26) {#v0-16-0}
+
+**Added**
+
+- You can dictate a message to a plugin's chat: the text appears while you speak, and you send it yourself. It works in chats whose plugin supports it.
+- Staff and clients can withdraw a cancellation request.
+- Clients get an email when their service is suspended, unsuspended or terminated, and the activity log keeps the reason.
+- An email that failed for a temporary reason is sent again by itself. Staff are alerted about a permanent failure and can resend the email.
+- In the client portal, quick search (Ctrl K) finds services, domains, invoices and tickets, and every page has its own browser title.
+
+**Fixed**
+
+- Withdrawing or deleting a cancellation request really stops the termination of the service.
+- A cancelled service shows when it ends instead of when it renews.
+- A line can be removed from an invoice again.
+- A product price of 0 is saved as free, not as "not sold".
+- An invoice awaiting a bank transfer counts as unpaid everywhere in the portal, and the counts in the bell and the side menu are the same on every page.
+- A new client's first service shows right after the order, and an order's invoice is listed on the service it paid for.
+- Names, numbers and buttons in the portal are no longer cut or covered on phones and tablets, and Armenian dates tell January and June apart.
+
+**Upgrade notes**
+
+- One database migration runs by itself when the API starts.
+- The API refuses to start when `EMAIL_TO`, `DEPARTMENT_SUPPORT_EMAIL` or the sender address is malformed. Check them in `docker/.env` first.
+- A form of your own that posts to `/api/contact` must now send `consent: true`.
+- A product that should be free but was saved as "not sold" has to be saved again with 0.
+
 ## 0.15.4 (2026-12-19) {#v0-15-4}
 
 **Fixed**

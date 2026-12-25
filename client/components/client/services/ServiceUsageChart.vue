@@ -2,7 +2,7 @@
   <UiCard padding="none" class="flex h-full flex-col overflow-hidden" data-testid="service-usage-chart">
     <UiBlock class="flex flex-wrap items-center justify-between gap-3 border-b border-rd-line px-5 py-4">
       <UiHeading :level="3" size="bare" class="text-base font-semibold text-rd-text">{{ $t('rdService.chart.title') }}</UiHeading>
-      <UiBlock as="span" v-if="usage" class="text-xs text-rd-muted" data-testid="service-usage-updated">{{ $t('rdService.chart.updated', { date: formatDateTime(usage.updatedAt) }) }}</UiBlock>
+      <UiBlock v-if="usage" as="span" class="text-xs text-rd-muted" data-testid="service-usage-updated">{{ $t('rdService.chart.updated', { date: formatDateTime(usage.updatedAt) }) }}</UiBlock>
     </UiBlock>
 
     <UiBlock v-if="!usage" class="flex flex-1 flex-col items-center justify-center gap-3 px-4 py-8 sm:px-6 sm:py-10 text-center" data-testid="service-usage-empty">

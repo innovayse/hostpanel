@@ -24,7 +24,7 @@
         <UiReveal :step="1" class="w-full">
           <UiHeading :level="1" size="bare" :class="titleClasses" :data-testid="headingTestid">
             {{ title }}
-            <UiBlock as="span" v-if="highlight" class="rd-grad-text">{{ highlight }}</UiBlock>
+            <UiBlock v-if="highlight" as="span" class="rd-grad-text">{{ highlight }}</UiBlock>
           </UiHeading>
         </UiReveal>
 

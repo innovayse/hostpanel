@@ -6,7 +6,8 @@
     @pointermove="spotlight"
   >
     <UiBlock class="flex flex-wrap items-center gap-x-3 gap-y-2">
-      <UiBlock as="span"
+      <UiBlock
+        as="span"
         class="grid h-11 w-11 shrink-0 place-items-center rounded-xl transition-transform duration-300 ease-out group-hover:scale-105"
         :class="look.tone ? ICON_TONE_CLASSES[look.tone] : 'bg-gradient-brand text-on-brand shadow-[var(--rd-glow)]'"
         aria-hidden="true"

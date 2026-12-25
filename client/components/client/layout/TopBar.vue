@@ -21,7 +21,7 @@
         :label="$t('rdShell.search.title')"
         :placeholder="$t('rdShell.search.trigger')"
         :shortcut="shortcut"
-        class="!hidden max-w-[440px] md:!flex"
+        class="!hidden min-w-0 max-w-[440px] flex-1 md:!flex"
         testid="client-search-trigger"
         @click="$emit('openSearch')"
       />

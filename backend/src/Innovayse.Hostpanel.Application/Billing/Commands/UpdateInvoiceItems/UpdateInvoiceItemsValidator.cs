@@ -20,12 +20,16 @@ public sealed class UpdateInvoiceItemsValidator : LocalizedValidator<UpdateInvoi
         RuleFor(x => x.Items).NotEmpty().WithMessage(L["InvoiceItemsRequired"]);
         RuleForEach(x => x.Items).ChildRules(item =>
         {
-            item.RuleFor(i => i.Description)
-                .NotEmpty()
-                .MaximumLength(DescriptionMaxLength)
-                .WithMessage(L["InvoiceItemDescriptionInvalid", DescriptionMaxLength]);
-            item.RuleFor(i => i.UnitPrice).GreaterThanOrEqualTo(0).WithMessage(L["InvoiceItemUnitPriceInvalid"]);
-            item.RuleFor(i => i.Quantity).GreaterThan(0).WithMessage(L["InvoiceItemQuantityInvalid"]);
+            // A removed line is named by its id alone, so the rest of its entry is not checked.
+            item.When(i => !i.IsDeleted, () =>
+            {
+                item.RuleFor(i => i.Description)
+                    .NotEmpty()
+                    .MaximumLength(DescriptionMaxLength)
+                    .WithMessage(L["InvoiceItemDescriptionInvalid", DescriptionMaxLength]);
+                item.RuleFor(i => i.UnitPrice).GreaterThanOrEqualTo(0).WithMessage(L["InvoiceItemUnitPriceInvalid"]);
+                item.RuleFor(i => i.Quantity).GreaterThan(0).WithMessage(L["InvoiceItemQuantityInvalid"]);
+            });
         });
     }
 }

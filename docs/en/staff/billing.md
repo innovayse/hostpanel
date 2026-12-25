@@ -75,6 +75,8 @@ On an open invoice, find **Invoice Items**:
 - **With Selected: Delete**: remove multiple lines at once.
 - **Save Changes** / **Cancel Changes**: confirm or discard edits.
 
+A removed line leaves the invoice only when you save. The total is then worked out again from the lines that are left.
+
 An invoice cannot be edited if it has been paid, cancelled, or refunded (`INVOICE_NOT_EDITABLE`). Reducing the total below what has already been paid is also refused (`INVOICE_TOTAL_BELOW_PAID`).
 
 ## Options

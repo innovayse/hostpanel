@@ -12,9 +12,9 @@
   >
     <!-- Left: the brand on a phone (the sidebar carries it on desktop), then the quick search. -->
     <UiStack direction="row" align="center" gap="sm" class="min-w-0 flex-1">
-      <UiBlock class="shrink-0 lg:hidden">
-        <UiLink :to="localePath(CLIENT_DASHBOARD_PATH)" tone="inherit" :underline="false" testid="client-topbar-brand" class="flex min-h-11 min-w-11 items-center gap-2">
-          <LogoLockup img-class="h-8 w-auto object-contain" mark-class="h-8 w-8" name-class="hidden text-lg font-bold sm:inline" />
+      <UiBlock class="min-w-0 shrink lg:hidden">
+        <UiLink :to="localePath(CLIENT_DASHBOARD_PATH)" tone="inherit" :underline="false" testid="client-topbar-brand" class="flex min-h-11 min-w-0 max-w-full items-center gap-2">
+          <LogoLockup img-class="h-8 w-auto max-w-full min-w-0 object-contain" mark-class="h-8 w-8 shrink-0" name-class="hidden text-lg font-bold sm:inline" />
         </UiLink>
       </UiBlock>
       <UiSearchTrigger

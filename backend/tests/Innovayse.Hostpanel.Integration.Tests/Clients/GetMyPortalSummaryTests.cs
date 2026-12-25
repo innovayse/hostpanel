@@ -44,6 +44,25 @@ public sealed class GetMyPortalSummaryTests(IntegrationTestFactory factory) : IC
     }
 
     /// <summary>
+    /// An invoice whose bank transfer the client has still to make is counted beside an unpaid one, so the bell and the
+    /// side menu show the same number as the invoice list and the dashboard (#1686).
+    /// </summary>
+    /// <returns>A task that completes when the test has run.</returns>
+    [Fact]
+    public async Task CountsAnInvoiceAwaitingABankTransferAsync()
+    {
+        var admin = await BillingTestSeeds.AdminClientAsync(factory);
+        await BankTransferTestSeeds.EnableAsync(admin);
+        var owner = await ClientsTestSeeds.RegisterClientAsync(factory, "summary-transfer");
+        await BillingTestSeeds.CreateInvoiceAsync(admin, owner.ClientId, 10m);
+        await BankTransferTestSeeds.PendingInvoiceAsync(admin, owner.Client, owner.ClientId);
+
+        var body = await owner.Client.GetFromJsonAsync<JsonElement>(SummaryUrl);
+
+        body.GetProperty("unpaidInvoices").GetInt32().Should().Be(2);
+    }
+
+    /// <summary>
     /// Only a domain inside the 45-day window counts as expiring: one already expired does too, while a domain
     /// with the year-one sentinel date or one further out does not. Only a Pending non-digital service awaits setup.
     /// </summary>

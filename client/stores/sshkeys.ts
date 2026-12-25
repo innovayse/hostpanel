@@ -76,8 +76,13 @@ export const useSshKeysStore = defineStore('sshKeys', () => {
     loading.value = true
     loadError.value = ''
     try {
-      access.value = await api.fetchSshAccess(serviceId)
-      keys.value = access.value.state === SshAccessState.ServiceInactive ? [] : await api.fetchSshKeys(serviceId)
+      // Both are written together, once the keys are read: with the summary set first, the panel
+      // rendered the key section with an empty list and "No SSH keys yet" for a service that has
+      // keys, until the list arrived (#1680).
+      const summary = await api.fetchSshAccess(serviceId)
+      const list = summary.state === SshAccessState.ServiceInactive ? [] : await api.fetchSshKeys(serviceId)
+      access.value = summary
+      keys.value = list
     } catch (e: unknown) {
       loadError.value = apiErrorMessage(e)
     } finally {

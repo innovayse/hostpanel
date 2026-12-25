@@ -50,6 +50,7 @@ import {
   twoDigitValues,
   yearValues
 } from '~/utils/datePicker'
+import { formatMonthName } from '~/utils/formatDate'
 import { UiSize } from '~/utils/ui/enums'
 
 /** Props of UiDatePicker. */
@@ -106,8 +107,7 @@ const dayOptions = computed(() =>
 
 /** The month choices, named in the active language. */
 const monthOptions = computed(() => {
-  const names = new Intl.DateTimeFormat(locale.value, { month: 'long' })
-  return MONTH_VALUES.map(value => ({ value, label: names.format(new Date(2000, Number(value) - 1, 1)) }))
+  return MONTH_VALUES.map(value => ({ value, label: formatMonthName(Number(value) - 1, locale.value) }))
 })
 
 /** The year choices, the latest first. */

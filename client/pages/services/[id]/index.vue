@@ -187,7 +187,10 @@ const notFound = computed(() => mgmt.serviceNotFound)
 
 await useAsyncData('client-user', () => store.fetchUser())
 
-await useAsyncData(`client-service-hosting-${serviceId}`, () => mgmt.loadHostingInfo(serviceId))
+// Not awaited, and lazy: the endpoint probes the domain's DNS and certificate over the network, which
+// takes over ten seconds for a domain that does not resolve yet (a new customer's normal state). The
+// page opens with the service; the nameservers and certificate fill in when the probe answers (#1682).
+useAsyncData(`client-service-hosting-${serviceId}`, () => mgmt.loadHostingInfo(serviceId), { lazy: true })
 
 /** The service's nameservers and certificate. */
 const hostingInfo = computed(() => mgmt.hostingInfo)

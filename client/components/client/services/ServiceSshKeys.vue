@@ -2,6 +2,7 @@
   <UiCard data-testid="service-ssh">
     <UiCardHeader :title="$t('client.services.ssh.title')" :icon="Terminal" />
 
+    <!-- Until the summary and the key list are both read: the store writes them together (#1680). -->
     <UiStack v-if="loading && !access" data-testid="service-ssh-loading">
       <UiSkeleton shape="block" class="h-14" />
       <UiSkeleton shape="block" class="h-24" />

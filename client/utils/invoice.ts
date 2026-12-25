@@ -73,6 +73,22 @@ export const isInvoiceOutstanding = (invoice: Pick<ClientInvoice, 'status'>): bo
   invoice.status === InvoiceStatus.Unpaid || invoice.status === InvoiceStatus.Overdue
 
 /**
+ * Whether the customer still has to act on an invoice: it is {@link isInvoiceOutstanding}, or a
+ * payment was started that has not arrived yet (`PaymentPending`, e.g. a bank transfer the
+ * customer chose and has still to make).
+ *
+ * The counts and totals that tell the customer what they owe read this, not
+ * {@link isInvoiceOutstanding}: leaving the pending transfer out showed "Outstanding 0, All
+ * settled" beside an invoice the customer had not paid yet (#1686). The Pay action and the credit
+ * card keep reading {@link isInvoiceOutstanding}, since a pending payment must not be started twice.
+ *
+ * @param invoice - The invoice to judge.
+ * @returns True when the invoice is unpaid, overdue or awaiting a payment in flight.
+ */
+export const isInvoiceAwaitingPayment = (invoice: Pick<ClientInvoice, 'status'>): boolean =>
+  isInvoiceOutstanding(invoice) || invoice.status === InvoiceStatus.PaymentPending
+
+/**
  * Whether an invoice has been paid and still counts as paid.
  *
  * Mirrors the backend's `Invoice.PaidStatuses`: `Paid`, and `PartiallyRefunded`, which is a paid

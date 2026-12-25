@@ -182,9 +182,112 @@ const toDate = (value: string | number | Date | null | undefined, calendarOnly: 
  */
 export const formatDate = (value: string | number | Date | null | undefined, locale?: string): string => {
   const date = toDate(value, true)
-  // `PP` is date-fns' medium localised date: "Sep 8, 2026", "8 сент. 2026 г.", "8 սեպ, 2026 թ."
-  // No day-of-week and no ambiguous all-numeric order, which is what a billing date needs.
-  return date ? format(date, 'PP', { locale: dateLocale(locale) }) : EMPTY_DATE
+  if (!date) {
+    return EMPTY_DATE
+  }
+  // `PP` is date-fns' medium localised date: "Sep 8, 2026", "8 сент. 2026 г.". No day-of-week and no
+  // ambiguous all-numeric order, which is what a billing date needs. Armenian is the exception: its
+  // abbreviated month list in date-fns has "հուն" for both January and June, so it gets the full name.
+  if (isArmenian(locale)) {
+    return format(date, 'd LLLL, yyyy', { locale: hy })
+  }
+  return format(date, 'PP', { locale: dateLocale(locale) })
+}
+
+/** Short month names for Armenian, where date-fns' own list repeats "հուն" for January and June. */
+const HY_SHORT_MONTHS = ['հնվ', 'փտվ', 'մրտ', 'ապր', 'մյս', 'հնս', 'հլս', 'օգս', 'սպտ', 'հկտ', 'նյմ', 'դկտ']
+
+/**
+ * Whether the locale code is Armenian.
+ *
+ * @param locale - Locale code or undefined for the request's locale.
+ * @returns True for `hy` and `hy-*`.
+ */
+const isArmenian = (locale?: string): boolean => resolveLocale(locale).split('-')[0] === AppLocale.Hy
+
+/** Long-date patterns (without year) per language, with the weekday placeholder `EEEE` in front. */
+const LONG_DATE_PATTERNS: Record<AppLocale, string> = {
+  [AppLocale.En]: 'MMMM d',
+  [AppLocale.Ru]: 'd MMMM',
+  [AppLocale.Hy]: 'd LLLL',
+  [AppLocale.De]: 'd. MMMM',
+  [AppLocale.Es]: 'd \'de\' MMMM',
+  [AppLocale.Fr]: 'd MMMM'
+}
+
+/**
+ * Formats a date as day and full month name, e.g. "Thursday, December 24", with date-fns and the app's locale
+ * mapping rather than `Intl` (Chrome has no `hy` data in `Intl` and falls back to English).
+ *
+ * @param value - The date, an ISO string, an epoch or a `Date`.
+ * @param locale - `@nuxtjs/i18n` locale code; omit to use the current request's.
+ * @param options - `weekday` puts the day of the week in front; `year` appends the year.
+ * @returns The localised text, or {@link EMPTY_DATE} when there is no date.
+ */
+export const formatLongDate = (
+  value: string | number | Date | null | undefined,
+  locale?: string,
+  options: { weekday?: boolean, year?: boolean } = {}
+): string => {
+  const date = toDate(value, false)
+  if (!date) {
+    return EMPTY_DATE
+  }
+  const code = (resolveLocale(locale).split('-')[0] as AppLocale)
+  const pattern = LONG_DATE_PATTERNS[code] ?? LONG_DATE_PATTERNS[AppLocale.En]
+  const text = `${options.weekday ? 'EEEE, ' : ''}${pattern}${options.year ? ', yyyy' : ''}`
+  return format(date, text, { locale: dateLocale(locale) })
+}
+
+/**
+ * Formats a month and year, e.g. "March 2026", in the reader's language.
+ *
+ * @param value - The date, an ISO string, an epoch or a `Date`.
+ * @param locale - `@nuxtjs/i18n` locale code; omit to use the current request's.
+ * @returns The localised text, or an empty string when there is no date.
+ */
+export const formatMonthYear = (value: string | number | Date | null | undefined, locale?: string): string => {
+  const date = toDate(value, false)
+  return date ? format(date, 'LLLL yyyy', { locale: dateLocale(locale) }) : ''
+}
+
+/**
+ * Names a month in full, e.g. for a month list.
+ *
+ * @param monthIndex - Zero-based month, 0 for January.
+ * @param locale - `@nuxtjs/i18n` locale code; omit to use the current request's.
+ * @returns The standalone month name.
+ */
+export const formatMonthName = (monthIndex: number, locale?: string): string =>
+  format(new Date(2000, monthIndex, 1), 'LLLL', { locale: dateLocale(locale) })
+
+/**
+ * Names a month in short form, distinct for all twelve months in every shipped language.
+ *
+ * @param value - The date, an ISO string, an epoch or a `Date`.
+ * @param locale - `@nuxtjs/i18n` locale code; omit to use the current request's.
+ * @returns The short month without a trailing dot, or an empty string when there is no date.
+ */
+export const formatShortMonth = (value: string | number | Date | null | undefined, locale?: string): string => {
+  const date = toDate(value, false)
+  if (!date) {
+    return ''
+  }
+  if (isArmenian(locale)) {
+    return HY_SHORT_MONTHS[date.getMonth()] ?? ''
+  }
+  return format(date, 'LLL', { locale: dateLocale(locale) }).replace('.', '')
+}
+
+/**
+ * Formats the day of the month with two digits.
+ *
+ * @param value - The date, an ISO string, an epoch or a `Date`.
+ * @returns Two digits, or {@link EMPTY_DATE} when there is no date.
+ */
+export const formatDayOfMonth = (value: string | number | Date | null | undefined): string => {
+  const date = toDate(value, false)
+  return date ? format(date, 'dd') : EMPTY_DATE
 }
 
 /**

@@ -1,6 +1,8 @@
 using Hostpanel.Sdk.Plugins.Enums;
 using Innovayse.Hostpanel.Application.Billing.Common;
+using Innovayse.Hostpanel.Application.Billing.Constants;
 using Innovayse.Hostpanel.Application.Common.Interfaces;
+using Innovayse.Hostpanel.Domain.Billing;
 using Innovayse.Hostpanel.Shared.Models;
 using Microsoft.EntityFrameworkCore;
 
@@ -55,7 +57,16 @@ public sealed class ListPaymentMethodNamesHandler
         var installed = _plugins.GetLoadedManifests().Where(m => m.Type == PluginType.Payment).Select(m => m.Id);
 
         var names = await _names.NameAsync([.. invoiceMethods, .. ledgerMethods, .. paymentGateways, .. installed], ct);
+        var all = names.Select(n => new PaymentMethodNameDto(n.Key, n.Value)).ToList();
+
+        // The built-in bank transfer is stored under its module id (what an order keeps as its payment method) and is not a
+        // plugin, so nothing above names it; it is named as the checkout names it.
+        if (!all.Any(n => string.Equals(n.Method, BuiltInPaymentModules.BankTransfer, StringComparison.OrdinalIgnoreCase)))
+        {
+            all.Add(new PaymentMethodNameDto(BuiltInPaymentModules.BankTransfer, PaymentMethodNames.BankTransfer));
+        }
+
         return Result<IReadOnlyList<PaymentMethodNameDto>>.Success(
-            names.Select(n => new PaymentMethodNameDto(n.Key, n.Value)).OrderBy(n => n.Method, StringComparer.OrdinalIgnoreCase).ToList());
+            all.OrderBy(n => n.Method, StringComparer.OrdinalIgnoreCase).ToList());
     }
 }

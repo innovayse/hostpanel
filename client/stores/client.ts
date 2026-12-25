@@ -18,7 +18,7 @@ import { useClientApi } from '~/composables/apis/useClientApi'
 import { Permission } from '~/types/permission'
 import { PortalErrorCode, apiErrorCode, apiErrorMessage } from '~/lib/errorHandler'
 import { mayPerform } from '~/utils/holdsPermission'
-import { isInvoiceOutstanding } from '~/utils/invoice'
+import { isInvoiceAwaitingPayment } from '~/utils/invoice'
 import type { ClientEmail } from '~/types/clientemail'
 import type { ClientUser } from '~/types/clientuser'
 import type { ClientService } from '~/types/clientservice'
@@ -170,11 +170,11 @@ export const useClientStore = defineStore('client', {
     /**
      * Count of invoices still awaiting payment.
      *
-     * Overdue counts too: see {@link isInvoiceOutstanding} for why reading `Unpaid` alone
-     * put two different numbers for this on one screen.
+     * Overdue counts too, and so does a payment still in flight such as a bank transfer to make:
+     * see {@link isInvoiceAwaitingPayment} for why each was added.
      */
     unpaidCount: (state): number =>
-      state.invoices.filter(isInvoiceOutstanding).length,
+      state.invoices.filter(isInvoiceAwaitingPayment).length,
 
     /** Count of active services */
     activeServiceCount: (state): number =>
@@ -230,11 +230,11 @@ export const useClientStore = defineStore('client', {
           // The identity already says whether this is a customer account, so the screens can
           // show the notice without sending requests the API is certain to refuse (each one a
           // 403 in the browser console). No API sentence exists for this path; the notice
-          // falls back to its own.
-          if (me.hasClientProfile === false) {
-            this.clientProfileMissing = true
-            this.clientProfileMessage = null
-          }
+          // falls back to its own. Set both ways: the first order creates the profile, and a
+          // flag that only ever turned on kept the new customer's services hidden behind
+          // "Place your first order" until a full reload (#1678).
+          this.clientProfileMissing = me.hasClientProfile === false
+          this.clientProfileMessage = null
         } catch (err) {
           if (this.userEpoch !== epoch) {
             return

@@ -655,6 +655,33 @@ public sealed class Invoice : BaseEntity, IAggregateRoot
         RecalculateTotals();
     }
 
+    /// <summary>
+    /// Links the product line of an order to the service the order created for it. An order's invoice is raised before
+    /// its services exist, so its lines carry no service until fulfilment calls this. Idempotent: a service already
+    /// linked on this invoice changes nothing, and a line already linked to another service is never taken over.
+    /// </summary>
+    /// <remarks>Works on a paid invoice too: it changes which service a line is shown on, never an amount.</remarks>
+    /// <param name="productId">The product the service was ordered for; the line is the one whose snapshot names it.</param>
+    /// <param name="serviceId">The service created for that line.</param>
+    /// <returns><see langword="true"/> when a line was linked now; <see langword="false"/> when the service was already linked or no free line of the product exists.</returns>
+    public bool AttributeProductLineToService(int productId, int serviceId)
+    {
+        if (_items.Any(i => i.ClientServiceId == serviceId))
+        {
+            return false;
+        }
+
+        var line = _items.FirstOrDefault(
+            i => i.ClientServiceId is null && !i.IsRenewal && i.ProductSnapshot is { } snapshot && snapshot.ProductId == productId);
+        if (line is null)
+        {
+            return false;
+        }
+
+        line.AttributeToService(serviceId);
+        return true;
+    }
+
     /// <summary>Adds a renewal line for one service and one period, and recalculates totals.</summary>
     /// <param name="description">Line description.</param>
     /// <param name="amount">Price of the period.</param>

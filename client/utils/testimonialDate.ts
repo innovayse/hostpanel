@@ -4,6 +4,8 @@
  * @module utils/testimonialDate
  */
 
+import { formatMonthYear } from '~/utils/formatDate'
+
 /**
  * Formats a testimonial date as a long month and a year, e.g. "March 2026" or "март 2026 г.".
  *
@@ -24,11 +26,7 @@ export const formatTestimonialDate = (value: string | null | undefined, locale: 
     return ''
   }
 
-  try {
-    return new Intl.DateTimeFormat(locale, { month: 'long', year: 'numeric', timeZone: 'UTC' }).format(date)
-  }
-  catch {
-    // An unknown locale tag makes Intl throw a RangeError; the English month is better than none.
-    return new Intl.DateTimeFormat('en', { month: 'long', year: 'numeric', timeZone: 'UTC' }).format(date)
-  }
+  // Shift the instant so its UTC fields become local ones, then format with date-fns (no Intl: Chrome lacks `hy`).
+  const utcAsLocal = new Date(date.getUTCFullYear(), date.getUTCMonth(), 1)
+  return formatMonthYear(utcAsLocal, locale)
 }

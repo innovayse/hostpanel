@@ -1,3 +1,4 @@
+using Innovayse.Hostpanel.Application.Billing.Commands.LinkOrderServiceToInvoice;
 using Innovayse.Hostpanel.Application.Common.Errors;
 using Innovayse.Hostpanel.Application.Common.Interfaces;
 using Innovayse.Hostpanel.Application.Domains.Commands.LinkDomainService;
@@ -468,6 +469,8 @@ public sealed class FulfillOrderLinesHandler
             return outcome;
         }
 
+        await LinkServiceToInvoiceAsync(order, item, outcome.Value, ct);
+
         var type = await ProductTypeOfAsync(item.ProductId, ct);
         if (type is ProductType.Licence)
         {
@@ -476,6 +479,31 @@ public sealed class FulfillOrderLinesHandler
         }
 
         return type is ProductType.Digital ? await ActivateDigitalAsync(order, item, outcome.Value, ct) : outcome;
+    }
+
+    /// <summary>
+    /// Links the order invoice's line of the product to the service just created, so the invoice shows on the service.
+    /// Idempotent, and a failure is logged only: the service exists and the line is linked by the next retry.
+    /// </summary>
+    /// <param name="order">The accepted order the line belongs to.</param>
+    /// <param name="item">The product line.</param>
+    /// <param name="serviceId">The service the line created.</param>
+    /// <param name="ct">Cancellation token.</param>
+    /// <returns>A task that completes once the link was attempted.</returns>
+    private async Task LinkServiceToInvoiceAsync(Order order, OrderItem item, int serviceId, CancellationToken ct)
+    {
+        if (order.InvoiceId is not { } invoiceId)
+        {
+            return;
+        }
+
+        var linked = await _bus.InvokeAsync<Result>(new LinkOrderServiceToInvoiceCommand(invoiceId, item.ProductId, serviceId), ct);
+        if (linked.IsFailure)
+        {
+            _logger.LogWarning(
+                "Invoice {InvoiceId} could not be linked to service {ServiceId} of order {OrderId} item {ItemId}: {Code}.",
+                invoiceId, serviceId, order.Id, item.Id, linked.ErrorCode);
+        }
     }
 
     /// <summary>The terms of the options a product line sold, as the service it creates keeps them.</summary>

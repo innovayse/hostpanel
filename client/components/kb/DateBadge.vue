@@ -20,6 +20,7 @@
  * KbDateBadge: a calendar-leaf badge, the day large over the short month, in the reader's language. Used in front of
  * an announcement in the feed and on its page.
  */
+import { formatDayOfMonth, formatShortMonth } from '~/utils/formatDate'
 import { UiTextTag } from '~/utils/ui/enums'
 
 /** Props of KbDateBadge. */
@@ -45,8 +46,8 @@ const parsed = computed<Date | null>(() => {
 })
 
 /** Day of the month, two digits. */
-const day = computed(() => (parsed.value ? new Intl.DateTimeFormat(locale.value, { day: '2-digit' }).format(parsed.value) : '—'))
+const day = computed(() => (parsed.value ? formatDayOfMonth(parsed.value) : '—'))
 
 /** Short month name, without a trailing dot. */
-const month = computed(() => (parsed.value ? new Intl.DateTimeFormat(locale.value, { month: 'short' }).format(parsed.value).replace('.', '') : ''))
+const month = computed(() => (parsed.value ? formatShortMonth(parsed.value, locale.value) : ''))
 </script>

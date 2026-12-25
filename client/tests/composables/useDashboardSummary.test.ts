@@ -79,17 +79,18 @@ describe('useDashboardSummary.servicesNeedingSetup', () => {
 })
 
 describe('useDashboardSummary.unpaidInvoices', () => {
-  it('counts unpaid and overdue invoices but not paid ones', () => {
+  it('counts unpaid, overdue and pending invoices but not paid ones', () => {
     const store = useClientStore()
     store.invoices = [
       { id: 1, status: InvoiceStatus.Unpaid },
       { id: 2, status: InvoiceStatus.Paid },
-      { id: 3, status: InvoiceStatus.Overdue }
+      { id: 3, status: InvoiceStatus.Overdue },
+      { id: 4, status: InvoiceStatus.PaymentPending }
     ] as unknown as ClientInvoice[]
 
     const { unpaidInvoices } = useDashboardSummary()
 
-    expect(unpaidInvoices.value.map((invoice) => invoice.id)).toEqual([1, 3])
+    expect(unpaidInvoices.value.map((invoice) => invoice.id)).toEqual([1, 3, 4])
   })
 })
 

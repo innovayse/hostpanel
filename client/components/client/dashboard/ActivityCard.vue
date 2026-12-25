@@ -28,8 +28,9 @@
 
     <UiStack v-else :as="UiStackTag.Ol" gap="none">
       <UiStack v-for="(event, index) in events" :key="event.key" :as="UiStackTag.Li" gap="none" class="relative">
-        <UiBlock as="span"
+        <UiBlock
           v-if="index < events.length - 1"
+          as="span"
           class="absolute bottom-[-2px] left-[15px] top-[42px] w-px bg-rd-line"
           aria-hidden="true"
         />

@@ -8,18 +8,20 @@
         class="flex min-w-0 flex-1 items-center gap-2 sm:gap-3 last:flex-none"
         :aria-current="index === current ? 'step' : undefined"
       >
-        <UiBlock as="span"
+        <UiBlock
+          as="span"
           class="grid h-9 w-9 shrink-0 place-items-center rounded-full text-sm font-bold transition-all duration-500"
           :class="dotClass(index)"
         >
           <Check v-if="index < current" :size="16" :stroke-width="3" class="rd-pop" />
           <template v-else>{{ index + 1 }}</template>
         </UiBlock>
-        <UiBlock as="span"
+        <UiBlock
+          as="span"
           class="hidden truncate text-sm font-semibold sm:inline"
           :class="index <= current ? 'text-rd-text' : 'text-rd-faint'"
         >{{ $t(`rdCatalog.steps.${step}`) }}</UiBlock>
-        <UiBlock as="span" v-if="index < steps.length - 1" class="rd-meter h-1 min-w-[16px] flex-1" aria-hidden="true">
+        <UiBlock v-if="index < steps.length - 1" as="span" class="rd-meter h-1 min-w-[16px] flex-1" aria-hidden="true">
           <UiBlock as="span" class="rd-meter-fill is-grad" :style="{ width: index < current ? '100%' : '0%' }" />
         </UiBlock>
       </UiBlock>

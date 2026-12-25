@@ -27,7 +27,7 @@
           data-testid="ui-page-hero-title"
         >
           {{ title }}
-          <UiBlock as="span" v-if="highlight" class="rd-grad-text">{{ highlight }}</UiBlock>
+          <UiBlock v-if="highlight" as="span" class="rd-grad-text">{{ highlight }}</UiBlock>
         </UiHeading>
         <UiText
           v-if="subtitle"

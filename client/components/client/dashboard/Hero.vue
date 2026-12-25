@@ -13,7 +13,7 @@
           data-testid="dashboard-title"
         >
           {{ greeting }}
-          <UiBlock as="span" v-if="!loading" class="rd-grad-text">{{ verdict }}</UiBlock>
+          <UiBlock v-if="!loading" as="span" class="rd-grad-text">{{ verdict }}</UiBlock>
         </UiText>
         <UiSkeleton v-if="loading" shape="line" width="three-quarters" class="max-w-md" />
         <UiText v-else :as="UiTextTag.P" size="sm" tone="inherit" class="text-rd-muted" data-testid="dashboard-health-line">{{ summary }}</UiText>
@@ -31,7 +31,7 @@
           </UiRing>
           <UiBlock class="flex flex-col gap-0.5">
             <UiBlock as="span" class="flex items-center gap-2 text-sm font-semibold text-rd-text">
-              <UiBlock as="span" v-if="onlineCount > 0" class="rd-live-dot text-rd-ok" aria-hidden="true" />
+              <UiBlock v-if="onlineCount > 0" as="span" class="rd-live-dot text-rd-ok" aria-hidden="true" />
               {{ $t('rdShell.dashboard.healthTitle') }}
             </UiBlock>
             <UiBlock as="span" class="text-[13px] text-rd-muted">

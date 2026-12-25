@@ -11,8 +11,9 @@
         testid="client-notifications-trigger"
         @click="toggle"
       >
-        <UiBlock as="span"
+        <UiBlock
           v-if="items.length"
+          as="span"
           class="absolute right-2 top-2 h-2 w-2 rounded-full bg-rd-bad ring-2 ring-rd-bg"
           aria-hidden="true"
         >

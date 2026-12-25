@@ -1,3 +1,4 @@
+using Innovayse.Hostpanel.Application.Notifications.Commands.ResendEmailLog;
 using Innovayse.Hostpanel.Application.Notifications.Common;
 using Innovayse.Hostpanel.Application.Notifications.Queries.ListClientEmailLogs;
 using Innovayse.Hostpanel.Application.Notifications.Queries.ListEmailLogs;
@@ -55,6 +56,22 @@ public sealed class EmailLogsController : BaseApiController
         int clientId, [FromQuery] ListClientEmailLogsQuery query, CancellationToken ct)
     {
         var outcome = await _bus.InvokeAsync<Result<PaginatedList<EmailLogDto>>>(query with { ClientId = clientId }, ct);
+        return HandleResult(outcome);
+    }
+
+    /// <summary>Sends a failed logged email again to the same recipient; the attempt is logged as a new entry.</summary>
+    /// <param name="id">The failed email log entry.</param>
+    /// <param name="ct">Cancellation token.</param>
+    /// <returns>200 with the id of the new log entry; 404 when the entry does not exist; 409 when it was delivered already or is being sent; 401 without a session; 403 for a caller who is not an admin; 429 when the rate limit is hit.</returns>
+    [HttpPost("{id:int}/resend")]
+    [ProducesResponseType(typeof(int), StatusCodes.Status200OK)]
+    [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status403Forbidden)]
+    [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status404NotFound)]
+    [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status409Conflict)]
+    public async Task<IActionResult> ResendAsync(int id, CancellationToken ct)
+    {
+        var outcome = await _bus.InvokeAsync<Result<int>>(new ResendEmailLogCommand(id), ct);
         return HandleResult(outcome);
     }
 }

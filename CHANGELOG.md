@@ -11,6 +11,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Voice input in plugin chats (SDK 3.23.0): a chat block may name a `voice` route, and the panel then shows a microphone beside the message field. While the reader speaks, the clip so far goes to that route every 1.2 s so the words appear in the field; after 3 s of silence the recording stops, the whole clip is read once more and the text stays in the field for the reader to send. Hands-free mode listens for "Hi Sonik" (kept per browser). The panel's `Permissions-Policy` now allows the microphone for its own origin only (`microphone=(self)`, Caddy and nginx); a framed page never gets it. The submodule moves to SDK 3.23.0, which first ships with this release. Upgrade notes: no database migration and no configuration change.
 
+### Fixed
+
+- Client portal: the dashboard and the services page show a new customer's first service right after the order, without a reload (#1678).
+- Client portal: a direct link to a plan no longer opens on "Product not found." before the product loads (#1677).
+- Client portal: an invoice awaiting a bank transfer counts as unpaid on the invoices page, the dashboard, the bell and the side menu, instead of "All settled" (#1686).
+- Client portal: the service page opens at once; nameservers and certificate fill in when the domain's check answers (#1682).
+- Client portal: the SSH keys tab no longer says "No SSH keys yet" while the keys load (#1680).
+- Billing: an order's invoice is linked to the service it paid for and is listed on that service. Invoices of earlier orders are not linked afterwards (#1681).
+- Client portal: Armenian dates tell January and June apart, and dates that stayed in English follow the reader's language (#1687).
+- Client portal: the service header buttons, the services card and the top bar fit phones, tablets and narrow desktops (#1679, #1683, #1685).
+
 ## [0.15.4] - 2026-12-19
 
 ### Fixed

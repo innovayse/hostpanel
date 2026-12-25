@@ -16,8 +16,8 @@
     "search": {
       "trigger": "Dienst, Rechnung, Domain oder Aktion suchen…",
       "title": "Schnellsuche",
-      "placeholder": "Bereich oder Aktion eingeben",
       "empty": "Keine Treffer für „{query}“.",
+      "loading": "Suche läuft…",
       "pages": "Bereiche",
       "actions": "Aktionen",
       "hint": "↑↓ wählen · Enter öffnen · Esc schließen"
@@ -26,6 +26,9 @@
       "order": "Bestellen",
       "notifications": "Benachrichtigungen",
       "noNotifications": "Alles ruhig. Nichts braucht Sie gerade.",
+      "notificationsLoading": "Wir prüfen, was Sie braucht…",
+      "notificationsFailed": "Wir konnten nicht prüfen, was Sie braucht.",
+      "notificationsRetry": "Erneut versuchen",
       "unpaid": "Offene Rechnungen: {count}",
       "openTickets": "Offene Tickets: {count}",
       "setup": "Dienste warten auf Einrichtung: {count}",

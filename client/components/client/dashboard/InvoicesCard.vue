@@ -35,12 +35,12 @@ as="span"
           <component :is="isInvoiceAwaitingPayment(invoice) ? FileText : CheckCircle2" :size="15" :stroke-width="2" />
         </UiBlock>
         <UiBlock as="span" class="min-w-0">
-          <b class="block truncate font-mono text-[13px] font-semibold text-rd-text">#{{ invoice.id }}</b>
-          <UiBlock as="span" class="block text-xs text-rd-faint">{{ $t('client.dashboard.due') }} {{ formatDate(invoice.dueDate) }}</UiBlock>
+          <b class="block whitespace-nowrap font-mono text-[13px] font-semibold text-rd-text">#{{ invoice.id }}</b>
+          <UiBlock as="span" class="block whitespace-nowrap text-xs text-rd-faint">{{ $t('client.dashboard.due') }} {{ formatDate(invoice.dueDate) }}</UiBlock>
         </UiBlock>
       </UiBlock>
-      <UiBlock as="span" class="flex shrink-0 items-center gap-2">
-        <b class="font-mono text-[13px] font-semibold text-rd-text">{{ formatCurrency(invoice.total, { code: invoice.currency }) }}</b>
+      <UiBlock as="span" class="ml-auto flex flex-wrap items-center justify-end gap-x-2 gap-y-1">
+        <b class="whitespace-nowrap font-mono text-[13px] font-semibold text-rd-text">{{ formatCurrency(invoice.total, { code: invoice.currency }) }}</b>
         <ClientStatusBadge :status="invoice.status" />
       </UiBlock>
     </ClientDashboardListRow>

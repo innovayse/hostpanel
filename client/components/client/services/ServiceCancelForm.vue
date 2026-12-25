@@ -6,6 +6,10 @@
       {{ $t('client.services.cancelSuccess') }}
     </UiAlert>
 
+    <UiAlert v-else-if="requestOpen" variant="info" :live="false" data-testid="service-cancel-open">
+      {{ $t('client.services.cancelOpenNotice') }}
+    </UiAlert>
+
     <template v-else>
       <UiText size="sm" tone="muted" class="mb-5">{{ $t('client.services.cancelDesc') }}</UiText>
 
@@ -58,7 +62,7 @@
   <UiConfirmDialog
     :open="showConfirm"
     :title="$t('client.services.cancelConfirmTitle')"
-    :description="$t('client.services.cancelConfirmDesc')"
+    :description="$t(cancelType === CancellationType.Immediate ? 'client.services.cancelConfirmDesc' : 'client.services.cancelConfirmDescEnd')"
     variant="danger"
     :loading="cancelSubmitting"
     @confirm="submitCancellation"
@@ -72,7 +76,7 @@
  * optional reason and a confirmation dialog before anything is sent. The request, its in-flight
  * flag and the API's refusal belong to the service management store.
  */
-import { ref } from 'vue'
+import { computed, ref } from 'vue'
 import { XCircle } from 'lucide-vue-next'
 import { storeToRefs } from 'pinia'
 import { useServiceManagementStore } from '~/stores/servicemanagement'
@@ -93,6 +97,9 @@ const store = useServiceManagementStore()
 /** Reactive state of the store this component renders. */
 const { cancelSubmitting, cancelError, cancelDone } = storeToRefs(store)
 
+/** Whether a cancellation is already open, which blocks a second request. */
+const requestOpen = computed<boolean>(() => store.cancelStatus.pending || Boolean(store.service?.endsAtPeriodEnd))
+
 /** Which cancellation the form will request; the default matches the pre-selected radio. */
 const cancelType = ref<CancellationType>(CancellationType.EndOfBillingPeriod)
 
@@ -109,6 +116,9 @@ const showConfirm = ref(false)
  */
 const submitCancellation = async (): Promise<void> => {
   showConfirm.value = false
+  if (requestOpen.value) {
+    return
+  }
   await store.cancelService(props.serviceId, cancelType.value, cancelReason.value)
 }
 </script>

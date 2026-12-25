@@ -44,7 +44,10 @@ public sealed class CancellationRequestsController : BaseApiController
         return HandleResult(outcome);
     }
 
-    /// <summary>Deletes a cancellation request by primary key.</summary>
+    /// <summary>
+    /// Removes a cancellation request by primary key: an open request is withdrawn (a termination it switched on is switched off,
+    /// the row is kept as Withdrawn), any other request is deleted.
+    /// </summary>
     /// <param name="id">Cancellation request primary key.</param>
     /// <param name="ct">Cancellation token.</param>
     /// <returns>

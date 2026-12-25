@@ -49,12 +49,13 @@ const reads = (path: string): number => requestsTo(stub.requests, path).length
  * @param query - The `?` parameters of the route.
  * @returns The mounted page, once it has rendered.
  */
-const mountAccountPage = async (permissions: number, query: Record<string, string> = {}): Promise<VueWrapper> => {
+const mountAccountPage = async (permissions: number, query: Record<string, string> = {}, stored: unknown[] = []): Promise<VueWrapper> => {
   const person = makeClientUser({ permissions })
   stub = await startTransport(routeTable({
     [readOf(AccountEndpoint.Me)]: { body: person },
     [readOf(CatalogPath.Countries)]: { body: [] },
-    [readOf(BillingEndpoint.OrderPaymentMethods)]: { body: [] },
+    [readOf(BillingEndpoint.OrderPaymentMethods)]: { body: [{ id: 'gw1' }, { id: 'gw2' }, { id: 'gw3' }] },
+    [readOf(AccountEndpoint.StoredMethods)]: { body: stored },
     [readOf(AccountEndpoint.Users)]: { body: [] },
     [readOf(AccountEndpoint.Contacts)]: { body: [] },
     [readOf(AccountEndpoint.Emails)]: { body: { items: [], pageNumber: 1, pageSize: 20, totalCount: 0, totalPages: 0 } },
@@ -110,6 +111,26 @@ describe('client account page', () => {
     for (const path of paths) {
       expect(reads(path)).toBe(1)
     }
+  })
+})
+
+describe('client account page payment figure', () => {
+  it('shows 0 when gateways exist and no method is saved', async () => {
+    const wrapper = await mountAccountPage(Permission.All)
+
+    expect(wrapper.find('[data-testid="account-metric-payment"]').text()).toContain('0')
+  })
+
+  it('counts the saved methods, not the gateways', async () => {
+    const wrapper = await mountAccountPage(Permission.All, {}, [{ consentId: 1 }, { consentId: 2 }])
+
+    expect(wrapper.find('[data-testid="account-metric-payment"]').text()).toContain('2')
+  })
+
+  it('hides the figure without the invoices permission', async () => {
+    const wrapper = await mountAccountPage(Permission.ViewEmails)
+
+    expect(wrapper.find('[data-testid="account-metric-payment"]').exists()).toBe(false)
   })
 })
 

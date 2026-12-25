@@ -104,20 +104,20 @@ const emit = defineEmits<{
 
 /**
  * One pricing row per configured currency, keyed by ISO 4217 code: whether the product is sold in
- * the currency, and one amount per billing cycle (meaningless while the row is disabled; zero
- * means the cycle is not sold).
+ * the currency, and one amount per billing cycle (meaningless while the row is disabled). A blank
+ * cycle (`null`) is not sold; zero is a real free price, which a free companion product needs.
  */
-type PriceRow = { enabled: boolean } & Record<ProductPriceCycle, number>
+type PriceRow = { enabled: boolean } & ProductPriceAmounts
 
 /**
- * Builds a row with every cycle at zero.
+ * Builds a row with every cycle blank (not sold).
  *
  * @param enabled - Whether the product is sold in the currency.
  * @returns The row.
  */
 const emptyPriceRow = (enabled: boolean): PriceRow => ({
   enabled,
-  ...(Object.fromEntries(PRODUCT_PRICE_CYCLES.map((cycle) => [cycle, 0])) as Record<ProductPriceCycle, number>),
+  ...(Object.fromEntries(PRODUCT_PRICE_CYCLES.map((cycle) => [cycle, null])) as ProductPriceAmounts),
 })
 
 /** Whether the dialog is in edit mode (a product was provided). */
@@ -316,7 +316,7 @@ const resetPriceRows = (existingPrices?: ProductPrice[]): void => {
     const existing = existingPrices?.find((p) => p.currencyCode === currency.code)
     const row = emptyPriceRow(currency.isBase || existing !== undefined)
     for (const cycle of PRODUCT_PRICE_CYCLES) {
-      row[cycle] = existing?.[cycle] ?? 0
+      row[cycle] = existing?.[cycle] ?? null
     }
     rows[currency.code] = row
   }
@@ -494,7 +494,7 @@ const handleSlugInput = (value: string): void => {
 
 /**
  * Builds the `prices` payload from the pricing rows: enabled rows only, a blank cycle sent as
- * `null` rather than zero.
+ * `null` and a zero sent as zero (a free cycle, not an unsold one).
  *
  * @returns One entry per enabled currency.
  */
@@ -503,7 +503,7 @@ const buildPricesPayload = (): ProductPrice[] =>
     .filter(([, row]) => row.enabled)
     .map(([currencyCode, row]) => ({
       currencyCode,
-      ...(Object.fromEntries(PRODUCT_PRICE_CYCLES.map((cycle) => [cycle, row[cycle] || null])) as ProductPriceAmounts),
+      ...(Object.fromEntries(PRODUCT_PRICE_CYCLES.map((cycle) => [cycle, row[cycle] ?? null])) as ProductPriceAmounts),
     }))
 
 /**
@@ -963,6 +963,7 @@ const handleSubmit = (): void => {
               <UiTableCell v-for="cycle in PRODUCT_PRICE_CYCLES" :key="cycle" numeric>
                 <UiNumberInput
                   v-model="rowFor(currency.code)[cycle]"
+                  nullable
                   :min="0"
                   :step="0.01"
                   :disabled="!rowFor(currency.code).enabled"

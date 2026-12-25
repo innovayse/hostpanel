@@ -15,6 +15,7 @@ using Innovayse.Hostpanel.Application.Services.Commands.RevokeMySshKey;
 using Innovayse.Hostpanel.Application.Services.Commands.SetupMyService;
 using Innovayse.Hostpanel.Application.Services.Commands.StartMyTrial;
 using Innovayse.Hostpanel.Application.Services.Commands.UpgradeMyTrial;
+using Innovayse.Hostpanel.Application.Services.Commands.WithdrawCancellationRequest;
 using Innovayse.Hostpanel.Application.Services.Common;
 using Innovayse.Hostpanel.Application.Services.Queries.GetMyServiceCancellationStatus;
 using Innovayse.Hostpanel.Application.Services.Queries.GetMyServiceHostingInfo;
@@ -247,6 +248,32 @@ public sealed class MyServicesController : BaseApiController
     {
         var outcome = await _bus.InvokeAsync<Result>(command with { ServiceId = id }, ct);
         return HandleResultOk(outcome);
+    }
+
+    /// <summary>
+    /// Withdraws the open end-of-period cancellation request of one of the caller's own services, so the service is no longer
+    /// terminated at the end of its billing period because of it.
+    /// </summary>
+    /// <param name="id">Client service primary key.</param>
+    /// <param name="ct">Cancellation token.</param>
+    /// <returns>
+    /// 204 when withdrawn; 400 with <c>VALIDATION_ERROR</c> for a non-positive id; 401 without a session; 403 with
+    /// <c>CLIENT_PERMISSION_DENIED</c> when the user lacks <c>PlaceNewOrders</c>; 404 with <c>SERVICE_NOT_FOUND</c> when the service
+    /// is not the caller's, or with <c>CANCELLATION_REQUEST_NOT_FOUND</c> when it has no open end-of-period request;
+    /// 429 when the rate limit is hit.
+    /// </returns>
+    [HttpDelete("{id:int}/cancellation")]
+    [Authorize(Policy = Policies.Client)]
+    [RequiresClientPermission(ClientPermission.PlaceNewOrders)]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
+    [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status403Forbidden)]
+    [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status404NotFound)]
+    public async Task<IActionResult> WithdrawCancellationAsync(int id, CancellationToken ct)
+    {
+        var outcome = await _bus.InvokeAsync<Result>(new WithdrawMyCancellationCommand(id), ct);
+        return HandleResult(outcome);
     }
 
     /// <summary>

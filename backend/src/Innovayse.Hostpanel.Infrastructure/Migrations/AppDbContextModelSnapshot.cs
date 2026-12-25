@@ -5009,6 +5009,9 @@ namespace Innovayse.Hostpanel.Infrastructure.Migrations
                     b.Property<int>("ServiceId")
                         .HasColumnType("integer");
 
+                    b.Property<bool>("SetAutoTerminate")
+                        .HasColumnType("boolean");
+
                     b.Property<string>("Status")
                         .IsRequired()
                         .HasMaxLength(20)

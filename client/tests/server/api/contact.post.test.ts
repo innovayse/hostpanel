@@ -34,6 +34,7 @@ const submission = {
   phone: '+37400000000',
   service: 'hosting',
   message: 'Hello',
+  consent: true,
   timestamp: '2026-10-14T10:00:00Z',
 }
 
@@ -54,6 +55,7 @@ describe('POST /api/contact', () => {
       phone: '+37400000000',
       service: 'hosting',
       message: 'Hello',
+      consent: true,
       submittedAt: '2026-10-14T10:00:00Z',
     })
   })

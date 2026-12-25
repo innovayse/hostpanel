@@ -9,7 +9,7 @@
       @pointermove="spotlight"
     >
       <UiBlock class="flex items-start justify-between gap-3">
-        <UiBlock as="span" class="min-w-0 break-words text-xs font-semibold uppercase tracking-normal sm:tracking-[0.06em] text-rd-faint">{{ stat.label }}</UiBlock>
+        <UiBlock as="span" class="min-w-0 hyphens-auto break-words text-xs font-semibold uppercase tracking-normal sm:tracking-[0.06em] text-rd-faint">{{ stat.label }}</UiBlock>
         <UiBlock
 as="span"
           class="grid h-10 w-10 sm:h-11 sm:w-11 shrink-0 place-items-center rounded-[10px] transition-transform duration-300 ease-out group-hover:-rotate-6 group-hover:scale-110"

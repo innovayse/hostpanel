@@ -12,6 +12,7 @@ import { defineStore } from 'pinia'
 import { useBillingApi } from '~/composables/apis/useBillingApi'
 import { apiErrorMessage } from '~/lib/errorHandler'
 import { useClientStore } from '~/stores/client'
+import { usePortalSummaryStore } from '~/stores/portalSummary'
 import type { ClientCredit } from '~/types/clientcredit'
 
 /** How many history lines one page of the table shows. */
@@ -124,6 +125,8 @@ export const useCreditStore = defineStore('credit', () => {
     } finally {
       applyBusy.value = false
     }
+    // Credit may have settled the invoice: the bell and the side menu count unpaid invoices.
+    void usePortalSummaryStore().refresh()
     await load(1)
     return true
   }

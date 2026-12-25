@@ -127,8 +127,9 @@
     "noCancellationRequestsFound": "Запросы на отмену не найдены",
     "searchRequests": "Поиск по причине, услуге, клиенту или номеру",
     "noRequestsMatchYourFilters": "Нет запросов на отмену, подходящих под фильтры",
-    "deleteCancellationRequest": "Удалить запрос на отмену",
-    "areYouSureYouWant": "Вы уверены, что хотите удалить этот запрос на отмену?",
+    "deleteCancellationRequest": "Отозвать отмену",
+    "withdrawCancellation": "Отозвать отмену",
+    "areYouSureYouWant": "Услуга больше не будет завершена в конце расчётного периода, если сотрудники не задали это отдельно.",
     "requestDeleted": "Запрос на отмену удалён."
   },
   "clientBillableItems": {
@@ -228,6 +229,8 @@
       "senderRejected": "Адрес отправителя отклонён",
       "messageRejected": "Письмо отклонено"
     },
+    "resend": "Отправить снова",
+    "resendConfirm": "Отправить это письмо ещё раз?",
     "searchEmails": "Поиск по теме или получателю"
   },
   "clientInvoices": {

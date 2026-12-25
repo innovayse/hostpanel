@@ -3,6 +3,7 @@ using Innovayse.Hostpanel.Application.Billing.Extensions;
 using Innovayse.Hostpanel.Application.Common.Errors;
 using Innovayse.Hostpanel.Application.Common.Interfaces;
 using Innovayse.Hostpanel.Application.Services.Commands.TerminateService;
+using Innovayse.Hostpanel.Application.Services.Commands.TerminateService.Enums;
 using Innovayse.Hostpanel.Domain.Billing.Enums;
 using Innovayse.Hostpanel.Domain.Services.Enums;
 using Innovayse.Hostpanel.Shared.Models;
@@ -94,7 +95,7 @@ public sealed class TerminateTrialHandler
             }
         }
 
-        return await _bus.InvokeAsync<Result>(new TerminateServiceCommand(cmd.ServiceId, cmd.Reason ?? DefaultReason), ct);
+        return await _bus.InvokeAsync<Result>(new TerminateServiceCommand(cmd.ServiceId, cmd.Reason ?? DefaultReason, TerminationSource.Trial), ct);
     }
 
     /// <summary>Cancels the conversion invoice while it is still unpaid.</summary>

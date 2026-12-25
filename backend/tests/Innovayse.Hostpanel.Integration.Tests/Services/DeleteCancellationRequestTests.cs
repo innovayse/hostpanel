@@ -49,6 +49,10 @@ public sealed class DeleteCancellationRequestTests(IntegrationTestFactory factor
         var response = await admin.DeleteAsync($"/api/admin/cancellation-requests/{requestId}");
 
         response.StatusCode.Should().Be(HttpStatusCode.NoContent);
+        using var check = factory.Services.CreateScope();
+        var stored = check.ServiceProvider.GetRequiredService<IHostpanelDbContext>().CancellationRequests
+            .First(r => r.Id == requestId);
+        stored.Status.Should().Be(CancellationStatus.Withdrawn);
     }
 
     /// <summary>Deleting without authentication is refused.</summary>

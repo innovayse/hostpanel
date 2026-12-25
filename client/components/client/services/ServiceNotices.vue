@@ -32,6 +32,22 @@
       data-testid="service-cancel-pending"
     >
       <template v-if="cancelTypeKey">{{ $t(cancelTypeKey) }}</template>
+      <template v-if="service.endsAt"> · {{ $t('client.services.endsNotice', { date: formatDate(service.endsAt) }) }}</template>
+      <UiText v-if="withdrawError" size="sm" tone="danger" role="alert" data-testid="service-withdraw-error">{{ withdrawError }}</UiText>
+      <template v-if="canWithdraw" #action>
+        <UiButton variant="secondary" size="sm" class="shrink-0" :loading="withdrawing" data-testid="service-withdraw" @click="showWithdraw = true">
+          {{ $t('client.services.withdrawBtn') }}
+        </UiButton>
+      </template>
+    </UiAlert>
+
+    <UiAlert
+      v-if="endsOnly"
+      variant="info"
+      :live="false"
+      data-testid="service-ends-notice"
+    >
+      {{ $t('client.services.endsNotice', { date: formatDate(service.endsAt) }) }}
     </UiAlert>
 
     <UiAlert
@@ -50,6 +66,15 @@
       </template>
     </UiAlert>
   </UiStack>
+
+  <UiConfirmDialog
+    :open="showWithdraw"
+    :title="$t('client.services.withdrawConfirmTitle')"
+    :description="$t('client.services.withdrawConfirmDesc')"
+    :loading="withdrawing"
+    @confirm="withdraw"
+    @cancel="showWithdraw = false"
+  />
 </template>
 
 <script setup lang="ts">
@@ -62,7 +87,9 @@
  * content, not live announcements.
  */
 import { clientServiceSetupPath } from '~/constants/clientRoutes'
-import { computed, useId } from 'vue'
+import { computed, ref, useId } from 'vue'
+import { storeToRefs } from 'pinia'
+import { formatDate } from '~/utils/formatDate'
 import { Zap } from 'lucide-vue-next'
 import { CancellationType } from '~/types/cancellationtype'
 import type { CancellationStatus } from '~/types/cancellationstatus'
@@ -107,8 +134,30 @@ const management = useServiceManagementStore()
 /** Whether this service's trial was just ended in favour of paid billing. */
 const upgraded = computed<boolean>(() => management.upgradedTrialId === props.service.id)
 
+/** Whether the service ends at its period end with no open request to withdraw (set by staff). */
+const endsOnly = computed<boolean>(() => Boolean(props.service.endsAtPeriodEnd && props.service.endsAt) && !cancelPending.value)
+
+/** Whether the open cancellation is an end-of-period one, which the client may withdraw. */
+const canWithdraw = computed<boolean>(() => cancelPending.value && props.cancelStatus.type === CancellationType.EndOfBillingPeriod)
+
+/** Whether the withdraw confirmation is open. */
+const showWithdraw = ref(false)
+
+/** In-flight flag and refusal sentence of the withdrawal. */
+const { withdrawing, withdrawError } = storeToRefs(management)
+
+/**
+ * Withdraws the open cancellation the confirmation just approved.
+ *
+ * @returns Resolves when the attempt has ended; the outcome is rendered from the store.
+ */
+const withdraw = async (): Promise<void> => {
+  showWithdraw.value = false
+  await management.withdrawCancellation(props.serviceId)
+}
+
 /** Whether any notice shows; the region is left out when it would be empty. */
-const hasNotices = computed<boolean>(() => cancelPending.value || setupRequired.value || trialShown.value || upgraded.value)
+const hasNotices = computed<boolean>(() => cancelPending.value || endsOnly.value || setupRequired.value || trialShown.value || upgraded.value)
 
 /**
  * i18n key naming the pending cancellation's type, resolved from the enum member the API sends.

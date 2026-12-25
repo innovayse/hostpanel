@@ -13,7 +13,7 @@
           data-testid="dashboard-title"
         >
           {{ greeting }}
-          <UiBlock as="span" v-if="!loading" class="rd-grad-text">{{ verdict }}</UiBlock>
+          <UiBlock v-if="!loading" as="span" class="rd-grad-text">{{ verdict }}</UiBlock>
         </UiText>
         <UiSkeleton v-if="loading" shape="line" width="three-quarters" class="max-w-md" />
         <UiText v-else :as="UiTextTag.P" size="sm" tone="inherit" class="text-rd-muted" data-testid="dashboard-health-line">{{ summary }}</UiText>

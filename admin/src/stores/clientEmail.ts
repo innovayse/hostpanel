@@ -53,6 +53,17 @@ export const useClientEmailStore = defineStore('clientEmail', () => {
   }
 
   /**
+   * Sends a failed e-mail again; a refusal becomes the API sentence in `error`.
+   *
+   * @param id - The failed e-mail log entry id.
+   * @returns True when the resend was accepted and the caller should reload the log.
+   */
+  const resend = async (id: number): Promise<boolean> => {
+    const result = await runAction(error, () => api.resendEmailLog(id))
+    return result.ok
+  }
+
+  /**
    * Resets the store to its initial state.
    *
    * @returns Nothing.
@@ -64,5 +75,5 @@ export const useClientEmailStore = defineStore('clientEmail', () => {
     error.value = null
   }
 
-  return { emails, totalCount, pageSize, loading, error, fetchClientEmails, reset }
+  return { emails, totalCount, pageSize, loading, error, fetchClientEmails, resend, reset }
 })

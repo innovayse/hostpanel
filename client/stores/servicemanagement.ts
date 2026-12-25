@@ -13,6 +13,7 @@
 import { defineStore } from 'pinia'
 import { useClientApi } from '~/composables/apis/useClientApi'
 import { useClientStore } from '~/stores/client'
+import { usePortalSummaryStore } from '~/stores/portalSummary'
 import { ActionOutcome } from '~/types/actionoutcome'
 import type { CancellationStatus } from '~/types/cancellationstatus'
 import type { CancellationType } from '~/types/cancellationtype'
@@ -77,6 +78,11 @@ export const useServiceManagementStore = defineStore('serviceManagement', () => 
   /** True once the cancellation request was accepted. */
   const cancelDone = ref(false)
 
+  /** True while a withdrawal of the open cancellation is in flight. */
+  const withdrawing = ref(false)
+  /** The sentence for the last refused withdrawal; empty when there is nothing to report. */
+  const withdrawError = ref('')
+
   /** Invoices raised against the service. */
   const relatedInvoices = ref<ServiceInvoice[]>([])
   /**
@@ -128,6 +134,8 @@ export const useServiceManagementStore = defineStore('serviceManagement', () => 
     cancelSubmitting.value = false
     cancelError.value = ''
     cancelDone.value = false
+    withdrawing.value = false
+    withdrawError.value = ''
     relatedInvoices.value = []
     unattributedInvoices.value = 0
     invoicesLoading.value = true
@@ -297,6 +305,30 @@ export const useServiceManagementStore = defineStore('serviceManagement', () => 
   }
 
   /**
+   * Withdraws the open end-of-billing-period cancellation of a service, then reads the cancellation status and the service again so
+   * the screen shows it renewing as before.
+   *
+   * @param serviceId - Service id.
+   * @returns How the attempt ended; on failure {@link withdrawError} holds the sentence to show.
+   */
+  const withdrawCancellation = async (serviceId: string): Promise<ActionOutcome> => {
+    withdrawError.value = ''
+    withdrawing.value = true
+    try {
+      await api.withdrawCancellation(serviceId)
+    } catch (e: unknown) {
+      withdrawError.value = apiErrorMessage(e)
+      withdrawing.value = false
+      return ActionOutcome.Failed
+    }
+    cancelDone.value = false
+    await Promise.all([loadCancellationStatus(serviceId), loadService(serviceId, true)])
+    useClientStore().servicesLoaded = false
+    withdrawing.value = false
+    return ActionOutcome.Succeeded
+  }
+
+  /**
    * Reads the invoices raised against a service, once.
    *
    * The failure is kept in {@link invoicesError} rather than swallowed, so the page never claims
@@ -446,6 +478,8 @@ export const useServiceManagementStore = defineStore('serviceManagement', () => 
     try {
       await api.setUpService(serviceId, data)
       useClientStore().servicesLoaded = false
+      // The bell and the side menu count services waiting for setup; read them again in the background.
+      void usePortalSummaryStore().refresh()
       return ActionOutcome.Succeeded
     } catch (e: unknown) {
       setupError.value = apiErrorMessage(e)
@@ -480,6 +514,9 @@ export const useServiceManagementStore = defineStore('serviceManagement', () => 
     cancelSubmitting,
     cancelError,
     cancelDone,
+    withdrawing,
+    withdrawError,
+    withdrawCancellation,
     relatedInvoices,
     unattributedInvoices,
     invoicesLoading,

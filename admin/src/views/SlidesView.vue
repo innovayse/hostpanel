@@ -41,7 +41,7 @@ import { UiDialogVariant } from '@/utils/ui/dialog'
 import { UiButtonVariant } from '@/utils/ui/button'
 import { UiTableDensity } from '@/utils/ui/injection'
 import { AppRoute, createPath, editPath } from '@/lib/routes'
-import { EMPTY_VALUE } from '@/lib/format'
+import { EMPTY_VALUE, formatDate } from '@/lib/format'
 import { schemaHeader } from '@/lib/schemaHeader'
 import { UiActionKind } from '@/utils/ui/actions'
 import { headerAction } from '@/utils/ui/actionBar'
@@ -192,7 +192,7 @@ const onDragEnd = async (): Promise<void> => {
  * @param iso - ISO 8601 date string.
  * @returns The day as text.
  */
-const formatDay = (iso: string): string => new Date(iso).toLocaleDateString()
+const formatDay = (iso: string): string => formatDate(iso)
 
 /**
  * Formats a date range for display.

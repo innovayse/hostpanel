@@ -15,7 +15,7 @@
  */
 
 import { describe, expect, it } from 'vitest'
-import { balanceDue, isInvoiceOutstanding, isInvoiceOverdue, isInvoicePaid, paymentsToDate } from '~/utils/invoice'
+import { balanceDue, isInvoiceAwaitingPayment, isInvoiceOutstanding, isInvoiceOverdue, isInvoicePaid, paymentsToDate } from '~/utils/invoice'
 import type { ClientInvoice } from '~/types/clientinvoice'
 import type { ClientInvoiceTransaction } from '~/types/clientinvoicetransaction'
 import { InvoiceStatus } from '~/types/invoicestatus'
@@ -159,6 +159,24 @@ describe('isInvoiceOutstanding', () => {
     // partly refunded invoice was settled before part of it went back.
     for (const status of [InvoiceStatus.Paid, InvoiceStatus.Draft, InvoiceStatus.Cancelled, InvoiceStatus.Refunded, InvoiceStatus.PartiallyRefunded]) {
       expect(isInvoiceOutstanding(invoice({ status }))).toBe(false)
+    }
+  })
+})
+
+describe('isInvoiceAwaitingPayment', () => {
+  it('counts a bank transfer the customer chose but has not made yet (#1686)', () => {
+    // Leaving PaymentPending out showed "Outstanding 0, All settled" beside an unpaid invoice.
+    expect(isInvoiceAwaitingPayment(invoice({ status: InvoiceStatus.PaymentPending }))).toBe(true)
+  })
+
+  it('counts everything isInvoiceOutstanding counts', () => {
+    expect(isInvoiceAwaitingPayment(invoice({ status: InvoiceStatus.Unpaid }))).toBe(true)
+    expect(isInvoiceAwaitingPayment(invoice({ status: InvoiceStatus.Overdue }))).toBe(true)
+  })
+
+  it('does not count a settled, voided or never-issued invoice', () => {
+    for (const status of [InvoiceStatus.Paid, InvoiceStatus.Draft, InvoiceStatus.Cancelled, InvoiceStatus.Refunded, InvoiceStatus.PartiallyRefunded]) {
+      expect(isInvoiceAwaitingPayment(invoice({ status }))).toBe(false)
     }
   })
 })

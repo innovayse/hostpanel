@@ -7,9 +7,49 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.16.0] - 2026-12-26
+
+Upgrade notes, read before upgrading:
+
+- One database migration, applied by the API on startup: `AddCancellationRequestSetAutoTerminate` adds a column to the cancellation requests. Existing requests get `false`: withdrawing one leaves the service's termination setting as it is.
+- The API now refuses to start when a configured support or sender address (`EMAIL_TO`, `DEPARTMENT_SUPPORT_EMAIL`, the sender) is malformed. Check `docker/.env` first. No new setting is required.
+- Clients now get an email when their service is suspended, unsuspended or terminated. The three templates can be edited in the admin panel.
+- `POST /api/contact` refuses a submission without `consent: true`. The portal's own contact page sends it; adapt any other form that posts there.
+- Invoices of earlier orders are not linked to their service afterwards (#1681).
+- A product cycle that was meant to be free but was saved as "not sold" has to be saved again with 0.
+
 ### Added
 
-- Voice input in plugin chats (SDK 3.23.0): a chat block may name a `voice` route, and the panel then shows a microphone beside the message field. While the reader speaks, the clip so far goes to that route every 1.2 s so the words appear in the field; after 3 s of silence the recording stops, the whole clip is read once more and the text stays in the field for the reader to send. Hands-free mode listens for "Hi Sonik" (kept per browser). The panel's `Permissions-Policy` now allows the microphone for its own origin only (`microphone=(self)`, Caddy and nginx); a framed page never gets it. The submodule moves to SDK 3.23.0, which first ships with this release. Upgrade notes: no database migration and no configuration change.
+- Voice input in plugin chats (SDK 3.23.0): a chat block may name a `voice` route, and the panel then shows a microphone beside the message field. While the reader speaks, the clip so far goes to that route every 1.2 s so the words appear in the field; after 3 s of silence the recording stops, the whole clip is read once more and the text stays in the field for the reader to send. Hands-free mode listens for "Hi Sonik" (kept per browser). The panel's `Permissions-Policy` now allows the microphone for its own origin only (`microphone=(self)`, Caddy and nginx); a framed page never gets it. The submodule moves to SDK 3.23.0, which first ships with this release.
+- Cancellation requests can be withdrawn, by staff and by the client for their own end-of-period request (`DELETE /api/me/services/{id}/cancellation`); the request stays in the list as Withdrawn (#1699).
+- Suspending, unsuspending and terminating a service is written to the activity log, with the reason, and emailed to the client in their language (#1701).
+- A failed email is retried when the failure is temporary; a permanent one alerts staff once, and staff can resend it from the client's email log (#1701).
+- Client portal: quick search (Ctrl K) finds the client's own services, domains, invoices and tickets, each group only with its permission (#1705).
+- Client portal: every page has its own browser title (#1706).
+
+### Fixed
+
+- Withdrawing or deleting a cancellation request stops the termination at the end of the billing period; the service used to be terminated all the same (#1699).
+- Client portal: a cancelled service shows the date it ends instead of a renewal, offers to withdraw the request instead of cancelling again, and refuses a plan change (#1700).
+- Client portal: the bell and the side menu show the same, correct counts on every page (#1702).
+- Client portal: invoice numbers, service names and domains are no longer cut on the dashboard and the service cards, and a card shows one status dot (#1703, #1704).
+- Client portal: the contact form requires the service and the consent on the server too and shows every error at once (#1707).
+- Client portal: the account page counts saved payment methods, not payment gateways (#1708).
+- Client portal: the header logo and the dashboard counters stay inside their boxes on phones (#1684).
+- Admin: a product price of 0 is saved as free; it was saved as not sold. A blank price still means not sold (#1711).
+- Admin: the gateway log and the slides show dates in the panel's own format instead of the browser's (#1697, thanks to @jay23606).
+- Events that a demo reset or a migration import suppresses are really suppressed; seeded services no longer leave failed messages behind.
+- Demo: the API's database pools are capped below the database's connection limit.
+- Client portal: the dashboard and the services page show a new customer's first service right after the order, without a reload (#1678).
+- Client portal: a direct link to a plan no longer opens on "Product not found." before the product loads (#1677).
+- Client portal: an invoice awaiting a bank transfer counts as unpaid on the invoices page, the dashboard, the bell and the side menu, instead of "All settled", and the dashboard flags it as needing attention (#1686).
+- Client portal: the service page opens at once; nameservers and certificate fill in when the domain's check answers (#1682).
+- Client portal: the SSH keys tab no longer says "No SSH keys yet" while the keys load (#1680).
+- Billing: an order's invoice is linked to the service it paid for and is listed on that service. Invoices of earlier orders are not linked afterwards (#1681).
+- Client portal: Armenian dates tell January and June apart, and dates that stayed in English follow the reader's language (#1687).
+- Client portal: the service header buttons, the services card and the top bar fit phones, tablets and narrow desktops (#1679, #1683, #1685).
+- Admin: a line can be removed from an invoice again; the save was refused with a validation error (#1718).
+- Client portal: the dashboard's active services card no longer breaks its title mid-word on phones, and it sits under the greeting until the screen is wide enough for both.
 
 ## [0.15.4] - 2026-12-19
 

@@ -160,7 +160,7 @@ import KbDateBadge from '~/components/kb/DateBadge.vue'
 import KbSupportHero from '~/components/kb/SupportHero.vue'
 import KbSupportSearch from '~/components/kb/SupportSearch.vue'
 import { useContentStore } from '~/stores/content'
-import { formatDate } from '~/utils/formatDate'
+import { formatDate, formatMonthYear } from '~/utils/formatDate'
 import { plainDescription } from '~/utils/seoTitle'
 import type { PublishedAnnouncement } from '~/types/publishedannouncement'
 import type { ChipTab } from '~/types/chiptab'
@@ -265,7 +265,7 @@ const monthLabel = (value: string | undefined): string => {
   if (Number.isNaN(parsed.getTime())) {
     return ''
   }
-  return new Intl.DateTimeFormat(locale.value, { month: 'long', year: 'numeric' }).format(parsed)
+  return formatMonthYear(parsed, locale.value)
 }
 
 /**

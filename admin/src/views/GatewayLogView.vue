@@ -27,6 +27,7 @@ import { useFilterDateRange } from '@/composables/useFilterDateRange'
 import { useListQuery } from '@/composables/useListQuery'
 import { usePeriodFilter } from '@/composables/usePeriodFilter'
 import { GATEWAY_LOG_RESULT_OPTIONS } from '@/lib/constants'
+import { formatDateTime } from '@/lib/format'
 import { gatewayLogResultTone, statusLabel } from '@/lib/tones'
 import { schemaHeader } from '@/lib/schemaHeader'
 import { useGatewayLogStore } from '@/stores/gatewayLog'
@@ -151,7 +152,7 @@ loadOnChange(load)
       <UiSchemaTableHead :columns="schema.table.columns" />
       <UiTableBody>
         <UiTableRow v-for="entry in store.entries" :key="entry.id" hoverable>
-          <UiTableCell muted>{{ new Date(entry.dateTime).toLocaleString() }}</UiTableCell>
+          <UiTableCell muted>{{ formatDateTime(entry.dateTime) }}</UiTableCell>
           <UiTableCell>{{ entry.gateway }}</UiTableCell>
           <UiTableCell>
             <UiText :tone="UiTextTone.Secondary" :size="UiTextSize.Sm" class="whitespace-pre-wrap break-words font-mono">{{ entry.debugData }}</UiText>

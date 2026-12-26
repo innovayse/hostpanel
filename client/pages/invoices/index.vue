@@ -150,7 +150,7 @@ import type { UiRowAction } from '~/types/uirowaction'
 import { ListFilter } from '~/types/listfilter'
 import { formatCurrency } from '~/utils/formatCurrency'
 import { formatDate } from '~/utils/formatDate'
-import { isInvoiceDownloadable, isInvoiceOutstanding, isInvoiceOverdue as isOverdue, isInvoicePaid } from '~/utils/invoice'
+import { isInvoiceAwaitingPayment, isInvoiceDownloadable, isInvoiceOutstanding, isInvoiceOverdue as isOverdue, isInvoicePaid } from '~/utils/invoice'
 import { UiTextTag, UiTone } from '~/utils/ui/enums'
 
 definePageMeta({ layout: 'client', middleware: 'client-auth' })
@@ -177,8 +177,11 @@ const OVERDUE_EDGE = 'shadow-[inset_3px_0_0_var(--rd-bad)]'
 /** The active filter tab, a `ListFilter` value (a string so the tab bar can v-model it). */
 const activeTab = ref<string>(ListFilter.All)
 
-/** The invoices that still have money owing, late ones included. */
-const outstanding = computed(() => store.invoices.filter(isInvoiceOutstanding))
+/**
+ * The invoices that still have money owing, late ones and those awaiting a payment in flight (a bank
+ * transfer still to make) included, so the hero never says "All settled" beside them (#1686).
+ */
+const outstanding = computed(() => store.invoices.filter(isInvoiceAwaitingPayment))
 
 /** How many invoices are late. */
 const overdueCount = computed(() => store.invoices.filter(invoice => isOverdue(invoice)).length)

@@ -18,6 +18,10 @@ The client portal is where you manage your hosting services, domains, invoices a
 - [Domains](./domains): manage nameservers, renewal, locks and transfers
 - [Support tickets](./tickets): open tickets and follow up
 
+## The active services card on the dashboard {#active-services-card}
+
+The card at the top of the dashboard shows how many of your services are running out of all you have, and names each one that is not, with the reason. The refresh button reloads the dashboard, and the time beside or under it says when the data was last loaded.
+
 ## The menu on a phone or tablet {#the-menu-on-a-phone}
 
 On a phone or a tablet the menu opens as a drawer from the menu button. While it is open the page does not scroll, Tab and Shift+Tab move only between the drawer's links, and Escape closes it and returns to the menu button.

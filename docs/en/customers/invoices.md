@@ -20,7 +20,7 @@ An invoice page shows: **Issued**, **Due Date**, **Date Paid**, **Subtotal**, **
 |--------|--------------|
 | Unpaid | Payment is due |
 | Overdue | The due date has passed and the invoice is not paid |
-| Payment Pending | A payment is being processed |
+| Payment Pending | A payment was started and has not arrived yet, for example a bank transfer you still have to make. It counts among your unpaid invoices until the payment is confirmed |
 | Paid | Paid in full |
 | Cancelled | The invoice was cancelled and no payment is needed |
 | Refunded | A refund was issued |

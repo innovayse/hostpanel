@@ -230,6 +230,16 @@ public sealed class InvoiceItem : BaseEntity
         return item;
     }
 
+    /// <summary>
+    /// Links this line to the service it paid for, once that service exists. Used by an order's invoice, which is
+    /// raised before the service is created.
+    /// </summary>
+    /// <param name="serviceId">The service the line charged for.</param>
+    internal void AttributeToService(int serviceId)
+    {
+        ClientServiceId = serviceId;
+    }
+
     /// <summary>Records that the paid period has been applied to its service or domain.</summary>
     /// <param name="at">When it was applied (UTC).</param>
     /// <exception cref="InvalidOperationException">The line is not a renewal, or was already applied.</exception>

@@ -17,7 +17,7 @@ import { useClientStore } from '~/stores/client'
 
 /** The counts the portal's bell and side menu show; a count is null where the person may not see the section. */
 export interface PortalSummary {
-  /** Client-visible invoices awaiting payment (unpaid or overdue). */
+  /** Client-visible invoices awaiting payment (unpaid, overdue or a payment not arrived yet). */
   unpaidInvoices: number | null
   /** Every service on the account. */
   services: number | null

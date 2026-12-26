@@ -77,7 +77,7 @@ public sealed class GetMyPortalSummaryHandler
             unpaid = await _context.Invoices.AsNoTracking()
                 .Where(Invoice.ClientVisibleFilter)
                 .CountAsync(i => i.ClientId == clientId
-                    && (i.Status == InvoiceStatus.Unpaid || i.Status == InvoiceStatus.Overdue), ct);
+                    && (i.Status == InvoiceStatus.Unpaid || i.Status == InvoiceStatus.Overdue || i.Status == InvoiceStatus.PaymentPending), ct);
         }
 
         int? services = null;

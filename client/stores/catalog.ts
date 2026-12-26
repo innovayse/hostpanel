@@ -131,8 +131,12 @@ export const useCatalogStore = defineStore('catalog', () => {
       return productsByKey.value[productKey(filter, requested)] ?? []
     }
     const pricedIn = list[0]?.pricingCurrency ?? requested
-    productsByKey.value = { ...productsByKey.value, [productKey(filter, pricedIn)]: list }
-    return pricedIn === requested ? list : []
+    // While the payer's currency is unknown (the server render, before the currencies load), the
+    // list is what the payer sees: it is kept under the unknown currency too, or the configure page
+    // rendered "Product not found." for a product that exists, to visitors and search engines (#1677).
+    const unknownPayer = requested === null && pricedIn !== null ? { [productKey(filter, null)]: list } : {}
+    productsByKey.value = { ...productsByKey.value, [productKey(filter, pricedIn)]: list, ...unknownPayer }
+    return pricedIn === requested || requested === null ? list : []
   }
 
   /**
@@ -143,6 +147,21 @@ export const useCatalogStore = defineStore('catalog', () => {
    */
   const productsFor = (filter: CatalogFilter = {}): PortalProduct[] =>
     productsByKey.value[productKey(filter)] ?? []
+
+  /**
+   * Whether {@link loadProducts} read a non-empty list for a filter in any currency.
+   *
+   * Tells "priced in another currency than the payer's, read again soon" apart from "no such
+   * product": {@link productsFor} answers empty for both, and a page that took the first for the
+   * second showed "not found" for a product that exists (#1677).
+   *
+   * @param filter - The same filter the read used.
+   * @returns True when some currency's list for the filter holds at least one product.
+   */
+  const hasProductsInAnyCurrency = (filter: CatalogFilter = {}): boolean => {
+    const prefix = productKey(filter, null).slice(0, -3)
+    return Object.entries(productsByKey.value).some(([key, list]) => key.startsWith(prefix) && list.length > 0)
+  }
 
   /** The hosting plans in display order, in the payer's currency; what the plan cards and the home page show. */
   const hostingPlans = computed(() => [...productsFor({ gid: HOSTING_GROUP_ID })].sort(comparePlans))
@@ -444,6 +463,7 @@ export const useCatalogStore = defineStore('catalog', () => {
     bundleFor,
     loadFamilies,
     productsFor,
+    hasProductsInAnyCurrency,
     hostingPlans,
     domainProduct,
     domainProductError,

@@ -212,16 +212,19 @@ const submit = async (): Promise<void> => {
     return
   }
   sending.value = true
-  const { result } = await call(props.block.submit.route, pending, props.block.submit.repeatUntil, show)
+  const { result, finished } = await call(props.block.submit.route, pending, props.block.submit.repeatUntil, show)
   sending.value = false
   show(result)
   if (result.ok) {
-    if (props.block.submit.resetOnSuccess === true) {
+    // Work given up part way keeps what was typed, so sending it again goes on.
+    if (finished && props.block.submit.resetOnSuccess === true) {
       texts.value = emptyTexts()
       flags.value = emptyFlags()
     }
     context.refresh(props.block.submit.refresh ?? [])
-    followUp(props.block.submit.followUp)
+    if (finished) {
+      followUp(props.block.submit.followUp)
+    }
   }
 }
 </script>

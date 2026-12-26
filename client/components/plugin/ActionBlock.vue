@@ -222,7 +222,7 @@ const run = async (): Promise<void> => {
     context.refresh(props.block.refresh ?? [])
     // The sentence tells what is going on ("being published"); once the work has ended, the blocks show the result and
     // the sentence would only say the work is still running.
-    followUp(props.block.followUp, () => {
+    followUp(finished ? props.block.followUp : undefined, () => {
       takeBack?.()
       if (message.value === sentence) {
         message.value = ''

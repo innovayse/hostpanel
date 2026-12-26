@@ -63,6 +63,11 @@ export const usePluginRepeatedCall = (): PluginRepeatedCall => {
    */
   const pause = (): Promise<void> => new Promise((resolve) => {
     const timer = setTimeout(resolve, PLUGIN_REPEAT_PAUSE_MS)
+    /**
+     * Ends the pause at once.
+     *
+     * @returns Nothing.
+     */
     endPause = (): void => {
       clearTimeout(timer)
       resolve()

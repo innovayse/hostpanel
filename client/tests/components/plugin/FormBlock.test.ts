@@ -7,7 +7,7 @@
 
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { PLUGIN_FOLLOW_UP_INTERVAL_MS } from '~/constants/pluginFollowUp'
-import { PLUGIN_REPEAT_PAUSE_MS } from '~/constants/pluginRepeat'
+import { PLUGIN_REPEAT_MAX_CALLS, PLUGIN_REPEAT_PAUSE_MS } from '~/constants/pluginRepeat'
 import type { StubServer } from '~/tests/helpers/stubServer'
 import { mountBlocks, problem, ROUTES_URL, startPluginApi, TEST_ROUTES } from '~/tests/helpers/mountPlugin'
 import { PluginBlockKind } from '~/types/pluginblockkind'
@@ -76,6 +76,24 @@ describe('PluginFormBlock', () => {
     expect(api.requests.map(request => (JSON.parse(request.body) as { name: string }).name)).toEqual(['Blog', 'Blog'])
     expect(wrapper.get('[data-testid="ui-form-success"]').text()).toBe('Ready.')
     expect((wrapper.get('input[data-testid="plugin-form-name"]').element as HTMLInputElement).value).toBe('')
+  })
+
+  it('keeps what was typed when the work was given up part way', async () => {
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] })
+    api = await startPluginApi({ [`POST ${ROUTES_URL}/sites/7/publish`]: { body: { ready: false } } })
+    const wrapper = mountBlocks([{ ...form, submit: { ...form.submit, resetOnSuccess: true, repeatUntil: { field: 'ready', equals: true } } }])
+
+    await wrapper.get('input[data-testid="plugin-form-name"]').setValue('Blog')
+    await wrapper.get('[data-testid="plugin-form"] form').trigger('submit')
+    await settle()
+    for (let i = 0; i < PLUGIN_REPEAT_MAX_CALLS; i += 1) {
+      vi.advanceTimersByTime(PLUGIN_REPEAT_PAUSE_MS)
+      await settle()
+    }
+
+    expect(api.requests).toHaveLength(PLUGIN_REPEAT_MAX_CALLS)
+    expect(wrapper.get('[data-testid="plugin-form-submit"]').attributes('disabled')).toBeUndefined()
+    expect((wrapper.get('input[data-testid="plugin-form-name"]').element as HTMLInputElement).value).toBe('Blog')
   })
 
   it('draws a secret as a password field', () => {

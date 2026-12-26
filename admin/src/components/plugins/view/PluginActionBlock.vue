@@ -145,7 +145,7 @@ const run = async (): Promise<void> => {
   if (result.ok) {
     context.refresh(props.block.refresh ?? [])
     // Once the work has ended the blocks show the result, and the sentence would only say it still runs.
-    followUp(props.block.followUp, () => {
+    followUp(finished ? props.block.followUp : undefined, () => {
       takeBack?.()
       if (message.value === sentence) {
         message.value = ''

@@ -4,6 +4,7 @@
  * @module composables/usePluginRepeatedCall
  */
 
+import { onScopeDispose } from 'vue'
 import { usePluginView } from '~/composables/usePluginView'
 import { PLUGIN_REPEAT_MAX_CALLS, PLUGIN_REPEAT_PAUSE_MS } from '~/constants/pluginRepeat'
 import { usePluginsStore } from '~/stores/plugins'
@@ -66,6 +67,11 @@ export const usePluginRepeatedCall = (): PluginRepeatedCall => {
    */
   const pause = (): Promise<void> => new Promise((resolve) => {
     const timer = setTimeout(resolve, PLUGIN_REPEAT_PAUSE_MS)
+    /**
+     * Ends the pause at once.
+     *
+     * @returns Nothing.
+     */
     endPause = (): void => {
       clearTimeout(timer)
       resolve()

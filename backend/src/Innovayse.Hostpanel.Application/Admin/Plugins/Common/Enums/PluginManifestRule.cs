@@ -103,8 +103,9 @@ public enum PluginManifestRule
 
     /// <summary>
     /// A view document holds a <c>followUp</c> that is not <c>{ refresh, until }</c> on an action block or a form's
-    /// <c>submit</c>, whose <c>refresh</c> lists a block id the document does not hold, or a <c>resetOnSuccess</c> that is
-    /// not a boolean in a form's <c>submit</c>.
+    /// <c>submit</c>, whose <c>refresh</c> lists a block id the document does not hold, a <c>repeatUntil</c> that is not
+    /// <c>{ field, equals }</c> on an action block or a form's <c>submit</c>, or a <c>resetOnSuccess</c> that is not a boolean
+    /// in a form's <c>submit</c>.
     /// </summary>
     ViewFollowUpInvalid = 26,
 

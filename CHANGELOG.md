@@ -7,6 +7,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- `repeatUntil` in a plugin view, on an action block or in a form's `submit`: one click sends the call again until a field of its own reply reaches a given value, so a plugin can finish work longer than one route call without asking for more clicks (innovayse/hostpanel-sites#83). Older hosts ignore it.
+
+### Fixed
+
+- The setup page stays in its loading state while a finished setup opens the service page (#1722).
+- Hidden plugin blocks leave no empty space on a plugin page (#1725).
+- Every tab of a plugin page stays visible beside the row's actions (#1726).
+
 ## [0.16.0] - 2026-12-26
 
 Upgrade notes, read before upgrading:

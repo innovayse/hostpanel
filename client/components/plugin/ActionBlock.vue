@@ -42,6 +42,10 @@
  * the sentence the plugin answered with (`message` of the reply), or the refusal's sentence from the store. A
  * `followUp` then keeps reading the named blocks until the work the call started has ended (`usePluginFollowUp`).
  *
+ * With a `repeatUntil` one click makes the call again until its reply says the work is over (`usePluginRepeatedCall`): the
+ * button stays busy, the sentence of each answer is shown as the progress, and the blocks are read again and the page is
+ * opened once, at the end. A refusal part way reads the blocks again too, since the steps before it are done.
+ *
  * Who may call the route is decided by the server on the call; a refusal is shown like any other failure. A
  * standalone action shows its sentence under its button; inside a header it hands the sentence to the header's
  * outlet instead, so the sentence never grows one button's column and the row of buttons stays aligned. A `labelSource`
@@ -63,10 +67,11 @@
  * The button lifts under the pointer; the brand button carries a soft brand glow. The answered sentence fades in under
  * it. Motion is off for readers who ask for less.
  */
+import { usePluginRepeatedCall } from '~/composables/usePluginRepeatedCall'
 import { usePluginActionMessageOutlet, usePluginFollowUp, usePluginSource, usePluginView } from '~/composables/usePluginView'
-import { usePluginsStore } from '~/stores/plugins'
 import type { PluginActionBlock, PluginActionBodyValue, PluginSource } from '~/types/pluginblock'
 import { PluginBlockTone } from '~/types/pluginblocktone'
+import type { PluginCallResult } from '~/types/plugincallresult'
 import { UiConfirmVariant } from '~/utils/ui/enums'
 import { PLUGIN_COMPACT_HEADER_KEY } from '~/components/plugin/compactHeader'
 import { openBlankTab, pluginActionBody, pluginButtonVariant, pluginOpenUrlTarget, readPluginField } from '~/utils/plugins'
@@ -84,8 +89,8 @@ const props = defineProps<Props>()
 const context = usePluginView()
 /** Translates the sentences this block owns. */
 const { t } = useI18n()
-/** The plugin store, which makes the call. */
-const store = usePluginsStore()
+/** Makes the call, again and again when the view asks for it. */
+const call = usePluginRepeatedCall()
 /** Starts the follow-up refresh; the view ends it when the page is left, not when this block hides. */
 const followUp = usePluginFollowUp(() => props.block.id)
 /** The header's message line, when the action sits in one; null for a standalone action. */
@@ -150,6 +155,30 @@ const start = (): void => {
 }
 
 /**
+ * The sentence the plugin answered with.
+ *
+ * @param data - The reply.
+ * @returns The sentence; empty when there is none.
+ */
+const sentenceOf = (data: unknown): string => {
+  const answered = readPluginField(data, 'message')
+  return typeof answered === 'string' ? answered : ''
+}
+
+/**
+ * Shows the answer of one step while the next one is on its way.
+ *
+ * @param result - The answer.
+ * @returns Nothing.
+ */
+const showStep = (result: PluginCallResult): void => {
+  confirming.value = false
+  failed.value = false
+  message.value = sentenceOf(result.data)
+  outlet?.({ text: message.value, failed: false })
+}
+
+/**
  * Calls the route and applies what the view asks for after a success.
  *
  * @returns Resolves when the call has ended.
@@ -169,7 +198,7 @@ const run = async (): Promise<void> => {
     return
   }
   running.value = true
-  const result = await store.callRoute(context.pluginId, props.block.route, context.values, sending)
+  const { result, finished, calls } = await call(props.block.route, sending, props.block.repeatUntil, showStep)
   running.value = false
   confirming.value = false
   const target = tab && result.ok && openUrlFrom ? pluginOpenUrlTarget(result.data, openUrlFrom, context.externalOrigins) : null
@@ -182,11 +211,10 @@ const run = async (): Promise<void> => {
   }
   const refused = result.ok && openUrlFrom !== undefined && target === null
   failed.value = !result.ok || refused
-  const answered = readPluginField(result.data, 'message')
   if (refused) {
     message.value = t('plugins.openUrlRefused')
   } else {
-    message.value = result.ok ? (typeof answered === 'string' ? answered : '') : result.error
+    message.value = result.ok ? sentenceOf(result.data) : result.error
   }
   const sentence = message.value
   const takeBack = outlet?.({ text: sentence, failed: failed.value })
@@ -200,10 +228,10 @@ const run = async (): Promise<void> => {
         message.value = ''
       }
     })
-    if (props.block.navigate) {
+    if (props.block.navigate && finished) {
       context.open(props.block.navigate, result.data)
     }
-  } else if (!result.unavailable && (props.block.bodySource || props.block.body)) {
+  } else if (!result.unavailable && (props.block.bodySource || props.block.body || calls > 1)) {
     context.refresh(props.block.refresh ?? [])
     if (props.block.bodySource && !props.block.refresh?.includes(props.block.id ?? '')) {
       void reload()

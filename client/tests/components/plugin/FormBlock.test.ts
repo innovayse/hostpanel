@@ -7,6 +7,7 @@
 
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { PLUGIN_FOLLOW_UP_INTERVAL_MS } from '~/constants/pluginFollowUp'
+import { PLUGIN_REPEAT_PAUSE_MS } from '~/constants/pluginRepeat'
 import type { StubServer } from '~/tests/helpers/stubServer'
 import { mountBlocks, problem, ROUTES_URL, startPluginApi, TEST_ROUTES } from '~/tests/helpers/mountPlugin'
 import { PluginBlockKind } from '~/types/pluginblockkind'
@@ -50,6 +51,31 @@ describe('PluginFormBlock', () => {
 
     expect(JSON.parse(api.requests.at(-1)!.body)).toEqual({ name: 'Blog', pages: 4, token: '', public: false })
     expect(wrapper.get('[data-testid="ui-form-success"]').text()).toBe('Saved.')
+  })
+
+  it('sends the same values again until the reply says the work is over, and empties the fields only then', async () => {
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] })
+    let step = 0
+    api = await startPluginApi({
+      [`POST ${ROUTES_URL}/sites/7/publish`]: () => {
+        step += 1
+        return { body: { ready: step === 2, message: step === 2 ? 'Ready.' : 'Step 1 of 2' } }
+      },
+    })
+    const wrapper = mountBlocks([{ ...form, submit: { ...form.submit, resetOnSuccess: true, repeatUntil: { field: 'ready', equals: true } } }])
+
+    await wrapper.get('input[data-testid="plugin-form-name"]').setValue('Blog')
+    await wrapper.get('[data-testid="plugin-form"] form').trigger('submit')
+    await settle()
+    expect(wrapper.get('[data-testid="ui-form-success"]').text()).toBe('Step 1 of 2')
+    expect(wrapper.get('[data-testid="plugin-form-submit"]').attributes('disabled')).toBeDefined()
+    expect((wrapper.get('input[data-testid="plugin-form-name"]').element as HTMLInputElement).value).toBe('Blog')
+
+    vi.advanceTimersByTime(PLUGIN_REPEAT_PAUSE_MS)
+    await settle()
+    expect(api.requests.map(request => (JSON.parse(request.body) as { name: string }).name)).toEqual(['Blog', 'Blog'])
+    expect(wrapper.get('[data-testid="ui-form-success"]').text()).toBe('Ready.')
+    expect((wrapper.get('input[data-testid="plugin-form-name"]').element as HTMLInputElement).value).toBe('')
   })
 
   it('draws a secret as a password field', () => {

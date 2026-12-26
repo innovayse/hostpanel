@@ -881,6 +881,29 @@ block's. How often and how long the panel polls is the
 host's choice, not yours: every 3 seconds, at most 20 times (about a minute). A long job should report its own state on
 the `until` route rather than expect more time.
 
+**`repeatUntil`** goes on an action block or inside a form's `submit`, with exactly `field` and `equals` (the same rules as
+in a condition), and is for work longer than one call may last. The host ends a route call after 30 seconds, so a long job
+does one step per call and answers how far it got. The panel sends the same call, with the same body, again until `field` of
+the call's own answer equals `equals`:
+
+```json
+{
+  "kind": "action",
+  "id": "finish-setup",
+  "label": "site.finish",
+  "route": { "method": "post", "path": "/services/{serviceId}/site" },
+  "repeatUntil": { "field": "ready", "equals": true },
+  "refresh": ["finish-setup", "site"]
+}
+```
+
+The button stays busy the whole time and the `message` of each answer is shown as the progress ("Step 2 of 4"). `refresh`,
+`followUp`, `resetOnSuccess` and `navigate` run once, at the end. A refusal stops it and shows its sentence, and so does
+leaving the page; the panel also stops after 20 calls, with a pause of a second between two. Your route must therefore be
+resumable: each call goes on from the step the last one finished, whatever the body, and one more click finishes a job that
+was cut short. A host older than this member (before 0.16.1) ignores it and makes one call per click, so keep a way to go on by hand.
+`followUp` only watches work that runs by itself; `repeatUntil` is what drives it.
+
 **`bodySource`** goes on an action block in the client area and makes the button send what the reader saw. It holds
 exactly a `GET` `route` and 1 to 10 `fields`, each a body member (a camelCase name, not a label member such as `title`)
 and the dotted path it is read from. Without it an action posts `{}`, as before.
@@ -917,7 +940,7 @@ digits or underscores, on an action that calls a route and has no `navigate`; an
 A view that breaks these rules is refused at install and skipped at startup: `PLUGIN_VIEW_ACTION_BODY_INVALID` (a bad
 `bodySource`, or one in the wrong place), `PLUGIN_VIEW_CONDITION_INVALID` (a bad
 condition, a condition route that is not `GET`, `visibleWhen` outside a block), `PLUGIN_VIEW_FOLLOW_UP_INVALID` (a bad
-`followUp` or one in the wrong place, a `refresh` id no block carries, `resetOnSuccess` that is not a boolean or not in a
+`followUp` or `repeatUntil`, or one in the wrong place, a `refresh` id no block carries, `resetOnSuccess` that is not a boolean or not in a
 `submit`), and `PLUGIN_VIEW_ROUTE_UNDECLARED` for a condition route the manifest does not declare.
 
 Two checks were added after plugins were already installed, so they apply to an **install** only: `PLUGIN_VIEW_BLOCK_ID_REPEATED`

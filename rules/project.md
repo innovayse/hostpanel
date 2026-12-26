@@ -744,6 +744,14 @@ docker/                              compose set (shared·dev·prod·platform), 
       carries its place), and the limit is that a refresh of that id reaches all its blocks and one follow-up watch per id
       is kept (`View.test.ts`, `PluginLoaderTests`, `InstallPluginTests`). **The bounds are the host's, never the plugin's**:
       `PLUGIN_FOLLOW_UP_MAX_ATTEMPTS` 20 and `PLUGIN_FOLLOW_UP_INTERVAL_MS` 3000 (about a minute) in the client.
+    - `repeatUntil: { "field", "equals" }` (an action block or a form's `submit`; hostpanel-sites#83): one click sends the
+      same call with the same body again until that field of the call's **own reply** equals one of the values, for work a
+      plugin does in steps because `PluginCall` time is limited. `field` and `equals` have a condition's bounds; there is no
+      route, since nothing else is read. Client and admin (`usePluginRepeatedCall`): calls never overlap, the button stays
+      busy, each reply's `message` is the progress, and `refresh`, `followUp`, `resetOnSuccess` and `navigate` run once at
+      the end, because a refresh part way can hide the block that drives the work. A refusal, leaving the page or the
+      host's bound (`PLUGIN_REPEAT_MAX_CALLS` 20, `PLUGIN_REPEAT_PAUSE_MS` 1000) ends it. The plugin's route has to be
+      resumable. The member name is the reader's own constant until the SDK's `PluginViews` documents it.
     - **Reads are shared inside a view (`readPluginRoute` in `usePluginView`).** A page is one picture of the plugin's
       data: every source, condition and card action of a view that names the same `GET` request (the filled address and
       its query, from `pluginRouteRequest`) takes one answer, and a new request is sent only when the picture is out of
@@ -761,7 +769,7 @@ docker/                              compose set (shared·dev·prod·platform), 
       answered earlier already showed the new one (#986).
     - Refused at install and load (rules from the start of view state): `ViewConditionInvalid` (`PLUGIN_VIEW_CONDITION_INVALID`: a bad condition, a non-`GET`
       condition route, `visibleWhen` outside a block) and `ViewFollowUpInvalid` (`PLUGIN_VIEW_FOLLOW_UP_INVALID`: a bad
-      `followUp` shape or place, a `refresh` id no block carries, `resetOnSuccess` not a boolean or outside a `submit`),
+      `followUp` or `repeatUntil` shape or place, a `refresh` id no block carries, `resetOnSuccess` not a boolean or outside a `submit`),
       each with its en/ru/hy sentence, 400.
   - **Action body from page data (#940, no schema change).** `bodySource` on an action block of the client area:
     exactly a `GET` `route` and 1 to 10 `fields` (a camelCase body member, not a `PluginViews.LabelProperties` name, and a

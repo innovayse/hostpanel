@@ -70,6 +70,11 @@
  * `resetOnSuccess`, and runs its `followUp` (`usePluginFollowUp`). Validation is the server's: the form sends what was
  * typed and renders the answer.
  *
+ * With a `repeatUntil` one submit sends the same values again until the reply says the work is over
+ * (`usePluginRepeatedCall`): the button stays busy and the sentence of each answer is shown as the progress. The blocks are
+ * read again and the fields emptied only at the end, since a form that hides once the work began would end it. A refusal
+ * part way leaves the form as it is, and sending it again goes on from there.
+ *
  * A submit with a `confirm` question asks it first and sends nothing until the reader agrees. The body is fixed when the
  * form is submitted, so what the reader confirmed is what is sent.
  *
@@ -79,9 +84,10 @@
  * The card rises into place with a thin brand line along its top edge, its fields follow one after another, and the
  * submit button lifts under the pointer. Motion is off for readers who ask for less.
  */
+import { usePluginRepeatedCall } from '~/composables/usePluginRepeatedCall'
 import { usePluginFollowUp, usePluginView } from '~/composables/usePluginView'
-import { usePluginsStore } from '~/stores/plugins'
 import type { PluginFormBlock, PluginFormField } from '~/types/pluginblock'
+import type { PluginCallResult } from '~/types/plugincallresult'
 import { PluginFieldType } from '~/types/pluginfieldtype'
 import { UiButtonVariant, UiConfirmVariant, UiInputType } from '~/utils/ui/enums'
 import { readPluginField } from '~/utils/plugins'
@@ -105,8 +111,8 @@ const props = defineProps<Props>()
 
 /** The view's context: values and refresh. */
 const context = usePluginView()
-/** The plugin store, which makes the call. */
-const store = usePluginsStore()
+/** Makes the call, again and again when the view asks for it. */
+const call = usePluginRepeatedCall()
 /** Starts the follow-up refresh; the view ends it when the page is left, not when this block hides. */
 const followUp = usePluginFollowUp(() => props.block.id)
 
@@ -206,6 +212,20 @@ const start = (): void => {
 }
 
 /**
+ * Shows how a send ended: the plugin's `message` or the refusal, with its field sentences.
+ *
+ * @param result - The answer.
+ * @returns Nothing.
+ */
+const show = (result: PluginCallResult): void => {
+  confirming.value = false
+  failed.value = !result.ok
+  fieldErrors.value = result.fieldErrors
+  const answered = readPluginField(result.data, 'message')
+  message.value = result.ok ? (typeof answered === 'string' ? answered : '') : result.error
+}
+
+/**
  * Sends the fixed body.
  *
  * @returns Resolves when the call has ended.
@@ -215,13 +235,9 @@ const submit = async (): Promise<void> => {
     return
   }
   sending.value = true
-  const result = await store.callRoute(context.pluginId, props.block.submit.route, context.values, pending)
+  const { result } = await call(props.block.submit.route, pending, props.block.submit.repeatUntil, show)
   sending.value = false
-  confirming.value = false
-  failed.value = !result.ok
-  fieldErrors.value = result.fieldErrors
-  const answered = readPluginField(result.data, 'message')
-  message.value = result.ok ? (typeof answered === 'string' ? answered : '') : result.error
+  show(result)
   if (result.ok) {
     if (props.block.submit.resetOnSuccess === true) {
       texts.value = emptyTexts()

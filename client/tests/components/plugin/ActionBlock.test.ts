@@ -8,6 +8,7 @@
 
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { PLUGIN_FOLLOW_UP_INTERVAL_MS, PLUGIN_FOLLOW_UP_MAX_ATTEMPTS } from '~/constants/pluginFollowUp'
+import { PLUGIN_REPEAT_MAX_CALLS, PLUGIN_REPEAT_PAUSE_MS } from '~/constants/pluginRepeat'
 import type { StubServer } from '~/tests/helpers/stubServer'
 import { mountBlocks, problem, ROUTES_URL, startPluginApi, TEST_ROUTES } from '~/tests/helpers/mountPlugin'
 import { PluginBlockKind } from '~/types/pluginblockkind'
@@ -167,6 +168,106 @@ describe('PluginActionBlock', () => {
     await unknown!.trigger('click')
     await settle()
     expect(navigateTo).not.toHaveBeenCalled()
+  })
+
+  describe('repeated call', () => {
+    /** A button that finishes work the plugin does in steps. */
+    const finish = { ...publish, label: 'Finish', refresh: ['status'], repeatUntil: { field: 'ready', equals: true } }
+
+    /** A badge read again once the work is over. */
+    const badge = { kind: PluginBlockKind.Badge, id: 'status', source: { route: TEST_ROUTES.site, field: 'status' } } as const
+
+    /**
+     * The requests of one method the stub received.
+     *
+     * @param method - The method.
+     * @returns How many.
+     */
+    const count = (method: string): number => api!.requests.filter(request => request.method === method).length
+
+    it('calls again until the reply says the work is over, showing each step, and refreshes once at the end', async () => {
+      vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] })
+      let step = 0
+      api = await startPluginApi({
+        [`GET ${ROUTES_URL}/sites/7`]: { body: { status: 'x' } },
+        [`POST ${ROUTES_URL}/sites/7/publish`]: () => {
+          step += 1
+          return { body: { ready: step === 3, message: step === 3 ? 'Ready.' : `Step ${step} of 3` } }
+        },
+      })
+      const wrapper = mountBlocks([badge, finish])
+      await settle()
+      const reads = count('GET')
+
+      await wrapper.get('[data-testid="plugin-action-button"]').trigger('click')
+      await settle()
+      expect(count('POST')).toBe(1)
+      expect(wrapper.get('[data-testid="plugin-action-message"]').text()).toBe('Step 1 of 3')
+      expect(wrapper.get('[data-testid="plugin-action-button"]').attributes('disabled')).toBeDefined()
+      expect(count('GET')).toBe(reads)
+
+      for (let i = 0; i < 2; i += 1) {
+        vi.advanceTimersByTime(PLUGIN_REPEAT_PAUSE_MS)
+        await settle()
+      }
+      expect(count('POST')).toBe(3)
+      expect(wrapper.get('[data-testid="plugin-action-message"]').text()).toBe('Ready.')
+      expect(wrapper.get('[data-testid="plugin-action-button"]').attributes('disabled')).toBeUndefined()
+      expect(count('GET')).toBe(reads + 1)
+    })
+
+    it('stops at a refusal, shows its sentence and reads the blocks the done steps changed', async () => {
+      vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] })
+      let step = 0
+      api = await startPluginApi({
+        [`GET ${ROUTES_URL}/sites/7`]: { body: { status: 'x' } },
+        [`POST ${ROUTES_URL}/sites/7/publish`]: () => (++step === 1 ? { body: { ready: false } } : problem(502, 'The server did not answer.')),
+      })
+      const wrapper = mountBlocks([badge, finish])
+      await settle()
+      const reads = count('GET')
+
+      await wrapper.get('[data-testid="plugin-action-button"]').trigger('click')
+      await settle()
+      vi.advanceTimersByTime(PLUGIN_REPEAT_PAUSE_MS)
+      await settle()
+      vi.advanceTimersByTime(PLUGIN_REPEAT_PAUSE_MS * 5)
+      await settle()
+
+      expect(count('POST')).toBe(2)
+      expect(wrapper.get('[data-testid="plugin-action-message"]').text()).toBe('The server did not answer.')
+      expect(count('GET')).toBe(reads + 1)
+    })
+
+    it('gives up after the host\'s number of calls', async () => {
+      vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] })
+      api = await startPluginApi({ [`POST ${ROUTES_URL}/sites/7/publish`]: { body: { ready: false } } })
+      const wrapper = mountBlocks([{ ...finish, refresh: [] }])
+
+      await wrapper.get('[data-testid="plugin-action-button"]').trigger('click')
+      await settle()
+      for (let i = 0; i < PLUGIN_REPEAT_MAX_CALLS + 2; i += 1) {
+        vi.advanceTimersByTime(PLUGIN_REPEAT_PAUSE_MS)
+        await settle()
+      }
+
+      expect(count('POST')).toBe(PLUGIN_REPEAT_MAX_CALLS)
+      expect(wrapper.get('[data-testid="plugin-action-button"]').attributes('disabled')).toBeUndefined()
+    })
+
+    it('makes no further call once the page is left', async () => {
+      vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] })
+      api = await startPluginApi({ [`POST ${ROUTES_URL}/sites/7/publish`]: { body: { ready: false } } })
+      const wrapper = mountBlocks([{ ...finish, refresh: [] }])
+
+      await wrapper.get('[data-testid="plugin-action-button"]').trigger('click')
+      await settle()
+      wrapper.unmount()
+      vi.advanceTimersByTime(PLUGIN_REPEAT_PAUSE_MS * 3)
+      await settle()
+
+      expect(count('POST')).toBe(1)
+    })
   })
 
   describe('follow-up', () => {

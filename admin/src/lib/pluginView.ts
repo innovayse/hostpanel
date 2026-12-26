@@ -41,6 +41,12 @@ import { UiTone } from '@/utils/ui/tone'
 /** The most reads one follow-up makes (about a minute at the follow-up interval of `POLL_INTERVALS_MS`). */
 export const PLUGIN_FOLLOW_UP_MAX_ATTEMPTS = 20
 
+/** The most calls one click of an action or a form with a `repeatUntil` makes before it gives up. */
+export const PLUGIN_REPEAT_MAX_CALLS = 20
+
+/** The pause between an answer and the next repeated call, in milliseconds, so a route that answers at once is not hammered. */
+export const PLUGIN_REPEAT_PAUSE_MS = 1000
+
 /** How long the reads of a view are shared before a reader asks again, in milliseconds. */
 export const PLUGIN_VIEW_READ_MAX_AGE_MS = 10_000
 
@@ -227,7 +233,7 @@ export const readPluginField = (data: unknown, field: string | undefined): unkno
  * @param equals - The value, or the list of values, the field must equal.
  * @returns True when the field equals one of the values.
  */
-const pluginFieldEquals = (
+export const pluginFieldEquals = (
   data: unknown,
   field: string,
   equals: PluginConditionValue | readonly PluginConditionValue[],

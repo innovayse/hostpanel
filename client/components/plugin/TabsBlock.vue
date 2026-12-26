@@ -1,8 +1,11 @@
 <template>
   <UiStack gap="md" :class="inPane ? 'flex-1 md:min-h-0' : ''" data-testid="plugin-tabs">
-    <UiStack direction="row" gap="sm" align="center">
-      <UiTabs v-model="active" :tabs="tabs" class="min-w-0 flex-1" />
-      <PluginActionBlock v-for="(action, position) in block.actions" :key="`${position}-${action.label}`" :block="action" />
+    <!-- The tabs ask for the width of all their titles, so the actions move to a line of their own before a tab is hidden. -->
+    <UiStack direction="row" gap="sm" align="center" wrap data-testid="plugin-tabs-row">
+      <UiTabs v-model="active" :tabs="tabs" class="grow basis-[max-content]" />
+      <UiStack v-if="block.actions?.length" direction="row" gap="sm" justify="end" wrap class="ml-auto max-w-full" data-testid="plugin-tabs-actions">
+        <PluginActionBlock v-for="(action, position) in block.actions" :key="`${position}-${action.label}`" :block="action" />
+      </UiStack>
     </UiStack>
     <!-- Keyed by the open tab, so each switch fades the new tab's blocks in. -->
     <UiStack :key="active" gap="md" :class="['plugin-tab-panel', inPane ? 'flex-1 md:min-h-0' : '']" data-testid="plugin-tab-panel">
@@ -14,7 +17,8 @@
 <script setup lang="ts">
 /**
  * PluginTabsBlock: tabs, each holding blocks. Only the open tab's blocks are rendered, so a closed tab reads no
- * route; opening it mounts its blocks, which read then. The optional `actions` sit on the tab row, whichever tab is open.
+ * route; opening it mounts its blocks, which read then. The optional `actions` sit on the tab row, whichever tab is open,
+ * and drop below it when the row is too narrow for every tab.
  * In a split pane the tabs pass the pane's height on, so a chat in a tab keeps its composer in view. The open tab's
  * blocks fade and rise in on every switch.
  */

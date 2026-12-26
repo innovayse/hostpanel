@@ -20,6 +20,7 @@ import type { ClientService } from '~/types/clientservice'
 import { ServiceStatus } from '~/types/servicestatus'
 import { waitUntil } from '~/tests/helpers/waitUntil'
 import { CLIENT_SERVICES_PATH, clientServicePath } from '~/constants/clientRoutes'
+import { useServiceManagementStore } from '~/stores/servicemanagement'
 
 /** The BFF path the page reads for service 4. */
 const SERVICE_PATH = '/api/portal/client/services/4'
@@ -91,6 +92,28 @@ describe('hosting setup page', () => {
 
     expect(wrapper.find(WIZARD).exists()).toBe(false)
     expect(wrapper.find('[data-testid="setup-back-to-services"]').attributes('href')).toBe(CLIENT_SERVICES_PATH)
+  })
+
+  it('keeps the loading panel, never "Setup Not Available", while a finished setup opens the service page', async () => {
+    table[`GET ${SERVICE_PATH}`] = { body: pendingService() }
+    table[`POST ${SERVICE_PATH}/setup`] = { body: {} }
+    stubClientRuntime({ params: { id: '4' } })
+    // The service page resets the shared store before this page is gone (#1722).
+    navigate.mockImplementation(() => useServiceManagementStore().reset())
+
+    const wrapper = await mountPage(SetupPage)
+    await waitUntil(() => expect(wrapper.find(WIZARD).exists()).toBe(true))
+    await wrapper.find('[data-testid="setup-domain"]').setValue('example.com')
+    await wrapper.find('[data-testid="setup-domain-next"]').trigger('click')
+    await wrapper.find('[data-testid="setup-username"]').setValue('webmstr')
+    await wrapper.find('[data-testid="setup-password"]').setValue('longenough')
+    await wrapper.find('[data-testid="setup-credentials-next"]').trigger('click')
+    await wrapper.find('[data-testid="setup-build"]').trigger('click')
+
+    await waitUntil(() => expect(navigate).toHaveBeenCalledWith(clientServicePath(4)))
+    await wrapper.vm.$nextTick()
+    expect(wrapper.find('[data-testid="setup-loading"]').exists()).toBe(true)
+    expect(wrapper.find('[data-testid="setup-back-to-services"]').exists()).toBe(false)
   })
 
   it('sends a digital service to its own page instead of offering a wizard', async () => {

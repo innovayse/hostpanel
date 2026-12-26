@@ -1,6 +1,6 @@
 <template>
   <UiStack gap="lg" class="max-w-xl w-full mx-auto py-6 sm:py-10 min-h-[60dvh] justify-center">
-    <UiCard v-if="pending || hasNoWizard" tone="bare" padding="xl" class="rd-card" aria-busy="true" data-testid="setup-loading">
+    <UiCard v-if="pending || hasNoWizard || isLeaving" tone="bare" padding="xl" class="rd-card" aria-busy="true" data-testid="setup-loading">
       <UiSkeleton :lines="4" />
     </UiCard>
 
@@ -24,7 +24,7 @@
       <UiButton variant="primary" :to="clientServicePath(service.id)" data-testid="setup-go-manage">{{ $t('common.manage') }}</UiButton>
     </ClientServicesSetupStatePanel>
 
-    <ClientServicesSetupWizard v-else :service="service" :service-id="serviceId" />
+    <ClientServicesSetupWizard v-else :service="service" :service-id="serviceId" @completed="isLeaving = true" />
   </UiStack>
 </template>
 
@@ -39,6 +39,10 @@
  * has a wizard. Once such a service is loaded the page redirects to the service's own page (replacing
  * this history entry), where a licence shows its address and status, and until the redirect has
  * happened the loading panel stays, so the wizard never shows for it.
+ *
+ * Once the wizard reports a successful setup the loading panel stays until the service page is open: that page
+ * resets the shared store while this one is still shown, and the emptied store must not read as a failed read
+ * ("Setup Not Available", #1722).
  *
  * The form keeps a short column (a width cap, an allowed exception: form fields are intrinsically
  * narrow, so this is not page layout; the page width itself comes from the shared container).
@@ -70,6 +74,9 @@ const mgmt = useServiceManagementStore()
 mgmt.reset()
 /** Loading flag of the data this page reads. */
 const { pending } = await useAsyncData(`client-service-setup-${serviceId}`, () => mgmt.loadService(serviceId))
+
+/** Whether the setup succeeded and the service page is being opened. */
+const isLeaving = ref(false)
 
 /** The service being set up; null until loaded or after a failed read. */
 const service = computed(() => mgmt.service)

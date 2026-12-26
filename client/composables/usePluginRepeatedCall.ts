@@ -72,7 +72,16 @@ export const usePluginRepeatedCall = (): PluginRepeatedCall => {
     }
   })
 
-  return async (route, body, repeatUntil, onStep) => {
+  /**
+   * Sends the call until its work is over.
+   *
+   * @param route - The route called.
+   * @param body - The body, the same one every time.
+   * @param repeatUntil - What ends the repetition; undefined sends one call.
+   * @param onStep - Told of each answer after which another call follows.
+   * @returns The end of the work.
+   */
+  const call: PluginRepeatedCall = async (route, body, repeatUntil, onStep) => {
     for (let calls = 1; ; calls += 1) {
       const result = await store.callRoute(context.pluginId, route, context.values, body)
       const finished = result.ok && (!repeatUntil || pluginFieldEquals(result.data, repeatUntil.field, repeatUntil.equals))
@@ -87,4 +96,6 @@ export const usePluginRepeatedCall = (): PluginRepeatedCall => {
       }
     }
   }
+
+  return call
 }

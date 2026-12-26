@@ -54,4 +54,31 @@ describe('PluginTabsBlock', () => {
 
     expect(wrapper.get('[data-testid="plugin-action-button"]').text()).toBe('New')
   })
+
+  it('moves its actions below the tabs instead of hiding a tab when the row is narrow', () => {
+    const wrapper = mountBlocks([{
+      kind: PluginBlockKind.Tabs,
+      actions: [{ kind: PluginBlockKind.Action, label: 'New', route: TEST_ROUTES.publish }],
+      tabs: [{ id: 'one', title: 'One', blocks: [] }],
+    }])
+
+    const row = wrapper.get('[data-testid="plugin-tabs-row"]')
+    expect(row.classes()).toContain('flex-wrap')
+    expect(row.element.firstElementChild?.classList.contains('basis-[max-content]')).toBe(true)
+  })
+
+  it('keeps several actions together at the end of the row', () => {
+    const wrapper = mountBlocks([{
+      kind: PluginBlockKind.Tabs,
+      actions: [
+        { kind: PluginBlockKind.Action, label: 'New', route: TEST_ROUTES.publish },
+        { kind: PluginBlockKind.Action, label: 'Reset', route: TEST_ROUTES.publish },
+      ],
+      tabs: [{ id: 'one', title: 'One', blocks: [] }],
+    }])
+
+    const actions = wrapper.get('[data-testid="plugin-tabs-actions"]')
+    expect(actions.classes()).toContain('ml-auto')
+    expect(actions.findAll('[data-testid="plugin-action-button"]').map(button => button.text())).toEqual(['New', 'Reset'])
+  })
 })

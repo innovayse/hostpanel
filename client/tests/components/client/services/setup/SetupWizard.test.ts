@@ -94,6 +94,8 @@ describe('SetupWizard', () => {
     await waitUntil(() => expect(requestsTo(stub.requests, SETUP_PATH)).toHaveLength(1))
     expect(bodyOf(requestsTo(stub.requests, SETUP_PATH)[0])).toEqual({ domain: 'example.com', username: 'webmstr', password: 'longenough' })
     await waitUntil(() => expect(navigate).toHaveBeenCalledWith(clientServicePath(4)))
+    // The page hears of the success before the service page opens and resets the shared store (#1722).
+    expect(wrapper.emitted('completed')).toHaveLength(1)
   })
 
   it('goes back a step and keeps what was typed', async () => {
@@ -118,5 +120,6 @@ describe('SetupWizard', () => {
 
     await waitUntil(() => expect(wrapper.find('[data-testid="setup-error"]').text()).toBe('Username taken.'))
     expect(navigate).not.toHaveBeenCalled()
+    expect(wrapper.emitted('completed')).toBeUndefined()
   })
 })

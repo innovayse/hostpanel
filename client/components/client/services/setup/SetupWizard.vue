@@ -49,7 +49,7 @@
  * SetupWizard. The three-step first-time setup of a hosting service: domain, control-panel
  * credentials, review. The typed values are checked here as the client types (the checks mirror
  * the server's validator); provisioning, its in-flight flag and the API's refusal belong to the
- * service management store. A successful setup opens the service's management page.
+ * service management store. A successful setup emits `completed` and opens the service's management page.
  */
 import { clientServicePath } from '~/constants/clientRoutes'
 import { computed, reactive, ref } from 'vue'
@@ -77,6 +77,12 @@ interface Props {
 
 /** The props of the component. */
 const props = defineProps<Props>()
+
+/** Events of SetupWizard. */
+const emit = defineEmits<{
+  /** The API accepted the setup; emitted before the service page is opened. */
+  completed: []
+}>()
 
 /** Builds a path in the active language. */
 const localePath = useLocalePath()
@@ -162,6 +168,9 @@ const finishSetup = async (): Promise<void> => {
   if (outcome !== ActionOutcome.Succeeded) {
     return
   }
+
+  // Tell the page first: opening the service page resets the shared store while this one is still shown.
+  emit('completed')
 
   // Clear the cached data of this service so the detail page refetches it.
   clearNuxtData()

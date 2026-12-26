@@ -1,5 +1,5 @@
 <template>
-  <UiStack gap="xs" data-testid="plugin-action">
+  <UiStack gap="xs" align="start" data-testid="plugin-action">
     <UiBrandButton
       v-if="emphasized"
       :loading="running"
@@ -57,6 +57,8 @@
  *
  * An `openUrlFrom` opens a blank tab in the click itself, reads that field of the reply, and sends the tab to it when it
  * passes the plugin's allowed origins; a failed call or a refused address closes the tab and shows an error.
+ *
+ * The button keeps its own width: a column of blocks does not stretch it across the page.
  *
  * The button lifts under the pointer; the brand button carries a soft brand glow. The answered sentence fades in under
  * it. Motion is off for readers who ask for less.

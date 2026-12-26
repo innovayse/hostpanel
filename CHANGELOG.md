@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.16.1] - 2026-12-26
+
+Upgrade notes: no database migration and no new setting.
+
 ### Added
 
 - `repeatUntil` in a plugin view, on an action block or in a form's `submit`: one click sends the call again until a field of its own reply reaches a given value, so a plugin can finish work longer than one route call without asking for more clicks (innovayse/hostpanel-sites#83). Older hosts ignore it.

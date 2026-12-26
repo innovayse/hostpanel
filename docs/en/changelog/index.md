@@ -2,6 +2,22 @@
 
 What changed in each release, in short. The full list, with every fix, is in [CHANGELOG.md](https://github.com/innovayse/hostpanel/blob/main/CHANGELOG.md) and the [GitHub releases](https://github.com/innovayse/hostpanel/releases).
 
+## 0.16.1 (2026-12-26) {#v0-16-1}
+
+**Added**
+
+- A plugin can finish a job that takes several steps after one click: the page goes on by itself and shows the step under way. Developers: see `repeatUntil` in [Write a plugin](../developers/write-a-plugin.md).
+
+**Fixed**
+
+- The setup page no longer shows "not available" for a moment when a finished setup opens the service.
+- Plugin pages have no empty space where a part is hidden.
+- Every tab of a plugin page stays visible beside its buttons, on a phone too.
+
+**Upgrade notes**
+
+- No database migration and no new setting.
+
 ## 0.16.0 (2026-12-26) {#v0-16-0}
 
 **Added**

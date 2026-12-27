@@ -57,6 +57,7 @@ public static class DependencyInjection
         services.AddScoped<ClientNotificationAddresses>();
         services.AddScoped<ClientNotificationRecipients>();
         services.AddScoped<SignOnEmailChangeDetector>();
+        services.AddScoped<Auth.Common.SignOnSignInRecorder>();
         services.AddScoped<MyNotificationConsentReader>();
         services.AddScoped<NotificationDispatcher>();
 

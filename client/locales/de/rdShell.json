@@ -65,6 +65,8 @@
         "noUsage": "Noch keine Nutzungsdaten"
       },
       "renews": "Verlängert am {date}",
+      "ends": "Endet am {date}",
+      "ended": "Beendet am {date}",
       "perCycle": "pro Zeitraum",
       "credit": {
         "title": "Guthaben",

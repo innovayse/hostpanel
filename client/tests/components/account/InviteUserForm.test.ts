@@ -60,7 +60,7 @@ describe('InviteUserForm', () => {
     await wrapper.find('[data-testid="account-invite-perm-choose"]').trigger('click')
 
     expect(wrapper.find('[data-testid="account-invite-perms"]').exists()).toBe(true)
-    expect(wrapper.findAll('[data-testid="account-invite-perms"] [role="checkbox"]')).toHaveLength(13)
+    expect(wrapper.findAll('[data-testid="account-invite-perms"] input[type="checkbox"]')).toHaveLength(13)
   })
 
   it('sends "all" permissions by default', async () => {

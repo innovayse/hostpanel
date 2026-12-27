@@ -1,10 +1,8 @@
 using Innovayse.Hostpanel.Application.Audit.Common;
+using Innovayse.Hostpanel.Application.Clients.Common;
 using Innovayse.Hostpanel.Application.Common.Errors;
 using Innovayse.Hostpanel.Application.Common.Interfaces;
 using Innovayse.Hostpanel.Application.Common.Settings;
-using Innovayse.Hostpanel.Application.Notifications.Commands.SendEmail;
-using Innovayse.Hostpanel.Application.Notifications.Common.TemplateModels;
-using Innovayse.Hostpanel.Application.Notifications.Seeding;
 using Innovayse.Hostpanel.Domain.Clients;
 using Innovayse.Hostpanel.Domain.Clients.Enums;
 using Innovayse.Hostpanel.Shared.Models;
@@ -112,6 +110,12 @@ public sealed class InviteUserToClientHandler
             return Result.FailureCode(HostpanelErrorCodes.INVITATION_ALREADY_PENDING);
         }
 
+        // An expired invitation to the same address is superseded by this one, so the list shows one row per invitee.
+        var superseded = await _context.Invitations
+            .Where(i => i.Email == cmd.Email && i.ClientId == cmd.ClientId && i.AcceptedAt == null)
+            .ToListAsync(ct);
+        _context.Invitations.RemoveRange(superseded);
+
         var invitation = Invitation.Create(cmd.ClientId, cmd.Email, cmd.FirstName, cmd.LastName, (ClientPermission)cmd.Permissions, now);
         _context.Invitations.Add(invitation);
 
@@ -120,20 +124,10 @@ public sealed class InviteUserToClientHandler
         await _activity.RecordAsync(new ActivityLogEntry(client.Id, $"Invited User - Client ID: {client.Id}"), ct);
         await _context.SaveChangesAsync(ct);
 
-        await UserInviteTemplateSeeder.EnsureSeededAsync(_context, ct);
-
-        var clientBaseUrl = _clientPortal.Value.BaseUrl;
-        var inviteLink = $"{clientBaseUrl}/accept-invite?token={Uri.EscapeDataString(invitation.Token)}";
-
         // A person who already has an account reads their own language; a newcomer has chosen none
         // yet, so they get the language of the client they are invited to.
-        // No idempotency key: this runs inside the caller's request and is never replayed by a queue, and a
-        // repeated request is a deliberate new invitation that must be mailed again.
-        await _bus.InvokeAsync(new SendEmailCommand(
-            cmd.Email,
-            existing?.Language ?? owner.Language,
-            UserInviteTemplateSeeder.Slug,
-            new UserInviteTemplateModel(inviteLink, $"{client.FirstName} {client.LastName}", cmd.FirstName)), ct);
+        await InvitationMail.SendAsync(
+            _context, _bus, _clientPortal.Value.BaseUrl, invitation, client, existing?.Language ?? owner.Language, ct);
 
         return Result.Success();
     }

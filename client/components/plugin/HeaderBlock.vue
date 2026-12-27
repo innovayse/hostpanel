@@ -1,13 +1,14 @@
 <template>
   <UiStack gap="xs" class="plugin-header" data-testid="plugin-header-block">
-    <UiStack v-if="block.compact" direction="row" gap="md" align="center" wrap class="plugin-header-bar relative overflow-hidden rounded-[var(--rd-r-lg)] border border-rd-line bg-rd-surface px-3 py-2.5 shadow-[var(--rd-shadow-1)] transition duration-base ease-out hover:shadow-[var(--rd-shadow-2)] sm:px-4" data-testid="plugin-header-compact">
+    <UiStack v-if="block.compact" direction="row" gap="md" align="center" wrap class="plugin-header-bar relative overflow-hidden rounded-[var(--rd-r-lg)] border border-rd-line bg-rd-surface px-3 py-2 shadow-[var(--rd-shadow-1)] transition duration-base ease-out hover:shadow-[var(--rd-shadow-2)] sm:px-4" data-testid="plugin-header-compact">
       <UiBackLink v-if="back" :to="back.to" :label="back.label" compact testid="plugin-page-back" />
-      <UiStack v-if="title || subtitle" gap="none" class="min-w-0">
+      <UiStack v-if="title || subtitle" gap="none" class="min-w-0 flex-1 basis-40">
         <UiText :as="UiTextTag.P" size="lg" weight="semibold" class="truncate tracking-tight" data-testid="plugin-header">{{ title }}</UiText>
         <UiText v-if="subtitle" :as="UiTextTag.P" size="xs" tone="muted" class="truncate font-mono" data-testid="plugin-header-subtitle">{{ subtitle }}</UiText>
       </UiStack>
-      <UiStack direction="row" gap="sm" align="center" wrap class="ml-auto">
-        <PluginBlock v-for="action in actions" :key="action.key" :block="action.block" />
+      <UiStack v-if="actions.length" direction="row" gap="xs" align="center" wrap class="ml-auto max-w-full" data-testid="plugin-header-actions">
+        <PluginBlock v-for="action in barActions" :key="action.key" :block="action.block" />
+        <PluginActionMenu v-if="menuActions.length" :actions="menuActions" />
       </UiStack>
     </UiStack>
     <!-- Inside a host page the card around the view already says where it is: a section title, not the page title. -->
@@ -47,13 +48,16 @@
  *
  * A `compact` header is one slim line for the top of a workspace page: the page's back link, a title and a smaller line
  * read from routes (`titleSource`, `subtitleSource`), and on the right whatever `actions` lines up, any block kind, on a
- * raised bar. Its primary action is the page's decisive one and is drawn as the brand button (see PluginActionBlock).
+ * raised bar. Its primary action is the page's decisive one and is drawn as the brand button (see PluginActionBlock); two
+ * or more other actions stand behind one "..." button (PluginActionMenu), so the bar stays one line and names one thing to do.
  *
  * The header rises into place; the compact bar carries a thin brand line along its top edge with a soft glow under it,
  * and each new action sentence fades in. Motion is off for readers who ask for less.
  */
 import { providePluginActionMessages, usePluginBackLink, usePluginEmbedded, usePluginSource } from '~/composables/usePluginView'
-import type { PluginHeaderBlock } from '~/types/pluginblock'
+import type { PluginActionBlock, PluginBlock, PluginHeaderBlock } from '~/types/pluginblock'
+import { PluginBlockKind } from '~/types/pluginblockkind'
+import { PluginBlockTone } from '~/types/pluginblocktone'
 import { UiHeadingLevel, UiHeadingSize, UiTextTag } from '~/utils/ui/enums'
 import { PLUGIN_COMPACT_HEADER_KEY } from '~/components/plugin/compactHeader'
 
@@ -97,6 +101,24 @@ const actions = computed(() => (props.block.actions ?? []).map((action, position
   key: `${action.id ?? action.kind}:${position}`,
   block: action,
 })))
+
+/**
+ * Whether a block is an action that is not the bar's decisive one.
+ *
+ * @param block - The block.
+ * @returns True for an action in any style but primary.
+ */
+const isSecondaryAction = (block: PluginBlock): block is PluginActionBlock =>
+  block.kind === PluginBlockKind.Action && block.style !== PluginBlockTone.Primary
+
+/** The secondary actions of the compact bar, when there are enough of them for a menu; a single one stays a button. */
+const menuActions = computed<PluginActionBlock[]>(() => {
+  const secondary = (props.block.actions ?? []).filter(isSecondaryAction)
+  return secondary.length > 1 ? secondary : []
+})
+
+/** What the compact bar draws in the open: every block that is not in the menu. */
+const barActions = computed(() => actions.value.filter(({ block }) => !isSecondaryAction(block) || menuActions.value.length === 0))
 </script>
 
 <style scoped>

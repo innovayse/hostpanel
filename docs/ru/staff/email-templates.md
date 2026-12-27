@@ -103,7 +103,7 @@ keywords: "шаблоны писем, плейсхолдеры, транзакц
 ### Услуги {#services}
 
 <SettingTable :settings="[
-  { name: 'service-provisioned', type: 'string', default: '', description: 'Отправляется клиенту, когда услуга настроена. Плейсхолдеры: service.id, service.provisioning_ref, service.domain, service.username' },
+  { name: 'service-provisioned', type: 'string', default: '', description: 'Отправляется клиенту, когда услуга настроена. Плейсхолдеры: service.id, service.provisioning_ref, service.product_name, service.domain, service.username, service.url, service.panel_url, service.server_ip, service.nameservers' },
   { name: 'service-termination-failed-admin', type: 'string', default: '', description: 'Отправляется сотрудникам, когда не удалось завершить услугу. Плейсхолдеры: service.id, reason' },
   { name: 'trial-ending', type: 'string', default: '', description: 'Отправляется клиенту перед окончанием пробного периода в каждый день напоминания продукта. Плейсхолдеры: trial.service_id, trial.product_name, trial.end_date, trial.service_url, days_left' },
   { name: 'trial-converted', type: 'string', default: '', description: 'Отправляется клиенту, когда пробный период переведён на платную услугу и выставлен счёт. Плейсхолдеры: trial.service_id, trial.product_name, trial.end_date, trial.service_url, payment_due_date' },

@@ -1,4 +1,5 @@
 using Innovayse.Hostpanel.Application.Auth.Commands.ClaimSetup;
+using Innovayse.Hostpanel.Application.Auth.Commands.RecordSignIn;
 using Innovayse.Hostpanel.Application.Auth.Commands.ResendVerification;
 using Innovayse.Hostpanel.Application.Auth.Common;
 using Innovayse.Hostpanel.Application.Auth.Queries.GetAuthMode;
@@ -156,6 +157,23 @@ public sealed class AuthController : BaseApiController
     public async Task<IActionResult> MeAsync(CancellationToken ct)
     {
         var outcome = await _bus.InvokeAsync<Result<MyAccountDto>>(new GetMyAccountQuery(), ct);
+        return HandleResult(outcome);
+    }
+
+    /// <summary>
+    /// Records that the caller has just signed in through the sign-on provider. Sent once by a front end that runs the code
+    /// exchange itself; the API's own browser sign-in records it without this route. Does nothing where this product owns
+    /// its accounts.
+    /// </summary>
+    /// <param name="ct">Cancellation token.</param>
+    /// <returns>204 once recorded; 401 without a session; 429 when the rate limit is hit.</returns>
+    [HttpPost("sign-ins")]
+    [Authorize(Policy = Policies.Member)]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
+    [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status401Unauthorized)]
+    public async Task<IActionResult> RecordSignInAsync(CancellationToken ct)
+    {
+        var outcome = await _bus.InvokeAsync<Result>(new RecordSignInCommand(), ct);
         return HandleResult(outcome);
     }
 

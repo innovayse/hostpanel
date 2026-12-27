@@ -155,6 +155,7 @@ await useAsyncData('client-account', () => Promise.all([
   catalog.loadCountries(),
   account.loadGatewayMethods(),
   account.loadUsers(),
+  account.loadInvitations(),
   account.loadContacts(),
   account.loadEmails()
 ]))

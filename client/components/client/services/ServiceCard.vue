@@ -28,8 +28,8 @@
 
     <UiStack direction="row" justify="between" align="center" gap="xs" wrap class="mt-auto border-t border-dashed border-rd-line pt-3">
       <UiText :as="UiTextTag.Span" size="xs" tone="subtle">
-        {{ $t(service.endsAtPeriodEnd ? 'client.services.endsOn' : 'client.services.nextDue') }}
-        <UiText :as="UiTextTag.Span" size="inherit" tone="muted" weight="medium" class="tabular-nums">{{ formatDate(service.endsAtPeriodEnd ? (service.endsAt ?? service.nextRenewalAt) : service.nextRenewalAt) }}</UiText>
+        {{ $t(RENEWAL_LABEL_KEYS[renewal.kind]) }}
+        <UiText :as="UiTextTag.Span" size="inherit" tone="muted" weight="medium" class="tabular-nums">{{ formatDate(renewal.date) }}</UiText>
       </UiText>
       <UiText :as="UiTextTag.Span" size="xs" tone="subtle">
         {{ $t('client.services.amount') }}
@@ -61,6 +61,7 @@ import { formatDate } from '~/utils/formatDate'
 import { serviceAwaitsSetup } from '~/utils/serviceSetup'
 import { hasUsageLimit } from '~/utils/serviceUsage'
 import { UiTextTag, UiTone } from '~/utils/ui/enums'
+import { ServiceRenewalKind, serviceRenewal } from '~/utils/serviceRenewal'
 import { FOCUS_RING } from '~/utils/ui/tones'
 
 /** Props of ServiceCard. */
@@ -124,4 +125,14 @@ const cardClasses = computed(() => [
   FOCUS_RING,
   awaitsSetup.value ? 'border-rd-info/30 hover:border-rd-info/50' : 'border-rd-line hover:border-rd-line-strong',
 ].join(' '))
+
+/** The label of the billing date, by what the date means. */
+const RENEWAL_LABEL_KEYS: Readonly<Record<ServiceRenewalKind, string>> = {
+  [ServiceRenewalKind.Renews]: 'client.services.nextDue',
+  [ServiceRenewalKind.Ends]: 'client.services.endsOn',
+  [ServiceRenewalKind.Ended]: 'client.services.endedOn',
+}
+
+/** The billing date of the service and what it means. */
+const renewal = computed(() => serviceRenewal(props.service))
 </script>

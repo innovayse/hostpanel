@@ -106,8 +106,8 @@ const chips = chipsOf(() => [
 /** Longest reason shown in the table before it is cut with an ellipsis. */
 const REASON_MAX_LENGTH = 60
 
-/** ID of the request awaiting delete confirmation, null when nothing is staged. */
-const deleteTarget = ref<number | null>(null)
+/** The request awaiting delete confirmation, null when nothing is staged. */
+const deleteTarget = ref<CancellationRequestItem | null>(null)
 
 /** True while the staged request is being deleted. */
 const deleting = ref(false)
@@ -150,10 +150,10 @@ const shorten = (text: string): string =>
  * Stages a cancellation request for deletion. Only opens the prompt; {@link handleDelete} does the
  * work, so the question is asked by the app's own dialog rather than the browser's.
  *
- * @param id - The cancellation request ID to delete.
+ * @param item - The cancellation request to delete.
  */
-const confirmDelete = (id: number): void => {
-  deleteTarget.value = id
+const confirmDelete = (item: CancellationRequestItem): void => {
+  deleteTarget.value = item
 }
 
 /**
@@ -162,8 +162,8 @@ const confirmDelete = (id: number): void => {
  * @returns Promise that resolves when the delete attempt has finished and the list has been refreshed.
  */
 const handleDelete = async (): Promise<void> => {
-  const id = deleteTarget.value
-  if (id === null) {
+  const id = deleteTarget.value?.id
+  if (id === undefined) {
     return
   }
   deleting.value = true
@@ -186,14 +186,26 @@ const dismissDelete = (): void => {
 }
 
 /**
- * The row actions of a cancellation request: one, delete it (confirmed first).
+ * What deleting a request means: an open one is withdrawn, so its service goes on; one already handled or withdrawn
+ * only leaves the list, and the service is not touched.
+ *
+ * @param item - The request.
+ * @returns The action's name and the sentence of its confirmation.
+ */
+const deletionWords = (item: CancellationRequestItem): { action: string, message: string } =>
+  item.status === CancellationStatus.Open
+    ? { action: t('clients.cancellationRequests.withdrawCancellation'), message: t('clients.cancellationRequests.areYouSureYouWant') }
+    : { action: t('clients.cancellationRequests.deleteRecord'), message: t('clients.cancellationRequests.deleteRecordMessage') }
+
+/**
+ * The row actions of a cancellation request: one, withdraw it or delete its record (confirmed first).
  *
  * @param item - The row.
  * @returns The action list passed to UiRowActions.
  */
 const cancellationActions = (item: CancellationRequestItem): UiMenuAction[] => [
   {
-    label: t('clients.cancellationRequests.withdrawCancellation'),
+    label: deletionWords(item).action,
     icon: Icon.Trash,
     testid: `cancellations-delete-${item.id}`,
     /**
@@ -202,7 +214,7 @@ const cancellationActions = (item: CancellationRequestItem): UiMenuAction[] => [
      * @returns Nothing.
      */
     onSelect: (): void => {
-      confirmDelete(item.id)
+      confirmDelete(item)
     },
     danger: true,
   },
@@ -327,9 +339,9 @@ const cancellationActions = (item: CancellationRequestItem): UiMenuAction[] => [
     <UiDialog
       v-if="deleteTarget !== null"
       :variant="UiDialogVariant.Confirm"
-      :title="t('clients.cancellationRequests.deleteCancellationRequest')"
-      :message="t('clients.cancellationRequests.areYouSureYouWant')"
-      :confirm-label="t('clients.cancellationRequests.withdrawCancellation')"
+      :title="deletionWords(deleteTarget).action"
+      :message="deletionWords(deleteTarget).message"
+      :confirm-label="deletionWords(deleteTarget).action"
       :loading="deleting"
       :tone="UiTone.Danger"
       data-testid="cancellations-delete-dialog"

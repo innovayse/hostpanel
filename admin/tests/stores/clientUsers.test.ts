@@ -27,6 +27,27 @@ describe('clientUsersStore', () => {
     expect(store.loading).toBe(false)
   })
 
+  it('fetchInvitations returns the list, null with its own sentence on refusal', async () => {
+    const store = useClientUsersStore()
+    stubFetch(json([{ id: 4 }]))
+    expect(await store.fetchInvitations('7')).toEqual([{ id: 4 }])
+
+    stubFetch(problem('Forbidden.', 403))
+    expect(await store.fetchInvitations('7')).toBeNull()
+    expect(store.invitationsError).toBe('Forbidden.')
+    expect(store.error).toBeNull()
+  })
+
+  it('resendInvitation and cancelInvitation report a refusal in error', async () => {
+    const store = useClientUsersStore()
+    stubFetch(json({}))
+    expect(await store.resendInvitation('7', 4)).toBe(true)
+
+    stubFetch(problem('Invitation not found.', 404))
+    expect(await store.cancelInvitation('7', 4)).toBe(false)
+    expect(store.error).toBe('Invitation not found.')
+  })
+
   it('searchUsers returns hits and is silent on failure', async () => {
     const store = useClientUsersStore()
     stubFetch(json({ items: [{ id: 'u1', email: 'a@b.c', firstName: 'A', lastName: 'B' }] }))

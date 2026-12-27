@@ -42,6 +42,7 @@ namespace Innovayse.Hostpanel.Application.Services.Common;
 /// cancellation request is open, the rule billing uses, so a screen shows the end date and offers no cancellation or plan change.
 /// </param>
 /// <param name="EndsAt">When the service ends: its next renewal date while <paramref name="EndsAtPeriodEnd"/> holds, otherwise <see langword="null"/>.</param>
+/// <param name="TerminatedAt">When the service ended; <see langword="null"/> while it has not. <paramref name="NextRenewalAt"/> keeps the last date of an ended service, so a screen shows this one instead.</param>
 public sealed record ClientServiceDto(
     int Id,
     int ProductId,
@@ -68,4 +69,5 @@ public sealed record ClientServiceDto(
     bool MayReinstall = false,
     ProductType ProductType = ProductType.Other,
     bool EndsAtPeriodEnd = false,
-    DateTimeOffset? EndsAt = null);
+    DateTimeOffset? EndsAt = null,
+    DateTimeOffset? TerminatedAt = null);

@@ -39,6 +39,18 @@ describe('useClientUsersApi', () => {
     expect(callOf(mock, 2)).toMatchObject({ url: '/api/clients/7/users/u1/permissions', method: 'PUT', body: { permissions: 5 } })
   })
 
+  it('lists, resends and cancels the invitations of the client', async () => {
+    const mock = stubFetch(new Response(null, { status: 204 }))
+    const api = useClientUsersApi()
+
+    await api.listInvitations('7')
+    await api.resendInvitation('7', 4)
+    await api.cancelInvitation('7', 4)
+    expect(callOf(mock, 0).url).toBe('/api/clients/7/users/invitations')
+    expect(callOf(mock, 1)).toMatchObject({ url: '/api/clients/7/users/invitations/4/resend', method: 'POST' })
+    expect(callOf(mock, 2)).toMatchObject({ url: '/api/clients/7/users/invitations/4', method: 'DELETE' })
+  })
+
   it('makeOwner POSTs and remove DELETEs', async () => {
     const mock = stubFetch(new Response(null, { status: 204 }))
     const api = useClientUsersApi()

@@ -718,6 +718,9 @@
   <data name="ClientStatusInvalid" xml:space="preserve">
     <value>Der Status muss einer der folgenden sein: Active, Inactive, Suspended, Closed.</value>
   </data>
+  <data name="ClientInvitationIdInvalid" xml:space="preserve">
+    <value>Die Einladungs-ID muss eine positive Zahl sein.</value>
+  </data>
   <data name="ClientInviteEmailInvalid" xml:space="preserve">
     <value>Eine gültige E-Mail-Adresse ist erforderlich.</value>
   </data>

@@ -1,5 +1,8 @@
 {
   "rdPlugins": {
+    "previewFullscreen": "Pantalla completa",
+    "previewFullscreenExit": "Salir de pantalla completa",
+    "chatIdeas": "Ideas",
     "chatThinking": "Trabajando en ello…",
     "previewTablet": "Tableta",
     "previewEmptyHint": "En cuanto el sitio esté creado, aparecerá aquí.",

@@ -128,9 +128,10 @@ public sealed class GetInvoicePdfHandler
             bankTransfer = settings is { IsEnabled: true, HasPayerDetails: true } ? settings.ToDetails(invoice) : null;
         }
 
-        var gatewayNames = invoice.PaymentMethod is null
+        var paymentMethod = invoice.DisplayedPaymentMethod;
+        var gatewayNames = paymentMethod is null
             ? new Dictionary<string, string>()
-            : await _gatewayNames.NameAsync([invoice.PaymentMethod], ct);
+            : await _gatewayNames.NameAsync([paymentMethod], ct);
 
         var model = new InvoicePdfModel(
             InvoiceId: invoice.Id,
@@ -148,7 +149,7 @@ public sealed class GetInvoicePdfHandler
             Total: invoice.Total,
             AmountPaid: invoice.AmountPaid,
             AmountDue: invoice.AmountDue,
-            PaymentMethod: invoice.PaymentMethod is null ? null : labels.PaymentMethodName(invoice.PaymentMethod, gatewayNames),
+            PaymentMethod: paymentMethod is null ? null : labels.PaymentMethodName(paymentMethod, gatewayNames),
             // A currency with no row still prints, with its code after each amount so the reader
             // can tell which currency the figures are in.
             Money: money ?? new InvoicePdfMoneyFormat(string.Empty, " " + invoice.Currency, FallbackDecimals, invoice.Currency),

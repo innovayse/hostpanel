@@ -19,35 +19,69 @@ public sealed class SsoIdentityProvider : IIdentityProvider
     /// <summary>The sign-on provider's service API, where every person lookup goes.</summary>
     private readonly SsoServiceClient _sso;
 
+    /// <summary>When each person last signed in to this product, which the provider does not know.</summary>
+    private readonly ISignOnHistory _history;
+
     /// <summary>Initializes a new instance of the <see cref="SsoIdentityProvider"/> class.</summary>
     /// <param name="sso">The sign-on provider's service API, where every person lookup goes.</param>
-    public SsoIdentityProvider(SsoServiceClient sso)
+    /// <param name="history">When each person last signed in to this product.</param>
+    public SsoIdentityProvider(SsoServiceClient sso, ISignOnHistory history)
     {
         _sso = sso;
+        _history = history;
     }
 
     /// <inheritdoc/>
     public async Task<IdentityAccount?> FindBySubjectAsync(string subject, CancellationToken ct) =>
-        Map(await _sso.GetByIdAsync(subject, ct));
+        await WithLastSignInAsync(Map(await _sso.GetByIdAsync(subject, ct)), ct);
 
     /// <inheritdoc/>
     public async Task<IdentityAccount?> FindByEmailAsync(string email, CancellationToken ct) =>
-        Map(await _sso.GetByEmailAsync(email, ct));
+        await WithLastSignInAsync(Map(await _sso.GetByEmailAsync(email, ct)), ct);
 
     /// <inheritdoc/>
     public async Task<IReadOnlyDictionary<string, IdentityAccount>> GetAccountsBySubjectsAsync(
         IEnumerable<string> subjects, CancellationToken ct)
     {
         var accounts = await _sso.GetBatchAsync(subjects.Distinct().ToList(), ct);
-        return accounts.ToDictionary(kv => kv.Key, kv => Map(kv.Value)!);
+        var signIns = await _history.GetLastSignInsAsync(accounts.Keys.ToList(), ct);
+        return accounts.ToDictionary(
+            kv => kv.Key, kv => Map(kv.Value)! with { LastLoginAt = LastSignInOf(signIns, kv.Key) });
     }
 
     /// <inheritdoc/>
     public async Task<PaginatedList<IdentityAccount>> ListAsync(IdentityAccountListQuery query, CancellationToken ct)
     {
         var page = await _sso.ListAsync(query, ct);
+        var accounts = page.Items.Select(a => Map(a)!).ToList();
+        var signIns = await _history.GetLastSignInsAsync(accounts.Select(a => a.Subject).ToList(), ct);
         return new PaginatedList<IdentityAccount>(
-            page.Items.Select(a => Map(a)!).ToList(), page.TotalCount, page.PageNumber, page.PageSize);
+            accounts.Select(a => a with { LastLoginAt = LastSignInOf(signIns, a.Subject) }).ToList(),
+            page.TotalCount,
+            page.PageNumber,
+            page.PageSize);
+    }
+
+    /// <summary>Reads one person's entry of the looked-up sign-ins.</summary>
+    /// <param name="signIns">The recorded sign-ins by subject.</param>
+    /// <param name="subject">The person asked about.</param>
+    /// <returns>The last sign-in, or null when none is recorded.</returns>
+    private static DateTimeOffset? LastSignInOf(IReadOnlyDictionary<string, DateTimeOffset> signIns, string subject) =>
+        signIns.TryGetValue(subject, out var moment) ? moment : null;
+
+    /// <summary>Adds the recorded last sign-in to one account.</summary>
+    /// <param name="account">The account the provider answered with, or null when it knows none.</param>
+    /// <param name="ct">Cancellation token.</param>
+    /// <returns>The account with its last sign-in, or null when <paramref name="account"/> is null.</returns>
+    private async Task<IdentityAccount?> WithLastSignInAsync(IdentityAccount? account, CancellationToken ct)
+    {
+        if (account is null)
+        {
+            return null;
+        }
+
+        var signIns = await _history.GetLastSignInsAsync([account.Subject], ct);
+        return account with { LastLoginAt = LastSignInOf(signIns, account.Subject) };
     }
 
     // Language is left at its default null on purpose. Where the sign-on provider owns the person it

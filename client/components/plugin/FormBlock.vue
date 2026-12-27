@@ -1,6 +1,6 @@
 <template>
-  <UiCard tone="bare" padding="none" class="plugin-form rd-card overflow-hidden p-4 sm:p-8" data-testid="plugin-form">
-    <UiHeading v-if="block.title" :level="3" size="bare" class="mb-6 font-display text-lg font-semibold tracking-tight text-rd-text" data-testid="plugin-form-heading">{{ block.title }}</UiHeading>
+  <UiCard tone="bare" padding="none" :class="['plugin-form rd-card overflow-hidden p-4', inPane ? '' : 'sm:p-8']" data-testid="plugin-form">
+    <UiHeading v-if="block.title" :level="3" size="bare" :class="['font-display font-semibold tracking-tight text-rd-text', inPane ? 'mb-3 text-base' : 'mb-6 text-lg']" data-testid="plugin-form-heading">{{ block.title }}</UiHeading>
     <UiForm :error="failed ? message : undefined" :success="failed ? undefined : message || undefined" @submit="start">
       <UiBlock :class="['plugin-form-fields grid gap-x-6 gap-y-5', paired ? 'sm:grid-cols-2' : '']">
         <template v-for="field in block.fields" :key="field.key">
@@ -85,7 +85,7 @@
  * submit button lifts under the pointer. Motion is off for readers who ask for less.
  */
 import { usePluginRepeatedCall } from '~/composables/usePluginRepeatedCall'
-import { usePluginFollowUp, usePluginView } from '~/composables/usePluginView'
+import { usePluginFollowUp, usePluginPane, usePluginView } from '~/composables/usePluginView'
 import type { PluginFormBlock, PluginFormField } from '~/types/pluginblock'
 import type { PluginCallResult } from '~/types/plugincallresult'
 import { PluginFieldType } from '~/types/pluginfieldtype'
@@ -108,6 +108,9 @@ interface FieldOption {
 
 /** The props. */
 const props = defineProps<Props>()
+
+/** Whether the form sits in a split pane, too narrow for the wide form spacing. */
+const inPane = usePluginPane()
 
 /** The view's context: values and refresh. */
 const context = usePluginView()

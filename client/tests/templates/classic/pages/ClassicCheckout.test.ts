@@ -185,7 +185,7 @@ describe('ClassicCheckout', () => {
 
       const box = wrapper.find('[data-testid="checkout-save-for-renewals"]')
       expect(box.exists()).toBe(true)
-      expect(box.attributes('aria-checked')).toBe('false')
+      expect((wrapper.find('[data-testid="checkout-save-for-renewals-input"]').element as HTMLInputElement).checked).toBe(false)
       expect(wrapper.text()).toContain('checkout.saveForRenewalsAgreement')
     })
 

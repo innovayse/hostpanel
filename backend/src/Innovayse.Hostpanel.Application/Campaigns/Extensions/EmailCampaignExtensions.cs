@@ -1,4 +1,5 @@
 using Innovayse.Hostpanel.Application.Campaigns.Common;
+using Innovayse.Hostpanel.Application.Common.Interfaces;
 using Innovayse.Hostpanel.Domain.Campaigns;
 using Innovayse.Hostpanel.Domain.Campaigns.Enums;
 using Microsoft.EntityFrameworkCore;
@@ -8,6 +9,19 @@ namespace Innovayse.Hostpanel.Application.Campaigns.Extensions;
 /// <summary>Mapping and counting helpers for the <see cref="EmailCampaign"/> aggregate, shared by its use cases.</summary>
 public static class EmailCampaignExtensions
 {
+    /// <summary>Whether a campaign filters on the last sign-in where this deployment cannot know it: a sign-on provider owns the accounts.</summary>
+    /// <param name="campaign">The campaign with its segments.</param>
+    /// <param name="authMode">Tells whether this deployment owns its accounts.</param>
+    /// <returns>True when sending it would read an unknown sign-in as "not signed in" and widen the audience.</returns>
+    public static bool NeedsUnavailableSignIn(this EmailCampaign campaign, IAuthModeProvider authMode)
+    {
+        ArgumentNullException.ThrowIfNull(campaign);
+        ArgumentNullException.ThrowIfNull(authMode);
+
+        return !authMode.IsLocalMode
+            && campaign.Segments.Any(segment => segment.FilterType == CampaignFilterType.NotSignedInForDays);
+    }
+
     /// <summary>Maps a campaign, its segments and its delivery stats to the admin DTO.</summary>
     /// <param name="campaign">The campaign to map, with its segments loaded.</param>
     /// <param name="stats">How the campaign's delivery stands.</param>

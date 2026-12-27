@@ -602,6 +602,7 @@
   <data name="CAMPAIGN_NOT_DRAFT" xml:space="preserve"><value>Nur eine Kampagne im Entwurf kann bearbeitet, geplant oder gelöscht werden.</value></data>
   <data name="CAMPAIGN_NOT_SCHEDULED" xml:space="preserve"><value>Diese Kampagne ist nicht geplant, daher kann ihre Planung nicht abgebrochen werden und sie kann den Versand nicht starten. Planen Sie die Kampagne zuerst oder prüfen Sie ihren aktuellen Status.</value></data>
   <data name="CAMPAIGN_NOT_SENDING" xml:space="preserve"><value>Diese Kampagne wird nicht gesendet, daher kann sie keine Empfänger erhalten und nicht als beendet markiert werden. Prüfen Sie den aktuellen Status der Kampagne.</value></data>
+  <data name="CAMPAIGN_SIGN_IN_UNAVAILABLE" xml:space="preserve"><value>Diese Kampagne filtert nach der letzten Anmeldung. Diese ist nicht bekannt, solange der Single-Sign-on-Dienst die Konten verwaltet, daher kann der Versand nicht starten. Brechen Sie die Planung ab und entfernen Sie dieses Segment.</value></data>
   <data name="CAMPAIGN_NO_SEGMENT" xml:space="preserve"><value>Fügen Sie mindestens ein Empfängersegment hinzu, bevor Sie die Kampagne planen.</value></data>
   <data name="CAMPAIGN_SCHEDULE_IN_PAST" xml:space="preserve"><value>Wählen Sie einen Sendezeitpunkt in der Zukunft.</value></data>
   <data name="CAMPAIGN_SEGMENT_VALUE_INVALID" xml:space="preserve"><value>Der Wert eines Empfängersegments fehlt, wurde für einen Filter ohne Wert angegeben oder passt nicht zu seinem Filter. Korrigieren Sie den Segmentwert und speichern Sie erneut.</value></data>

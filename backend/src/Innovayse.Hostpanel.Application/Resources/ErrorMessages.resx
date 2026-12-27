@@ -1632,6 +1632,7 @@
   <data name="CAMPAIGN_NOT_SENDING" xml:space="preserve">
     <value>This campaign is not being sent, so it cannot receive recipients or be marked as finished. Check the current status of the campaign.</value>
   </data>
+  <data name="CAMPAIGN_SIGN_IN_UNAVAILABLE" xml:space="preserve"><value>This campaign filters on the last sign-in, which is not known while the sign-on service manages the accounts, so it cannot start sending. Cancel its schedule and remove that segment.</value></data>
   <data name="CAMPAIGN_NO_SEGMENT" xml:space="preserve">
     <value>Add at least one recipient segment before scheduling the campaign.</value>
   </data>

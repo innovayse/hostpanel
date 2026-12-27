@@ -21,10 +21,10 @@ namespace Innovayse.Hostpanel.Application.Common;
 /// account lives, and this product only shows it.
 /// </param>
 /// <param name="LastLoginAt">
-/// When this person last signed in to this product, or null if the provider does not
-/// track it. A local deployment tracks it directly; the sign-on provider tracks sign-ins to itself,
-/// not to any one product it serves, so a provider-backed provider leaves this null rather
-/// than answering a question about a different thing.
+/// When this person last signed in to this product, or null when no sign-in is known. A local deployment tracks it on the
+/// account row, so null means never. A provider-backed one answers from the sign-ins this product recorded itself (the
+/// provider tracks sign-ins to itself, not to any one product it serves), so null there means unknown: the person may
+/// have signed in before recording began.
 /// </param>
 /// <param name="Language">
 /// The UI language this person chose, or null where the provider holds none.

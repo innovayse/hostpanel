@@ -32,7 +32,7 @@ export const invoiceFixture = (overrides: Partial<InvoiceDetail> = {}): InvoiceD
   isCreditTopUp: false,
   reverseCharge: false,
   clientVatNumber: null,
-  payment: { method: 'Example Gateway', gatewayTransactionId: null },
+  payment: { method: 'Example Gateway', recordedMethod: 'Example Gateway', gatewayTransactionId: null },
   notes: null,
   items: [{ id: 11, description: 'Managed hosting', unitPrice: 100, quantity: 1, amount: 100, sku: null, taxRate: 0, taxAmount: 0 }],
   transactions: [

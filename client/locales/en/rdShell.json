@@ -65,6 +65,8 @@
         "noUsage": "No usage reported yet"
       },
       "renews": "Renews {date}",
+      "ends": "Ends {date}",
+      "ended": "Ended {date}",
       "perCycle": "per cycle",
       "credit": {
         "title": "Balance",

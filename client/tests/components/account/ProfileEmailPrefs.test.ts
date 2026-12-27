@@ -10,15 +10,15 @@ describe('ProfileEmailPrefs', () => {
   it('renders one checkbox per category', () => {
     const wrapper = mountAccount(ProfileEmailPrefs, { props: { modelValue: decodeEmailPrefs(undefined) } })
 
-    expect(wrapper.findAll('[role="checkbox"]')).toHaveLength(6)
+    expect(wrapper.findAll('input[type="checkbox"]')).toHaveLength(6)
   })
 
   it('shows the state of each flag', () => {
     const flags = { ...decodeEmailPrefs(undefined), invoice: false }
     const wrapper = mountAccount(ProfileEmailPrefs, { props: { modelValue: flags } })
 
-    expect(wrapper.find('[data-testid="account-pref-invoice"]').attributes('aria-checked')).toBe('false')
-    expect(wrapper.find('[data-testid="account-pref-general"]').attributes('aria-checked')).toBe('true')
+    expect((wrapper.find('[data-testid="account-pref-invoice-input"]').element as HTMLInputElement).checked).toBe(false)
+    expect((wrapper.find('[data-testid="account-pref-general-input"]').element as HTMLInputElement).checked).toBe(true)
   })
 
   it('emits the full flag set with the clicked category flipped', async () => {

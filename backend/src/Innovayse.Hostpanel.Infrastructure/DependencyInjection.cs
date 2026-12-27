@@ -344,6 +344,8 @@ public static class DependencyInjection
         // block above because it does not depend on Identity being registered at all:
         // which is the point, since single sign-on mode will stop registering it.
         services.AddScoped<ISubjectRoleStore, SubjectRoleStore>();
+        // Registered in both modes: the sign-in handlers that write it are built in both.
+        services.AddScoped<ISignOnHistory, SignOnHistory>();
         services.AddScoped<IActivityReadStore, ActivityReadStore>();
 
         // The client portal keeps its sign-in sessions in Redis; a back-channel logout ends them too.

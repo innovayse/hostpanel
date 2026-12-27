@@ -20,7 +20,7 @@ describe('PluginSplitBlock', () => {
 
     const split = wrapper.get('[data-testid="plugin-split"]')
     expect(split.classes()).toContain('grid-cols-1')
-    expect(split.classes()).toContain('md:grid-cols-[minmax(340px,420px)_minmax(0,1fr)]')
+    expect(split.classes()).toContain('lg:grid-cols-[minmax(340px,420px)_minmax(0,1fr)]')
     expect(wrapper.get('[data-testid="plugin-split-pane-0"]').text()).toBe('Left')
     expect(wrapper.get('[data-testid="plugin-split-pane-1"]').text()).toBe('Right')
   })

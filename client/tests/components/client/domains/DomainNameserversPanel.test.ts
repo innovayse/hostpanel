@@ -82,7 +82,7 @@ describe('DomainNameserversPanel', () => {
     expect(field(wrapper, 1)).toBe('ns1.example.net')
     expect(field(wrapper, 2)).toBe('ns2.example.net')
     expect(stub.requests).toHaveLength(0)
-    expect(wrapper.find('[data-testid="domain-ns-custom"]').attributes('aria-checked')).toBe('true')
+    expect((wrapper.find('[data-testid="domain-ns-custom-input"]').element as HTMLInputElement).checked).toBe(true)
     // Five nameserver fields; the two radios are inputs too but not fields.
     expect(wrapper.findAll('input:not([type="radio"])')).toHaveLength(5)
   })
@@ -90,7 +90,7 @@ describe('DomainNameserversPanel', () => {
   it('selects the defaults and locks the fields when the domain has no nameservers', () => {
     const wrapper = mountPanel([])
 
-    expect(wrapper.find('[data-testid="domain-ns-default"]').attributes('aria-checked')).toBe('true')
+    expect((wrapper.find('[data-testid="domain-ns-default-input"]').element as HTMLInputElement).checked).toBe(true)
     expect(wrapper.find('[data-testid="domain-ns-1"]').attributes('disabled')).toBeDefined()
   })
 

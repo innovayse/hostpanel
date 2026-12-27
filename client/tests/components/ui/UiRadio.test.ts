@@ -11,14 +11,14 @@ describe('UiRadio', () => {
     const selected = mountWithKit(UiRadio, { props: { name: 'plan', value: 'pro', modelValue: 'pro' } })
     const other = mountWithKit(UiRadio, { props: { name: 'plan', value: 'free', modelValue: 'pro' } })
 
-    expect(selected.find('[role="radio"]').attributes('aria-checked')).toBe('true')
-    expect(other.find('[role="radio"]').attributes('aria-checked')).toBe('false')
+    expect((selected.find('input').element as HTMLInputElement).checked).toBe(true)
+    expect((other.find('input').element as HTMLInputElement).checked).toBe(false)
   })
 
   it('emits its value when the circle is clicked', async () => {
     const wrapper = mountWithKit(UiRadio, { props: { name: 'plan', value: 'pro' } })
 
-    await wrapper.find('[role="radio"]').trigger('click')
+    await wrapper.find('.ui-radio').trigger('click')
 
     expect(wrapper.emitted('update:modelValue')?.[0]).toEqual(['pro'])
   })
@@ -34,7 +34,7 @@ describe('UiRadio', () => {
   it('does not emit when disabled', async () => {
     const wrapper = mountWithKit(UiRadio, { props: { name: 'plan', value: 'pro', label: 'Pro', disabled: true } })
 
-    await wrapper.find('[role="radio"]').trigger('click')
+    await wrapper.find('.ui-radio').trigger('click')
     await wrapper.find('label').trigger('click')
 
     expect(wrapper.emitted('update:modelValue')).toBeUndefined()
@@ -45,7 +45,7 @@ describe('UiRadio', () => {
 
     expect(wrapper.find('input[type="radio"]').attributes('name')).toBe('plan')
     expect(wrapper.text()).toContain('Best value')
-    expect(wrapper.find('[role="radio"]').attributes('data-testid')).toBe('plan-pro')
+    expect(wrapper.find('.ui-radio').attributes('data-testid')).toBe('plan-pro')
   })
 
   it('tags the native input derived from the testid, and leaves it untagged without one', () => {
@@ -54,5 +54,15 @@ describe('UiRadio', () => {
 
     expect(tagged.find('input').attributes('data-testid')).toBe('plan-pro-input')
     expect(plain.find('input').attributes('data-testid')).toBeUndefined()
+  })
+
+  it('exposes one control per option: the native input, with the drawing hidden from assistive technology', () => {
+    const wrapper = mountWithKit(UiRadio, { props: { name: 'plan', value: 'pro', label: 'Pro' } })
+
+    expect(wrapper.find('button').exists()).toBe(false)
+    expect(wrapper.find('[role="radio"]').exists()).toBe(false)
+    expect(wrapper.findAll('input')).toHaveLength(1)
+    expect(wrapper.find('.ui-radio').attributes('aria-hidden')).toBe('true')
+    expect(wrapper.find('label').attributes('for')).toBe(wrapper.find('input').attributes('id'))
   })
 })

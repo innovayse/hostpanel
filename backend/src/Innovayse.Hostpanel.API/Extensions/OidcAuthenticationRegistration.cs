@@ -155,6 +155,12 @@ public static class OidcAuthenticationRegistration
                             ctx.Principal.FindFirst(JwtClaims.Sub)?.Value,
                             ctx.Principal.FindFirst(JwtClaims.Email)?.Value,
                             ctx.HttpContext.RequestAborted);
+
+                        // This event runs once per browser sign-in (later requests carry the cookie), so it is where the
+                        // product records its own last sign-in: the provider only knows about sign-ins to itself.
+                        await ctx.HttpContext.RequestServices
+                            .GetRequiredService<Application.Auth.Common.SignOnSignInRecorder>()
+                            .RecordBestEffortAsync(ctx.Principal.FindFirst(JwtClaims.Sub)?.Value, ctx.HttpContext.RequestAborted);
                     },
                     OnRemoteFailure = ctx =>
                     {

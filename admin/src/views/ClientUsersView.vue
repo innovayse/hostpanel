@@ -9,12 +9,15 @@
 import { ref, computed, onMounted, onBeforeUnmount } from 'vue'
 import { useRoute } from 'vue-router'
 import { useI18n } from 'vue-i18n'
+import { useAuthStore } from '@/stores/auth'
 import { useUsersStore } from '@/stores/clientAccounts'
 import { useClientUsersStore } from '@/stores/clientUsers'
+import { AuthMode } from '@/types/auth'
 import { ClientPermission, PERMISSION_LABELS } from '@/types/clientuser'
 import type { ClientUserItem, UserSearchHit } from '@/types/clientuser'
 import type { UserDetail } from '@/types/useraccount'
 import { formatDate as sharedFormatDate, initialsOf } from '@/lib/format'
+import ClientPendingInvitations from '@/components/clients/ClientPendingInvitations.vue'
 import ClientUserPicker from '@/components/clients/ClientUserPicker.vue'
 import UserFormModal from '@/components/clients/UserFormModal.vue'
 import UiAlert from '@/components/ui/UiAlert.vue'
@@ -62,6 +65,9 @@ const AddUserMode = {
   Invite: 'invite',
 } as const
 
+/** Auth store, which says whether this deployment records every sign-in itself. */
+const auth = useAuthStore()
+
 /** Current route, source of the client id. */
 const route = useRoute()
 
@@ -94,6 +100,9 @@ const successMessage = ref<string | null>(null)
 
 /** Timer that clears the success message. */
 let successTimer: ReturnType<typeof setTimeout> | undefined
+
+/** The pending-invitations block, told to read again after an invitation is sent. */
+const pendingInvitations = ref<InstanceType<typeof ClientPendingInvitations> | null>(null)
 
 /** Whether the "Add User" section is visible. */
 const showAddUser = ref(false)
@@ -177,12 +186,14 @@ const fetchUsers = async (): Promise<void> => {
 }
 
 /**
- * Formats an ISO date string for display, using the "never" caption as fallback.
+ * Formats an ISO date string for display. Without a date it says "never" where the product records every sign-in
+ * itself; under single sign-on a missing time only means none was recorded, so it says "unknown".
  *
  * @param iso - ISO 8601 date string or null.
- * @returns Formatted date string or the "never" caption if null/invalid.
+ * @returns Formatted date string, or the fallback caption if null/invalid.
  */
-const formatDate = (iso: string | null): string => sharedFormatDate(iso, t('clients.clientUsers.never'))
+const formatDate = (iso: string | null): string =>
+  sharedFormatDate(iso, t(auth.mode === AuthMode.Sso ? 'clients.clientUsers.unknown' : 'clients.clientUsers.never'))
 
 /**
  * Returns initials from first and last name.
@@ -255,6 +266,7 @@ const handleSendInvite = async (): Promise<void> => {
     newUserPermissions.value = ClientPermission.All
     showAddUser.value = false
     await fetchUsers()
+    await pendingInvitations.value?.reload()
   }
 }
 
@@ -596,6 +608,8 @@ const clientUserActions = (u: ClientUserItem): UiMenuAction[] => {
           </UiTableRow>
         </UiTableBody>
       </UiDataTable>
+
+      <ClientPendingInvitations ref="pendingInvitations" :client-id="clientId" @notice="flashSuccess" />
     </template>
 
     <Teleport to="body">

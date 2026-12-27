@@ -65,6 +65,8 @@
         "noUsage": "Aucune donnée d’utilisation pour l’instant"
       },
       "renews": "Renouvellement le {date}",
+      "ends": "Se termine le {date}",
+      "ended": "Terminé le {date}",
       "perCycle": "par période",
       "credit": {
         "title": "Solde",

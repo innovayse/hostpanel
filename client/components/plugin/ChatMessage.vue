@@ -22,7 +22,7 @@
     </UiStack>
     <UiStack :gap="UiGap.Xs" class="min-w-0">
       <UiMessageBubble v-if="hasBody">
-        <UiStack v-if="message.text !== '' || message.links.length" :gap="UiGap.Xs" class="text-sm text-rd-text" :data-testid="`plugin-chat-${message.role}`">
+        <UiStack v-if="message.text !== '' || message.links.length" :gap="UiGap.Xs" class="text-rd-text" :data-testid="`plugin-chat-${message.role}`">
           <UiMarkdownText
             v-if="message.text !== ''"
             :text="message.text"

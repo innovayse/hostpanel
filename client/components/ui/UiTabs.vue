@@ -1,7 +1,7 @@
 <template>
   <div class="w-full min-w-0 max-w-full">
     <div class="border-b border-rd-line">
-      <nav ref="tablist" class="no-scrollbar -mb-px flex snap-x snap-proximity gap-6 overflow-x-auto overscroll-x-contain sm:gap-8" :class="fadeClass" role="tablist" :aria-label="ariaLabel ?? $t('ui.tabs')">
+      <nav ref="tablist" class="no-scrollbar -mb-px flex snap-x snap-proximity overflow-x-auto overscroll-x-contain" :class="[dense ? 'gap-5' : 'gap-6 sm:gap-8', fadeClass]" role="tablist" :aria-label="ariaLabel ?? $t('ui.tabs')">
         <button
           v-for="tab in tabs"
           :key="tab.value"
@@ -55,11 +55,14 @@ interface Props {
   modelValue: string
   /** Accessible name of the tab list; defaults to the translated "Tabs". */
   ariaLabel?: string
+  /** Draws a lower bar with closer tabs, for a narrow pane or a toolbar. */
+  dense?: boolean
 }
 
 /** Props of the component with their defaults applied. */
 const props = withDefaults(defineProps<Props>(), {
   ariaLabel: undefined,
+  dense: false,
 })
 
 /** The scrolling tab list, watched for the sides that hide tabs and searched for the active tab. */
@@ -107,7 +110,8 @@ const selectTab = (value: string): void => {
  * @returns Active or idle classes.
  */
 const getTabClasses = (value: string): string => {
-  const base = 'ui-tab inline-flex shrink-0 snap-start items-center whitespace-nowrap border-b-2 py-4 px-1 text-sm font-medium transition-colors duration-200 ease-[var(--rd-ease)] rounded-t-[var(--rd-r-sm)] focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-rd-accent/40'
+  const base = 'ui-tab inline-flex shrink-0 snap-start items-center whitespace-nowrap border-b-2 px-1 text-sm font-medium transition-colors duration-200 ease-[var(--rd-ease)] rounded-t-[var(--rd-r-sm)] focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-rd-accent/40'
+    + (props.dense ? ' py-3 sm:py-2.5' : ' py-4')
   return props.modelValue === value
     ? `${base} ui-tab-active border-rd-accent text-rd-accent`
     : `${base} border-transparent text-rd-muted hover:border-rd-line-strong hover:text-rd-text`

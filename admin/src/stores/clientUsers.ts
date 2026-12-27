@@ -10,6 +10,7 @@ import { defineStore } from 'pinia'
 import { ref } from 'vue'
 import { useClientUsersApi } from '@/composables/apis/useClientUsersApi'
 import { runAction } from '@/lib/runAction'
+import type { ClientInvitationItem } from '@/types/clientinvitation'
 import type { ClientUserItem, UserSearchHit } from '@/types/clientuser'
 
 /** Number of suggestions the add-user search offers. */
@@ -24,6 +25,9 @@ export const useClientUsersStore = defineStore('clientUsers', () => {
 
   /** Per-field messages of the last refused action, keyed by camelCase field name. */
   const fieldErrors = ref<Record<string, string>>({})
+
+  /** Sentence for the last failed load of the pending invitations, null when none. */
+  const invitationsError = ref<string | null>(null)
 
   /** True while the user list is loading. */
   const loading = ref(false)
@@ -88,6 +92,38 @@ export const useClientUsersStore = defineStore('clientUsers', () => {
     mutate(() => api.invite(clientId, payload))
 
   /**
+   * Loads the invitations to a client that nobody has accepted yet. A refusal goes to `invitationsError`, apart from
+   * `error`, so the invitation block reports its own load.
+   *
+   * @param clientId - Client id.
+   * @returns The invitations, or null when refused.
+   */
+  const fetchInvitations = async (clientId: string): Promise<ClientInvitationItem[] | null> => {
+    const result = await runAction(invitationsError, () => api.listInvitations(clientId))
+    return result.ok ? result.value : null
+  }
+
+  /**
+   * Mails an invitation again with a new link.
+   *
+   * @param clientId - Client id.
+   * @param invitationId - Invitation id.
+   * @returns True when sent; false when refused (see `error`).
+   */
+  const resendInvitation = (clientId: string, invitationId: number): Promise<boolean> =>
+    mutate(() => api.resendInvitation(clientId, invitationId))
+
+  /**
+   * Withdraws an invitation.
+   *
+   * @param clientId - Client id.
+   * @param invitationId - Invitation id.
+   * @returns True when withdrawn; false when refused (see `error`).
+   */
+  const cancelInvitation = (clientId: string, invitationId: number): Promise<boolean> =>
+    mutate(() => api.cancelInvitation(clientId, invitationId))
+
+  /**
    * Replaces a non-owner user permissions on the client.
    *
    * @param clientId - Client id.
@@ -126,6 +162,10 @@ export const useClientUsersStore = defineStore('clientUsers', () => {
     searchUsers,
     addUser,
     inviteUser,
+    invitationsError,
+    fetchInvitations,
+    resendInvitation,
+    cancelInvitation,
     updatePermissions,
     makeOwner,
     removeUser,

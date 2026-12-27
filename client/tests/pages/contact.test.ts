@@ -53,7 +53,7 @@ const fillForm = async (wrapper: VueWrapper): Promise<void> => {
  * @param wrapper - The mounted page.
  */
 const tickConsent = async (wrapper: VueWrapper): Promise<void> => {
-  await wrapper.find('[data-testid="contact-consent"] button').trigger('click')
+  await wrapper.find('[data-testid="contact-consent"] .ui-check').trigger('click')
 }
 
 /**

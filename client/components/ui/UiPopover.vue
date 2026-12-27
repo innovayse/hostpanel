@@ -14,12 +14,14 @@
       />
       <Transition v-bind="isSheet ? SHEET_TRANSITION : {}">
         <div
-          v-if="modelValue"
+          v-if="modelValue || keepMounted"
+          v-show="modelValue"
           ref="panelEl"
           role="menu"
           data-testid="ui-popover-panel"
           :class="panelClasses"
           :style="isSheet ? undefined : panelStyle"
+          @keydown="onPanelKeydown"
           @pointerdown="drag.onPointerdown"
           @pointermove="drag.onPointermove"
           @pointerup="drag.onPointerup"
@@ -42,6 +44,10 @@
  * The trigger lives in the `trigger` slot and receives `open`, `toggle` and `close`; the default
  * slot is the panel body and receives `close`. The panel closes on Escape and on a click anywhere
  * outside the trigger and the panel.
+ *
+ * Since the panel sits at the end of the page and not after its trigger, a panel with menu rows takes the focus when it
+ * opens, on the checked row or the first one. The arrow keys, Home and End move between the rows, Tab closes the panel and
+ * goes on from the trigger, and closing returns the focus to the trigger when it was inside the panel.
  *
  * The panel is teleported to `<body>` and placed with fixed coordinates taken from the trigger, so a
  * container that scrolls or clips (a table row, a card with `overflow-hidden`) never cuts it off. It
@@ -74,6 +80,8 @@ interface Props {
   align?: `${UiMenuAlign}`
   /** Width utilities of the panel (`w-72`); placement belongs to the component. */
   panelClass?: string
+  /** Keeps the closed panel in the DOM, hidden, for content that must go on working while the panel is closed. */
+  keepMounted?: boolean
 }
 
 /** Props of the component with their defaults applied. */
@@ -81,6 +89,7 @@ const props = withDefaults(defineProps<Props>(), {
   modelValue: false,
   align: UiMenuAlign.End,
   panelClass: '',
+  keepMounted: false,
 })
 
 /** Events this component raises. */
@@ -141,11 +150,65 @@ const placePanel = (): void => {
   panelStyle.value = style
 }
 
-/** Measures and places the panel once it is in the DOM. */
+/** The rows of a menu the keyboard can reach. */
+const MENU_ROW_SELECTOR = '[role^="menuitem"]:not(:disabled)'
+
+/**
+ * The rows of the open panel; empty for a panel that holds something other than a menu.
+ *
+ * @returns The rows, in menu order.
+ */
+const menuRows = (): HTMLElement[] => [...panelEl.value?.querySelectorAll<HTMLElement>(MENU_ROW_SELECTOR) ?? []]
+
+/** Measures and places the panel once it is in the DOM, then moves the focus to its checked or first row. */
 const openPanel = async (): Promise<void> => {
   panelStyle.value = { visibility: 'hidden' }
   await nextTick()
   placePanel()
+  // A hidden element takes no focus: the placed panel is visible from the next render on.
+  await nextTick()
+  if (props.modelValue) {
+    const rows = menuRows()
+    const row = rows.find(candidate => candidate.getAttribute('aria-checked') === 'true') ?? rows[0]
+    row?.focus({ preventScroll: true })
+  }
+}
+
+/** Gives the focus back to the trigger when it is inside the panel, which is about to go. */
+const returnFocus = (): void => {
+  if (panelEl.value?.contains(document.activeElement)) {
+    rootEl.value?.querySelector<HTMLElement>('button, a[href]')?.focus({ preventScroll: true })
+  }
+}
+
+/** Where each key of a menu leads from the row at `at` among `count` rows; it goes round at both ends. */
+const ROW_MOVES: Readonly<Record<string, (at: number, count: number) => number>> = {
+  ArrowDown: (at, count) => (at + 1) % count,
+  ArrowUp: (at, count) => (at <= 0 ? count : at) - 1,
+  Home: () => 0,
+  End: (_at, count) => count - 1,
+}
+
+/**
+ * Moves between the rows of a menu, and leaves it on Tab: the browser then goes on from the trigger.
+ *
+ * @param event The key press inside the panel.
+ */
+const onPanelKeydown = (event: KeyboardEvent): void => {
+  const rows = menuRows()
+  if (!rows.length) {
+    return
+  }
+  if (event.key === 'Tab') {
+    returnFocus()
+    close()
+    return
+  }
+  const move = ROW_MOVES[event.key]
+  if (move) {
+    event.preventDefault()
+    rows[move(rows.findIndex(row => row === document.activeElement), rows.length)]?.focus()
+  }
 }
 
 /** Keeps the open panel on its trigger while the page scrolls or resizes; a bottom sheet stays where it is. */
@@ -179,6 +242,9 @@ watch(
   ([open]) => {
     if (open) {
       void openPanel()
+    } else {
+      // Before the panel is hidden, so a dialog opened by the chosen row finds the trigger to return to.
+      returnFocus()
     }
   },
 )

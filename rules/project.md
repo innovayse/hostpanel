@@ -823,6 +823,10 @@ docker/                              compose set (shared·dev·prod·platform), 
       panel's: a header's `compact`, `titleSource`, `subtitleSource` and any block kind in its `actions`; an action's
       `labelSource`; a table's `display: "cards"`; a tabs block's `actions`; a preview's `note` (an object of sentences by
       source id). A chat `result` event may carry `details` (lines behind a switch), and an action `{ label, resend: true }`.
+    - **Menus of actions are the panel's choice, not the view's.** `PluginActionMenu` holds the non-primary actions of a compact
+      header (two or more) and the `actions` of a tabs block in a pane. Its rows stay mounted while the menu is closed
+      (`UiPopover` `keepMounted`), because a hidden action reads its own `visibleWhen` again and one that runs shows on the trigger.
+      In a pane only the open tab's panel scrolls, and only a chat in it may shrink: a shrunk table or form clips itself.
     - **The chat members `assistant`, `intro`, `suggestions` and `maxLength` are not validated at install.** They are the
       panel's own presentation members (`PluginViewDocumentReader` does not read them), so a wrong shape is not refused:
       the panel draws what is written, as text only, and the plugin author finds out on the page. A check at install

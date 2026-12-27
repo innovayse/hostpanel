@@ -20,7 +20,7 @@ import { pluginIconPath } from '@/lib/apiPaths'
 import { serviceStatusTone, statusLabel } from '@/lib/tones'
 import { ProductType } from '@/types/productenums'
 import { BillingCycle, PanelEntryKind, ServiceChangeReason, ServiceSection, ServiceStatus } from '@/types/service'
-import { formatDate, toDateInputValue } from '@/lib/format'
+import { EMPTY_VALUE, formatDate, toDateInputValue } from '@/lib/format'
 import type { PanelLoginDetails, ServiceListItem } from '@/types/service'
 import PluginSlot from '@/components/plugins/PluginSlot.vue'
 import ServicePanelLoginDialog from '@/components/services/ServicePanelLoginDialog.vue'
@@ -39,6 +39,7 @@ import UiForm from '@/components/ui/UiForm.vue'
 import UiGrid from '@/components/ui/UiGrid.vue'
 import UiInput from '@/components/ui/UiInput.vue'
 import UiLabel from '@/components/ui/UiLabel.vue'
+import UiLink from '@/components/ui/UiLink.vue'
 import UiNumberInput from '@/components/ui/UiNumberInput.vue'
 import UiPageHeader from '@/components/ui/UiPageHeader.vue'
 import UiSelect from '@/components/ui/UiSelect.vue'
@@ -54,7 +55,7 @@ import type { UiTabItem } from '@/utils/ui/tabs'
 import { UiLabelVariant, UiTextTone } from '@/utils/ui/text'
 import { UiTone } from '@/utils/ui/tone'
 import { UiDialogVariant } from '@/utils/ui/dialog'
-import { ClientSection, clientItemPath, servicePlanChangesPath } from '@/lib/routes'
+import { ClientSection, clientItemPath, orderPath, servicePlanChangesPath } from '@/lib/routes'
 import schema, { BILLING_COLUMNS, NOTES_COLUMNS } from '@/views/ClientServiceDetailView.schema'
 import ServiceTrialBadge from '@/components/services/ServiceTrialBadge.vue'
 import { TrialStatus } from '@/types/trialstatus'
@@ -981,7 +982,10 @@ onMounted(() => {
               <UiGrid :columns="2" :gap="UiGap.Sm" container>
                 <UiStack :gap="UiGap.Xs">
                   <UiLabel :variant="UiLabelVariant.Field">{{ t('clients.clientServiceDetail.order') }}</UiLabel>
-                  <UiText :tone="UiTextTone.Secondary">{{ service?.id }}</UiText>
+                  <UiLink v-if="service?.orderId" :variant="UiButtonVariant.Link" :to="orderPath(service.orderId)" data-testid="client-service-order">
+                    {{ service.orderNumber }}
+                  </UiLink>
+                  <UiText v-else :tone="UiTextTone.Secondary" data-testid="client-service-order-none">{{ EMPTY_VALUE }}</UiText>
                 </UiStack>
                 <UiStack v-if="service?.trialEndsAt" :gap="UiGap.Xs" data-testid="client-service-trial-end">
                   <UiLabel :variant="UiLabelVariant.Field">{{ t('clients.clientServiceDetail.trialEnds') }}</UiLabel>

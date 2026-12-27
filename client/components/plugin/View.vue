@@ -1,5 +1,5 @@
 <template>
-  <UiStack gap="lg" data-testid="plugin-view">
+  <UiStack :gap="workspace ? 'sm' : 'lg'" data-testid="plugin-view">
     <PluginBlocks :blocks="view.blocks" />
   </UiStack>
 </template>
@@ -37,6 +37,8 @@ interface Props {
   frameOrigins?: string[]
   /** Whether the view sits inside a host page (a slot widget) instead of being a plugin page of its own; its header is then compact. */
   embedded?: boolean
+  /** Whether the view fills a workspace page, whose bars and panes stand close together. */
+  workspace?: boolean
   /** Told of each block's first read as it starts, so a slot widget can tell a slow widget from a ready one. */
   track?: (read: Promise<void>) => void
 }
@@ -46,6 +48,7 @@ const props = withDefaults(defineProps<Props>(), {
   externalOrigins: () => [],
   frameOrigins: () => [],
   embedded: false,
+  workspace: false,
   track: undefined,
 })
 

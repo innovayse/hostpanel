@@ -9,11 +9,11 @@
     >
       <UiHeroMetric
         :label="$t('rdPages.tickets.open')"
-        :value="openTickets.length"
+        :value="waitingCount"
         :icon="MessageSquare"
-        :tone="openTickets.length ? UiTone.Info : UiTone.Default"
-        :hint="openTickets.length ? $t('rdPages.tickets.openHint') : $t('rdPages.tickets.allQuiet')"
-        :pulse="openTickets.length > 0"
+        :tone="waitingCount ? UiTone.Info : UiTone.Default"
+        :hint="waitingCount ? $t('rdPages.tickets.openHint') : $t('rdPages.tickets.allQuiet')"
+        :pulse="waitingCount > 0"
         :loading="store.ticketsLoading"
         testid="tickets-metric-open"
       />
@@ -86,7 +86,7 @@
 
 <script setup lang="ts">
 /**
- * Support ticket list: a hero with the headline figures (open, answered by staff, closed, replies in
+ * Support ticket list: a hero with the headline figures (waiting for staff, answered by staff, closed, replies in
  * all), filter tabs (all / open / closed) over the client's tickets, each row a card linking to the
  * ticket, rising in one after another. Loading, missing-profile and failure states come from the
  * client store.
@@ -121,7 +121,10 @@ const headerActions = computed<UiHeaderAction[]>(() => [
   { key: 'open-new', label: t('client.tickets.create'), icon: Plus, to: CLIENT_TICKET_NEW_PATH, primary: true, testid: 'tickets-open-new' },
 ])
 
-/** The tickets still open. */
+/** How many tickets wait for staff. An answered ticket is not one: it is counted by `answeredCount` alone. */
+const waitingCount = computed(() => store.tickets.filter((ticket) => ticket.status === TicketStatus.Open).length)
+
+/** The tickets not closed: the Open tab, and what the Closed figure is counted against. */
 const openTickets = computed(() => store.tickets.filter(isTicketOpen))
 
 /** How many tickets staff answered and now wait for the client. */

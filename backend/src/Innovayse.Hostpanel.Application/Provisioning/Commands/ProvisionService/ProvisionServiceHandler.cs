@@ -13,6 +13,7 @@ using Innovayse.Hostpanel.Application.Provisioning.Extensions;
 using Innovayse.Hostpanel.Domain.Products.Enums;
 using Innovayse.Hostpanel.Domain.Provisioning;
 using Innovayse.Hostpanel.Domain.Provisioning.Enums;
+using Innovayse.Hostpanel.Domain.Services;
 using Innovayse.Hostpanel.Domain.Services.Enums;
 using Innovayse.Hostpanel.Domain.Services.Events;
 using Innovayse.Hostpanel.Shared.Models;
@@ -30,8 +31,10 @@ namespace Innovayse.Hostpanel.Application.Provisioning.Commands.ProvisionService
 /// <remarks>
 /// Safe to retry. The password is saved before the panel is called, so a retry sends the same
 /// credentials the panel may already hold; a retry that meets the account an earlier attempt
-/// created adopts it when it is this service's (same username and domain) and refuses with
-/// <c>PROVISIONING_ACCOUNT_CONFLICT</c> otherwise, instead of failing the same way forever. The
+/// created adopts it, sets the stored password on it and activates the service. The username and the
+/// domain are what a client typed, so they never prove by themselves whose account it is: only an
+/// account this service's own create may have made (<see cref="Domain.Services.ClientService.AccountCreateSent"/>)
+/// is adopted, and every other one is refused with <c>PROVISIONING_ACCOUNT_CONFLICT</c>. The
 /// billing period starts at the activation moment, not the order date.
 /// </remarks>
 public sealed class ProvisionServiceHandler
@@ -274,6 +277,18 @@ public sealed class ProvisionServiceHandler
         service.AssignHostingAccount(service.Domain, service.Username, password);
         service.PinServer(server.Id);
 
+        // A virtual server platform finds an earlier attempt by the service itself, never by a name the client chose.
+        var isPanel = !_router.IsVirtualServer(server);
+        var mayAdopt = service.AccountCreateSent;
+        if (isPanel && !mayAdopt)
+        {
+            var free = await RequireFreeUsernameAsync(service, server, ct);
+            if (free.IsFailure)
+            {
+                return free;
+            }
+        }
+
         // Saved before the panel is called: if the answer is lost after the panel created the
         // account, the retry must send the password the account was created with, to the same server.
         await _context.SaveChangesAsync(ct);
@@ -292,6 +307,9 @@ public sealed class ProvisionServiceHandler
         // The panel's own refusals (an invalid username or domain among them, which staff can fix in the stored value) pass
         // through as the panel family; PROVISIONING_OUTCOME_UNKNOWN is a create that may or may not have happened, which is not a refusal: the service
         // stays Pending with its saved password and the retry adopts the account if the first attempt made it.
+        // From here on a caller that leaves cancels nothing: a closed browser tab must not cut a create short or lose its answer. The
+        // provider's own time limit bounds the wait.
+        ct = CancellationToken.None;
         var call = await PanelCall.RunAsync(
             () => _router.ProvisionAsync(server, order, product.ImageId, service.LocationId, ct),
             _logger, "Provisioning", service.Id, server.Id, ct, HostpanelErrorCodes.PROVISIONING_UPSTREAM_FAILED,
@@ -299,12 +317,22 @@ public sealed class ProvisionServiceHandler
             HostpanelErrorCodes.PRODUCT_RESELLER_NOT_SUPPORTED);
         if (call.IsFailure)
         {
+            if (call.ErrorCode != HostpanelErrorCodes.PROVISIONING_OUTCOME_UNKNOWN && !mayAdopt)
+            {
+                await RecordCreateSentAsync(service, false, ct);
+            }
+
             return Result.FailureCode(call.ErrorCode!);
         }
 
         var result = call.Value!;
         if (result.Outcome is ProvisioningOutcome.Refused)
         {
+            if (!mayAdopt)
+            {
+                await RecordCreateSentAsync(service, false, ct);
+            }
+
             _logger.LogWarning(
                 "Provisioning service {ServiceId} on server {ServerId} was refused: {ErrorMessage}",
                 service.Id, server.Id, result.ErrorMessage);
@@ -315,16 +343,20 @@ public sealed class ProvisionServiceHandler
         {
             // The panel is still creating the account. Nothing is activated: the service keeps its saved details and stays
             // Pending, and the retry finds the account (the panel answers AlreadyApplied once it is ready) and adopts it.
+            await RecordCreateSentAsync(service, true, ct);
             _logger.LogInformation(
                 "Provisioning service {ServiceId} on server {ServerId} is pending on the panel.", service.Id, server.Id);
             return Result.FailureCode(HostpanelErrorCodes.PROVISIONING_PENDING);
         }
 
         if (result.Outcome is ProvisioningOutcome.AlreadyExists
-            && !string.Equals(result.ExistingAccountDomain, service.Domain, StringComparison.OrdinalIgnoreCase))
+            && ((isPanel && !mayAdopt)
+                || !string.Equals(result.ExistingAccountDomain, service.Domain, StringComparison.OrdinalIgnoreCase)))
         {
             // Somebody else's account holds the username: adopting it would hand this client a
-            // stranger's hosting, so the service stays Pending for staff to resolve.
+            // stranger's hosting, so the service stays Pending for staff to resolve. A first create that meets an
+            // account did not make it, whatever domain it reports.
+            await RecordCreateSentAsync(service, false, ct);
             _logger.LogError(
                 "Provisioning service {ServiceId} on server {ServerId} met an existing account that is not the service's; staff attention needed.",
                 service.Id, server.Id);
@@ -338,6 +370,15 @@ public sealed class ProvisionServiceHandler
                 "Provisioning service {ServiceId} on server {ServerId} answered {Outcome} without an account reference.",
                 service.Id, server.Id, result.Outcome);
             return Result.FailureCode(HostpanelErrorCodes.PROVISIONING_UPSTREAM_FAILED);
+        }
+
+        if (isPanel && result.Outcome is ProvisioningOutcome.AlreadyExists)
+        {
+            var synced = await SetAdoptedPasswordAsync(service, server, result.ProvisioningRef, password, ct);
+            if (synced.IsFailure)
+            {
+                return synced;
+            }
         }
 
         // A platform that gives root no password at all (the server is reached only with the SSH key of the create) leaves nothing to
@@ -365,6 +406,70 @@ public sealed class ProvisionServiceHandler
 
         await RefreshAssignedIpAsync(service.Id, ct);
         return Result.Success();
+    }
+
+    /// <summary>
+    /// Refuses a first create under a username that is already somebody's: one of another live service on the same server, or one the
+    /// panel says it holds. Once the panel says the name is free the create is recorded as sent, before it goes out, so an account a
+    /// lost answer hides can be told from a stranger's. A panel that cannot tell records nothing: its create still runs, and an
+    /// account a retry then finds is left to staff.
+    /// </summary>
+    /// <param name="service">The tracked service; the caller saves it before the create.</param>
+    /// <param name="server">The server the account is to be created on.</param>
+    /// <param name="ct">Cancellation token.</param>
+    /// <returns>Success, or <c>PROVISIONING_ACCOUNT_CONFLICT</c>.</returns>
+    private async Task<Result> RequireFreeUsernameAsync(ClientService service, ServerConnectionDto server, CancellationToken ct)
+    {
+        var username = service.Username!;
+        var usernameLower = username.ToLower();
+        var taken = await _context.ClientServices.AnyAsync(
+            s => s.Id != service.Id
+                && s.ServerId == server.Id
+                && s.Status != ServiceStatus.Terminated
+                && s.Username != null && s.Username.ToLower() == usernameLower,
+            ct);
+        var held = taken ? true : await _router.HoldsAccountAsync(server, new AccountStateOrder(service.Id, username), ct);
+        if (held is true)
+        {
+            _logger.LogWarning(
+                "Provisioning service {ServiceId} on server {ServerId} was refused: the username is already in use there.",
+                service.Id, server.Id);
+            return Result.FailureCode(HostpanelErrorCodes.PROVISIONING_ACCOUNT_CONFLICT);
+        }
+
+        service.RecordAccountCreateSent(held is false);
+        return Result.Success();
+    }
+
+    /// <summary>Records and saves whether a create of the service may have made its account.</summary>
+    /// <param name="service">The tracked service.</param>
+    /// <param name="sent">Whether one may have.</param>
+    /// <param name="ct">Cancellation token.</param>
+    /// <returns>A task that completes once it is saved.</returns>
+    private async Task RecordCreateSentAsync(ClientService service, bool sent, CancellationToken ct)
+    {
+        service.RecordAccountCreateSent(sent);
+        await _context.SaveChangesAsync(ct);
+    }
+
+    /// <summary>
+    /// Sets the stored password on an adopted account: the client may have typed another one on the retry than the account was
+    /// created with, and the service must hold the one that opens it. A panel that cannot change a password keeps the account usable
+    /// through its sign in link, so that alone does not stop the activation.
+    /// </summary>
+    /// <param name="service">The service.</param>
+    /// <param name="server">The server the account lives on.</param>
+    /// <param name="provisioningRef">The panel's reference of the account.</param>
+    /// <param name="password">The password the service holds.</param>
+    /// <param name="ct">Cancellation token.</param>
+    /// <returns>Success, the panel's own refusal code, or <c>PROVISIONING_OUTCOME_UNKNOWN</c> when the panel did not answer and the call is to be retried.</returns>
+    private async Task<Result> SetAdoptedPasswordAsync(
+        ClientService service, ServerConnectionDto server, string provisioningRef, string password, CancellationToken ct)
+    {
+        var outcome = await PanelCall.RunAsync(
+            () => _router.SetPanelPasswordAsync(server, new ChangeAccountPasswordOrder(service.Id, provisioningRef, password), ct),
+            _logger, "Setting the password of an adopted account", service.Id, server.Id, ct, HostpanelErrorCodes.PROVISIONING_OUTCOME_UNKNOWN);
+        return outcome.ErrorCode == HostpanelErrorCodes.PANEL_OPERATION_NOT_SUPPORTED ? Result.Success() : outcome;
     }
 
     /// <summary>

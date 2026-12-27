@@ -7,6 +7,23 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.16.2] - 2026-12-27
+
+Upgrade notes:
+
+- One database migration, applied by the API on startup: `AddServiceAccountCreateSent` adds a column to the services. No new setting.
+- A service that is still Pending after an unconfirmed create from an earlier version is no longer completed by a retry when the panel already holds the account: the answer is `PROVISIONING_ACCOUNT_CONFLICT`. Check that the account is the client's and add it with "Add existing service".
+
+### Security
+
+- Provisioning takes over an account that is already on the panel only when this service's own create may have made it. Before, a matching username and domain were enough, so a client could enter those of another account on the same server in the setup and get it. A username another live service has on the server is refused before the panel is called.
+
+### Fixed
+
+- A setup retried after an unconfirmed create sets the password the client typed on the account before the service becomes active, so the stored password always opens it (#1730).
+- The creation of a hosting account gets 120 seconds instead of the 30 of an ordinary plugin call, and goes on when the client closes the page (#1730).
+- The setup wizard goes on from the password after an unconfirmed create and keeps the domain and the username (#1730).
+
 ## [0.16.1] - 2026-12-26
 
 Upgrade notes: no database migration and no new setting.

@@ -92,13 +92,19 @@ const mgmt = useServiceManagementStore()
 /** Reactive state of the store this component renders. */
 const { setupError, setupSubmitting } = storeToRefs(mgmt)
 
-/** The step shown. */
-const currentStep = ref<SetupStep>(SetupStep.Domain)
+/**
+ * The step shown. A pending service that already has a username was set up before without an outcome (the server did not
+ * confirm the account in time): only the password is missing, so the wizard opens there and not at the start.
+ */
+const currentStep = ref<SetupStep>(props.service.domain && props.service.username ? SetupStep.Credentials : SetupStep.Domain)
 
-/** What the client has typed so far; the domain starts as the one bought with the plan. */
+/**
+ * What the client has typed so far; the domain starts as the one bought with the plan or sent before, the username as the one
+ * sent before. The password is never sent back to the browser, so it is typed again.
+ */
 const setupData = reactive({
   domain: props.service.domain || '',
-  username: '',
+  username: props.service.username || '',
   password: '',
 })
 

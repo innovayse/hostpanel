@@ -245,6 +245,32 @@ public class ClientServiceTests
         Assert.Equal(ServiceStatus.Pending, svc.Status);
     }
 
+    /// <summary>
+    /// Verifies that a sent create is remembered for the same account only: another password keeps it, another username, domain or
+    /// server forgets it.
+    /// </summary>
+    /// <param name="domain">The domain set afterwards.</param>
+    /// <param name="username">The username set afterwards.</param>
+    /// <param name="serverId">The server pinned afterwards.</param>
+    /// <param name="kept">Whether the create still counts.</param>
+    [Theory]
+    [InlineData("example.com", "webmstr", 9, true)]
+    [InlineData("other.example.com", "webmstr", 9, false)]
+    [InlineData("example.com", "other", 9, false)]
+    [InlineData("example.com", "webmstr", 10, false)]
+    public void RecordAccountCreateSent_IsForgottenWhenTheAccountChanges(string domain, string username, int serverId, bool kept)
+    {
+        var svc = ClientService.Create(1, 2, BillingCycle.Monthly, Now);
+        svc.AssignHostingAccount("example.com", "webmstr", "Passw0rd!");
+        svc.PinServer(9);
+        svc.RecordAccountCreateSent(true);
+
+        svc.AssignHostingAccount(domain, username, "An0ther-Passw0rd!");
+        svc.PinServer(serverId);
+
+        Assert.Equal(kept, svc.AccountCreateSent);
+    }
+
     /// <summary>Verifies that <see cref="ClientService.PinServer"/> refuses a service that is no longer pending.</summary>
     [Fact]
     public void PinServer_WhenNotPending_ThrowsWithServiceNotPending()

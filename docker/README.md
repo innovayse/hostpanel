@@ -69,7 +69,7 @@ docker compose -f docker-compose.hub.yml up -d
 ```
 
 Images are published by `.github/workflows/publish-dockerhub.yml`, the primary publisher. It runs on a `v*` tag or
-`workflow_dispatch` (multi-arch, `AUTH_MODE=local`) and uses the secrets `DOCKERHUB_USERNAME` and `DOCKERHUB_TOKEN`
+`workflow_dispatch` (multi-arch, `AUTH_MODE=local`), waits until CI has passed for that commit on `main`, and uses the secrets `DOCKERHUB_USERNAME` and `DOCKERHUB_TOKEN`
 and the variable `DOCKERHUB_NAMESPACE`. The GitLab `publish:dockerhub` job is a manual fallback; it needs the variables
 `DOCKERHUB_NAMESPACE`, `DOCKERHUB_USERNAME` and `DOCKERHUB_TOKEN` (masked, protected).
 

@@ -300,7 +300,7 @@ watch(() => selection.value?.chips.value, () => {
 @media (max-width: 639px) {
   .plugin-chat-quick {
     padding-right: 1.5rem;
-    mask-image: linear-gradient(90deg, #000 calc(100% - 2rem), transparent);
+    mask-image: linear-gradient(90deg, var(--rd-text) calc(100% - 2rem), transparent);
   }
 }
 

@@ -1,5 +1,5 @@
 <template>
-  <UiStack v-if="message.role === PluginChatRole.User" :gap="UiGap.Xs" :align="UiCrossAlign.End" class="plugin-msg plugin-msg-own">
+  <UiStack v-if="message.role === PluginChatRole.User" :gap="UiGap.Xs" :align="UiCrossAlign.End" class="plugin-msg plugin-msg-own pl-[15%]">
     <UiMessageBubble side="own" :data-testid="`plugin-chat-${message.role}`">
       {{ message.text }}
       <UiStack v-if="message.selectionChips?.length" :direction="UiDirection.Row" :gap="UiGap.Xs" wrap class="mt-1.5" data-testid="plugin-chat-message-selection">

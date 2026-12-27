@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.16.4] - 2026-12-27
+
+Upgrade notes: no database migration and no new setting.
+
 ### Changed
 
 - The chat of a plugin page in the client area is calmer and has more room: a reply uses the whole width of the pane, the steps fold to one line once they are done, result cards are compact, suggestions wrap instead of being cut off, and on a phone the text field no longer makes the browser zoom (#1742).
@@ -14,6 +18,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Fixed
 
 - The preview of a plugin page shows the first source that has an address instead of staying on an empty one, so a site that was built and not yet published is visible at once (#1743).
+- The service page shows the service as ended right after an immediate cancellation and no longer offers its panel, mail, password and another cancellation, instead of still saying "Active" (#1740).
 
 ## [0.16.3] - 2026-12-27
 

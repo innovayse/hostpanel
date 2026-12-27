@@ -548,6 +548,7 @@
       "cancelReasonPlaceholder": "Please tell us why you are cancelling",
       "cancelBtn": "Request cancellation",
       "cancelSuccess": "Your cancellation request has been submitted successfully.",
+      "cancelEnded": "Your service has been cancelled and its account is closed.",
       "cancelConfirmTitle": "Confirm Cancellation",
       "cancelConfirmDesc": "Are you sure you want to cancel this service? This action cannot be undone.",
       "cancelConfirmDescEnd": "Your service stays active until the end of the billing period and will not renew after it. You can withdraw the request before then.",

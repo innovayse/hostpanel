@@ -548,6 +548,7 @@
       "cancelReasonPlaceholder": "Indíquenos por qué cancela",
       "cancelBtn": "Solicitar cancelación",
       "cancelSuccess": "Su solicitud de cancelación se ha enviado correctamente.",
+      "cancelEnded": "Su servicio se ha cancelado y su cuenta está cerrada.",
       "cancelConfirmTitle": "Confirmar cancelación",
       "cancelConfirmDesc": "¿Está seguro de que desea cancelar este servicio? Esta acción no se puede deshacer.",
       "cancelConfirmDescEnd": "Su servicio seguirá activo hasta el final del período de facturación y no se renovará después. Puede retirar la solicitud antes.",

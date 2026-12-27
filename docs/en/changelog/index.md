@@ -15,10 +15,12 @@ This is a security release. Upgrade if clients can order hosting on your install
 - When a server is slow to create an account and the client repeats the setup, the password they typed is the one that works.
 - Creating an account may take up to two minutes, and it goes on when the client closes the page.
 - A repeated setup asks only for the password; the domain and the username are kept.
+- A plugin that changes something on a slow server gets two minutes instead of 30 seconds, so its work is no longer cut off half way.
 
 **Upgrade notes**
 
-- One database migration, applied on startup. No new setting.
+- One database migration, applied on startup.
+- One new optional setting, `PluginApi__ChangeCallTimeoutSeconds` (120 seconds). If you run a proxy of your own in front of the panel, let it wait longer than that on `/api/`. The shipped nginx and Caddy configurations already do.
 - A service left Pending by an unconfirmed create in an earlier version may now answer that the account name is in use. Check that the account is the client's and add it as an existing service.
 
 ## 0.16.1 (2026-12-26) {#v0-16-1}

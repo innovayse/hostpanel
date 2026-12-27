@@ -66,7 +66,7 @@ public sealed class PluginCallTimeoutTests : IClassFixture<AppPluginFixture>, ID
     }
 
     /// <summary>Derives a host of the fixture whose plugin call options are set for the test.</summary>
-    /// <param name="limitSeconds">The call limit.</param>
+    /// <param name="limitSeconds">The call limit, of reads and of changes unless <paramref name="configure"/> sets another.</param>
     /// <param name="configure">More options to set, or <see langword="null"/>.</param>
     /// <param name="configureServices">More services to replace, or <see langword="null"/>.</param>
     /// <returns>The host, disposed with the test.</returns>
@@ -78,6 +78,7 @@ public sealed class PluginCallTimeoutTests : IClassFixture<AppPluginFixture>, ID
             services.Configure<PluginApiOptions>(options =>
             {
                 options.CallTimeoutSeconds = limitSeconds;
+                options.ChangeCallTimeoutSeconds = limitSeconds;
                 options.AbandonWaitSeconds = 1;
                 configure?.Invoke(options);
             });
@@ -195,6 +196,25 @@ public sealed class PluginCallTimeoutTests : IClassFixture<AppPluginFixture>, ID
 
         var audit = await _fixture.ActivityOfAsync(_fixture.OtherPluginId);
         audit.Should().ContainSingle().Which.Description.Should().Contain("Called Plugin Route").And.Contain("POST /notes");
+    }
+
+    /// <summary>A call that changes something may take longer than a read: past the read's limit it is still answered, while the read is not.</summary>
+    /// <returns>A task that completes when the assertions have run.</returns>
+    [Fact]
+    public async Task ACallThatChangesSomething_GetsTheLongerLimit()
+    {
+        using var http = await OwnerAsync(Timed(ShortLimitSeconds, options => options.ChangeCallTimeoutSeconds = InTimeLimitSeconds), "timeout-change");
+        _fixture.Probe.AsyncBehaviour = async (_, ct) =>
+        {
+            await Task.Delay(TimeSpan.FromSeconds(ShortLimitSeconds + 1), ct);
+            return PluginReply.NoContent();
+        };
+
+        using var change = await ClientCallAsync(http, HttpMethod.Post, "notes");
+        using var read = await ClientCallAsync(http, HttpMethod.Get, "ping");
+
+        change.StatusCode.Should().Be(HttpStatusCode.NoContent);
+        read.StatusCode.Should().Be(HttpStatusCode.GatewayTimeout);
     }
 
     /// <summary>The same limit applies to an admin call.</summary>

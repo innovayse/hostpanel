@@ -232,10 +232,16 @@ public sealed class ProvisionServiceTests(IntegrationTestFactory factory) : ICla
         (await ReloadAsync(serviceId)).Status.Should().Be(ServiceStatus.Pending);
     }
 
-    /// <summary>A username another live service has on the same server is refused before the panel is asked to create anything.</summary>
+    /// <summary>
+    /// A username another live service has on the same server is refused before the panel is asked to create anything, also on a
+    /// retry after a lost answer: the other service may have got the name in between.
+    /// </summary>
+    /// <param name="createSent">Whether an earlier create of the refused service lost its answer.</param>
     /// <returns>A task that completes when the test has run.</returns>
-    [Fact]
-    public async Task Provision_UsernameOfAnotherServiceOnTheServer_Returns409BeforeAnyCreateAsync()
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task Provision_UsernameOfAnotherServiceOnTheServer_Returns409BeforeAnyCreateAsync(bool createSent)
     {
         var setupHttp = factory.CreateClient();
         var token = await factory.GetAdminTokenAsync();
@@ -252,6 +258,7 @@ public sealed class ProvisionServiceTests(IntegrationTestFactory factory) : ICla
             var second = await context.ClientServices.FirstAsync(s => s.Id == secondId);
             second.AssignHostingAccount(first.Domain!, first.Username!.ToUpperInvariant(), "Passw0rd!");
             second.PinServer(first.ServerId!.Value);
+            second.RecordAccountCreateSent(createSent);
             await context.SaveChangesAsync(CancellationToken.None);
         }
 

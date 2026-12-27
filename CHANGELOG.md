@@ -11,7 +11,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 Upgrade notes:
 
-- One database migration, applied by the API on startup: `AddServiceAccountCreateSent` adds a column to the services. No new setting.
+- One database migration, applied by the API on startup: `AddServiceAccountCreateSent` adds a column to the services.
+- One new optional setting: `PluginApi__ChangeCallTimeoutSeconds`, 120 by default. A proxy of your own in front of the panel must wait longer than that for an answer on `/api/`; the shipped nginx and Caddy configurations do.
 - A service that is still Pending after an unconfirmed create from an earlier version is no longer completed by a retry when the panel already holds the account: the answer is `PROVISIONING_ACCOUNT_CONFLICT`. Check that the account is the client's and add it with "Add existing service".
 
 ### Security
@@ -23,6 +24,8 @@ Upgrade notes:
 - A setup retried after an unconfirmed create sets the password the client typed on the account before the service becomes active, so the stored password always opens it (#1730).
 - The creation of a hosting account gets 120 seconds instead of the 30 of an ordinary plugin call, and goes on when the client closes the page (#1730).
 - The setup wizard goes on from the password after an unconfirmed create and keeps the domain and the username (#1730).
+- A plugin call that changes something in the client or admin area gets 120 seconds instead of 30 (`PluginApi__ChangeCallTimeoutSeconds`), so a plugin that waits for a slow server is no longer cut off half way. Reads, streams and callbacks keep `PluginApi__CallTimeoutSeconds` (#1734).
+- The shipped nginx configuration waits 180 seconds for an answer on `/api/`; its default of 60 ended a long setup in the browser before the panel answered.
 
 ## [0.16.1] - 2026-12-26
 

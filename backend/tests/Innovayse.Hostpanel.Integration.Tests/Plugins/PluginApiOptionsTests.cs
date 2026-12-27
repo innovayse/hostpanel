@@ -86,6 +86,7 @@ public sealed class PluginApiOptionsTests
         var options = new PluginApiOptions();
 
         options.CallTimeoutSeconds.Should().Be(30);
+        options.ChangeCallTimeoutSeconds.Should().Be(120);
         options.MaxCallTimeoutSeconds.Should().Be(600);
         options.AbandonWaitSeconds.Should().Be(5);
         options.MaxAbandonedCallsPerPlugin.Should().Be(8);
@@ -162,5 +163,35 @@ public sealed class PluginApiOptionsTests
         options.CallTimeoutFor(0).Should().Be(TimeSpan.FromSeconds(10));
         options.CallTimeoutFor(45).Should().Be(TimeSpan.FromSeconds(45));
         options.CallTimeoutFor(500).Should().Be(TimeSpan.FromSeconds(60));
+    }
+
+    /// <summary>The limit of a changing call is its own setting, never shorter than the ordinary limit and never above the ceiling.</summary>
+    /// <param name="call">The configured ordinary limit.</param>
+    /// <param name="change">The configured limit of a changing call.</param>
+    /// <param name="ceiling">The configured ceiling.</param>
+    /// <param name="expected">The limit in seconds.</param>
+    [Theory]
+    [InlineData(30, 120, 600, 120)]
+    [InlineData(200, 120, 600, 200)]
+    [InlineData(30, 120, 60, 60)]
+    public void TheChangeCallTimeout_StaysBetweenTheOrdinaryLimitAndTheCeiling(int call, int change, int ceiling, int expected)
+    {
+        var options = new PluginApiOptions { CallTimeoutSeconds = call, ChangeCallTimeoutSeconds = change, MaxCallTimeoutSeconds = ceiling };
+
+        options.IsValid.Should().BeTrue();
+        options.ChangeCallTimeout.Should().Be(TimeSpan.FromSeconds(expected));
+    }
+
+    /// <summary>The limit of a changing call is valid from one second to the highest ceiling and not outside it.</summary>
+    /// <param name="seconds">The configured limit.</param>
+    /// <param name="valid">Whether the options are valid.</param>
+    [Theory]
+    [InlineData(0, false)]
+    [InlineData(1, true)]
+    [InlineData(PluginApiOptions.MaxCallTimeoutSecondsLimit, true)]
+    [InlineData(PluginApiOptions.MaxCallTimeoutSecondsLimit + 1, false)]
+    public void TheChangeCallTimeout_IsValidUpToTheHighestCeiling(int seconds, bool valid)
+    {
+        new PluginApiOptions { ChangeCallTimeoutSeconds = seconds }.IsValid.Should().Be(valid);
     }
 }

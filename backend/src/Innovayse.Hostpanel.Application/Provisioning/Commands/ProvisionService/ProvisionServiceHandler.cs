@@ -280,9 +280,9 @@ public sealed class ProvisionServiceHandler
         // A virtual server platform finds an earlier attempt by the service itself, never by a name the client chose.
         var isPanel = !_router.IsVirtualServer(server);
         var mayAdopt = service.AccountCreateSent;
-        if (isPanel && !mayAdopt)
+        if (isPanel)
         {
-            var free = await RequireFreeUsernameAsync(service, server, ct);
+            var free = await RequireFreeUsernameAsync(service, server, mayAdopt, ct);
             if (free.IsFailure)
             {
                 return free;
@@ -409,16 +409,19 @@ public sealed class ProvisionServiceHandler
     }
 
     /// <summary>
-    /// Refuses a first create under a username that is already somebody's: one of another live service on the same server, or one the
-    /// panel says it holds. Once the panel says the name is free the create is recorded as sent, before it goes out, so an account a
-    /// lost answer hides can be told from a stranger's. A panel that cannot tell records nothing: its create still runs, and an
-    /// account a retry then finds is left to staff.
+    /// Refuses a create under a username that is already somebody's: one of another live service on the same server, or, on a first
+    /// create, one the panel says it holds. A retry is held to the first rule too: another service may have got the name since the
+    /// lost answer, and the account the retry finds is then that one's. Once the panel says the name is free the create is recorded
+    /// as sent, before it goes out, so an account a lost answer hides can be told from a stranger's. A panel that cannot tell
+    /// records nothing: its create still runs, and an account a retry then finds is left to staff.
     /// </summary>
     /// <param name="service">The tracked service; the caller saves it before the create.</param>
     /// <param name="server">The server the account is to be created on.</param>
+    /// <param name="mayAdopt">Whether an earlier create of the service may have made the account, so the panel holding it is no conflict.</param>
     /// <param name="ct">Cancellation token.</param>
     /// <returns>Success, or <c>PROVISIONING_ACCOUNT_CONFLICT</c>.</returns>
-    private async Task<Result> RequireFreeUsernameAsync(ClientService service, ServerConnectionDto server, CancellationToken ct)
+    private async Task<Result> RequireFreeUsernameAsync(
+        ClientService service, ServerConnectionDto server, bool mayAdopt, CancellationToken ct)
     {
         var username = service.Username!;
         var usernameLower = username.ToLower();
@@ -428,6 +431,11 @@ public sealed class ProvisionServiceHandler
                 && s.Status != ServiceStatus.Terminated
                 && s.Username != null && s.Username.ToLower() == usernameLower,
             ct);
+        if (!taken && mayAdopt)
+        {
+            return Result.Success();
+        }
+
         var held = taken ? true : await _router.HoldsAccountAsync(server, new AccountStateOrder(service.Id, username), ct);
         if (held is true)
         {

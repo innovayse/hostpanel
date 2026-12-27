@@ -1256,9 +1256,11 @@ docker/                              compose set (shared·dev·prod·platform), 
     the permission must be answered before plugin code runs, and hiding the difference would mean running plugin code or adding
     sleeps for no one's benefit.
   - **A time limit per plugin call (#792).** `PluginApi:CallTimeoutSeconds` (default 30, 1 to `MaxCallTimeoutSeconds`) is the
-    limit of every plugin route today; `MaxCallTimeoutSeconds` (default 600, 1 to 3600, never below the default limit) is the
-    ceiling a per route limit will be capped at (`PluginApiOptions.CallTimeoutFor(int?)`) once the plugin SDK route record has a
-    field to ask for one; until then no route can ask. The two are validated together at startup. `PluginCallRunner` gives the
+    limit of a plugin route. A client or admin route that changes something (not GET, not streaming) gets
+    `ChangeCallTimeoutSeconds` (default 120, 1 to 3600) instead, never less than the ordinary limit (#1734); a callback, open to
+    anyone, keeps the ordinary one. `MaxCallTimeoutSeconds` (default 600, 1 to 3600, never below the default limit) is the
+    ceiling of both, and the one a per route limit will be capped at (`PluginApiOptions.CallTimeoutFor(int?)`) once the plugin
+    SDK route record has a field to ask for one; until then no route can ask. All are validated at startup. `PluginCallRunner` gives the
     plugin a token that fires at the limit. Anything the plugin does after it fired, a throw or a reply it still returns, is
     `PLUGIN_TIMEOUT` (504), with no text of the plugin; the plugin id is logged, and the audit line of an unsafe call, written
     before the plugin runs, stays as written. A plugin that ignores the token is abandoned after `PluginApi:AbandonWaitSeconds`

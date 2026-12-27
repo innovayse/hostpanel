@@ -49,6 +49,17 @@ describe('UiNumberInput', () => {
     expect(wrapper.emitted('update:modelValue')).toEqual([[10]])
   })
 
+  it('keeps a number short of min while it is typed and brings it into the range on blur', async () => {
+    const wrapper = mount(UiNumberInput, { props: { modelValue: null, min: 10, max: 50 } })
+
+    await wrapper.get('input').setValue('2')
+    expect(wrapper.emitted('update:modelValue')).toEqual([[2]])
+
+    await wrapper.setProps({ modelValue: 2 })
+    await wrapper.get('input').trigger('blur')
+    expect(wrapper.emitted('update:modelValue')?.at(-1)).toEqual([10])
+  })
+
   it('treats an empty model as zero when stepping', async () => {
     const wrapper = mount(UiNumberInput, { props: { modelValue: '' } })
 

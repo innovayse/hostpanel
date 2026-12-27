@@ -31,6 +31,8 @@ namespace Innovayse.Hostpanel.Application.Services.Common;
 /// The IP address or host name the service's licence is bound to, or <see langword="null"/> when the service is not a licence. Known
 /// from the order, so a screen shows it before the vendor has issued the licence.
 /// </param>
+/// <param name="OrderId">The order the service was created by, or <see langword="null"/> when no order created it.</param>
+/// <param name="OrderNumber">That order's number, or <see langword="null"/> when no order created the service.</param>
 public sealed record ServiceDetailDto(
     int Id,
     int ClientId,
@@ -53,4 +55,6 @@ public sealed record ServiceDetailDto(
     DateTimeOffset? TrialEndsAt,
     int? TrialDaysLeft,
     string? LocationId = null,
-    string? LicenceBinding = null);
+    string? LicenceBinding = null,
+    int? OrderId = null,
+    string? OrderNumber = null);

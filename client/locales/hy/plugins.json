@@ -1,6 +1,14 @@
 {
   "plugins": {
     "tableEmpty": "Այստեղ դեռ ոչինչ չկա։",
+    "fieldHint": {
+      "text": "Մուտքագրեք տեքստը",
+      "textarea": "Մուտքագրեք տեքստը",
+      "number": "Մուտքագրեք թիվ",
+      "url": "https://example.com",
+      "secret": "Տեղադրեք արժեքը",
+      "select": "Ընտրեք տարբերակը"
+    },
     "chatMessage": "Ձեր հաղորդագրությունը",
     "chatStop": "Կանգնեցնել",
     "chatVoiceStart": "Թելադրել հաղորդագրություն",

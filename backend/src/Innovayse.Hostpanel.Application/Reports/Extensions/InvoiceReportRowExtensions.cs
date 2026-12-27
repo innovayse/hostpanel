@@ -39,7 +39,7 @@ public static class InvoiceReportRowExtensions
                 x.Invoice.Currency,
                 new InvoiceAmountsDto(x.Invoice.SubTotal, x.Invoice.Credit, x.Invoice.Tax, x.Invoice.TaxRate, x.Invoice.Total),
                 x.Invoice.Status,
-                x.Invoice.PaymentMethod,
+                Invoice.DisplayedPaymentMethodOf(x.Invoice.Status, x.Invoice.BankTransferRequestedAt, x.Invoice.PaymentMethod),
                 x.Invoice.Notes));
     }
 }

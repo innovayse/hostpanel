@@ -1,6 +1,14 @@
 {
   "plugins": {
     "tableEmpty": "Rien ici pour le moment.",
+    "fieldHint": {
+      "text": "Saisissez le texte",
+      "textarea": "Saisissez le texte",
+      "number": "Saisissez un nombre",
+      "url": "https://example.com",
+      "secret": "Collez la valeur",
+      "select": "Sélectionnez une option"
+    },
     "chatMessage": "Votre message",
     "chatStop": "Arrêter",
     "chatVoiceStart": "Dicter un message",

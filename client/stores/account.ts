@@ -29,6 +29,7 @@ import type { GatewayMethod } from '~/types/gatewaymethod'
 import type { ProfileUpdate } from '~/types/profileupdate'
 import type { TeamMember } from '~/types/teammember'
 import type { InviteUserPayload } from '~/types/inviteuserpayload'
+import type { PendingInvitation } from '~/types/pendinginvitation'
 import type { NotificationAddressKind } from '~/types/notificationaddresskind'
 import type { NotificationConsent } from '~/types/notificationconsent'
 import { TwoFactorMode } from '~/types/twofactormode'
@@ -351,6 +352,82 @@ export const useAccountStore = defineStore('account', () => {
     }
   }
 
+  // ── Pending invitations ────────────────────────────────────────────────────
+
+  /** The invitations nobody has accepted yet. */
+  const invitations = ref<PendingInvitation[]>([])
+
+  /** Whether the invitation list is being read. */
+  const invitationsLoading = ref(false)
+
+  /** The API's sentence for the last failed invitation read, resend or cancel; empty when there is none. */
+  const invitationError = ref('')
+
+  /** Id of the invitation being resent or cancelled, or null. */
+  const busyInvitationId = ref<number | null>(null)
+
+  /**
+   * Reads the pending invitations.
+   *
+   * @returns Nothing; a failure leaves the list empty and {@link invitationError} set, a person without the
+   * permission leaves both empty.
+   */
+  const loadInvitations = async (): Promise<void> => {
+    invitationError.value = ''
+    if (!(await mayRead(Permission.All))) {
+      invitations.value = []
+      return
+    }
+    invitationsLoading.value = true
+    try {
+      invitations.value = await clientApi.fetchInvitations()
+    } catch (e: unknown) {
+      invitations.value = []
+      invitationError.value = apiErrorMessage(e)
+    } finally {
+      invitationsLoading.value = false
+    }
+  }
+
+  /**
+   * Runs one change to an invitation.
+   *
+   * @param id - The invitation being changed.
+   * @param change - The request to run.
+   * @returns How it ended; on `Failed`, {@link invitationError} holds the sentence and the list was read again.
+   */
+  const changeInvitation = async (id: number, change: (invitationId: number) => Promise<unknown>): Promise<ActionOutcome> => {
+    busyInvitationId.value = id
+    invitationError.value = ''
+    try {
+      await change(id)
+      return ActionOutcome.Succeeded
+    } catch (e: unknown) {
+      invitationError.value = apiErrorMessage(e)
+      // A refusal often means the invitation is gone (accepted, or cancelled elsewhere): the list is read again, beside the sentence.
+      invitations.value = await clientApi.fetchInvitations().catch(() => invitations.value)
+      return ActionOutcome.Failed
+    } finally {
+      busyInvitationId.value = null
+    }
+  }
+
+  /**
+   * Mails an invitation again with a new link.
+   *
+   * @param id - The invitation.
+   * @returns How it ended.
+   */
+  const resendInvitation = (id: number): Promise<ActionOutcome> => changeInvitation(id, clientApi.resendInvitation)
+
+  /**
+   * Withdraws an invitation.
+   *
+   * @param id - The invitation.
+   * @returns How it ended.
+   */
+  const cancelInvitation = (id: number): Promise<ActionOutcome> => changeInvitation(id, clientApi.cancelInvitation)
+
   // ── Contacts ───────────────────────────────────────────────────────────────
 
   /** Whether a contact save is in flight. */
@@ -516,6 +593,13 @@ export const useAccountStore = defineStore('account', () => {
     removingUserId,
     inviteUser,
     removeUser,
+    invitations,
+    invitationsLoading,
+    invitationError,
+    busyInvitationId,
+    loadInvitations,
+    resendInvitation,
+    cancelInvitation,
     contactSaving,
     contactError,
     saveContact,

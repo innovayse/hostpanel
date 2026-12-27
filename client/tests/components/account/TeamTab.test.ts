@@ -26,7 +26,8 @@ let table: StubRouteTable
 beforeEach(async () => {
   table = {
     [`${HttpMethod.Get} ${AccountEndpoint.Users}`]: { body: [makeTeamMember({ firstName: 'Helper', lastName: 'Member' })] },
-    [`${HttpMethod.Post} ${AccountEndpoint.InviteUser}`]: { body: {} }
+    [`${HttpMethod.Post} ${AccountEndpoint.InviteUser}`]: { body: {} },
+    [`${HttpMethod.Get} ${AccountEndpoint.Invitations}`]: { body: [] }
   }
   stub = await startTransport(routeTable(table))
 })
@@ -55,16 +56,17 @@ describe('TeamTab', () => {
     expect(wrapper.find('[data-testid="account-team-member-2"]').exists()).toBe(true)
   })
 
-  it('reads the team again after an invitation went out', async () => {
+  it('reads the team and the invitations again after an invitation went out', async () => {
     const wrapper = mountAccount(TeamTab)
     await grantPermissions(Permission.All)
 
     await wrapper.find('form').trigger('submit')
 
-    await waitUntil(() => expect(wrapper.find('[data-testid="account-team-member-2"]').exists()).toBe(true))
+    await waitUntil(() => expect(stub.requests).toHaveLength(3))
     expect(stub.requests.map(request => `${request.method} ${request.url}`)).toEqual([
       `${HttpMethod.Post} ${AccountEndpoint.InviteUser}`,
-      `${HttpMethod.Get} ${AccountEndpoint.Users}`
+      `${HttpMethod.Get} ${AccountEndpoint.Users}`,
+      `${HttpMethod.Get} ${AccountEndpoint.Invitations}`
     ])
   })
 })

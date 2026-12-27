@@ -77,3 +77,20 @@ describe('InvoiceOptionsTab', () => {
     expect(toastMessages()).toContain('The due date is before the invoice date.')
   })
 })
+
+describe('InvoiceOptionsTab while a bank transfer is awaited', () => {
+  it('saves the recorded method, not the shown one', async () => {
+    const invoice = invoiceFixture({ payment: { method: 'Bank Transfer', recordedMethod: 'Example Gateway', gatewayTransactionId: null } })
+    const mock = stubRoutes({
+      'PUT /api/billing/1/options': () => new Response(null, { status: 204 }),
+      'GET /api/billing/1': () => json(invoice),
+    })
+    const wrapper = mountWithApp(InvoiceOptionsTab, { props: { invoice } })
+
+    await wrapper.get('[data-testid="billing-invoice-options-form"]').trigger('submit')
+    await flushPromises()
+
+    const put = mock.mock.calls.find(([, init]) => (init as RequestInit | undefined)?.method === 'PUT')
+    expect(JSON.parse(String((put?.[1] as RequestInit | undefined)?.body)).paymentMethod).toBe('Example Gateway')
+  })
+})

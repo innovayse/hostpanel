@@ -2,6 +2,33 @@
 
 What changed in each release, in short. The full list, with every fix, is in [CHANGELOG.md](https://github.com/innovayse/hostpanel/blob/main/CHANGELOG.md) and the [GitHub releases](https://github.com/innovayse/hostpanel/releases).
 
+## 0.17.0 (2026-12-28) {#v0-17-0}
+
+**Added**
+
+- The preview on a plugin's page opens in full screen, with the switches for the version and the screen size at hand.
+- Invitations that were not accepted yet are listed for the client and for staff. You can send one again or cancel it.
+- The "Your Service is Ready" email now tells the client the product, the domain, the username, the panel address and the name servers.
+- With single sign-on, "Last login" is filled in. People who have not signed in since the upgrade show as "Unknown".
+
+**Changed**
+
+- A plugin's workspace page has more room: less used actions moved into menus, the chat has more space, and everything fits on a phone and a tablet.
+
+**Fixed**
+
+- Number fields in the client area have clear minus and plus buttons and no longer accept a negative number where it makes no sense. Empty fields of plugin forms show a hint.
+- Switching tabs on a plugin's workspace page no longer squeezes the content or shows two scrollbars.
+- A service that has ended, or will end with its period, shows that date instead of a next payment.
+- An answered ticket is no longer counted as open.
+- Screen readers announce checkboxes and radio buttons once.
+- Staff see the real order number on a service, and an invoice paid by bank transfer shows its payment method.
+
+**Upgrade notes**
+
+- One database migration runs when the API starts. There is no new setting.
+- The migration updates the text of the "Your Service is Ready" email only if you never changed it. If you did, see the new placeholders in [Email templates](../staff/email-templates.md).
+
 ## 0.16.4 (2026-12-27) {#v0-16-4}
 
 **Changed**

@@ -61,14 +61,14 @@
     <UiReveal :step="3" class="h-full">
       <UiBlock :class="TILE_CLASSES" data-testid="service-kpi-renewal">
         <UiBlock class="flex items-center justify-between gap-2">
-          <UiBlock as="span" :class="EYEBROW_CLASSES">{{ $t('rdService.kpi.renewal') }}</UiBlock>
-          <UiBlock as="span" :class="PILL_CLASSES">{{ amount }}</UiBlock>
+          <UiBlock as="span" :class="EYEBROW_CLASSES">{{ $t(RENEWAL_TITLE_KEYS[renewal.kind]) }}</UiBlock>
+          <UiBlock v-if="renewal.kind === ServiceRenewalKind.Renews" as="span" :class="PILL_CLASSES">{{ amount }}</UiBlock>
         </UiBlock>
         <UiBlock as="span" class="font-display text-xl font-bold tracking-tight text-rd-text sm:text-3xl">
           <template v-if="daysLeft !== null">
             <UiCountUp :value="daysLeft" :decimals="0" /> <UiBlock as="small" :class="UNIT_CLASSES">{{ $t('rdService.kpi.days') }}</UiBlock>
           </template>
-          <template v-else>—</template>
+          <template v-else>{{ formatDate(renewal.date) }}</template>
         </UiBlock>
         <UiBlock v-if="daysLeft !== null" class="mt-auto h-1.5 w-full overflow-hidden rounded-full bg-rd-surface-3" aria-hidden="true">
           <UiBlock :class="['renew-fill h-full rounded-full', daysLeft <= 7 ? 'bg-rd-warn' : 'bg-gradient-brand', CYCLE_WIDTHS[cycleStep]]" />
@@ -85,7 +85,7 @@
  * bandwidth (a quota tile whose figure counts up and whose bar grows when the server reported a limit, otherwise the
  * amount used with "unlimited", or "no data yet" when the server reported nothing), the certificate (valid, invalid or
  * missing, with its expiry) and the next renewal (the days left counting up, a bar of how much of the period is gone,
- * the date and the amount). Every figure is read from the service and its hosting info; nothing is invented.
+ * the date and the amount); a service set to end counts down to its end, one that has ended only says when. Every figure is read from the service and its hosting info; nothing is invented.
  */
 import { computed } from 'vue'
 import { ShieldAlert, ShieldCheck } from 'lucide-vue-next'
@@ -94,6 +94,7 @@ import type { HostingInfo } from '~/types/hostinginfo'
 import type { CurrencyInfo } from '~/utils/formatCurrency'
 import { formatCurrency } from '~/utils/formatCurrency'
 import { formatDate } from '~/utils/formatDate'
+import { ServiceRenewalKind, serviceRenewal } from '~/utils/serviceRenewal'
 import { hasUsageLimit } from '~/utils/serviceUsage'
 
 /** Props of ServiceKpis. */
@@ -157,12 +158,22 @@ const sslPill = computed(() => {
 /** The line under the certificate: until when it runs, or that none was found. */
 const sslLine = computed(() => (ssl.value ? t('rdService.kpi.sslUntil', { date: formatDate(ssl.value.expiryDate) }) : t('rdService.kpi.sslNone')))
 
-/** Whole days until the next renewal, never below zero; null while the service has no renewal date. */
+/** The title of the renewal tile, by what the date means. */
+const RENEWAL_TITLE_KEYS: Readonly<Record<ServiceRenewalKind, string>> = {
+  [ServiceRenewalKind.Renews]: 'rdService.kpi.renewal',
+  [ServiceRenewalKind.Ends]: 'client.services.endsOn',
+  [ServiceRenewalKind.Ended]: 'client.services.endedOn',
+}
+
+/** The billing date of the service and what it means. */
+const renewal = computed(() => serviceRenewal(props.service))
+
+/** Whole days until the service renews or ends, never below zero; null once it has ended or while it has no date. */
 const daysLeft = computed<number | null>(() => {
-  if (!props.service.nextRenewalAt) {
+  if (renewal.value.kind === ServiceRenewalKind.Ended || !renewal.value.date) {
     return null
   }
-  const due = new Date(props.service.nextRenewalAt).getTime()
+  const due = new Date(renewal.value.date).getTime()
   return Number.isFinite(due) ? Math.max(0, Math.ceil((due - Date.now()) / DAY_MS)) : null
 })
 
@@ -177,11 +188,14 @@ const amount = computed(() => formatCurrency(props.service.price, props.currency
 
 /** The renewal date line. */
 const renewalLine = computed(() => {
-  if (props.service.endsAtPeriodEnd) {
-    const endDate = props.service.endsAt ?? props.service.nextRenewalAt
-    return endDate ? t('client.services.endsNotice', { date: formatDate(endDate) }) : t('rdService.kpi.noRenewal')
+  const { kind, date } = renewal.value
+  if (kind === ServiceRenewalKind.Ended) {
+    return t('rdService.kpi.endedHint')
   }
-  return props.service.nextRenewalAt ? t('rdService.kpi.renewsOn', { date: formatDate(props.service.nextRenewalAt) }) : t('rdService.kpi.noRenewal')
+  if (!date) {
+    return t('rdService.kpi.noRenewal')
+  }
+  return t(kind === ServiceRenewalKind.Ends ? 'client.services.endsNotice' : 'rdService.kpi.renewsOn', { date: formatDate(date) })
 })
 </script>
 

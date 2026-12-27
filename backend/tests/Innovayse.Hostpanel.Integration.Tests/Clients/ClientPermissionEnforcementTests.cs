@@ -57,6 +57,9 @@ public sealed class ClientPermissionEnforcementTests(IntegrationTestFactory fact
         { "PATCH", "/api/clients/me", ClientPermission.ModifyMasterProfile },
         { "GET", "/api/me/users", ClientPermission.All },
         { "POST", "/api/me/users/invite", ClientPermission.All },
+        { "GET", "/api/me/users/invitations", ClientPermission.All },
+        { "POST", "/api/me/users/invitations/1/resend", ClientPermission.All },
+        { "DELETE", "/api/me/users/invitations/1", ClientPermission.All },
     };
 
     /// <summary>Sends an empty-bodied request of the given method; a bodiless request still reaches the filter.</summary>

@@ -2319,6 +2319,12 @@ public static class HostpanelErrorCodes
     /// <summary>The campaign recipient is not waiting for delivery, so its outcome cannot be recorded again (409).</summary>
     public const string CAMPAIGN_RECIPIENT_NOT_PENDING = Domain.Campaigns.CampaignErrors.RecipientNotPending;
 
+    /// <summary>
+    /// The campaign filters on the last sign-in, which this deployment cannot answer for every client, so it cannot start
+    /// sending (409).
+    /// </summary>
+    public const string CAMPAIGN_SIGN_IN_UNAVAILABLE = "CAMPAIGN_SIGN_IN_UNAVAILABLE";
+
     /// <summary>The token of an unsubscribe link names no campaign recipient (404).</summary>
     public const string CAMPAIGN_UNSUBSCRIBE_LINK_NOT_FOUND = "CAMPAIGN_UNSUBSCRIBE_LINK_NOT_FOUND";
 

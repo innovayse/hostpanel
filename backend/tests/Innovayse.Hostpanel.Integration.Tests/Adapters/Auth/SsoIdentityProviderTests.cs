@@ -36,7 +36,13 @@ public sealed class SsoIdentityProviderTests : IAsyncLifetime
     /// <summary>Builds a provider over a client aimed at the stub server, which replays the given answers in order.</summary>
     /// <param name="replies">The scripted answers; none means every call is answered 404.</param>
     /// <returns>The provider under test.</returns>
-    private SsoIdentityProvider Build(params StubReply[] replies)
+    private SsoIdentityProvider Build(params StubReply[] replies) => Build(new FakeSignOnHistory(), replies);
+
+    /// <summary>Builds a provider as <see cref="Build(StubReply[])"/> does, over the given recorded sign-ins.</summary>
+    /// <param name="history">The sign-ins the product recorded.</param>
+    /// <param name="replies">The scripted answers; none means every call is answered 404.</param>
+    /// <returns>The provider under test.</returns>
+    private SsoIdentityProvider Build(FakeSignOnHistory history, params StubReply[] replies)
     {
         foreach (var reply in replies)
         {
@@ -44,7 +50,7 @@ public sealed class SsoIdentityProviderTests : IAsyncLifetime
         }
 
         var http = new HttpClient { BaseAddress = sso.BaseAddress };
-        return new SsoIdentityProvider(new SsoServiceClient(http));
+        return new SsoIdentityProvider(new SsoServiceClient(http), history);
     }
 
     /// <summary>Scripts a JSON answer.</summary>
@@ -189,6 +195,22 @@ public sealed class SsoIdentityProviderTests : IAsyncLifetime
 
         // One request for the set, not one per subject: the reason this lookup exists.
         sso.Requests.Should().ContainSingle();
+    }
+
+    /// <summary>The last sign-in is the one this product recorded, and stays unknown for a person with none.</summary>
+    /// <returns>A task that completes when the test has run.</returns>
+    [Fact]
+    public async Task GetAccountsBySubjectsAsync_AnswersTheRecordedLastSignInAsync()
+    {
+        var signedIn = new DateTimeOffset(2026, 3, 1, 10, 0, 0, TimeSpan.Zero);
+        var history = new FakeSignOnHistory();
+        await history.RecordAsync("sub-1", signedIn, CancellationToken.None);
+        var provider = Build(history, Json(HttpStatusCode.OK, TwoAccounts));
+
+        var accounts = await provider.GetAccountsBySubjectsAsync(["sub-1", "sub-2"], CancellationToken.None);
+
+        accounts["sub-1"].LastLoginAt.Should().Be(signedIn);
+        accounts["sub-2"].LastLoginAt.Should().BeNull();
     }
 
     /// <summary>Reading accounts by subjects throws when the sign-on provider fails.</summary>

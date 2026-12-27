@@ -11,6 +11,8 @@
  * the column up to a reading measure, which is what a long answer with lists, steps and cards needs in a narrow pane and
  * on a phone, and its parts stand under each other at one distance. The caller aligns it.
  *
+ * The text is the reading size of an assistant chat, 16px on 28px lines, at every width.
+ *
  * The content is the default slot, never bound as HTML; line breaks of the reader's own text are kept. It rises into place
  * as it appears; the reduced-motion tokens shorten that to nothing.
  */
@@ -36,7 +38,7 @@ const SIDE_CLASSES: Readonly<Record<`${UiChatBubbleSide}`, string>> = {
 
 /** Class list of the bubble. */
 const classes = computed(() => [
-  'min-w-0 animate-rise text-sm leading-6',
+  'min-w-0 animate-rise text-base leading-7',
   SIDE_CLASSES[props.side],
 ].join(' '))
 </script>

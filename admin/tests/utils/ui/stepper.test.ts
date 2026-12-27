@@ -25,6 +25,12 @@ describe('stepValue', () => {
     expect(stepValue(0, 1, StepDirection.Down, 0, 5)).toBeNull()
   })
 
+  it('brings a value outside the range back to its nearest end', () => {
+    expect(stepValue(0, 1, StepDirection.Up, 5, 9)).toBe(5)
+    expect(stepValue(0, 1, StepDirection.Down, 5, 9)).toBeNull()
+    expect(stepValue(12, 1, StepDirection.Down, 5, 9)).toBe(9)
+  })
+
   it('has no bounds unless given', () => {
     expect(stepValue(0, 1, StepDirection.Down)).toBe(-1)
   })

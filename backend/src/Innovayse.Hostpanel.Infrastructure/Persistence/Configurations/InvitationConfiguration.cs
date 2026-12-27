@@ -21,6 +21,9 @@ public sealed class InvitationConfiguration : IEntityTypeConfiguration<Invitatio
         builder.Property(x => x.ExpiresAt).IsRequired();
         builder.Property(x => x.CreatedAt).IsRequired();
 
+        // A cancel or a resend that read the invitation before it was accepted must fail instead of reporting success.
+        builder.Property(x => x.AcceptedAt).IsConcurrencyToken();
+
         builder.HasIndex(x => x.Token).IsUnique();
         builder.HasIndex(x => x.ClientId);
 

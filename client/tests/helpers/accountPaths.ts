@@ -25,6 +25,8 @@ export enum AccountEndpoint {
   Users = '/api/portal/client/users',
   /** The team invitation. */
   InviteUser = '/api/portal/client/users/invite',
+  /** The pending invitations. */
+  Invitations = '/api/portal/client/users/invitations',
   /** Starts two-factor setup. */
   TwoFactorSetup = '/api/portal/auth/2fa-setup',
   /** Turns two-factor on. */
@@ -131,3 +133,11 @@ export enum ServiceAction {
  */
 export const servicePath = (serviceId: number | string, action?: ServiceAction): string =>
   action ? `${AccountEndpoint.Services}/${serviceId}/${action}` : `${AccountEndpoint.Services}/${serviceId}`
+
+/**
+ * The path of one pending invitation.
+ *
+ * @param invitationId - The invitation id.
+ * @returns The BFF path that cancels it.
+ */
+export const invitationPath = (invitationId: number): string => `${AccountEndpoint.Invitations}/${invitationId}`

@@ -9,6 +9,9 @@ namespace Innovayse.Hostpanel.Domain.Clients;
 /// </summary>
 public sealed class Invitation : BaseEntity
 {
+    /// <summary>How long an issued link can be accepted.</summary>
+    private static readonly TimeSpan Lifetime = TimeSpan.FromDays(7);
+
     /// <summary>Gets the FK to the client account the user is being invited to.</summary>
     public int ClientId { get; private set; }
 
@@ -68,14 +71,36 @@ public sealed class Invitation : BaseEntity
         return new Invitation
         {
             ClientId = clientId,
-            Token = Guid.NewGuid().ToString("N"),
+            Token = NewToken(),
             Email = email,
             FirstName = firstName,
             LastName = lastName,
             Permissions = permissions,
-            ExpiresAt = now.AddDays(7),
+            CreatedAt = now,
+            ExpiresAt = now.Add(Lifetime),
         };
     }
+
+    /// <summary>
+    /// Issues this invitation again: a new token, so every earlier link stops working, and a new expiry.
+    /// An expired invitation is renewed.
+    /// </summary>
+    /// <param name="now">The moment of reissuing, UTC; the new link expires 7 days later.</param>
+    /// <exception cref="InvalidOperationException">Thrown when the invitation has already been accepted.</exception>
+    public void Reissue(DateTimeOffset now)
+    {
+        if (IsAccepted)
+        {
+            throw new InvalidOperationException("This invitation has already been accepted.");
+        }
+
+        Token = NewToken();
+        ExpiresAt = now.Add(Lifetime);
+    }
+
+    /// <summary>Generates an unguessable acceptance token.</summary>
+    /// <returns>32 hex characters.</returns>
+    private static string NewToken() => Guid.NewGuid().ToString("N");
 
     /// <summary>
     /// Marks this invitation as accepted, setting <see cref="AcceptedAt"/> to <paramref name="acceptedAt"/>.

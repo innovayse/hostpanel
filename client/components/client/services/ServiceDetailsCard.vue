@@ -22,8 +22,8 @@
       <UiDescriptionItem :label="$t('client.services.billingCycle')" :value="$t(`products.pricing.cycles.${BILLING_CYCLE_I18N_KEY[service.billingCycle]}`)" />
       <UiDescriptionItem :label="$t('client.services.regDate')" :value="formatDate(service.createdAt)" />
       <UiDescriptionItem
-        :label="$t(service.endsAtPeriodEnd ? 'client.services.endsOn' : 'client.services.nextDueDate')"
-        :value="formatDate(service.endsAtPeriodEnd ? (service.endsAt ?? service.nextRenewalAt) : service.nextRenewalAt)"
+        :label="$t(RENEWAL_LABEL_KEYS[renewal.kind])"
+        :value="formatDate(renewal.date)"
       />
       <UiDescriptionItem :label="$t('client.services.billingAmount')" :value="formatCurrency(service.price, currency)" value-class="font-medium" />
       <UiDescriptionItem :label="$t('client.services.firstPayment')" :value="formatCurrency(service.firstPaymentAmount, currency)" />
@@ -47,6 +47,7 @@ import { isTrialShown } from '~/utils/serviceTrial'
 import { UiGridTag } from '~/utils/ui/enums'
 import { usePaymentMethodNamesStore } from '~/stores/paymentmethodnames'
 import { useServiceManagementStore } from '~/stores/servicemanagement'
+import { ServiceRenewalKind, serviceRenewal } from '~/utils/serviceRenewal'
 import type { ProductLocation } from '~/types/productlocation'
 
 /** Props of ServiceDetailsCard. */
@@ -95,4 +96,14 @@ onMounted(() => {
   paymentMethodNames.load()
   void loadLocations()
 })
+
+/** The label of the billing date, by what the date means. */
+const RENEWAL_LABEL_KEYS: Readonly<Record<ServiceRenewalKind, string>> = {
+  [ServiceRenewalKind.Renews]: 'client.services.nextDueDate',
+  [ServiceRenewalKind.Ends]: 'client.services.endsOn',
+  [ServiceRenewalKind.Ended]: 'client.services.endedOn',
+}
+
+/** The billing date of the service and what it means. */
+const renewal = computed(() => serviceRenewal(props.service))
 </script>

@@ -148,7 +148,8 @@ public sealed class GetMyServicesHandler
                     products[svc.ProductId].ClientMayReinstall && svc.Status == ServiceStatus.Active && svc.ProvisioningRef != null,
                     products[svc.ProductId].Type,
                     endingIds.Contains(svc.Id),
-                    endingIds.Contains(svc.Id) ? svc.NextRenewalAt : null);
+                    endingIds.Contains(svc.Id) ? svc.NextRenewalAt : null,
+                    svc.Status == ServiceStatus.Terminated ? svc.TerminatedAt : null);
             })
             .ToList();
 

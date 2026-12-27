@@ -154,6 +154,10 @@ export interface ServiceDetail {
   locationId: string | null
   /** The address a licence service is bound to, stored before the licence is issued; null for every other service. */
   licenceBinding: string | null
+  /** Id of the order that created the service; null when no order did. */
+  orderId: number | null
+  /** That order's number; null when no order created the service. */
+  orderNumber: string | null
 }
 
 /** DTO for a cancellation request in the admin list. */

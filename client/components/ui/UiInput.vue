@@ -1,5 +1,5 @@
 <template>
-  <div class="w-full">
+  <div class="w-full min-w-0">
     <label v-if="label" :for="inputId" class="block text-sm font-medium text-rd-text mb-2">
       {{ label }}
       <span v-if="required" class="text-rd-accent">*</span>
@@ -19,6 +19,7 @@
 
       <input
         :id="inputId"
+        ref="field"
         :name="name"
         :type="resolvedType"
         :value="modelValue"
@@ -26,12 +27,18 @@
         :required="required"
         :disabled="disabled"
         :autocomplete="autocomplete"
+        :min="isNumber ? min : undefined"
+        :max="isNumber ? max : undefined"
+        :step="isNumber ? step : undefined"
+        :inputmode="inputMode"
         :aria-invalid="error ? 'true' : undefined"
         :data-testid="testid"
         :class="inputClasses"
         @input="$emit('update:modelValue', ($event.target as HTMLInputElement).value)"
         @blur="$emit('blur')"
         @focus="$emit('focus')"
+        @keydown="onKeydown"
+        @wheel.passive="onWheel"
       >
 
       <button
@@ -46,6 +53,22 @@
         <Eye v-if="!showPassword" :size="18" :stroke-width="2" />
         <EyeOff v-else :size="18" :stroke-width="2" />
       </button>
+
+      <div v-else-if="isNumber" class="absolute inset-y-1 right-1 flex items-stretch gap-0.5" data-testid="ui-input-steps">
+        <button
+          v-for="button in stepButtons"
+          :key="button.direction"
+          type="button"
+          tabindex="-1"
+          :disabled="button.disabled"
+          :aria-label="button.label"
+          :data-testid="testid ? `${testid}-${button.name}` : `ui-input-${button.name}`"
+          :class="STEP_CLASSES"
+          @click="stepBy(button.direction)"
+        >
+          <component :is="button.icon" :size="16" :stroke-width="2" aria-hidden="true" />
+        </button>
+      </div>
 
       <AlertCircle
         v-else-if="error"
@@ -64,13 +87,17 @@
 /**
  * UiInput: a labelled single-line text field with error and hint lines.
  *
- * Owns the field frame (via the shared `fieldStateClasses`), the password reveal toggle and the
- * left icon/prefix. `data-testid` placed on the component lands on the wrapper; `testid` lands on
+ * Owns the field frame (via the shared `fieldStateClasses`), the password reveal toggle, the step
+ * buttons of a number and the left icon/prefix. A number field hides the browser's own spinner, which
+ * no theme can reach, stays inside `min` and `max` when stepped, takes no sign when `min` is not
+ * negative, and does not change while the page is scrolled over it. `data-testid` placed on the component lands on the wrapper; `testid` lands on
  * the `<input>` itself, which is what a test types into.
  */
 import { computed, ref, useId, useSlots } from 'vue'
-import { AlertCircle, Eye, EyeOff } from 'lucide-vue-next'
+import type { Component } from 'vue'
+import { AlertCircle, Eye, EyeOff, Minus, Plus } from 'lucide-vue-next'
 import { UiInputType, UiSize } from '~/utils/ui/enums'
+import { StepDirection, stepValue } from '~/utils/ui/stepper'
 import { CONTROL_SIZE_CLASSES, FOCUS_RING, fieldStateClasses } from '~/utils/ui/tones'
 
 /** Props of UiInput. */
@@ -101,8 +128,28 @@ interface Props {
   autocomplete?: string
   /** Form field name, for a form that posts natively. */
   name?: string
+  /** Lowest value of a number field. */
+  min?: number
+  /** Highest value of a number field. */
+  max?: number
+  /** How far one press of a number field's step buttons goes; also the precision it takes. */
+  step?: number
   /** `data-testid` of the inner input element. */
   testid?: string
+}
+
+/** One step button of a number field. */
+interface StepButton {
+  /** Which way it goes. */
+  direction: StepDirection
+  /** Its part of the `data-testid`. */
+  name: string
+  /** The name a screen reader says. */
+  label: string
+  /** The icon. */
+  icon: Component
+  /** Whether the step would leave the range, or the field is disabled. */
+  disabled: boolean
 }
 
 /** Props of the component with their defaults applied. */
@@ -120,10 +167,14 @@ const props = withDefaults(defineProps<Props>(), {
   size: UiSize.Md,
   autocomplete: undefined,
   name: undefined,
+  min: undefined,
+  max: undefined,
+  step: 1,
   testid: undefined,
 })
 
-defineEmits<{
+/** Emits the component raises. */
+const emit = defineEmits<{
   /** The user changed the value. */
   'update:modelValue': [value: string]
   /** The field lost focus. */
@@ -131,6 +182,9 @@ defineEmits<{
   /** The field gained focus. */
   focus: []
 }>()
+
+/** Translates the names of the step buttons. */
+const { t } = useI18n()
 
 /** The slots this input was given, read below to decide whether the field needs left padding. */
 const slots = useSlots()
@@ -147,6 +201,71 @@ const showPassword = ref(false)
 /** Whether this is a password field (it gets the reveal toggle). */
 const isPassword = computed(() => props.type === UiInputType.Password)
 
+/** Whether this is a number field (it gets the step buttons). */
+const isNumber = computed(() => props.type === UiInputType.Number)
+
+/** The native input. */
+const field = ref<HTMLInputElement | null>(null)
+
+/** Whether a number field takes no negative value, so a sign typed into it is a slip. */
+const unsigned = computed(() => props.min !== undefined && props.min >= 0)
+
+/** The phone keyboard of a number field: digits and a decimal point for numbers from zero up, since that keyboard has no sign. */
+const inputMode = computed(() => (isNumber.value && unsigned.value ? 'decimal' : undefined))
+
+/**
+ * The value one step away from the current one. An empty field counts from zero, or starts at its lowest value; a number
+ * typed outside the range comes back to its nearest end.
+ *
+ * @param direction - Which way to go.
+ * @returns The value, or `null` when the step would leave the range.
+ */
+const stepped = (direction: StepDirection): number | null =>
+  stepValue(Number(props.modelValue ?? 0) || 0, props.step, direction, props.min, props.max)
+
+/** The step buttons, lower first. */
+const stepButtons = computed<StepButton[]>(() => [
+  { direction: StepDirection.Down, name: 'decrease', label: t('ui.decrease'), icon: Minus, disabled: props.disabled || stepped(StepDirection.Down) === null },
+  { direction: StepDirection.Up, name: 'increase', label: t('ui.increase'), icon: Plus, disabled: props.disabled || stepped(StepDirection.Up) === null },
+])
+
+/**
+ * Moves a number field by one step.
+ *
+ * @param direction - Which way to go.
+ */
+const stepBy = (direction: StepDirection): void => {
+  const next = stepped(direction)
+  if (next !== null) {
+    emit('update:modelValue', String(next))
+  }
+}
+
+/**
+ * Keeps a sign or an exponent out of a number field that takes none.
+ *
+ * @param event - The key press.
+ */
+const onKeydown = (event: KeyboardEvent): void => {
+  // With Ctrl or Cmd these keys are the browser's own zoom.
+  if (isNumber.value && unsigned.value && !event.ctrlKey && !event.metaKey && ['-', '+', 'e', 'E'].includes(event.key)) {
+    event.preventDefault()
+  }
+}
+
+/** Leaves a number field when the page is scrolled over it; the browser would change the number instead. */
+const onWheel = (): void => {
+  if (isNumber.value) {
+    field.value?.blur()
+  }
+}
+
+/** Class list of a step button: a finger wide on a phone, the kit focus ring. */
+const STEP_CLASSES = `flex w-10 items-center justify-center rounded-[var(--rd-r-sm)] text-rd-muted transition-colors hover:bg-rd-surface-3 hover:text-rd-text disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:bg-transparent sm:w-8 ${FOCUS_RING}`
+
+/** Hides the browser's own spinner. */
+const NO_SPINNER_CLASSES = '[appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none'
+
 /** Native input type after applying the password reveal toggle. */
 const resolvedType = computed(() =>
   isPassword.value && showPassword.value ? UiInputType.Text : props.type,
@@ -160,7 +279,8 @@ const inputClasses = computed(() => {
   // `slots.prefix`, not `$slots` in a prop: the template's `v-if="$slots.prefix"` is right, but
   // the script has to read the same slot through useSlots() or the padding silently disappears.
   const iconPadding = (props.icon || slots.prefix) ? 'pl-10' : ''
-  const rightPadding = (isPassword.value || props.error) ? 'pr-11' : ''
+  const plainPadding = (isPassword.value || props.error) ? 'pr-11' : ''
+  const rightPadding = isNumber.value ? `pr-24 tabular-nums sm:pr-20 ${NO_SPINNER_CLASSES}` : plainPadding
   return [
     fieldStateClasses({ error: Boolean(props.error), disabled: props.disabled }),
     'placeholder:text-rd-faint',

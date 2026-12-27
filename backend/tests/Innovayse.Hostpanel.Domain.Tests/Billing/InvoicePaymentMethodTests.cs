@@ -85,4 +85,45 @@ public sealed class InvoicePaymentMethodTests
 
         invoice.PaymentMethod.Should().Be("Card");
     }
+
+    /// <summary>An awaited transfer shows as the method, over a chosen one, without being recorded.</summary>
+    [Fact]
+    public void DisplayedPaymentMethod_WhileATransferIsAwaited_IsTheBankTransfer()
+    {
+        var invoice = UnpaidInvoice();
+        invoice.UpdateOptions(Now, Now.AddDays(14), "Card", 0m);
+
+        invoice.RequestBankTransfer(Now);
+
+        invoice.DisplayedPaymentMethod.Should().Be(PaymentMethodNames.BankTransfer);
+        invoice.PaymentMethod.Should().Be("Card");
+    }
+
+    /// <summary>A rejected transfer leaves no method behind, and a later payment records its own.</summary>
+    [Fact]
+    public void DisplayedPaymentMethod_AfterARejectedTransfer_FollowsTheNextPayment()
+    {
+        var invoice = UnpaidInvoice();
+        invoice.RequestBankTransfer(Now);
+
+        invoice.RejectBankTransfer("Not received", Now.AddDays(1));
+        invoice.DisplayedPaymentMethod.Should().BeNull();
+
+        invoice.Settle("Card", "ref-1", Now.AddDays(2), TransactionSource.GatewayPayment);
+        invoice.DisplayedPaymentMethod.Should().Be("Card");
+    }
+
+    /// <summary>A confirmed transfer is recorded as the method, whatever was chosen before.</summary>
+    [Fact]
+    public void ConfirmBankTransfer_WithAChosenMethod_RecordsTheBankTransfer()
+    {
+        var invoice = UnpaidInvoice();
+        invoice.UpdateOptions(Now, Now.AddDays(14), "Card", 0m);
+        invoice.RequestBankTransfer(Now);
+
+        invoice.ConfirmBankTransfer(Now.AddDays(1));
+
+        invoice.PaymentMethod.Should().Be(PaymentMethodNames.BankTransfer);
+        invoice.DisplayedPaymentMethod.Should().Be(PaymentMethodNames.BankTransfer);
+    }
 }

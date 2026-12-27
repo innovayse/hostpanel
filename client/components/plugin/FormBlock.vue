@@ -1,8 +1,8 @@
 <template>
-  <UiCard tone="bare" padding="none" class="plugin-form rd-card overflow-hidden p-4 sm:p-8" data-testid="plugin-form">
-    <UiHeading v-if="block.title" :level="3" size="bare" class="mb-6 font-display text-lg font-semibold tracking-tight text-rd-text" data-testid="plugin-form-heading">{{ block.title }}</UiHeading>
+  <UiCard tone="bare" padding="none" :class="['plugin-form rd-card overflow-hidden p-4', inPane ? '' : 'sm:p-8']" data-testid="plugin-form">
+    <UiHeading v-if="block.title" :level="3" size="bare" :class="['font-display font-semibold tracking-tight text-rd-text', inPane ? 'mb-3 text-base' : 'mb-6 text-lg']" data-testid="plugin-form-heading">{{ block.title }}</UiHeading>
     <UiForm :error="failed ? message : undefined" :success="failed ? undefined : message || undefined" @submit="start">
-      <UiBlock :class="['plugin-form-fields grid gap-x-6 gap-y-5', paired ? 'sm:grid-cols-2' : '']">
+      <UiBlock :class="['plugin-form-fields grid grid-cols-1 gap-x-6 gap-y-5', paired ? 'sm:grid-cols-2' : '']">
         <template v-for="field in block.fields" :key="field.key">
           <UiToggle
             v-if="field.type === PluginFieldType.Boolean"
@@ -18,7 +18,7 @@
             :label="field.label"
             :options="optionsOf(field)"
             :required="field.required"
-            :placeholder="field.placeholder"
+            :placeholder="placeholderOf(field)"
             :error="fieldErrors[field.key]"
             :testid="`plugin-form-${field.key}`"
           />
@@ -28,7 +28,7 @@
             :class="paired ? 'sm:col-span-2' : ''"
             :label="field.label"
             :required="field.required"
-            :placeholder="field.placeholder"
+            :placeholder="placeholderOf(field)"
             :error="fieldErrors[field.key]"
             :testid="`plugin-form-${field.key}`"
           />
@@ -38,7 +38,9 @@
             :type="inputType(field.type)"
             :label="field.label"
             :required="field.required"
-            :placeholder="field.placeholder"
+            :placeholder="placeholderOf(field)"
+            :min="field.min ?? undefined"
+            :max="field.max ?? undefined"
             :error="fieldErrors[field.key]"
             :autocomplete="field.type === PluginFieldType.Secret ? 'off' : undefined"
             :testid="`plugin-form-${field.key}`"
@@ -79,13 +81,13 @@
  * form is submitted, so what the reader confirmed is what is sent.
  *
  * The card is the redesigned surface (`rd-card`) with a real heading. Two or more one-line fields sit side by side from
- * the small breakpoint (a several-line field or a switch takes the whole row); a field shows a placeholder only when the
- * plugin gives one, never its label twice. The submit button fills the row on a phone and sits right on a wider screen.
+ * the small breakpoint (a several-line field or a switch takes the whole row); a field without a
+ * placeholder of the plugin's gets the panel's hint for its type, never its label twice. The submit button fills the row on a phone and sits right on a wider screen.
  * The card rises into place with a thin brand line along its top edge, its fields follow one after another, and the
  * submit button lifts under the pointer. Motion is off for readers who ask for less.
  */
 import { usePluginRepeatedCall } from '~/composables/usePluginRepeatedCall'
-import { usePluginFollowUp, usePluginView } from '~/composables/usePluginView'
+import { usePluginFollowUp, usePluginPane, usePluginView } from '~/composables/usePluginView'
 import type { PluginFormBlock, PluginFormField } from '~/types/pluginblock'
 import type { PluginCallResult } from '~/types/plugincallresult'
 import { PluginFieldType } from '~/types/pluginfieldtype'
@@ -109,6 +111,11 @@ interface FieldOption {
 /** The props. */
 const props = defineProps<Props>()
 
+/** Whether the form sits in a split pane, too narrow for the wide form spacing. */
+const inPane = usePluginPane()
+
+/** Translates the hints of fields the plugin gave none. */
+const { t } = useI18n()
 /** The view's context: values and refresh. */
 const context = usePluginView()
 /** Makes the call, again and again when the view asks for it. */
@@ -170,6 +177,14 @@ const inputType = (type: PluginFieldType): UiInputType => {
     default: return UiInputType.Text
   }
 }
+
+/**
+ * The hint shown in an empty field: the plugin's own, or the panel's for that type of field.
+ *
+ * @param field - The field.
+ * @returns The hint.
+ */
+const placeholderOf = (field: PluginFormField): string => field.placeholder || t(`plugins.fieldHint.${field.type}`)
 
 /**
  * The choices of a select field.

@@ -1,5 +1,11 @@
 <template>
-  <UiCard padding="none" class="plugin-chat relative p-3 sm:p-4 flex flex-1 flex-col overflow-hidden md:min-h-0" data-testid="plugin-chat">
+  <!-- In a pane the conversation is the pane: no frame of its own, only room for the composer's glow. -->
+  <component
+    :is="inPane ? UiBlock : UiCard"
+    v-bind="inPane ? {} : { padding: UiCardPadding.None }"
+    :class="['plugin-chat relative flex flex-1 flex-col overflow-hidden md:min-h-0', inPane ? 'p-1' : 'p-3 sm:p-4']"
+    data-testid="plugin-chat"
+  >
     <!-- A thin brand line along the top edge, alive while a reply streams. -->
     <UiBlock as="span" :class="['pointer-events-none absolute inset-x-0 top-0 h-0.5 bg-gradient-brand transition-opacity duration-slow', streaming ? 'plugin-chat-busy opacity-100' : 'opacity-0']" aria-hidden="true" />
     <UiStack :gap="UiGap.Sm" class="flex-1 md:min-h-0">
@@ -11,7 +17,7 @@
           aria-live="polite"
           :aria-busy="streaming"
           :aria-label="$t('plugins.chatLog')"
-          :class="['plugin-chat-log -mr-2 min-h-64 flex-1 overflow-x-hidden overscroll-contain pr-2 sm:-mr-3 sm:pr-3', inPane ? 'max-h-[60dvh] md:max-h-none' : 'max-h-[60dvh]']"
+          :class="['plugin-chat-log -mr-2 min-h-64 flex-1 overflow-x-hidden overscroll-contain pr-2 sm:-mr-3 sm:pr-3', inPane ? 'max-h-[calc(100dvh-25rem)] md:max-h-none' : 'max-h-[60dvh]']"
           data-testid="plugin-chat-log"
           @scroll="onScroll"
         >
@@ -56,24 +62,6 @@
           </UiButton>
         </UiStack>
       </UiStack>
-      <UiStack
-        v-if="loaded && messages.length > 0 && block.suggestions?.length"
-        :direction="UiDirection.Row"
-        :gap="UiGap.Xs"
-        class="plugin-chat-quick no-scrollbar overflow-x-auto sm:flex-wrap sm:overflow-visible"
-        data-testid="plugin-chat-quick"
-      >
-        <UiSuggestionChip
-          v-for="(suggestion, position) in block.suggestions"
-          :key="`${position}-${suggestion.label}`"
-          :disabled="streaming"
-          :data-testid="`plugin-chat-quick-${position}`"
-          @click="pick(suggestion.text ?? suggestion.label)"
-        >
-          <Sparkles :size="12" :stroke-width="2" class="text-rd-accent" aria-hidden="true" />
-          {{ suggestion.label }}
-        </UiSuggestionChip>
-      </UiStack>
       <UiText v-if="selection?.error.value" :size="UiTextSize.Sm" :tone="UiTextTone.Danger" data-testid="plugin-chat-selection-error">{{ selection.error.value }}</UiText>
       <UiText v-if="selectionStale" :size="UiTextSize.Sm" :tone="UiTextTone.Danger" role="alert" data-testid="plugin-chat-selection-stale">{{ $t('plugins.chatSelectionStale') }}</UiText>
       <PluginChatComposer
@@ -100,9 +88,12 @@
             />
           </UiStack>
         </template>
+        <template v-if="loaded && messages.length > 0 && block.suggestions?.length" #tools>
+          <PluginChatIdeas :suggestions="block.suggestions" :disabled="streaming" @pick="pick" />
+        </template>
       </PluginChatComposer>
     </UiStack>
-  </UiCard>
+  </component>
 </template>
 
 <script setup lang="ts">
@@ -143,8 +134,7 @@
  * actions hides itself when every action is hidden (PluginChatCardActions).
  *
  * An empty chat shows the block's `intro` and its `suggestions`, which send their text when pressed; once the conversation
- * has begun the same suggestions stay as small chips over the field: wrapped where there is room, and on a phone one row to
- * swipe, faded at its end so a cut chip reads as "more this way". `assistant.label`
+ * has begun the same suggestions wait behind one button of the composer (PluginChatIdeas). `assistant.label`
  * signs each reply, `maxLength` caps the field. With `selection: true` the elements selected on the preview the reader
  * last selected on show as chips inside the message box, above the text, each labelled by the plugin, never by the frame, and go with the next
  * message; sending ends that preview's selection, and a "try again" sends the same one while that preview still holds the
@@ -153,8 +143,10 @@
  * the field. When another block refreshes this one by its `id` (a "new
  * conversation" action), the reply in flight is stopped, the messages are cleared and the history is read again.
  */
-import { ArrowDown, Sparkles } from 'lucide-vue-next'
-import { UiAlertVariant, UiButtonVariant, UiCrossAlign, UiDirection, UiGap, UiSize, UiTextSize, UiTextTag, UiTextTone } from '~/utils/ui/enums'
+import { ArrowDown } from 'lucide-vue-next'
+import UiBlock from '~/components/ui/UiBlock.vue'
+import UiCard from '~/components/ui/UiCard.vue'
+import { UiAlertVariant, UiButtonVariant, UiCardPadding, UiCrossAlign, UiDirection, UiGap, UiSize, UiTextSize, UiTextTag, UiTextTone } from '~/utils/ui/enums'
 import { usePluginChatTurn } from '~/composables/usePluginChatTurn'
 import type { PluginChatCarried, PluginChatSelectionHooks } from '~/composables/usePluginChatTurn'
 import { usePluginSelection } from '~/composables/usePluginSelection'
@@ -288,20 +280,13 @@ watch(() => selection.value?.chips.value, () => {
 }
 
 .plugin-chat-log::-webkit-scrollbar-track {
-  background: var(--rd-surface);
+  background: transparent;
 }
 
 .plugin-chat-log::-webkit-scrollbar-thumb {
   border: 0;
   border-radius: 999px;
   background: var(--rd-line-strong);
-}
-
-@media (max-width: 639px) {
-  .plugin-chat-quick {
-    padding-right: 1.5rem;
-    mask-image: linear-gradient(90deg, var(--rd-text) calc(100% - 2rem), transparent);
-  }
 }
 
 .plugin-chat-busy {

@@ -65,7 +65,7 @@ const isDraft = computed<boolean>(() => props.invoice.status === InvoiceStatus.D
 const populate = (): void => {
   invoiceDate.value = toDateInputValue(props.invoice.dates.invoiceDate)
   dueDate.value = toDateInputValue(props.invoice.dates.dueDate)
-  paymentMethod.value = props.invoice.payment.method ?? GATEWAY_OPTIONS[0]?.value ?? ''
+  paymentMethod.value = props.invoice.payment.recordedMethod ?? GATEWAY_OPTIONS[0]?.value ?? ''
   taxRate.value = props.invoice.amounts.taxRate ?? 0
 }
 

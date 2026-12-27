@@ -36,6 +36,8 @@ export const activeServiceDetail: ServiceDetail = {
   automation: { overrideAutoSuspend: false, suspendUntil: null, autoTerminateEndOfCycle: false, autoTerminateReason: null },
   locationId: null,
   licenceBinding: null,
+  orderId: null,
+  orderNumber: null,
   trialStatus: null,
   trialEndsAt: null,
   trialDaysLeft: null,

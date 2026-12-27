@@ -44,8 +44,8 @@ describe('ServiceCancelForm', () => {
   it('preselects the end of the billing period', () => {
     const wrapper = mountClient(ServiceCancelForm, { props: { serviceId: '4' } })
 
-    expect(wrapper.find('[data-testid="service-cancel-type-end"]').attributes('aria-checked')).toBe('true')
-    expect(wrapper.find('[data-testid="service-cancel-type-immediate"]').attributes('aria-checked')).toBe('false')
+    expect((wrapper.find('[data-testid="service-cancel-type-end-input"]').element as HTMLInputElement).checked).toBe(true)
+    expect((wrapper.find('[data-testid="service-cancel-type-immediate-input"]').element as HTMLInputElement).checked).toBe(false)
   })
 
   it('does not send anything until the dialog is confirmed', async () => {

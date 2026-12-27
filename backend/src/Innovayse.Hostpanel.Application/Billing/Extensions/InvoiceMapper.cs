@@ -36,7 +36,7 @@ public static class InvoiceMapper
             invoice.IsCreditTopUp,
             invoice.ReverseCharge,
             invoice.ClientVatNumber,
-            new InvoicePaymentDto(invoice.PaymentMethod, invoice.GatewayTransactionId),
+            new InvoicePaymentDto(invoice.DisplayedPaymentMethod, invoice.PaymentMethod, invoice.GatewayTransactionId),
             invoice.Notes,
             invoice.Items.Select(ToItemDto).ToList(),
             invoice.Transactions.Select(t => new InvoiceTransactionDto(
@@ -83,7 +83,7 @@ public static class InvoiceMapper
             invoice.ReverseCharge,
             invoice.ClientVatNumber,
             invoice.IsBankTransferPending,
-            invoice.PaymentMethod,
+            invoice.DisplayedPaymentMethod,
             invoice.Items.Select(ToItemDto).ToList(),
             invoice.Transactions.Select(t => new MyInvoiceTransactionDto(t.Id, t.Date, t.Amount, t.Type)).ToList());
 

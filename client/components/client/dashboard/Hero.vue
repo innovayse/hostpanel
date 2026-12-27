@@ -184,10 +184,10 @@ const verdict = computed(() => {
     : t('client.dashboard.needsAttentionMultiple', { count: props.attentionCount })
 })
 
-/** The soonest renewal date of a running service; null when none has one. */
+/** The soonest renewal date of a running service that will renew; null when none has one. */
 const nextRenewal = computed(() => {
   const dates = store.services
-    .filter(service => service.status === ServiceStatus.Active && service.nextRenewalAt)
+    .filter(service => service.status === ServiceStatus.Active && !service.endsAtPeriodEnd && service.nextRenewalAt)
     .map(service => service.nextRenewalAt as string)
     .sort()
   return dates[0] ?? null

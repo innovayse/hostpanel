@@ -1,14 +1,20 @@
 <template>
-  <UiStack gap="md" :class="inPane ? 'flex-1 md:min-h-0' : ''" data-testid="plugin-tabs">
+  <UiStack :gap="inPane ? 'sm' : 'md'" :class="inPane ? 'flex-1 md:min-h-0' : ''" data-testid="plugin-tabs">
     <!-- The tabs ask for the width of all their titles, so the actions move to a line of their own before a tab is hidden. -->
-    <UiStack direction="row" gap="sm" align="center" wrap data-testid="plugin-tabs-row">
+    <UiStack v-if="!inPane" direction="row" gap="sm" align="center" wrap data-testid="plugin-tabs-row">
       <UiTabs v-model="active" :tabs="tabs" class="grow basis-[max-content]" />
       <UiStack v-if="block.actions?.length" direction="row" gap="sm" justify="end" wrap class="ml-auto max-w-full" data-testid="plugin-tabs-actions">
         <PluginActionBlock v-for="(action, position) in block.actions" :key="`${position}-${action.label}`" :block="action" />
       </UiStack>
     </UiStack>
-    <!-- Keyed by the open tab, so each switch fades the new tab's blocks in. -->
-    <UiStack :key="active" gap="md" :class="['plugin-tab-panel', inPane ? 'flex-1 md:min-h-0' : '']" data-testid="plugin-tab-panel">
+    <!-- A pane is narrow: one low line, the tabs scrolling sideways and the actions behind one button. -->
+    <UiStack v-else direction="row" gap="xs" align="center" class="shrink-0" data-testid="plugin-tabs-row">
+      <UiTabs v-model="active" :tabs="tabs" dense class="flex-1" />
+      <PluginActionMenu v-if="block.actions?.length" :actions="block.actions" class="shrink-0" @message="message = $event" />
+    </UiStack>
+    <UiText v-if="message?.text" :key="message.text" size="xs" :tone="message.failed ? 'danger' : 'success'" data-testid="plugin-tabs-message">{{ message.text }}</UiText>
+    <!-- Keyed by the open tab, so each switch fades the new tab's blocks in and starts at the top. -->
+    <UiStack :key="active" gap="md" :class="['plugin-tab-panel', inPane ? PANE_PANEL_CLASSES : '']" data-testid="plugin-tab-panel">
       <PluginBlocks :blocks="openBlocks" :scope="`${active}:`" />
     </UiStack>
   </UiStack>
@@ -19,11 +25,15 @@
  * PluginTabsBlock: tabs, each holding blocks. Only the open tab's blocks are rendered, so a closed tab reads no
  * route; opening it mounts its blocks, which read then. The optional `actions` sit on the tab row, whichever tab is open,
  * and drop below it when the row is too narrow for every tab.
- * In a split pane the tabs pass the pane's height on, so a chat in a tab keeps its composer in view. The open tab's
- * blocks fade and rise in on every switch.
+ * In a split pane the tabs take the pane's height and the open tab scrolls under them: its blocks keep their own height
+ * instead of being squeezed into the pane's, and only a chat takes what is left, so its composer stays in view. There the
+ * actions sit in a menu at the end of the tab line, and their sentence shows under it. The open tab's blocks fade in on
+ * every switch; they do not move, since a moving block would make the pane scroll for a moment.
  */
 import PluginActionBlock from '~/components/plugin/ActionBlock.vue'
+import PluginActionMenu from '~/components/plugin/ActionMenu.vue'
 import { usePluginPane } from '~/composables/usePluginView'
+import type { PluginActionMessage } from '~/composables/usePluginView'
 import type { PluginTabsBlock } from '~/types/pluginblock'
 
 /** Props of PluginTabsBlock. */
@@ -32,11 +42,20 @@ interface Props {
   block: PluginTabsBlock
 }
 
+/**
+ * The open tab in a pane: on a wide screen it scrolls inside the pane's height, blocks at their own height and a chat in
+ * what is left; on a phone it keeps a floor, so a switch to a short or a loading tab does not make the page jump.
+ */
+const PANE_PANEL_CLASSES = 'min-h-[60dvh] flex-1 [scrollbar-width:thin] md:min-h-0 md:overflow-y-auto md:overflow-x-hidden [&>*]:shrink-0 [&>[data-testid=plugin-chat]]:shrink'
+
 /** The props. */
 const props = defineProps<Props>()
 
 /** Whether the tabs sit in a split pane, which gives them their height on a wide screen. */
 const inPane = usePluginPane()
+
+/** The last sentence an action of the menu answered with; null until one has. */
+const message = ref<PluginActionMessage | null>(null)
 
 /** The open tab's id; the first tab to begin with. */
 const active = ref(props.block.tabs[0]?.id ?? '')
@@ -56,12 +75,10 @@ const openBlocks = computed(() => props.block.tabs.find(tab => tab.id === active
 @keyframes plugin-tab-in {
   from {
     opacity: 0;
-    transform: translateY(6px);
   }
 
   to {
     opacity: 1;
-    transform: none;
   }
 }
 

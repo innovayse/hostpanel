@@ -7,7 +7,7 @@
 export enum TicketStatus {
   /** Waiting for staff. */
   Open = 'Open',
-  /** The client has replied and staff owe an answer. */
+  /** Staff have replied and the client is expected to answer. */
   AwaitingReply = 'AwaitingReply',
   /** Finished; no further replies are accepted. */
   Closed = 'Closed'

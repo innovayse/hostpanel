@@ -911,6 +911,7 @@ public sealed class PluginViewDocumentReaderTests : IDisposable
               {"kind":"action","label":"P","route":{"method":"post","path":"/publish"},
                "labelSource":{"route":{"method":"get","path":"/site"},"field":"label"}},
               {"kind":"table","display":"cards","source":{"route":{"method":"get","path":"/site"}},"columns":[]},
+              {"kind":"form","fields":[{"key":"n","label":"N","type":"number","min":1,"max":9}],"submit":{"route":{"method":"post","path":"/publish"},"label":"S"}},
               {"kind":"preview","size":"phone","note":{"route":{"method":"get","path":"/site"},"field":"notes"},
                "sources":[{"id":"preview","label":"P","route":{"method":"get","path":"/site"},"field":"urls.preview"}]}
             ]}
@@ -933,6 +934,8 @@ public sealed class PluginViewDocumentReaderTests : IDisposable
     [InlineData(
         """{"kind":"action","label":"P","route":{"method":"post","path":"/publish"},"labelSource":{"field":"a"}}""")]
     [InlineData("""{"kind":"table","display":"grid","columns":[]}""")]
+    [InlineData("""{"kind":"form","fields":[{"key":"n","label":"N","type":"number","min":"1"}]}""")]
+    [InlineData("""{"kind":"form","fields":[{"key":"n","label":"N","type":"number","min":5,"max":1}]}""")]
     [InlineData("""{"kind":"table","display":true,"columns":[]}""")]
     [InlineData(
         """{"kind":"preview","size":"phone","note":["x"],"sources":[""" +

@@ -1575,6 +1575,7 @@
   <data name="CAMPAIGN_NOT_SENDING" xml:space="preserve">
     <value>Cette campagne n'est pas en cours d'envoi, donc elle ne peut pas recevoir de destinataires ni être marquée comme terminée. Vérifiez le statut actuel de la campagne.</value>
   </data>
+  <data name="CAMPAIGN_SIGN_IN_UNAVAILABLE" xml:space="preserve"><value>Cette campagne filtre sur la dernière connexion, qui n'est pas connue tant que le service d'authentification unique gère les comptes, elle ne peut donc pas démarrer l'envoi. Annulez sa planification et supprimez ce segment.</value></data>
   <data name="CAMPAIGN_NO_SEGMENT" xml:space="preserve">
     <value>Ajoutez au moins un segment de destinataires avant de planifier la campagne.</value>
   </data>

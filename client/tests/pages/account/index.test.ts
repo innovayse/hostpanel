@@ -57,6 +57,7 @@ const mountAccountPage = async (permissions: number, query: Record<string, strin
     [readOf(BillingEndpoint.OrderPaymentMethods)]: { body: [{ id: 'gw1' }, { id: 'gw2' }, { id: 'gw3' }] },
     [readOf(AccountEndpoint.StoredMethods)]: { body: stored },
     [readOf(AccountEndpoint.Users)]: { body: [] },
+    [readOf(AccountEndpoint.Invitations)]: { body: [] },
     [readOf(AccountEndpoint.Contacts)]: { body: [] },
     [readOf(AccountEndpoint.Emails)]: { body: { items: [], pageNumber: 1, pageSize: 20, totalCount: 0, totalPages: 0 } },
   }))
@@ -104,6 +105,7 @@ describe('client account page', () => {
       CatalogPath.Countries,
       BillingEndpoint.OrderPaymentMethods,
       AccountEndpoint.Users,
+      AccountEndpoint.Invitations,
       AccountEndpoint.Contacts,
       AccountEndpoint.Emails,
     ]

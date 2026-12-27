@@ -1,5 +1,5 @@
 <template>
-  <div ref="wrapperRef" class="relative w-full">
+  <div ref="wrapperRef" class="relative w-full min-w-0">
     <label v-if="label" class="block text-sm font-medium text-rd-text mb-2">
       {{ label }}
       <span v-if="required" class="text-rd-accent">*</span>

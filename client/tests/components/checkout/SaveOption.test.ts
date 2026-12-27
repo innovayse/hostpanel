@@ -26,7 +26,7 @@ describe('SaveOption', () => {
   it('is off unless told otherwise', () => {
     const wrapper = mountOption()
 
-    expect(wrapper.find('[data-testid="save-option"]').attributes('aria-checked')).toBe('false')
+    expect((wrapper.find('[data-testid="save-option-input"]').element as HTMLInputElement).checked).toBe(false)
   })
 
   it('reports the choice when the box is ticked', async () => {
@@ -41,7 +41,7 @@ describe('SaveOption', () => {
     const wrapper = mountOption({ modelValue: true })
     const box = wrapper.find('[data-testid="save-option"]')
 
-    expect(box.attributes('aria-checked')).toBe('true')
+    expect((wrapper.find('[data-testid="save-option-input"]').element as HTMLInputElement).checked).toBe(true)
     await box.trigger('click')
 
     expect(wrapper.emitted('update:modelValue')).toEqual([[false]])
@@ -51,7 +51,7 @@ describe('SaveOption', () => {
     const wrapper = mountOption({ disabled: true })
     const box = wrapper.find('[data-testid="save-option"]')
 
-    expect(box.attributes('disabled')).toBeDefined()
+    expect(wrapper.find('[data-testid="save-option-input"]').attributes('disabled')).toBeDefined()
     await box.trigger('click')
 
     expect(wrapper.emitted('update:modelValue')).toBeUndefined()

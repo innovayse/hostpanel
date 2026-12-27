@@ -29,7 +29,7 @@ public static class InvoiceFilterExtensions
         ArgumentNullException.ThrowIfNull(query);
 
         invoices = invoices.SearchIncludingIdOrMatching(
-            query.Search, i => i.Id, i => clientsMatchingSearch.Contains(i.ClientId), i => i.PaymentMethod);
+            query.Search, i => i.Id, i => clientsMatchingSearch.Contains(i.ClientId), Invoice.DisplayedPaymentMethodSelector);
 
         if (query.Status is { } status)
         {

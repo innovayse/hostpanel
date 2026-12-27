@@ -1,6 +1,14 @@
 {
   "plugins": {
     "tableEmpty": "Здесь пока ничего нет.",
+    "fieldHint": {
+      "text": "Введите текст",
+      "textarea": "Введите текст",
+      "number": "Введите число",
+      "url": "https://example.com",
+      "secret": "Вставьте значение",
+      "select": "Выберите вариант"
+    },
     "chatMessage": "Ваше сообщение",
     "chatStop": "Остановить",
     "chatVoiceStart": "Надиктовать сообщение",

@@ -1,39 +1,37 @@
 <template>
   <div class="flex min-h-11 items-start gap-3 sm:min-h-0" :class="disabled ? 'opacity-60' : ''">
-    <input
-      :id="inputId"
-      type="checkbox"
-      :checked="modelValue"
-      :disabled="disabled"
-      :required="required"
-      :aria-describedby="descriptionId"
-      :data-testid="testid ? `${testid}-input` : undefined"
-      class="sr-only"
-      @change="handleChange"
-    >
-    <button
-      type="button"
-      role="checkbox"
-      :aria-checked="modelValue"
-      :aria-labelledby="label || $slots.default ? labelId : undefined"
-      :aria-describedby="descriptionId"
-      :disabled="disabled"
-      :data-testid="testid"
-      class="ui-check relative before:absolute before:-inset-3 flex-shrink-0 mt-0.5 w-5 h-5 rounded-[var(--rd-r-sm)] border-2 transition-all duration-150 ease-[var(--rd-ease)] flex items-center justify-center"
-      :class="[
-        FOCUS_RING,
-        modelValue
-          ? 'ui-check-on bg-rd-accent border-rd-accent'
-          : 'bg-rd-surface-2 border-rd-line-strong hover:border-rd-accent-edge',
-        disabled ? 'cursor-not-allowed' : 'cursor-pointer',
-      ]"
-      @click="toggle"
-    >
-      <Check v-if="modelValue" class="w-3 h-3 text-on-brand" :stroke-width="3" aria-hidden="true" />
-    </button>
+    <!-- The wrapper is positioned so the visually hidden input sits on its box: focusing it scrolls to the right place. -->
+    <span class="relative flex flex-shrink-0 mt-0.5">
+      <input
+        :id="inputId"
+        type="checkbox"
+        :checked="modelValue"
+        :disabled="disabled"
+        :required="required"
+        :aria-describedby="descriptionId"
+        :data-testid="testid ? `${testid}-input` : undefined"
+        class="peer sr-only"
+        @change="handleChange"
+      >
+      <!-- Decoration only: the native input above is the one control. A pointer click here toggles the value. -->
+      <span
+        aria-hidden="true"
+        :data-testid="testid"
+        class="ui-check relative before:absolute before:-inset-3 w-5 h-5 rounded-[var(--rd-r-sm)] border-2 transition-all duration-150 ease-[var(--rd-ease)] flex items-center justify-center"
+        :class="[
+          PEER_FOCUS_RING,
+          modelValue
+            ? 'ui-check-on bg-rd-accent border-rd-accent'
+            : 'bg-rd-surface-2 border-rd-line-strong hover:border-rd-accent-edge',
+          disabled ? 'cursor-not-allowed' : 'cursor-pointer',
+        ]"
+        @click="toggle"
+      >
+        <Check v-if="modelValue" class="w-3 h-3 text-on-brand" :stroke-width="3" aria-hidden="true" />
+      </span>
+    </span>
     <div v-if="label || $slots.default" class="flex-1 text-sm leading-relaxed">
       <label
-        :id="labelId"
         :for="inputId"
         class="block py-3 font-medium text-rd-muted transition-colors sm:py-0"
         :class="disabled ? 'cursor-not-allowed' : 'cursor-pointer hover:text-rd-text'"
@@ -51,12 +49,13 @@
 /**
  * UiCheckbox: a themed checkbox with an optional label and description.
  *
- * A visually hidden native checkbox keeps form semantics; the visible box is a `role="checkbox"`
- * button so the look is fully ours. Both the box and the label toggle the value.
+ * The visually hidden native checkbox is the only control: it takes keyboard focus and carries the
+ * name, state and form semantics. The box drawn beside it is `aria-hidden` decoration. Both the box
+ * and the label toggle the value.
  */
 import { Check } from 'lucide-vue-next'
 import { computed, useId } from 'vue'
-import { FOCUS_RING } from '~/utils/ui/tones'
+import { PEER_FOCUS_RING } from '~/utils/ui/tones'
 
 /** Props of UiCheckbox. */
 interface Props {
@@ -72,7 +71,7 @@ interface Props {
   disabled?: boolean
   /** Marks the native checkbox required. */
   required?: boolean
-  /** `data-testid` of the visible box. */
+  /** `data-testid` of the visible box; the native input gets it suffixed with `-input`. */
   testid?: string
 }
 
@@ -99,10 +98,7 @@ const generatedId = useId()
 /** The id bound to the native checkbox and the label. */
 const inputId = computed(() => props.id ?? generatedId)
 
-/** Id of the label, so the visible box (a button) takes its accessible name from it. */
-const labelId = computed(() => `${inputId.value}-label`)
-
-/** Id of the description when there is one; the box and the native input are described by it, so the agreement text is read with the control. */
+/** Id of the description when there is one; the native input is described by it, so the agreement text is read with the control. */
 const descriptionId = computed((): string | undefined => (props.description ? `${inputId.value}-description` : undefined))
 
 /** Flips the value unless disabled. */

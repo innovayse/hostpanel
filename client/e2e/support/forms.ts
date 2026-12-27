@@ -24,7 +24,7 @@ export const submitContactForm = async (page: Page, email: string = CONTACT.emai
   await page.getByTestId('ui-dropdown-option-hosting').click()
 
   await page.getByTestId('contact-message').locator('textarea').fill(CONTACT.message)
-  await page.getByTestId('contact-consent').locator('button').click()
+  await page.getByTestId('contact-consent').locator('.ui-check').click()
 
   await page.getByTestId('contact-submit').click()
 }

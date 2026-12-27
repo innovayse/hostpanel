@@ -81,6 +81,6 @@ describe('ProfileView', () => {
     const wrapper = mountView()
 
     expect(wrapper.find('[data-testid="account-email-prefs"]').exists()).toBe(true)
-    expect(wrapper.find('[data-testid="account-pref-general"]').attributes('disabled')).toBeDefined()
+    expect(wrapper.find('[data-testid="account-pref-general-input"]').attributes('disabled')).toBeDefined()
   })
 })

@@ -1,7 +1,7 @@
 <template>
-  <UiStack gap="sm" class="flex-1 md:min-h-0" data-testid="plugin-preview">
+  <UiStack ref="root" gap="sm" :class="['flex-1 md:min-h-0', fullscreen ? 'h-full bg-rd-bg p-2 sm:p-3' : '']" data-testid="plugin-preview">
     <UiText v-if="block.title" :as="UiTextTag.P" weight="semibold" data-testid="plugin-preview-title">{{ block.title }}</UiText>
-    <UiStack direction="row" gap="sm" align="center" wrap class="rounded-[var(--rd-r-lg)] border border-rd-line bg-rd-surface p-1.5 shadow-[var(--rd-shadow-1)]" data-testid="plugin-preview-bar">
+    <UiStack direction="row" gap="xs" align="center" wrap class="rounded-[var(--rd-r-lg)] border border-rd-line bg-rd-surface p-1.5 shadow-[var(--rd-shadow-1)]" data-testid="plugin-preview-bar">
       <UiSegmentedControl
         v-if="block.sources.length > 1"
         :model-value="sourceId"
@@ -16,6 +16,7 @@
         :address="address"
         :secure="secureAddress"
         :label="$t('plugins.previewAddress')"
+        class="max-lg:hidden"
         data-testid="plugin-preview-address"
       />
       <UiButton
@@ -28,23 +29,43 @@
         data-testid="plugin-preview-select"
         @click="toggleMode"
       >{{ selection?.active.value ? $t('plugins.previewSelectDone') : $t('plugins.previewSelect') }}</UiButton>
+      <!-- Full screen shows only this block: a menu opens on the page outside it, so there the screens stand side by side. -->
       <UiSegmentedControl
+        v-if="fullscreen"
         v-model="size"
         :options="sizeOptions"
         :label="$t('plugins.previewSize')"
         size="sm"
+        class="max-sm:hidden"
+        testid="plugin-preview-size-row"
+      />
+      <UiChoiceMenu
+        v-else
+        v-model="size"
+        :options="sizeOptions"
+        :label="$t('plugins.previewSize')"
+        class="ml-auto max-sm:hidden"
         testid="plugin-preview-size"
       />
       <UiButton
         v-if="showFrame && address"
-        :variant="UiButtonVariant.Outline"
-        size="sm"
+        :variant="UiButtonVariant.Bare"
         :href="address"
-        icon="mdi:open-in-new"
         target="_blank"
         rel="noopener noreferrer"
+        :hint="$t('plugins.previewOpen')"
+        class="size-11 shrink-0 border max-sm:ml-auto border-rd-line bg-rd-surface-2 text-rd-muted hover:border-rd-accent-edge hover:text-rd-text sm:size-9"
         data-testid="plugin-preview-open"
-      >{{ $t('plugins.previewOpen') }}</UiButton>
+      >
+        <ExternalLink :size="18" :stroke-width="2" aria-hidden="true" />
+      </UiButton>
+      <UiIconButton
+        v-if="fullscreen || (showFrame && fullscreenSupported)"
+        :icon="fullscreen ? Minimize2 : Maximize2"
+        :label="fullscreen ? $t('rdPlugins.previewFullscreenExit') : $t('rdPlugins.previewFullscreen')"
+        testid="plugin-preview-fullscreen"
+        @click="toggleFullscreen"
+      />
     </UiStack>
     <UiText v-if="canSelect && selection?.active.value" size="sm" role="status" class="flex animate-rise items-center gap-2 rounded-control border border-rd-accent/30 bg-rd-accent/5 px-3 py-2 text-rd-accent" data-testid="plugin-preview-select-hint">
       <MousePointer2 :size="14" class="shrink-0" aria-hidden="true" />{{ $t('plugins.previewSelectHint') }}
@@ -60,7 +81,7 @@
       </UiDeviceFrame>
       <UiAlert v-else-if="insecureContext" :variant="UiAlertVariant.Warning" class="w-full" data-testid="plugin-preview-insecure">{{ $t('plugins.previewInsecure') }}</UiAlert>
       <!-- While the address is read, a ghost window with a shimmering page stands where the site will be. -->
-      <UiCard v-else-if="loading || searching" padding="none" class="flex w-full max-w-[980px] flex-1 flex-col overflow-hidden" aria-hidden="true" data-testid="plugin-preview-loading">
+      <UiCard v-else-if="loading || searching" padding="none" class="flex w-full flex-1 flex-col overflow-hidden" aria-hidden="true" data-testid="plugin-preview-loading">
         <UiBlock class="flex h-7 shrink-0 items-center gap-1.5 border-b border-rd-line bg-rd-surface-2 px-3">
           <UiBlock v-for="dot in DOTS" :key="dot" as="span" class="size-2 rounded-full bg-rd-line-strong" />
         </UiBlock>
@@ -84,12 +105,15 @@
 
 <script setup lang="ts">
 /**
- * PluginPreviewBlock: one address read from a route, in a sandboxed frame, with a source and a size switch. The bar shows
- * the address with a lock for https, the frame stands in a device window on a dotted stage (`UiDeviceStage`,
+ * PluginPreviewBlock: one address read from a route, in a sandboxed frame, with a source switch and a menu of screens. The bar
+ * is one line: it shows the address with a lock for https (from a wide screen up; below it the open button beside it does its work), the frame stands in a device window on a dotted stage (`UiDeviceStage`,
  * `UiDeviceFrame`), and its width glides between the desktop, the tablet and the phone step; the tablet is the panel's
  * own in-between step, the view's `size` names only desktop or phone, and the phone is drawn in a thick device bezel.
  * While the address is read a ghost window shimmers in its place; with nothing to show the stage says so. A note floats
  * over the frame as a card signed by the assistant mark, and the frame takes an accent ring while elements are selected.
+ *
+ * The full screen button gives the whole block the screen, bar and frame together, so the site does not load again and the
+ * switches stay at hand; it is offered only where the browser can do it (an iPhone cannot, and has the open button).
  *
  * The frame shows only an address `pluginFrameAddress` admits against the page's `frameOrigins`, and only in a document
  * the panel's server wrote the narrow `frame-src` for this page. A CSP belongs to the document, so a router move here, from
@@ -118,6 +142,7 @@
  * frame that said it is ready. The selection is this block's own: another preview on the page neither sees nor clears it, and
  * a preview that declares none holds none, listens to nothing, posts nothing and clears nothing.
  */
+import type { ComponentPublicInstance } from 'vue'
 import { usePluginSelection } from '~/composables/usePluginSelection'
 import { usePluginRead, usePluginSource, usePluginView } from '~/composables/usePluginView'
 import { PLUGIN_SELECTION_MESSAGE_TYPE, PLUGIN_SELECTION_MESSAGE_VERSION } from '~/constants/pluginSelection'
@@ -126,7 +151,8 @@ import { PluginPreviewSize } from '~/types/pluginpreviewsize'
 import { PluginSelectionEvent } from '~/types/pluginselectionevent'
 import { parsePluginSelectionMessage, pluginDocumentLoaded, pluginFrameAddress, pluginFrameRevisionAddress, readPluginField } from '~/utils/plugins'
 import { UiAlertVariant, UiButtonVariant, UiTextTag } from '~/utils/ui/enums'
-import { MonitorSmartphone, MousePointer2 } from 'lucide-vue-next'
+import { useFullscreen } from '@vueuse/core'
+import { ExternalLink, Maximize2, Minimize2, Monitor, MonitorSmartphone, MousePointer2, Smartphone, Tablet } from 'lucide-vue-next'
 
 /** Props of PluginPreviewBlock. */
 interface Props {
@@ -142,7 +168,7 @@ const TABLET = 'tablet'
 
 /** The width step and the frame of each screen, as complete classes so Tailwind emits them. */
 const DEVICE_CLASSES: Readonly<Record<string, string>> = {
-  [PluginPreviewSize.Desktop]: 'max-w-[980px]',
+  [PluginPreviewSize.Desktop]: 'max-w-none',
   [TABLET]: 'max-w-[768px]',
   [PluginPreviewSize.Phone]: 'max-w-[375px] !rounded-[1.75rem] !border-[6px] !border-rd-text',
 }
@@ -164,6 +190,10 @@ const route = useRoute()
 const selections = usePluginSelection()
 /** This block's own selection; null when the view declares none for it. */
 const selection = props.block.selection ? selections.open() : null
+/** The block's root, which takes the full screen. */
+const root = ref<ComponentPublicInstance | null>(null)
+/** Whether the block has the full screen, whether the browser offers it, and the switch. */
+const { isFullscreen: fullscreen, isSupported: fullscreenSupported, toggle: toggleFullscreen } = useFullscreen(root)
 /** The frame on screen. */
 const frame = ref<{ contentWindow: () => Window | null } | null>(null)
 /** Whether the frame on screen said it can select. */
@@ -192,11 +222,11 @@ const sourceOptions = computed(() => props.block.sources.map(candidate => ({
   testid: `plugin-preview-source-${candidate.id}`,
 })))
 
-/** The size switch's options. */
+/** The options of the screen menu. */
 const sizeOptions = computed(() => [
-  { value: PluginPreviewSize.Desktop, label: t('plugins.previewDesktop'), testid: 'plugin-preview-size-desktop' },
-  { value: TABLET, label: t('rdPlugins.previewTablet'), testid: 'plugin-preview-size-tablet' },
-  { value: PluginPreviewSize.Phone, label: t('plugins.previewPhone'), testid: 'plugin-preview-size-phone' },
+  { value: PluginPreviewSize.Desktop, label: t('plugins.previewDesktop'), icon: Monitor, testid: 'plugin-preview-size-desktop' },
+  { value: TABLET, label: t('rdPlugins.previewTablet'), icon: Tablet, testid: 'plugin-preview-size-tablet' },
+  { value: PluginPreviewSize.Phone, label: t('plugins.previewPhone'), icon: Smartphone, testid: 'plugin-preview-size-phone' },
 ])
 
 /**

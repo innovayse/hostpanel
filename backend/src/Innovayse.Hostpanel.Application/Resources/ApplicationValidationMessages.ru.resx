@@ -724,6 +724,9 @@
   <data name="ClientStatusInvalid" xml:space="preserve">
     <value>Статус должен быть одним из: Active, Inactive, Suspended, Closed.</value>
   </data>
+  <data name="ClientInvitationIdInvalid" xml:space="preserve">
+    <value>Идентификатор приглашения должен быть положительным числом.</value>
+  </data>
   <data name="ClientInviteEmailInvalid" xml:space="preserve">
     <value>Требуется корректный адрес электронной почты.</value>
   </data>

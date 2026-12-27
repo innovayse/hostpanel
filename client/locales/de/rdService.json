@@ -32,6 +32,7 @@
       "sslUntil": "Gültig bis {date}",
       "sslNone": "Kein Zertifikat für die Domain gefunden",
       "renewal": "Nächste Verlängerung",
+      "endedHint": "Der Service ist beendet und wird nicht verlängert.",
       "days": "Tage",
       "renewsOn": "Verlängert am {date}",
       "noRenewal": "Noch kein Verlängerungsdatum"

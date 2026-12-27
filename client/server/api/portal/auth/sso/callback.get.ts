@@ -152,6 +152,26 @@ const passSignedInVisitor = (event: H3Event) => {
   return sendRedirect(event, safeReturnPath(CLIENT_DASHBOARD_PATH) ?? HOME_PATH, 302)
 }
 
+/**
+ * Tells the backend a person has just signed in, so it can record their last sign-in to this product:
+ * the provider only knows about sign-ins to itself. Sent once per sign-in, never on a token renewal.
+ * Best effort: a backend that cannot record it must not undo a sign-in the provider completed.
+ *
+ * @param event - The callback request.
+ * @param accessToken - The access token of the new session; the session cookie is not on this request yet.
+ */
+const reportSignIn = async (event: H3Event, accessToken: string): Promise<void> => {
+  try {
+    await internalApiCall(event, '/auth/sign-ins', {
+      method: HttpMethod.Post,
+      anonymous: true,
+      headers: { Authorization: `Bearer ${accessToken}` },
+    })
+  } catch {
+    console.warn('[sso] the sign-in could not be recorded')
+  }
+}
+
 export default defineEventHandler(async (event) => {
   // The address carries a one-time code: never cache the answer, never leak the address as a referrer.
   setResponseHeaders(event, { 'Referrer-Policy': 'no-referrer', 'Cache-Control': 'no-store' })
@@ -247,6 +267,7 @@ export default defineEventHandler(async (event) => {
     tokens.expiresIn = expires_in
   }
   await startSession(event, tokens)
+  await reportSignIn(event, access_token)
 
   // No readable identity cookie is written: it would publish the user's identity to every script
   // on this origin, and to anything logging request headers.

@@ -16,6 +16,7 @@ import type { ClientEmailSummary } from '~/types/clientemailsummary'
 import type { PaginatedList } from '~/types/paginatedlist'
 import type { TeamMember } from '~/types/teammember'
 import type { InviteUserPayload } from '~/types/inviteuserpayload'
+import type { PendingInvitation } from '~/types/pendinginvitation'
 import type { AccountContact } from '~/types/accountcontact'
 import type { AccountContactInput } from '~/types/accountcontactinput'
 import type { SshAccess } from '~/types/sshaccess'
@@ -187,6 +188,35 @@ export const useClientApi = () => {
    */
   const inviteUser = (invite: InviteUserPayload): Promise<unknown> =>
     apiFetch('/api/portal/client/users/invite', { method: HttpMethod.Post, body: invite })
+
+  /**
+   * Reads the invitations to this client account that nobody has accepted yet.
+   *
+   * @returns The invitations.
+   * @throws Whatever `apiFetch` throws.
+   */
+  const fetchInvitations = (): Promise<PendingInvitation[]> =>
+    apiFetch<PendingInvitation[]>('/api/portal/client/users/invitations')
+
+  /**
+   * Mails an invitation again with a new link.
+   *
+   * @param id - The invitation.
+   * @returns Whatever the endpoint answers with.
+   * @throws Whatever `apiFetch` throws.
+   */
+  const resendInvitation = (id: number): Promise<unknown> =>
+    apiFetch(`/api/portal/client/users/invitations/${id}/resend`, { method: HttpMethod.Post })
+
+  /**
+   * Withdraws an invitation.
+   *
+   * @param id - The invitation.
+   * @returns Whatever the endpoint answers with.
+   * @throws Whatever `apiFetch` throws.
+   */
+  const cancelInvitation = (id: number): Promise<unknown> =>
+    apiFetch(`/api/portal/client/users/invitations/${id}`, { method: HttpMethod.Delete })
 
   /**
    * Removes somebody's access to this client account.
@@ -576,6 +606,9 @@ export const useClientApi = () => {
     fetchUsers,
     inviteUser,
     removeUser,
+    fetchInvitations,
+    resendInvitation,
+    cancelInvitation,
     fetchContacts,
     createContact,
     updateContact,

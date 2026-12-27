@@ -1598,6 +1598,7 @@
   <data name="CAMPAIGN_NOT_SENDING" xml:space="preserve">
     <value>Esta campaña no se está enviando, por lo que no puede recibir destinatarios ni marcarse como finalizada. Compruebe el estado actual de la campaña.</value>
   </data>
+  <data name="CAMPAIGN_SIGN_IN_UNAVAILABLE" xml:space="preserve"><value>Esta campaña filtra por el último inicio de sesión, que no se conoce mientras el servicio de inicio de sesión único gestiona las cuentas, por lo que no puede iniciar el envío. Cancele su programación y elimine ese segmento.</value></data>
   <data name="CAMPAIGN_NO_SEGMENT" xml:space="preserve">
     <value>Añada al menos un segmento de destinatarios antes de programar la campaña.</value>
   </data>

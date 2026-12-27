@@ -74,4 +74,6 @@ export interface ClientService {
   endsAtPeriodEnd?: boolean
   /** When the service ends (ISO 8601) while `endsAtPeriodEnd` holds; null otherwise. */
   endsAt?: string | null
+  /** When the service ended (ISO 8601); null while it has not. `nextRenewalAt` keeps the last date of an ended service. */
+  terminatedAt?: string | null
 }

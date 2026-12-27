@@ -210,8 +210,8 @@ const field = ref<HTMLInputElement | null>(null)
 /** Whether a number field takes no negative value, so a sign typed into it is a slip. */
 const unsigned = computed(() => props.min !== undefined && props.min >= 0)
 
-/** The phone keyboard of a number field: digits only for whole numbers from zero up, since that keyboard has no sign or point. */
-const inputMode = computed(() => (isNumber.value && unsigned.value && Number.isInteger(props.step) ? 'numeric' : undefined))
+/** The phone keyboard of a number field: digits and a decimal point for numbers from zero up, since that keyboard has no sign. */
+const inputMode = computed(() => (isNumber.value && unsigned.value ? 'decimal' : undefined))
 
 /**
  * The value one step away from the current one. An empty field counts from zero, or starts at its lowest value; a number
@@ -220,16 +220,8 @@ const inputMode = computed(() => (isNumber.value && unsigned.value && Number.isI
  * @param direction - Which way to go.
  * @returns The value, or `null` when the step would leave the range.
  */
-const stepped = (direction: StepDirection): number | null => {
-  const current = Number(props.modelValue ?? 0) || 0
-  if (props.min !== undefined && current < props.min) {
-    return direction === StepDirection.Up ? props.min : null
-  }
-  if (props.max !== undefined && current > props.max) {
-    return direction === StepDirection.Down ? props.max : null
-  }
-  return stepValue(current, props.step, direction, props.min, props.max)
-}
+const stepped = (direction: StepDirection): number | null =>
+  stepValue(Number(props.modelValue ?? 0) || 0, props.step, direction, props.min, props.max)
 
 /** The step buttons, lower first. */
 const stepButtons = computed<StepButton[]>(() => [
@@ -255,7 +247,8 @@ const stepBy = (direction: StepDirection): void => {
  * @param event - The key press.
  */
 const onKeydown = (event: KeyboardEvent): void => {
-  if (isNumber.value && unsigned.value && ['-', '+', 'e', 'E'].includes(event.key)) {
+  // With Ctrl or Cmd these keys are the browser's own zoom.
+  if (isNumber.value && unsigned.value && !event.ctrlKey && !event.metaKey && ['-', '+', 'e', 'E'].includes(event.key)) {
     event.preventDefault()
   }
 }

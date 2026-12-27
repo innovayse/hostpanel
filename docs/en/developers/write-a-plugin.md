@@ -830,8 +830,8 @@ the form is sent, in the client portal and in the admin; nothing is sent unless 
 `confirm` of an action block, and a host older than this member ignores it and sends the form at once.
 
 **`min`** and **`max`** are numbers on a `number` field, and optional. The step buttons stay inside the range, and a field
-whose `min` is not negative takes no minus sign. They help the reader; your route still checks the value. A field without
-a `placeholder` shows the panel's own hint for its type. A host older than these members ignores them.
+whose `min` is not negative takes no typed minus sign. They help the reader; your route still checks the value. A field without
+a `placeholder` shows a hint for its type in the client area, and its label in the admin panel. A host older than these members ignores them.
 
 **`resetOnSuccess`** is `true` or `false`, only inside a form's `submit`. After a successful submit every field goes
 back to empty.

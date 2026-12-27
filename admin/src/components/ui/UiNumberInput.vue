@@ -145,7 +145,8 @@ const clamp = (v: number): number => {
 }
 
 /**
- * Updates the model from typed input.
+ * Updates the model from typed input. A number still short of `min` is kept while it is typed (the "2" of "25" in a field
+ * from 10), and the blur brings it into the range if it stays there.
  *
  * @param e - The input event.
  */
@@ -157,7 +158,8 @@ const onInput = (e: Event): void => {
   }
   const num = parseFloat(text)
   if (!isNaN(num)) {
-    emit('update:modelValue', clamp(num))
+    const unfinished = num >= 0 && props.min !== undefined && num < props.min
+    emit('update:modelValue', unfinished ? num : clamp(num))
   }
 }
 

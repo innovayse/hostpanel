@@ -25,7 +25,7 @@ Upgrade notes: one database migration, applied by the API on startup, and no new
 
 ### Fixed
 
-- A number field in the client area has the theme's own minus and plus buttons instead of the browser's white arrows, stays in its range, takes no minus sign where none makes sense, and no longer changes while the page is scrolled over it. An empty field of a plugin form always shows a hint, long choices of a list are cut on one line, and the date fields fit a narrow phone.
+- A number field in the client area has the theme's own minus and plus buttons instead of the browser's white arrows, steps inside its range, takes no typed minus sign where none makes sense, and no longer changes while the page is scrolled over it. An empty field of a plugin form always shows a hint, long choices of a list are cut on one line, and the date fields fit a narrow phone.
 - Switching tabs on a plugin workspace page no longer squeezes tables and forms or shows two scrollbars: the open tab scrolls on its own.
 - A service that has ended shows when it ended, and one that ends with its period shows when it will, instead of a next due date and a renewal. The dashboard no longer names such a service as the next renewal, and staff are asked about deleting the record, not the request, once a cancellation request is closed (#1717, #1746).
 - An answered ticket is counted as "Answered" only, no longer as "Open" too (#1695).

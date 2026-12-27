@@ -15,7 +15,8 @@ name: Publish to Docker Hub
 # This workflow is the only publisher of these images; the GitLab pipeline does not publish.
 #
 # Gates: the tagged commit (or the commit a manual run is started on) must be an ancestor of main
-# and must have a successful CI workflow run, otherwise nothing is built. Every image carries
+# and must have a successful CI workflow run, otherwise nothing is built. A release tag is pushed right
+# after the merge, while CI on that commit still runs, so the check waits for it to end. Every image carries
 # SLSA provenance (mode=max) and an SBOM attestation. Third-party actions are pinned to a commit
 # SHA with the version in a comment; Dependabot keeps them up to date.
 #
@@ -44,7 +45,7 @@ jobs:
   verify:
     name: Check the commit is on main and passed CI
     runs-on: ubuntu-24.04
-    timeout-minutes: 10
+    timeout-minutes: 120
     permissions:
       contents: read
       actions: read
@@ -66,11 +67,31 @@ jobs:
           if ! git merge-base --is-ancestor "$COMMIT" FETCH_HEAD; then
             echo "Commit $COMMIT is not an ancestor of main, refusing to publish."; exit 1
           fi
-          passed=$(gh api "repos/${REPOSITORY}/actions/workflows/ci.yml/runs?head_sha=${COMMIT}&status=success&per_page=1" --jq '.total_count')
-          if [ "$passed" -lt 1 ]; then
-            echo "The CI workflow has no successful run for commit $COMMIT, refusing to publish."; exit 1
-          fi
-          echo "Commit $COMMIT is on main and passed CI."
+          # Waits while a CI run of the commit is queued or running; the job's own time limit ends a wait that never
+          # does. No run at all is refused after a short grace, since the tag may arrive before the run is listed. A
+          # failed API call is only a missed look: it never counts as a pass.
+          missing=0
+          while true; do
+            if counts=$(gh api "repos/${REPOSITORY}/actions/workflows/ci.yml/runs?head_sha=${COMMIT}&per_page=100" \
+              --jq '[([.workflow_runs[] | select(.conclusion == "success")] | length), ([.workflow_runs[] | select(.status != "completed")] | length), .total_count] | map(tostring) | join(" ")'); then
+              # shellcheck disable=SC2086 # three numbers, split on purpose
+              set -- $counts
+              passed=$1 running=$2 total=$3
+              if [ "$passed" -gt 0 ]; then
+                echo "Commit $COMMIT is on main and passed CI."; exit 0
+              fi
+              if [ "$total" -eq 0 ]; then
+                missing=$((missing + 1))
+                if [ "$missing" -ge 5 ]; then
+                  echo "The CI workflow has no run for commit $COMMIT, refusing to publish."; exit 1
+                fi
+              elif [ "$running" -eq 0 ]; then
+                echo "The CI workflow has no successful run for commit $COMMIT, refusing to publish."; exit 1
+              fi
+            fi
+            echo "Waiting for the CI workflow on commit $COMMIT."
+            sleep 60
+          done
 
   prepare:
     name: Resolve the version and licence

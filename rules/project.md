@@ -2696,17 +2696,16 @@ never moved. Without a new tag the version stays at the last release plus the co
 
 **Releasing, in this order:**
 
-1. **Tag the release commit** on the `develop` tip, `vMAJOR.MINOR.PATCH` with no pre-release suffix:
-   `git tag v0.6.0 <develop tip>`.
-2. **Push the tag:** `git push origin v0.6.0`. The tag must exist on GitHub before the merge, so the mirror carries
-   it to GitLab with the `main` push. The tag push also starts `publish-dockerhub.yml`, which refuses to publish
-   until the tagged commit is an ancestor of `main` and has a green CI run (see step 4), so a red run here is expected.
-3. **Merge the `develop` to `main` pull request with a merge commit.** Never squash or rebase: both create new
-   commits, so the tagged commit would not be reachable from `main` and the image version would not see the tag.
+1. **Merge the `develop` to `main` pull request with a merge commit.** Never squash or rebase: both create new
+   commits, and `develop` and `main` would no longer share the release's history.
+2. **Tag the merge commit at once**, `vMAJOR.MINOR.PATCH` with no pre-release suffix, and push the tag:
+   `git tag v0.6.0 <merge commit> && git push origin v0.6.0`. Do it within seconds of the merge, so the mirror carries the
+   tag to GitLab with the `main` push.
+3. **The tag push publishes to Docker Hub.** `publish-dockerhub.yml` waits for the CI run of the tagged commit and, when
+   it is green, pushes `api-0.6.0`, `client-0.6.0` and `admin-0.6.0` with the moving `-latest` tags. It refuses a commit
+   that is not on `main` or whose CI failed; after a CI re-run that passes, re-run the publish run too.
 4. **The `main` build carries the version.** The mirror pushes `main` with the tags, and the GitLab API image job
-   (`backend:build:api:prod`) builds with `scripts/image-version.sh`, for example `0.6.0+1a2b3c4d`. When the `main` CI
-   is green, re-run the failed Docker Hub publish run of the tag: its commit is now on `main`, so it passes the
-   check and pushes `api-0.6.0`, `client-0.6.0` and `admin-0.6.0` with the moving `-latest` tags.
+   (`backend:build:api:prod`) builds with `scripts/image-version.sh`, for example `0.6.0+1a2b3c4d`.
 5. **Deploy:** play `deploy:prod` (manual) once every test of the `main` pipeline is green. It pulls the images that
    pipeline built.
 

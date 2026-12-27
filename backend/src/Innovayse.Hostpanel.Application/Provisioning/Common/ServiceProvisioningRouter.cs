@@ -103,6 +103,24 @@ public sealed class ServiceProvisioningRouter
             ct);
     }
 
+    /// <summary>
+    /// Asks a hosting panel whether it already holds an account under a user name; see <see cref="IProvisioningProvider.HoldsAccountAsync"/>.
+    /// </summary>
+    /// <param name="server">The panel's server; never a virtual server platform, which has no user names.</param>
+    /// <param name="order">The service and the user name.</param>
+    /// <param name="ct">Cancellation token.</param>
+    /// <returns>Whether it holds one; <see langword="null"/> when it cannot tell.</returns>
+    public Task<bool?> HoldsAccountAsync(ServerConnectionDto server, AccountStateOrder order, CancellationToken ct) =>
+        _panels.CreateFor(server).HoldsAccountAsync(order, ct);
+
+    /// <summary>Sets the password of an account on a hosting panel.</summary>
+    /// <param name="server">The panel's server.</param>
+    /// <param name="order">The service, the account reference and the password.</param>
+    /// <param name="ct">Cancellation token.</param>
+    /// <returns>A task that completes when the password is set.</returns>
+    public Task SetPanelPasswordAsync(ServerConnectionDto server, ChangeAccountPasswordOrder order, CancellationToken ct) =>
+        _panels.CreateFor(server).ChangePasswordAsync(order, ct);
+
     /// <summary>Suspends the account or virtual server.</summary>
     /// <param name="server">The server it lives on.</param>
     /// <param name="order">The service, the reference and the reason.</param>

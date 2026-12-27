@@ -882,7 +882,7 @@ host's choice, not yours: every 3 seconds, at most 20 times (about a minute). A 
 the `until` route rather than expect more time.
 
 **`repeatUntil`** goes on an action block or inside a form's `submit`, with exactly `field` and `equals` (the same rules as
-in a condition), and is for work longer than one call may last. The host ends a route call after 30 seconds, so a long job
+in a condition), and is for work longer than one call may last. The host ends a route call after a limit (30 seconds for a GET and 120 for a change by default), so a long job
 does one step per call and answers how far it got. The panel sends the same call, with the same body, again until `field` of
 the call's own answer equals `equals`:
 

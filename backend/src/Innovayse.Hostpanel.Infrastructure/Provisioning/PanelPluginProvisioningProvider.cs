@@ -21,6 +21,12 @@ namespace Innovayse.Hostpanel.Infrastructure.Provisioning;
 /// </summary>
 public sealed class PanelPluginProvisioningProvider : IProvisioningProvider
 {
+    /// <summary>
+    /// The seconds the creation of an account may take. A panel sets up the home directory, the web server, mail and often a
+    /// certificate before it answers, which on a real server regularly passes the limit of an ordinary plugin call.
+    /// </summary>
+    private const int CreateTimeoutSeconds = 120;
+
     /// <summary>The plugin that serves the server's module.</summary>
     private readonly string _pluginId;
 
@@ -99,11 +105,13 @@ public sealed class PanelPluginProvisioningProvider : IProvisioningProvider
                 ? await RunOnPanelAsync<IProvisioningPanelResellerPlugin, PanelCreateResult>(
                     nameof(IProvisioningPanelResellerPlugin.CreateResellerAsync),
                     (plugin, server, token) => plugin.CreateResellerAsync(ContextFor(server), token),
-                    ct)
+                    ct,
+                    CreateTimeoutSeconds)
                 : await RunOnPanelAsync<IProvisioningPanelPlugin, PanelCreateResult>(
                     nameof(IProvisioningPanelPlugin.CreateAccountAsync),
                     (plugin, server, token) => plugin.CreateAccountAsync(ContextFor(server), token),
-                    ct);
+                    ct,
+                    CreateTimeoutSeconds);
         }
         catch (PanelPluginCallException)
         {
@@ -340,6 +348,25 @@ public sealed class PanelPluginProvisioningProvider : IProvisioningProvider
     }
 
     /// <inheritdoc/>
+    public async Task<bool?> HoldsAccountAsync(AccountStateOrder req, CancellationToken ct)
+    {
+        try
+        {
+            await GetAccountAsync(req, ct);
+            return true;
+        }
+        catch (DomainRuleException ex)
+        {
+            return ex.Code == HostpanelErrorCodes.PANEL_ACCOUNT_NOT_FOUND ? false : null;
+        }
+        catch (PanelPluginCallException)
+        {
+            // Already logged by the caller with the plugin and the operation.
+            return null;
+        }
+    }
+
+    /// <inheritdoc/>
     /// <exception cref="DomainRuleException">
     /// Thrown with <c>PANEL_OPERATION_NOT_SUPPORTED</c> when the plugin does not declare the package listing or says it cannot list, and
     /// with the panel's refusal code when it refuses.
@@ -370,13 +397,17 @@ public sealed class PanelPluginProvisioningProvider : IProvisioningProvider
     /// <param name="operation">The contract method name, for the log.</param>
     /// <param name="call">The call on the activated plugin, given the connection to put in its context and the token it must honour.</param>
     /// <param name="ct">Cancellation token.</param>
+    /// <param name="timeoutSeconds">The least time the call gets, or <see langword="null"/> for the ordinary limit.</param>
     /// <returns>What the plugin answered.</returns>
     private Task<TResult> RunOnPanelAsync<TContract, TResult>(
-        string operation, Func<TContract, PanelServerConnection, CancellationToken, Task<TResult>> call, CancellationToken ct)
+        string operation,
+        Func<TContract, PanelServerConnection, CancellationToken, Task<TResult>> call,
+        CancellationToken ct,
+        int? timeoutSeconds = null)
         where TContract : class
     {
         return _caller.RunAsync<TContract, TResult>(
-            _pluginId, operation, async (plugin, token) => await call(plugin, await _connections.ReadAsync(_server, token), token), ct);
+            _pluginId, operation, async (plugin, token) => await call(plugin, await _connections.ReadAsync(_server, token), token), ct, timeoutSeconds);
     }
 
     /// <summary>Runs one operation that answers with a <see cref="PanelActionResult"/> and maps the answer onto the port.</summary>

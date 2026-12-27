@@ -551,6 +551,47 @@ public sealed class PanelPluginProvisioningProviderTests(IntegrationTestFactory 
         (await unavailable.Should().ThrowAsync<DomainRuleException>()).Which.Code.Should().Be(HostpanelErrorCodes.PANEL_PLUGIN_UNAVAILABLE);
     }
 
+    /// <summary>
+    /// Asking whether a name is taken never fails: an account is yes, the panel's own "not found" is no, and every other answer
+    /// (a read it cannot do, a refusal) is not knowing, never a no.
+    /// </summary>
+    /// <param name="outcome">How the plugin answers the account read.</param>
+    /// <param name="expected">What the host makes of it.</param>
+    /// <returns>A task that completes when the assertions have run.</returns>
+    [Theory]
+    [InlineData(PanelOperationOutcome.Succeeded, true)]
+    [InlineData(PanelOperationOutcome.NotFound, false)]
+    [InlineData(PanelOperationOutcome.NotSupported, null)]
+    [InlineData(PanelOperationOutcome.Refused, null)]
+    public async Task HoldsAccount_AnswersYesNoOrUnknownAsync(PanelOperationOutcome outcome, bool? expected)
+    {
+        using var harness = await PanelPluginHarness.CreateAsync(factory, typeof(FakeAccountPanelPlugin));
+        harness.Script.Account = outcome switch
+        {
+            PanelOperationOutcome.Succeeded => harness.Script.Account,
+            PanelOperationOutcome.NotFound => ValueResult<PanelAccount, PanelRefusalReason>.NotFound(),
+            PanelOperationOutcome.NotSupported => ValueResult<PanelAccount, PanelRefusalReason>.NotSupported(),
+            _ => ValueResult<PanelAccount, PanelRefusalReason>.Refused(PanelRefusalReason.AccessDenied),
+        };
+
+        var held = await harness.Provider().HoldsAccountAsync(new AccountStateOrder(7, "webmstr"), CancellationToken.None);
+
+        held.Should().Be(expected);
+    }
+
+    /// <summary>A plugin that cannot read an account, or throws while it does, leaves the question open.</summary>
+    /// <returns>A task that completes when the assertions have run.</returns>
+    [Fact]
+    public async Task HoldsAccount_WithoutTheCapabilityOrThrowing_IsUnknownAsync()
+    {
+        using var without = await PanelPluginHarness.CreateAsync(factory, typeof(FakeLoginlessPanelPlugin));
+        using var throwing = await PanelPluginHarness.CreateAsync(factory, typeof(FakeAccountPanelPlugin));
+        throwing.Script.Throw = new InvalidOperationException("plugin internal text");
+
+        (await without.Provider().HoldsAccountAsync(new AccountStateOrder(7, "webmstr"), CancellationToken.None)).Should().BeNull();
+        (await throwing.Provider().HoldsAccountAsync(new AccountStateOrder(7, "webmstr"), CancellationToken.None)).Should().BeNull();
+    }
+
     /// <summary>Listing packages hands the plugin the stored server and answers the names the panel reports, in its order.</summary>
     /// <returns>A task that completes when the assertions have run.</returns>
     [Fact]

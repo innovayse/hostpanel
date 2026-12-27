@@ -89,6 +89,9 @@ public sealed class RecordingProvisioningProvider : IProvisioningProvider
         Task.FromResult(new HostedAccountState(HostedAccountStatus.Active, null, null, null));
 
     /// <inheritdoc/>
+    public Task<bool?> HoldsAccountAsync(AccountStateOrder req, CancellationToken ct) => Task.FromResult<bool?>(false);
+
+    /// <inheritdoc/>
     public Task<IReadOnlyList<string>> ListPackagesAsync(CancellationToken ct) =>
         Task.FromResult<IReadOnlyList<string>>([]);
 }

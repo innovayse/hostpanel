@@ -60,6 +60,9 @@ public sealed class PluginApiOptions
     /// <summary>The seconds a call to a plugin route may take by default before the host cancels it (30).</summary>
     public const int DefaultCallTimeoutSeconds = 30;
 
+    /// <summary>The seconds a plugin route that changes something has to answer by default: such a route often waits for another system that is slow by nature.</summary>
+    public const int DefaultChangeCallTimeoutSeconds = 120;
+
     /// <summary>The seconds the ceiling of a call's time limit is set to by default (10 minutes).</summary>
     public const int DefaultMaxCallTimeoutSeconds = 600;
 
@@ -97,7 +100,8 @@ public sealed class PluginApiOptions
     public int MaxBodyBytes { get; set; } = DefaultMaxBodyBytes;
 
     /// <summary>
-    /// The seconds the host waits for a plugin route (1 to <see cref="MaxCallTimeoutSeconds"/>); every route gets it today. Past it the call is
+    /// The seconds the host waits for a plugin route (1 to <see cref="MaxCallTimeoutSeconds"/>), unless the route gets
+    /// <see cref="ChangeCallTimeoutSeconds"/>. Past it the call is
     /// cancelled through the token the plugin receives and the caller gets <c>PLUGIN_TIMEOUT</c> (504). On a streaming route
     /// it bounds the wait for the reply, for the first event and the silence between events, never the length of a stream
     /// that keeps sending.
@@ -105,8 +109,16 @@ public sealed class PluginApiOptions
     public int CallTimeoutSeconds { get; set; } = DefaultCallTimeoutSeconds;
 
     /// <summary>
+    /// The seconds the host waits for a plugin route of the client or admin area that changes something (any method but GET)
+    /// and does not stream (1 to <see cref="MaxCallTimeoutSecondsLimit"/>). It only ever lengthens the wait: a value below
+    /// <see cref="CallTimeoutSeconds"/> counts as that one, and a value above <see cref="MaxCallTimeoutSeconds"/> as the
+    /// ceiling, so an installation that set only the other two keeps a valid configuration (<see cref="ChangeCallTimeout"/>).
+    /// </summary>
+    public int ChangeCallTimeoutSeconds { get; set; } = DefaultChangeCallTimeoutSeconds;
+
+    /// <summary>
     /// The longest limit any route may have (1 to <see cref="MaxCallTimeoutSecondsLimit"/> seconds), and never below
-    /// <see cref="CallTimeoutSeconds"/>. Today every route gets <see cref="CallTimeoutSeconds"/>; once the plugin SDK lets a
+    /// <see cref="CallTimeoutSeconds"/>. It caps <see cref="ChangeCallTimeoutSeconds"/> too; once the plugin SDK lets a
     /// route ask for a longer limit, the request is honoured up to this ceiling (<see cref="CallTimeoutFor"/>).
     /// </summary>
     public int MaxCallTimeoutSeconds { get; set; } = DefaultMaxCallTimeoutSeconds;
@@ -179,7 +191,7 @@ public sealed class PluginApiOptions
 
     /// <summary>
     /// Gets the limit of a call to a route: what the route asked for, or the default, and never more than the ceiling. The SDK's
-    /// route record has no such field yet, so callers pass <see langword="null"/> and every route gets
+    /// route record has no such field yet, so callers pass <see langword="null"/> and get
     /// <see cref="CallTimeoutSeconds"/>; a per route limit waits for the SDK field.
     /// </summary>
     /// <param name="requestedSeconds">The limit the route's manifest asks for, or <see langword="null"/> (or zero or less) for none.</param>
@@ -189,6 +201,9 @@ public sealed class PluginApiOptions
         var seconds = requestedSeconds is > 0 ? requestedSeconds.Value : CallTimeoutSeconds;
         return TimeSpan.FromSeconds(Math.Min(seconds, MaxCallTimeoutSeconds));
     }
+
+    /// <summary>Gets the limit of a call that changes something: <see cref="ChangeCallTimeoutSeconds"/>, never shorter than an ordinary call's limit and never more than the ceiling.</summary>
+    public TimeSpan ChangeCallTimeout => CallTimeoutFor(Math.Max(ChangeCallTimeoutSeconds, CallTimeoutSeconds));
 
     /// <summary>Gets <see cref="StatusTimeoutSeconds"/> as a span.</summary>
     public TimeSpan StatusTimeout => TimeSpan.FromSeconds(StatusTimeoutSeconds);
@@ -214,6 +229,7 @@ public sealed class PluginApiOptions
     public bool IsValid => MaxBodyBytes is >= 1 and <= MaxBodyBytesCeiling
         && MaxCallTimeoutSeconds is >= 1 and <= MaxCallTimeoutSecondsLimit
         && CallTimeoutSeconds >= 1 && CallTimeoutSeconds <= MaxCallTimeoutSeconds
+        && ChangeCallTimeoutSeconds is >= 1 and <= MaxCallTimeoutSecondsLimit
         && AbandonWaitSeconds is >= 1 and <= AbandonWaitSecondsCeiling
         && MaxAbandonedCallsPerPlugin is >= 1 and <= MaxAbandonedCallsPerPluginCeiling
         && StatusTimeoutSeconds is >= 1 and <= StatusTimeoutSecondsCeiling

@@ -98,6 +98,18 @@ describe('SetupWizard', () => {
     expect(wrapper.emitted('completed')).toHaveLength(1)
   })
 
+  it('goes on from the password after an attempt that was never confirmed', async () => {
+    const wrapper = mountWizard({ domain: 'example.com', username: 'webmstr' })
+
+    expect((wrapper.find('[data-testid="setup-username"]').element as HTMLInputElement).value).toBe('webmstr')
+    await wrapper.find('[data-testid="setup-password"]').setValue('longenough')
+    await wrapper.find('[data-testid="setup-credentials-next"]').trigger('click')
+    await wrapper.find('[data-testid="setup-build"]').trigger('click')
+
+    await waitUntil(() => expect(requestsTo(stub.requests, SETUP_PATH)).toHaveLength(1))
+    expect(bodyOf(requestsTo(stub.requests, SETUP_PATH)[0])).toEqual({ domain: 'example.com', username: 'webmstr', password: 'longenough' })
+  })
+
   it('goes back a step and keeps what was typed', async () => {
     const wrapper = mountWizard()
 

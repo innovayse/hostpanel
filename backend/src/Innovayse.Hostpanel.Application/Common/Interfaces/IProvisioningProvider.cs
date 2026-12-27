@@ -126,6 +126,16 @@ public interface IProvisioningProvider
     public Task<HostedAccountState> GetAccountAsync(AccountStateOrder req, CancellationToken ct);
 
     /// <summary>
+    /// Asks whether the panel already holds an account under a user name, before one is created under it. Read only, and never a
+    /// failure: a panel that cannot be asked, refuses or does not answer is <see langword="null"/>, and the caller decides what
+    /// not knowing means.
+    /// </summary>
+    /// <param name="req">The service the name is wanted for, and the user name as the account reference.</param>
+    /// <param name="ct">Cancellation token.</param>
+    /// <returns><see langword="true"/> when it holds one, <see langword="false"/> when it says there is none, <see langword="null"/> when it cannot tell.</returns>
+    public Task<bool?> HoldsAccountAsync(AccountStateOrder req, CancellationToken ct);
+
+    /// <summary>
     /// Lists the names of the hosting packages the provider's server offers, so an admin picks one instead of typing it. Read only:
     /// nothing is changed on the panel.
     /// </summary>

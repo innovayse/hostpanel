@@ -23,8 +23,8 @@
         <UiBlock v-for="bar in 5" :key="bar" as="span" class="plugin-voice-bar w-1 rounded-full" :style="{ '--bar': String(bar) }" />
       </UiBlock>
     </UiBlock>
-    <UiBlock :class="['plugin-composer group relative rounded-[var(--rd-r-lg)]', streaming ? 'plugin-composer-busy' : '', voice.state.value === PluginChatVoiceState.Recording ? 'plugin-composer-listening' : '']" :style="{ '--voice-level': String(voice.level.value) }">
-      <UiBlock as="span" class="plugin-composer-glow pointer-events-none absolute -inset-px rounded-[var(--rd-r-lg)]" aria-hidden="true" />
+    <UiBlock :class="['plugin-composer group relative rounded-2xl', streaming ? 'plugin-composer-busy' : '', voice.state.value === PluginChatVoiceState.Recording ? 'plugin-composer-listening' : '']" :style="{ '--voice-level': String(voice.level.value) }">
+      <UiBlock as="span" class="plugin-composer-glow pointer-events-none absolute -inset-px rounded-2xl" aria-hidden="true" />
       <UiPromptInput
         ref="input"
         v-model="draft"

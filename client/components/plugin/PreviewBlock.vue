@@ -4,11 +4,12 @@
     <UiStack direction="row" gap="sm" align="center" wrap class="rounded-[var(--rd-r-lg)] border border-rd-line bg-rd-surface p-1.5 shadow-[var(--rd-shadow-1)]" data-testid="plugin-preview-bar">
       <UiSegmentedControl
         v-if="block.sources.length > 1"
-        v-model="sourceId"
+        :model-value="sourceId"
         :options="sourceOptions"
         :label="$t('plugins.previewSource')"
         size="sm"
         testid="plugin-preview-source"
+        @update:model-value="chooseSource"
       />
       <UiAddressBar
         v-if="address"
@@ -59,7 +60,7 @@
       </UiDeviceFrame>
       <UiAlert v-else-if="insecureContext" :variant="UiAlertVariant.Warning" class="w-full" data-testid="plugin-preview-insecure">{{ $t('plugins.previewInsecure') }}</UiAlert>
       <!-- While the address is read, a ghost window with a shimmering page stands where the site will be. -->
-      <UiCard v-else-if="loading" padding="none" class="flex w-full max-w-[980px] flex-1 flex-col overflow-hidden" aria-hidden="true" data-testid="plugin-preview-loading">
+      <UiCard v-else-if="loading || searching" padding="none" class="flex w-full max-w-[980px] flex-1 flex-col overflow-hidden" aria-hidden="true" data-testid="plugin-preview-loading">
         <UiBlock class="flex h-7 shrink-0 items-center gap-1.5 border-b border-rd-line bg-rd-surface-2 px-3">
           <UiBlock v-for="dot in DOTS" :key="dot" as="span" class="size-2 rounded-full bg-rd-line-strong" />
         </UiBlock>
@@ -74,7 +75,7 @@
       <UiEmptyState v-else :icon="MonitorSmartphone" :title="$t('plugins.previewEmpty')" :description="$t('rdPlugins.previewEmptyHint')" class="my-auto" data-testid="plugin-preview-empty" />
       <!-- What the plugin says about the frame (a build in progress, the version shown) floats over it as a card. -->
       <UiCard v-if="showFrame && noteText" :key="noteText" padding="none" class="plugin-preview-note absolute bottom-4 right-4 z-10 flex max-w-xs items-center gap-2.5 py-2 pl-2 pr-3.5 !shadow-[var(--rd-shadow-3)] sm:bottom-8 sm:right-8" role="status" data-testid="plugin-preview-note">
-        <UiAssistantMark class="!size-7" />
+        <UiAssistantMark />
         <UiText :as="UiTextTag.Span" size="sm" weight="medium" class="min-w-0">{{ noteText }}</UiText>
       </UiCard>
     </UiDeviceStage>
@@ -98,6 +99,11 @@
  * it, Chromium does not), and then over plain http the document's policy cannot be read at all. The frame stays off and a
  * warning says why, since no reload could change it. Where the entry is readable, plain http works like any other address.
  *
+ * The first source shows to begin with. While it has no address yet, the first other source that has one shows instead (a
+ * site that was built and never published has a preview and nothing live), read again after every refresh, until the reader
+ * chooses a source: then theirs stays, empty or not. An address that is refused is not a missing one and never moves the
+ * reader to another source.
+ *
  * The address of a site does not change when its content does, so a refresh of this block draws a new frame once its
  * read has answered, or, when the view names a `note`, once the note changed: an address that also changed loads once, and the sandbox stays as it is. The optional `note` reads
  * an object of sentences by source id, written over the frame; it is text, and only ever beside a frame.
@@ -113,9 +119,9 @@
  * a preview that declares none holds none, listens to nothing, posts nothing and clears nothing.
  */
 import { usePluginSelection } from '~/composables/usePluginSelection'
-import { usePluginSource, usePluginView } from '~/composables/usePluginView'
+import { usePluginRead, usePluginSource, usePluginView } from '~/composables/usePluginView'
 import { PLUGIN_SELECTION_MESSAGE_TYPE, PLUGIN_SELECTION_MESSAGE_VERSION } from '~/constants/pluginSelection'
-import type { PluginPreviewBlock } from '~/types/pluginblock'
+import type { PluginPreviewBlock, PluginSource } from '~/types/pluginblock'
 import { PluginPreviewSize } from '~/types/pluginpreviewsize'
 import { PluginSelectionEvent } from '~/types/pluginselectionevent'
 import { parsePluginSelectionMessage, pluginDocumentLoaded, pluginFrameAddress, pluginFrameRevisionAddress, readPluginField } from '~/utils/plugins'
@@ -165,6 +171,10 @@ const frameReady = ref(false)
 
 /** The selected source's id; the first to begin with. */
 const sourceId = ref(props.block.sources[0]?.id ?? '')
+/** Whether the reader chose the source, which then stays whatever it holds. */
+const chosen = ref(false)
+/** Whether the other sources are being read for an address to show. */
+const searching = ref(false)
 /** The selected screen: a `PluginPreviewSize`, or the panel's own tablet step. */
 const size = ref<string>(props.block.size === PluginPreviewSize.Phone ? PluginPreviewSize.Phone : PluginPreviewSize.Desktop)
 /** Whether this document may hold the frame. */
@@ -189,11 +199,22 @@ const sizeOptions = computed(() => [
   { value: PluginPreviewSize.Phone, label: t('plugins.previewPhone'), testid: 'plugin-preview-size-phone' },
 ])
 
+/**
+ * What a source of the switch reads.
+ *
+ * @param candidate - The source.
+ * @returns Its route and field.
+ */
+const readOf = (candidate: PluginPreviewBlock['sources'][number]): PluginSource =>
+  ({ route: candidate.route, ...(candidate.field ? { field: candidate.field } : {}) })
+
 /** The selected source's value. */
-const { value, loading, reload } = usePluginSource(
-  () => (source.value ? { route: source.value.route, ...(source.value.field ? { field: source.value.field } : {}) } : undefined),
+const { value, loading, error, reload } = usePluginSource(
+  () => (source.value ? readOf(source.value) : undefined),
   () => props.block.id,
 )
+/** Reads a source that is not on screen. */
+const readSource = usePluginRead()
 
 /** The block's note source: read only when the view names one. */
 const { value: notes } = usePluginSource(() => props.block.note, () => props.block.id)
@@ -333,6 +354,50 @@ const toggleMode = (): void => {
 }
 
 /**
+ * Shows the source the reader pressed.
+ *
+ * @param id - The source's id.
+ * @returns Nothing.
+ */
+const chooseSource = (id: string): void => {
+  chosen.value = true
+  sourceId.value = id
+}
+
+/**
+ * Whether the source on screen answered that it has no address yet, and the reader did not ask for it by name.
+ *
+ * @returns True when another source may show instead.
+ */
+const mayMoveOn = (): boolean =>
+  !chosen.value && !loading.value && error.value === '' && (value.value === undefined || value.value === null || value.value === '')
+
+/**
+ * Shows the first other source that has an address, when the one on screen has none.
+ *
+ * @returns Resolves when a source was found or none has an address.
+ */
+const showFirstWithAddress = async (): Promise<void> => {
+  const empty = sourceId.value
+  if (searching.value || !mayMoveOn()) {
+    return
+  }
+  searching.value = true
+  for (const candidate of props.block.sources.filter(other => other.id !== empty)) {
+    const found = await readSource(readOf(candidate))
+    // The reader pressed the switch, or a refresh began, while this was read: theirs counts, and the refresh asks again.
+    if (sourceId.value !== empty || !mayMoveOn()) {
+      break
+    }
+    if (pluginFrameAddress(found, context.frameOrigins, window.location.origin) !== null) {
+      sourceId.value = candidate.id
+      break
+    }
+  }
+  searching.value = false
+}
+
+/**
  * Checks the document once an address is admitted: this one holds the frame, or the page is loaded in full once.
  *
  * @returns Nothing.
@@ -409,6 +474,9 @@ watch(() => (props.block.id ? context.refreshes.value[props.block.id] ?? 0 : 0),
   refreshing = true
 })
 watch(loading, (reading) => {
+  if (!reading) {
+    void showFirstWithAddress()
+  }
   if (!reading && refreshing) {
     refreshing = false
     // A note says which content the frame holds, so with one only a changed note draws a new frame: a follow-up reads

@@ -710,7 +710,7 @@ describe('GET /api/portal/auth/sso/callback issuer and ID token checks', () => {
     const event = await returnFrom(startAttempt())
 
     expect(event.written['portal_session']).toBeDefined()
-    expect(backend.requests.map((request) => request.url)).toEqual(['/connect/token'])
+    expect(backend.requests.map((request) => request.url)).toEqual(['/connect/token', '/api/auth/sign-ins'])
   })
 
   it('refuses an ID token that carries the nonce of another attempt', async () => {

@@ -22,6 +22,7 @@ public sealed class StatusMappingTests
     [InlineData(HostpanelErrorCodes.SERVICE_CHANGE_INVOICE_UNPAID, 402)]
     [InlineData(HostpanelErrorCodes.SERVICE_CHANGE_INVALID_STATE, 409)]
     [InlineData(HostpanelErrorCodes.PROVISIONING_ACCOUNT_CONFLICT, 409)]
+    [InlineData(HostpanelErrorCodes.PROVISIONING_USERNAME_TAKEN, 409)]
     [InlineData(SharedErrorCodes.Unauthorized, 401)]
     [InlineData(SharedErrorCodes.Forbidden, 403)]
     [InlineData(HostpanelErrorCodes.INVOICE_NOT_FOUND, 404)]

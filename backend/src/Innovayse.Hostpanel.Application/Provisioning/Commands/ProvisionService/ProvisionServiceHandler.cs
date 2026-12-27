@@ -34,18 +34,20 @@ namespace Innovayse.Hostpanel.Application.Provisioning.Commands.ProvisionService
 /// created adopts it, sets the stored password on it and activates the service. The username and the
 /// domain are what a client typed, so they never prove by themselves whose account it is: only an
 /// account this service's own create may have made (<see cref="Domain.Services.ClientService.AccountCreateSent"/>)
-/// is adopted, and every other one is refused with <c>PROVISIONING_ACCOUNT_CONFLICT</c>. The
+/// is adopted. A username found in use before the create is refused with <c>PROVISIONING_USERNAME_TAKEN</c>, an account the create
+/// itself meets with <c>PROVISIONING_ACCOUNT_CONFLICT</c>. The
 /// billing period starts at the activation moment, not the order date.
 /// </remarks>
 public sealed class ProvisionServiceHandler
 {
-    /// <summary>The error codes that do not tell staff about a failed create: nothing to act on, or a retry follows.</summary>
+    /// <summary>The error codes that do not tell staff about a failed create: nothing to act on, a retry follows, or the client picks another username.</summary>
     private static readonly HashSet<string> NotAFailureForStaff = new(StringComparer.Ordinal)
     {
         HostpanelErrorCodes.SERVICE_NOT_FOUND,
         HostpanelErrorCodes.SERVICE_NOT_PENDING,
         HostpanelErrorCodes.PROVISIONING_PENDING,
         HostpanelErrorCodes.PROVISIONING_OUTCOME_UNKNOWN,
+        HostpanelErrorCodes.PROVISIONING_USERNAME_TAKEN,
         HostpanelErrorCodes.SERVICE_LIFECYCLE_ALREADY_RUNNING,
     };
 
@@ -107,8 +109,9 @@ public sealed class ProvisionServiceHandler
     /// domain or username yet, <c>PRODUCT_PACKAGE_MISSING</c> when its product names no hosting
     /// package, <c>PRODUCT_SERVER_GROUP_REQUIRED</c> when the product has no server group and servers
     /// run more than one supported panel, <c>NO_ELIGIBLE_SERVER</c> when no server has room, <c>PANEL_USERNAME_INVALID</c>
-    /// or <c>PANEL_DOMAIN_INVALID</c> when the panel would never accept the stored username or domain, <c>PROVISIONING_ACCOUNT_CONFLICT</c>
-    /// when the panel holds an account under the username that is not this service's, or
+    /// or <c>PANEL_DOMAIN_INVALID</c> when the panel would never accept the stored username or domain, <c>PROVISIONING_USERNAME_TAKEN</c>
+    /// when the username is already in use on the server and another one is needed, <c>PROVISIONING_ACCOUNT_CONFLICT</c>
+    /// when the create met an account under the username that is not this service's, or
     /// <c>PROVISIONING_UPSTREAM_FAILED</c> when the provider rejects the request or answers a
     /// success without an account reference, or <c>PROVISIONING_OUTCOME_UNKNOWN</c> when the
     /// provider could not tell whether the account was created and the call is to be retried, <c>PROVISIONING_PENDING</c>
@@ -118,7 +121,7 @@ public sealed class ProvisionServiceHandler
     /// </returns>
     /// <remarks>
     /// A failure that needs staff raises <see cref="ServiceProvisioningFailedEvent"/>; one that names no service, finds it
-    /// already past Pending, or is to be retried (still creating, outcome unknown) raises nothing.
+    /// already past Pending, is to be retried (still creating, outcome unknown) or needs only another username raises nothing.
     /// </remarks>
     public async Task<Result> HandleAsync(ProvisionServiceCommand cmd, CancellationToken ct)
     {
@@ -419,7 +422,7 @@ public sealed class ProvisionServiceHandler
     /// <param name="server">The server the account is to be created on.</param>
     /// <param name="mayAdopt">Whether an earlier create of the service may have made the account, so the panel holding it is no conflict.</param>
     /// <param name="ct">Cancellation token.</param>
-    /// <returns>Success, or <c>PROVISIONING_ACCOUNT_CONFLICT</c>.</returns>
+    /// <returns>Success, or <c>PROVISIONING_USERNAME_TAKEN</c>.</returns>
     private async Task<Result> RequireFreeUsernameAsync(
         ClientService service, ServerConnectionDto server, bool mayAdopt, CancellationToken ct)
     {
@@ -442,7 +445,7 @@ public sealed class ProvisionServiceHandler
             _logger.LogWarning(
                 "Provisioning service {ServiceId} on server {ServerId} was refused: the username is already in use there.",
                 service.Id, server.Id);
-            return Result.FailureCode(HostpanelErrorCodes.PROVISIONING_ACCOUNT_CONFLICT);
+            return Result.FailureCode(HostpanelErrorCodes.PROVISIONING_USERNAME_TAKEN);
         }
 
         service.RecordAccountCreateSent(held is false);

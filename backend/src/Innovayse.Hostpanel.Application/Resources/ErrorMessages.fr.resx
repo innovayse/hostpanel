@@ -408,6 +408,9 @@
 <data name="PROVISIONING_ACCOUNT_CONFLICT" xml:space="preserve">
     <value>Le nom du compte d'hébergement est déjà pris sur le serveur. Notre équipe a été prévenue et terminera la configuration.</value>
   </data>
+<data name="PROVISIONING_USERNAME_TAKEN" xml:space="preserve">
+    <value>Ce nom d'utilisateur est déjà utilisé sur le serveur. Veuillez en choisir un autre.</value>
+  </data>
 <data name="SERVICE_NOT_PROVISIONED" xml:space="preserve">
     <value>Ce service n'a pas encore de compte d'hébergement, il n'y a donc rien sur quoi agir. Configurez d'abord le service.</value>
   </data>

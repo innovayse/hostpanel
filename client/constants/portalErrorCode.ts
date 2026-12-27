@@ -62,6 +62,15 @@ export const PortalErrorCode = {
    */
   PanelOperationNotSupported: 'PANEL_OPERATION_NOT_SUPPORTED',
 
+  /**
+   * The control-panel username chosen in the setup is in use on the server. The setup wizard returns to the username field
+   * on it, because another name is all it takes.
+   */
+  ProvisioningUsernameTaken: 'PROVISIONING_USERNAME_TAKEN',
+
+  /** The panel's own rules refuse the username chosen in the setup; answered on the username field too. */
+  PanelUsernameInvalid: 'PANEL_USERNAME_INVALID',
+
   /** The panel's own server refused a malformed address or id before asking the API (`requireRouteParam`). */
   BadRouteParam: 'BAD_ROUTE_PARAM',
 

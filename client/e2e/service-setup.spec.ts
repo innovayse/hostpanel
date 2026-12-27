@@ -4,8 +4,8 @@
  * Domain, control-panel credentials, review. Each step refuses what the backend would refuse
  * (the wizard checks the typed values as they are typed); the review step sends the setup and,
  * once the backend accepts it, opens the service's management page. A refusal by the backend is
- * shown on the review step. A service that is already set up says so instead of offering the
- * wizard.
+ * shown on the review step, and one about the username on its field, where another one is typed. A
+ * service that is already set up says so instead of offering the wizard.
  *
  * The service has no domain, so the wizard asks for one; the stub does not store the typed domain
  * (see `routeManagement` in the stub), which keeps the management page that opens afterwards off
@@ -99,6 +99,34 @@ test('a setup the backend refuses shows its sentence and stays on the review ste
   await expect(page.getByTestId('setup-step-review')).toBeVisible()
   await expect(page).toHaveURL(/\/setup$/)
 })
+
+for (const [width, height] of [[375, 812], [768, 1024], [1440, 900]] as const) {
+  test(`a taken username is answered on its field and another one goes through at ${width}px (#1737)`, async ({ page, request }) => {
+    await page.setViewportSize({ width, height })
+    const setupPath = `/api/me/services/${SERVICE_PENDING.id}/setup`
+    await scriptStub(request, { method: HttpMethod.Post, path: setupPath, status: 409, code: 'PROVISIONING_USERNAME_TAKEN', detail: 'E2E: this username is taken.' })
+    await page.goto(`/services/${SERVICE_PENDING.id}/setup`)
+    await waitForHydration(page)
+    await fillWizard(page)
+    await page.getByTestId('setup-build').click()
+
+    const credentials = page.getByTestId('setup-step-credentials')
+    await expect(credentials).toContainText('E2E: this username is taken.')
+    await expect(page.getByTestId('setup-credentials-next')).toBeDisabled()
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(0)
+
+    await resetStub(request)
+    await page.getByTestId('setup-username').fill('another')
+    await expect(credentials).not.toContainText('E2E: this username is taken.')
+    await page.getByTestId('setup-credentials-next').click()
+    await expect(page.getByTestId('setup-error')).toHaveCount(0)
+    await page.getByTestId('setup-build').click()
+
+    await expect(page).toHaveURL(new RegExp(`/services/${SERVICE_PENDING.id}$`))
+    const sent = (await stubRequests(request)).find(r => r.method === 'POST' && r.path === setupPath)
+    expect(sent?.body).toMatchObject({ username: 'another', password: SETUP.password })
+  })
+}
 
 test('a service that is already set up says so instead of offering the wizard', async ({ page }) => {
   await page.goto(`/services/${SERVICE.id}/setup`)

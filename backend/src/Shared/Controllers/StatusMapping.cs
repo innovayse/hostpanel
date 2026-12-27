@@ -51,6 +51,9 @@ public static class StatusMapping
             // Exact row: the server a service is pinned to is gone, a state conflict only staff can cure (not capacity); the name
             // carries no token for a generic arm.
             "PROVISIONING_PINNED_SERVER_MISSING" => new(409, "Conflict"),
+            // Exact row: the wanted username is in use on the server, a conflict another username solves; the name carries no
+            // token for a generic arm.
+            "PROVISIONING_USERNAME_TAKEN" => new(409, "Conflict"),
             // Exact row: the panel could not be asked or its answer was lost, so the outcome is unknown and a retry
             // settles it; the name carries no token for a generic arm.
             "PROVISIONING_OUTCOME_UNKNOWN" => new(503, "Service Unavailable"),

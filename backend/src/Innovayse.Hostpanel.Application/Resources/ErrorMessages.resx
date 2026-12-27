@@ -414,6 +414,9 @@
 <data name="PROVISIONING_ACCOUNT_CONFLICT" xml:space="preserve">
     <value>The hosting account name is already taken on the server. Our team has been notified and will finish the setup.</value>
   </data>
+<data name="PROVISIONING_USERNAME_TAKEN" xml:space="preserve">
+    <value>This username is already in use on the server. Please choose another one.</value>
+  </data>
 <data name="SERVICE_NOT_PROVISIONED" xml:space="preserve">
     <value>This service has no hosting account yet, so there is nothing to act on. Set the service up first.</value>
   </data>

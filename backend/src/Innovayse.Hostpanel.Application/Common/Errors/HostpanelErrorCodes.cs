@@ -838,6 +838,12 @@ public static class HostpanelErrorCodes
     /// </summary>
     public const string PROVISIONING_ACCOUNT_CONFLICT = "PROVISIONING_ACCOUNT_CONFLICT";
 
+    /// <summary>
+    /// The service's username is already in use on the server, found out before anything was created (409). Another username
+    /// solves it, so whoever sets the service up can do it without staff.
+    /// </summary>
+    public const string PROVISIONING_USERNAME_TAKEN = "PROVISIONING_USERNAME_TAKEN";
+
     /// <summary>The service has no domain or username to create the hosting account with (409).</summary>
     public const string SERVICE_HOSTING_DETAILS_MISSING = "SERVICE_HOSTING_DETAILS_MISSING";
 

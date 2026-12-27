@@ -196,7 +196,8 @@ public sealed class ProvisionServiceTests(IntegrationTestFactory factory) : ICla
             var response = await http.PostAsync($"/api/provisioning/{serviceId}/provision", null);
 
             response.StatusCode.Should().Be(HttpStatusCode.Conflict);
-            (await ProvisioningTestSeeds.CodeOfAsync(response)).Should().Be(HostpanelErrorCodes.PROVISIONING_ACCOUNT_CONFLICT);
+            (await ProvisioningTestSeeds.CodeOfAsync(response)).Should().Be(
+                holdsAccount is true ? HostpanelErrorCodes.PROVISIONING_USERNAME_TAKEN : HostpanelErrorCodes.PROVISIONING_ACCOUNT_CONFLICT);
         }
 
         var stored = await ReloadAsync(serviceId);
@@ -264,6 +265,7 @@ public sealed class ProvisionServiceTests(IntegrationTestFactory factory) : ICla
 
         var response = await http.PostAsync($"/api/provisioning/{secondId}/provision", null);
 
+        (await ProvisioningTestSeeds.CodeOfAsync(response)).Should().Be(HostpanelErrorCodes.PROVISIONING_USERNAME_TAKEN);
         response.StatusCode.Should().Be(HttpStatusCode.Conflict);
         provider.ProvisionCalls.Should().Be(1);
         (await ReloadAsync(secondId)).Status.Should().Be(ServiceStatus.Pending);

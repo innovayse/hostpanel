@@ -9,7 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
-- The service page shows the service as ended right after an immediate cancellation and no longer offers its panel, mail and password, instead of still saying "Active" (#1740).
+- The service page shows the service as ended right after an immediate cancellation and no longer offers its panel, mail, password and another cancellation, instead of still saying "Active" (#1740).
 
 ## [0.16.3] - 2026-12-27
 

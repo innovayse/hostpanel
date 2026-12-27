@@ -36,6 +36,12 @@ describe('ServiceSidebar', () => {
     expect(wrapper.emitted('update:activeTab')).toEqual([[ServiceTab.Cancel]])
   })
 
+  it('offers no cancellation on a service that has ended', () => {
+    const wrapper = mountSidebar({ service: service({ status: ServiceStatus.Terminated }) })
+
+    expect(wrapper.find('[data-testid="service-tab-cancel"]').exists()).toBe(false)
+  })
+
   it('lists the tabs plugins add after its own, labelled as text, and emits a plugin tab\'s key', async () => {
     const wrapper = mountSidebar({ pluginTabs: [{ key: 'plugin.acme-sites.site', label: '<b>AI site</b>' }] })
 

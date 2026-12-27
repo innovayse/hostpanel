@@ -22,6 +22,7 @@ import { useServiceManagementStore } from '~/stores/servicemanagement'
 import { ActionOutcome } from '~/types/actionoutcome'
 import { CancellationType } from '~/types/cancellationtype'
 import { HttpMethod } from '~/types/httpmethod'
+import { ServiceStatus } from '~/types/servicestatus'
 import { waitUntil } from '~/tests/helpers/waitUntil'
 
 /** The stub playing the BFF. */
@@ -83,6 +84,20 @@ describe('useServiceManagementStore', () => {
     expect(requestsTo(stub.requests, `${SERVICE_3}/cancel`)).toHaveLength(1)
     expect(bodyOf(stub.requests[0])).toEqual({ type: CancellationType.Immediate, reason: 'moving' })
     expect(store.cancelDone).toBe(true)
+  })
+
+  it('cancelService reads the service again, so an immediate cancellation shows it as ended (#1740)', async () => {
+    table[`${HttpMethod.Post} ${SERVICE_3}/cancel`] = { body: {} }
+    table[`${HttpMethod.Get} ${SERVICE_3}`] = { body: { id: 3, status: ServiceStatus.Terminated } }
+    table[`${HttpMethod.Get} ${SERVICE_3}/cancellation-status`] = { body: { pending: false } }
+    const store = useServiceManagementStore()
+    useClientStore().servicesLoaded = true
+
+    await store.cancelService('3', CancellationType.Immediate, '')
+
+    expect(store.service).toMatchObject({ id: 3, status: ServiceStatus.Terminated })
+    expect(store.cancelStatus).toEqual({ pending: false })
+    expect(useClientStore().servicesLoaded).toBe(false)
   })
 
   it('cancelService reports Failed and keeps the sentence', async () => {

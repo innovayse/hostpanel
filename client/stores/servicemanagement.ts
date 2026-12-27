@@ -286,7 +286,20 @@ export const useServiceManagementStore = defineStore('serviceManagement', () => 
   }
 
   /**
-   * Requests cancellation of a service.
+   * Reads everything a cancellation, or its withdrawal, changes: the cancellation status and the service of the page, and the
+   * list of services the next time it opens.
+   *
+   * @param serviceId - Service id.
+   * @returns Nothing; the outcome is read from the state.
+   */
+  const reloadCancelled = async (serviceId: string): Promise<void> => {
+    useClientStore().servicesLoaded = false
+    await Promise.all([loadCancellationStatus(serviceId), loadService(serviceId, true)])
+  }
+
+  /**
+   * Requests cancellation of a service, then reads it again: an immediate one has ended the service by then, so the page
+   * must not go on offering what the account no longer has (#1740).
    *
    * @param serviceId - Service id.
    * @param type - When the cancellation takes effect.
@@ -302,6 +315,7 @@ export const useServiceManagementStore = defineStore('serviceManagement', () => 
     cancelSubmitting.value = true
     try {
       await api.cancelService(serviceId, { type, reason })
+      await reloadCancelled(serviceId)
       cancelDone.value = true
       return ActionOutcome.Succeeded
     } catch (e: unknown) {
@@ -330,8 +344,7 @@ export const useServiceManagementStore = defineStore('serviceManagement', () => 
       return ActionOutcome.Failed
     }
     cancelDone.value = false
-    await Promise.all([loadCancellationStatus(serviceId), loadService(serviceId, true)])
-    useClientStore().servicesLoaded = false
+    await reloadCancelled(serviceId)
     withdrawing.value = false
     return ActionOutcome.Succeeded
   }

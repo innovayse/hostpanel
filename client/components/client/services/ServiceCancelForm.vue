@@ -3,7 +3,7 @@
     <UiCardHeader :title="$t('client.services.cancelTitle')" :icon="XCircle" />
 
     <UiAlert v-if="cancelDone" variant="success" data-testid="service-cancel-success">
-      {{ $t('client.services.cancelSuccess') }}
+      {{ $t(ended ? 'client.services.cancelEnded' : 'client.services.cancelSuccess') }}
     </UiAlert>
 
     <UiAlert v-else-if="requestOpen" variant="info" :live="false" data-testid="service-cancel-open">
@@ -81,6 +81,7 @@ import { XCircle } from 'lucide-vue-next'
 import { storeToRefs } from 'pinia'
 import { useServiceManagementStore } from '~/stores/servicemanagement'
 import { CancellationType } from '~/types/cancellationtype'
+import { ServiceStatus } from '~/types/servicestatus'
 import { UiTextTag } from '~/utils/ui/enums'
 
 /** Props of ServiceCancelForm. */
@@ -99,6 +100,9 @@ const { cancelSubmitting, cancelError, cancelDone } = storeToRefs(store)
 
 /** Whether a cancellation is already open, which blocks a second request. */
 const requestOpen = computed<boolean>(() => store.cancelStatus.pending || Boolean(store.service?.endsAtPeriodEnd))
+
+/** Whether the service has already ended, as an immediate cancellation leaves it. */
+const ended = computed<boolean>(() => store.service?.status === ServiceStatus.Terminated)
 
 /** Which cancellation the form will request; the default matches the pre-selected radio. */
 const cancelType = ref<CancellationType>(CancellationType.EndOfBillingPeriod)

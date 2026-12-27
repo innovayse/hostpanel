@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- The service page shows the service as ended right after an immediate cancellation and no longer offers its panel, mail, password and another cancellation, instead of still saying "Active" (#1740).
+
 ## [0.16.3] - 2026-12-27
 
 Upgrade notes: no database migration and no new setting. An integration that matches on `PROVISIONING_ACCOUNT_CONFLICT` for a taken username should also handle `PROVISIONING_USERNAME_TAKEN`.

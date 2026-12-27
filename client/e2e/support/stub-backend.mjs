@@ -1260,6 +1260,14 @@ const routeManagement = (method, path, body, res) => {
       send(res, 204)
       return true
     }
+    if (method === 'POST' && serviceMatch[2] === 'cancel') {
+      // Like the real endpoint: an immediate cancellation ends the service before it answers.
+      if (body?.type === 'Immediate') {
+        service.status = 'Terminated'
+      }
+      send(res, 204)
+      return true
+    }
     if (method === 'POST' && serviceMatch[2] === 'setup') {
       // The typed domain is deliberately not stored: a service with a domain makes the
       // backend probe it over the network, which a spec must not depend on.

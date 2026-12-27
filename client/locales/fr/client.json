@@ -548,6 +548,7 @@
       "cancelReasonPlaceholder": "Dites-nous pourquoi vous annulez",
       "cancelBtn": "Envoyer la demande d'annulation",
       "cancelSuccess": "Votre demande d'annulation a bien été envoyée.",
+      "cancelEnded": "Votre service a été annulé et son compte est fermé.",
       "cancelConfirmTitle": "Confirmer l'annulation",
       "cancelConfirmDesc": "Voulez-vous vraiment annuler ce service ? Cette action est irréversible.",
       "cancelConfirmDescEnd": "Votre service reste actif jusqu'à la fin de la période de facturation et ne sera pas renouvelé ensuite. Vous pouvez retirer la demande d'ici là.",

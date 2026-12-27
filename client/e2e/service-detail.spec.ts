@@ -94,6 +94,11 @@ test('a cancellation is requested only after the confirmation', async ({ page, r
 
   const sent = (await stubRequests(request)).find(r => r.method === 'POST' && r.path === `/api/me/services/${SERVICE_MANAGED.id}/cancel`)
   expect(sent?.body).toMatchObject({ type: 'Immediate', reason: CANCEL_REASON })
+
+  // The service has ended by now, so nothing that needs its account is offered any more (#1740).
+  await expect(page.getByTestId('service-tab-password')).toHaveCount(0)
+  await expect(page.getByTestId('service-tab-cancel')).toHaveCount(0)
+  await expect(page.getByTestId('service-panel-login')).toHaveCount(0)
 })
 
 test('a service without a control-panel account is sent to the setup wizard', async ({ page }) => {

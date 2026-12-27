@@ -2,6 +2,21 @@
 
 What changed in each release, in short. The full list, with every fix, is in [CHANGELOG.md](https://github.com/innovayse/hostpanel/blob/main/CHANGELOG.md) and the [GitHub releases](https://github.com/innovayse/hostpanel/releases).
 
+## 0.16.3 (2026-12-27) {#v0-16-3}
+
+**Changed**
+
+- Staff are no longer alerted when a client picks a username that is already in use: the client picks another one.
+
+**Fixed**
+
+- A client whose username is already in use on the server is taken back to that field and asked for another one, instead of being told to wait for staff. The domain and the password stay as typed.
+
+**Upgrade notes**
+
+- No database migration and no new setting.
+- For API users: a username found in use before the account is created is now answered with `PROVISIONING_USERNAME_TAKEN` (409). `PROVISIONING_ACCOUNT_CONFLICT` stays for an account met during the create, so handle both.
+
 ## 0.16.2 (2026-12-27) {#v0-16-2}
 
 This is a security release. Upgrade if clients can order hosting on your installation.

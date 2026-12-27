@@ -12,7 +12,7 @@
       :maxlength="maxLength"
       :data-testid="testid"
       rows="2"
-      class="max-h-40 min-h-11 w-full resize-none overflow-y-auto bg-transparent text-sm leading-6 text-rd-text outline-none placeholder:text-rd-faint"
+      class="max-h-40 min-h-11 w-full resize-none overflow-y-auto bg-transparent text-base leading-6 sm:text-sm text-rd-text outline-none placeholder:text-rd-faint"
       @input="handleInput"
       @keydown.enter.exact="handleEnter"
     />
@@ -33,6 +33,8 @@
  * UiPromptInput: the composer of an assistant chat. A rounded box with an optional row above the text (`top`: what the
  * message will carry, such as picked elements), a field that grows from two lines to about seven as the reader types, and a
  * footer with a quiet hint (`hint`) on the left and the send control (`action`) on the right.
+ *
+ * The text is 16px on a phone, below which a phone's browser zooms the page as the field takes the focus.
  *
  * Enter asks to send (`submit`) and Shift+Enter makes a new line; an Enter that confirms an input-method composition is
  * left alone. The character count shows only near the limit. The whole box shows the accent border and a soft focus ring
@@ -85,7 +87,7 @@ const showCount = computed(() => props.maxLength !== undefined && length.value >
 
 /** Class list of the box. */
 const frameClasses = computed(() => [
-  'flex w-full flex-col gap-2 rounded-[var(--rd-r-lg)] border border-rd-line bg-rd-surface-2 px-3.5 pb-2.5 pt-3 hover:border-rd-line-strong',
+  'flex w-full flex-col gap-2 rounded-2xl border border-rd-line bg-rd-surface-2 px-3.5 pb-2.5 pt-3 hover:border-rd-line-strong',
   'transition duration-base ease-[var(--rd-ease)] focus-within:border-rd-accent-edge focus-within:ring-4 focus-within:ring-rd-accent/15',
   props.disabled ? 'cursor-not-allowed opacity-60' : '',
 ].filter(Boolean).join(' '))

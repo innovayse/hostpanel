@@ -11,6 +11,7 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import { mountClient } from '~/tests/helpers/mountClient'
 import ServiceCancelForm from '~/components/client/services/ServiceCancelForm.vue'
 import { CancellationType } from '~/types/cancellationtype'
+import { ServiceStatus } from '~/types/servicestatus'
 import { bodyOf } from '~/tests/helpers/requestBody'
 import { requestsTo, routeTable } from '~/tests/helpers/stubRoutes'
 import type { StubServer } from '~/tests/helpers/stubServer'
@@ -75,6 +76,21 @@ describe('ServiceCancelForm', () => {
     await wrapper.find('[data-testid="ui-confirm-confirm"]').trigger('click')
 
     await waitUntil(() => expect(wrapper.find('[data-testid="service-cancel-success"]').exists()).toBe(true))
+  })
+
+  it('says that the service has ended once an immediate cancellation closed it', async () => {
+    await stub.close()
+    stub = await startTransport(routeTable({
+      [`POST ${CANCEL_PATH}`]: { body: {} },
+      [`GET ${CANCEL_PATH.replace(/\/cancel$/, '')}`]: { body: { id: 4, status: ServiceStatus.Terminated } },
+    }))
+    const wrapper = mountClient(ServiceCancelForm, { props: { serviceId: '4' } })
+
+    await wrapper.find('[data-testid="service-cancel-type-immediate"]').trigger('click')
+    await wrapper.find('form').trigger('submit')
+    await wrapper.find('[data-testid="ui-confirm-confirm"]').trigger('click')
+
+    await waitUntil(() => expect(wrapper.find('[data-testid="service-cancel-success"]').text()).toContain('client.services.cancelEnded'))
   })
 
   it('cancels the confirmation without sending', async () => {

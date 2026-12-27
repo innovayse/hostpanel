@@ -548,6 +548,7 @@
       "cancelReasonPlaceholder": "Bitte teilen Sie uns mit, warum Sie kündigen",
       "cancelBtn": "Kündigung beantragen",
       "cancelSuccess": "Ihr Kündigungsantrag wurde erfolgreich übermittelt.",
+      "cancelEnded": "Ihr Service wurde gekündigt und das Konto dazu geschlossen.",
       "cancelConfirmTitle": "Kündigung bestätigen",
       "cancelConfirmDesc": "Möchten Sie diesen Service wirklich kündigen? Diese Aktion kann nicht rückgängig gemacht werden.",
       "cancelConfirmDescEnd": "Ihr Service bleibt bis zum Ende des Abrechnungszeitraums aktiv und wird danach nicht verlängert. Sie können den Antrag bis dahin zurückziehen.",

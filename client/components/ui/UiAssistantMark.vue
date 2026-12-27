@@ -1,18 +1,17 @@
 <template>
   <span
-    class="grid size-8 shrink-0 place-items-center rounded-control bg-gradient-brand text-on-brand shadow-glow-primary"
+    class="grid size-6 shrink-0 place-items-center rounded-lg bg-gradient-brand text-on-brand"
     :title="label"
     aria-hidden="true"
     data-testid="ui-assistant-mark"
   >
-    <Sparkles :size="16" :stroke-width="2" />
+    <Sparkles :size="14" :stroke-width="2" />
   </span>
 </template>
 
 <script setup lang="ts">
 /**
- * UiAssistantMark: the square brand mark that signs the replies of an assistant in a chat, on the brand gradient with its
- * soft glow.
+ * UiAssistantMark: the small square brand mark that signs the replies of an assistant in a chat, on the brand gradient.
  *
  * Decorative: the reply's own name line, when there is one, names the sender, so the mark is hidden from assistive
  * technology; `label` only gives sighted readers a tooltip.

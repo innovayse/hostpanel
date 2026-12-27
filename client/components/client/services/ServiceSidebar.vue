@@ -189,7 +189,8 @@ const tabs = computed<TabEntry[]>(() => [
   ...(canOrder.value && props.service.status === ServiceStatus.Active && !props.service.endsAtPeriodEnd
     ? [{ key: ServiceTab.PlanChange, label: t('client.services.tabPlanChange'), icon: ArrowUpDown }]
     : []),
-  ...(canOrder.value && !props.service.endsAtPeriodEnd ? [{ key: ServiceTab.Cancel, label: t('client.services.cancelBtn'), icon: XCircle }] : []),
+  // Nor can one that has already ended.
+  ...(canOrder.value && liveAccount.value && !props.service.endsAtPeriodEnd ? [{ key: ServiceTab.Cancel, label: t('client.services.cancelBtn'), icon: XCircle }] : []),
   ...props.pluginTabs.map(tab => ({ ...tab, icon: Sparkles, plugin: true })),
 ])
 

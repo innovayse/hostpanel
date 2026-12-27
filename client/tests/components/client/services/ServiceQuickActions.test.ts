@@ -24,6 +24,12 @@ describe('ServiceQuickActions', () => {
     expect(wrapper.find('[data-testid="service-quick-panel"]').exists()).toBe(false)
   })
 
+  it('offers no cancellation on a service that has ended', () => {
+    const wrapper = mountClient(ServiceQuickActions, { props: { service: service({ status: ServiceStatus.Terminated }), ssoLoading: false } })
+
+    expect(wrapper.find('[data-testid="service-quick-cancel"]').exists()).toBe(false)
+  })
+
   it('raises the event of the shortcut that was clicked', async () => {
     const wrapper = mountClient(ServiceQuickActions, { props: { service: service(), ssoLoading: false } })
 

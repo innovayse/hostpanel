@@ -2,6 +2,21 @@
 
 What changed in each release, in short. The full list, with every fix, is in [CHANGELOG.md](https://github.com/innovayse/hostpanel/blob/main/CHANGELOG.md) and the [GitHub releases](https://github.com/innovayse/hostpanel/releases).
 
+## 0.16.4 (2026-12-27) {#v0-16-4}
+
+**Changed**
+
+- The chat on a plugin's page in the client area is easier to read. A reply uses the whole width, finished steps fold to one line, and suggestions are no longer cut off. On a phone the browser no longer zooms when you start typing.
+
+**Fixed**
+
+- The preview on a plugin's page opens the version that exists. A site that was built and not yet published shows at once, instead of an empty "Live" tab.
+- After an immediate cancellation the service page shows that the service has ended. It no longer offers the panel, mail, the password or another cancellation.
+
+**Upgrade notes**
+
+- No database migration and no new setting.
+
 ## 0.16.3 (2026-12-27) {#v0-16-3}
 
 **Changed**

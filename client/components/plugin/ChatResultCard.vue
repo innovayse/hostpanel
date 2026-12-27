@@ -1,24 +1,22 @@
 <template>
-  <UiCard tone="bare" padding="none" :class="['plugin-result relative mt-2 overflow-hidden bg-rd-surface p-3 shadow-[var(--rd-shadow-1)]', look.frame]" :data-tone="tone" data-testid="plugin-chat-result">
-    <!-- A faint wash of the card's tone from its corner, so a finished build reads as an event, not as one more line. -->
-    <UiBlock as="span" :class="['pointer-events-none absolute -right-10 -top-10 size-32 rounded-full blur-2xl', look.wash]" aria-hidden="true" />
-    <UiBlock class="relative flex items-start gap-3">
-      <UiBlock as="span" :class="['plugin-result-mark grid size-8 shrink-0 place-items-center rounded-control', look.mark]" aria-hidden="true">
-        <component :is="look.icon" :size="16" :stroke-width="2.5" />
+  <UiCard tone="bare" padding="none" :class="['plugin-result !rounded-xl px-3 py-2.5', look.frame]" :data-tone="tone" data-testid="plugin-chat-result">
+    <UiBlock class="flex items-start gap-2.5">
+      <UiBlock as="span" :class="['plugin-result-mark mt-px grid size-[18px] shrink-0 place-items-center rounded-full', look.mark]" aria-hidden="true">
+        <component :is="look.icon" :size="11" :stroke-width="3" />
       </UiBlock>
       <UiStack :gap="UiGap.Xs" class="min-w-0 flex-1">
-        <UiText v-if="result.title" :as="UiTextTag.P" :size="UiTextSize.Sm" :weight="UiTextWeight.Semibold" class="leading-5" data-testid="plugin-chat-result-title">{{ result.title }}</UiText>
-        <UiText v-if="result.text" :as="UiTextTag.P" :size="UiTextSize.Xs" :tone="UiTextTone.Muted" data-testid="plugin-chat-result-text">{{ result.text }}</UiText>
+        <UiText v-if="result.title" :as="UiTextTag.P" :size="UiTextSize.Sm" :weight="UiTextWeight.Semibold" class="break-words leading-5" data-testid="plugin-chat-result-title">{{ result.title }}</UiText>
+        <UiText v-if="result.text" :as="UiTextTag.P" :size="UiTextSize.Xs" :tone="UiTextTone.Muted" class="break-words" data-testid="plugin-chat-result-text">{{ result.text }}</UiText>
         <PluginChatCardActions
           v-if="result.actions.length || result.details.length"
           :result="result"
           :refresh="refresh"
           :disabled="disabled"
-          class="mt-1"
+          class="mt-1.5"
           @resend="emit('resend')"
           @toggle-details="open = !open"
         />
-        <UiStack v-if="open" :as="UiStackTag.Ul" :gap="UiGap.Xs" class="plugin-result-details mt-1 rounded-control border border-rd-line bg-rd-surface-2 px-2.5 py-2 font-mono" data-testid="plugin-chat-result-details">
+        <UiStack v-if="open" :as="UiStackTag.Ul" :gap="UiGap.Xs" class="plugin-result-details mt-1.5 min-w-0 break-words rounded-control border border-rd-line bg-rd-surface px-2.5 py-2 font-mono" data-testid="plugin-chat-result-details">
           <UiText v-for="line in result.details" :key="line" :as="UiTextTag.Li" :size="UiTextSize.Xs" :tone="UiTextTone.Muted">{{ line }}</UiText>
         </UiStack>
       </UiStack>
@@ -28,9 +26,8 @@
 
 <script setup lang="ts">
 /**
- * PluginChatResultCard. One result card of a plugin's reply: a raised card that pops into place with a mark in its tone
- * (a tick for success, a cross for danger, a warning sign, an info sign, a sparkle otherwise), a soft wash of that tone in
- * its corner, a title and a sentence, the card's actions, and the detail lines behind a switch the card keeps open or
+ * PluginChatResultCard. One result card of a plugin's reply: a flat card in a light tint of its tone, with a small mark
+ * (a tick for success, a cross for danger, a warning sign, an info sign, a sparkle otherwise), a title and a sentence, the card's actions, and the detail lines behind a switch the card keeps open or
  * closed itself. The tone is on `data-tone`; title, sentence and details are text.
  */
 import type { Component } from 'vue'
@@ -55,10 +52,8 @@ interface ResultLook {
   icon: Component
   /** The mark's surface and colour. */
   mark: string
-  /** The card's border. */
+  /** The card's border and tint. */
   frame: string
-  /** The wash in the corner. */
-  wash: string
 }
 
 /** The props. */
@@ -72,13 +67,13 @@ const emit = defineEmits<{
 
 /** The look of each tone, complete literals so Tailwind emits them. */
 const LOOKS: Readonly<Record<UiTone, ResultLook>> = {
-  [UiTone.Default]: { icon: Sparkles, mark: 'bg-rd-surface-3 text-rd-muted', frame: 'border-rd-line', wash: 'bg-rd-accent/5' },
-  [UiTone.Primary]: { icon: Sparkles, mark: 'bg-gradient-brand text-on-brand shadow-glow-primary', frame: 'border-rd-accent/30', wash: 'bg-rd-accent/15' },
-  [UiTone.Secondary]: { icon: Sparkles, mark: 'bg-rd-primary/12 text-rd-primary', frame: 'border-rd-primary/30', wash: 'bg-rd-primary/15' },
-  [UiTone.Success]: { icon: Check, mark: 'bg-rd-ok/12 text-rd-ok', frame: 'border-rd-ok/30', wash: 'bg-rd-ok/15' },
-  [UiTone.Warning]: { icon: AlertTriangle, mark: 'bg-rd-warn/12 text-rd-warn', frame: 'border-rd-warn/30', wash: 'bg-rd-warn/15' },
-  [UiTone.Danger]: { icon: X, mark: 'bg-rd-bad/12 text-rd-bad', frame: 'border-rd-bad/30', wash: 'bg-rd-bad/15' },
-  [UiTone.Info]: { icon: Info, mark: 'bg-rd-info/12 text-rd-info', frame: 'border-rd-info/30', wash: 'bg-rd-info/15' },
+  [UiTone.Default]: { icon: Sparkles, mark: 'bg-rd-surface-3 text-rd-muted', frame: 'border-rd-line bg-rd-surface-2/50' },
+  [UiTone.Primary]: { icon: Sparkles, mark: 'bg-gradient-brand text-on-brand', frame: 'border-rd-accent/30 bg-rd-accent/5' },
+  [UiTone.Secondary]: { icon: Sparkles, mark: 'bg-rd-primary/12 text-rd-primary', frame: 'border-rd-primary/30 bg-rd-primary/5' },
+  [UiTone.Success]: { icon: Check, mark: 'bg-rd-ok/12 text-rd-ok', frame: 'border-rd-ok/30 bg-rd-ok/5' },
+  [UiTone.Warning]: { icon: AlertTriangle, mark: 'bg-rd-warn/12 text-rd-warn', frame: 'border-rd-warn/30 bg-rd-warn/5' },
+  [UiTone.Danger]: { icon: X, mark: 'bg-rd-bad/12 text-rd-bad', frame: 'border-rd-bad/30 bg-rd-bad/5' },
+  [UiTone.Info]: { icon: Info, mark: 'bg-rd-info/12 text-rd-info', frame: 'border-rd-info/30 bg-rd-info/5' },
 }
 
 /** The card's tone, as the host names it. */

@@ -263,7 +263,7 @@ export const readPluginField = (data: unknown, field: string | undefined): unkno
  * @param equals - The value, or the list of values, the field must equal.
  * @returns True when the field equals one of the values.
  */
-const pluginFieldEquals = (data: unknown, field: string, equals: PluginConditionValue | readonly PluginConditionValue[]): boolean => {
+export const pluginFieldEquals = (data: unknown, field: string, equals: PluginConditionValue | readonly PluginConditionValue[]): boolean => {
   const value = readPluginField(data, field)
   if (value === undefined) {
     return false

@@ -169,6 +169,15 @@ internal static partial class PluginViewDocumentReader
     /// <summary>The number of members a follow-up holds: refresh and until, nothing else.</summary>
     private const int FollowUpMemberCount = 2;
 
+    /// <summary>
+    /// The member of an action block or a form's submit saying which field of the call's own reply ends the repetition of the
+    /// call. The reader's own constant until the SDK's <see cref="PluginViews"/> documents it.
+    /// </summary>
+    private const string RepeatUntilMember = "repeatUntil";
+
+    /// <summary>The number of members a repetition's end holds: field and equals, nothing else.</summary>
+    private const int RepeatUntilMemberCount = 2;
+
     /// <summary>The number of members a pane holds: blocks, nothing else.</summary>
     private const int PaneMemberCount = 1;
 
@@ -1226,7 +1235,7 @@ internal static partial class PluginViewDocumentReader
 
     /// <summary>
     /// Handles a view state member (<see cref="PluginViews.VisibleWhenProperty"/>, <see cref="PluginViews.ResetOnSuccessProperty"/>,
-    /// <see cref="PluginViews.FollowUpProperty"/>, <see cref="PluginViews.ToneWhenProperty"/>) where it is allowed, and records a broken rule where it is not. A
+    /// <see cref="PluginViews.FollowUpProperty"/>, <c>repeatUntil</c>, <see cref="PluginViews.ToneWhenProperty"/>) where it is allowed, and records a broken rule where it is not. A
     /// state member is never walked as ordinary content, so a value in a condition's <c>equals</c> is never read as a label.
     /// </summary>
     /// <param name="member">The member.</param>
@@ -1313,6 +1322,18 @@ internal static partial class PluginViewDocumentReader
             return true;
         }
 
+        if (member.NameEquals(RepeatUntilMember))
+        {
+            if ((!inSubmit && !string.Equals(kind, ActionKind, StringComparison.Ordinal)) || !IsRepeatUntil(member.Value))
+            {
+                scan.StateViolation ??= new PluginManifestViolation(
+                    PluginManifestRule.ViewFollowUpInvalid,
+                    $"has a '{RepeatUntilMember}' that is not {{ {ConditionFieldMember}: a dotted path, {ConditionEqualsMember}: a value or 1 to {PluginViews.MaxConditionValues} values }} on an action block or in a form's '{SubmitMember}'");
+            }
+
+            return true;
+        }
+
         return false;
     }
 
@@ -1353,6 +1374,24 @@ internal static partial class PluginViewDocumentReader
 
         scan.FollowUpRefresh.AddRange(refresh.EnumerateArray().Select(id => id.GetString() ?? string.Empty));
         CheckCondition(until, $"{PluginViews.FollowUpProperty}.{FollowUpUntilMember}", scan);
+    }
+
+    /// <summary>
+    /// Tells whether a value ends a repeated call: an object holding exactly a dotted <c>field</c> and an <c>equals</c>, held
+    /// to the bounds of a condition's. It names no route, because the field is read from the reply of the call itself.
+    /// </summary>
+    /// <param name="value">The value.</param>
+    /// <returns><see langword="true"/> when it does.</returns>
+    private static bool IsRepeatUntil(JsonElement value)
+    {
+        return value.ValueKind == JsonValueKind.Object
+            && value.EnumerateObject().Count() == RepeatUntilMemberCount
+            && value.TryGetProperty(ConditionFieldMember, out var field)
+            && field.ValueKind == JsonValueKind.String
+            && field.GetString() is { Length: <= MaxConditionFieldLength } path
+            && ConditionFieldPattern().IsMatch(path)
+            && value.TryGetProperty(ConditionEqualsMember, out var equals)
+            && IsConditionValue(equals);
     }
 
     /// <summary>

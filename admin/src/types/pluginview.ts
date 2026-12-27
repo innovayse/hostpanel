@@ -171,6 +171,17 @@ export interface PluginFollowUp {
   until: PluginViewCondition
 }
 
+/**
+ * What ends a repeated call: the panel sends the same call again until this field of the call's own reply strictly equals
+ * one of the values. For work a plugin does in steps, because one call may last only so long.
+ */
+export interface PluginRepeatUntil {
+  /** The dotted path of the field compared, in the reply of the call itself. */
+  field: string
+  /** The value, or the list of values, the field must equal. */
+  equals: PluginConditionValue | readonly PluginConditionValue[]
+}
+
 /** A rule picking a tone from a route's reply: while its field equals one of its values the block takes its tone. */
 export interface PluginToneRule {
   /** The dotted path of the field compared, in the reply the block already reads. */
@@ -304,6 +315,8 @@ export interface PluginFormSubmit {
   resetOnSuccess?: boolean
   /** The blocks read again after a successful submit until a route read reaches a final value. */
   followUp?: PluginFollowUp
+  /** Sends the same values again until this field of the reply reaches a final value, for work done in steps. */
+  repeatUntil?: PluginRepeatUntil
   /** The question asked before the form is sent; when set, nothing is sent until the admin agrees. */
   confirm?: string
 }
@@ -344,6 +357,8 @@ export interface PluginActionBlock extends PluginBlockBase {
   openUrlFrom?: string
   /** The blocks read again after a successful call until a route read reaches a final value. */
   followUp?: PluginFollowUp
+  /** Calls the route again until this field of the reply reaches a final value, for work done in steps. */
+  repeatUntil?: PluginRepeatUntil
 }
 
 /** A link inside the panel or to one of the plugin's allowed origins. */

@@ -6,6 +6,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { flushPromises } from '@vue/test-utils'
 import { POLL_INTERVALS_MS } from '@/lib/limits'
+import { PLUGIN_REPEAT_PAUSE_MS } from '@/lib/pluginView'
 import { PollKind } from '@/types/poller'
 import { PluginBlockKind, PluginBlockTone } from '@/types/pluginview'
 import { json, problem } from '../../../helpers/fetch'
@@ -47,6 +48,35 @@ describe('PluginActionBlock', () => {
     await flushPromises()
 
     expect(wrapper.get('[data-testid="plugin-action-message"]').text()).toBe('Nothing to publish.')
+  })
+
+  it('calls again until the reply says the work is over, showing each step', async () => {
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] })
+    let step = 0
+    const { wrapper, fetch } = await mountPluginView([
+      { kind: PluginBlockKind.Action, label: 'Finish', route: publish, repeatUntil: { field: 'ready', equals: true } },
+    ], {
+      values: { siteId: '7' },
+      routes: {
+        [`POST ${ext('sites/7/publish')}`]: () => {
+          step += 1
+          return json({ ready: step === 2, message: step === 2 ? 'Ready.' : 'Step 1 of 2' })
+        },
+      },
+    })
+
+    await wrapper.get('[data-testid="plugin-action-button"]').trigger('click')
+    await flushPromises()
+    expect(wrapper.get('[data-testid="plugin-action-message"]').text()).toBe('Step 1 of 2')
+    expect(requestsOf(fetch)).toHaveLength(1)
+
+    await vi.advanceTimersByTimeAsync(PLUGIN_REPEAT_PAUSE_MS)
+    await flushPromises()
+    expect(requestsOf(fetch)).toHaveLength(2)
+    expect(wrapper.get('[data-testid="plugin-action-message"]').text()).toBe('Ready.')
+
+    await vi.advanceTimersByTimeAsync(PLUGIN_REPEAT_PAUSE_MS * 3)
+    expect(requestsOf(fetch)).toHaveLength(2)
   })
 
   it('sends nothing for a route whose parameter the page lacks', async () => {

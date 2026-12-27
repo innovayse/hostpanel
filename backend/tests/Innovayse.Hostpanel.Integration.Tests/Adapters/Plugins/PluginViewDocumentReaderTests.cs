@@ -579,6 +579,22 @@ public sealed class PluginViewDocumentReaderTests : IDisposable
         read.Violation.Should().BeNull();
     }
 
+    /// <summary>A repeated call on an action and on a form submit is accepted, and its value is not read as a label key.</summary>
+    [Fact]
+    public void Read_RepeatUntil_IsAccepted()
+    {
+        Write("views/a.json", """
+            {"schema":1,"blocks":[
+              {"kind":"form","fields":[],"submit":{"route":{"method":"post","path":"/publish"},"label":"Create","repeatUntil":{"field":"site.ready","equals":true}}},
+              {"kind":"action","label":"Finish","route":{"method":"post","path":"/publish"},"repeatUntil":{"field":"state","equals":["done","failed.key"]}}
+            ]}
+            """);
+
+        var read = PluginViewDocumentReader.Read(_folder, StateManifest(), MaxViewBytes);
+
+        read.Violation.Should().BeNull();
+    }
+
     /// <summary>A form submit may carry a <c>confirm</c> text key, like an action; a key the plugin declares is accepted.</summary>
     [Fact]
     public void Read_FormSubmitConfirm_IsAccepted()
@@ -650,7 +666,10 @@ public sealed class PluginViewDocumentReaderTests : IDisposable
         AssertBreaks(StateManifest(), PluginManifestRule.ViewRouteUndeclared);
     }
 
-    /// <summary>A follow-up that is malformed, misplaced or refreshes an unknown block, and a reset flag that is not a boolean in a submit, break ViewFollowUpInvalid.</summary>
+    /// <summary>
+    /// A follow-up that is malformed, misplaced or refreshes an unknown block, a repeated call that is malformed or misplaced,
+    /// and a reset flag that is not a boolean in a submit, break ViewFollowUpInvalid.
+    /// </summary>
     /// <param name="block">The block JSON placed beside a stat block whose id is <c>status</c>.</param>
     [Theory]
     [InlineData("""{"kind":"action","label":"P","route":{"method":"post","path":"/publish"},"followUp":{"refresh":["nope"],"until":{"route":{"method":"get","path":"/site"},"field":"a","equals":"x"}}}""")]
@@ -658,6 +677,13 @@ public sealed class PluginViewDocumentReaderTests : IDisposable
     [InlineData("""{"kind":"action","label":"P","route":{"method":"post","path":"/publish"},"followUp":{"refresh":["status"]}}""")]
     [InlineData("""{"kind":"action","label":"P","route":{"method":"post","path":"/publish"},"followUp":{"refresh":[""],"until":{"route":{"method":"get","path":"/site"},"field":"a","equals":"x"}}}""")]
     [InlineData("""{"kind":"text","text":"Hi","followUp":{"refresh":["status"],"until":{"route":{"method":"get","path":"/site"},"field":"a","equals":"x"}}}""")]
+    [InlineData("""{"kind":"action","label":"P","route":{"method":"post","path":"/publish"},"repeatUntil":true}""")]
+    [InlineData("""{"kind":"action","label":"P","route":{"method":"post","path":"/publish"},"repeatUntil":{"field":"ready"}}""")]
+    [InlineData("""{"kind":"action","label":"P","route":{"method":"post","path":"/publish"},"repeatUntil":{"field":"a b","equals":true}}""")]
+    [InlineData("""{"kind":"action","label":"P","route":{"method":"post","path":"/publish"},"repeatUntil":{"field":"ready","equals":[]}}""")]
+    [InlineData("""{"kind":"action","label":"P","route":{"method":"post","path":"/publish"},"repeatUntil":{"field":"ready","equals":true,"times":100}}""")]
+    [InlineData("""{"kind":"form","fields":[],"repeatUntil":{"field":"ready","equals":true},"submit":{"route":{"method":"post","path":"/publish"},"label":"S"}}""")]
+    [InlineData("""{"kind":"text","text":"Hi","repeatUntil":{"field":"ready","equals":true}}""")]
     [InlineData("""{"kind":"form","fields":[],"resetOnSuccess":true,"submit":{"route":{"method":"post","path":"/publish"},"label":"S"}}""")]
     [InlineData("""{"kind":"form","fields":[],"submit":{"route":{"method":"post","path":"/publish"},"label":"S","resetOnSuccess":"yes"}}""")]
     public void Read_FollowUpOrResetMalformed_BreaksViewFollowUpInvalid(string block)

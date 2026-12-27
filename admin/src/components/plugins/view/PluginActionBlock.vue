@@ -3,7 +3,9 @@
  * A button that calls one of the plugin's admin routes, named by `{ method, path }`: after the
  * confirmation the view asks for, if any; then it reads the named blocks again, opens the named page and
  * shows the sentence the plugin answered with (`message` of the reply), or the refusal's sentence. A
- * `followUp` then keeps reading the named blocks until the work the call started has ended.
+ * `followUp` then keeps reading the named blocks until the work the call started has ended. With a
+ * `repeatUntil` one click makes the call again until its reply says the work is over: the button stays busy, the
+ * sentence of each answer is the progress, and the blocks are read again and the page is opened once, at the end.
  *
  * Who may call the route is decided by the server on the call. A standalone action shows its sentence
  * under its button; inside a header it hands the sentence to the header's line instead. A `labelSource`
@@ -19,11 +21,11 @@ import UiButton from '@/components/ui/UiButton.vue'
 import UiDialog from '@/components/ui/UiDialog.vue'
 import UiStack from '@/components/ui/UiStack.vue'
 import UiStatusMessage from '@/components/ui/UiStatusMessage.vue'
+import { usePluginRepeatedCall } from '@/composables/usePluginRepeatedCall'
 import { usePluginActionMessageOutlet, usePluginFollowUp, usePluginSource, usePluginView } from '@/composables/usePluginView'
 import { openBlankTab, pluginButtonVariant, pluginOpenUrlTarget, readPluginField } from '@/lib/pluginView'
-import { usePluginUiStore } from '@/stores/pluginUi'
 import { PluginBlockTone } from '@/types/pluginview'
-import type { PluginActionBlock } from '@/types/pluginview'
+import type { PluginActionBlock, PluginCallResult } from '@/types/pluginview'
 import type { UiButtonVariant } from '@/utils/ui/button'
 import { UiDialogVariant } from '@/utils/ui/dialog'
 import { UiGap } from '@/utils/ui/layout'
@@ -41,8 +43,8 @@ const props = defineProps<{
 const context = usePluginView()
 /** Translates the sentences this block owns. */
 const { t } = useI18n()
-/** The plugin ui store, which makes the call. */
-const store = usePluginUiStore()
+/** Makes the call, again and again when the view asks for it. */
+const call = usePluginRepeatedCall()
 /** Starts the follow-up refresh; the view ends it when the page is left, not when this block hides. */
 const followUp = usePluginFollowUp(() => props.block.id)
 /** The header's message line, when the action sits in one; null for a standalone action. */
@@ -77,6 +79,30 @@ const confirmTone = computed<UiTone>(() => (props.block.style === PluginBlockTon
 const messageTone = computed<UiTone>(() => (failed.value ? UiTone.Danger : UiTone.Success))
 
 /**
+ * The sentence the plugin answered with.
+ *
+ * @param data - The reply.
+ * @returns The sentence; empty when there is none.
+ */
+const sentenceOf = (data: unknown): string => {
+  const answered = readPluginField(data, 'message')
+  return typeof answered === 'string' ? answered : ''
+}
+
+/**
+ * Shows the answer of one step while the next one is on its way.
+ *
+ * @param result - The answer.
+ * @returns Nothing.
+ */
+const showStep = (result: PluginCallResult): void => {
+  confirming.value = false
+  failed.value = false
+  message.value = sentenceOf(result.data)
+  outlet?.({ text: message.value, failed: false })
+}
+
+/**
  * Calls the route and applies what the view asks for after a success.
  *
  * @returns Resolves when the call has ended.
@@ -96,7 +122,7 @@ const run = async (): Promise<void> => {
     return
   }
   running.value = true
-  const result = await store.callRoute(context.pluginId, props.block.route, context.values, sending, context.query)
+  const { result, finished, calls } = await call(props.block.route, sending, props.block.repeatUntil, showStep)
   running.value = false
   confirming.value = false
   const target = tab && result.ok && openUrlFrom ? pluginOpenUrlTarget(result.data, openUrlFrom, context.externalOrigins) : null
@@ -109,28 +135,27 @@ const run = async (): Promise<void> => {
   }
   const refused = result.ok && openUrlFrom !== undefined && target === null
   failed.value = !result.ok || refused
-  const answered = readPluginField(result.data, 'message')
   if (refused) {
     message.value = t('plugins.pluginPage.openUrlRefused')
   } else {
-    message.value = result.ok ? (typeof answered === 'string' ? answered : '') : result.error
+    message.value = result.ok ? sentenceOf(result.data) : result.error
   }
   const sentence = message.value
   const takeBack = outlet?.({ text: sentence, failed: failed.value })
   if (result.ok) {
     context.refresh(props.block.refresh ?? [])
     // Once the work has ended the blocks show the result, and the sentence would only say it still runs.
-    followUp(props.block.followUp, () => {
+    followUp(finished ? props.block.followUp : undefined, () => {
       takeBack?.()
       if (message.value === sentence) {
         message.value = ''
       }
     })
-    if (props.block.navigate) {
+    if (props.block.navigate && finished) {
       context.open(props.block.navigate, result.data)
     }
-  } else if (!result.unavailable && props.block.body) {
-    // What the card's body carried may be what moved: the blocks it names read again.
+  } else if (!result.unavailable && (props.block.body || calls > 1)) {
+    // What the card's body carried may be what moved, and steps before the refusal are done: the blocks read again.
     context.refresh(props.block.refresh ?? [])
   }
 }

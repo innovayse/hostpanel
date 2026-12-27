@@ -12,6 +12,7 @@ import type { PluginBlockGroupKind, PluginBlockKind } from '~/types/pluginblockk
 import type { PluginBlockTone } from '~/types/pluginblocktone'
 import type { PluginFieldType } from '~/types/pluginfieldtype'
 import type { PluginFollowUp } from '~/types/pluginfollowup'
+import type { PluginRepeatUntil } from '~/types/pluginrepeatuntil'
 import type { PluginPreviewSize } from '~/types/pluginpreviewsize'
 import type { PluginTableDisplay } from '~/types/plugintabledisplay'
 import type { PluginValueFormat } from '~/types/pluginvalueformat'
@@ -168,6 +169,8 @@ export interface PluginFormBlock extends PluginBlockBase {
     resetOnSuccess?: boolean
     /** The blocks read again after a successful submit until a route read reaches a final value. */
     followUp?: PluginFollowUp
+    /** Sends the same values again until this field of the reply reaches a final value, for work done in steps. */
+    repeatUntil?: PluginRepeatUntil
     /** The question asked before the form is sent; when set, nothing is sent until the reader agrees. */
     confirm?: string
   }
@@ -199,6 +202,8 @@ export interface PluginActionBlock extends PluginBlockBase {
   openUrlFrom?: string
   /** The blocks read again after a successful call until a route read reaches a final value. */
   followUp?: PluginFollowUp
+  /** Calls the route again until this field of the reply reaches a final value, for work done in steps. */
+  repeatUntil?: PluginRepeatUntil
 }
 
 /** A link to one of the plugin's allowed origins. */

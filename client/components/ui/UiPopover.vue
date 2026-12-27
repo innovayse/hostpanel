@@ -21,6 +21,7 @@
           data-testid="ui-popover-panel"
           :class="panelClasses"
           :style="isSheet ? undefined : panelStyle"
+          @click.capture="onPanelClick"
           @keydown="onPanelKeydown"
           @pointerdown="drag.onPointerdown"
           @pointermove="drag.onPointermove"
@@ -174,10 +175,27 @@ const openPanel = async (): Promise<void> => {
   }
 }
 
+/** Focuses the trigger. */
+const focusTrigger = (): void => {
+  rootEl.value?.querySelector<HTMLElement>('button, a[href]')?.focus({ preventScroll: true })
+}
+
 /** Gives the focus back to the trigger when it is inside the panel, which is about to go. */
 const returnFocus = (): void => {
   if (panelEl.value?.contains(document.activeElement)) {
-    rootEl.value?.querySelector<HTMLElement>('button, a[href]')?.focus({ preventScroll: true })
+    focusTrigger()
+  }
+}
+
+/**
+ * Gives the focus back before a chosen row acts: a dialog the row opens may render before the panel closes, and it returns
+ * the focus to whatever held it then.
+ *
+ * @param event The click on its way to what was pressed inside the panel.
+ */
+const onPanelClick = (event: MouseEvent): void => {
+  if (event.target instanceof Element && event.target.closest(MENU_ROW_SELECTOR)) {
+    focusTrigger()
   }
 }
 
@@ -243,7 +261,6 @@ watch(
     if (open) {
       void openPanel()
     } else {
-      // Before the panel is hidden, so a dialog opened by the chosen row finds the trigger to return to.
       returnFocus()
     }
   },

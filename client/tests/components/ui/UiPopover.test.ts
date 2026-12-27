@@ -156,4 +156,22 @@ describe('UiPopover', () => {
     await wrapper.setProps({ modelValue: false })
     expect(focused()).toBe('trigger')
   })
+
+  it('gives the focus back to the trigger before a chosen row acts', async () => {
+    let atChoice: string | undefined
+    const wrapper = mount(UiPopover, {
+      props: { modelValue: true },
+      slots: {
+        trigger: () => h('button', { 'data-testid': 'trigger' }, 'Open'),
+        default: () => h('button', { role: 'menuitem', onClick: () => { atChoice = (document.activeElement as HTMLElement).dataset.testid } }, 'Row'),
+      },
+      attachTo: document.body,
+      global: { stubs: { teleport: true } },
+    })
+    mounted.push(wrapper)
+
+    await wrapper.get('[role="menuitem"]').trigger('click')
+
+    expect(atChoice).toBe('trigger')
+  })
 })

@@ -1,6 +1,6 @@
 <template>
-  <UiStack v-if="message.role === PluginChatRole.User" :gap="UiGap.Xs" :align="UiCrossAlign.End" class="plugin-msg plugin-msg-own pl-10">
-    <UiMessageBubble side="own" class="rounded-br-md" :data-testid="`plugin-chat-${message.role}`">
+  <UiStack v-if="message.role === PluginChatRole.User" :gap="UiGap.Xs" :align="UiCrossAlign.End" class="plugin-msg plugin-msg-own pl-[15%]">
+    <UiMessageBubble side="own" :data-testid="`plugin-chat-${message.role}`">
       {{ message.text }}
       <UiStack v-if="message.selectionChips?.length" :direction="UiDirection.Row" :gap="UiGap.Xs" wrap class="mt-1.5" data-testid="plugin-chat-message-selection">
         <UiBlock v-for="chip in message.selectionChips" :key="chip.id" as="span" class="inline-flex h-6 items-center gap-1 rounded-control bg-on-brand/20 px-2 text-xs font-semibold">
@@ -10,44 +10,47 @@
     </UiMessageBubble>
     <UiText v-if="message.sentAt" :as="UiTextTag.Time" :datetime="isoTime" :size="UiTextSize.Xs" :tone="UiTextTone.Subtle" data-testid="plugin-chat-time">{{ time }}</UiText>
   </UiStack>
-  <UiStack v-else :direction="UiDirection.Row" :gap="UiGap.Sm" :align="UiCrossAlign.Start" class="plugin-msg pr-6" data-testid="plugin-chat-reply">
-    <!-- While the reply is written the mark breathes with a soft halo, so the reader sees the assistant at work. -->
-    <UiBlock as="span" class="relative shrink-0">
-      <UiBlock v-if="writing" as="span" class="plugin-mark-halo absolute inset-0 rounded-control bg-rd-accent/40" aria-hidden="true" />
-      <UiAssistantMark :label="assistantLabel" class="relative" />
-    </UiBlock>
-    <UiStack :gap="UiGap.Xs" class="min-w-0 flex-1">
-      <UiText v-if="assistantLabel" :as="UiTextTag.Span" :size="UiTextSize.Xs" :tone="UiTextTone.Muted" :weight="UiTextWeight.Medium" data-testid="plugin-chat-assistant-label">{{ assistantLabel }}</UiText>
-      <UiMessageBubble v-if="hasBody" class="self-start rounded-bl-md">
-      <UiStack v-if="message.text !== '' || message.links.length" :gap="UiGap.Xs" class="text-sm text-rd-text" :data-testid="`plugin-chat-${message.role}`">
-        <UiMarkdownText
-          v-if="message.text !== ''"
-          :text="message.text"
-          :copy-label="$t('plugins.chatCopyCode')"
-          :copied-label="$t('common.copied')"
-          :caret="writing"
+  <UiStack v-else :gap="UiGap.Sm" class="plugin-msg min-w-0" data-testid="plugin-chat-reply">
+    <!-- The signature stands over the reply, not beside it, so the reply has the whole width of a narrow pane. -->
+    <UiStack :direction="UiDirection.Row" :gap="UiGap.Sm" :align="UiCrossAlign.Center" class="min-w-0">
+      <!-- While the reply is written the mark breathes with a soft halo, so the reader sees the assistant at work. -->
+      <UiBlock as="span" class="relative shrink-0">
+        <UiBlock v-if="writing" as="span" class="plugin-mark-halo absolute inset-0 rounded-lg bg-rd-accent/40" aria-hidden="true" />
+        <UiAssistantMark :label="assistantLabel" class="relative" />
+      </UiBlock>
+      <UiText v-if="assistantLabel" :as="UiTextTag.Span" :size="UiTextSize.Sm" :weight="UiTextWeight.Medium" class="truncate" data-testid="plugin-chat-assistant-label">{{ assistantLabel }}</UiText>
+    </UiStack>
+    <UiStack :gap="UiGap.Xs" class="min-w-0">
+      <UiMessageBubble v-if="hasBody">
+        <UiStack v-if="message.text !== '' || message.links.length" :gap="UiGap.Xs" class="text-sm text-rd-text" :data-testid="`plugin-chat-${message.role}`">
+          <UiMarkdownText
+            v-if="message.text !== ''"
+            :text="message.text"
+            :copy-label="$t('plugins.chatCopyCode')"
+            :copied-label="$t('common.copied')"
+            :caret="writing"
+          />
+          <template v-for="link in message.links" :key="link.key">
+            <UiLink v-if="link.external" :href="link.href" external :tone="UiLinkTone.Primary" class="block" testid="plugin-chat-link">{{ link.text }}</UiLink>
+            <UiLink v-else :to="link.href" :tone="UiLinkTone.Primary" class="block" testid="plugin-chat-link">{{ link.text }}</UiLink>
+          </template>
+        </UiStack>
+        <UiStack v-if="writing && message.status" :direction="UiDirection.Row" :gap="UiGap.Xs" :align="UiCrossAlign.Center" class="w-fit max-w-full rounded-xl border border-rd-accent/30 bg-rd-accent/5 px-2.5 py-1.5" role="status">
+          <LoaderCircle :size="14" class="shrink-0 animate-spin text-rd-accent motion-reduce:animate-none" aria-hidden="true" />
+          <UiText :as="UiTextTag.Span" :size="UiTextSize.Xs" class="plugin-status-text min-w-0 font-medium" data-testid="plugin-chat-status">{{ message.status }}</UiText>
+        </UiStack>
+        <PluginChatSteps v-if="message.steps.length" :steps="message.steps" />
+        <UiAlert v-for="issue in message.issues" :key="issue.key" :variant="UiAlertVariant.Error" data-testid="plugin-chat-issue">{{ issue.text }}</UiAlert>
+        <PluginChatResultCard
+          v-for="result in message.results"
+          :key="result.key"
+          :result="result"
+          :refresh="refresh"
+          :disabled="disabled"
+          @resend="emit('resend')"
         />
-        <template v-for="link in message.links" :key="link.key">
-          <UiLink v-if="link.external" :href="link.href" external :tone="UiLinkTone.Primary" class="block" testid="plugin-chat-link">{{ link.text }}</UiLink>
-          <UiLink v-else :to="link.href" :tone="UiLinkTone.Primary" class="block" testid="plugin-chat-link">{{ link.text }}</UiLink>
-        </template>
-      </UiStack>
-      <UiStack v-if="writing && message.status" :direction="UiDirection.Row" :gap="UiGap.Xs" :align="UiCrossAlign.Center" class="mt-1.5 w-fit rounded-pill border border-rd-accent/20 bg-rd-accent/5 py-1 pl-1.5 pr-2.5" role="status">
-        <LoaderCircle :size="14" class="shrink-0 animate-spin text-rd-accent motion-reduce:animate-none" aria-hidden="true" />
-        <UiText :as="UiTextTag.Span" :size="UiTextSize.Xs" class="plugin-status-text font-medium" data-testid="plugin-chat-status">{{ message.status }}</UiText>
-      </UiStack>
-      <PluginChatSteps v-if="message.steps.length" :steps="message.steps" />
-      <UiAlert v-for="issue in message.issues" :key="issue.key" :variant="UiAlertVariant.Error" data-testid="plugin-chat-issue">{{ issue.text }}</UiAlert>
-      <PluginChatResultCard
-        v-for="result in message.results"
-        :key="result.key"
-        :result="result"
-        :refresh="refresh"
-        :disabled="disabled"
-        @resend="emit('resend')"
-      />
       </UiMessageBubble>
-      <UiMessageBubble v-else-if="waiting" class="self-start rounded-bl-md">
+      <UiMessageBubble v-else-if="waiting">
         <UiTypingDots :label="$t('plugins.chatWriting')" />
       </UiMessageBubble>
       <UiStack v-if="!writing && (message.text !== '' || message.sentAt)" :direction="UiDirection.Row" :gap="UiGap.Xs" :align="UiCrossAlign.Center" class="plugin-msg-meta">
@@ -67,10 +70,9 @@
 <script setup lang="ts">
 /**
  * PluginChatMessage: one message of a plugin chat. The reader's own message is an accent bubble on the right; the plugin's
- * reply is a neutral bubble on the left beside the assistant mark and its optional name, up to about 75 characters wide,
- * with a copy button under it. Both pop into place as they appear, the reader's from the right and the reply from the left;
- * each bubble has a tighter corner on its sender's side, as in a messenger. While a reply is written the assistant mark
- * breathes with a soft halo and the plugin's `status` is a pill whose words shimmer. Every motion stands still for readers
+ * reply stands under the assistant mark and its optional name with no frame of its own, over the whole width of the chat up
+ * to about 75 characters, with a copy button under it. Both rise into place as they appear. While a reply is written the
+ * assistant mark breathes with a soft halo and the plugin's `status` is a pill whose words shimmer. Every motion stands still for readers
  * who ask for reduced motion.
  *
  * A reply is read as the small Markdown subset of `UiMarkdownText` (code blocks carry their own copy button) and ends in a

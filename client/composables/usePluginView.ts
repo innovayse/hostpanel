@@ -290,6 +290,25 @@ export const usePluginSource = (
 }
 
 /**
+ * Reads a source once, on demand, for a block that has to look at a source it does not show. The read is shared with
+ * the view's other readers of the same route.
+ *
+ * @returns Reads one source: its value, or undefined when it cannot be read on this page or the read failed.
+ */
+export const usePluginRead = (): ((source: PluginSource) => Promise<unknown>) => {
+  const context = usePluginView()
+  const store = usePluginsStore()
+
+  return async (source: PluginSource): Promise<unknown> => {
+    if (pluginRouteMethod(source.route) !== HttpMethod.Get) {
+      return undefined
+    }
+    const result = await readPluginRoute(context, store, source.route)
+    return result.ok ? readPluginField(result.data, source.field) : undefined
+  }
+}
+
+/**
  * Whether a block, or a part of one, shows by its `visibleWhen` condition: read when it mounts and again whenever an
  * action asks any of the named block ids to refresh, so a follow-up can reveal or hide it. A block names its own id; a
  * result card's action has no id of its own and names the blocks its chat reads again after a turn, since those are the

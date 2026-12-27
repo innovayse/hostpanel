@@ -131,6 +131,30 @@ describe('PluginPreviewBlock', () => {
     expect(wrapper.get('[data-testid="plugin-preview-viewport"]').classes()).toContain('max-w-[375px]')
   })
 
+  it('shows the first other source with an address while the first has none', async () => {
+    const wrapper = await mountPreview(null)
+
+    expect(wrapper.get('iframe').attributes('src')).toBe(`${ORIGIN}/live`)
+    expect(wrapper.get('iframe').attributes('title')).toBe('Live')
+  })
+
+  it('says there is nothing to show when no source has an address', async () => {
+    const wrapper = await mountPreview(null, '')
+
+    expect(wrapper.find('iframe').exists()).toBe(false)
+    expect(wrapper.find('[data-testid="plugin-preview-empty"]').exists()).toBe(true)
+  })
+
+  it('stays on the source the reader chose, though it has no address', async () => {
+    const wrapper = await mountPreview(null)
+
+    await wrapper.get('[data-testid="plugin-preview-source-preview"]').trigger('click')
+    await settle()
+
+    expect(wrapper.find('iframe').exists()).toBe(false)
+    expect(wrapper.find('[data-testid="plugin-preview-empty"]').exists()).toBe(true)
+  })
+
   it('starts at the size the view names and hides the source switch for one source', async () => {
     api = await startPluginApi({ [`GET ${ROUTES_URL}/sites/7`]: { body: { previewUrl: `${ORIGIN}/p` } } })
     const wrapper = mountBlocks([{ ...preview, size: PluginPreviewSize.Phone, sources: [preview.sources[0]!] }], { frameOrigins: [ORIGIN] })

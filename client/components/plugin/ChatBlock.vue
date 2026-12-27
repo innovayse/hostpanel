@@ -1,5 +1,5 @@
 <template>
-  <UiCard class="plugin-chat relative flex flex-1 flex-col overflow-hidden md:min-h-0" data-testid="plugin-chat">
+  <UiCard padding="none" class="plugin-chat relative p-3 sm:p-4 flex flex-1 flex-col overflow-hidden md:min-h-0" data-testid="plugin-chat">
     <!-- A thin brand line along the top edge, alive while a reply streams. -->
     <UiBlock as="span" :class="['pointer-events-none absolute inset-x-0 top-0 h-0.5 bg-gradient-brand transition-opacity duration-slow', streaming ? 'plugin-chat-busy opacity-100' : 'opacity-0']" aria-hidden="true" />
     <UiStack :gap="UiGap.Sm" class="flex-1 md:min-h-0">
@@ -11,14 +11,14 @@
           aria-live="polite"
           :aria-busy="streaming"
           :aria-label="$t('plugins.chatLog')"
-          :class="['min-h-64 flex-1', inPane ? 'max-h-[50dvh] md:max-h-none' : 'max-h-[60dvh]']"
+          :class="['plugin-chat-log -mr-2 min-h-64 flex-1 overflow-x-hidden overscroll-contain pr-2 sm:-mr-3 sm:pr-3', inPane ? 'max-h-[60dvh] md:max-h-none' : 'max-h-[60dvh]']"
           data-testid="plugin-chat-log"
           @scroll="onScroll"
         >
           <!-- While the history is read, ghost bubbles stand where the conversation will be. -->
           <UiStack v-if="!loaded && messages.length === 0" :gap="UiGap.Md" class="px-1 py-3" aria-hidden="true" data-testid="plugin-chat-loading">
             <UiBlock v-for="ghost in GHOSTS" :key="ghost.key" :class="['flex gap-2.5', ghost.own ? 'flex-row-reverse' : '']">
-              <UiSkeleton v-if="!ghost.own" shape="block" class="size-8 shrink-0 rounded-control" />
+              <UiSkeleton v-if="!ghost.own" shape="block" class="size-6 shrink-0 rounded-lg" />
               <UiSkeleton shape="block" :class="['h-12 rounded-card', ghost.width]" />
             </UiBlock>
           </UiStack>
@@ -30,7 +30,7 @@
             :disabled="streaming"
             @pick="pick"
           />
-          <UiStack :gap="UiGap.Md" class="px-1 py-2" data-testid="plugin-chat-messages">
+          <UiStack :gap="UiGap.Lg" class="py-1" data-testid="plugin-chat-messages">
             <PluginChatMessage
               v-for="message in messages"
               :key="message.key"
@@ -60,7 +60,7 @@
         v-if="loaded && messages.length > 0 && block.suggestions?.length"
         :direction="UiDirection.Row"
         :gap="UiGap.Xs"
-        class="overflow-x-auto pb-0.5 [scrollbar-width:none]"
+        class="plugin-chat-quick no-scrollbar overflow-x-auto sm:flex-wrap sm:overflow-visible"
         data-testid="plugin-chat-quick"
       >
         <UiSuggestionChip
@@ -143,7 +143,8 @@
  * actions hides itself when every action is hidden (PluginChatCardActions).
  *
  * An empty chat shows the block's `intro` and its `suggestions`, which send their text when pressed; once the conversation
- * has begun the same suggestions stay as a row of small chips over the field. `assistant.label`
+ * has begun the same suggestions stay as small chips over the field: wrapped where there is room, and on a phone one row to
+ * swipe, faded at its end so a cut chip reads as "more this way". `assistant.label`
  * signs each reply, `maxLength` caps the field. With `selection: true` the elements selected on the preview the reader
  * last selected on show as chips inside the message box, above the text, each labelled by the plugin, never by the frame, and go with the next
  * message; sending ends that preview's selection, and a "try again" sends the same one while that preview still holds the
@@ -281,6 +282,28 @@ watch(() => selection.value?.chips.value, () => {
 </script>
 
 <style scoped>
+/* A quiet bar: the conversation is what the reader looks at, not the bar beside it. */
+.plugin-chat-log::-webkit-scrollbar {
+  width: 6px;
+}
+
+.plugin-chat-log::-webkit-scrollbar-track {
+  background: var(--rd-surface);
+}
+
+.plugin-chat-log::-webkit-scrollbar-thumb {
+  border: 0;
+  border-radius: 999px;
+  background: var(--rd-line-strong);
+}
+
+@media (max-width: 639px) {
+  .plugin-chat-quick {
+    padding-right: 1.5rem;
+    mask-image: linear-gradient(90deg, var(--rd-text) calc(100% - 2rem), transparent);
+  }
+}
+
 .plugin-chat-busy {
   background-size: 200% 100%;
   animation: plugin-chat-line 1.6s linear infinite;

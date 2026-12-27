@@ -1,5 +1,5 @@
 /**
- * Tests for PluginChatMessage: the reader's message as a bubble with its time, the reply as plain text beside an avatar
+ * Tests for PluginChatMessage: the reader's message as a bubble with its time, the reply as plain text under an avatar
  * and an optional name, the Markdown and caret while it is written, the typing dots before its first words, the status
  * with a spinner, the copy button once it is finished, and the time only for a message of this session.
  *
@@ -46,13 +46,13 @@ describe('PluginChatMessage', () => {
     expect(mountMessage({ role: PluginChatRole.User, text: 'Earlier' }).find('[data-testid="plugin-chat-time"]').exists()).toBe(false)
   })
 
-  it('shows a reply as plain text beside the avatar, signed with the name when there is one', () => {
+  it('shows a reply as plain text under the avatar, signed with the name when there is one', () => {
     const wrapper = mountMessage({ text: 'Done **now**' }, { assistantLabel: 'Site assistant' })
 
     expect(wrapper.find('[data-testid="ui-assistant-mark"]').exists()).toBe(true)
     expect(wrapper.get('[data-testid="plugin-chat-assistant-label"]').text()).toBe('Site assistant')
     expect(wrapper.get('[data-testid="plugin-chat-assistant"] strong').text()).toBe('now')
-    expect(wrapper.get('[data-testid="plugin-chat-assistant"]').element.parentElement?.className).toContain('max-w-[75ch]')
+    expect(wrapper.get('[data-testid="plugin-chat-assistant"]').element.closest('[data-side="other"]')?.className).toContain('max-w-[75ch]')
   })
 
   it('shows no name line without a name', () => {

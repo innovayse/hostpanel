@@ -1,5 +1,5 @@
 <template>
-  <div class="w-full">
+  <div class="w-full min-w-0">
     <label v-if="label" :for="selectId" class="block text-sm font-medium text-rd-text mb-2">
       {{ label }}
       <span v-if="required" class="text-rd-accent">*</span>
@@ -24,7 +24,7 @@
         @keydown.arrow-up.prevent="open"
       >
         <Icon v-if="icon" :name="icon" class="absolute left-3 top-1/2 -translate-y-1/2 text-rd-muted pointer-events-none z-10" />
-        <span :class="selectedOption ? 'text-rd-text' : 'text-rd-faint'">
+        <span class="block truncate" :class="selectedOption ? 'text-rd-text' : 'text-rd-faint'">
           {{ selectedOption?.label ?? placeholder ?? $t('ui.selectPlaceholder') }}
         </span>
         <ChevronDown

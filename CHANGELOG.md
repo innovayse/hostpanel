@@ -17,6 +17,7 @@ Upgrade notes: one database migration, applied by the API on startup, and no new
 - An invitation that was not accepted yet is listed on the users page of the client area and on the client's page in the admin panel, and can be sent again or cancelled (#1692).
 - The default "Your Service is Ready" email names the product, the domain, the username, the panel address, the server address and the name servers when they are known, with a link to the service. The template has the new placeholders `service.product_name`, `service.url`, `service.panel_url`, `service.server_ip` and `service.nameservers` (#1689).
 - With single sign-on the panel records when a person signs in to it, so "Last login" is filled from the next sign-in on. A person without a record reads as "Unknown" instead of "Never" (#1693).
+- A `number` field of a plugin form can have a `min` and a `max`, in the client area and in the admin panel. A malformed range is refused when the plugin is installed.
 
 ### Changed
 
@@ -24,6 +25,7 @@ Upgrade notes: one database migration, applied by the API on startup, and no new
 
 ### Fixed
 
+- A number field in the client area has the theme's own minus and plus buttons instead of the browser's white arrows, stays in its range, takes no minus sign where none makes sense, and no longer changes while the page is scrolled over it. An empty field of a plugin form always shows a hint, long choices of a list are cut on one line, and the date fields fit a narrow phone.
 - Switching tabs on a plugin workspace page no longer squeezes tables and forms or shows two scrollbars: the open tab scrolls on its own.
 - A service that has ended shows when it ended, and one that ends with its period shows when it will, instead of a next due date and a renewal. The dashboard no longer names such a service as the next renewal, and staff are asked about deleting the record, not the request, once a cancellation request is closed (#1717, #1746).
 - An answered ticket is counted as "Answered" only, no longer as "Open" too (#1695).

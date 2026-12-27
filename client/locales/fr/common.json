@@ -21,6 +21,8 @@
     "close": "Fermer",
     "loading": "Chargement",
     "showPassword": "Afficher le mot de passe",
+    "decrease": "Diminuer",
+    "increase": "Augmenter",
     "hidePassword": "Masquer le mot de passe",
     "clearSearch": "Effacer la recherche",
     "searchButton": "Rechercher",

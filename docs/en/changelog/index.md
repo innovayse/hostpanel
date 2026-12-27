@@ -17,6 +17,7 @@ What changed in each release, in short. The full list, with every fix, is in [CH
 
 **Fixed**
 
+- Number fields in the client area have clear minus and plus buttons and no longer accept a negative number where it makes no sense. Empty fields of plugin forms show a hint.
 - Switching tabs on a plugin's workspace page no longer squeezes the content or shows two scrollbars.
 - A service that has ended, or will end with its period, shows that date instead of a next payment.
 - An answered ticket is no longer counted as open.

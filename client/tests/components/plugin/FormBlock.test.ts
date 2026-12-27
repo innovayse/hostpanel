@@ -40,6 +40,23 @@ const form = {
 } as const
 
 describe('PluginFormBlock', () => {
+  it('hands the range to a number field and hints at what an empty field takes', async () => {
+    api = await startPluginApi({})
+    const wrapper = mountBlocks([{
+      ...form,
+      fields: [
+        { key: 'version', label: 'Version', type: PluginFieldType.Number, min: 1, max: 9 },
+        { key: 'name', label: 'Name', type: PluginFieldType.Text, placeholder: 'My blog' },
+      ],
+    }])
+
+    const version = wrapper.get('input[data-testid="plugin-form-version"]')
+    expect(version.attributes()).toMatchObject({ min: '1', max: '9' })
+    expect(version.attributes('placeholder')).toBeTruthy()
+    expect(version.attributes('placeholder')).not.toBe('Version')
+    expect(wrapper.get('input[data-testid="plugin-form-name"]').attributes('placeholder')).toBe('My blog')
+  })
+
   it('sends every field under its key, a number as a number, a switch as a boolean', async () => {
     api = await startPluginApi({ [`POST ${ROUTES_URL}/sites/7/publish`]: { body: { message: 'Saved.' } } })
     const wrapper = mountBlocks([form])

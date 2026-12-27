@@ -21,6 +21,8 @@
     "close": "Закрыть",
     "loading": "Загрузка",
     "showPassword": "Показать пароль",
+    "decrease": "Уменьшить",
+    "increase": "Увеличить",
     "hidePassword": "Скрыть пароль",
     "clearSearch": "Очистить поиск",
     "searchButton": "Найти",

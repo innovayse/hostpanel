@@ -18,6 +18,7 @@ const LINE_ERROR_KEYS: Record<string, string> = {
   PROVISIONING_UPSTREAM_FAILED: 'orders.lineErrors.provisioningUpstreamFailed',
   PROVISIONING_OUTCOME_UNKNOWN: 'orders.lineErrors.provisioningOutcomeUnknown',
   PROVISIONING_ACCOUNT_CONFLICT: 'orders.lineErrors.provisioningAccountConflict',
+  PROVISIONING_USERNAME_TAKEN: 'orders.lineErrors.provisioningAccountConflict',
   PRODUCT_PACKAGE_MISSING: 'orders.lineErrors.productPackageMissing',
   PRODUCT_SERVER_GROUP_REQUIRED: 'orders.lineErrors.productServerGroupRequired',
   SERVER_CONNECTION_UNREACHABLE: 'orders.lineErrors.serverConnectionUnreachable',

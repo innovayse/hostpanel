@@ -414,6 +414,9 @@
   <data name="PROVISIONING_ACCOUNT_CONFLICT" xml:space="preserve">
     <value>El nombre de la cuenta de hosting ya está en uso en el servidor. Nuestro equipo ha sido notificado y finalizará la configuración.</value>
   </data>
+  <data name="PROVISIONING_USERNAME_TAKEN" xml:space="preserve">
+    <value>Este nombre de usuario ya está en uso en el servidor. Elija otro.</value>
+  </data>
   <data name="SERVICE_NOT_PROVISIONED" xml:space="preserve">
     <value>Este servicio todavía no tiene una cuenta de hosting, así que no hay nada sobre lo que actuar. Configure primero el servicio.</value>
   </data>

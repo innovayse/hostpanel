@@ -178,6 +178,7 @@
   <data name="PROVISIONING_OUTCOME_UNKNOWN" xml:space="preserve"><value>Wir konnten nicht bestätigen, ob das Hosting-Konto erstellt wurde. Bitte versuchen Sie es in einigen Minuten erneut.</value></data>
   <data name="SERVICE_FIRST_INVOICE_UNPAID" xml:space="preserve"><value>Dieser Dienst kann eingerichtet werden, sobald seine erste Rechnung vollständig bezahlt ist.</value></data>
   <data name="PROVISIONING_ACCOUNT_CONFLICT" xml:space="preserve"><value>Der Name des Hosting-Kontos ist auf dem Server bereits vergeben. Unser Team wurde benachrichtigt und schließt die Einrichtung ab.</value></data>
+  <data name="PROVISIONING_USERNAME_TAKEN" xml:space="preserve"><value>Dieser Benutzername wird auf dem Server bereits verwendet. Bitte wählen Sie einen anderen.</value></data>
   <data name="SERVICE_NOT_PROVISIONED" xml:space="preserve"><value>Dieser Dienst hat noch kein Hosting-Konto, daher gibt es nichts, worauf die Aktion angewendet werden könnte. Richten Sie den Dienst zuerst ein.</value></data>
   <data name="SERVICE_NO_SERVER_ASSIGNED" xml:space="preserve"><value>Diesem Dienst ist kein Hosting-Server zugewiesen, oder der zugewiesene Server existiert nicht mehr. Weisen Sie dem Dienst einen vorhandenen Server zu und versuchen Sie es erneut.</value></data>
   <data name="SERVICE_PASSWORD_UPSTREAM_FAILED" xml:space="preserve"><value>Der Hosting-Server hat die Passwortänderung nicht akzeptiert, das Passwort ist daher unverändert. Versuchen Sie es in einigen Minuten erneut und wenden Sie sich an den Support, wenn der Fehler bestehen bleibt.</value></data>

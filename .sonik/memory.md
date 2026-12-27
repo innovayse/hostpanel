@@ -15,5 +15,5 @@ code or `rules/` already say. Keep secrets and private hosts out of this file.
 - [pitfall] When you add an error code, add its sentence in en, ru and hy. `ResourceCoverageTests` fails when a code
   has no sentence.
 - [decision] Branch from `develop` and open pull requests against `develop`. `main` is the release branch.
-- [release] Push a `vX.Y.Z` tag only after CI on `main` has passed for that commit. Otherwise
-  "Publish to Docker Hub" refuses, because it finds no successful CI run.
+- [release] Push the `vX.Y.Z` tag on the merge commit right after the release is merged into `main`.
+  "Publish to Docker Hub" waits for CI on that commit and refuses when CI failed.

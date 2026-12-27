@@ -133,5 +133,32 @@ describe('SetupWizard', () => {
     await waitUntil(() => expect(wrapper.find('[data-testid="setup-error"]').text()).toBe('Username taken.'))
     expect(navigate).not.toHaveBeenCalled()
     expect(wrapper.emitted('completed')).toBeUndefined()
+
+    // The refusal is about what was sent: with another password it is gone.
+    await wrapper.find('[data-testid="setup-change"]').trigger('click')
+    await wrapper.find('[data-testid="setup-password"]').setValue('longenough2')
+    await wrapper.find('[data-testid="setup-credentials-next"]').trigger('click')
+    expect(wrapper.find('[data-testid="setup-error"]').exists()).toBe(false)
+  })
+
+  it.each(['PROVISIONING_USERNAME_TAKEN', 'PANEL_USERNAME_INVALID'])('returns to the username field on %s and goes on with another name (#1737)', async (code) => {
+    table[`POST ${SETUP_PATH}`] = { status: 409, body: { data: { code }, detail: 'Choose another username.' } }
+    const wrapper = mountWizard({ domain: 'example.com', username: 'webmstr' })
+    await wrapper.find('[data-testid="setup-password"]').setValue('longenough')
+    await wrapper.find('[data-testid="setup-credentials-next"]').trigger('click')
+    await wrapper.find('[data-testid="setup-build"]').trigger('click')
+
+    await waitUntil(() => expect(wrapper.find('[data-testid="setup-step-credentials"]').exists()).toBe(true))
+    expect(wrapper.text()).toContain('Choose another username.')
+    expect(wrapper.find('[data-testid="setup-credentials-next"]').attributes('disabled')).toBeDefined()
+
+    table[`POST ${SETUP_PATH}`] = { body: {} }
+    await wrapper.find('[data-testid="setup-username"]').setValue('other')
+    expect(wrapper.text()).not.toContain('Choose another username.')
+    await wrapper.find('[data-testid="setup-credentials-next"]').trigger('click')
+    await wrapper.find('[data-testid="setup-build"]').trigger('click')
+
+    await waitUntil(() => expect(requestsTo(stub.requests, SETUP_PATH)).toHaveLength(2))
+    expect(bodyOf(requestsTo(stub.requests, SETUP_PATH)[1])).toEqual({ domain: 'example.com', username: 'other', password: 'longenough' })
   })
 })

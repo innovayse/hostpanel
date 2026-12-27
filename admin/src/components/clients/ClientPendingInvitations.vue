@@ -137,12 +137,14 @@ const invitationActions = (invitation: ClientInvitationItem): UiMenuAction[] => 
     label: t('clients.clientUsers.resendInvitation'),
     icon: Icon.Send,
     testid: `client-invitations-resend-${invitation.id}`,
+    /** Mails the invitation again. */
     onSelect: () => { void resend(invitation) },
   },
   {
     label: t('clients.clientUsers.cancelInvitation'),
     icon: Icon.Trash,
     testid: `client-invitations-cancel-${invitation.id}`,
+    /** Asks before the invitation is withdrawn. */
     onSelect: () => { cancelTarget.value = invitation },
     danger: true,
   },

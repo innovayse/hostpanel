@@ -7,8 +7,13 @@ import { makeClientService } from '~/tests/helpers/clientServiceFixture'
 import { ServiceStatus } from '~/types/servicestatus'
 import { ServiceRenewalKind, serviceRenewal } from '~/utils/serviceRenewal'
 
+/** The next due date of the sample service. */
 const NEXT = '2027-01-15T00:00:00Z'
+
+/** The end of the period a cancelled service runs to. */
 const END = '2027-01-10T00:00:00Z'
+
+/** The day the ended service was terminated. */
 const PAST = '2026-12-26T00:00:00Z'
 
 describe('serviceRenewal', () => {

@@ -79,6 +79,7 @@ public sealed class ClientServiceConfiguration : IEntityTypeConfiguration<Client
         builder.Property(x => x.LocationId).HasMaxLength(Product.LocationIdMaxLength);
         builder.Property(x => x.SshPublicKey).HasMaxLength(Domain.Ssh.SshPublicKey.MaxCanonicalLength);
         builder.Property(x => x.SshKeyOnly).IsRequired().HasDefaultValue(false);
+        builder.Property(x => x.AccountCreateSent).IsRequired().HasDefaultValue(false);
         builder.Property(x => x.LicenceBinding).HasMaxLength(ClientService.LicenceBindingMaxLength);
         builder.Property(x => x.LicenceReference).HasMaxLength(ClientService.LicenceReferenceMaxLength);
         builder.Property(x => x.ProvisioningFailureCode).HasMaxLength(ClientService.ProvisioningFailureCodeMaxLength);

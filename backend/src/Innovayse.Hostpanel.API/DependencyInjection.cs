@@ -150,6 +150,7 @@ public static class DependencyInjection
                     + $"{nameof(PluginApiOptions.CallTimeoutSeconds)} from 1 to {PluginApiOptions.SectionName}:"
                     + $"{nameof(PluginApiOptions.MaxCallTimeoutSeconds)} (at most {PluginApiOptions.MaxCallTimeoutSecondsLimit} seconds, so "
                     + $"CallTimeoutSeconds <= MaxCallTimeoutSeconds), and {PluginApiOptions.SectionName}:"
+                    + $"{nameof(PluginApiOptions.ChangeCallTimeoutSeconds)} from 1 to {PluginApiOptions.MaxCallTimeoutSecondsLimit} seconds, and {PluginApiOptions.SectionName}:"
                     + $"{nameof(PluginApiOptions.AbandonWaitSeconds)} from 1 to {PluginApiOptions.AbandonWaitSecondsCeiling} seconds, and "
                     + $"{PluginApiOptions.SectionName}:{nameof(PluginApiOptions.MaxAbandonedCallsPerPlugin)} from 1 to "
                     + $"{PluginApiOptions.MaxAbandonedCallsPerPluginCeiling} calls.")

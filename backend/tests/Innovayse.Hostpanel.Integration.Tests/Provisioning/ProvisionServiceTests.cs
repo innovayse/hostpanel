@@ -171,27 +171,145 @@ public sealed class ProvisionServiceTests(IntegrationTestFactory factory) : ICla
     }
 
     /// <summary>
-    /// A retry that meets the account an earlier attempt created (same username and domain)
-    /// adopts it and activates the service instead of failing again.
+    /// A first create that meets an account did not make it: a client who types the username and the domain of somebody else's
+    /// account never gets it, however often they try, and its password is not touched.
     /// </summary>
+    /// <param name="holdsAccount">What the panel says before the create: that it holds the account, that it does not (wrongly), or that it cannot tell.</param>
     /// <returns>A task that completes when the test has run.</returns>
-    [Fact]
-    public async Task Provision_ExistingAccountOfTheService_AdoptsItAndActivates()
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    [InlineData(null)]
+    public async Task Provision_FirstCreateMeetsAnAccountWithTheSameDomain_IsNeverAdoptedAsync(bool? holdsAccount)
     {
         var setupHttp = factory.CreateClient();
         var serviceId = await ProvisioningTestSeeds.SeedServiceAsync(factory, setupHttp, await factory.GetAdminTokenAsync());
         var provider = new FakeProvisioningProvider
         {
+            HoldsAccount = holdsAccount,
             ProvisionAnswer = ProvisioningResult.AlreadyExists($"prov{serviceId}", $"prov{serviceId}.example.com"),
         };
         var http = await ProvisioningTestSeeds.AdminClientWithFakeProviderAsync(factory, provider);
 
-        var response = await http.PostAsync($"/api/provisioning/{serviceId}/provision", null);
+        for (var attempt = 0; attempt < 2; attempt++)
+        {
+            var response = await http.PostAsync($"/api/provisioning/{serviceId}/provision", null);
 
-        response.StatusCode.Should().Be(HttpStatusCode.NoContent);
+            response.StatusCode.Should().Be(HttpStatusCode.Conflict);
+            (await ProvisioningTestSeeds.CodeOfAsync(response)).Should().Be(HostpanelErrorCodes.PROVISIONING_ACCOUNT_CONFLICT);
+        }
+
+        var stored = await ReloadAsync(serviceId);
+        stored.Status.Should().Be(ServiceStatus.Pending);
+        stored.AccountCreateSent.Should().BeFalse();
+        provider.ChangePasswordCalls.Should().Be(0);
+        provider.ProvisionCalls.Should().Be(holdsAccount is true ? 0 : 2);
+    }
+
+    /// <summary>
+    /// A panel that could not say beforehand whether the name was free proves nothing with a lost answer: the account the retry
+    /// finds may be a stranger's, so it is left to staff.
+    /// </summary>
+    /// <returns>A task that completes when the test has run.</returns>
+    [Fact]
+    public async Task Provision_LostAnswerOfAPanelThatCannotTell_IsNotAdoptedByTheRetryAsync()
+    {
+        var setupHttp = factory.CreateClient();
+        var serviceId = await ProvisioningTestSeeds.SeedServiceAsync(factory, setupHttp, await factory.GetAdminTokenAsync());
+        var provider = new FakeProvisioningProvider
+        {
+            HoldsAccount = null,
+            FailWith = new DomainRuleException(HostpanelErrorCodes.PROVISIONING_OUTCOME_UNKNOWN, "the answer was lost"),
+        };
+        var http = await ProvisioningTestSeeds.AdminClientWithFakeProviderAsync(factory, provider);
+        await http.PostAsync($"/api/provisioning/{serviceId}/provision", null);
+
+        provider.FailWith = null;
+        provider.ProvisionAnswer = ProvisioningResult.AlreadyExists($"prov{serviceId}", $"prov{serviceId}.example.com");
+        var retry = await http.PostAsync($"/api/provisioning/{serviceId}/provision", null);
+
+        retry.StatusCode.Should().Be(HttpStatusCode.Conflict);
+        (await ReloadAsync(serviceId)).Status.Should().Be(ServiceStatus.Pending);
+    }
+
+    /// <summary>
+    /// A username another live service has on the same server is refused before the panel is asked to create anything, also on a
+    /// retry after a lost answer: the other service may have got the name in between.
+    /// </summary>
+    /// <param name="createSent">Whether an earlier create of the refused service lost its answer.</param>
+    /// <returns>A task that completes when the test has run.</returns>
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task Provision_UsernameOfAnotherServiceOnTheServer_Returns409BeforeAnyCreateAsync(bool createSent)
+    {
+        var setupHttp = factory.CreateClient();
+        var token = await factory.GetAdminTokenAsync();
+        var firstId = await ProvisioningTestSeeds.SeedServiceAsync(factory, setupHttp, token);
+        var secondId = await ProvisioningTestSeeds.SeedServiceAsync(factory, setupHttp, token);
+        var provider = new FakeProvisioningProvider();
+        var http = await ProvisioningTestSeeds.AdminClientWithFakeProviderAsync(factory, provider);
+        (await http.PostAsync($"/api/provisioning/{firstId}/provision", null)).StatusCode.Should().Be(HttpStatusCode.NoContent);
+        var first = await ReloadAsync(firstId);
+
+        using (var scope = factory.Services.CreateScope())
+        {
+            var context = scope.ServiceProvider.GetRequiredService<IHostpanelDbContext>();
+            var second = await context.ClientServices.FirstAsync(s => s.Id == secondId);
+            second.AssignHostingAccount(first.Domain!, first.Username!.ToUpperInvariant(), "Passw0rd!");
+            second.PinServer(first.ServerId!.Value);
+            second.RecordAccountCreateSent(createSent);
+            await context.SaveChangesAsync(CancellationToken.None);
+        }
+
+        var response = await http.PostAsync($"/api/provisioning/{secondId}/provision", null);
+
+        response.StatusCode.Should().Be(HttpStatusCode.Conflict);
+        provider.ProvisionCalls.Should().Be(1);
+        (await ReloadAsync(secondId)).Status.Should().Be(ServiceStatus.Pending);
+    }
+
+    /// <summary>
+    /// A retry with another password than the account was created with sets that password on the adopted account, so the service
+    /// never holds one that does not open it; a panel that refuses it leaves the service Pending for another try (#1730).
+    /// </summary>
+    /// <returns>A task that completes when the test has run.</returns>
+    [Fact]
+    public async Task Provision_RetryWithAnotherPassword_SetsItOnTheAdoptedAccountAsync()
+    {
+        var setupHttp = factory.CreateClient();
+        var serviceId = await ProvisioningTestSeeds.SeedServiceAsync(factory, setupHttp, await factory.GetAdminTokenAsync());
+        var provider = new FakeProvisioningProvider
+        {
+            FailWith = new DomainRuleException(HostpanelErrorCodes.PROVISIONING_OUTCOME_UNKNOWN, "the answer was lost"),
+        };
+        var http = await ProvisioningTestSeeds.AdminClientWithFakeProviderAsync(factory, provider);
+        await http.PostAsync($"/api/provisioning/{serviceId}/provision", null);
+        const string Retyped = "An0ther-Passw0rd!";
+        using (var scope = factory.Services.CreateScope())
+        {
+            var context = scope.ServiceProvider.GetRequiredService<IHostpanelDbContext>();
+            var service = await context.ClientServices.FirstAsync(s => s.Id == serviceId);
+            service.AssignHostingAccount(service.Domain!, service.Username!, Retyped);
+            await context.SaveChangesAsync(CancellationToken.None);
+        }
+
+        provider.FailWith = null;
+        provider.ProvisionAnswer = ProvisioningResult.AlreadyExists($"prov{serviceId}", $"prov{serviceId}.example.com");
+        provider.FailPasswordWith = new DomainRuleException(HostpanelErrorCodes.PANEL_PASSWORD_REJECTED, "too weak");
+        var refused = await http.PostAsync($"/api/provisioning/{serviceId}/provision", null);
+
+        (await ProvisioningTestSeeds.CodeOfAsync(refused)).Should().Be(HostpanelErrorCodes.PANEL_PASSWORD_REJECTED);
+        (await ReloadAsync(serviceId)).Status.Should().Be(ServiceStatus.Pending);
+
+        provider.FailPasswordWith = null;
+        var retry = await http.PostAsync($"/api/provisioning/{serviceId}/provision", null);
+
+        retry.StatusCode.Should().Be(HttpStatusCode.NoContent);
+        provider.LastChangedPassword.Should().Be(Retyped);
         var stored = await ReloadAsync(serviceId);
         stored.Status.Should().Be(ServiceStatus.Active);
-        stored.ProvisioningRef.Should().Be($"prov{serviceId}");
+        stored.Password.Should().Be(Retyped);
     }
 
     /// <summary>

@@ -45,7 +45,8 @@ namespace Innovayse.Hostpanel.Application.Plugins.Common;
 /// </para>
 /// <para>
 /// <b>A time limit per call.</b> The token the plugin receives fires after <see cref="PluginApiOptions.CallTimeoutSeconds"/>
-/// (every route today; a per route limit up to <see cref="PluginApiOptions.MaxCallTimeoutSeconds"/> waits for an SDK
+/// or, on a client or admin route that changes something, <see cref="PluginApiOptions.ChangeCallTimeoutSeconds"/> (see
+/// <see cref="LimitOf"/>; a per route limit up to <see cref="PluginApiOptions.MaxCallTimeoutSeconds"/> waits for an SDK
 /// field); the caller then gets <c>PLUGIN_TIMEOUT</c> (504) with no text of the plugin, and the id is logged. Anything the
 /// plugin does after the token fired, a thrown exception or a reply it still returns, is a timeout. A plugin that ignores
 /// the token is abandoned after <see cref="PluginApiOptions.AbandonWaitSeconds"/>; its work runs on, counted in
@@ -291,7 +292,7 @@ public sealed class PluginCallRunner
                 Headers = input.Headers ?? new Dictionary<string, IReadOnlyList<string>>(StringComparer.OrdinalIgnoreCase),
             };
 
-            var limit = _options.Value.CallTimeoutFor(null);
+            var limit = LimitOf(target.Area, route);
             var (reply, timedOut) = await CallWithinAsync(pluginId, endpoints, call, limit, ct);
             if (timedOut)
             {
@@ -317,6 +318,22 @@ public sealed class PluginCallRunner
                 ex, "Plugin {PluginId} failed on {Area} {Method} {Route}.", pluginId, target.Area, route.Method, route.Path);
             return Result<PluginReplyDto>.FailureCode(HostpanelErrorCodes.PLUGIN_FAILED);
         }
+    }
+
+    /// <summary>
+    /// Gets how long the host waits for a route. One that changes something gets the longer limit, because the plugin often
+    /// waits for another system, and cutting it off leaves the work half done. A read keeps the ordinary limit, and so do a
+    /// streaming route, where the limit is the longest silence, and a callback, which anyone may call without signing in.
+    /// </summary>
+    /// <param name="area">The area the call came through.</param>
+    /// <param name="route">The matched route.</param>
+    /// <returns>The call's time limit.</returns>
+    private TimeSpan LimitOf(PluginArea area, PluginRoute route)
+    {
+        var options = _options.Value;
+        return route.Method != PluginRouteMethod.Get && !route.Streaming && area != PluginArea.Callback
+            ? options.ChangeCallTimeout
+            : options.CallTimeoutFor(null);
     }
 
     /// <summary>

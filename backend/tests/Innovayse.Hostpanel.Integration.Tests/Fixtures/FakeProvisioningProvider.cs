@@ -48,6 +48,21 @@ public sealed class FakeProvisioningProvider : IProvisioningProvider
     /// </summary>
     public HostedAccountState AccountAnswer { get; set; } = new(HostedAccountStatus.Active, null, null, null);
 
+    /// <summary>
+    /// The answer <see cref="HoldsAccountAsync"/> gives: whether the panel holds an account under the user name before the create.
+    /// None by default; <see langword="null"/> stages a panel that cannot tell.
+    /// </summary>
+    public bool? HoldsAccount { get; set; } = false;
+
+    /// <summary>The password of the last <see cref="ProvisionAsync"/> call.</summary>
+    public string? LastProvisionPassword { get; private set; }
+
+    /// <summary>The password of the last <see cref="ChangePasswordAsync"/> call.</summary>
+    public string? LastChangedPassword { get; private set; }
+
+    /// <summary>When set, only <see cref="ChangePasswordAsync"/> throws it: the panel refuses this one change.</summary>
+    public Exception? FailPasswordWith { get; set; }
+
     /// <summary>How many times <see cref="ProvisionAsync"/> was called.</summary>
     public int ProvisionCalls { get; private set; }
 
@@ -101,6 +116,7 @@ public sealed class FakeProvisioningProvider : IProvisioningProvider
     {
         ProvisionCalls++;
         LastProductOptions = req.ProductOptions;
+        LastProvisionPassword = req.Password;
         ThrowIfFailWith();
         return ShouldFail
             ? Task.FromResult(ProvisioningResult.Refused("fake provider refused to provision"))
@@ -152,6 +168,12 @@ public sealed class FakeProvisioningProvider : IProvisioningProvider
     public Task ChangePasswordAsync(ChangeAccountPasswordOrder req, CancellationToken ct)
     {
         ChangePasswordCalls++;
+        LastChangedPassword = req.NewPassword;
+        if (FailPasswordWith is not null)
+        {
+            throw FailPasswordWith;
+        }
+
         ThrowIfShouldFail();
         ThrowIfFailChanges();
         return Task.CompletedTask;
@@ -189,6 +211,9 @@ public sealed class FakeProvisioningProvider : IProvisioningProvider
 
         return Task.FromResult(AccountAnswer);
     }
+
+    /// <inheritdoc/>
+    public Task<bool?> HoldsAccountAsync(AccountStateOrder req, CancellationToken ct) => Task.FromResult(HoldsAccount);
 
     /// <inheritdoc/>
     public Task<IReadOnlyList<string>> ListPackagesAsync(CancellationToken ct)

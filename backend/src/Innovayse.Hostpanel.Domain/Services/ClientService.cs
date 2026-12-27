@@ -99,6 +99,13 @@ public sealed class ClientService : BaseEntity, IAggregateRoot
     public bool SshKeyOnly { get; private set; }
 
     /// <summary>
+    /// Gets whether a create this service sent may have made the panel account under its current <see cref="Username"/> and
+    /// <see cref="Domain"/> on its server, so a retry that finds that account may take it as the service's own. Without it an account
+    /// that is already there belongs to somebody else, whatever domain it reports.
+    /// </summary>
+    public bool AccountCreateSent { get; private set; }
+
+    /// <summary>
     /// Gets the IP address or host name a licence service is bound to, as <c>LicenceBinding.TryParse</c> normalised it, or
     /// <see langword="null"/> when the service is not a licence. Taken from the order line and changed by a rebind.
     /// </summary>
@@ -690,7 +697,31 @@ public sealed class ClientService : BaseEntity, IAggregateRoot
                 $"Cannot pin a server on a service with status {Status}. Only Pending services can be pinned.");
         }
 
+        // An account an earlier create may have made lives on the earlier server, so it proves nothing on this one.
+        if (ServerId != serverId)
+        {
+            AccountCreateSent = false;
+        }
+
         ServerId = serverId;
+    }
+
+    /// <summary>
+    /// Records whether a create sent for the service's stored username, domain and server may have made the account; see
+    /// <see cref="AccountCreateSent"/>. Changing any of the three forgets it.
+    /// </summary>
+    /// <param name="sent"><see langword="true"/> once such a create is about to go out or was accepted; <see langword="false"/> when the panel said it made none.</param>
+    /// <exception cref="DomainRuleException">Thrown when the service is not in Pending status.</exception>
+    public void RecordAccountCreateSent(bool sent)
+    {
+        if (Status is not ServiceStatus.Pending)
+        {
+            throw new DomainRuleException(
+                ServicesErrors.ServiceNotPending,
+                $"Cannot record an account create on a service with status {Status}. Only Pending services are created.");
+        }
+
+        AccountCreateSent = sent;
     }
 
     /// <summary>Longest a recorded provisioning failure code may be.</summary>
@@ -736,6 +767,13 @@ public sealed class ClientService : BaseEntity, IAggregateRoot
             throw new DomainRuleException(
                 ServicesErrors.ServiceNotPending,
                 $"Cannot set up a service with status {Status}. Only Pending services can be set up.");
+        }
+
+        // The earlier create was for another account: finding one under the new details proves nothing about it.
+        if (!string.Equals(Domain, domain, StringComparison.OrdinalIgnoreCase)
+            || !string.Equals(Username, username, StringComparison.OrdinalIgnoreCase))
+        {
+            AccountCreateSent = false;
         }
 
         Domain = domain;

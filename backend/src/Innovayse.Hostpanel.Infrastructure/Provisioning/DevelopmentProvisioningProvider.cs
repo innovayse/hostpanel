@@ -100,6 +100,9 @@ public sealed class DevelopmentProvisioningProvider : IProvisioningProvider
     }
 
     /// <inheritdoc/>
+    public Task<bool?> HoldsAccountAsync(AccountStateOrder req, CancellationToken ct) => Task.FromResult<bool?>(false);
+
+    /// <inheritdoc/>
     /// <exception cref="DomainRuleException">Always thrown with <c>PANEL_OPERATION_NOT_SUPPORTED</c>: the stand-in has no packages to list.</exception>
     public Task<IReadOnlyList<string>> ListPackagesAsync(CancellationToken ct)
     {

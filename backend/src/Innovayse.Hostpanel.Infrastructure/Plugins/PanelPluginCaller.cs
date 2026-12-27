@@ -61,11 +61,19 @@ public sealed class PanelPluginCaller
     /// <param name="operation">The contract method name, for the log and the exception.</param>
     /// <param name="call">The call on the activated plugin, given the token it must honour: the caller's, cancelled at the time limit too.</param>
     /// <param name="ct">Cancellation token.</param>
+    /// <param name="timeoutSeconds">
+    /// The least time an operation that is slow by nature gets, still bounded by <see cref="PluginApiOptions.MaxCallTimeoutSeconds"/>;
+    /// <see langword="null"/> for the ordinary limit. An operator's longer ordinary limit is kept.
+    /// </param>
     /// <returns>What the plugin answered.</returns>
     /// <exception cref="DomainRuleException">Thrown with <c>PANEL_PLUGIN_UNAVAILABLE</c> when the plugin is not loaded, off, unconfigured, migrating or broken.</exception>
     /// <exception cref="PanelPluginCallException">Thrown when the plugin threw or did not answer within the time limit; only the type reaches the exception.</exception>
     public async Task<TResult> RunAsync<TContract, TResult>(
-        string pluginId, string operation, Func<TContract, CancellationToken, Task<TResult>> call, CancellationToken ct)
+        string pluginId,
+        string operation,
+        Func<TContract, CancellationToken, Task<TResult>> call,
+        CancellationToken ct,
+        int? timeoutSeconds = null)
         where TContract : class
     {
         ArgumentNullException.ThrowIfNull(call);
@@ -86,7 +94,8 @@ public sealed class PanelPluginCaller
         }
 
         using var limit = CancellationTokenSource.CreateLinkedTokenSource(ct);
-        limit.CancelAfter(_options.Value.CallTimeoutFor(null));
+        limit.CancelAfter(_options.Value.CallTimeoutFor(
+            timeoutSeconds is { } least ? Math.Max(least, _options.Value.CallTimeoutSeconds) : null));
         try
         {
             // WaitAsync on the limit token: the host stops waiting at the limit even when the plugin ignores its token.

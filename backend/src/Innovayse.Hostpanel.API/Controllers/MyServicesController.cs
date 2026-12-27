@@ -318,7 +318,8 @@ public sealed class MyServicesController : BaseApiController
     /// 404 with <c>SERVICE_NOT_FOUND</c> when the service is not the caller's;
     /// 409 with <c>PRODUCT_PACKAGE_MISSING</c> when the product names no hosting package,
     /// <c>PRODUCT_SERVER_GROUP_REQUIRED</c> when it has no server group and servers run several panels, or
-    /// <c>PROVISIONING_ACCOUNT_CONFLICT</c> when the panel holds another account under the username, or
+    /// <c>PROVISIONING_USERNAME_TAKEN</c> when the username is in use on the server and another one is needed, or
+    /// <c>PROVISIONING_ACCOUNT_CONFLICT</c> when the create met another account under the username, or
     /// <c>PANEL_USERNAME_INVALID</c> or <c>PANEL_DOMAIN_INVALID</c> when the panel would never accept the stored username or domain;
     /// 502 with <c>PROVISIONING_UPSTREAM_FAILED</c> when the provider rejects the request; 503 with
     /// <c>NO_ELIGIBLE_SERVER</c> when no server has room, or <c>PROVISIONING_OUTCOME_UNKNOWN</c> when the provider could not tell

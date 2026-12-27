@@ -48,11 +48,11 @@
 /**
  * SetupWizard. The three-step first-time setup of a hosting service: domain, control-panel
  * credentials, review. The typed values are checked here as the client types (the checks mirror
- * the server's validator); provisioning, its in-flight flag and the API's refusal belong to the
+ * the server's validator); provisioning, its in-flight flag and the API's refusals belong to the
  * service management store. A successful setup emits `completed` and opens the service's management page.
  */
 import { clientServicePath } from '~/constants/clientRoutes'
-import { computed, reactive, ref } from 'vue'
+import { computed, reactive, ref, watch } from 'vue'
 import { storeToRefs } from 'pinia'
 import { useServiceManagementStore } from '~/stores/servicemanagement'
 import { ActionOutcome } from '~/types/actionoutcome'
@@ -90,7 +90,7 @@ const localePath = useLocalePath()
 /** The service management store: provisioning, its in-flight flag and the API's refusal. */
 const mgmt = useServiceManagementStore()
 /** Reactive state of the store this component renders. */
-const { setupError, setupSubmitting } = storeToRefs(mgmt)
+const { setupError, setupSubmitting, setupUsernameError } = storeToRefs(mgmt)
 
 /**
  * The step shown. A pending service that already has a username was set up before without an outcome (the server did not
@@ -125,14 +125,17 @@ const sentenceFor = (key: string): string => (key ? t(key) : '')
 /** Why the typed domain is not a valid hostname; empty while it is blank or valid. */
 const domainError = computed(() => sentenceFor(domainErrorKey(setupData.domain)))
 
-/** Why the typed username is not acceptable; empty while it is blank or valid. */
-const usernameError = computed(() => sentenceFor(usernameErrorKey(setupData.username)))
+/** Why the username is not acceptable: what the check says of the typed one, or why the server refused the one sent. */
+const usernameError = computed(() => sentenceFor(usernameErrorKey(setupData.username)) || setupUsernameError.value)
 
 /** Why the typed password is too weak; empty while it is blank or long enough. */
 const passwordError = computed(() => sentenceFor(passwordErrorKey(setupData.password)))
 
 /** Whether the credentials step may continue: both values filled in and acceptable. */
 const canContinue = computed(() => Boolean(setupData.username) && Boolean(setupData.password) && !usernameError.value && !passwordError.value)
+
+// A refusal is about what was sent, so it does not outlive a change of it.
+watch(setupData, () => mgmt.clearSetupError())
 
 /** Title of the current step. */
 const stepTitle = computed(() => {
@@ -165,13 +168,17 @@ const prevStep = (): void => {
 }
 
 /**
- * Submits first-time setup and, when the API accepts it, opens the service management page.
+ * Submits first-time setup and, when the API accepts it, opens the service management page. A refused username takes the
+ * reader back to its field, where another one is typed; the password they typed is kept.
  *
- * @returns Resolves when the attempt has ended; a refusal is rendered from `setupError`.
+ * @returns Resolves when the attempt has ended; any other refusal is rendered from `setupError` on the review step.
  */
 const finishSetup = async (): Promise<void> => {
   const outcome = await mgmt.setUpService(props.serviceId, setupData)
   if (outcome !== ActionOutcome.Succeeded) {
+    if (setupUsernameError.value) {
+      currentStep.value = SetupStep.Credentials
+    }
     return
   }
 

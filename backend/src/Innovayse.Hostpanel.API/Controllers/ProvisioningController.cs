@@ -50,8 +50,8 @@ public sealed class ProvisioningController : BaseApiController
     /// 204 on success; 400 with <c>VALIDATION_ERROR</c> for a non-positive id, or with
     /// <c>SERVICE_NOT_PENDING</c>; 401 without a session; 403 for a caller who is not staff; 404 with <c>SERVICE_NOT_FOUND</c> when the id names no service; 409 with
     /// <c>SERVICE_HOSTING_DETAILS_MISSING</c>, <c>PRODUCT_PACKAGE_MISSING</c> or <c>PRODUCT_SERVER_GROUP_REQUIRED</c> when the service or its
-    /// product is not ready to provision, or <c>PROVISIONING_ACCOUNT_CONFLICT</c> when the panel holds
-    /// another account under the service's username, or the panel's own refusal (<c>PANEL_PACKAGE_UNKNOWN</c>,
+    /// product is not ready to provision, or <c>PROVISIONING_USERNAME_TAKEN</c> when the service's username is in use on the
+    /// server, or <c>PROVISIONING_ACCOUNT_CONFLICT</c> when the create met another account under it, or the panel's own refusal (<c>PANEL_PACKAGE_UNKNOWN</c>,
     /// <c>PANEL_USERNAME_INVALID</c>, <c>PANEL_DOMAIN_INVALID</c>, <c>PANEL_PASSWORD_REJECTED</c>, <c>PANEL_LIMIT_REACHED</c>) from the
     /// plugin that serves the server; 502 with <c>PROVISIONING_UPSTREAM_FAILED</c> when the provider
     /// rejects the request, or <c>PANEL_ACCESS_DENIED</c> or <c>PANEL_REFUSED</c> when the plugin does; 503 with <c>NO_ELIGIBLE_SERVER</c> when no server has room,

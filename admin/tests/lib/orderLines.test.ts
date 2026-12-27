@@ -16,6 +16,11 @@ describe('orderLineErrorKey', () => {
     expect(orderLineErrorKey('ORDER_LINE_SERVICE_CONFLICT')).toBe('orders.lineErrors.orderLineServiceConflict')
   })
 
+  it('says that the account name is in use, whether it was found before or during the create', () => {
+    expect(orderLineErrorKey('PROVISIONING_ACCOUNT_CONFLICT')).toBe('orders.lineErrors.provisioningAccountConflict')
+    expect(orderLineErrorKey('PROVISIONING_USERNAME_TAKEN')).toBe('orders.lineErrors.provisioningAccountConflict')
+  })
+
   it('falls back to the generic sentence for an unknown code', () => {
     expect(orderLineErrorKey('SOMETHING_NEW')).toBe('orders.lineErrors.generic')
   })

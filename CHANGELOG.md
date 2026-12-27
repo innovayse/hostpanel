@@ -7,6 +7,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.16.3] - 2026-12-27
+
+Upgrade notes: no database migration and no new setting. An integration that matches on `PROVISIONING_ACCOUNT_CONFLICT` for a taken username should also handle `PROVISIONING_USERNAME_TAKEN`.
+
+### Changed
+
+- A username that is already in use on the server is answered with the new code `PROVISIONING_USERNAME_TAKEN` (409) when it is found before the create; `PROVISIONING_ACCOUNT_CONFLICT` stays for an account the create itself meets. Staff are not alerted about a taken username, since another one solves it (#1737).
+
+### Fixed
+
+- The setup wizard returns to the username field when the username is taken or refused by the panel and asks for another one, instead of telling the client to wait for staff. A refusal disappears once the details change (#1737).
+
 ## [0.16.2] - 2026-12-27
 
 Upgrade notes:

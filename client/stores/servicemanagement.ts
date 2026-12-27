@@ -110,6 +110,8 @@ export const useServiceManagementStore = defineStore('serviceManagement', () => 
   const setupSubmitting = ref(false)
   /** The sentence for the last refused setup; empty when there is nothing to report. */
   const setupError = ref('')
+  /** The sentence for a setup refused because of the username, which another username solves; empty otherwise. */
+  const setupUsernameError = ref('')
 
   /**
    * Clears everything left by a previous service, called when a service page opens.
@@ -146,7 +148,13 @@ export const useServiceManagementStore = defineStore('serviceManagement', () => 
     panelLogin.value = null
     ssoErrorCode.value = ''
     setupSubmitting.value = false
+    clearSetupError()
+  }
+
+  /** Forgets why the last setup was refused, once the reader changes what they typed. */
+  const clearSetupError = (): void => {
     setupError.value = ''
+    setupUsernameError.value = ''
   }
 
   /**
@@ -467,14 +475,15 @@ export const useServiceManagementStore = defineStore('serviceManagement', () => 
    *
    * @param serviceId - Service id.
    * @param data - Domain and control-panel credentials.
-   * @returns How the attempt ended; on failure {@link setupError} holds the sentence to show.
+   * @returns How the attempt ended; on failure {@link setupUsernameError} holds the sentence when the username was refused,
+   *          and {@link setupError} any other.
    */
   const setUpService = async (
     serviceId: string,
     data: Record<string, unknown>
   ): Promise<ActionOutcome> => {
     setupSubmitting.value = true
-    setupError.value = ''
+    clearSetupError()
     try {
       await api.setUpService(serviceId, data)
       useClientStore().servicesLoaded = false
@@ -482,7 +491,10 @@ export const useServiceManagementStore = defineStore('serviceManagement', () => 
       void usePortalSummaryStore().refresh()
       return ActionOutcome.Succeeded
     } catch (e: unknown) {
-      setupError.value = apiErrorMessage(e)
+      const code = apiErrorCode(e)
+      const usernameRefused = code === PortalErrorCode.ProvisioningUsernameTaken || code === PortalErrorCode.PanelUsernameInvalid
+      const target = usernameRefused ? setupUsernameError : setupError
+      target.value = apiErrorMessage(e)
       return ActionOutcome.Failed
     } finally {
       setupSubmitting.value = false
@@ -527,6 +539,7 @@ export const useServiceManagementStore = defineStore('serviceManagement', () => 
     panelLogin,
     setupSubmitting,
     setupError,
+    setupUsernameError,
     reset,
     changePassword,
     cancelService,
@@ -535,6 +548,7 @@ export const useServiceManagementStore = defineStore('serviceManagement', () => 
     openPanel,
     closePanelLogin,
     panelIconUrl,
-    setUpService
+    setUpService,
+    clearSetupError
   }
 })

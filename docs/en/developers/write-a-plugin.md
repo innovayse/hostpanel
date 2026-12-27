@@ -761,7 +761,7 @@ What a call may read depends on the panel it came through, which the host decide
 
 ## Layout of blocks
 
-The panel lays blocks out by kind, with nothing to set in the view. Consecutive `stat` blocks form one grid of tiles, and a `stat` with `format: "badge"` shows its value as a badge. Consecutive `link` blocks form one wrapping row of outline buttons; a link that leaves the panel carries an external-link mark. A `header` block is the page title on a plugin page and a compact section title when the view is shown inside a widget on a host page. The tab bar of a `tabs` block scrolls sideways when the tabs do not fit.
+The panel lays blocks out by kind, with nothing to set in the view. Consecutive `stat` blocks form one grid of tiles, and a `stat` with `format: "badge"` shows its value as a badge. Consecutive `link` blocks form one wrapping row of outline buttons; a link that leaves the panel carries an external-link mark. A `header` block is the page title on a plugin page and a compact section title when the view is shown inside a widget on a host page. The tab bar of a `tabs` block scrolls sideways when the tabs do not fit. On a client page with the workspace layout, a `compact` header keeps its primary action in the bar and puts two or more other actions behind one "..." button; the `actions` of a `tabs` block stand in such a menu too. Give every action a label that makes sense on its own.
 
 A badge `stat` that reads a `source` can colour its badge by the reply with `toneWhen` (SDK 3.20.0, host 0.12.0): a list of 1 to 20 rules, each exactly `{ "field", "equals", "tone" }`. `field` is a dotted path into the reply of the block's own `source` route (the field shown or any other one), `equals` is one value or a list of values compared exactly as in `visibleWhen`, and `tone` is `neutral`, `info`, `success`, `warning`, `danger` or `primary`. The first rule that holds gives the tone; when none holds the badge stays neutral. The rules read the same reply as the value, so they add no request. A `toneWhen` anywhere else, or on a stat without a `source` or the `badge` format, is refused at install with `PLUGIN_VIEW_CONDITION_INVALID`.
 
@@ -828,6 +828,10 @@ several blocks is still read once for each refresh, so keep it cheap to answer.
 **`confirm`** is a text key, only inside a form's `submit`, and optional. Its text is the question the panel asks before
 the form is sent, in the client portal and in the admin; nothing is sent unless the reader agrees. It works like the
 `confirm` of an action block, and a host older than this member ignores it and sends the form at once.
+
+**`min`** and **`max`** are numbers on a `number` field, and optional. The step buttons stay inside the range, and a field
+whose `min` is not negative takes no typed minus sign. They help the reader; your route still checks the value. A field without
+a `placeholder` shows a hint for its type in the client area, and its label in the admin panel. A host older than these members ignores them.
 
 **`resetOnSuccess`** is `true` or `false`, only inside a form's `submit`. After a successful submit every field goes
 back to empty.

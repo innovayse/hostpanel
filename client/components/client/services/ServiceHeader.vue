@@ -116,6 +116,7 @@ import { canSignInToControlPanel, websiteUrl } from '~/utils/controlPanel'
 import { statusTone } from '~/utils/clientStatus'
 import type { CurrencyInfo } from '~/utils/formatCurrency'
 import { formatCurrency } from '~/utils/formatCurrency'
+import { ServiceRenewalKind, serviceRenewal } from '~/utils/serviceRenewal'
 import { formatDate } from '~/utils/formatDate'
 
 /** Props of ServiceHeader. */
@@ -223,6 +224,13 @@ const planLine = computed(() => {
 /** "Since <date>", from the order date. */
 const sinceText = computed(() => (props.service.createdAt ? t('rdService.hero.since', { date: formatDate(props.service.createdAt) }) : ''))
 
+/** The label of the billing date, by what the date means. */
+const RENEWAL_LABEL_KEYS: Readonly<Record<ServiceRenewalKind, string>> = {
+  [ServiceRenewalKind.Renews]: 'client.services.nextDueDate',
+  [ServiceRenewalKind.Ends]: 'client.services.endsOn',
+  [ServiceRenewalKind.Ended]: 'client.services.endedOn',
+}
+
 /** The facts the strip shows; a fact the API did not send is left out rather than drawn empty. */
 const facts = computed<Fact[]>(() => {
   const list: Fact[] = []
@@ -242,13 +250,14 @@ const facts = computed<Fact[]>(() => {
       mono: true,
     })
   }
-  if (props.service.nextRenewalAt) {
+  const renewal = serviceRenewal(props.service)
+  if (renewal.date) {
     list.push({
       key: 'next-due',
-      label: props.service.endsAtPeriodEnd ? t('client.services.endsOn') : t('client.services.nextDueDate'),
-      value: props.service.endsAtPeriodEnd
-        ? formatDate(props.service.endsAt ?? props.service.nextRenewalAt)
-        : `${formatDate(props.service.nextRenewalAt)} · ${formatCurrency(props.service.price, props.currency)}`,
+      label: t(RENEWAL_LABEL_KEYS[renewal.kind]),
+      value: renewal.kind === ServiceRenewalKind.Renews
+        ? `${formatDate(renewal.date)} · ${formatCurrency(props.service.price, props.currency)}`
+        : formatDate(renewal.date),
     })
   }
   return list

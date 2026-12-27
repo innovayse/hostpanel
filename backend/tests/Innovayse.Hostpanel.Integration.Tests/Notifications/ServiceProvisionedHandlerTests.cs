@@ -13,7 +13,7 @@ namespace Innovayse.Hostpanel.Integration.Tests.Notifications;
 /// <param name="factory">The shared API + PostgreSQL host.</param>
 public sealed class ServiceProvisionedHandlerTests(IntegrationTestFactory factory) : IClassFixture<IntegrationTestFactory>
 {
-    /// <summary>A provisioned service notifies the owning client exactly once.</summary>
+    /// <summary>A provisioned service notifies the owning client exactly once, with the service and its page.</summary>
     /// <returns>A task that completes when the test has run.</returns>
     [Fact]
     public async Task ServiceProvisioned_NotifiesOwningClientExactlyOnceAsync()
@@ -30,5 +30,9 @@ public sealed class ServiceProvisionedHandlerTests(IntegrationTestFactory factor
 
         var message = Assert.Single(emailSender.Sent);
         Assert.Equal(email, message.To);
+
+        // The default template names the service and links its page, and leaves out what this service does not have.
+        message.Body.Should().Contain("Starter").And.Contain($"/services/{serviceId}")
+            .And.NotContain("Domain:").And.NotContain("Username:").And.NotContain("Control panel:");
     }
 }

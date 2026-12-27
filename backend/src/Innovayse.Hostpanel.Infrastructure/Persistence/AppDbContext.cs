@@ -100,6 +100,9 @@ public sealed class AppDbContext : IdentityDbContext<AppUser>, IHostpanelDbConte
     /// </summary>
     public DbSet<OidcSession> OidcSessions => Set<OidcSession>();
 
+    /// <summary>Gets the last sign-in to this product of each person a sign-on provider owns; empty where this product owns its accounts.</summary>
+    public DbSet<SignOnRecord> SignOnRecords => Set<SignOnRecord>();
+
     /// <summary>Gets the client groups table.</summary>
     public DbSet<ClientGroup> ClientGroups => Set<ClientGroup>();
 

@@ -83,6 +83,18 @@ internal static partial class PluginViewDocumentReader
     /// <summary>The block kind of a chat.</summary>
     private const string ChatKind = "chat";
 
+    /// <summary>The kind of a form.</summary>
+    private const string FormKind = "form";
+
+    /// <summary>The member of a form listing its fields.</summary>
+    private const string FormFieldsMember = "fields";
+
+    /// <summary>The member of a form field holding its lowest number.</summary>
+    private const string MinMember = "min";
+
+    /// <summary>The member of a form field holding its highest number.</summary>
+    private const string MaxMember = "max";
+
     /// <summary>The member of an action block that builds the body of its call from what the page has read.</summary>
     private const string BodySourceMember = "bodySource";
 
@@ -919,6 +931,37 @@ internal static partial class PluginViewDocumentReader
                 && TableDisplays.Contains(display.GetString(), StringComparer.Ordinal)))
         {
             AddAdvisory(scan, $"'{DisplayMember}' is not one of {string.Join(", ", TableDisplays)}");
+        }
+        else if (string.Equals(kind, FormKind, StringComparison.Ordinal)
+            && block.TryGetProperty(FormFieldsMember, out var fields)
+            && fields.ValueKind == JsonValueKind.Array)
+        {
+            foreach (var field in fields.EnumerateArray())
+            {
+                CheckFieldRange(field, scan);
+            }
+        }
+    }
+
+    /// <summary>Checks the range of one form field: <c>min</c> and <c>max</c> are numbers, the lowest not above the highest.</summary>
+    /// <param name="field">The field.</param>
+    /// <param name="scan">Receives a malformed range as an advisory.</param>
+    private static void CheckFieldRange(JsonElement field, DocumentScan scan)
+    {
+        if (field.ValueKind != JsonValueKind.Object)
+        {
+            return;
+        }
+
+        var hasMin = field.TryGetProperty(MinMember, out var min);
+        var hasMax = field.TryGetProperty(MaxMember, out var max);
+        if ((hasMin && min.ValueKind != JsonValueKind.Number) || (hasMax && max.ValueKind != JsonValueKind.Number))
+        {
+            AddAdvisory(scan, $"a form field has a '{MinMember}' or '{MaxMember}' that is not a number");
+        }
+        else if (hasMin && hasMax && min.GetDouble() > max.GetDouble())
+        {
+            AddAdvisory(scan, $"a form field has a '{MinMember}' above its '{MaxMember}'");
         }
     }
 

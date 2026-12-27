@@ -103,7 +103,7 @@ describe('AuroraCheckout', () => {
     useAuthStore().user = ann
     await flushPromises()
 
-    expect(offered.find('[data-testid="checkout-save-for-renewals"]').attributes('aria-checked')).toBe('false')
+    expect((offered.find('[data-testid="checkout-save-for-renewals-input"]').element as HTMLInputElement).checked).toBe(false)
     expect(offered.text()).toContain('checkout.saveForRenewalsAgreement')
 
     const hidden = await mountCheckout()

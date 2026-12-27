@@ -2,11 +2,13 @@ using Innovayse.Hostpanel.Application.Admin.Common;
 using Innovayse.Hostpanel.Application.Clients.Commands.AddContact;
 using Innovayse.Hostpanel.Application.Clients.Commands.AddUserToClient;
 using Innovayse.Hostpanel.Application.Clients.Commands.AdminCreateClient;
+using Innovayse.Hostpanel.Application.Clients.Commands.CancelInvitation;
 using Innovayse.Hostpanel.Application.Clients.Commands.CheckClientVat;
 using Innovayse.Hostpanel.Application.Clients.Commands.ExportClientData;
 using Innovayse.Hostpanel.Application.Clients.Commands.InviteUserToClient;
 using Innovayse.Hostpanel.Application.Clients.Commands.RemoveContact;
 using Innovayse.Hostpanel.Application.Clients.Commands.RemoveUserFromClient;
+using Innovayse.Hostpanel.Application.Clients.Commands.ResendInvitation;
 using Innovayse.Hostpanel.Application.Clients.Commands.SetClientExternalAccount;
 using Innovayse.Hostpanel.Application.Clients.Commands.TransferOwnership;
 using Innovayse.Hostpanel.Application.Clients.Commands.UpdateClient;
@@ -14,6 +16,7 @@ using Innovayse.Hostpanel.Application.Clients.Commands.UpdateContact;
 using Innovayse.Hostpanel.Application.Clients.Commands.UpdateUserPermissions;
 using Innovayse.Hostpanel.Application.Clients.Common;
 using Innovayse.Hostpanel.Application.Clients.Queries.GetClient;
+using Innovayse.Hostpanel.Application.Clients.Queries.GetClientInvitations;
 using Innovayse.Hostpanel.Application.Clients.Queries.GetClientSummary;
 using Innovayse.Hostpanel.Application.Clients.Queries.GetClientUser;
 using Innovayse.Hostpanel.Application.Clients.Queries.GetClientUsers;
@@ -416,6 +419,71 @@ public sealed class ClientsController : BaseApiController
         int id, [FromBody] InviteUserToClientCommand command, CancellationToken ct)
     {
         var outcome = await _bus.InvokeAsync<Result>(command with { ClientId = id }, ct);
+        return HandleResult(outcome);
+    }
+
+    /// <summary>Lists the invitations to a client account that nobody has accepted yet.</summary>
+    /// <param name="id">The client primary key.</param>
+    /// <param name="ct">Cancellation token.</param>
+    /// <returns>
+    /// 200 with the invitations, expired ones marked and never a token; 404 with <c>CLIENT_NOT_FOUND</c>; 400 when the route fails validation; 401 without a session; 403 for a caller who is not staff;
+    /// 429 when the rate limit is hit.
+    /// </returns>
+    [HttpGet("{id:int}/users/invitations")]
+    [Authorize(Policy = Policies.Admin)]
+    [ProducesResponseType(typeof(IReadOnlyList<PendingInvitationDto>), StatusCodes.Status200OK)]
+    [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status403Forbidden)]
+    [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status404NotFound)]
+    public async Task<IActionResult> GetInvitationsAsync(int id, CancellationToken ct)
+    {
+        var outcome = await _bus.InvokeAsync<Result<IReadOnlyList<PendingInvitationDto>>>(new GetClientInvitationsQuery(id), ct);
+        return HandleResult(outcome);
+    }
+
+    /// <summary>Mails a client account's invitation again, with a new link.</summary>
+    /// <param name="id">The client primary key.</param>
+    /// <param name="invitationId">The invitation's primary key.</param>
+    /// <param name="ct">Cancellation token.</param>
+    /// <returns>
+    /// 204 when sent; 404 with <c>INVITATION_NOT_FOUND</c> (also for another client's), <c>CLIENT_NOT_FOUND</c> or <c>ACCOUNT_OWNER_NOT_FOUND</c>; 409 with <c>INVITATION_ALREADY_ACCEPTED</c>, <c>INVITATION_ALREADY_PENDING</c> or <c>USER_ALREADY_LINKED</c>; 400 when the route fails validation, or with <c>CANNOT_INVITE_ACCOUNT_OWNER</c>; 401 without a session; 403 for a caller who is not staff;
+    /// 429 when the rate limit is hit.
+    /// </returns>
+    [HttpPost("{id:int}/users/invitations/{invitationId:int}/resend")]
+    [Authorize(Policy = Policies.Admin)]
+    [EnableRateLimiting(RateLimitPolicies.Strict)]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
+    [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status403Forbidden)]
+    [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status404NotFound)]
+    [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status409Conflict)]
+    public async Task<IActionResult> ResendInvitationAsync(int id, int invitationId, CancellationToken ct)
+    {
+        var outcome = await _bus.InvokeAsync<Result>(new ResendInvitationCommand(id, invitationId), ct);
+        return HandleResult(outcome);
+    }
+
+    /// <summary>Withdraws a client account's invitation; its link stops working.</summary>
+    /// <param name="id">The client primary key.</param>
+    /// <param name="invitationId">The invitation's primary key.</param>
+    /// <param name="ct">Cancellation token.</param>
+    /// <returns>
+    /// 204 when withdrawn; 404 with <c>INVITATION_NOT_FOUND</c> (also for another client's); 409 with <c>INVITATION_ALREADY_ACCEPTED</c>; 400 when the route fails validation; 401 without a session; 403 for a caller who is not staff;
+    /// 429 when the rate limit is hit.
+    /// </returns>
+    [HttpDelete("{id:int}/users/invitations/{invitationId:int}")]
+    [Authorize(Policy = Policies.Admin)]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
+    [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status403Forbidden)]
+    [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status404NotFound)]
+    [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status409Conflict)]
+    public async Task<IActionResult> CancelInvitationAsync(int id, int invitationId, CancellationToken ct)
+    {
+        var outcome = await _bus.InvokeAsync<Result>(new CancelInvitationCommand(id, invitationId), ct);
         return HandleResult(outcome);
     }
 

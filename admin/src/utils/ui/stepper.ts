@@ -2,7 +2,8 @@
  * Stepping arithmetic shared by the kit's number fields (`UiNumberInput`, `UiStepper`).
  *
  * One place decides what a step button does: move the value by one step in a direction, rounded to
- * the step's precision, refused when it would leave the `min`/`max` range.
+ * the step's precision, refused when it would leave the `min`/`max` range. A value already outside the range (an empty
+ * field counts as zero) comes back to its nearest end.
  */
 
 /** Closed set of step directions. */
@@ -52,6 +53,12 @@ export const stepValue = (
   min?: number,
   max?: number,
 ): number | null => {
+  if (min !== undefined && current < min) {
+    return direction === StepDirection.Up ? min : null
+  }
+  if (max !== undefined && current > max) {
+    return direction === StepDirection.Down ? max : null
+  }
   const next = roundToStep(current + direction * step, step)
   if (min !== undefined && next < min) {
     return null

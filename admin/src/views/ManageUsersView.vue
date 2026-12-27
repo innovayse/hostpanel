@@ -188,11 +188,12 @@ const handleChangePassword = async (password: string): Promise<void> => {
  * Formats a date string as locale date+time.
  *
  * @param dateStr - ISO date string or null.
- * @returns Formatted string, or the translated "Never".
+ * @returns Formatted string; without a date, "Never" where the product records every sign-in itself, else "Unknown".
  */
 const formatDate = (dateStr: string | null): string => {
   if (!dateStr) {
-    return t('clients.manageUsers.never')
+    // Under single sign-on a missing time only means none was recorded, so the list does not claim "Never".
+    return t(auth.mode === AuthMode.Sso ? 'clients.manageUsers.unknown' : 'clients.manageUsers.never')
   }
   return formatMediumDateTime(new Date(dateStr), locale.value)
 }

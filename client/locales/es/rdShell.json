@@ -65,6 +65,8 @@
         "noUsage": "Aún no hay datos de uso"
       },
       "renews": "Se renueva el {date}",
+      "ends": "Finaliza el {date}",
+      "ended": "Finalizó el {date}",
       "perCycle": "por periodo",
       "credit": {
         "title": "Saldo",

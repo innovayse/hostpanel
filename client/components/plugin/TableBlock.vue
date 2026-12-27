@@ -7,6 +7,10 @@
     <UiAlert v-if="!loading && error" :variant="UiAlertVariant.Error" :live="false">
       <UiText :as="UiTextTag.Span" size="sm" data-testid="plugin-table-error">{{ error }}</UiText>
     </UiAlert>
+    <!-- Cards are awaited as cards: a ghost table would flash up, wider than the pane, before they come. -->
+    <UiStack v-else-if="loadingCards" gap="sm" aria-hidden="true" data-testid="plugin-table-cards-loading">
+      <UiSkeleton v-for="ghost in GHOST_CARDS" :key="ghost" shape="block" class="h-14 rounded-[var(--rd-r-lg)]" />
+    </UiStack>
     <UiStack v-else-if="showCards" gap="sm" data-testid="plugin-table-cards">
       <UiCard v-for="row in visibleRows" :key="row.key" padding="sm" class="plugin-table-card transition duration-base ease-out hover:-translate-y-0.5 hover:border-rd-accent/40 hover:shadow-[var(--rd-shadow-2)]" data-testid="plugin-table-card">
         <UiStack direction="row" gap="sm" align="center" wrap>
@@ -132,8 +136,14 @@ const rows = computed<TableRow[]>(() => (Array.isArray(value.value) ? value.valu
   }
 }))
 
-/** Whether the rows are drawn as cards: the view asked for them and there are rows to draw; loading and empty stay with the table. */
-const showCards = computed(() => props.block.display === PluginTableDisplay.Cards && !loading.value && rows.value.length > 0)
+/** The ghost cards shown while the cards are read, as keys. */
+const GHOST_CARDS: readonly number[] = [1, 2, 3]
+
+/** Whether rows that will be cards are being read for the first time; a refresh keeps the rows on screen. */
+const loadingCards = computed(() => props.block.display === PluginTableDisplay.Cards && loading.value && rows.value.length === 0)
+
+/** Whether the rows are drawn as cards: the view asked for them and there are rows to draw; empty stays with the table. */
+const showCards = computed(() => props.block.display === PluginTableDisplay.Cards && rows.value.length > 0)
 
 /** Rows per page: the view's size, or every row on one page. */
 const perPage = computed(() => (props.block.pageSize && props.block.pageSize > 0 ? props.block.pageSize : Math.max(rows.value.length, 1)))

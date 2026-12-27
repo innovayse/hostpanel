@@ -11,12 +11,15 @@
       :disabled="disabled"
       :maxlength="maxLength"
       :data-testid="testid"
-      rows="2"
-      class="max-h-40 min-h-11 w-full resize-none overflow-y-auto bg-transparent text-base leading-6 sm:text-sm text-rd-text outline-none placeholder:text-rd-faint"
+      rows="1"
+      class="max-h-40 min-h-10 w-full resize-none overflow-y-auto bg-transparent px-1 py-2 text-base leading-6 text-rd-text outline-none placeholder:text-rd-faint"
       @input="handleInput"
       @keydown.enter.exact="handleEnter"
     />
     <div class="flex items-center justify-between gap-2">
+      <div v-if="$slots.tools" class="shrink-0">
+        <slot name="tools" />
+      </div>
       <div class="min-w-0 flex-1">
         <slot name="hint" />
       </div>
@@ -31,10 +34,10 @@
 <script setup lang="ts">
 /**
  * UiPromptInput: the composer of an assistant chat. A rounded box with an optional row above the text (`top`: what the
- * message will carry, such as picked elements), a field that grows from two lines to about seven as the reader types, and a
- * footer with a quiet hint (`hint`) on the left and the send control (`action`) on the right.
+ * message will carry, such as picked elements), a field that grows from one line to about six as the reader types, and a
+ * footer with the chat's own controls (`tools`) and a quiet hint (`hint`) on the left and the send control (`action`) on the right.
  *
- * The text is 16px on a phone, below which a phone's browser zooms the page as the field takes the focus.
+ * The text is 16px at every width, below which a phone's browser zooms the page as the field takes the focus.
  *
  * Enter asks to send (`submit`) and Shift+Enter makes a new line; an Enter that confirms an input-method composition is
  * left alone. The character count shows only near the limit. The whole box shows the accent border and a soft focus ring
@@ -87,7 +90,7 @@ const showCount = computed(() => props.maxLength !== undefined && length.value >
 
 /** Class list of the box. */
 const frameClasses = computed(() => [
-  'flex w-full flex-col gap-2 rounded-2xl border border-rd-line bg-rd-surface-2 px-3.5 pb-2.5 pt-3 hover:border-rd-line-strong',
+  'flex w-full flex-col gap-1 rounded-xl border border-rd-line bg-rd-surface-2 px-2.5 pb-2 pt-1.5 max-md:rounded-[1.75rem] max-md:px-3 hover:border-rd-line-strong',
   'transition duration-base ease-[var(--rd-ease)] focus-within:border-rd-accent-edge focus-within:ring-4 focus-within:ring-rd-accent/15',
   props.disabled ? 'cursor-not-allowed opacity-60' : '',
 ].filter(Boolean).join(' '))

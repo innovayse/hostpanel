@@ -301,6 +301,10 @@ export interface PluginFormField {
   options?: readonly string[]
   /** The placeholder. */
   placeholder?: string
+  /** The lowest value of a number field. */
+  min?: number
+  /** The highest value of a number field. */
+  max?: number
 }
 
 /** What submitting a form does. */

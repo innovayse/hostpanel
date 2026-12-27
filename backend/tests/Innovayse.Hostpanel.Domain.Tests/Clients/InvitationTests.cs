@@ -45,6 +45,35 @@ public sealed class InvitationTests
         invitation.AcceptedAt.Should().BeNull();
     }
 
+    /// <summary>Reissue replaces the token and counts a new seven days from the moment it happens.</summary>
+    [Fact]
+    public void Reissue_ReplacesTheTokenAndRenewsAnExpiredInvitation()
+    {
+        var invitation = NewInvitation();
+        var earlier = invitation.Token;
+        var reissuedAt = IssuedAt.AddDays(30);
+
+        invitation.Reissue(reissuedAt);
+
+        invitation.Token.Should().NotBe(earlier);
+        invitation.ExpiresAt.Should().Be(reissuedAt.AddDays(7));
+        invitation.CreatedAt.Should().Be(IssuedAt);
+    }
+
+    /// <summary>An accepted invitation cannot be reissued.</summary>
+    [Fact]
+    public void Reissue_AfterAcceptance_Throws()
+    {
+        var invitation = NewInvitation();
+        invitation.Accept(IssuedAt.AddDays(1));
+        var token = invitation.Token;
+
+        var act = () => invitation.Reissue(IssuedAt.AddDays(2));
+
+        act.Should().Throw<InvalidOperationException>();
+        invitation.Token.Should().Be(token);
+    }
+
     /// <summary>Builds an invitation issued at <see cref="IssuedAt"/>.</summary>
     /// <returns>The invitation.</returns>
     private static Invitation NewInvitation() =>

@@ -65,7 +65,7 @@ public sealed class EmailTemplateConfiguration : IEntityTypeConfiguration<EmailT
                 Slug = "service-provisioned",
                 Language = SupportedLanguages.Default,
                 Subject = "Your Service is Ready",
-                Body = "<p>Your hosting service has been provisioned.</p>",
+                Body = "<p>Your service <strong>{{ service.product_name }}</strong> is ready.</p><ul>{% if service.domain %}<li>Domain: {{ service.domain }}</li>{% endif %}{% if service.username %}<li>Username: {{ service.username }}</li>{% endif %}{% if service.panel_url %}<li>Control panel: <a href=\"{{ service.panel_url }}\">{{ service.panel_url }}</a></li>{% endif %}{% if service.server_ip %}<li>Server IP address: {{ service.server_ip }}</li>{% endif %}{% if service.nameservers %}<li>Nameservers: {{ service.nameservers }}</li>{% endif %}</ul><p>For your security, the password is not sent by email. Sign in from your service page: <a href=\"{{ service.url }}\">{{ service.url }}</a></p>",
                 IsActive = true,
                 Description = "Sent when service provisioned",
             },

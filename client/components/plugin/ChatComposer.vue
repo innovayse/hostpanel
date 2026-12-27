@@ -23,8 +23,8 @@
         <UiBlock v-for="bar in 5" :key="bar" as="span" class="plugin-voice-bar w-1 rounded-full" :style="{ '--bar': String(bar) }" />
       </UiBlock>
     </UiBlock>
-    <UiBlock :class="['plugin-composer group relative rounded-2xl', streaming ? 'plugin-composer-busy' : '', voice.state.value === PluginChatVoiceState.Recording ? 'plugin-composer-listening' : '']" :style="{ '--voice-level': String(voice.level.value) }">
-      <UiBlock as="span" class="plugin-composer-glow pointer-events-none absolute -inset-px rounded-2xl" aria-hidden="true" />
+    <UiBlock :class="['plugin-composer group relative rounded-xl max-md:rounded-[1.75rem]', streaming ? 'plugin-composer-busy' : '', voice.state.value === PluginChatVoiceState.Recording ? 'plugin-composer-listening' : '']" :style="{ '--voice-level': String(voice.level.value) }">
+      <UiBlock as="span" class="plugin-composer-glow pointer-events-none absolute -inset-px rounded-[inherit]" aria-hidden="true" />
       <UiPromptInput
         ref="input"
         v-model="draft"
@@ -37,6 +37,9 @@
       >
         <template v-if="$slots.top" #top>
           <slot name="top" />
+        </template>
+        <template v-if="$slots.tools" #tools>
+          <slot name="tools" />
         </template>
         <template #hint>
           <UiText :as="UiTextTag.Span" :size="UiTextSize.Xs" :tone="UiTextTone.Subtle" class="hidden truncate sm:block" data-testid="plugin-chat-hint">
@@ -89,7 +92,7 @@
 <script setup lang="ts">
 /**
  * PluginChatComposer. The message box of a plugin chat: what the message will carry above the text (the `top` slot, such
- * as the elements picked on a preview), a growing field, a quiet hint about the keyboard and the send control, which turns
+ * as the elements picked on a preview), a growing field, the chat's own controls (the `tools` slot), a quiet hint about the keyboard and the send control, which turns
  * into Stop while a reply streams. Send and Stop are one button that changes its icon, label and action, so the keyboard
  * focus stays on it when a reply starts.
  *

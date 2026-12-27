@@ -107,6 +107,28 @@ describe('GET /api/portal/auth/sso/callback', () => {
     expect(event.redirectedTo).toBe('/dashboard')
   })
 
+  it('tells the backend about the sign-in once, with the new access token', async () => {
+    backend.respondWith(goodTokens)
+
+    await returnFrom(startAttempt())
+
+    const reported = backend.requests.filter((request) => request.url === '/api/auth/sign-ins')
+    expect(reported).toHaveLength(1)
+    expect(reported[0]?.method).toBe('POST')
+    expect(reported[0]?.headers['authorization']).toBe('Bearer at')
+  })
+
+  it('signs the person in even when the backend cannot record it', async () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined)
+    backend.respondWith((request) => request.url === '/connect/token' ? goodTokens() : { status: 500, body: 'boom' })
+
+    const event = await returnFrom(startAttempt())
+
+    expect(event.written['portal_session']).toBeDefined()
+    expect(event.redirectedTo).toBe('/dashboard')
+    expect(warn).toHaveBeenCalledWith('[sso] the sign-in could not be recorded')
+  })
+
   it('consumes the attempt: it deletes its transaction cookie, and the legacy flow cookies it sees, and nothing else', async () => {
     backend.respondWith(goodTokens)
     const attempt = startAttempt()
@@ -216,8 +238,9 @@ describe('GET /api/portal/auth/sso/callback with attempts started side by side',
 
     expect(secondReturn.redirectedTo).toBe('/pricing')
     expect(secondReturn.written['portal_session']).toBeDefined()
-    expect(backend.requests).toHaveLength(2)
-    const verifiers = backend.requests.map((request) => new URLSearchParams(request.body).get('code_verifier') ?? '')
+    const exchanges = backend.requests.filter((request) => request.url === '/connect/token')
+    expect(exchanges).toHaveLength(2)
+    const verifiers = exchanges.map((request) => new URLSearchParams(request.body).get('code_verifier') ?? '')
     expect(createHash('sha256').update(verifiers[0] ?? '').digest('base64url')).toBe(first.challenge)
     expect(createHash('sha256').update(verifiers[1] ?? '').digest('base64url')).toBe(second.challenge)
   })
@@ -687,7 +710,7 @@ describe('GET /api/portal/auth/sso/callback issuer and ID token checks', () => {
     const event = await returnFrom(startAttempt())
 
     expect(event.written['portal_session']).toBeDefined()
-    expect(backend.requests.map((request) => request.url)).toEqual(['/connect/token'])
+    expect(backend.requests.map((request) => request.url)).toEqual(['/connect/token', '/api/auth/sign-ins'])
   })
 
   it('refuses an ID token that carries the nonce of another attempt', async () => {

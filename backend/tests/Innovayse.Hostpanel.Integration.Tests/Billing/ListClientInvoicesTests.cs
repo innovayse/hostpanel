@@ -1,5 +1,9 @@
 using System.Net;
 using System.Text.Json;
+using Innovayse.Hostpanel.Application.Common.Interfaces;
+using Innovayse.Hostpanel.Domain.Billing;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.DependencyInjection;
 
 namespace Innovayse.Hostpanel.Integration.Tests.Billing;
 
@@ -156,5 +160,36 @@ public sealed class ListClientInvoicesTests(IntegrationTestFactory factory) : IC
 
         response.StatusCode.Should().Be(HttpStatusCode.BadRequest);
         (await PagedListReads.RefusedFieldsAsync(response)).Should().Contain(field);
+    }
+
+    /// <summary>
+    /// An invoice awaiting a bank transfer shows it as its method in the list, the search by method finds it, and the
+    /// detail keeps the recorded method apart so an edit never stores the shown one.
+    /// </summary>
+    /// <returns>A task that completes when the test has run.</returns>
+    [Fact]
+    public async Task ListByClientShowsAnAwaitedBankTransferAsTheMethodAsync()
+    {
+        var admin = await BillingTestSeeds.AdminClientAsync(factory);
+        var clientId = await BillingTestSeeds.SeedClientAsync(factory);
+        var invoiceId = await BillingTestSeeds.CreateInvoiceAsync(admin, clientId, 7m);
+        using (var scope = factory.Services.CreateScope())
+        {
+            var context = scope.ServiceProvider.GetRequiredService<IHostpanelDbContext>();
+            var invoice = await context.Invoices.Include(i => i.Items).Include(i => i.Transactions).SingleAsync(i => i.Id == invoiceId);
+            invoice.RequestBankTransfer(TestMoments.Seeded);
+            await context.SaveChangesAsync(CancellationToken.None);
+        }
+
+        var page = await PagedListReads.PageAsync(admin, $"/api/billing/client/{clientId}?page=1&pageSize=100&search=bank");
+        var response = await admin.GetAsync($"/api/billing/{invoiceId}");
+
+        PagedListReads.IdsOf(page).Should().Equal(invoiceId);
+        using var list = JsonDocument.Parse(await admin.GetStringAsync($"/api/billing/client/{clientId}?page=1&pageSize=100"));
+        list.RootElement.GetProperty("items")[0].GetProperty("paymentMethod").GetString().Should().Be(PaymentMethodNames.BankTransfer);
+        using var detail = JsonDocument.Parse(await response.Content.ReadAsStringAsync());
+        var payment = detail.RootElement.GetProperty("payment");
+        payment.GetProperty("method").GetString().Should().Be(PaymentMethodNames.BankTransfer);
+        payment.GetProperty("recordedMethod").ValueKind.Should().Be(JsonValueKind.Null);
     }
 }

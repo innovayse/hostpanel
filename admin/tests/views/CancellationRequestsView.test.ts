@@ -105,6 +105,17 @@ describe('CancellationRequestsView', () => {
     expect(mock.mock.calls.some(([, init]) => (init as RequestInit | undefined)?.method === 'DELETE')).toBe(true)
   })
 
+  it('offers to delete the record of a request that is no longer open, not to withdraw it again', async () => {
+    stubRoutes({ 'GET /api/admin/cancellation-requests': () => json({ items: [{ ...request, status: 'Withdrawn' }], totalCount: 1 }) })
+    const wrapper = await mountRoutedSettled(CancellationRequestsView, '/clients/cancellations')
+
+    await wrapper.get('[data-testid="cancellations-delete-5"]').trigger('click')
+
+    const dialog = wrapper.get('[data-testid="cancellations-delete-dialog"]').text()
+    expect(dialog).toContain('Delete record')
+    expect(dialog).not.toContain('Withdraw cancellation')
+  })
+
   it('shows the empty state and the refusal sentence', async () => {
     stubRoutes({ 'GET /api/admin/cancellation-requests': () => json({ items: [], totalCount: 0 }) })
     const empty = await mountRoutedSettled(CancellationRequestsView, '/clients/cancellations')

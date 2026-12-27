@@ -21,6 +21,8 @@
     "close": "Close",
     "loading": "Loading",
     "showPassword": "Show password",
+    "decrease": "Decrease",
+    "increase": "Increase",
     "hidePassword": "Hide password",
     "clearSearch": "Clear search",
     "searchButton": "Search",

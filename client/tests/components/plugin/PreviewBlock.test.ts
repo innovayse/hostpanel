@@ -127,6 +127,7 @@ describe('PluginPreviewBlock', () => {
     expect(wrapper.get('iframe').attributes('src')).toBe(`${ORIGIN}/live`)
     expect(wrapper.get('iframe').attributes('title')).toBe('Live')
 
+    await wrapper.get('[data-testid="plugin-preview-size"]').trigger('click')
     await wrapper.get('[data-testid="plugin-preview-size-phone"]').trigger('click')
     expect(wrapper.get('[data-testid="plugin-preview-viewport"]').classes()).toContain('max-w-[375px]')
   })

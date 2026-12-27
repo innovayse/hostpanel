@@ -655,6 +655,9 @@
   <data name="ClientStatusInvalid" xml:space="preserve">
     <value>Կարգավիճակը պետք է լինի հետևյալներից մեկը՝ Active, Inactive, Suspended, Closed։</value>
   </data>
+  <data name="ClientInvitationIdInvalid" xml:space="preserve">
+    <value>Հրավերի նույնացուցիչը պետք է լինի դրական թիվ։</value>
+  </data>
   <data name="ClientInviteEmailInvalid" xml:space="preserve">
     <value>Անհրաժեշտ է վավեր էլփոստի հասցե։</value>
   </data>

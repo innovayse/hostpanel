@@ -7,6 +7,32 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.17.0] - 2026-12-28
+
+Upgrade notes: one database migration, applied by the API on startup, and no new setting. `AddSignOnRecordsAndServiceReadyTemplate` adds the table of sign-ins over single sign-on and replaces the text of the "Your Service is Ready" email where it is still the shipped one; a text you changed stays as it is.
+
+### Added
+
+- The preview of a plugin page has a full screen button that takes its bar along, so the source and the screen size can be switched there. It is offered where the browser can do it.
+- An invitation that was not accepted yet is listed on the users page of the client area and on the client's page in the admin panel, and can be sent again or cancelled (#1692).
+- The default "Your Service is Ready" email names the product, the domain, the username, the panel address, the server address and the name servers when they are known, with a link to the service. The template has the new placeholders `service.product_name`, `service.url`, `service.panel_url`, `service.server_ip` and `service.nameservers` (#1689).
+- With single sign-on the panel records when a person signs in to it, so "Last login" is filled from the next sign-in on. A person without a record reads as "Unknown" instead of "Never" (#1693).
+- A `number` field of a plugin form can have a `min` and a `max`, in the client area and in the admin panel. A malformed range is refused when the plugin is installed.
+
+### Changed
+
+- A plugin page with the workspace layout uses its space better: the header keeps the primary action and moves two or more others behind one "..." button, the tabs stay on one line with their actions in a menu, the suggestions of a chat open from a button in the text field, the screen sizes of a preview are one menu, and the page fits a phone and a tablet without overlapping bars. Nothing changes in the view document of a plugin.
+
+### Fixed
+
+- A number field in the client area has the theme's own minus and plus buttons instead of the browser's white arrows, steps inside its range, takes no typed minus sign where none makes sense, and no longer changes while the page is scrolled over it. An empty field of a plugin form always shows a hint, long choices of a list are cut on one line, and the date fields fit a narrow phone.
+- Switching tabs on a plugin workspace page no longer squeezes tables and forms or shows two scrollbars: the open tab scrolls on its own.
+- A service that has ended shows when it ended, and one that ends with its period shows when it will, instead of a next due date and a renewal. The dashboard no longer names such a service as the next renewal, and staff are asked about deleting the record, not the request, once a cancellation request is closed (#1717, #1746).
+- An answered ticket is counted as "Answered" only, no longer as "Open" too (#1695).
+- A checkbox and a radio button are one native control each, so a screen reader announces them once (#1690).
+- The service page in the admin panel shows the number of the order the service came from, and links to it, instead of the service's own id (#1694).
+- An invoice paid or awaiting payment by bank transfer shows its payment method on the page, in the lists, in the PDF and in the reports (#1696).
+
 ## [0.16.4] - 2026-12-27
 
 Upgrade notes: no database migration and no new setting.

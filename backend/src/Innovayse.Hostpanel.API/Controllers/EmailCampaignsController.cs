@@ -183,7 +183,8 @@ public sealed class EmailCampaignsController : BaseApiController
     /// <returns>
     /// 204 on success; 400 with <c>VALIDATION_ERROR</c> when a field is refused, <c>CAMPAIGN_NO_SEGMENT</c> when the campaign reaches
     /// nobody, or <c>CAMPAIGN_SCHEDULE_IN_PAST</c> when the moment is not in the future; 401 without a session; 403 for a caller who is not
-    /// an administrator; 404 with <c>CAMPAIGN_NOT_FOUND</c>; 409 with <c>CAMPAIGN_NOT_DRAFT</c> when the campaign has already been scheduled or sent;
+    /// an administrator; 404 with <c>CAMPAIGN_NOT_FOUND</c>; 409 with <c>CAMPAIGN_NOT_DRAFT</c> when the campaign has already been scheduled or sent, or
+    /// <c>CAMPAIGN_SIGN_IN_UNAVAILABLE</c> when it filters on the last sign-in and a sign-on provider owns the accounts;
     /// 429 when the rate limit is hit.
     /// </returns>
     [HttpPost("{id:int}/schedule")]

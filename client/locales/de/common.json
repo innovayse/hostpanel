@@ -21,6 +21,8 @@
     "close": "Schließen",
     "loading": "Wird geladen",
     "showPassword": "Passwort anzeigen",
+    "decrease": "Verringern",
+    "increase": "Erhöhen",
     "hidePassword": "Passwort verbergen",
     "clearSearch": "Suche zurücksetzen",
     "searchButton": "Suchen",

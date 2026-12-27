@@ -1363,6 +1363,10 @@ const routeManagement = (method, path, body, res) => {
     send(res, 200, team)
     return true
   }
+  if (isGet && path === '/api/me/users/invitations') {
+    send(res, 200, [])
+    return true
+  }
   if (method === 'POST' && path === '/api/me/users/invite') {
     send(res, 204)
     return true

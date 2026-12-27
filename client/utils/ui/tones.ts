@@ -13,6 +13,9 @@ import { UiAlertVariant, UiSize, UiTone } from './enums'
 /** Focus ring used by every focusable kit control: drawn on the control's own edge (no offset gap, so it never grows a box around a small icon button), and `focus-visible` so a mouse click or a programmatic focus draws nothing. */
 export const FOCUS_RING = 'focus:outline-none focus-visible:ring-2 focus-visible:ring-rd-accent/40'
 
+/** {@link FOCUS_RING} for a decoration drawn beside a visually hidden native control: it follows the focus of the preceding `peer`. */
+export const PEER_FOCUS_RING = 'peer-focus-visible:ring-2 peer-focus-visible:ring-rd-accent/40'
+
 /** Trigger of a header picker (language, currency): a tinted brand outline with a brand-tint hover, drawn from theme tokens in light and dark. */
 export const PICKER_TRIGGER = 'border border-rd-line bg-rd-surface text-rd-text hover:border-rd-accent-edge hover:bg-rd-accent-soft transition duration-200'
 

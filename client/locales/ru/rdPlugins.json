@@ -1,5 +1,8 @@
 {
   "rdPlugins": {
+    "previewFullscreen": "На весь экран",
+    "previewFullscreenExit": "Выйти из полноэкранного режима",
+    "chatIdeas": "Идеи",
     "chatThinking": "Работаю над этим…",
     "previewTablet": "Планшет",
     "previewEmptyHint": "Как только сайт будет собран, он появится здесь.",

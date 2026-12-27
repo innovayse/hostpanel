@@ -281,6 +281,36 @@ public sealed class Invoice : BaseEntity, IAggregateRoot
     public bool IsBankTransferPending => Status == InvoiceStatus.PaymentPending && BankTransferRequestedAt is not null;
 
     /// <summary>
+    /// Gets the payment method to show for the invoice: <see cref="PaymentMethodNames.BankTransfer"/> while a transfer is
+    /// awaited (<see cref="IsBankTransferPending"/>), otherwise the recorded <see cref="PaymentMethod"/>. Derived, never
+    /// stored, so a rejected or lapsed transfer leaves no method behind.
+    /// </summary>
+    public string? DisplayedPaymentMethod => DisplayedPaymentMethodOf(Status, BankTransferRequestedAt, PaymentMethod);
+
+    /// <summary>
+    /// Gets the filter form of <see cref="DisplayedPaymentMethod"/> for queries, so a search finds an invoice by the method
+    /// its row shows.
+    /// </summary>
+    public static Expression<Func<Invoice, string?>> DisplayedPaymentMethodSelector =>
+        i => i.Status == InvoiceStatus.PaymentPending && i.BankTransferRequestedAt != null
+            ? PaymentMethodNames.BankTransfer
+            : i.PaymentMethod;
+
+    /// <summary>
+    /// Works out <see cref="DisplayedPaymentMethod"/> from the stored columns, for a list read that selects them without
+    /// loading the invoice.
+    /// </summary>
+    /// <param name="status">The invoice status.</param>
+    /// <param name="bankTransferRequestedAt">When the client chose a bank transfer, or <see langword="null"/>.</param>
+    /// <param name="recordedMethod">The recorded payment method, or <see langword="null"/>.</param>
+    /// <returns>The method to show, or <see langword="null"/> when there is none.</returns>
+    public static string? DisplayedPaymentMethodOf(
+        InvoiceStatus status, DateTimeOffset? bankTransferRequestedAt, string? recordedMethod) =>
+        status == InvoiceStatus.PaymentPending && bankTransferRequestedAt is not null
+            ? PaymentMethodNames.BankTransfer
+            : recordedMethod;
+
+    /// <summary>
     /// Whether the latest hosted-gateway session was started less than <see cref="GatewaySessionWindow"/> ago, so the payer
     /// may still be paying through it.
     /// </summary>
@@ -1221,6 +1251,10 @@ public sealed class Invoice : BaseEntity, IAggregateRoot
 
         // Back to open first: Settle takes money only from an open invoice, and the wait ends with this call either way.
         ReturnFromBankTransfer(paidAt);
+
+        // The confirmed transfer is how the invoice was paid, whatever method it recorded before: the wait already showed it.
+        PaymentMethod = PaymentMethodNames.BankTransfer;
+
         var ledgerRow = Settle(PaymentMethodNames.BankTransfer, BankTransferReference, paidAt, TransactionSource.Manual);
         AddDomainEvent(new BankTransferConfirmedEvent(Id, ClientId, BankTransferReference) { OccurredAt = paidAt });
         return ledgerRow;

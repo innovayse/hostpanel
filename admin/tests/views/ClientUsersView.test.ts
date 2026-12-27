@@ -55,6 +55,7 @@ describe('ClientUsersView', () => {
   it('removes a user only after the confirmation and reports it', async () => {
     const mock = stubRoutes({
       'DELETE /api/clients/7/users/u2': () => new Response(null, { status: 204 }),
+      'GET /api/clients/7/users/invitations': () => json([]),
       'GET /api/clients/7/users': () => json([member]),
     })
     const wrapper = await mountUsers()
@@ -71,6 +72,7 @@ describe('ClientUsersView', () => {
   it('shows the API sentence when the removal is refused and keeps the list', async () => {
     stubRoutes({
       'DELETE /api/clients/7/users/u2': () => problem('The user has open tickets.', 409),
+      'GET /api/clients/7/users/invitations': () => json([]),
       'GET /api/clients/7/users': () => json([member]),
     })
     const wrapper = await mountUsers()
@@ -85,7 +87,7 @@ describe('ClientUsersView', () => {
   })
 
   it('keeps the user when the confirmation is cancelled', async () => {
-    const mock = stubRoutes({ 'GET /api/clients/7/users': () => json([member]) })
+    const mock = stubRoutes({ 'GET /api/clients/7/users/invitations': () => json([]), 'GET /api/clients/7/users': () => json([member]) })
     const wrapper = await mountUsers()
 
     await wrapper.get('[data-testid="client-users-actions-u2"]').trigger('click')
@@ -98,7 +100,7 @@ describe('ClientUsersView', () => {
 
   it('reloads the list from the Retry of a refused load', async () => {
     let refused = true
-    stubRoutes({ 'GET /api/clients/7/users': () => (refused ? problem('Users are unavailable.', 503) : json([member])) })
+    stubRoutes({ 'GET /api/clients/7/users/invitations': () => json([]), 'GET /api/clients/7/users': () => (refused ? problem('Users are unavailable.', 503) : json([member])) })
     const wrapper = await mountUsers()
 
     expect(wrapper.get('[data-testid="client-users-load-error"]').text()).toBe('Users are unavailable.')
@@ -112,7 +114,7 @@ describe('ClientUsersView', () => {
   })
 
   it('answers a client without users with an empty state in the table', async () => {
-    stubRoutes({ 'GET /api/clients/7/users': () => json([]) })
+    stubRoutes({ 'GET /api/clients/7/users/invitations': () => json([]), 'GET /api/clients/7/users': () => json([]) })
     const wrapper = await mountUsers()
 
     expect(wrapper.get('[data-testid="client-users-table"]').text()).toContain('No users linked to this client')

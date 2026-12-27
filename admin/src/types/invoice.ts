@@ -75,8 +75,10 @@ export interface InvoiceAmounts {
 
 /** How one invoice is, or is to be, paid. */
 export interface InvoicePayment {
-  /** Payment method label, null when none is set. */
+  /** Payment method to show (bank transfer while one is awaited), null when none is set. */
   method: string | null
+  /** The method stored on the invoice, null when none is; an editing form starts from this one. */
+  recordedMethod: string | null
   /** Gateway transaction reference, null while unpaid. */
   gatewayTransactionId: string | null
 }

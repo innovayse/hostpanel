@@ -44,6 +44,7 @@
       :frame-origins="store.page.frameOrigins"
       :class="['plugin-page-view', workspace ? 'flex-1 md:min-h-0' : '']"
       :values="store.pageValues"
+      :workspace="workspace"
     />
   </UiStack>
 </template>

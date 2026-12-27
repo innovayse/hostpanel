@@ -1,5 +1,5 @@
 <template>
-  <div class="w-full">
+  <div class="w-full min-w-0">
     <label v-if="label" :for="inputId" class="block text-sm font-medium text-rd-text mb-2">
       {{ label }}
       <span v-if="required" class="text-rd-accent">*</span>

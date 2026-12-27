@@ -7,6 +7,7 @@
  */
 
 import { buildQuery, useApi } from '@/composables/useApi'
+import type { ClientInvitationItem } from '@/types/clientinvitation'
 import type { ClientUserItem, UserSearchHit } from '@/types/clientuser'
 import type { PaginatedList } from '@/types/paginatedlist'
 import { ApiPath } from '@/lib/apiPaths'
@@ -61,6 +62,35 @@ export const useClientUsersApi = () => {
     request<void>(`${ApiPath.Clients}/${clientId}/users/invite`, { method: HttpMethod.Post, body: JSON.stringify(payload) })
 
   /**
+   * Lists the invitations to the client that nobody has accepted yet.
+   *
+   * @param clientId - The client id.
+   * @returns The pending invitations.
+   */
+  const listInvitations = (clientId: string): Promise<ClientInvitationItem[]> =>
+    request<ClientInvitationItem[]>(`${ApiPath.Clients}/${clientId}/users/invitations`)
+
+  /**
+   * Mails an invitation again with a new link.
+   *
+   * @param clientId - The client id.
+   * @param invitationId - The invitation id.
+   * @returns Nothing.
+   */
+  const resendInvitation = (clientId: string, invitationId: number): Promise<void> =>
+    request<void>(`${ApiPath.Clients}/${clientId}/users/invitations/${invitationId}/resend`, { method: HttpMethod.Post })
+
+  /**
+   * Withdraws an invitation.
+   *
+   * @param clientId - The client id.
+   * @param invitationId - The invitation id.
+   * @returns Nothing.
+   */
+  const cancelInvitation = (clientId: string, invitationId: number): Promise<void> =>
+    request<void>(`${ApiPath.Clients}/${clientId}/users/invitations/${invitationId}`, { method: HttpMethod.Delete })
+
+  /**
    * Replaces a non-owner user permissions.
    *
    * @param clientId - The client id.
@@ -94,5 +124,5 @@ export const useClientUsersApi = () => {
   const remove = (clientId: string, userId: string): Promise<void> =>
     request<void>(`${ApiPath.Clients}/${clientId}/users/${userId}`, { method: HttpMethod.Delete })
 
-  return { list, search, add, invite, updatePermissions, makeOwner, remove }
+  return { list, search, add, invite, listInvitations, resendInvitation, cancelInvitation, updatePermissions, makeOwner, remove }
 }

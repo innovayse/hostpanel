@@ -1,7 +1,21 @@
 <template>
-  <UiStack gap="xs" align="start" data-testid="plugin-action">
+  <UiStack gap="xs" :align="inMenu ? 'stretch' : 'start'" data-testid="plugin-action">
+    <UiButton
+      v-if="inMenu"
+      variant="ghost"
+      size="sm"
+      role="menuitem"
+      full-width
+      :loading="running"
+      :disabled="running || body === null"
+      :class="['!justify-start !whitespace-normal !text-left', block.style === PluginBlockTone.Danger ? '!text-rd-bad' : '']"
+      data-testid="plugin-action-button"
+      @click="start"
+    >
+      {{ label }}
+    </UiButton>
     <UiBrandButton
-      v-if="emphasized"
+      v-else-if="emphasized"
       :loading="running"
       :disabled="body === null"
       class="plugin-action-brand"
@@ -62,11 +76,14 @@
  * An `openUrlFrom` opens a blank tab in the click itself, reads that field of the reply, and sends the tab to it when it
  * passes the plugin's allowed origins; a failed call or a refused address closes the tab and shows an error.
  *
+ * Inside a PluginActionMenu the action is a row of the menu, which it tells that it is there and whether its call runs.
+ *
  * The button keeps its own width: a column of blocks does not stretch it across the page.
  *
  * The button lifts under the pointer; the brand button carries a soft brand glow. The answered sentence fades in under
  * it. Motion is off for readers who ask for less.
  */
+import { usePluginActionMenuItem } from '~/composables/usePluginActionMenu'
 import { usePluginRepeatedCall } from '~/composables/usePluginRepeatedCall'
 import { usePluginActionMessageOutlet, usePluginFollowUp, usePluginSource, usePluginView } from '~/composables/usePluginView'
 import type { PluginActionBlock, PluginActionBodyValue, PluginSource } from '~/types/pluginblock'
@@ -100,6 +117,8 @@ const outlet = usePluginActionMessageOutlet()
 const confirming = ref(false)
 /** True while the call runs. */
 const running = ref(false)
+/** Whether the action is a row of a menu. */
+const inMenu = usePluginActionMenuItem(running)
 /** The sentence shown under the button; empty when there is none. */
 const message = ref('')
 /** Whether the last call failed. */

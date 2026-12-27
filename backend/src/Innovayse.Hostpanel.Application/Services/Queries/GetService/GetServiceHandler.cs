@@ -3,6 +3,8 @@ using Innovayse.Hostpanel.Application.Admin.Servers.Queries.GetServerBriefs;
 using Innovayse.Hostpanel.Application.Clients.Extensions;
 using Innovayse.Hostpanel.Application.Common.Errors;
 using Innovayse.Hostpanel.Application.Common.Interfaces;
+using Innovayse.Hostpanel.Application.Orders.Common;
+using Innovayse.Hostpanel.Application.Orders.Queries.GetOrderReferenceByLine;
 using Innovayse.Hostpanel.Application.Products.Extensions;
 using Innovayse.Hostpanel.Application.Services.Common;
 using Innovayse.Hostpanel.Shared.Models;
@@ -17,7 +19,7 @@ public sealed class GetServiceHandler
     /// <summary>The module's data context.</summary>
     private readonly IHostpanelDbContext _context;
 
-    /// <summary>The bus the product, client and server queries are dispatched through.</summary>
+    /// <summary>The bus the product, client, server and order queries are dispatched through.</summary>
     private readonly IMessageBus _bus;
 
     /// <summary>Tells the moment a trial's days left are counted from.</summary>
@@ -28,7 +30,7 @@ public sealed class GetServiceHandler
 
     /// <summary>Initializes the handler.</summary>
     /// <param name="context">The module's data context.</param>
-    /// <param name="bus">The bus the product, client and server queries are dispatched through.</param>
+    /// <param name="bus">The bus the product, client, server and order queries are dispatched through.</param>
     /// <param name="clock">Tells the moment a trial's days left are counted from.</param>
     /// <param name="panelPlugins">Names the panel plugin that serves the server's module.</param>
     public GetServiceHandler(IHostpanelDbContext context, IMessageBus bus, IClock clock, IServerPanelPluginReader panelPlugins)
@@ -41,7 +43,7 @@ public sealed class GetServiceHandler
 
     /// <summary>
     /// Handles the query by loading the service and resolving the product name, client name, and
-    /// server name.
+    /// server name, and the order that created it.
     /// </summary>
     /// <param name="qry">The service to read.</param>
     /// <param name="ct">Cancellation token.</param>
@@ -68,6 +70,14 @@ public sealed class GetServiceHandler
             var servers = await _bus.InvokeAsync<Result<IReadOnlyList<ServerBriefDto>>>(
                 new GetServerBriefsQuery([serverId]), ct);
             server = servers.Value?.FirstOrDefault();
+        }
+
+        // The service remembers only the order line it was created for; one added by hand has none, and so no order.
+        OrderReferenceDto? order = null;
+        if (svc.OrderItemId is { } orderItemId)
+        {
+            var reference = await _bus.InvokeAsync<Result<OrderReferenceDto>>(new GetOrderReferenceByLineQuery(orderItemId), ct);
+            order = reference.IsSuccess ? reference.Value : null;
         }
 
         var assignedServer = server is null ? null : new ServiceServerDto(server.Name, server.Hostname, server.IpAddress, _panelPlugins.Find(server.Module));
@@ -107,7 +117,9 @@ public sealed class GetServiceHandler
             svc.TrialEndsAt,
             svc.TrialDaysLeft(_clock.UtcNow),
             svc.LocationId,
-            svc.LicenceBinding);
+            svc.LicenceBinding,
+            order?.OrderId,
+            order?.OrderNumber);
 
         return Result<ServiceDetailDto>.Success(dto);
     }

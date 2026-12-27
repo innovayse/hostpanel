@@ -2229,6 +2229,7 @@ namespace Innovayse.Hostpanel.Infrastructure.Migrations
                     NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
 
                     b.Property<DateTimeOffset?>("AcceptedAt")
+                        .IsConcurrencyToken()
                         .HasColumnType("timestamp with time zone");
 
                     b.Property<int>("ClientId")
@@ -3527,7 +3528,7 @@ namespace Innovayse.Hostpanel.Infrastructure.Migrations
                         new
                         {
                             Id = 4,
-                            Body = "<p>Your hosting service has been provisioned.</p>",
+                            Body = "<p>Your service <strong>{{ service.product_name }}</strong> is ready.</p><ul>{% if service.domain %}<li>Domain: {{ service.domain }}</li>{% endif %}{% if service.username %}<li>Username: {{ service.username }}</li>{% endif %}{% if service.panel_url %}<li>Control panel: <a href=\"{{ service.panel_url }}\">{{ service.panel_url }}</a></li>{% endif %}{% if service.server_ip %}<li>Server IP address: {{ service.server_ip }}</li>{% endif %}{% if service.nameservers %}<li>Nameservers: {{ service.nameservers }}</li>{% endif %}</ul><p>For your security, the password is not sent by email. Sign in from your service page: <a href=\"{{ service.url }}\">{{ service.url }}</a></p>",
                             Description = "Sent when service provisioned",
                             IsActive = true,
                             Language = "en",
@@ -6678,6 +6679,20 @@ namespace Innovayse.Hostpanel.Infrastructure.Migrations
                     b.HasIndex("Subject");
 
                     b.ToTable("OidcSessions");
+                });
+
+            modelBuilder.Entity("Innovayse.Hostpanel.Infrastructure.Auth.SignOnRecord", b =>
+                {
+                    b.Property<string>("Subject")
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)");
+
+                    b.Property<DateTimeOffset>("LastSignedInAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.HasKey("Subject");
+
+                    b.ToTable("SignOnRecords");
                 });
 
             modelBuilder.Entity("Microsoft.AspNetCore.DataProtection.EntityFrameworkCore.DataProtectionKey", b =>

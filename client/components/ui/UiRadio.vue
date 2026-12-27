@@ -1,40 +1,38 @@
 <template>
   <div class="flex min-h-11 items-center gap-3 sm:min-h-0" :class="disabled ? 'opacity-60' : ''">
-    <!-- Hidden native input for form compatibility -->
-    <input
-      :id="inputId"
-      type="radio"
-      :name="name"
-      :value="value"
-      :checked="selected"
-      :disabled="disabled"
-      :data-testid="testid ? `${testid}-input` : undefined"
-      class="sr-only"
-      @change="emit('update:modelValue', value)"
-    >
-
-    <!-- Custom radio circle -->
-    <button
-      type="button"
-      role="radio"
-      :aria-checked="selected"
-      :disabled="disabled"
-      :data-testid="testid"
-      class="ui-radio relative before:absolute before:-inset-3 flex-shrink-0 w-5 h-5 rounded-full border-2 transition-all duration-150 ease-[var(--rd-ease)] flex items-center justify-center"
-      :class="[
-        FOCUS_RING,
-        selected
-          ? 'ui-radio-on border-rd-accent bg-rd-accent-soft'
-          : 'bg-rd-surface-2 border-rd-line-strong hover:border-rd-accent-edge',
-        disabled ? 'cursor-not-allowed' : 'cursor-pointer',
-      ]"
-      @click="choose"
-    >
+    <!-- The wrapper is positioned so the visually hidden input sits on its circle: focusing it scrolls to the right place. -->
+    <span class="relative flex flex-shrink-0">
+      <input
+        :id="inputId"
+        type="radio"
+        :name="name"
+        :value="value"
+        :checked="selected"
+        :disabled="disabled"
+        :data-testid="testid ? `${testid}-input` : undefined"
+        class="peer sr-only"
+        @change="emit('update:modelValue', value)"
+      >
+      <!-- Decoration only: the native input above is the one control. A pointer click here chooses the option. -->
       <span
-        v-if="selected"
-        class="ui-radio-dot w-2.5 h-2.5 rounded-full bg-rd-accent"
-      />
-    </button>
+        aria-hidden="true"
+        :data-testid="testid"
+        class="ui-radio relative before:absolute before:-inset-3 w-5 h-5 rounded-full border-2 transition-all duration-150 ease-[var(--rd-ease)] flex items-center justify-center"
+        :class="[
+          PEER_FOCUS_RING,
+          selected
+            ? 'ui-radio-on border-rd-accent bg-rd-accent-soft'
+            : 'bg-rd-surface-2 border-rd-line-strong hover:border-rd-accent-edge',
+          disabled ? 'cursor-not-allowed' : 'cursor-pointer',
+        ]"
+        @click="choose"
+      >
+        <span
+          v-if="selected"
+          class="ui-radio-dot w-2.5 h-2.5 rounded-full bg-rd-accent"
+        />
+      </span>
+    </span>
 
     <label
       v-if="label || $slots.default"
@@ -54,10 +52,11 @@
 /**
  * UiRadio: a themed radio option; group several with the same `name` and one v-model.
  *
- * A hidden native radio keeps form semantics; the visible circle is a `role="radio"` button.
+ * The visually hidden native radio is the only control, so a group is one Tab stop moved through with
+ * the arrow keys. The circle drawn beside it is `aria-hidden` decoration.
  */
 import { computed, useId } from 'vue'
-import { FOCUS_RING } from '~/utils/ui/tones'
+import { PEER_FOCUS_RING } from '~/utils/ui/tones'
 
 /** Props of UiRadio. */
 interface Props {
@@ -75,7 +74,7 @@ interface Props {
   modelValue?: string | number | boolean
   /** Disables the option. */
   disabled?: boolean
-  /** `data-testid` of the visible circle. */
+  /** `data-testid` of the visible circle; the native input gets it suffixed with `-input`. */
   testid?: string
 }
 

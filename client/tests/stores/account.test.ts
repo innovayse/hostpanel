@@ -10,7 +10,7 @@
 
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { createPinia, setActivePinia } from 'pinia'
-import { AccountEndpoint, contactPath, userPath } from '../helpers/accountPaths'
+import { AccountEndpoint, contactPath, invitationPath, userPath } from '../helpers/accountPaths'
 import { BillingEndpoint } from '../helpers/billingPaths'
 import { makeContactInput } from '../helpers/accountContact'
 import { makeClientUser } from '../helpers/clientUser'
@@ -148,6 +148,22 @@ describe('useAccountStore team members', () => {
     expect(methodsTo(userPath('7'))).toEqual([HttpMethod.Delete])
     expect(store.inviteError).toBe('Refused.')
     expect(store.removingUserId).toBeNull()
+  })
+})
+
+describe('useAccountStore invitations', () => {
+  it('resends and cancels, and after a refusal keeps its sentence beside a list read again', async () => {
+    table[writeOf(`${invitationPath(4)}/resend`)] = { body: {} }
+    table[writeOf(invitationPath(4), HttpMethod.Delete)] = REFUSED
+    table[readOf(AccountEndpoint.Invitations)] = { body: [] }
+    const store = useAccountStore()
+    store.invitations = [{ id: 4, email: 'a@b.c', firstName: 'A', lastName: 'B', permissions: 1, createdAt: '2026-01-01T00:00:00Z', expiresAt: '2026-01-08T00:00:00Z', isExpired: false }]
+
+    expect(await store.resendInvitation(4)).toBe(ActionOutcome.Succeeded)
+    expect(await store.cancelInvitation(4)).toBe(ActionOutcome.Failed)
+    expect(store.invitationError).toBe('Refused.')
+    expect(store.invitations).toEqual([])
+    expect(store.busyInvitationId).toBeNull()
   })
 })
 
@@ -317,7 +333,8 @@ describe('useAccountStore sign-in address', () => {
 describe('useAccountStore reads', () => {
   it.each([
     ['loadUsers', AccountEndpoint.Users, 'users', 'usersLoading'],
-    ['loadContacts', AccountEndpoint.Contacts, 'contacts', 'contactsLoading']
+    ['loadContacts', AccountEndpoint.Contacts, 'contacts', 'contactsLoading'],
+    ['loadInvitations', AccountEndpoint.Invitations, 'invitations', 'invitationsLoading']
   ] as const)('%s keeps the list, and empties it when the read fails', async (action, path, state, flag) => {
     table[readOf(path)] = { body: [{ id: '1' }] }
     const store = useAccountStore()
@@ -377,6 +394,7 @@ describe('useAccountStore reads without the permission', () => {
     ['loadUsers', 'users'],
     ['loadContacts', 'contacts'],
     ['loadEmails', 'emails'],
+    ['loadInvitations', 'invitations'],
   ] as const)('%s sends no request and leaves the list empty', async (action, list) => {
     useClientStore().user = makeClientUser({ permissions: Permission.None })
     useClientStore().userLoaded = true

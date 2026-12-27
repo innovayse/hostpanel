@@ -32,6 +32,7 @@
       "sslUntil": "Valid until {date}",
       "sslNone": "No certificate found for the domain",
       "renewal": "Next renewal",
+      "endedHint": "The service has ended and will not renew.",
       "days": "days",
       "renewsOn": "Renews on {date}",
       "noRenewal": "No renewal date yet"

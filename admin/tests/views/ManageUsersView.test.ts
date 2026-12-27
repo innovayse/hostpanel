@@ -75,6 +75,18 @@ describe('ManageUsersView', () => {
     expect(wrapper.find('[data-testid="users-password-u1"]').exists()).toBe(true)
   })
 
+  it('says the last sign-in is unknown, not never, when the sign-on service owns the accounts', async () => {
+    stubRoutes({ 'GET /api/admin/users': () => json({ items: [user], totalCount: 1 }) })
+    const wrapper = await mountUsers()
+
+    useAuthStore().mode = AuthMode.Sso
+    await flushPromises()
+
+    const row = wrapper.get('[data-testid="users-row-u1"]')
+    expect(row.text()).toContain('Unknown')
+    expect(row.text()).not.toContain('Never')
+  })
+
   it('writes the last sign-in with the shared medium date and time of the app language', async () => {
     const lastLoginAt = '2026-03-07T09:30:00Z'
     stubRoutes({ 'GET /api/admin/users': () => json({ items: [{ ...user, lastLoginAt }], totalCount: 1 }) })

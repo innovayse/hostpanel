@@ -100,6 +100,27 @@ describe('tickets list page', () => {
     expect(wrapper.findAll('[data-testid^="ticket-row-"]').map((row) => row.attributes('data-testid'))).toEqual(['ticket-row-2'])
   })
 
+  it('counts an answered ticket as answered only, not as waiting for staff', async () => {
+    table[`GET ${PATHS.tickets}`] = { body: [ticket(1, TicketStatus.AwaitingReply)] }
+
+    const wrapper = await mountTickets()
+
+    expect(wrapper.find('[data-testid="tickets-metric-open-value"]').text()).toBe('0')
+    expect(wrapper.find('[data-testid="tickets-metric-open"]').text()).not.toContain('rdPages.tickets.openHint')
+    expect(wrapper.find('[data-testid="tickets-metric-answered-value"]').text()).toBe('1')
+    expect(wrapper.find('[data-testid="tickets-metric-closed-value"]').text()).toBe('0')
+  })
+
+  it('counts a ticket waiting for staff as open and keeps the closed figure', async () => {
+    table[`GET ${PATHS.tickets}`] = { body: [ticket(1, TicketStatus.Open), ticket(2, TicketStatus.Closed), ticket(3, TicketStatus.AwaitingReply)] }
+
+    const wrapper = await mountTickets()
+
+    expect(wrapper.find('[data-testid="tickets-metric-open-value"]').text()).toBe('1')
+    expect(wrapper.find('[data-testid="tickets-metric-open"]').text()).toContain('rdPages.tickets.openHint')
+    expect(wrapper.find('[data-testid="tickets-metric-closed-value"]').text()).toBe('1')
+  })
+
   it('shows the empty state with a way to open a ticket', async () => {
     table[`GET ${PATHS.tickets}`] = { body: [] }
 

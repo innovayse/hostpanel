@@ -79,6 +79,7 @@ import { formatDate } from '~/utils/formatDate'
 import { serviceAwaitsSetup } from '~/utils/serviceSetup'
 import { hasUsageLimit, usagePercent } from '~/utils/serviceUsage'
 import { UiTextTag, UiTone } from '~/utils/ui/enums'
+import { serviceRenewal } from '~/utils/serviceRenewal'
 import { FOCUS_RING, ICON_TONE_CLASSES } from '~/utils/ui/tones'
 
 /** Props of ClientDashboardServiceTile. */
@@ -176,8 +177,11 @@ const meters = computed<UsageMeter[]>(() => {
   }))
 })
 
-/** The renewal line, or the em dash of an unknown date. */
-const renewal = computed(() => t('rdShell.dashboard.renews', { date: formatDate(props.service.nextRenewalAt) }))
+/** When the service renews, ends or ended, or the em dash of an unknown date. */
+const renewal = computed(() => {
+  const { kind, date } = serviceRenewal(props.service)
+  return t(`rdShell.dashboard.${kind}`, { date: formatDate(date) })
+})
 
 /** Class list of the card: frame, lift, spotlight, and the info frame while setup is due. */
 const cardClasses = computed(() => [

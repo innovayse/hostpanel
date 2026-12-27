@@ -57,7 +57,7 @@ describe('ContactDialog', () => {
 
     expect(wrapper.text()).toContain('client.contacts.editTitle')
     expect((wrapper.find('[data-testid="account-contact-email"]').element as HTMLInputElement).value).toBe('ann@example.com')
-    expect(wrapper.find('[data-testid="account-contact-invoice"]').attributes('aria-checked')).toBe('false')
+    expect((wrapper.find('[data-testid="account-contact-invoice-input"]').element as HTMLInputElement).checked).toBe(false)
   })
 
   it('gives every text field a placeholder', () => {

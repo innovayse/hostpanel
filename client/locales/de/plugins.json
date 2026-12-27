@@ -1,6 +1,14 @@
 {
   "plugins": {
     "tableEmpty": "Noch nichts vorhanden.",
+    "fieldHint": {
+      "text": "Text eingeben",
+      "textarea": "Text eingeben",
+      "number": "Zahl eingeben",
+      "url": "https://example.com",
+      "secret": "Wert einfügen",
+      "select": "Option auswählen"
+    },
     "chatMessage": "Ihre Nachricht",
     "chatStop": "Stopp",
     "chatVoiceStart": "Nachricht diktieren",

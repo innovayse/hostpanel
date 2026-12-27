@@ -126,4 +126,52 @@ describe('UiPopover', () => {
     document.body.dispatchEvent(new MouseEvent('click', { bubbles: true }))
     expect(wrapperProps.last).toBe(false)
   })
+
+  it('takes the focus to the first row, moves it with the keys and returns it to the trigger', async () => {
+    const wrapper = mount(UiPopover, {
+      props: { modelValue: false },
+      slots: {
+        trigger: () => h('button', { 'data-testid': 'trigger' }, 'Open'),
+        default: () => ['first', 'second'].map(id => h('button', { 'role': 'menuitem', 'data-testid': id }, id)),
+      },
+      attachTo: document.body,
+      global: { stubs: { teleport: true } },
+    })
+    mounted.push(wrapper)
+    const focused = (): string | undefined => (document.activeElement as HTMLElement).dataset.testid
+
+    await wrapper.setProps({ modelValue: true })
+    await nextTick()
+    await nextTick()
+    expect(focused()).toBe('first')
+
+    const panel = wrapper.get('[data-testid="ui-popover-panel"]')
+    await panel.trigger('keydown', { key: 'ArrowDown' })
+    expect(focused()).toBe('second')
+    await panel.trigger('keydown', { key: 'ArrowDown' })
+    expect(focused()).toBe('first')
+    await panel.trigger('keydown', { key: 'End' })
+    expect(focused()).toBe('second')
+
+    await wrapper.setProps({ modelValue: false })
+    expect(focused()).toBe('trigger')
+  })
+
+  it('gives the focus back to the trigger before a chosen row acts', async () => {
+    let atChoice: string | undefined
+    const wrapper = mount(UiPopover, {
+      props: { modelValue: true },
+      slots: {
+        trigger: () => h('button', { 'data-testid': 'trigger' }, 'Open'),
+        default: () => h('button', { role: 'menuitem', onClick: () => { atChoice = (document.activeElement as HTMLElement).dataset.testid } }, 'Row'),
+      },
+      attachTo: document.body,
+      global: { stubs: { teleport: true } },
+    })
+    mounted.push(wrapper)
+
+    await wrapper.get('[role="menuitem"]').trigger('click')
+
+    expect(atChoice).toBe('trigger')
+  })
 })

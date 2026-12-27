@@ -75,7 +75,7 @@ test('the box is off by default and is offered only for a gateway that can store
   await page.getByTestId(`checkout-method-${HOSTED_GATEWAY.module}`).click()
 
   await expect(page.getByTestId('checkout-save-for-renewals')).toBeVisible()
-  await expect(page.getByTestId('checkout-save-for-renewals')).toHaveAttribute('aria-checked', 'false')
+  await expect(page.getByTestId('checkout-save-for-renewals-input')).not.toBeChecked()
 
   await page.getByTestId(`checkout-method-${PLAIN_GATEWAY.module}`).click()
 

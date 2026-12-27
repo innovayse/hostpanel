@@ -54,6 +54,8 @@ const detail: ServiceDetail = {
   automation: { overrideAutoSuspend: false, suspendUntil: null, autoTerminateEndOfCycle: false, autoTerminateReason: null },
   locationId: null,
   licenceBinding: null,
+  orderId: null,
+  orderNumber: null,
   trialStatus: null,
   trialEndsAt: null,
   trialDaysLeft: null,
@@ -924,5 +926,22 @@ describe('ClientServiceDetailView', () => {
     await flushPromises()
 
     expect(toastMessages()).toContain('The panel refused.')
+  })
+})
+
+describe('ClientServiceDetailView order number', () => {
+  it('links the number of the order that created the service', async () => {
+    const { wrapper } = await mountLoaded({ ...detail, orderId: 44, orderNumber: 'ORD-0044' })
+
+    const link = wrapper.get('[data-testid="client-service-order"]')
+    expect(link.text()).toBe('ORD-0044')
+    expect(link.attributes('href')).toBe('/orders/44')
+  })
+
+  it('shows a dash, never the service id, for a service without an order', async () => {
+    const { wrapper } = await mountLoaded()
+
+    expect(wrapper.find('[data-testid="client-service-order"]').exists()).toBe(false)
+    expect(wrapper.get('[data-testid="client-service-order-none"]').text()).toBe('—')
   })
 })

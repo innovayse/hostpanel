@@ -67,8 +67,8 @@ describe('kit template hooks', () => {
   })
 
   it('hooks the checkbox, radio, tabs and accordion pieces', () => {
-    expect(mountWithKit(UiCheckbox, { props: { modelValue: true } }).find('button').classes()).toEqual(expect.arrayContaining(['ui-check', 'ui-check-on']))
-    expect(mountWithKit(UiRadio, { props: { name: 'p', value: 'a', modelValue: 'a' } }).find('button').classes()).toEqual(expect.arrayContaining(['ui-radio', 'ui-radio-on']))
+    expect(mountWithKit(UiCheckbox, { props: { modelValue: true } }).find('.ui-check').classes()).toEqual(expect.arrayContaining(['ui-check', 'ui-check-on']))
+    expect(mountWithKit(UiRadio, { props: { name: 'p', value: 'a', modelValue: 'a' } }).find('.ui-radio').classes()).toEqual(expect.arrayContaining(['ui-radio', 'ui-radio-on']))
     expect(mountWithKit(UiTabs, { props: { tabs: [{ value: 'a', label: 'A' }], modelValue: 'a' } }).find('[role="tab"]').classes()).toEqual(expect.arrayContaining(['ui-tab', 'ui-tab-active']))
     expect(mountWithKit(UiAccordion, { props: { items: [{ title: 'T', content: 'C' }] } }).html()).toContain('ui-accordion-item')
   })

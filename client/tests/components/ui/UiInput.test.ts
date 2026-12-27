@@ -115,4 +115,34 @@ describe('UiInput', () => {
     expect(named.find('button').attributes('data-testid')).toBe('login-password-toggle')
     expect(plain.find('button').attributes('data-testid')).toBe('ui-input-toggle')
   })
+
+  it('steps a number inside its range and starts an empty one at its lowest value', async () => {
+    const wrapper = mountWithKit(UiInput, { props: { type: UiInputType.Number, min: 1, max: 3, placeholder: '1', testid: 'pages' } })
+    const button = (name: string) => wrapper.get(`[data-testid="pages-${name}"]`)
+
+    expect(button('decrease').attributes('disabled')).toBeDefined()
+    await button('increase').trigger('click')
+    expect(wrapper.emitted('update:modelValue')?.at(-1)).toEqual(['1'])
+
+    await wrapper.setProps({ modelValue: '3' })
+    expect(button('increase').attributes('disabled')).toBeDefined()
+    await button('decrease').trigger('click')
+    expect(wrapper.emitted('update:modelValue')?.at(-1)).toEqual(['2'])
+
+    await wrapper.setProps({ modelValue: '-28' })
+    await button('increase').trigger('click')
+    expect(wrapper.emitted('update:modelValue')?.at(-1)).toEqual(['1'])
+  })
+
+  it('takes no sign in a number that starts at zero or above', () => {
+    const press = (min?: number): boolean => {
+      const wrapper = mountWithKit(UiInput, { props: { type: UiInputType.Number, min, placeholder: '1' } })
+      const event = new KeyboardEvent('keydown', { key: '-', cancelable: true })
+      wrapper.find('input').element.dispatchEvent(event)
+      return event.defaultPrevented
+    }
+
+    expect(press(1)).toBe(true)
+    expect(press()).toBe(false)
+  })
 })

@@ -285,6 +285,8 @@ const submit = async (): Promise<void> => {
               :id="id"
               :model-value="numberOf(field.key)"
               nullable
+              :min="field.min ?? undefined"
+              :max="field.max ?? undefined"
               :invalid="invalid"
               :required="field.required"
               :placeholder="field.placeholder ?? field.label"

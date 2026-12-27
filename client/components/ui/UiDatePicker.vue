@@ -1,6 +1,6 @@
 <template>
   <UiField :label="label" :required="required" :error="error" :hint="hint" :data-testid="testid">
-    <div class="grid grid-cols-3 gap-2" role="group" :aria-label="label">
+    <div class="grid grid-cols-[minmax(0,1fr)_minmax(0,2fr)] gap-2 sm:grid-cols-[minmax(0,1fr)_minmax(0,1.5fr)_minmax(0,1.1fr)]" role="group" :aria-label="label">
       <UiSelect
         :model-value="parts.day"
         :options="dayOptions"
@@ -20,6 +20,7 @@
         @update:model-value="change('month', String($event))"
       />
       <UiSelect
+        class="max-sm:col-span-2"
         :model-value="parts.year"
         :options="yearOptions"
         :placeholder="$t('ui.datePicker.year')"

@@ -1,5 +1,5 @@
 <template>
-  <span class="flex h-8 min-w-40 flex-1 items-center gap-2 rounded-[var(--rd-r)] border border-rd-line bg-rd-surface px-3" :title="address" :aria-label="label">
+  <span class="flex h-9 min-w-24 flex-1 items-center gap-2 rounded-[var(--rd-r)] border border-rd-line bg-rd-surface px-3" :title="address" :aria-label="label">
     <Lock v-if="secure" :size="14" :stroke-width="2" class="shrink-0 text-rd-ok" aria-hidden="true" />
     <Globe v-else :size="14" :stroke-width="2" class="shrink-0 text-rd-faint" aria-hidden="true" />
     <span class="min-w-0 truncate font-mono text-xs text-rd-muted">{{ address }}</span>

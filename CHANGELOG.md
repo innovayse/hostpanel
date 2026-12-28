@@ -7,6 +7,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.20.1] - 2026-12-28
+
+Upgrade notes: no database migration and no new setting.
+
+### Fixed
+
+- In demo mode the notice on the sign-in, registration and password pages of the client portal stands in a row of its own and no longer lies over the brand panel and the form.
+- In demo mode the theme and language buttons of the admin sign-in page stand under the notice and no longer cross its edge.
+
 ## [0.20.0] - 2026-12-28
 
 Upgrade notes: no database migration and no new setting. Existing plugins work as before; a plugin that puts the sources of a preview in groups must set `minHostVersion` to 0.20.0, since an older host refuses its view.

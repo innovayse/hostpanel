@@ -7,6 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.17.1] - 2026-12-28
+
+Upgrade notes: no database migration and no new setting.
+
+### Fixed
+
+- An open tab of a plugin workspace page scrolls with the thin bar of the theme instead of a white browser one in dark mode.
+
 ## [0.17.0] - 2026-12-28
 
 Upgrade notes: one database migration, applied by the API on startup, and no new setting. `AddSignOnRecordsAndServiceReadyTemplate` adds the table of sign-ins over single sign-on and replaces the text of the "Your Service is Ready" email where it is still the shipped one; a text you changed stays as it is.

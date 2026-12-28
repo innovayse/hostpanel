@@ -7,6 +7,7 @@ What changed in each release, in short. The full list, with every fix, is in [CH
 **Fixed**
 
 - In dark mode an open tab on a plugin's workspace page scrolls with a thin dark bar instead of a white one.
+- A paid invoice always names the payment method it was really paid with. Saving the options of an invoice no longer sets a method nobody chose. Invoices paid earlier keep the method they have.
 
 **Upgrade notes**
 

@@ -4,8 +4,8 @@ using Innovayse.Hostpanel.Domain.Billing.Enums;
 namespace Innovayse.Hostpanel.Domain.Tests.Billing;
 
 /// <summary>
-/// Unit tests for <see cref="Invoice.PaymentMethod"/> as payments fill it: a recorded payment names the method when none
-/// was chosen, and never replaces one that was.
+/// Unit tests for <see cref="Invoice.PaymentMethod"/> as payments fill it: a partial payment names the method when none
+/// was chosen, and the payment that settles the invoice always records its own.
 /// </summary>
 public sealed class InvoicePaymentMethodTests
 {
@@ -74,16 +74,43 @@ public sealed class InvoicePaymentMethodTests
         invoice.PaymentMethod.Should().Be("Bank");
     }
 
-    /// <summary>A method chosen on the invoice is kept when a payment by another gateway arrives.</summary>
+    /// <summary>The payment that settles the invoice records its gateway over the method chosen before.</summary>
     [Fact]
-    public void Settle_WithAChosenMethod_KeepsTheChosenMethod()
+    public void Settle_WithAChosenMethod_RecordsTheGatewayThatPaid()
     {
         var invoice = UnpaidInvoice();
         invoice.UpdateOptions(Now, Now.AddDays(14), "Card", 0m);
 
         invoice.Settle("Bank", "ref-1", Now, TransactionSource.Manual);
 
-        invoice.PaymentMethod.Should().Be("Card");
+        invoice.PaymentMethod.Should().Be("Bank");
+    }
+
+    /// <summary>A recorded payment that covers the total settles the invoice and records its gateway over the chosen one.</summary>
+    [Fact]
+    public void AddPayment_CoveringTheTotalWithAChosenMethod_RecordsTheGatewayThatPaid()
+    {
+        var invoice = UnpaidInvoice();
+        invoice.UpdateOptions(Now, Now.AddDays(14), "Card", 0m);
+
+        invoice.AddPayment(Now, "Bank", "txn-1", 100m, 0m, null, TransactionSource.Manual);
+
+        invoice.PaymentMethod.Should().Be("Bank");
+    }
+
+    /// <summary>Options saved without a method leave the invoice without one.</summary>
+    /// <param name="method">The method sent with the options.</param>
+    [Theory]
+    [InlineData(null)]
+    [InlineData("")]
+    [InlineData(" ")]
+    public void UpdateOptions_WithoutAMethod_LeavesItEmpty(string? method)
+    {
+        var invoice = UnpaidInvoice();
+
+        invoice.UpdateOptions(Now, Now.AddDays(14), method, 0m);
+
+        invoice.PaymentMethod.Should().BeNull();
     }
 
     /// <summary>An awaited transfer shows as the method, over a chosen one, without being recorded.</summary>

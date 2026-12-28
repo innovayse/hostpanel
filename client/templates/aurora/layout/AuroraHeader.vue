@@ -6,14 +6,14 @@
         tone="inherit"
         :underline="false"
         testid="site-home"
-        class="flex items-center gap-3 text-tx"
+        class="flex min-w-0 items-center gap-3 text-tx xl:shrink-0"
       >
         <!-- The operator's upload when there is one, otherwise the cube mark and the site name. -->
-        <!-- Logo image cap: intrinsically small UI, not page layout. -->
+        <!-- Logo image cap: intrinsically small UI, not page layout. On a narrow phone the logo gives up its width first. -->
         <LogoLockup
-          img-class="h-[34px] w-auto max-w-[180px] sm:max-w-[240px]"
-          mark-class="h-9 w-9"
-          name-class="text-lg font-bold"
+          img-class="h-[34px] w-auto min-w-0 max-w-[180px] object-left sm:max-w-[240px]"
+          mark-class="h-9 w-9 shrink-0"
+          name-class="truncate text-lg font-bold"
         />
       </UiLink>
 
@@ -38,11 +38,11 @@
       </UiStack>
 
       <!--
-        The controls wrap inside the bar instead of keeping their full width, so a group that refuses to shrink
-        never pushes the page sideways. Below the sm breakpoint the two pickers move to the menu panel: with
-        them the bar needs more than a 390px phone and broke onto a second row under the logo.
+        The controls keep one row at their full width and the logo beside them shrinks instead, so the menu button
+        never drops to a second row. Below the sm breakpoint the pickers and the theme toggle move to the menu
+        panel: with them the bar would need more than a 390px phone.
       -->
-      <UiStack direction="row" align="center" justify="end" gap="xs" class="min-w-0 max-w-full max-sm:flex-wrap sm:shrink-0" data-testid="header-controls">
+      <UiStack direction="row" align="center" justify="end" gap="xs" class="shrink-0" data-testid="header-controls">
         <UiBlock class="hidden sm:contents" data-testid="header-pickers">
           <UiLanguageSwitcher :trigger-class="PICKER_CONTROL" />
           <UiCurrencySwitcher :trigger-class="PICKER_CONTROL" />

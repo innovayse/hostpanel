@@ -46,12 +46,15 @@ describe('AuroraHeader', () => {
     expect(wrapper.find('[data-testid="nav-cart"]').attributes('href')).toBe('/cart')
   })
 
-  it('lets the controls wrap on a phone, so it is not scrolled sideways, and keeps them on one row from sm', async () => {
+  it('keeps the controls on one row and lets the logo shrink beside them on a phone', async () => {
     await loadGlobals()
     stubRoute()
-    const controls = mountWithKit(AuroraHeader, {}).find('[data-testid="header-controls"]')
+    const wrapper = mountWithKit(AuroraHeader, {})
+    const controls = wrapper.find('[data-testid="header-controls"]')
 
-    expect(controls.classes()).toEqual(expect.arrayContaining(['max-sm:flex-wrap', 'min-w-0', 'max-w-full', 'sm:shrink-0']))
+    expect(controls.classes()).toContain('shrink-0')
+    expect(controls.classes()).not.toContain('max-sm:flex-wrap')
+    expect(wrapper.find('[data-testid="site-home"]').classes()).toContain('min-w-0')
   })
 
   it('emphasises the current entry only', async () => {

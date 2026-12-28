@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.18.1] - 2026-12-28
+
+Upgrade notes: no database migration and no new setting. Only the client portal changed.
+
 ### Fixed
 
 - The header of the public pages stays on one row on a phone when a client is signed in. The logo gives up its width instead of pushing the menu button to a second row (#1754).

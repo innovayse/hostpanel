@@ -2,6 +2,16 @@
 
 What changed in each release, in short. The full list, with every fix, is in [CHANGELOG.md](https://github.com/innovayse/hostpanel/blob/main/CHANGELOG.md) and the [GitHub releases](https://github.com/innovayse/hostpanel/releases).
 
+## 0.20.1 (2026-12-28) {#v0-20-1}
+
+**Fixed**
+
+- On a demo installation the notice at the top of the sign-in pages no longer covers the page or its buttons.
+
+**Upgrade notes**
+
+- No database migration and no new setting.
+
 ## 0.20.0 (2026-12-28) {#v0-20-0}
 
 **Added**

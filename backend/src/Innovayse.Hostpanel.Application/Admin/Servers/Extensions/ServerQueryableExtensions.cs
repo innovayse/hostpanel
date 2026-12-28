@@ -66,7 +66,6 @@ public static class ServerQueryableExtensions
             s.Hostname,
             s.IpAddress,
             s.Module,
-            s.WebmailAddress,
             s.IsOnline,
             s.LastTestedAt,
             s.AccountsCount,

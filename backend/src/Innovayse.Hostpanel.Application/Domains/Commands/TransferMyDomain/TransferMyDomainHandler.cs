@@ -122,7 +122,8 @@ public sealed class TransferMyDomainHandler
                         EppCode: cmd.EppCode,
                         Years: cmd.Years,
                         ExtendedAttributes: cmd.ExtendedAttributes),
-                ]),
+                ],
+                Payer: cmd.Payer),
             ct);
     }
 }

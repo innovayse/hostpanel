@@ -29,6 +29,10 @@ An invoice page shows: **Issued**, **Due Date**, **Date Paid**, **Subtotal**, **
 
 Draft invoices are not shown to customers.
 
+## Payer {#payer}
+
+The invoice of an order has a **Payer** card with the [payer](./ordering#payer) of that order. If you have the permission to place orders, you can correct it with **Edit payer** and **Save**. If the card says **No payer is recorded.**, you can add one there. An invoice that no order was placed for, such as an automatic renewal, has no payer. The payer does not change who the invoice is addressed to.
+
 ## Pay an invoice
 
 <DemoLink clientPath="/invoices" />

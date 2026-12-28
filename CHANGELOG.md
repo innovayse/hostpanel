@@ -7,6 +7,22 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.21.0] - 2026-12-28
+
+Upgrade notes: one database migration, applied by the API on startup, and no new setting. `AddDomainRoleContactsAndOrderPayer` adds a table and four empty columns; existing orders have no payer.
+
+### Added
+
+- A client can save the administrative, technical and financial contacts of a domain (first name, last name, phone with country code, email), all three together. They are kept in the panel and are not sent to the registrar; staff read them on the domain. New routes: `GET` and `PUT /api/me/domains/{id}/contacts` (permissions `ViewDomains` and `ManageDomainSettings`) and `GET /api/domains/{id}/contacts` for staff.
+- An order records who pays for it, who need not be the account's owner. Checkout, domain renewal and domain transfer have a payer block, the client can correct the payer from the order's invoice and staff see it on the order. `POST /api/orders`, `/api/me/domains/{id}/renew` and `/api/me/domains/transfer-order` take an optional `payer`; without it the account's details are recorded. New routes: `GET` and `PUT /api/me/invoices/{id}/payer` (permissions `ViewPayInvoices` and `PlaceNewOrders`). It does not change who the invoice is addressed to.
+- The client data export of the admin has an orders section, with the payer of each order, and lists the contacts of each domain (#1768).
+
+### Fixed
+
+- Checkout no longer shows the name of a domain on its own when its registry asks for no extra details (#1769).
+- In demo mode the notice on the sign-in, registration and password pages of the client portal stands in a row of its own and no longer lies over the brand panel and the form.
+- In demo mode the theme and language buttons of the admin sign-in page stand under the notice and no longer cross its edge.
+
 ## [0.20.0] - 2026-12-28
 
 Upgrade notes: no database migration and no new setting. Existing plugins work as before; a plugin that puts the sources of a preview in groups must set `minHostVersion` to 0.20.0, since an older host refuses its view.

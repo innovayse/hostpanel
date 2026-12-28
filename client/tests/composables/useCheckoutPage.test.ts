@@ -11,6 +11,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { defineComponent, h } from 'vue'
 import { createPinia, setActivePinia } from 'pinia'
 import type { Pinia } from 'pinia'
+import { AccountEndpoint } from '~/tests/helpers/accountPaths'
 import { bankTransferPath, BillingEndpoint, orderPaymentStartPath } from '~/tests/helpers/billingPaths'
 import { CatalogPath } from '~/tests/helpers/catalogPaths'
 import { cartLine } from '~/tests/helpers/checkoutFlow'
@@ -289,6 +290,80 @@ describe('useCheckoutPage', () => {
 
     expect(page.orderError.value).toBe('Refused.')
     expect(navigateTo).not.toHaveBeenCalled()
+  })
+})
+
+describe('useCheckoutPage payer', () => {
+  beforeEach(async () => {
+    await preloadCurrencies()
+    offer([PaymentModule.BankTransfer])
+    useCartStore().items = [{ ...HOSTING }]
+  })
+
+  /**
+   * The payer of the order the BFF received.
+   *
+   * @returns The payer.
+   */
+  const sentPayer = (): unknown => JSON.parse(requestsTo(stub.requests, BillingEndpoint.OrderCreate)[0]?.body ?? '{}').payer
+
+  it('sends the guest form\'s details as the payer while the guest pays', async () => {
+    const page = await runInPage()
+    Object.assign(page.form, { firstname: 'Gus', lastname: 'T', email: 'gus@acme.test', phonenumber: '+374' })
+
+    await page.submitOrder()
+
+    expect(sentPayer()).toEqual({ firstName: 'Gus', lastName: 'T', email: 'gus@acme.test', phone: '+374' })
+  })
+
+  it('sends the signed-in account as the payer and asks it to complete a missing phone', async () => {
+    signIn(makeClientUser({ permissions: Permission.PlaceNewOrders }))
+    const page = await runInPage()
+
+    expect(page.payerCompletable.value).toBe(true)
+    await page.submitOrder()
+
+    expect(sentPayer()).toEqual({ firstName: 'Ada', lastName: 'Lovelace', email: 'ada@example.test', phone: '' })
+  })
+
+  it('reads a profile that is not there yet before it names the payer', async () => {
+    const account = makeClientUser({ permissions: Permission.PlaceNewOrders })
+    signIn(account)
+    const page = await runInPage()
+    useClientStore().user = null
+    useClientStore().userLoaded = false
+    table[readOf(AccountEndpoint.Me)] = { body: account }
+
+    await page.submitOrder()
+
+    expect(sentPayer()).toMatchObject({ firstName: 'Ada', lastName: 'Lovelace', email: 'ada@example.test' })
+  })
+})
+
+describe('useCheckoutPage payer sources', () => {
+  beforeEach(async () => {
+    await preloadCurrencies()
+    offer([PaymentModule.BankTransfer])
+    useCartStore().items = [{ ...HOSTING }]
+  })
+
+  it('takes the account from the client store, not the auth store\'s older copy', async () => {
+    signIn(makeClientUser({ firstName: 'Old' }))
+    useClientStore().user = makeClientUser({ firstName: 'New' })
+
+    const page = await runInPage()
+
+    expect(page.payerAccount.value.firstName).toBe('New')
+  })
+
+  it('lets a guest\'s later edit of the form replace what was typed in the payer block', async () => {
+    const page = await runInPage()
+    page.payerSelection.value = { ...page.payerSelection.value, own: { phone: '+111', email: 'typed@acme.test' } }
+
+    page.form.phonenumber = '+222'
+    await settle(2)
+
+    expect(page.payerSelection.value.own).toEqual({ email: 'typed@acme.test' })
   })
 })
 

@@ -96,12 +96,21 @@
             <UiText v-else size="xs" tone="subtle" class="self-end" data-testid="transfer-no-payment">{{ $t('client.domainTransfer.noPaymentMethods') }}</UiText>
           </UiGrid>
 
+          <CheckoutPayerBlock
+            v-model:selection="payerSelection"
+            :account="payerAccount"
+            :completable="!profileLoading"
+            :errors="personErrors(domainsStore.transferFieldErrors, 'payer')"
+            :disabled="submitting"
+            testid="transfer-payer"
+          />
+
           <template #actions>
             <UiButton
               variant="primary"
               type="submit"
               :loading="submitting"
-              :disabled="!form.domain || !form.paymentmethod"
+              :disabled="!form.domain || !form.paymentmethod || profileLoading"
               class="shadow-glow-primary"
               data-testid="transfer-submit"
             >
@@ -128,13 +137,18 @@
  * narrow, so this is not page layout; the page width itself comes from the shared container).
  */
 import { watchDebounced } from '@vueuse/core'
+import CheckoutPayerBlock from '~/components/checkout/PayerBlock.vue'
 import DomainFieldsForm from '~/components/domains/DomainFieldsForm.vue'
 import { riseClass } from '~/utils/ui/rowMotion'
 import { CLIENT_DOMAINS_PATH, clientInvoicePath } from '~/constants/clientRoutes'
 import { ArrowLeftRight, CheckCircle, CreditCard, Globe } from 'lucide-vue-next'
 import { useAuthStore } from '~/stores/auth'
 import { useDomainsStore } from '~/stores/domains'
+import type { ClientUser } from '~/types/clientuser'
 import type { DomainField } from '~/types/domainfield'
+import type { PayerSelection } from '~/types/payerselection'
+import { personErrors, personFromProfile } from '~/utils/contactPerson'
+import { emptyPayerSelection, payerOf } from '~/utils/payer'
 import { DomainFieldOperation } from '~/types/domainfieldoperation'
 import { attributesFor, holderOf } from '~/utils/domainFields'
 import { toPaymentMethodOptions } from '~/utils/paymentMethodOptions'
@@ -195,6 +209,23 @@ domainsStore.reset()
 
 watchDebounced(() => form.domain, loadFields, { debounce: FIELDS_DEBOUNCE_MS, immediate: true })
 
+/** Who pays the transfer. */
+const payerSelection = ref<PayerSelection>(emptyPayerSelection())
+
+/** The account's profile the payer starts from; null until read. */
+const profile = ref<ClientUser | null>(null)
+
+/** Whether the profile is still being read; nothing is ordered until it has been. */
+const profileLoading = ref(true)
+
+/** The account owner's details. */
+const payerAccount = computed(() => personFromProfile(profile.value))
+
+onMounted(async () => {
+  profile.value = await domainsStore.loadPrimaryProfile()
+  profileLoading.value = false
+})
+
 /** Whether the order request is in flight. */
 const submitting = computed(() => domainsStore.transferSaving)
 
@@ -229,6 +260,14 @@ watch(paymentOptions, (options) => {
  * @returns Resolves when the attempt has ended.
  */
 const submit = async (): Promise<void> => {
-  await domainsStore.placeTransfer({ ...form, extendedAttributes: attributesFor(fields.value, form.extendedAttributes) })
+  // Enter submits the form even while the button is disabled.
+  if (profileLoading.value) {
+    return
+  }
+  await domainsStore.placeTransfer({
+    ...form,
+    extendedAttributes: attributesFor(fields.value, form.extendedAttributes),
+    payer: payerOf(payerSelection.value, payerAccount.value),
+  })
 }
 </script>

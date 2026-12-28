@@ -1,3 +1,4 @@
+using Innovayse.Hostpanel.Application.Clients.Common;
 using Innovayse.Hostpanel.Domain.Billing.Enums;
 using Innovayse.Hostpanel.Domain.Fraud.Enums;
 using Innovayse.Hostpanel.Domain.Orders.Enums;
@@ -29,6 +30,7 @@ namespace Innovayse.Hostpanel.Application.Orders.Common;
 /// <param name="CreatedAt">UTC timestamp when the order was placed.</param>
 /// <param name="BundleId">FK to the product bundle the order was placed from, or null for an order of single products or once the bundle was deleted.</param>
 /// <param name="BundleName">The name of that bundle, or null when <paramref name="BundleId"/> is.</param>
+/// <param name="Payer">The person who pays for the order, or null for an order placed before payers were recorded.</param>
 public sealed record OrderDetailDto(
     int Id,
     string OrderNumber,
@@ -48,4 +50,5 @@ public sealed record OrderDetailDto(
     IReadOnlyList<FraudReasonCode> FraudReasons,
     DateTimeOffset CreatedAt,
     int? BundleId = null,
-    string? BundleName = null);
+    string? BundleName = null,
+    ContactPersonDto? Payer = null);

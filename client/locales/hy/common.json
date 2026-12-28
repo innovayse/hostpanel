@@ -86,5 +86,14 @@
   },
   "errors": {
     "noAnswer": "Չհաջողվեց կապվել սերվերի հետ։"
+  },
+  "contactPerson": {
+    "firstName": "Անուն",
+    "lastName": "Ազգանուն",
+    "email": "Էլ. փոստ",
+    "phone": "Հեռախոս",
+    "firstNamePlaceholder": "Արամ",
+    "lastNamePlaceholder": "Պետրոսյան",
+    "emailPlaceholder": "name{'@'}example.com"
   }
 }

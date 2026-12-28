@@ -62,7 +62,10 @@
               v-model:id-protect-enabled="idProtectEnabled"
               :domain-id="domainId"
             />
-            <ClientDomainsDomainContactPanel v-else-if="activeTab === DomainTab.Contact" :domain-id="domainId" />
+            <template v-else-if="activeTab === DomainTab.Contact">
+              <ClientDomainsDomainContactPanel :domain-id="domainId" />
+              <ClientDomainsDomainRoleContactsPanel :domain-id="domainId" />
+            </template>
           </UiStack>
         </template>
       </UiSplit>

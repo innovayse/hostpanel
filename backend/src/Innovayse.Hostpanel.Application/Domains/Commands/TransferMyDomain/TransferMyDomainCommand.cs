@@ -1,4 +1,5 @@
 using System.Text;
+using Innovayse.Hostpanel.Application.Clients.Common;
 using Innovayse.Hostpanel.Application.Orders.Common;
 using Innovayse.Hostpanel.SharedKernel.Domain;
 
@@ -24,12 +25,14 @@ namespace Innovayse.Hostpanel.Application.Domains.Commands.TransferMyDomain;
 /// <param name="Years">Registration period to buy with the transfer (1-10).</param>
 /// <param name="PaymentMethod">Payment gateway module the client chose to pay the invoice with.</param>
 /// <param name="ExtendedAttributes">The registry's extra values by field key (see <c>GET /api/domains/fields</c>), checked against the fields the registrar plugin declares; empty or absent for none. Printed masked, they can be personal data.</param>
+/// <param name="Payer">The person who pays, who need not be the account's owner; <see langword="null"/> takes the account's own details.</param>
 public sealed record TransferMyDomainCommand(
     string DomainName,
     string EppCode,
     int Years,
     string PaymentMethod,
-    [property: SecretMember] IReadOnlyDictionary<string, string>? ExtendedAttributes = null)
+    [property: SecretMember] IReadOnlyDictionary<string, string>? ExtendedAttributes = null,
+    ContactPersonDto? Payer = null)
 {
     /// <summary>Prints the record without its secret members; see <see cref="SecretMembers"/>.</summary>
     /// <param name="builder">The builder the generated <c>ToString</c> is assembling.</param>

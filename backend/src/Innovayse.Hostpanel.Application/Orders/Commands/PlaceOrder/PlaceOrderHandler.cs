@@ -11,6 +11,7 @@ using Innovayse.Hostpanel.Application.Billing.Extensions;
 using Innovayse.Hostpanel.Application.Billing.Queries.ListAvailablePaymentMethods;
 using Innovayse.Hostpanel.Application.Clients.Common;
 using Innovayse.Hostpanel.Application.Clients.Extensions;
+using Innovayse.Hostpanel.Application.Clients.Queries.GetClient;
 using Innovayse.Hostpanel.Application.Common.Enums;
 using Innovayse.Hostpanel.Application.Common.Errors;
 using Innovayse.Hostpanel.Application.Common.Extensions;
@@ -109,7 +110,7 @@ public sealed class PlaceOrderHandler
     /// <summary>Refuses the client record of a first order when the installation already holds as many clients as the operator allows.</summary>
     private readonly InstanceLimitGuard _limits;
 
-    /// <summary>Parses the checkout's phone number into the form it is stored in.</summary>
+    /// <summary>Parses the checkout's phone numbers into the form they are stored in.</summary>
     private readonly IPhoneNumberNormalizer _phones;
 
     /// <summary>Initializes the handler.</summary>
@@ -127,7 +128,7 @@ public sealed class PlaceOrderHandler
     /// <param name="clock">Reads the current moment.</param>
     /// <param name="fieldsValidation">Checks the registry's extra values of a domain line against the fields the registrar plugin declares.</param>
     /// <param name="limits">Refuses the client record of a first order when the installation already holds as many clients as the operator allows.</param>
-    /// <param name="phones">Parses the checkout's phone number into the form it is stored in.</param>
+    /// <param name="phones">Parses the checkout's phone numbers into the form they are stored in.</param>
     public PlaceOrderHandler(
         IHostpanelDbContext context,
         IUserProvisioning provisioning,
@@ -196,6 +197,7 @@ public sealed class PlaceOrderHandler
     /// not exist or is not active, <c>ORDER_BUNDLE_ITEMS_MISMATCH</c>, <c>ORDER_BUNDLE_DOMAIN_MISMATCH</c> or
     /// <c>ORDER_BUNDLE_DOMAIN_ACTION_NOT_ALLOWED</c> when the lines are not the bundle's, <c>ORDER_BUNDLE_DISCOUNT_CURRENCY_UNAVAILABLE</c> when the bundle's fixed discount is in a currency that is not stored, <c>DOMAIN_NOT_FOUND</c> when a renewal names a domain the client does
     /// not hold, <c>CLIENT_SUSPENDED</c> or <c>CLIENT_CLOSED</c> when the signed-in caller's account may not order,
+    /// <c>CLIENT_NOT_FOUND</c> when the client was deleted while the order was being placed,
     /// <c>ORDER_NUMBER_RANGE_EXHAUSTED</c> when the order number would outgrow its column,
     /// <c>CLIENT_PERMISSION_DENIED</c> when the caller may not order (a sub-user or plugin member without the
     /// ordering permission, or a principal the identity plugin refused), or
@@ -375,6 +377,12 @@ public sealed class PlaceOrderHandler
             lines = ApplyBundleDiscount(bundle, bundleDiscount, lines, currency.Value!);
         }
 
+        var payer = await ResolvePayerAsync(cmd.Payer, clientId.Value, ct);
+        if (payer.IsFailure)
+        {
+            return Result<PlaceOrderResultDto>.FailureCode(payer.ErrorCode!);
+        }
+
         // A product with a cap or a one-per-client rule is counted and then taken by this order's save, two steps that a
         // parallel order would interleave with and both pass. Its places are locked from before the count until the order
         // is committed, so the second order waits and counts the first. The client exists by now, so a refusal here
@@ -406,6 +414,7 @@ public sealed class PlaceOrderHandler
 
         var order = Order.Create(
             _orderOptions.Value.FormatNumber(nextNumber), clientId.Value, cmd.PaymentMethod, _caller.IpAddress, currency.Value!, now);
+        order.SetPayer(payer.Value!);
         if (bundle is not null)
         {
             order.PlaceFromBundle(bundle.Id);
@@ -462,6 +471,27 @@ public sealed class PlaceOrderHandler
 
         return Result.Success(new PlaceOrderResultDto(
             order.Id, order.OrderNumber, invoice.Value, order.PaymentToken, total, currency.Value!));
+    }
+
+    /// <summary>
+    /// Answers who pays for the order: the person the checkout named, or the account's owner when it named nobody, copied so a
+    /// later change of the account does not rewrite who paid.
+    /// </summary>
+    /// <param name="named">The person the checkout named, already validated, or <see langword="null"/>.</param>
+    /// <param name="clientId">The ordering client.</param>
+    /// <param name="ct">Cancellation token.</param>
+    /// <returns>The person to record, or <c>CLIENT_NOT_FOUND</c> when the client was deleted meanwhile.</returns>
+    private async Task<Result<ContactPerson>> ResolvePayerAsync(ContactPersonDto? named, int clientId, CancellationToken ct)
+    {
+        if (named is not null)
+        {
+            return Result.Success(named.ToStored(_phones));
+        }
+
+        var client = await _bus.InvokeAsync<Result<ClientDto>>(new GetClientQuery(clientId), ct);
+        return client.IsSuccess
+            ? Result.Success(client.Value!.ToContactPerson())
+            : Result<ContactPerson>.FailureCode(client.ErrorCode!);
     }
 
     /// <summary>

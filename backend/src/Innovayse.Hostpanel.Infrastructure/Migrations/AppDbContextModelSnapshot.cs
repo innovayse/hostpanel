@@ -2372,6 +2372,57 @@ namespace Innovayse.Hostpanel.Infrastructure.Migrations
                     b.ToTable("DomainReminders");
                 });
 
+            modelBuilder.Entity("Innovayse.Hostpanel.Domain.Domains.DomainRoleContact", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("DomainId")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("Email")
+                        .IsRequired()
+                        .HasMaxLength(256)
+                        .HasColumnType("character varying(256)");
+
+                    b.Property<string>("FirstName")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
+
+                    b.Property<string>("LastName")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
+
+                    b.Property<string>("Phone")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)");
+
+                    b.Property<string>("Role")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)");
+
+                    b.Property<uint>("xmin")
+                        .IsConcurrencyToken()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("xid")
+                        .HasColumnName("xmin");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("DomainId", "Role")
+                        .IsUnique()
+                        .HasDatabaseName("IX_DomainRoleContacts_DomainId_Role");
+
+                    b.ToTable("DomainRoleContacts");
+                });
+
             modelBuilder.Entity("Innovayse.Hostpanel.Domain.Domains.EmailForwardingRule", b =>
                 {
                     b.Property<int>("Id")
@@ -3751,6 +3802,22 @@ namespace Innovayse.Hostpanel.Infrastructure.Migrations
                         .IsRequired()
                         .HasMaxLength(20)
                         .HasColumnType("character varying(20)");
+
+                    b.Property<string>("PayerEmail")
+                        .HasMaxLength(256)
+                        .HasColumnType("character varying(256)");
+
+                    b.Property<string>("PayerFirstName")
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
+
+                    b.Property<string>("PayerLastName")
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
+
+                    b.Property<string>("PayerPhone")
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)");
 
                     b.Property<string>("PaymentMethod")
                         .IsRequired()
@@ -7250,6 +7317,15 @@ namespace Innovayse.Hostpanel.Infrastructure.Migrations
                         .IsRequired();
                 });
 
+            modelBuilder.Entity("Innovayse.Hostpanel.Domain.Domains.DomainRoleContact", b =>
+                {
+                    b.HasOne("Innovayse.Hostpanel.Domain.Domains.RegisteredDomain", null)
+                        .WithMany("RoleContacts")
+                        .HasForeignKey("DomainId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
             modelBuilder.Entity("Innovayse.Hostpanel.Domain.Domains.EmailForwardingRule", b =>
                 {
                     b.HasOne("Innovayse.Hostpanel.Domain.Domains.RegisteredDomain", null)
@@ -7797,6 +7873,8 @@ namespace Innovayse.Hostpanel.Infrastructure.Migrations
                     b.Navigation("Nameservers");
 
                     b.Navigation("Reminders");
+
+                    b.Navigation("RoleContacts");
                 });
 
             modelBuilder.Entity("Innovayse.Hostpanel.Domain.Faqs.Faq", b =>

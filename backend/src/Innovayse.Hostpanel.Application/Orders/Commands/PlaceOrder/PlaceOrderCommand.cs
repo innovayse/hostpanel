@@ -1,4 +1,5 @@
 using System.Text;
+using Innovayse.Hostpanel.Application.Clients.Common;
 using Innovayse.Hostpanel.Application.Orders.Common;
 using Innovayse.Hostpanel.SharedKernel.Domain;
 
@@ -40,6 +41,9 @@ namespace Innovayse.Hostpanel.Application.Orders.Commands.PlaceOrder;
 /// must be active and <paramref name="Items"/> must be exactly its products (each once) plus one domain line when
 /// it includes a domain. The registration period of that domain line is the bundle's, whatever the line sends.
 /// </param>
+/// <param name="Payer">
+/// The person who pays, who need not be the account's owner; <see langword="null"/> takes the account's own details.
+/// </param>
 public sealed record PlaceOrderCommand(
     string? FirstName,
     string? LastName,
@@ -49,7 +53,8 @@ public sealed record PlaceOrderCommand(
     string PaymentMethod,
     IReadOnlyList<PlaceOrderItemDto> Items,
     string? Currency = null,
-    int? BundleId = null)
+    int? BundleId = null,
+    ContactPersonDto? Payer = null)
 {
     /// <summary>Prints the record without its secret members; see <see cref="SecretMembers"/>.</summary>
     /// <param name="builder">The builder the generated <c>ToString</c> is assembling.</param>

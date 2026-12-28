@@ -1924,4 +1924,34 @@
   <data name="ExternalSignInReturnPathInvalid" xml:space="preserve">
     <value>Die Rücksprungadresse muss ein Pfad auf dieser Website sein.</value>
   </data>
+  <data name="ContactPersonFirstNameRequired" xml:space="preserve">
+    <value>Der Vorname ist erforderlich.</value>
+  </data>
+  <data name="ContactPersonFirstNameTooLong" xml:space="preserve">
+    <value>Der Vorname darf höchstens {0} Zeichen lang sein.</value>
+  </data>
+  <data name="ContactPersonLastNameRequired" xml:space="preserve">
+    <value>Der Nachname ist erforderlich.</value>
+  </data>
+  <data name="ContactPersonLastNameTooLong" xml:space="preserve">
+    <value>Der Nachname darf höchstens {0} Zeichen lang sein.</value>
+  </data>
+  <data name="ContactPersonPhoneRequired" xml:space="preserve">
+    <value>Die Telefonnummer ist erforderlich.</value>
+  </data>
+  <data name="ContactPersonPhoneInvalid" xml:space="preserve">
+    <value>Geben Sie eine gültige Telefonnummer mit Ländervorwahl ein, zum Beispiel +374 10 123456.</value>
+  </data>
+  <data name="ContactPersonEmailRequired" xml:space="preserve">
+    <value>Die E-Mail-Adresse ist erforderlich.</value>
+  </data>
+  <data name="ContactPersonEmailInvalid" xml:space="preserve">
+    <value>Geben Sie eine gültige E-Mail-Adresse ein, zum Beispiel name@example.com.</value>
+  </data>
+  <data name="DomainRoleContactsRequired" xml:space="preserve">
+    <value>Geben Sie den administrativen, den technischen und den finanziellen Kontakt der Domain an.</value>
+  </data>
+  <data name="OrderPayerRequired" xml:space="preserve">
+    <value>Geben Sie die Daten des Zahlers ein.</value>
+  </data>
 </root>

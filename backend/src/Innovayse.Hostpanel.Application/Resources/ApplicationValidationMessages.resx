@@ -1936,4 +1936,34 @@
   <data name="ExternalSignInReturnPathInvalid" xml:space="preserve">
     <value>The return address must be a path on this site.</value>
   </data>
+  <data name="ContactPersonFirstNameRequired" xml:space="preserve">
+    <value>First name is required.</value>
+  </data>
+  <data name="ContactPersonFirstNameTooLong" xml:space="preserve">
+    <value>First name must be {0} characters or fewer.</value>
+  </data>
+  <data name="ContactPersonLastNameRequired" xml:space="preserve">
+    <value>Last name is required.</value>
+  </data>
+  <data name="ContactPersonLastNameTooLong" xml:space="preserve">
+    <value>Last name must be {0} characters or fewer.</value>
+  </data>
+  <data name="ContactPersonPhoneRequired" xml:space="preserve">
+    <value>Phone number is required.</value>
+  </data>
+  <data name="ContactPersonPhoneInvalid" xml:space="preserve">
+    <value>Enter a valid phone number with the country code, for example +374 10 123456.</value>
+  </data>
+  <data name="ContactPersonEmailRequired" xml:space="preserve">
+    <value>Email address is required.</value>
+  </data>
+  <data name="ContactPersonEmailInvalid" xml:space="preserve">
+    <value>Enter a valid email address, for example name@example.com.</value>
+  </data>
+  <data name="DomainRoleContactsRequired" xml:space="preserve">
+    <value>Enter the administrative, technical and financial contacts of the domain.</value>
+  </data>
+  <data name="OrderPayerRequired" xml:space="preserve">
+    <value>Enter the details of the payer.</value>
+  </data>
 </root>

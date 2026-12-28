@@ -38,7 +38,8 @@ export default defineEventHandler(async (event): Promise<RenewOrderResult> => {
     method: HttpMethod.Post,
     body: {
       years: body.years,
-      paymentMethod: body.paymentmethod
+      paymentMethod: body.paymentmethod,
+      payer: body.payer
     }
   })
 })

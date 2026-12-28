@@ -16,6 +16,10 @@ import { readOf, refusal, requestsTo, routeTable } from '~/tests/helpers/stubRou
 import type { StubRouteTable } from '~/tests/helpers/stubRoutes'
 import type { StubServer } from '~/tests/helpers/stubServer'
 import { startTransport } from '~/tests/helpers/stubTransport'
+import { AccountEndpoint } from '~/tests/helpers/accountPaths'
+import { useClientStore } from '~/stores/client'
+import { makeClientUser } from '~/tests/helpers/clientUser'
+import { settle } from '~/tests/helpers/settle'
 import { waitUntil } from '~/tests/helpers/waitUntil'
 import { clientInvoicePath } from '~/constants/clientRoutes'
 
@@ -53,7 +57,10 @@ const mountPanel = async (overrides: Partial<DomainDetail> = {}) => {
 
 describe('DomainRenewPanel', () => {
   beforeEach(async () => {
-    table = { [readOf(BillingEndpoint.OrderPaymentMethods)]: { body: [card] } }
+    table = {
+      [readOf(BillingEndpoint.OrderPaymentMethods)]: { body: [card] },
+      [readOf(AccountEndpoint.Me)]: { body: makeClientUser({ phone: '+37411223344' }) },
+    }
     stub = await startTransport(routeTable(table))
   })
 
@@ -86,14 +93,41 @@ describe('DomainRenewPanel', () => {
   it('places the order for this domain and shows the invoice link', async () => {
     table[`${HttpMethod.Post} ${domainPath(DomainAction.RenewOrder)}`] = { body: { orderId: 3, invoiceId: 90 } }
     const wrapper = await mountPanel()
+    await waitUntil(() => expect(requestsTo(stub.requests, AccountEndpoint.Me)).toHaveLength(1))
+    await settle(5)
 
     await wrapper.find('form').trigger('submit')
 
     await waitUntil(() => expect(wrapper.find('[data-testid="domain-renew-pay"]').exists()).toBe(true))
     const orders = requestsTo(stub.requests, domainPath(DomainAction.RenewOrder))
     expect(orders.map(order => order.method)).toEqual([HttpMethod.Post])
-    expect(bodyOf(orders[0])).toEqual({ years: 1, paymentmethod: 'card_gateway' })
+    expect(bodyOf(orders[0])).toEqual({
+      years: 1,
+      paymentmethod: 'card_gateway',
+      payer: { firstName: 'Ada', lastName: 'Lovelace', phone: '+37411223344', email: 'ada@example.test' },
+    })
     expect(wrapper.find('[data-testid="domain-renew-pay"]').attributes('href')).toBe(clientInvoicePath(90))
+  })
+
+  it('asks for the payer\'s fields when the profile cannot be read', async () => {
+    table[readOf(AccountEndpoint.Me)] = refusal('No profile.')
+
+    const wrapper = await mountPanel()
+
+    await waitUntil(() => expect(wrapper.find('[data-testid="domain-renew-payer-fields"]').exists()).toBe(true))
+  })
+
+  it('orders nothing while the profile is being read', async () => {
+    const wrapper = await mountPanel()
+    useClientStore().reset()
+    const early = mountClient(DomainRenewPanel, { props: { domain: domain(), domainId: DOMAIN_ID, fullName: 'example.com' } })
+
+    await early.find('form').trigger('submit')
+    await settle(5)
+
+    expect(early.find('[data-testid="domain-renew-submit"]').attributes('disabled')).toBeDefined()
+    expect(requestsTo(stub.requests, domainPath(DomainAction.RenewOrder))).toHaveLength(0)
+    wrapper.unmount()
   })
 
   it('keeps the form and shows the refusal when the order fails', async () => {

@@ -34,6 +34,10 @@ public sealed class OrderConfiguration : IEntityTypeConfiguration<Order>
         builder.Property(x => x.BundleId);
         builder.Property(x => x.IpAddress).HasMaxLength(45);
         builder.Property(x => x.Notes).HasMaxLength(2000);
+        builder.Property(x => x.PayerFirstName).HasMaxLength(ContactPerson.NameMaxLength);
+        builder.Property(x => x.PayerLastName).HasMaxLength(ContactPerson.NameMaxLength);
+        builder.Property(x => x.PayerPhone).HasMaxLength(ContactPerson.PhoneMaxLength);
+        builder.Property(x => x.PayerEmail).HasMaxLength(ContactPerson.EmailMaxLength);
         builder.Property(x => x.FraudScore);
         builder.Property(x => x.FraudReasonCodes).IsRequired().HasMaxLength(FraudReasonText.MaxLength);
         builder.Ignore(x => x.FraudReasons);

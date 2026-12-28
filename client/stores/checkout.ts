@@ -23,8 +23,12 @@ import { apiErrorMessage, apiFieldErrors } from '~/lib/errorHandler'
 import { useAuthStore } from '~/stores/auth'
 import { useCartStore } from '~/stores/cart'
 import { useCatalogStore } from '~/stores/catalog'
+import { useClientStore } from '~/stores/client'
 import { useCurrencyStore } from '~/stores/currency'
 import type { CartItem } from '~/types/cartitem'
+import type { ContactPerson } from '~/types/contactperson'
+import type { PayerSelection } from '~/types/payerselection'
+import { emptyPayerSelection, isSamePerson } from '~/utils/payer'
 import type { CheckoutDestination } from '~/types/checkoutdestination'
 import { CheckoutDestinationKind } from '~/types/checkoutdestinationkind'
 import type { GatewayMethod } from '~/types/gatewaymethod'
@@ -52,6 +56,7 @@ export const useCheckoutStore = defineStore('checkout', () => {
   const currencyStore = useCurrencyStore()
   const catalog = useCatalogStore()
   const authStore = useAuthStore()
+  const clientStore = useClientStore()
   const { remember: rememberPaymentToken } = useOrderPaymentToken()
 
   /** The gateways the order can be paid through; empty until {@link loadPaymentMethods}. */
@@ -96,8 +101,37 @@ export const useCheckoutStore = defineStore('checkout', () => {
    */
   const saveForRenewals = ref(false)
 
+  /** Who pays: the reader's choice in the payer block, kept while the order is open. */
+  const payerSelection = ref<PayerSelection>(emptyPayerSelection())
+
+  /** The payer the {@link pendingOrder} carries; a retry with another one records it first. */
+  const pendingPayer = ref<ContactPerson | null>(null)
+
+  /** The e-mail a guest placed the {@link pendingOrder} with; null when a signed-in buyer placed it. */
+  const pendingGuestEmail = ref<string | null>(null)
+
+  // What was chosen for one identity is not offered to the next. The exception is a guest whose own
+  // order signs them in: that is the same person, and their order is still open.
+  watch(() => clientStore.user?.email ?? null, (email, previous) => {
+    const isOwnOrder = previous === null && pendingOrder.value !== null
+      && email !== null && email.toLowerCase() === pendingGuestEmail.value?.toLowerCase()
+    if (!isOwnOrder) {
+      payerSelection.value = emptyPayerSelection()
+    }
+  })
+
+  /**
+   * Whether the placed order's payer can no longer be changed from the checkout: a buyer who is not
+   * signed in (a guest whose automatic sign-in did not take) has no way to record it, so they are
+   * sent to the invoice instead.
+   */
+  const payerLocked = computed(() => pendingOrder.value !== null && !authStore.isLoggedIn)
+
   watch(() => cart.items, () => {
     pendingOrder.value = null
+    if (cart.items.length === 0) {
+      payerSelection.value = emptyPayerSelection()
+    }
   }, { deep: true })
 
   /** Items priced in a currency other than the payer's current one: excluded from the order. */
@@ -271,7 +305,9 @@ export const useCheckoutStore = defineStore('checkout', () => {
   }
 
   /**
-   * Places the order, or reuses the one already placed for this cart, and signs a new guest in.
+   * Places the order, or reuses the one already placed for this cart, and signs a new guest in. A
+   * signed-in buyer who changed the payer since the order was placed has it recorded on the order's
+   * invoice before anything is paid.
    *
    * @param method - The chosen gateway module.
    * @param input - The guest's details.
@@ -279,7 +315,13 @@ export const useCheckoutStore = defineStore('checkout', () => {
    */
   const ensureOrder = async (method: string, input: PlaceOrderInput): Promise<PlaceOrderResult> => {
     if (pendingOrder.value) {
-      return pendingOrder.value
+      const placedOrder = pendingOrder.value
+      const changed = pendingPayer.value !== null && !isSamePerson(pendingPayer.value, input.payer)
+      if (changed && !payerLocked.value && placedOrder.invoiceId) {
+        await billing.updateInvoicePayer(String(placedOrder.invoiceId), input.payer)
+        pendingPayer.value = input.payer
+      }
+      return placedOrder
     }
     const isGuest = !authStore.isLoggedIn
     const body: Record<string, unknown> = {
@@ -307,6 +349,7 @@ export const useCheckoutStore = defineStore('checkout', () => {
       // The guest's chosen currency; ignored by the backend for an existing signed-in client,
       // whose currency is already fixed on their client record.
       currency: currencyStore.payerCode,
+      payer: input.payer,
     }
     if (isGuest) {
       Object.assign(body, { ...input.guest })
@@ -315,6 +358,8 @@ export const useCheckoutStore = defineStore('checkout', () => {
     // The order and its invoice are created on the backend.
     const result = await billing.createOrder(body)
     pendingOrder.value = result
+    pendingPayer.value = input.payer
+    pendingGuestEmail.value = isGuest ? input.guest.email : null
 
     // Auto-sign-in the guest after the account was created. A refusal here must not fail an
     // order that already exists; the client-area middleware asks them to sign in later.
@@ -462,6 +507,8 @@ export const useCheckoutStore = defineStore('checkout', () => {
     error,
     fieldErrors,
     pendingOrder,
+    payerSelection,
+    payerLocked,
     staleItems,
     totalLabel,
     submittingHint,

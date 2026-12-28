@@ -19,6 +19,8 @@
     "confirmCancelTitle": "Diese Bestellung stornieren?",
     "confirmCancelMessage": "Die Bestellung wird storniert. Dies kann nicht rückgängig gemacht werden.",
     "linesSubtotal": "Zwischensumme der Bestellung (vor Steuer und Guthaben)",
+    "payer": "Zahler",
+    "payerNotRecorded": "Nicht erfasst",
     "invoiceTotal": "Rechnungssumme",
     "fulfilment": "Erfüllung",
     "lineRetried": "Position erneut ausgeführt und erfüllt.",

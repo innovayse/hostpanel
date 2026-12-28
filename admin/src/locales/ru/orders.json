@@ -19,6 +19,8 @@
     "confirmCancelTitle": "Отменить этот заказ?",
     "confirmCancelMessage": "Заказ будет отменён. Это действие нельзя отменить.",
     "linesSubtotal": "Сумма позиций заказа (без налога и кредита)",
+    "payer": "Плательщик",
+    "payerNotRecorded": "Не зафиксирован",
     "invoiceTotal": "Итого по счёту",
     "fulfilment": "Выполнение",
     "lineRetried": "Позиция повторена и выполнена.",

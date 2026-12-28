@@ -24,6 +24,7 @@ import { useClientApi } from '~/composables/apis/useClientApi'
 import { useCatalogApi } from '~/composables/apis/useCatalogApi'
 import { useDomainsApi } from '~/composables/apis/useDomainsApi'
 import { useCatalogStore } from '~/stores/catalog'
+import { useClientStore } from '~/stores/client'
 import { useCurrencyStore } from '~/stores/currency'
 import { ALL_CATEGORY } from '~/templates/aurora/types/allcategory'
 import { DomainResultStatus } from '~/types/domainresultstatus'
@@ -45,9 +46,11 @@ import type { DomainField } from '~/types/domainfield'
 import type { DomainFieldHolder } from '~/types/domainfieldholder'
 import type { DomainFieldOperation } from '~/types/domainfieldoperation'
 import type { DomainRegistrant } from '~/types/domainregistrant'
+import type { DomainRoleContacts, DomainRoleContactsInput } from '~/types/domainrolecontacts'
 import type { DomainDetail } from '~/types/domaindetail'
 import type { WhoisRecord } from '~/types/whoisrecord'
 import type { DomainOrderResult } from '~/types/domainorderresult'
+import type { ContactPerson } from '~/types/contactperson'
 import type { GatewayMethod } from '~/types/gatewaymethod'
 import { apiErrorMessage, apiFieldErrors } from '~/lib/errorHandler'
 
@@ -63,7 +66,7 @@ export const useDomainsStore = defineStore('domains', () => {
   const api = useDomainsApi()
   const catalog = useCatalogApi()
   const billing = useBillingApi()
-  const client = useClientApi()
+  const clientApi = useClientApi()
   const catalogStore = useCatalogStore()
   const currencyStore = useCurrencyStore()
 
@@ -249,23 +252,16 @@ export const useDomainsStore = defineStore('domains', () => {
     return domain.value
   }
 
-  /** The account's primary profile the WHOIS form is pre-filled from; null until asked for. */
-  const primaryProfile = ref<ClientUser | null>(null)
-
   /**
-   * Reads the account's primary profile once; later calls reuse the answer.
+   * Gives the signed-in account's profile. The client store owns it, so it is forgotten on sign-out
+   * and follows a profile edit; this only asks for it when it is not loaded yet.
    *
    * @returns The profile, or null when it could not be read.
    */
   const loadPrimaryProfile = async (): Promise<ClientUser | null> => {
-    if (!primaryProfile.value) {
-      try {
-        primaryProfile.value = await client.fetchMeOnce()
-      } catch {
-        return null
-      }
-    }
-    return primaryProfile.value
+    const client = useClientStore()
+    await client.fetchUser()
+    return client.user
   }
 
   /** The gateways the order forms may bill through; empty until {@link loadPaymentMethods}. */
@@ -336,6 +332,9 @@ export const useDomainsStore = defineStore('domains', () => {
   /** The sentence for the last failed renewal; empty when there is none. */
   const renewError = ref('')
 
+  /** Field refusals of the last failed renewal, keyed by path such as `payer.phone`. */
+  const renewFieldErrors = ref<Record<string, string>>({})
+
   /** Whether a renewal order is in flight. */
   const renewSaving = ref(false)
 
@@ -346,20 +345,24 @@ export const useDomainsStore = defineStore('domains', () => {
    * @param id - Domain id.
    * @param years - How many years to renew for.
    * @param paymentMethod - Gateway module to bill through.
+   * @param payer - Who pays the order.
    * @returns How the order ended; on failure {@link renewError} holds the sentence.
    */
   const placeRenewal = async (
     id: string,
     years: number,
-    paymentMethod: string
+    paymentMethod: string,
+    payer: ContactPerson
   ): Promise<DomainActionOutcome> => {
     renewSaving.value = true
     renewError.value = ''
+    renewFieldErrors.value = {}
     try {
-      renewResult.value = await api.createRenewOrder(id, years, paymentMethod)
+      renewResult.value = await api.createRenewOrder(id, years, paymentMethod, payer)
       return DomainActionOutcome.Done
     } catch (e: unknown) {
       renewError.value = apiErrorMessage(e)
+      renewFieldErrors.value = apiFieldErrors(e)
       return DomainActionOutcome.Failed
     } finally {
       renewSaving.value = false
@@ -579,7 +582,7 @@ export const useDomainsStore = defineStore('domains', () => {
    */
   const loadContacts = async (): Promise<AccountContact[] | null> => {
     try {
-      return await client.fetchContacts()
+      return await clientApi.fetchContacts()
     } catch {
       return null
     }
@@ -614,6 +617,99 @@ export const useDomainsStore = defineStore('domains', () => {
     }
   }
 
+  // -- Role contacts ------------------------------------------------------------------------
+
+  /** The stored administrative, technical and financial contacts; null until read, or when the read failed. */
+  const roleContacts = ref<DomainRoleContacts | null>(null)
+
+  /** The sentence for the last failed read of the role contacts; empty when there is none. */
+  const roleContactsError = ref('')
+
+  /** Whether the role contacts are being saved. */
+  const roleContactsSaving = ref(false)
+
+  /** The sentence for the last failed role contacts save; empty when there is none. */
+  const roleContactsSaveError = ref('')
+
+  /** The refusal of each field by path (`administrative.firstName`) from the last failed save. */
+  const roleContactsFieldErrors = ref<Record<string, string>>({})
+
+  /**
+   * Clears the refusal of the last role contacts save.
+   *
+   * @returns Nothing.
+   */
+  const clearRoleContactsRefusal = (): void => {
+    roleContactsSaveError.value = ''
+    roleContactsFieldErrors.value = {}
+  }
+
+  /** Number of the latest read of role contacts; an earlier one that answers later belongs to another domain and is dropped. */
+  let roleContactsReads = 0
+
+  /**
+   * Reads the role contacts of a domain.
+   *
+   * @param id - Domain id.
+   * @returns The contacts; null when they could not be read ({@link roleContactsError} holds the sentence)
+   * or another domain was asked for meanwhile.
+   */
+  const loadRoleContacts = async (id: string): Promise<DomainRoleContacts | null> => {
+    const read = ++roleContactsReads
+    roleContacts.value = null
+    roleContactsError.value = ''
+    clearRoleContactsRefusal()
+    try {
+      const answer = await api.fetchRoleContacts(id)
+      if (read !== roleContactsReads) {
+        return null
+      }
+      roleContacts.value = answer
+      return answer
+    } catch (e: unknown) {
+      if (read === roleContactsReads) {
+        roleContactsError.value = apiErrorMessage(e)
+      }
+      return null
+    }
+  }
+
+  /**
+   * Replaces the role contacts of a domain, then reads them back so {@link roleContacts} holds what was stored.
+   *
+   * @param id - Domain id.
+   * @param contacts - The person of every role.
+   * @returns How the save ended; on failure {@link roleContactsSaveError} holds the sentence and
+   * {@link roleContactsFieldErrors} the refusal of each field.
+   */
+  const saveRoleContacts = async (id: string, contacts: DomainRoleContactsInput): Promise<DomainActionOutcome> => {
+    // A read started while the save is on its way is another domain's: nothing of this save may land in it.
+    const read = roleContactsReads
+    roleContactsSaving.value = true
+    clearRoleContactsRefusal()
+    try {
+      await api.setRoleContacts(id, contacts)
+    } catch (e: unknown) {
+      if (read === roleContactsReads) {
+        roleContactsSaveError.value = apiErrorMessage(e)
+        roleContactsFieldErrors.value = apiFieldErrors(e)
+      }
+      roleContactsSaving.value = false
+      return DomainActionOutcome.Failed
+    }
+    let stored: DomainRoleContacts = contacts
+    try {
+      stored = await api.fetchRoleContacts(id)
+    } catch {
+      // The save itself succeeded, so a failed re-read is not reported as a failed save: what was sent stands.
+    }
+    if (read === roleContactsReads) {
+      roleContacts.value = stored
+    }
+    roleContactsSaving.value = false
+    return DomainActionOutcome.Done
+  }
+
   /**
    * Clears the order, search and error state so a page opens clean.
    *
@@ -626,6 +722,7 @@ export const useDomainsStore = defineStore('domains', () => {
     transferError.value = ''
     renewResult.value = null
     renewError.value = ''
+    renewFieldErrors.value = {}
     toggleError.value = ''
     nsError.value = ''
     eppCode.value = ''
@@ -633,9 +730,20 @@ export const useDomainsStore = defineStore('domains', () => {
     whoisError.value = ''
     whoisFieldErrors.value = {}
     transferFieldErrors.value = {}
+    roleContacts.value = null
+    roleContactsError.value = ''
+    clearRoleContactsRefusal()
   }
 
   return {
+    roleContacts,
+    roleContactsError,
+    roleContactsSaving,
+    roleContactsSaveError,
+    roleContactsFieldErrors,
+    clearRoleContactsRefusal,
+    loadRoleContacts,
+    saveRoleContacts,
     lookupTerm,
     lookupError,
     searchResult,
@@ -646,7 +754,6 @@ export const useDomainsStore = defineStore('domains', () => {
     domainLoading,
     domainError,
     loadDomain,
-    primaryProfile,
     loadPrimaryProfile,
     paymentMethods,
     paymentMethodsLoading,
@@ -664,6 +771,7 @@ export const useDomainsStore = defineStore('domains', () => {
     placeTransfer,
     renewResult,
     renewError,
+    renewFieldErrors,
     renewSaving,
     placeRenewal,
     autoRenewSaving,

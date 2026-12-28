@@ -60,6 +60,14 @@ export const invoiceCreditPath = (invoiceId: number | string): string => `${invo
  * @param invoiceId - The invoice id.
  * @returns The BFF path that reads the bank details or chooses the transfer.
  */
+export const invoicePayerPath = (invoiceId: number | string): string => `${invoicePath(invoiceId)}/payer`
+
+/**
+ * The path of an invoice's bank transfer.
+ *
+ * @param invoiceId - Invoice id.
+ * @returns The path.
+ */
 export const bankTransferPath = (invoiceId: number | string): string => `${invoicePath(invoiceId)}/bank-transfer`
 
 /**

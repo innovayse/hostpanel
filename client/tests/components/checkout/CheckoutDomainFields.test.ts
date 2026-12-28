@@ -94,7 +94,7 @@ describe('CheckoutDomainFields', () => {
     await waitUntil(() => expect(requestsTo(stub.requests, CatalogPath.DomainFields)).toHaveLength(1))
 
     expect(requestsTo(stub.requests, CatalogPath.DomainFields)[0]?.url).toContain('operation=transfer')
-    expect(wrapper.find('[data-testid="checkout-domain-fields"]').exists()).toBe(true)
+    await waitUntil(() => expect(wrapper.find('[data-testid="checkout-domain-fields"]').exists()).toBe(true))
   })
 
   it('draws nothing and asks nothing for a cart of hosting lines', async () => {
@@ -106,14 +106,14 @@ describe('CheckoutDomainFields', () => {
     expect(requestsTo(stub.requests, CatalogPath.DomainFields)).toHaveLength(0)
   })
 
-  it('draws no form when the registrar asks for nothing', async () => {
+  it('draws nothing, not even the name, when the registrar asks for nothing', async () => {
     table[readOf(CatalogPath.DomainFields)] = { body: [] }
     const wrapper = mountClient(CheckoutDomainFields)
     useCartStore().items = [domainLine(DomainOrderAction.Register)]
 
     await waitUntil(() => expect(requestsTo(stub.requests, CatalogPath.DomainFields)).toHaveLength(1))
 
-    expect(wrapper.find('[data-testid="checkout-domain-fields-name.alpha"]').exists()).toBe(false)
+    expect(wrapper.find('[data-testid="checkout-domain-fields"]').exists()).toBe(false)
   })
 
   it('shows the refusal of a field next to it', async () => {

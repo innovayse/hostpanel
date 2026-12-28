@@ -6,6 +6,7 @@ using Innovayse.Hostpanel.Application.Domains.Commands.DeleteMyDomainEmailForwar
 using Innovayse.Hostpanel.Application.Domains.Commands.InitiateMyOutgoingTransfer;
 using Innovayse.Hostpanel.Application.Domains.Commands.ModifyMyDomainContact;
 using Innovayse.Hostpanel.Application.Domains.Commands.RenewMyDomain;
+using Innovayse.Hostpanel.Application.Domains.Commands.SaveMyDomainRoleContacts;
 using Innovayse.Hostpanel.Application.Domains.Commands.SetMyDomainAutoRenew;
 using Innovayse.Hostpanel.Application.Domains.Commands.SetMyDomainDnsManagement;
 using Innovayse.Hostpanel.Application.Domains.Commands.SetMyDomainEmailForwarding;
@@ -19,6 +20,7 @@ using Innovayse.Hostpanel.Application.Domains.Common;
 using Innovayse.Hostpanel.Application.Domains.Queries.GetMyDomain;
 using Innovayse.Hostpanel.Application.Domains.Queries.GetMyDomainContact;
 using Innovayse.Hostpanel.Application.Domains.Queries.GetMyDomainNameservers;
+using Innovayse.Hostpanel.Application.Domains.Queries.GetMyDomainRoleContacts;
 using Innovayse.Hostpanel.Application.Domains.Queries.GetMyDomains;
 using Innovayse.Hostpanel.Application.Domains.Queries.GetMyDomainWhois;
 using Innovayse.Hostpanel.Application.Orders.Common;
@@ -329,6 +331,59 @@ public sealed class MyDomainsController : BaseApiController
     [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status503ServiceUnavailable)]
     public async Task<IActionResult> ModifyWhoisContactAsync(
         int id, [FromBody] ModifyMyDomainContactCommand command, CancellationToken ct)
+    {
+        var outcome = await _bus.InvokeAsync<Result>(command with { DomainId = id }, ct);
+        return HandleResult(outcome);
+    }
+
+    /// <summary>
+    /// Reads the administrative, technical and financial contacts of a domain owned by the authenticated client. They are kept in
+    /// the panel; the registrant is the registrar's, see <c>GET {id}/contact</c>.
+    /// </summary>
+    /// <param name="id">Domain primary key.</param>
+    /// <param name="ct">Cancellation token.</param>
+    /// <returns>
+    /// 200 with the contacts, each null until it is saved; 400 for an id that is not positive; 404 with <c>DOMAIN_NOT_FOUND</c> when
+    /// the domain is not the caller's; 401 without a session; 403 for a caller who is not a client; 403 with
+    /// <c>CLIENT_PERMISSION_DENIED</c> when the user lacks <c>ViewDomains</c>; 429 when the rate limit is hit.
+    /// </returns>
+    [HttpGet("{id:int}/contacts")]
+    [Authorize(Policy = Policies.Client)]
+    [RequiresClientPermission(ClientPermission.ViewDomains)]
+    [ProducesResponseType(typeof(DomainRoleContactsDto), StatusCodes.Status200OK)]
+    [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status403Forbidden)]
+    [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status404NotFound)]
+    public async Task<IActionResult> GetRoleContactsAsync(int id, CancellationToken ct)
+    {
+        var outcome = await _bus.InvokeAsync<Result<DomainRoleContactsDto>>(new GetMyDomainRoleContactsQuery(id), ct);
+        return HandleResult(outcome);
+    }
+
+    /// <summary>
+    /// Saves the administrative, technical and financial contacts of a domain owned by the authenticated client, all three
+    /// together. The registrar is not called.
+    /// </summary>
+    /// <param name="id">Domain primary key; wins over any id in the body.</param>
+    /// <param name="command">The three contacts, each with first name, last name, phone and email.</param>
+    /// <param name="ct">Cancellation token.</param>
+    /// <returns>
+    /// 204 on success; 400 when a field is refused; 404 with <c>DOMAIN_NOT_FOUND</c> when the domain is not the caller's; 401 without
+    /// a session; 403 for a caller who is not a client; 403 with <c>CLIENT_PERMISSION_DENIED</c> when the user lacks
+    /// <c>ManageDomainSettings</c>; 409 when another save of the same contacts ran at the same moment; 429 when the rate limit is hit.
+    /// </returns>
+    [HttpPut("{id:int}/contacts")]
+    [Authorize(Policy = Policies.Client)]
+    [RequiresClientPermission(ClientPermission.ManageDomainSettings)]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
+    [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status403Forbidden)]
+    [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status404NotFound)]
+    [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status409Conflict)]
+    public async Task<IActionResult> SaveRoleContactsAsync(
+        int id, [FromBody] SaveMyDomainRoleContactsCommand command, CancellationToken ct)
     {
         var outcome = await _bus.InvokeAsync<Result>(command with { DomainId = id }, ct);
         return HandleResult(outcome);

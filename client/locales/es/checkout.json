@@ -1,5 +1,16 @@
 {
   "checkout": {
+    "payer": {
+      "title": "Pagador",
+      "hint": "Quién paga este pedido.",
+      "self": "Pago yo",
+      "other": "Paga otra persona",
+      "incomplete": "Faltan algunos de sus datos. Complételos para este pedido.",
+      "locked": "El pedido ya se ha realizado. Para cambiar el pagador, inicie sesión y abra la factura.",
+      "lockedLink": "Abrir la factura",
+      "edit": "Editar pagador",
+      "notRecorded": "No hay ningún pagador registrado."
+    },
     "title": "Finalizar compra",
     "subtitle": "Complete su pedido",
     "yourOrder": "Su pedido",

@@ -1,5 +1,16 @@
 {
   "checkout": {
+    "payer": {
+      "title": "Payer",
+      "hint": "Who pays for this order.",
+      "self": "I pay myself",
+      "other": "Another person pays",
+      "incomplete": "Some of your details are missing. Fill them in for this order.",
+      "locked": "The order is already placed. To change its payer, sign in and open its invoice.",
+      "lockedLink": "Open the invoice",
+      "edit": "Edit payer",
+      "notRecorded": "No payer is recorded."
+    },
     "title": "Checkout",
     "subtitle": "Complete your order",
     "yourOrder": "Your Order",

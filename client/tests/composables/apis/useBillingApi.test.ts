@@ -31,6 +31,8 @@ const api = useBillingApi()
 /** Every endpoint function with the request it must send. */
 const rows: ExpectedRequest[] = [
   { name: 'fetchInvoice reads one invoice', call: () => api.fetchInvoice('7'), method: HttpMethod.Get, url: '/api/portal/client/invoices/7' },
+  { name: 'fetchInvoicePayer reads who pays an invoice', call: () => api.fetchInvoicePayer('7'), method: HttpMethod.Get, url: '/api/portal/client/invoices/7/payer' },
+  { name: 'updateInvoicePayer records the payer', call: () => api.updateInvoicePayer('7', { firstName: 'A', lastName: 'B', phone: '+1', email: 'a@b.test' }), method: HttpMethod.Put, url: '/api/portal/client/invoices/7/payer', body: { payer: { firstName: 'A', lastName: 'B', phone: '+1', email: 'a@b.test' } } },
   { name: 'fetchInvoicePdf reads the invoice PDF', call: () => api.fetchInvoicePdf('7'), method: HttpMethod.Get, url: '/api/portal/client/invoices/7/pdf' },
   { name: 'fetchInvoicePdf encodes the id into one path segment', call: () => api.fetchInvoicePdf('7/../x'), method: HttpMethod.Get, url: '/api/portal/client/invoices/7%2F..%2Fx/pdf' },
   { name: 'fetchGatewayMethods reads the gateways under the order surface', call: () => api.fetchGatewayMethods(), method: HttpMethod.Get, url: '/api/portal/order/payment-methods' },

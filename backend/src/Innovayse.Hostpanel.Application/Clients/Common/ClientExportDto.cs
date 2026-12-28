@@ -32,6 +32,10 @@ public sealed record ClientExportDto
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public IReadOnlyList<ClientExportServiceDto>? ProductsServices { get; init; }
 
+    /// <summary>Orders the client placed, with who pays for each. Key <c>orders</c>.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public IReadOnlyList<ClientExportOrderDto>? Orders { get; init; }
+
     /// <summary>Invoices raised against the client. Key <c>invoices</c>.</summary>
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public IReadOnlyList<ClientExportInvoiceDto>? Invoices { get; init; }

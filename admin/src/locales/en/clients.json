@@ -211,7 +211,13 @@
     "eppAuthorizationCode": "EPP Authorization Code",
     "useThisCodeToTransfer": "Use this code to transfer your domain to another registrar. Keep it private.",
     "registrarCommandDone": "Done. The registrar accepted the change.",
-    "contactSaved": "Contact details saved."
+    "contactSaved": "Contact details saved.",
+    "roleContacts": "Domain contacts",
+    "roleContactsNote": "These contacts are kept in the panel and are not sent to the registrar.",
+    "administrativeContact": "Administrative contact",
+    "technicalContact": "Technical contact",
+    "financialContact": "Financial contact",
+    "notProvided": "Not provided"
   },
   "clientDomainsList": {
     "noDomainsFoundForThis": "No domains found for this client"

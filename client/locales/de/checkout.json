@@ -1,5 +1,16 @@
 {
   "checkout": {
+    "payer": {
+      "title": "Zahler",
+      "hint": "Wer diese Bestellung bezahlt.",
+      "self": "Ich bezahle selbst",
+      "other": "Eine andere Person bezahlt",
+      "incomplete": "Einige Ihrer Angaben fehlen. Ergänzen Sie sie für diese Bestellung.",
+      "locked": "Die Bestellung wurde bereits aufgegeben. Um den Zahler zu ändern, melden Sie sich an und öffnen Sie die Rechnung.",
+      "lockedLink": "Rechnung öffnen",
+      "edit": "Zahler bearbeiten",
+      "notRecorded": "Kein Zahler erfasst."
+    },
     "title": "Checkout",
     "subtitle": "Schließen Sie Ihre Bestellung ab",
     "yourOrder": "Ihre Bestellung",

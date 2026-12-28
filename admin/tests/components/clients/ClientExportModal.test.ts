@@ -46,6 +46,17 @@ describe('ClientExportModal', () => {
     expect(wrapper.get('[data-testid="clients-export-storage-note"]').text()).toContain('empty list')
   })
 
+  it('offers the orders section, which names the payers', async () => {
+    const fetchMock = stubFetch(json({ orders: [] }))
+    const wrapper = mountModal()
+
+    expect(wrapper.text()).toContain('Orders')
+    await wrapper.get('[data-testid="clients-export-download"]').trigger('click')
+    await flushPromises()
+
+    expect(String(fetchMock.mock.calls[0]?.[0])).toContain('fields=orders')
+  })
+
   it('disables download when nothing is selected', async () => {
     const wrapper = mountModal()
 

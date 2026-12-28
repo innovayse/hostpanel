@@ -1,7 +1,8 @@
 /**
  * Mount tests for ClientDomainDetailView: it renders against the real kit and settles on an API
  * refusal with a Retry, a registrar command reports its outcome next to the Save button, and the page is a header
- * card with the domain status over details, registrar and management tabs of one form.
+ * card with the domain status over details, registrar and management tabs of one form. The role contacts are read
+ * when the registrar tab is opened, and a refused read stays inside their card.
  */
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { flushPromises } from '@vue/test-utils'
@@ -143,6 +144,50 @@ describe('ClientDomainDetailView', () => {
 
     expect(wrapper.get('[data-testid="client-domain-action-error"]').text()).toBe('The registrar is offline.')
     expect(wrapper.find('[data-testid="client-domain-saved"]').exists()).toBe(false)
+  })
+
+  it('reads the role contacts only once the registrar tab is opened, and once', async () => {
+    const mock = stubRoutes({
+      'GET /api/domains/3/contacts': () => json({
+        administrative: { firstName: 'Ada', lastName: 'Lovelace', phone: '+1.5551234567', email: 'ada@example.com' },
+        technical: null,
+        financial: null,
+      }),
+      'GET /api/domains/3': () => domain(),
+    })
+    const wrapper = await mountDomain()
+    const reads = () => mock.mock.calls.map((_, index) => callOf(mock, index)).filter((call) => call.url.endsWith('/contacts'))
+    expect(reads()).toHaveLength(0)
+
+    await openTab(wrapper, 'registrar')
+    await openTab(wrapper, 'details')
+    await openTab(wrapper, 'registrar')
+
+    expect(reads()).toHaveLength(1)
+    expect(wrapper.get('[data-testid="client-domain-contact-administrative"]').text()).toContain('Ada Lovelace')
+    expect(wrapper.get('[data-testid="client-domain-contact-technical"]').text()).toContain('Not provided')
+  })
+
+  it('keeps the page and offers a retry when the role contacts are refused', async () => {
+    let refused = true
+    stubRoutes({
+      'GET /api/domains/3/contacts': () => (refused
+        ? problem('Contacts are unavailable.', 503)
+        : json({ administrative: null, technical: null, financial: null })),
+      'GET /api/domains/3': () => domain(),
+    })
+    const wrapper = await mountDomain()
+    await openTab(wrapper, 'registrar')
+
+    expect(wrapper.get('[data-testid="client-domain-contacts-error"]').text()).toBe('Contacts are unavailable.')
+    expect(wrapper.find('[data-testid="client-domain-register"]').exists()).toBe(true)
+
+    refused = false
+    await wrapper.get('[data-testid="client-domain-contacts-error-retry"]').trigger('click')
+    await flushPromises()
+
+    expect(wrapper.find('[data-testid="client-domain-contacts-error"]').exists()).toBe(false)
+    expect(wrapper.find('[data-testid="client-domain-contacts"]').exists()).toBe(true)
   })
 
   it('offers Cancel Transfer only while a transfer is pending', async () => {

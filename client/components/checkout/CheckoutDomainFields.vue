@@ -1,6 +1,6 @@
 <template>
-  <UiStack v-if="lines.length" :gap="UiGap.Lg" data-testid="checkout-domain-fields">
-    <UiStack v-for="line in lines" :key="`${line.domainAction}:${line.domain}`" :gap="UiGap.Sm">
+  <UiStack v-if="linesWithFields.length" :gap="UiGap.Lg" data-testid="checkout-domain-fields">
+    <UiStack v-for="line in linesWithFields" :key="`${line.domainAction}:${line.domain}`" :gap="UiGap.Sm">
       <UiText :size="UiTextSize.Sm" weight="semibold" data-testid="checkout-domain-fields-name">{{ line.domain }}</UiText>
       <DomainFieldsForm
         :fields="fieldsOf(line)"
@@ -78,6 +78,9 @@ const keyOf = (line: CartItem): string => `${line.domainAction}:${line.domain}`
  * @returns The fields, empty until they are read.
  */
 const fieldsOf = (line: CartItem): DomainField[] => fieldsByLine[keyOf(line)] ?? []
+
+/** The lines there is something to fill in for; a line without fields shows nothing, not even its name. */
+const linesWithFields = computed(() => lines.value.filter(line => fieldsOf(line).length > 0))
 
 /**
  * Reads the fields of every asked line for the current kind of registrant and drops the values of a field that no longer applies.

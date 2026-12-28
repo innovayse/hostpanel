@@ -9,6 +9,9 @@ using Innovayse.Hostpanel.Application.Billing.Queries.GetMyInvoice;
 using Innovayse.Hostpanel.Application.Billing.Queries.GetMyInvoicePdf;
 using Innovayse.Hostpanel.Application.Billing.Queries.GetMyInvoices;
 using Innovayse.Hostpanel.Application.Common;
+using Innovayse.Hostpanel.Application.Orders.Commands.UpdateMyInvoicePayer;
+using Innovayse.Hostpanel.Application.Orders.Common;
+using Innovayse.Hostpanel.Application.Orders.Queries.GetMyInvoicePayer;
 using Innovayse.Hostpanel.Domain.Clients.Enums;
 using Innovayse.Hostpanel.Shared.Authorization;
 using Innovayse.Hostpanel.Shared.Constants;
@@ -116,6 +119,55 @@ public sealed class MyBillingController : BaseApiController
     {
         var outcome = await _bus.InvokeAsync<Result<FileDownloadDto>>(new GetMyInvoicePdfQuery(id), ct);
         return FileResult(outcome);
+    }
+
+    /// <summary>Reads who pays for the order one of the authenticated client's invoices was raised for.</summary>
+    /// <param name="id">Invoice primary key.</param>
+    /// <param name="ct">Cancellation token.</param>
+    /// <returns>
+    /// 200 with the order and its payer; all null when no order was placed for the invoice, and only the payer null when none is
+    /// recorded; 400 for an id that is not positive; 401 without a session; 403 with <c>CLIENT_PERMISSION_DENIED</c> when the user
+    /// lacks <c>ViewPayInvoices</c>; 404 with <c>INVOICE_NOT_FOUND</c> when the invoice is not the caller's; 429 when the rate limit
+    /// is hit.
+    /// </returns>
+    [HttpGet("{id:int}/payer")]
+    [Authorize(Policy = Policies.Client)]
+    [RequiresClientPermission(ClientPermission.ViewPayInvoices)]
+    [ProducesResponseType(typeof(InvoicePayerDto), StatusCodes.Status200OK)]
+    [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status403Forbidden)]
+    [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status404NotFound)]
+    public async Task<IActionResult> GetPayerAsync(int id, CancellationToken ct)
+    {
+        var outcome = await _bus.InvokeAsync<Result<InvoicePayerDto>>(new GetMyInvoicePayerQuery(id), ct);
+        return HandleResult(outcome);
+    }
+
+    /// <summary>Corrects who pays for the order one of the authenticated client's invoices was raised for.</summary>
+    /// <param name="id">Invoice primary key; wins over any id in the body.</param>
+    /// <param name="command">The payer's first name, last name, phone and email.</param>
+    /// <param name="ct">Cancellation token.</param>
+    /// <returns>
+    /// 204 on success; 400 when a field is refused; 401 without a session; 403 with <c>CLIENT_PERMISSION_DENIED</c> when the user
+    /// lacks <c>PlaceNewOrders</c>; 404 with <c>INVOICE_NOT_FOUND</c> when the invoice is not the caller's, or
+    /// <c>ORDER_NOT_FOUND</c> when no order was placed for it; 409 when the order was changed at the same moment; 429 when the rate
+    /// limit is hit.
+    /// </returns>
+    [HttpPut("{id:int}/payer")]
+    [Authorize(Policy = Policies.Client)]
+    [RequiresClientPermission(ClientPermission.PlaceNewOrders)]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
+    [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status403Forbidden)]
+    [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status404NotFound)]
+    [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status409Conflict)]
+    public async Task<IActionResult> UpdatePayerAsync(
+        int id, [FromBody] UpdateMyInvoicePayerCommand command, CancellationToken ct)
+    {
+        var outcome = await _bus.InvokeAsync<Result>(command with { InvoiceId = id }, ct);
+        return HandleResult(outcome);
     }
 
     /// <summary>Starts a hosted-gateway payment for the authenticated client's invoice.</summary>

@@ -2,6 +2,25 @@
 
 What changed in each release, in short. The full list, with every fix, is in [CHANGELOG.md](https://github.com/innovayse/hostpanel/blob/main/CHANGELOG.md) and the [GitHub releases](https://github.com/innovayse/hostpanel/releases).
 
+## 0.21.0 (2026-12-28) {#v0-21-0}
+
+**Added**
+
+- On a domain you can save the administrative, technical and financial contacts. They are kept in the panel and not sent to the registrar; staff see them on the domain.
+- Checkout, domain renewal and domain transfer have a payer block. The payer is shown on the invoice of an order, where it can be corrected, and staff see it on the order.
+- API: `GET`/`PUT /api/me/domains/{id}/contacts`, `GET /api/domains/{id}/contacts`, `GET`/`PUT /api/me/invoices/{id}/payer`. `POST /api/orders`, `/api/me/domains/{id}/renew` and `/api/me/domains/transfer-order` take an optional `payer`; without it the account's details are recorded.
+- The client data export has an orders section, with the payer of each order, and lists the contacts of each domain.
+
+**Fixed**
+
+- Checkout no longer shows the name of a domain on its own when its registry asks for no extra details.
+- On a demo installation the notice at the top of the sign-in pages no longer covers the page or its buttons.
+
+**Upgrade notes**
+
+- One database migration, applied by the API on startup: `AddDomainRoleContactsAndOrderPayer` adds a table and four empty columns. Existing orders have no payer.
+- No new setting.
+
 ## 0.20.0 (2026-12-28) {#v0-20-0}
 
 **Added**

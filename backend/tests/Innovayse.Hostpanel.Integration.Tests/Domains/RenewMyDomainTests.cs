@@ -1,5 +1,6 @@
 using System.Net;
 using System.Net.Http.Json;
+using System.Text.Json;
 using Innovayse.Hostpanel.Application.Billing.Commands.RaiseClientRenewalInvoices;
 using Innovayse.Hostpanel.Application.Common.Errors;
 using Innovayse.Hostpanel.Application.Common.Interfaces;
@@ -364,5 +365,50 @@ public sealed class RenewMyDomainTests(IntegrationTestFactory factory) : IClassF
 
         response.StatusCode.Should().Be(HttpStatusCode.BadRequest);
         (await DomainsTestSeeds.ReadErrorCodeAsync(response)).Should().Be(SharedErrorCodes.ValidationError);
+    }
+
+    /// <summary>The payer the client names reaches the renewal order.</summary>
+    /// <returns>A task that completes when the test has run.</returns>
+    [Fact]
+    public async Task RenewMyDomain_RecordsTheNamedPayerOnTheOrderAsync()
+    {
+        var (owner, _, domainId, _) = await ArrangeAsync("renew-my-domain-payer");
+
+        var response = await owner.PostAsJsonAsync(
+            $"/api/me/domains/{domainId}/renew",
+            new { years = 1, paymentMethod = "bank_transfer", payer = ContactPersonTestBodies.Person("Grace", "+374 10 123456") });
+
+        response.StatusCode.Should().Be(HttpStatusCode.Created, await response.Content.ReadAsStringAsync());
+        var orderId = (await response.Content.ReadFromJsonAsync<JsonElement>()).GetProperty("orderId").GetInt32();
+        using var scope = factory.Services.CreateScope();
+        var context = scope.ServiceProvider.GetRequiredService<IHostpanelDbContext>();
+        var order = await context.Orders.AsNoTracking().SingleAsync(o => o.Id == orderId, CancellationToken.None);
+        (order.PayerFirstName, order.PayerLastName, order.PayerPhone, order.PayerEmail)
+            .Should().Be(("Grace", "Tester", "+37410123456", "grace@example.com"));
+    }
+
+    /// <summary>
+    /// A payer that is refused stops the request before anything is done: the open auto-renewal invoice is not released and no
+    /// order is placed.
+    /// </summary>
+    /// <returns>A task that completes when the test has run.</returns>
+    [Fact]
+    public async Task RenewMyDomain_InvalidPayer_LeavesTheRenewalInvoiceOpenAsync()
+    {
+        var (owner, clientId, domainId, _) = await ArrangeAsync("renew-my-domain-bad-payer");
+        var invoiceId = await SeedInvoiceAsync(clientId, i => AddRenewal(i, domainId));
+
+        var response = await owner.PostAsJsonAsync(
+            $"/api/me/domains/{domainId}/renew",
+            new { years = 1, paymentMethod = "bank_transfer", payer = ContactPersonTestBodies.Person("Grace", "010123456") });
+
+        response.StatusCode.Should().Be(HttpStatusCode.BadRequest);
+        (await ContactPersonTestBodies.ErrorFieldsAsync(response)).Should().Contain("payer.phone");
+        var reloaded = await LoadInvoiceAsync(invoiceId);
+        reloaded.Status.Should().Be(InvoiceStatus.Unpaid);
+        reloaded.Items.Should().ContainSingle();
+        using var scope = factory.Services.CreateScope();
+        var context = scope.ServiceProvider.GetRequiredService<IHostpanelDbContext>();
+        (await context.Orders.AnyAsync(o => o.ClientId == clientId, CancellationToken.None)).Should().BeFalse();
     }
 }

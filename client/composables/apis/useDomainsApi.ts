@@ -12,8 +12,10 @@
  */
 
 import { apiFetch } from '~/composables/useApi'
+import type { ContactPerson } from '~/types/contactperson'
 import type { DomainContactFields } from '~/types/domaincontactfields'
 import type { DomainDetail } from '~/types/domaindetail'
+import type { DomainRoleContacts, DomainRoleContactsInput } from '~/types/domainrolecontacts'
 import type { RegistrantContact } from '~/types/registrantcontact'
 import type { WhoisRecord } from '~/types/whoisrecord'
 import { HttpMethod } from '~/types/httpmethod'
@@ -140,6 +142,27 @@ export const useDomainsApi = () => {
     apiFetch<RegistrantContact>(`/api/portal/client/domains/${id}/contact`)
 
   /**
+   * Reads the domain's administrative, technical and financial contacts, kept by the account.
+   *
+   * @param id - Domain id.
+   * @returns Each role's contact, null until saved.
+   * @throws Whatever `apiFetch` throws.
+   */
+  const fetchRoleContacts = (id: string): Promise<DomainRoleContacts> =>
+    apiFetch<DomainRoleContacts>(`/api/portal/client/domains/${id}/contacts`)
+
+  /**
+   * Replaces the domain's administrative, technical and financial contacts.
+   *
+   * @param id - Domain id.
+   * @param contacts - The person of every role.
+   * @returns Whatever the endpoint answers with.
+   * @throws Whatever `apiFetch` throws.
+   */
+  const setRoleContacts = (id: string, contacts: DomainRoleContactsInput): Promise<unknown> =>
+    apiFetch(`/api/portal/client/domains/${id}/contacts`, { method: HttpMethod.Put, body: contacts })
+
+  /**
    * Asks the registrar for the domain's transfer authorisation code.
    *
    * A POST rather than a GET because most registrars mail the code and rate-limit the
@@ -158,17 +181,19 @@ export const useDomainsApi = () => {
    * @param id - Domain id.
    * @param years - How many years to renew for.
    * @param paymentMethod - Gateway module to bill through.
+   * @param payer - Who pays the order.
    * @returns The new order and invoice ids.
    * @throws Whatever `apiFetch` throws.
    */
   const createRenewOrder = (
     id: string,
     years: number,
-    paymentMethod: string
+    paymentMethod: string,
+    payer: ContactPerson
   ): Promise<{ orderId: number, invoiceId: number }> =>
     apiFetch<{ orderId: number, invoiceId: number }>(
       `/api/portal/client/domains/${id}/renew-order`,
-      { method: HttpMethod.Post, body: { years, paymentmethod: paymentMethod } }
+      { method: HttpMethod.Post, body: { years, paymentmethod: paymentMethod, payer } }
     )
 
   /**
@@ -195,6 +220,8 @@ export const useDomainsApi = () => {
     fetchWhois,
     fetchContact,
     setWhois,
+    fetchRoleContacts,
+    setRoleContacts,
     requestEppCode,
     createRenewOrder,
     createTransferOrder

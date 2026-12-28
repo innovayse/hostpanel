@@ -4,9 +4,10 @@
  * Supports registrar commands, management tool toggles, DNS records, email forwarding, and reminders.
  *
  * A glass header card names the domain with its status badge and holds Save and Cancel; three tabs split the page:
- * details (domain info, dates and billing), registrar (nameservers and registrar commands) and management (tools,
- * notes, email forwarding, DNS records and reminders). The form is one: a field on a tab that is not on show keeps
- * its value and is saved with the rest.
+ * details (domain info, dates and billing), registrar (nameservers, registrar commands and the role contacts) and
+ * management (tools, notes, email forwarding, DNS records and reminders). The form is one: a field on a tab that is not on
+ * show keeps its value and is saved with the rest. The role contacts are read only, and are read the first time the
+ * registrar tab is opened.
  */
 import { ref, computed, onMounted, onBeforeUnmount, watch } from 'vue'
 import { useRoute } from 'vue-router'
@@ -20,6 +21,7 @@ import { formatDate, toDateInputValue, EMPTY_VALUE } from '@/lib/format'
 import DnsRecordsTable from '@/components/clients/DnsRecordsTable.vue'
 import DomainContactModal from '@/components/clients/DomainContactModal.vue'
 import DomainRemindersTable from '@/components/clients/DomainRemindersTable.vue'
+import DomainRoleContacts from '@/components/clients/DomainRoleContacts.vue'
 import EmailForwardingTable from '@/components/clients/EmailForwardingTable.vue'
 import UiAlert from '@/components/ui/UiAlert.vue'
 import UiBadge from '@/components/ui/UiBadge.vue'
@@ -60,7 +62,7 @@ import type { UiHeaderAction } from '@/utils/ui/actionBar'
 enum DomainTab {
   /** Domain info, dates and billing. */
   Details = 'details',
-  /** Nameservers and the registrar commands. */
+  /** Nameservers, the registrar commands and the role contacts. */
   Registrar = 'registrar',
   /** Management tools, notes, email forwarding, DNS records and reminders. */
   Management = 'management',
@@ -456,6 +458,26 @@ const handleToggleLock = async (val: boolean): Promise<void> => {
   await runCommand(() => store.setLock(domainId.value, val))
 }
 
+/** Whether the role contacts have been asked for on this visit. */
+let roleContactsRequested = false
+
+/**
+ * Reads the role contacts of the domain; also the retry of a refused read.
+ *
+ * @returns Promise that resolves when the read finishes.
+ */
+const fetchRoleContacts = async (): Promise<void> => {
+  roleContactsRequested = true
+  await store.fetchRoleContacts(domainId.value)
+}
+
+// The role contacts are read only once their tab is opened.
+watch(tab, async (current) => {
+  if (current === DomainTab.Registrar && !roleContactsRequested) {
+    await fetchRoleContacts()
+  }
+})
+
 // Populate form when domain data changes
 watch(domain, () => populateForm())
 
@@ -668,6 +690,15 @@ onBeforeUnmount(() => {
                 {{ t('clients.clientDomainDetail.registrarAutoRenewOff') }}
               </UiButton>
             </UiStack>
+          </template>
+
+          <template #card-contacts>
+            <DomainRoleContacts
+              :contacts="store.roleContacts"
+              :loading="store.roleContactsLoading"
+              :error="store.roleContactsError"
+              @retry="fetchRoleContacts"
+            />
           </template>
         </UiDetailCards>
 

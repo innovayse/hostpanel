@@ -86,5 +86,14 @@
   },
   "errors": {
     "noAnswer": "No se pudo conectar con el servidor."
+  },
+  "contactPerson": {
+    "firstName": "Nombre",
+    "lastName": "Apellidos",
+    "email": "Correo electrónico",
+    "phone": "Teléfono",
+    "firstNamePlaceholder": "Juan",
+    "lastNamePlaceholder": "Pérez",
+    "emailPlaceholder": "name{'@'}example.com"
   }
 }

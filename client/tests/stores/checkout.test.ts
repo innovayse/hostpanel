@@ -13,7 +13,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { createPinia, setActivePinia } from 'pinia'
 import { nextTick } from 'vue'
 import { AccountEndpoint } from '../helpers/accountPaths'
-import { bankTransferPath, BillingEndpoint, orderPaymentStartPath } from '../helpers/billingPaths'
+import { bankTransferPath, BillingEndpoint, invoicePayerPath, orderPaymentStartPath } from '../helpers/billingPaths'
 import { CatalogPath } from '../helpers/catalogPaths'
 import { cartLine } from '../helpers/checkoutFlow'
 import { makeClientUser } from '../helpers/clientUser'
@@ -28,6 +28,9 @@ import { useOrderPaymentToken } from '~/composables/useOrderPaymentToken'
 import { useAuthStore } from '~/stores/auth'
 import { useCartStore } from '~/stores/cart'
 import { useCheckoutStore } from '~/stores/checkout'
+import { useClientStore } from '~/stores/client'
+import { PayerChoice } from '~/types/payerchoice'
+import { emptyPayerSelection } from '~/utils/payer'
 import { useCurrencyStore } from '~/stores/currency'
 import { BundleDiscountType } from '~/types/bundlediscounttype'
 import type { CartItem } from '~/types/cartitem'
@@ -107,6 +110,9 @@ const signIn = (): void => {
   useAuthStore().user = makeClientUser()
 }
 
+/** The person who pays the order. */
+const PAYER = { firstName: 'Ada', lastName: 'L', phone: '+374', email: 'ada@example.com' }
+
 /**
  * Builds the input a checkout page hands the store.
  *
@@ -117,6 +123,7 @@ const input = (
   confirmTotalChange: PlaceOrderInput['confirmTotalChange'] = () => true
 ): PlaceOrderInput => ({
   guest,
+  payer: PAYER,
   confirmTotalChange,
   localizePath: localized
 })
@@ -862,5 +869,101 @@ describe('useCheckoutStore cart helpers', () => {
 
     expect(store.changeGuestCurrency('AMD', ask)).toBe(true)
     expect(ask).not.toHaveBeenCalled()
+  })
+})
+
+describe('useCheckoutStore payer', () => {
+  /** Someone else paying. */
+  const OTHER = { firstName: 'Bo', lastName: 'K', phone: '+1', email: 'bo@example.com' }
+
+  /**
+   * Places an order whose gateway start fails, so it stays pending for a retry.
+   *
+   * @param signedIn - Whether a client is signed in.
+   * @returns The store.
+   */
+  const placeThenFail = async (signedIn: boolean) => {
+    if (signedIn) {
+      signIn()
+    }
+    table[START_ROUTE] = GATEWAY_DOWN
+    const store = arrange('card_gateway')
+    await store.placeOrder(input())
+    return store
+  }
+
+  it('sends the payer with the order', async () => {
+    await placeThenFail(true)
+
+    expect(bodyOf(requestsTo(stub.requests, BillingEndpoint.OrderCreate)[0])).toMatchObject({ payer: PAYER })
+  })
+
+  it('records a changed payer on the invoice before a signed-in retry', async () => {
+    table[`PUT ${invoicePayerPath(77)}`] = { status: 204 }
+    const store = await placeThenFail(true)
+
+    await store.placeOrder({ ...input(), payer: OTHER })
+
+    expect(requestsTo(stub.requests, BillingEndpoint.OrderCreate)).toHaveLength(1)
+    expect(bodyOf(requestsTo(stub.requests, invoicePayerPath(77))[0])).toEqual({ payer: OTHER })
+    expect(requestsTo(stub.requests, START_PATH)).toHaveLength(2)
+  })
+
+  it('does not pay when the changed payer is refused', async () => {
+    table[`PUT ${invoicePayerPath(77)}`] = { status: 400, body: { type: 'VALIDATION_ERROR', errors: { 'Payer.Phone': ['Enter a phone.'] } } }
+    const store = await placeThenFail(true)
+
+    await store.placeOrder({ ...input(), payer: OTHER })
+
+    expect(store.fieldErrors).toEqual({ 'payer.phone': 'Enter a phone.' })
+    expect(requestsTo(stub.requests, START_PATH)).toHaveLength(1)
+  })
+
+  it('leaves an unchanged payer alone', async () => {
+    const store = await placeThenFail(true)
+
+    await store.placeOrder(input())
+
+    expect(requestsTo(stub.requests, invoicePayerPath(77))).toHaveLength(0)
+  })
+
+  it('locks the payer of an order placed without a session and records nothing on a retry', async () => {
+    const store = await placeThenFail(false)
+
+    await store.placeOrder({ ...input(), payer: OTHER })
+
+    expect(store.payerLocked).toBe(true)
+    expect(requestsTo(stub.requests, invoicePayerPath(77))).toHaveLength(0)
+  })
+})
+
+describe('useCheckoutStore payer identity', () => {
+  /** A choice typed by one person. */
+  const TYPED = { choice: PayerChoice.Other, own: null, other: { firstName: 'Bo', lastName: 'K', phone: '+1', email: 'bo@example.com' } }
+
+  it('drops the typed payer when a guest becomes an account or the account changes', async () => {
+    const store = useCheckoutStore()
+    store.payerSelection = TYPED
+
+    useClientStore().user = makeClientUser({ email: 'a@example.com' })
+    await nextTick()
+    expect(store.payerSelection).toEqual(emptyPayerSelection())
+
+    store.payerSelection = TYPED
+    useClientStore().user = makeClientUser({ email: 'b@example.com' })
+    await nextTick()
+    expect(store.payerSelection).toEqual(emptyPayerSelection())
+  })
+
+  it('keeps it when a guest\'s own open order signs them in', async () => {
+    table[START_ROUTE] = GATEWAY_DOWN
+    const store = arrange('card_gateway')
+    store.payerSelection = TYPED
+    await store.placeOrder(input())
+
+    useClientStore().user = makeClientUser({ email: guest.email })
+    await nextTick()
+
+    expect(store.payerSelection).toEqual(TYPED)
   })
 })

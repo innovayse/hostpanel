@@ -5,8 +5,10 @@ using Innovayse.Hostpanel.Application.Clients.Common.Enums;
 using Innovayse.Hostpanel.Application.Clients.Extensions;
 using Innovayse.Hostpanel.Application.Common.Errors;
 using Innovayse.Hostpanel.Application.Common.Interfaces;
+using Innovayse.Hostpanel.Application.Domains.Common;
 using Innovayse.Hostpanel.Domain.Billing;
 using Innovayse.Hostpanel.Domain.Clients;
+using Innovayse.Hostpanel.Domain.Domains.Enums;
 using Innovayse.Hostpanel.Domain.Notifications.Enums;
 using Innovayse.Hostpanel.Shared.Models;
 using Microsoft.EntityFrameworkCore;
@@ -89,6 +91,7 @@ public sealed class ExportClientDataHandler
             ProfileData = wanted.Contains(ClientExportSections.ProfileData) ? MapProfile(client, email) : null,
             Domains = wanted.Contains(ClientExportSections.Domains) ? await ReadDomainsAsync(clientId, ct) : null,
             ProductsServices = wanted.Contains(ClientExportSections.ProductsServices) ? await ReadServicesAsync(clientId, ct) : null,
+            Orders = wanted.Contains(ClientExportSections.Orders) ? await ReadOrdersAsync(clientId, ct) : null,
             Invoices = wanted.Contains(ClientExportSections.Invoices) ? await ReadInvoicesAsync(clientId, ct) : null,
             Transactions = wanted.Contains(ClientExportSections.Transactions) ? await ReadTransactionsAsync(clientId, ct) : null,
             Quotes = wanted.Contains(ClientExportSections.Quotes) ? await ReadQuotesAsync(clientId, ct) : null,
@@ -196,7 +199,7 @@ public sealed class ExportClientDataHandler
         return [new ClientExportPayMethodDto(client.PaymentMethod, hasSavedCard)];
     }
 
-    /// <summary>Reads the client's domains.</summary>
+    /// <summary>Reads the client's domains, each with the contacts the panel keeps for it.</summary>
     /// <param name="clientId">The client.</param>
     /// <param name="ct">Cancellation token.</param>
     /// <returns>The <c>domains</c> rows.</returns>
@@ -204,7 +207,15 @@ public sealed class ExportClientDataHandler
         await _context.Domains.AsNoTracking()
             .Where(d => d.ClientId == clientId)
             .OrderBy(d => d.Id)
-            .Select(d => new ClientExportDomainDto(d.Id, d.Name, d.Status, d.RegisteredAt, d.ExpiresAt))
+            .Select(d => new ClientExportDomainDto(
+                d.Id, d.Name, d.Status, d.RegisteredAt, d.ExpiresAt,
+                new DomainRoleContactsDto(
+                    d.RoleContacts.Where(c => c.Role == DomainContactRole.Administrative)
+                        .Select(c => new ContactPersonDto(c.FirstName, c.LastName, c.Phone, c.Email)).FirstOrDefault(),
+                    d.RoleContacts.Where(c => c.Role == DomainContactRole.Technical)
+                        .Select(c => new ContactPersonDto(c.FirstName, c.LastName, c.Phone, c.Email)).FirstOrDefault(),
+                    d.RoleContacts.Where(c => c.Role == DomainContactRole.Financial)
+                        .Select(c => new ContactPersonDto(c.FirstName, c.LastName, c.Phone, c.Email)).FirstOrDefault())))
             .ToListAsync(ct);
 
     /// <summary>Reads the client's services.</summary>
@@ -216,6 +227,21 @@ public sealed class ExportClientDataHandler
             .Where(s => s.ClientId == clientId)
             .OrderBy(s => s.Id)
             .Select(s => new ClientExportServiceDto(s.Id, s.ProductId, s.BillingCycle, s.Status, s.CreatedAt, s.NextRenewalAt))
+            .ToListAsync(ct);
+
+    /// <summary>Reads the client's orders, each with its payer.</summary>
+    /// <param name="clientId">The client.</param>
+    /// <param name="ct">Cancellation token.</param>
+    /// <returns>The <c>orders</c> rows.</returns>
+    private async Task<IReadOnlyList<ClientExportOrderDto>> ReadOrdersAsync(int clientId, CancellationToken ct) =>
+        await _context.Orders.AsNoTracking()
+            .Where(o => o.ClientId == clientId)
+            .OrderBy(o => o.Id)
+            .Select(o => new ClientExportOrderDto(
+                o.Id, o.OrderNumber, o.Status, o.CreatedAt, o.InvoiceId,
+                o.PayerFirstName == null
+                    ? null
+                    : new ContactPersonDto(o.PayerFirstName, o.PayerLastName!, o.PayerPhone, o.PayerEmail!)))
             .ToListAsync(ct);
 
     /// <summary>Reads the client's invoices.</summary>

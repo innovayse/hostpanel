@@ -76,6 +76,10 @@ Orders that were accepted before lines kept their own state have all their lines
 
 **Line columns:** Product, Billing Cycle, Domain, First Payment, Recurring, Status, Fulfilment.
 
+### Payer {#payer}
+
+The **Payer** card on the order's **Overview** tab shows who pays for the order (name, email and phone), read-only. The client chooses the [payer](/customers/ordering#payer) and can correct it from the invoice. An order placed before payers were recorded shows **Not recorded**. The payer does not change who the invoice is addressed to.
+
 ## Cancel and delete
 
 - **Cancel this order?** Cancels a Pending order only (`ORDER_NOT_PENDING` if the order is not Pending). Cancelling also cancels the linked invoice. If the invoice already has a recorded payment, the cancel is refused (`INVOICE_HAS_PAYMENTS`), refund or delete the payment first.

@@ -4,12 +4,15 @@
  * @module types/placeorderinput
  */
 
+import type { ContactPerson } from '~/types/contactperson'
 import type { GuestDetails } from '~/types/guestdetails'
 
 /** What a checkout page hands `stores/checkout.ts` `placeOrder`; the page owns the form. */
 export interface PlaceOrderInput {
   /** The guest's details; ignored when the visitor is signed in. */
   guest: GuestDetails
+  /** Who pays the order; always sent. */
+  payer: ContactPerson
   /**
    * Asks the payer whether to pay a total that differs from the one the cart showed.
    *

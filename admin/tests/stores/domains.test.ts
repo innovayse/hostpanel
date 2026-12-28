@@ -229,6 +229,23 @@ describe('domainsStore', () => {
     expect(store.actionError).toBe("The registrar does not offer this action. Please contact the registrar's support.")
   })
 
+  it('fetchRoleContacts reads the contacts, and reports a refusal apart from error', async () => {
+    const store = useDomainsStore()
+    const contacts = { administrative: null, technical: null, financial: null }
+    const mock = stubFetch(json(contacts))
+
+    expect(await store.fetchRoleContacts(3)).toBe(true)
+    expect(callOf(mock).url).toBe('/api/domains/3/contacts')
+    expect(store.roleContacts).toEqual(contacts)
+
+    stubFetch(problem('Not allowed.', 403))
+    expect(await store.fetchRoleContacts(3)).toBe(false)
+    expect(store.roleContacts).toBeNull()
+    expect(store.roleContactsError).toBe('Not allowed.')
+    expect(store.error).toBeNull()
+    expect(store.roleContactsLoading).toBe(false)
+  })
+
   it('getEppCode returns the code, null on failure', async () => {
     const store = useDomainsStore()
     stubFetch(json({ eppCode: 'ABC123' }))

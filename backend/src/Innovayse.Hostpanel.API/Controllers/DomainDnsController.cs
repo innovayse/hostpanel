@@ -12,6 +12,7 @@ using Innovayse.Hostpanel.Application.Domains.Commands.UpdateEmailForwardingRule
 using Innovayse.Hostpanel.Application.Domains.Commands.UpdateNameservers;
 using Innovayse.Hostpanel.Application.Domains.Common;
 using Innovayse.Hostpanel.Application.Domains.Queries.GetDomainContact;
+using Innovayse.Hostpanel.Application.Domains.Queries.GetDomainRoleContacts;
 using Innovayse.Hostpanel.Shared.Authorization;
 using Innovayse.Hostpanel.Shared.Constants;
 using Innovayse.Hostpanel.Shared.Controllers;
@@ -228,6 +229,30 @@ public sealed class DomainDnsController : BaseApiController
     public async Task<IActionResult> GetContactAsync(int id, CancellationToken ct)
     {
         var outcome = await _bus.InvokeAsync<Result<DomainContactDto>>(new GetDomainContactQuery(id), ct);
+        return HandleResult(outcome);
+    }
+
+    /// <summary>
+    /// Reads the administrative, technical and financial contacts the client saved for a domain. They are kept in the panel; the
+    /// registrant is the registrar's, see <c>GET {id}/contact</c>.
+    /// </summary>
+    /// <param name="id">Domain primary key.</param>
+    /// <param name="ct">Cancellation token.</param>
+    /// <returns>
+    /// 200 with the contacts, each null until the client saves it; 400 for an id that is not positive; 404 with
+    /// <c>DOMAIN_NOT_FOUND</c> when the id names no domain; 401 without a session; 403 for a caller who is not staff; 429 when the
+    /// rate limit is hit.
+    /// </returns>
+    [HttpGet("{id:int}/contacts")]
+    [Authorize(Policy = Policies.Admin)]
+    [ProducesResponseType(typeof(DomainRoleContactsDto), StatusCodes.Status200OK)]
+    [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status403Forbidden)]
+    [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status404NotFound)]
+    public async Task<IActionResult> GetRoleContactsAsync(int id, CancellationToken ct)
+    {
+        var outcome = await _bus.InvokeAsync<Result<DomainRoleContactsDto>>(new GetDomainRoleContactsQuery(id), ct);
         return HandleResult(outcome);
     }
 

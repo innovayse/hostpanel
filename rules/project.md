@@ -2004,6 +2004,16 @@ rounding (the line discounts add up exactly to the total), capped at the subtota
 stored one is refused with `ORDER_BUNDLE_DISCOUNT_CURRENCY_UNAVAILABLE` before any guest account is created. The order records the bundle (`Order.PlaceFromBundle`), the invoice
 lines end with the bundle's name, and like the group discount the final price is the recurring amount too.
 
+**A domain's role contacts are panel-only, and an order's payer is a snapshot.** The administrative, technical and financial
+contacts of a domain (`DomainRoleContact`, at most one per `DomainContactRole`, saved all three together by
+`SaveMyDomainRoleContacts`, read by staff and client) never reach the registrar until the registrar SDK carries them; the
+registrant stays the registrar's (`ModifyDomainContact`). `ContactPersonDto` and `ContactPersonValidator`
+(`Application/Clients/Common`) are the one shape and the one rule for a named person, contact or payer. `PlaceOrder`
+copies the payer onto the order (`Order.SetPayer`): the person the request names, else the account's details at that moment,
+so a later profile change rewrites nothing. Renewal and transfer orders pass theirs through `PlaceOrder`. The client reaches
+it through the invoice (`GetMyInvoicePayer`, `UpdateMyInvoicePayer`); an invoice no order was placed for has none. It
+never changes who the invoice is addressed to. Activity log lines about either name no person.
+
 **A manual bank transfer wait is bounded and never loses a card session's money.** `Invoice.RequestBankTransfer` leaves the hosted
 session on the invoice (the choice is refused only inside `GatewaySessionWindow`). While the transfer waits
 (`IsBankTransferPending`), `ReconcileGatewayPaymentsCronHandler` asks the gateway about that session like an open invoice's, without the

@@ -84,6 +84,10 @@ If the total changed after you reviewed the cart, a confirmation prompt appears:
 </li>
 </Steps>
 
+## Payer {#payer}
+
+Checkout, [domain renewal](./domains#renew-a-domain) and [domain transfer](./domains#transfer-a-domain-in) have a **Payer** block with two choices. **I pay myself**, selected at first, records your own details: first name, last name, email and phone with country code. When you are not signed in yet, they are the ones you enter for your new account. If you are signed in and your account lacks one of them, the block asks you to complete them; what you enter is recorded for the order and does not change your profile. With **Another person pays** you enter that person's details. You can see and correct the payer later on the [invoice page](./invoices#payer). The payer does not change who the invoice is addressed to.
+
 ## After the order
 
 The page shows **Payment Successful!**. Buttons let you **Set Up My Service** or **Manage Your Domain** depending on what you ordered.

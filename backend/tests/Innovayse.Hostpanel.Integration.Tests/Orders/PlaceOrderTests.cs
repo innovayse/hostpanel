@@ -1343,4 +1343,113 @@ public sealed class PlaceOrderTests(IntegrationTestFactory factory) : IClassFixt
         using var body = JsonDocument.Parse(await response.Content.ReadAsStringAsync());
         body.RootElement.GetProperty("type").GetString().Should().Be(expected);
     }
+
+    /// <summary>A payer the checkout names is stored with the order and shown to staff.</summary>
+    /// <returns>A task that completes when the test has run.</returns>
+    [Fact]
+    public async Task CheckoutStoresTheNamedPayerAndShowsItToStaff()
+    {
+        await EnableBankTransferAsync();
+        var productId = await SeedProductAsync();
+
+        var response = await factory.CreateClient().PostAsJsonAsync("/api/orders", new
+        {
+            firstName = "Ada",
+            lastName = "Lovelace",
+            email = $"guest-{Guid.NewGuid():N}@example.test",
+            password = TestPassword,
+            paymentMethod = "bank_transfer",
+            items = new[] { new { productId, billingCycle = nameof(BillingCycle.Monthly) } },
+            payer = ContactPersonTestBodies.Person("Grace", "+374 10 123456"),
+        });
+
+        response.StatusCode.Should().Be(HttpStatusCode.Created, await response.Content.ReadAsStringAsync());
+        using var body = JsonDocument.Parse(await response.Content.ReadAsStringAsync());
+        var orderId = body.RootElement.GetProperty("orderId").GetInt32();
+        var admin = await AdminClientAsync();
+        var payer = (await admin.GetFromJsonAsync<JsonElement>($"/api/orders/{orderId}")).GetProperty("payer");
+        ContactPersonTestBodies.Read(payer).Should().Be(("Grace", "Tester", "+37410123456", "grace@example.com"));
+    }
+
+    /// <summary>A checkout that names no payer records the guest's own details as the payer.</summary>
+    /// <returns>A task that completes when the test has run.</returns>
+    [Fact]
+    public async Task CheckoutWithoutAPayerCopiesTheGuestsDetails()
+    {
+        await EnableBankTransferAsync();
+        var productId = await SeedProductAsync();
+        var email = $"guest-{Guid.NewGuid():N}@example.test";
+
+        var response = await factory.CreateClient().PostAsJsonAsync("/api/orders", new
+        {
+            firstName = "Ada",
+            lastName = "Lovelace",
+            email,
+            password = TestPassword,
+            phoneNumber = "+374 10 123456",
+            paymentMethod = "bank_transfer",
+            items = new[] { new { productId, billingCycle = nameof(BillingCycle.Monthly) } },
+        });
+
+        response.StatusCode.Should().Be(HttpStatusCode.Created, await response.Content.ReadAsStringAsync());
+        using var body = JsonDocument.Parse(await response.Content.ReadAsStringAsync());
+        var orderId = body.RootElement.GetProperty("orderId").GetInt32();
+        var admin = await AdminClientAsync();
+        var payer = (await admin.GetFromJsonAsync<JsonElement>($"/api/orders/{orderId}")).GetProperty("payer");
+        ContactPersonTestBodies.Read(payer).Should().Be(("Ada", "Lovelace", "+37410123456", email));
+    }
+
+    /// <summary>A payer that is refused stops the checkout before an order or a client record exists.</summary>
+    /// <returns>A task that completes when the test has run.</returns>
+    [Fact]
+    public async Task CheckoutWithAnInvalidPayerCreatesNoOrder()
+    {
+        await EnableBankTransferAsync();
+        var productId = await SeedProductAsync();
+        var email = $"guest-{Guid.NewGuid():N}@example.test";
+        using var scope = factory.Services.CreateScope();
+        var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+        var ordersBefore = await db.Orders.CountAsync();
+        var clientsBefore = await db.Clients.CountAsync();
+
+        var response = await factory.CreateClient().PostAsJsonAsync("/api/orders", new
+        {
+            firstName = "Ada",
+            lastName = "Lovelace",
+            email,
+            password = TestPassword,
+            paymentMethod = "bank_transfer",
+            items = new[] { new { productId, billingCycle = nameof(BillingCycle.Monthly) } },
+            payer = ContactPersonTestBodies.Person("Grace", "010123456"),
+        });
+
+        response.StatusCode.Should().Be(HttpStatusCode.BadRequest);
+        (await ContactPersonTestBodies.ErrorFieldsAsync(response)).Should().Contain("payer.phone");
+        (await db.Orders.CountAsync()).Should().Be(ordersBefore);
+        (await db.Clients.CountAsync()).Should().Be(clientsBefore);
+    }
+
+    /// <summary>A signed-in client who names no payer has the account's own details recorded as the payer.</summary>
+    /// <returns>A task that completes when the test has run.</returns>
+    [Fact]
+    public async Task SignedInCheckoutWithoutAPayerCopiesTheAccountsDetails()
+    {
+        await EnableBankTransferAsync();
+        var productId = await SeedProductAsync();
+        var account = await ClientsTestSeeds.RegisterClientAsync(factory, "payer-from-account");
+
+        var response = await account.Client.PostAsJsonAsync("/api/orders", new
+        {
+            paymentMethod = "bank_transfer",
+            items = new[] { new { productId, billingCycle = nameof(BillingCycle.Monthly) } },
+        });
+
+        response.StatusCode.Should().Be(HttpStatusCode.Created, await response.Content.ReadAsStringAsync());
+        using var body = JsonDocument.Parse(await response.Content.ReadAsStringAsync());
+        var orderId = body.RootElement.GetProperty("orderId").GetInt32();
+        var stored = await StoredClientOfOrderAsync(response);
+        var admin = await AdminClientAsync();
+        var payer = (await admin.GetFromJsonAsync<JsonElement>($"/api/orders/{orderId}")).GetProperty("payer");
+        ContactPersonTestBodies.Read(payer).Should().Be((stored.FirstName, stored.LastName, stored.Phone, account.Email));
+    }
 }

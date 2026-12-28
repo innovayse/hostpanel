@@ -1,5 +1,6 @@
 using System.Net;
 using System.Net.Http.Json;
+using System.Text.Json;
 using Innovayse.Hostpanel.Application.Common.Errors;
 using Innovayse.Hostpanel.Domain.Products.Enums;
 using Innovayse.Hostpanel.Infrastructure.Persistence;
@@ -77,5 +78,78 @@ public sealed class TransferMyDomainTests(IntegrationTestFactory factory) : ICla
 
         response.StatusCode.Should().Be(HttpStatusCode.BadRequest);
         (await DomainsTestSeeds.ReadErrorCodeAsync(response)).Should().Be(SharedErrorCodes.ValidationError);
+    }
+
+    /// <summary>The payer the client names reaches the transfer order.</summary>
+    /// <returns>A task that completes when the test has run.</returns>
+    [Fact]
+    public async Task TransferMyDomain_RecordsTheNamedPayerOnTheOrderAsync()
+    {
+        var (owner, _) = await DomainsTestSeeds.RegisterOwnerAsync(factory, "transfer-my-domain-payer");
+        var domainName = await ArrangeTransferAsync();
+
+        var response = await owner.PostAsJsonAsync(
+            "/api/me/domains/transfer-order",
+            new
+            {
+                domainName,
+                eppCode = "EPP-SECRET-CODE",
+                years = 1,
+                paymentMethod = "bank_transfer",
+                payer = ContactPersonTestBodies.Person("Grace", "+374 10 123456"),
+            });
+
+        response.StatusCode.Should().Be(HttpStatusCode.Created, await response.Content.ReadAsStringAsync());
+        var orderId = (await response.Content.ReadFromJsonAsync<JsonElement>()).GetProperty("orderId").GetInt32();
+        using var scope = factory.Services.CreateScope();
+        var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+        var order = await db.Orders.AsNoTracking().SingleAsync(o => o.Id == orderId);
+        (order.PayerFirstName, order.PayerLastName, order.PayerPhone, order.PayerEmail)
+            .Should().Be(("Grace", "Tester", "+37410123456", "grace@example.com"));
+    }
+
+    /// <summary>A payer that is refused stops the request before an order is placed.</summary>
+    /// <returns>A task that completes when the test has run.</returns>
+    [Fact]
+    public async Task TransferMyDomain_InvalidPayer_PlacesNoOrderAsync()
+    {
+        var (owner, clientId) = await DomainsTestSeeds.RegisterOwnerAsync(factory, "transfer-my-domain-bad-payer");
+        var domainName = await ArrangeTransferAsync();
+
+        var response = await owner.PostAsJsonAsync(
+            "/api/me/domains/transfer-order",
+            new
+            {
+                domainName,
+                eppCode = "EPP-SECRET-CODE",
+                years = 1,
+                paymentMethod = "bank_transfer",
+                payer = ContactPersonTestBodies.Person("Grace", "010123456"),
+            });
+
+        response.StatusCode.Should().Be(HttpStatusCode.BadRequest);
+        (await ContactPersonTestBodies.ErrorFieldsAsync(response)).Should().Contain("payer.phone");
+        using var scope = factory.Services.CreateScope();
+        var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+        (await db.Orders.AnyAsync(o => o.ClientId == clientId)).Should().BeFalse();
+    }
+
+    /// <summary>
+    /// Arranges what a transfer-in order needs: the bank-transfer method switched on, an active domain product and a priced
+    /// extension of its own.
+    /// </summary>
+    /// <returns>A domain name under that extension.</returns>
+    private async Task<string> ArrangeTransferAsync()
+    {
+        var admin = await DomainsTestSeeds.AdminClientAsync(factory);
+        var enabled = await admin.PutAsJsonAsync(
+            "/api/admin/integrations/bank-transfer",
+            new { isEnabled = true, config = new Dictionary<string, string> { ["iban"] = BankTransferTestSeeds.Iban } });
+        enabled.StatusCode.Should().Be(HttpStatusCode.NoContent);
+
+        await OrdersTestSeeds.SeedDomainProductAsync(factory);
+        var tld = DomainsTestSeeds.UniqueTld();
+        await OrdersTestSeeds.SeedUsdTldAndRatesAsync(factory, tld, 10m);
+        return $"incoming.{tld}";
     }
 }

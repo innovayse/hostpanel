@@ -86,5 +86,14 @@
   },
   "errors": {
     "noAnswer": "Impossible de joindre le serveur."
+  },
+  "contactPerson": {
+    "firstName": "Prénom",
+    "lastName": "Nom",
+    "email": "E-mail",
+    "phone": "Téléphone",
+    "firstNamePlaceholder": "Jean",
+    "lastNamePlaceholder": "Dupont",
+    "emailPlaceholder": "name{'@'}example.com"
   }
 }

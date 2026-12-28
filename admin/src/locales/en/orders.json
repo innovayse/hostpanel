@@ -19,6 +19,8 @@
     "confirmCancelTitle": "Cancel this order?",
     "confirmCancelMessage": "The order will be cancelled. This cannot be undone.",
     "linesSubtotal": "Order subtotal (before tax and credit)",
+    "payer": "Payer",
+    "payerNotRecorded": "Not recorded",
     "invoiceTotal": "Invoice total",
     "fulfilment": "Fulfilment",
     "lineRetried": "Line retried and fulfilled.",

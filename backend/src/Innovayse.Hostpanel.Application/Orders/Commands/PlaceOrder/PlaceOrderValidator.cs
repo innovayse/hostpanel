@@ -1,4 +1,5 @@
 using FluentValidation;
+using Innovayse.Hostpanel.Application.Clients.Common;
 using Innovayse.Hostpanel.Application.Common.Interfaces;
 using Innovayse.Hostpanel.Application.Common.Validators;
 using Innovayse.Hostpanel.Application.Orders.Common;
@@ -50,6 +51,8 @@ public sealed class PlaceOrderValidator : LocalizedValidator<PlaceOrderCommand>
             .When(x => x.PhoneNumber is not null);
         // A guest order carries no address, so only an international number (with its country calling code) parses.
         RuleFor(x => x.PhoneNumber).MustBePhoneNumber(phones, _ => null, L["PhoneNumberInvalid"]);
+
+        RuleFor(x => x.Payer!).SetValidator(new ContactPersonValidator(localizer, phones)).When(x => x.Payer is not null);
 
         // Shape only. Whether the code names a currency this panel offers is an I/O question,
         // and no validator here reads the database; the handler asks it and refuses with the

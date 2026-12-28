@@ -175,6 +175,9 @@ public sealed class AppDbContext : IdentityDbContext<AppUser>, IHostpanelDbConte
     /// <summary>Gets the domain nameservers table, named by this property like every other table.</summary>
     public DbSet<Nameserver> Nameservers => Set<Nameserver>();
 
+    /// <summary>Gets the table of the people who hold a role for a domain, named by this property like every other table.</summary>
+    public DbSet<DomainRoleContact> DomainRoleContacts => Set<DomainRoleContact>();
+
     /// <summary>Gets the email forwarding rules table, named by this property like every other table.</summary>
     public DbSet<EmailForwardingRule> EmailForwardingRules => Set<EmailForwardingRule>();
 
@@ -453,7 +456,8 @@ public sealed class AppDbContext : IdentityDbContext<AppUser>, IHostpanelDbConte
     /// call marked the same activity event read, or another call wrote the first value of the same plugin store key, or another call opened the same plugin store scope, or
     /// another call created the service of the same order line first, or another call recorded the same client's trial of
     /// the product first, or another attempt recorded the renewal of the same
-    /// order line first, or another call opened a plan change request for the same service first, or another client
+    /// order line first, or another call opened a plan change request for the same service first, or another save recorded
+    /// the contact of the same domain and role first, or another client
     /// group has the same name (the unique name index was violated), or a client and its group were saved against each
     /// other (the foreign key from the client to its group was violated).
     /// </exception>
@@ -604,6 +608,16 @@ public sealed class AppDbContext : IdentityDbContext<AppUser>, IHostpanelDbConte
             // RenewDomainHandler answers it by finding the renewal the winner recorded, so the line counts as renewed.
             throw new ConcurrencyConflictException(
                 "Another attempt recorded the renewal of the same order line concurrently.", ex);
+        }
+        catch (DbUpdateException ex) when (ex.InnerException is PostgresException
+        {
+            SqlState: PostgresErrorCodes.UniqueViolation,
+            ConstraintName: DomainRoleContactConfiguration.DomainRoleIndex,
+        })
+        {
+            // Two first saves of the contacts of one domain ran at once: the same lost race as a concurrent save.
+            throw new ConcurrencyConflictException(
+                "Another save recorded the contact of the same domain and role concurrently.", ex);
         }
         catch (DbUpdateException ex) when (ex.InnerException is PostgresException
         {

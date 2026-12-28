@@ -19,6 +19,8 @@
     "confirmCancelTitle": "Չեղարկե՞լ այս պատվերը",
     "confirmCancelMessage": "Պատվերը կչեղարկվի։ Այս գործողությունը հնարավոր չէ հետարկել։",
     "linesSubtotal": "Պատվերի տողերի գումար (առանց հարկի և կրեդիտի)",
+    "payer": "Վճարող",
+    "payerNotRecorded": "Գրանցված չէ",
     "invoiceTotal": "Հաշվի ընդհանուր գումար",
     "fulfilment": "Կատարում",
     "lineRetried": "Տողը կրկնվեց և կատարվեց։",

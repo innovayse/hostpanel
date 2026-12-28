@@ -6,7 +6,7 @@
  * API says may be closed (`canClose`: failed, stuck in refunding past the retry lease, or partly refunded).
  *
  * The page opens on a header (number, status badge, date, the admin actions) over three tabs: overview
- * (order info, invoice and the fraud panel), items and notes. While the order is read the page draws the cards of
+ * (order info, invoice, payer and the fraud panel), items and notes. While the order is read the page draws the cards of
  * `OrderDetailView.schema` as placeholders, with no tabs. Reads `stores/orders`; a refused load shows `store.error` with a retry. The outcome of an accept
  * or cancel (success, or the API's sentence) shows under the header; a delete returns to the list.
  * Cancelling, deleting and closing a refund are confirmed first in a danger prompt; a rejection asks for the reason the
@@ -75,7 +75,7 @@ enum OrderDangerAction {
 
 /** The tabs of the page. */
 enum OrderTab {
-  /** Order info, invoice and the fraud panel. */
+  /** Order info, invoice, payer and the fraud panel. */
   Overview = 'overview',
   /** The order lines with their fulfilment. */
   Items = 'items',
@@ -414,6 +414,31 @@ onMounted(async () => {
               </template>
               <UiText v-else :tone="UiTextTone.Muted" :size="UiTextSize.Md">
                 {{ t('orders.orderDetail.noInvoiceLinkedToThis') }}
+              </UiText>
+            </UiStack>
+          </template>
+
+          <template #card-payer>
+            <UiStack v-if="order !== null" data-testid="order-payer">
+              <template v-if="order.payer">
+                <OrderFact :label="t('shared.name')">
+                  <UiText :as="UiTextTag.Span" data-testid="order-payer-name">
+                    {{ order.payer.firstName }} {{ order.payer.lastName }}
+                  </UiText>
+                </OrderFact>
+                <OrderFact :label="t('shared.email')">
+                  <UiText :as="UiTextTag.Span" class="break-all" data-testid="order-payer-email">
+                    {{ order.payer.email }}
+                  </UiText>
+                </OrderFact>
+                <OrderFact :label="t('shared.phone')">
+                  <UiText :as="UiTextTag.Span" data-testid="order-payer-phone">
+                    {{ order.payer.phone ?? EMPTY_VALUE }}
+                  </UiText>
+                </OrderFact>
+              </template>
+              <UiText v-else :tone="UiTextTone.Muted" :size="UiTextSize.Md">
+                {{ t('orders.orderDetail.payerNotRecorded') }}
               </UiText>
             </UiStack>
           </template>

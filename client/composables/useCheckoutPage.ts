@@ -22,7 +22,11 @@ import { useCartStore } from '~/stores/cart'
 import { useCheckoutStore } from '~/stores/checkout'
 import { useClientStore } from '~/stores/client'
 import { useCurrencyStore } from '~/stores/currency'
+import type { ContactPerson } from '~/types/contactperson'
 import { CheckoutDestinationKind } from '~/types/checkoutdestinationkind'
+import { personErrors, personFromProfile } from '~/utils/contactPerson'
+import { emptyPayerSelection, payerOf } from '~/utils/payer'
+import { clientInvoicePath } from '~/constants/clientRoutes'
 import { redirectToGateway } from '~/utils/externalRedirect'
 import { detailTitle } from '~/utils/seoTitle'
 
@@ -73,6 +77,8 @@ export const useCheckoutPage = async () => {
     await checkout.refreshCartPrices()
     if (isLoggedIn.value) {
       await fetchUser()
+      // The payer starts from the client store's record, which a sign-out resets.
+      await clientStore.fetchUser()
     }
   })
 
@@ -91,7 +97,11 @@ export const useCheckoutPage = async () => {
     saveForRenewals,
     canSaveForRenewals,
     submitting,
-    error: orderError
+    error: orderError,
+    fieldErrors,
+    payerSelection,
+    payerLocked,
+    pendingOrder
   } = storeToRefs(checkout)
 
   /** The cart's bundle as display text: its name, its discount in words and the estimated amount taken off. */
@@ -118,6 +128,8 @@ export const useCheckoutPage = async () => {
   /** Signs the client out so the guest form shows. */
   const handleLogout = async (): Promise<void> => {
     await logout()
+    // Another account is not offered the person typed for this one.
+    payerSelection.value = emptyPayerSelection()
   }
 
   /** The guest's details; sent with the order when nobody is signed in. */
@@ -128,6 +140,36 @@ export const useCheckoutPage = async () => {
     password: '',
     phonenumber: ''
   })
+
+  // A guest's later edit of their own details replaces what was typed for the same field in the payer block.
+  watch(() => [form.firstname, form.lastname, form.phonenumber, form.email], (now, before) => {
+    const own = payerSelection.value.own
+    if (!own || clientStore.user) {
+      return
+    }
+    const fields = ['firstName', 'lastName', 'phone', 'email'] as const
+    const kept = Object.entries(own).filter(([key]) => {
+      const index = fields.indexOf(key as typeof fields[number])
+      return now[index] === before[index]
+    })
+    payerSelection.value = { ...payerSelection.value, own: kept.length ? Object.fromEntries(kept) : null }
+  })
+
+  /** The account owner's details: the signed-in profile, else what the guest form holds. */
+  const payerAccount = computed<ContactPerson>(() => clientStore.user
+    ? personFromProfile(clientStore.user)
+    : { firstName: form.firstname, lastName: form.lastname, phone: form.phonenumber, email: form.email })
+
+  /** Whether the owner's missing details are asked in the payer block; a guest's own form asks them. */
+  const payerCompletable = computed(() => clientStore.user !== null)
+
+  /** The API's refusal of each payer field. */
+  const payerErrors = computed(() => personErrors(fieldErrors.value, 'payer'))
+
+  /** The invoice page of a placed order whose payer can only be changed there; null otherwise. */
+  const payerLockedLink = computed(() => payerLocked.value && pendingOrder.value?.invoiceId
+    ? localePath(clientInvoicePath(pendingOrder.value.invoiceId))
+    : null)
 
   /**
    * Places the order through the checkout store and goes where it says.
@@ -140,8 +182,13 @@ export const useCheckoutPage = async () => {
     if (!mayPlaceOrders.value) {
       return
     }
+    if (isLoggedIn.value) {
+      // Joins a read still on its way and repeats a failed one, so the payer is not taken from an empty profile.
+      await clientStore.fetchUser()
+    }
     const destination = await checkout.placeOrder({
       guest: { ...form },
+      payer: { ...payerOf(payerSelection.value, payerAccount.value) },
       confirmTotalChange: (shown, charged) => confirm(t('checkout.totalChangedConfirm', { shown, charged })),
       localizePath: localePath
     })
@@ -196,6 +243,11 @@ export const useCheckoutPage = async () => {
     userEmail,
     handleLogout,
     form,
+    payerSelection,
+    payerAccount,
+    payerCompletable,
+    payerErrors,
+    payerLockedLink,
     submitOrder
   }
 }

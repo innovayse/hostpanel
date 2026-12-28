@@ -1,3 +1,4 @@
+using Innovayse.Hostpanel.Domain.Clients;
 using Innovayse.Hostpanel.Domain.Domains.Enums;
 using Innovayse.Hostpanel.Domain.Domains.Events;
 using Innovayse.Hostpanel.SharedKernel.Domain;
@@ -38,6 +39,9 @@ public sealed class RegisteredDomain : BaseEntity, IAggregateRoot
 
     /// <summary>Internal mutable set of the order lines whose renewal extended this domain.</summary>
     private readonly List<DomainLineRenewal> _lineRenewals = [];
+
+    /// <summary>Internal mutable set of the people who hold a role for this domain, at most one per role.</summary>
+    private readonly List<DomainRoleContact> _roleContacts = [];
 
     /// <summary>Gets the FK to the owning client.</summary>
     public int ClientId { get; private set; }
@@ -156,6 +160,12 @@ public sealed class RegisteredDomain : BaseEntity, IAggregateRoot
     /// here and does not extend the domain a second time; renewals made any other way add and remove nothing.
     /// </summary>
     public IReadOnlyList<DomainLineRenewal> LineRenewals => _lineRenewals.AsReadOnly();
+
+    /// <summary>
+    /// Gets the read-only view of the administrative, technical and financial contacts saved for this domain, at most one per
+    /// role. A role nobody saved yet has no entry. They are kept in the panel only; the registrar holds the registrant.
+    /// </summary>
+    public IReadOnlyList<DomainRoleContact> RoleContacts => _roleContacts.AsReadOnly();
 
     /// <summary>
     /// Gets whether the domain's status allows a renewal: anything but
@@ -595,6 +605,24 @@ public sealed class RegisteredDomain : BaseEntity, IAggregateRoot
         {
             _nameservers.Add(new Nameserver(Id, host));
         }
+    }
+
+    /// <summary>
+    /// Puts a person in one role of this domain, replacing whoever held it. <see cref="RoleContacts"/> must be loaded.
+    /// </summary>
+    /// <param name="role">The role the person holds from now on.</param>
+    /// <param name="person">The person, with a phone number.</param>
+    /// <exception cref="ArgumentException">The name, the phone number or the email address is blank.</exception>
+    public void SetRoleContact(DomainContactRole role, ContactPerson person)
+    {
+        var held = _roleContacts.Find(contact => contact.Role == role);
+        if (held is null)
+        {
+            _roleContacts.Add(new DomainRoleContact(Id, role, person));
+            return;
+        }
+
+        held.Replace(person);
     }
 
     /// <summary>

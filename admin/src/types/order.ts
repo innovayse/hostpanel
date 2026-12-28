@@ -40,6 +40,18 @@ export interface OrderListItem {
   createdAt: string
 }
 
+/** The person who pays an order, as recorded when it was placed. */
+export interface OrderPayer {
+  /** First name. */
+  firstName: string
+  /** Last name. */
+  lastName: string
+  /** Phone number, null when none was given. */
+  phone: string | null
+  /** E-mail address. */
+  email: string
+}
+
 /** DTO for full order details in admin view. */
 export interface OrderDetail extends OrderListItem {
   /** Invoice status if invoice exists. */
@@ -52,6 +64,8 @@ export interface OrderDetail extends OrderListItem {
   bundleId: number | null
   /** Name of that bundle, null when `bundleId` is. */
   bundleName: string | null
+  /** Who pays the order; null for an order placed before payers were recorded. */
+  payer: OrderPayer | null
   /** Order line items. */
   items: OrderItemDetail[]
 }

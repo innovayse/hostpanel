@@ -1936,4 +1936,34 @@
   <data name="ExternalSignInReturnPathInvalid" xml:space="preserve">
     <value>Վերադարձի հասցեն պետք է լինի այս կայքի ուղի։</value>
   </data>
+  <data name="ContactPersonFirstNameRequired" xml:space="preserve">
+    <value>Անունը պարտադիր է։</value>
+  </data>
+  <data name="ContactPersonFirstNameTooLong" xml:space="preserve">
+    <value>Անունը պետք է պարունակի առավելագույնը {0} նիշ։</value>
+  </data>
+  <data name="ContactPersonLastNameRequired" xml:space="preserve">
+    <value>Ազգանունը պարտադիր է։</value>
+  </data>
+  <data name="ContactPersonLastNameTooLong" xml:space="preserve">
+    <value>Ազգանունը պետք է պարունակի առավելագույնը {0} նիշ։</value>
+  </data>
+  <data name="ContactPersonPhoneRequired" xml:space="preserve">
+    <value>Հեռախոսահամարը պարտադիր է։</value>
+  </data>
+  <data name="ContactPersonPhoneInvalid" xml:space="preserve">
+    <value>Մուտքագրեք վավեր հեռախոսահամար՝ երկրի կոդով, օրինակ՝ +374 10 123456։</value>
+  </data>
+  <data name="ContactPersonEmailRequired" xml:space="preserve">
+    <value>Էլ. փոստի հասցեն պարտադիր է։</value>
+  </data>
+  <data name="ContactPersonEmailInvalid" xml:space="preserve">
+    <value>Մուտքագրեք վավեր էլ. փոստի հասցե, օրինակ՝ name@example.com։</value>
+  </data>
+  <data name="DomainRoleContactsRequired" xml:space="preserve">
+    <value>Լրացրեք դոմենի վարչական, տեխնիկական և ֆինանսական կոնտակտային անձանց տվյալները։</value>
+  </data>
+  <data name="OrderPayerRequired" xml:space="preserve">
+    <value>Լրացրեք վճարողի տվյալները։</value>
+  </data>
 </root>

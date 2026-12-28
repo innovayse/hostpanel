@@ -211,7 +211,13 @@
     "eppAuthorizationCode": "EPP-Autorisierungscode",
     "useThisCodeToTransfer": "Verwenden Sie diesen Code, um Ihre Domain zu einem anderen Registrar zu transferieren. Halten Sie ihn vertraulich.",
     "registrarCommandDone": "Erledigt. Der Registrar hat die Änderung akzeptiert.",
-    "contactSaved": "Kontaktdaten gespeichert."
+    "contactSaved": "Kontaktdaten gespeichert.",
+    "roleContacts": "Domain-Kontakte",
+    "roleContactsNote": "Diese Kontakte werden im Panel gespeichert und nicht an den Registrar gesendet.",
+    "administrativeContact": "Administrativer Kontakt",
+    "technicalContact": "Technischer Kontakt",
+    "financialContact": "Finanzkontakt",
+    "notProvided": "Nicht angegeben"
   },
   "clientDomainsList": {
     "noDomainsFoundForThis": "Keine Domains für diesen Kunden gefunden"

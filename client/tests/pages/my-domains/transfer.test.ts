@@ -19,6 +19,9 @@ import type { StubRouteTable } from '~/tests/helpers/stubRoutes'
 import type { StubServer } from '~/tests/helpers/stubServer'
 import { startTransport } from '~/tests/helpers/stubTransport'
 import TransferPage from '~/pages/my-domains/transfer.vue'
+import { settle } from '~/tests/helpers/settle'
+import { AccountEndpoint } from '~/tests/helpers/accountPaths'
+import { makeClientUser } from '~/tests/helpers/clientUser'
 import { waitUntil } from '~/tests/helpers/waitUntil'
 
 /** The `data-testid` of an element the page always renders once its payment methods are read. */
@@ -43,23 +46,41 @@ afterEach(async () => {
   await stub.close()
 })
 
+/**
+ * Mounts the page and waits until it has read the profile the payer starts from; nothing can be ordered before.
+ *
+ * @returns The wrapper.
+ */
+const mountTransfer = async () => {
+  const wrapper = await mountRenderedClientPage(TransferPage, PAGE_MARKER)
+  await waitUntil(() => expect(requestsTo(stub.requests, AccountEndpoint.Me)).toHaveLength(1))
+  await settle(5)
+  return wrapper
+}
+
 describe('domain transfer page', () => {
   it('prefills the domain and the code from the query', async () => {
-    const wrapper = await mountRenderedClientPage(TransferPage, PAGE_MARKER)
+    const wrapper = await mountTransfer()
 
     expect((wrapper.find('[data-testid="transfer-domain"]').element as HTMLInputElement).value).toBe('moving.org')
     expect((wrapper.find('[data-testid="transfer-epp"]').element as HTMLInputElement).value).toBe('AUTH-1')
   })
 
   it('has a placeholder on every field', async () => {
-    const wrapper = await mountRenderedClientPage(TransferPage, PAGE_MARKER)
+    const wrapper = await mountTransfer()
 
     expect(wrapper.find('[data-testid="transfer-domain"]').attributes('placeholder')).toBe('client.domainTransfer.domainPlaceholder')
     expect(wrapper.find('[data-testid="transfer-epp"]').attributes('placeholder')).toBe('client.domainTransfer.eppPlaceholder')
   })
 
+  it('asks for the payer\'s fields when the profile cannot be read', async () => {
+    const wrapper = await mountTransfer()
+
+    expect(wrapper.find('[data-testid="transfer-payer-fields"]').exists()).toBe(true)
+  })
+
   it('preselects the first saved payment method and enables the order', async () => {
-    const wrapper = await mountRenderedClientPage(TransferPage, PAGE_MARKER)
+    const wrapper = await mountTransfer()
 
     expect(wrapper.find('[data-testid="transfer-submit"]').attributes('disabled')).toBeUndefined()
   })
@@ -67,7 +88,7 @@ describe('domain transfer page', () => {
   it('says so, and cannot order, when there is no payment method', async () => {
     table[readOf(BillingEndpoint.OrderPaymentMethods)] = { body: [] }
 
-    const wrapper = await mountRenderedClientPage(TransferPage, PAGE_MARKER)
+    const wrapper = await mountTransfer()
 
     expect(wrapper.find('[data-testid="transfer-no-payment"]').exists()).toBe(true)
     expect(wrapper.find('[data-testid="transfer-submit"]').attributes('disabled')).toBeDefined()
@@ -75,13 +96,26 @@ describe('domain transfer page', () => {
 
   it('places the order and links to the invoice', async () => {
     table[writeOf(DomainEndpoint.TransferOrder)] = { body: { orderId: 3, invoiceId: 90 } }
-    const wrapper = await mountRenderedClientPage(TransferPage, PAGE_MARKER)
+    const wrapper = await mountTransfer()
 
     await wrapper.find('form').trigger('submit')
 
     await waitUntil(() => expect(wrapper.find('[data-testid="transfer-success"]').exists()).toBe(true))
     expect(bodyOf(requestsTo(stub.requests, DomainEndpoint.TransferOrder)[0])).toMatchObject({ domain: 'moving.org', eppcode: 'AUTH-1', years: 1, paymentmethod: 'card_gateway' })
     expect(wrapper.find('[data-testid="transfer-pay-invoice"]').attributes('href')).toBe(clientInvoicePath(90))
+  })
+
+  it('sends the account as the payer with the order', async () => {
+    table[readOf(AccountEndpoint.Me)] = { body: makeClientUser({ phone: '+37411223344' }) }
+    table[writeOf(DomainEndpoint.TransferOrder)] = { body: { orderId: 3, invoiceId: 90 } }
+    const wrapper = await mountTransfer()
+
+    await wrapper.find('form').trigger('submit')
+
+    await waitUntil(() => expect(requestsTo(stub.requests, DomainEndpoint.TransferOrder)).toHaveLength(1))
+    expect(bodyOf(requestsTo(stub.requests, DomainEndpoint.TransferOrder)[0])).toMatchObject({
+      payer: { firstName: 'Ada', lastName: 'Lovelace', phone: '+37411223344', email: 'ada@example.test' },
+    })
   })
 
   it('asks for the extra fields of the typed domain and sends the values with the order', async () => {
@@ -92,7 +126,7 @@ describe('domain transfer page', () => {
       }],
     }
     table[writeOf(DomainEndpoint.TransferOrder)] = { body: { orderId: 3, invoiceId: 90 } }
-    const wrapper = await mountRenderedClientPage(TransferPage, PAGE_MARKER)
+    const wrapper = await mountTransfer()
 
     await waitUntil(() => expect(wrapper.find('[data-testid="transfer-fields-holder-number"]').exists()).toBe(true))
     expect(requestsTo(stub.requests, CatalogPath.DomainFields)[0]?.url)
@@ -106,7 +140,7 @@ describe('domain transfer page', () => {
 
   it('shows the refusal and keeps the form when the order fails', async () => {
     table[writeOf(DomainEndpoint.TransferOrder)] = { status: 409, body: { detail: 'Domain is locked.' } }
-    const wrapper = await mountRenderedClientPage(TransferPage, PAGE_MARKER)
+    const wrapper = await mountTransfer()
 
     await wrapper.find('form').trigger('submit')
 

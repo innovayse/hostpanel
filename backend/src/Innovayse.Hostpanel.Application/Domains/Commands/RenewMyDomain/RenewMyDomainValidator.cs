@@ -1,4 +1,6 @@
 using FluentValidation;
+using Innovayse.Hostpanel.Application.Clients.Common;
+using Innovayse.Hostpanel.Application.Common.Interfaces;
 using Innovayse.Hostpanel.Application.Common.Validators;
 using Innovayse.Hostpanel.Application.Resources;
 using Microsoft.Extensions.Localization;
@@ -17,11 +19,13 @@ public sealed class RenewMyDomainValidator : LocalizedValidator<RenewMyDomainCom
 {
     /// <summary>Initializes validation rules for a client-initiated domain renewal.</summary>
     /// <param name="localizer">String localizer for validation messages.</param>
-    public RenewMyDomainValidator(IStringLocalizer<ApplicationValidationMessages> localizer)
+    /// <param name="phones">Parses and validates phone numbers.</param>
+    public RenewMyDomainValidator(IStringLocalizer<ApplicationValidationMessages> localizer, IPhoneNumberNormalizer phones)
         : base(localizer)
     {
         RuleFor(x => x.DomainId).GreaterThan(0).WithMessage(L["DomainIdRequired"]);
         RuleFor(x => x.Years).InclusiveBetween(1, 10).WithMessage(L["DomainYearsRange"]);
         RuleFor(x => x.PaymentMethod).NotEmpty().WithMessage(L["PaymentMethodRequired"]);
+        RuleFor(x => x.Payer!).SetValidator(new ContactPersonValidator(localizer, phones)).When(x => x.Payer is not null);
     }
 }

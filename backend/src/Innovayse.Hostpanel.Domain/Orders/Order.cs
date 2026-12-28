@@ -2,6 +2,7 @@ using System.Buffers.Text;
 using System.Security.Cryptography;
 using System.Text;
 using Innovayse.Hostpanel.Domain.Billing;
+using Innovayse.Hostpanel.Domain.Clients;
 using Innovayse.Hostpanel.Domain.Domains;
 using Innovayse.Hostpanel.Domain.Fraud;
 using Innovayse.Hostpanel.Domain.Fraud.Enums;
@@ -57,6 +58,18 @@ public sealed class Order : BaseEntity, IAggregateRoot
 
     /// <summary>Gets the admin notes.</summary>
     public string? Notes { get; private set; }
+
+    /// <summary>Gets the first name of the person who pays for the order; null for an order placed before payers were recorded.</summary>
+    public string? PayerFirstName { get; private set; }
+
+    /// <summary>Gets the last name of the person who pays for the order; null when <see cref="PayerFirstName"/> is.</summary>
+    public string? PayerLastName { get; private set; }
+
+    /// <summary>Gets the payer's phone number in E.164 form; null when no payer is recorded or the account it was taken from has no number.</summary>
+    public string? PayerPhone { get; private set; }
+
+    /// <summary>Gets the payer's email address; null when <see cref="PayerFirstName"/> is.</summary>
+    public string? PayerEmail { get; private set; }
 
     /// <summary>Gets the fraud score (0 to 100) that held the order for review, or null when it was never held.</summary>
     public int? FraudScore { get; private set; }
@@ -586,6 +599,21 @@ public sealed class Order : BaseEntity, IAggregateRoot
     public void LinkInvoice(int invoiceId)
     {
         InvoiceId = invoiceId;
+    }
+
+    /// <summary>
+    /// Records who pays for the order, or corrects it. The payer need not be the owner of the account and is allowed to change at
+    /// any status: it is a record of the person, no money moves by it.
+    /// </summary>
+    /// <param name="payer">The person who pays.</param>
+    public void SetPayer(ContactPerson payer)
+    {
+        ArgumentNullException.ThrowIfNull(payer);
+
+        PayerFirstName = payer.FirstName;
+        PayerLastName = payer.LastName;
+        PayerPhone = payer.Phone;
+        PayerEmail = payer.Email;
     }
 
     /// <summary>

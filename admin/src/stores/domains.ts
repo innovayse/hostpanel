@@ -19,6 +19,7 @@ import type {
   DomainFieldOperation,
   DomainListFilters,
   DomainRegistration,
+  DomainRoleContacts,
   ForwardingRulePayload,
   UpdateDomainPayload,
 } from '@/types/domain'
@@ -256,6 +257,33 @@ export const useDomainsStore = defineStore('domains', () => {
     return result.ok ? result.value : []
   }
 
+  /** The role contacts of the domain last read, null until read. */
+  const roleContacts = ref<DomainRoleContacts | null>(null)
+
+  /** True while the role contacts are being read. */
+  const roleContactsLoading = ref(false)
+
+  /** Sentence for the last failed read of the role contacts, null when none. */
+  const roleContactsError = ref<string | null>(null)
+
+  /**
+   * Loads the administrative, technical and financial contacts of a domain into `roleContacts`. A refusal stays apart
+   * from `error`, so the rest of the domain page is not affected.
+   *
+   * @param id - Domain primary key.
+   * @returns True when loaded; false when refused (see `roleContactsError`).
+   */
+  const fetchRoleContacts = async (id: number | string): Promise<boolean> => {
+    roleContacts.value = null
+    roleContactsLoading.value = true
+    const result = await runAction(roleContactsError, () => api.getRoleContacts(id))
+    roleContactsLoading.value = false
+    if (result.ok) {
+      roleContacts.value = result.value
+    }
+    return result.ok
+  }
+
   /**
    * Adds a DNS record to a domain.
    *
@@ -346,5 +374,6 @@ export const useDomainsStore = defineStore('domains', () => {
     modifyContact, fetchContact, fetchDomainFields, contactReadError, getEppCode, cancelTransfer,
     addDnsRecord, updateDnsRecord, deleteDnsRecord,
     addForwardingRule, updateForwardingRule, deleteForwardingRule,
+    roleContacts, roleContactsLoading, roleContactsError, fetchRoleContacts,
   }
 })

@@ -176,7 +176,8 @@ public sealed class RenewMyDomainHandler
                         DomainAction: DomainAction.Renew,
                         EppCode: null,
                         Years: cmd.Years),
-                ]),
+                ],
+                Payer: cmd.Payer),
             ct);
     }
 }

@@ -1,6 +1,6 @@
 /**
  * A registered domain and everything that hangs off it: nameservers, DNS records,
- * forwarding rules and renewal reminders.
+ * forwarding rules, role contacts and renewal reminders.
  */
 
 
@@ -116,6 +116,31 @@ export interface DomainOrigin {
   orderType: string
   /** Linked hosting service ID. */
   linkedServiceId: number | null
+}
+
+/** One role contact of a domain, as the client saved it. */
+export interface DomainRoleContact {
+  /** First name of the contact person. */
+  firstName: string
+  /** Last name of the contact person. */
+  lastName: string
+  /** Phone number. */
+  phone: string
+  /** E-mail address. */
+  email: string
+}
+
+/**
+ * The role contacts of a domain, as `GET /api/domains/{id}/contacts` answers them. They are kept in the panel and are not
+ * sent to the registrar.
+ */
+export interface DomainRoleContacts {
+  /** Administrative contact; null until the client saves it. */
+  administrative: DomainRoleContact | null
+  /** Technical contact; null until the client saves it. */
+  technical: DomainRoleContact | null
+  /** Financial contact; null until the client saves it. */
+  financial: DomainRoleContact | null
 }
 
 /** Full domain detail returned by GET /api/domains/{id}. */

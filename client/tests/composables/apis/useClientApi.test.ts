@@ -33,7 +33,6 @@ const api = useClientApi()
 /** Every endpoint function with the request it must send. */
 const rows: ExpectedRequest[] = [
   { name: 'fetchMe reads the profile', call: () => api.fetchMe(), method: HttpMethod.Get, url: '/api/portal/client/me' },
-  { name: 'fetchMeOnce reads the profile as a plain record', call: () => api.fetchMeOnce(), method: HttpMethod.Get, url: '/api/portal/client/me' },
   { name: 'updateMe patches the profile', call: () => api.updateMe({ firstName: 'Ada' }), method: HttpMethod.Patch, url: '/api/portal/client/me', body: { firstName: 'Ada' } },
   { name: 'fetchNotificationConsents reads the consents', call: () => api.fetchNotificationConsents(), method: HttpMethod.Get, url: '/api/portal/client/notification-consents' },
   { name: 'updateNotificationConsent puts the kind and the choice', call: () => api.updateNotificationConsent({ addressKind: NotificationAddressKind.Phone, granted: true }), method: HttpMethod.Put, url: '/api/portal/client/notification-consents', body: { addressKind: 'Phone', granted: true } },

@@ -49,10 +49,18 @@ Save the change. DNS changes can take up to 24 hours to take effect worldwide.
 
 Click **Renew Now** to renew a domain before it expires. You can also turn on **auto renew**. When enabled, a renewal invoice is raised automatically before the domain expires and the domain renews once it is paid.
 
+The renewal you start yourself has a [payer block](./ordering#payer).
+
 ## Contact details
 
 Open a domain to update the registrant contact details. Changes may be subject to a verification email from the registry.
 
+### Administrative, technical and financial contacts {#role-contacts}
+
+On the domain's **Contact information** tab, the **Domain contacts** card holds the **Administrative contact**, **Technical contact** and **Financial contact**: first name, last name, email and phone with country code. A contact that was never saved is filled in from your account profile and marked as not saved yet. **Save** stores all three together. They are kept in this panel and are not sent to the registrar; the registrant details above still are. You need the permission to view domains to see them and the permission to manage domain settings to save them.
+
 ## Transfer a domain in
 
 To transfer a domain from another registrar to this provider, use the domain search in the [ordering](./ordering) flow, click **Transfer this domain instead** and enter the **Authorization Code** from your current registrar.
+
+The transfer order also has a [payer block](./ordering#payer).

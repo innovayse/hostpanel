@@ -16,6 +16,7 @@ import type {
   DomainFieldOperation,
   DomainFilter,
   DomainRegistration,
+  DomainRoleContacts,
   DomainToggle,
   ForwardingRulePayload,
   UpdateDomainPayload,
@@ -186,6 +187,15 @@ export const useDomainsApi = () => {
     request<DomainContactDetails>(`${ApiPath.Domains}/${id}/contact`)
 
   /**
+   * Reads the administrative, technical and financial contacts the panel keeps for a domain.
+   *
+   * @param id - Domain id.
+   * @returns The three contacts, each null until the client saved it.
+   */
+  const getRoleContacts = (id: number | string): Promise<DomainRoleContacts> =>
+    request<DomainRoleContacts>(`${ApiPath.Domains}/${id}/contacts`)
+
+  /**
    * Reads the extra fields the registrar plugin asks for a domain and an operation.
    *
    * @param domain - Fully qualified domain name.
@@ -283,7 +293,7 @@ export const useDomainsApi = () => {
   return {
     listDomains, getDomain, updateDomain, registerDomain, renewDomain,
     setAutoRenew, setRegistrarAutoRenew, setWhoisPrivacy, setLock, setDnsManagement, setEmailForwarding,
-    modifyContact, getContact, getDomainFields, initiateOutgoingTransfer, cancelTransfer,
+    modifyContact, getContact, getRoleContacts, getDomainFields, initiateOutgoingTransfer, cancelTransfer,
     addDnsRecord, updateDnsRecord, deleteDnsRecord,
     addForwardingRule, updateForwardingRule, deleteForwardingRule,
   }

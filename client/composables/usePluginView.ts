@@ -248,12 +248,15 @@ export interface PluginSourceState {
  * @param source - The block's source; nothing is read while it is undefined.
  * @param blockId - The block's id, which actions name to refresh it.
  * @param query - Query parameters sent with the read, e.g. a table's page.
+ * @param unshared - Whether every read asks the plugin itself instead of taking an answer another block just got: for an
+ *   answer good for one use, such as a sign-in link.
  * @returns The value, loading flag, error sentence, unavailable flag and a reload action.
  */
 export const usePluginSource = (
   source: () => PluginSource | undefined,
   blockId: () => string | undefined,
   query: () => Record<string, string> = () => ({}),
+  unshared: () => boolean = () => false,
 ): PluginSourceState => {
   const context = usePluginView()
   const store = usePluginsStore()
@@ -286,7 +289,9 @@ export const usePluginSource = (
       return
     }
     loading.value = true
-    const result = await readPluginRoute(context, store, current.route, query())
+    const result = await (unshared()
+      ? store.callRoute(context.pluginId, current.route, context.values, undefined, query())
+      : readPluginRoute(context, store, current.route, query()))
     if (request !== latest) {
       return
     }

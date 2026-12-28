@@ -139,6 +139,92 @@ describe('PluginPreviewBlock', () => {
     expect(wrapper.get('iframe').attributes('title')).toBe('Live')
   })
 
+  describe('a source the reader works in', () => {
+    /**
+     * Mounts a live source and an interactive one, whose address is a new one-time link at every read.
+     *
+     * @param available - Whether the condition of the interactive source holds.
+     * @returns The view and how many links were asked for.
+     */
+    const mountAdmin = async (available: boolean): Promise<{ wrapper: ReturnType<typeof mountBlocks>, links: () => number }> => {
+      let links = 0
+      api = await startPluginApi({
+        [`GET ${ROUTES_URL}/sites/7`]: { body: { liveUrl: `${ORIGIN}/live`, available } },
+        [`GET ${ROUTES_URL}/sites/7/admin`]: () => {
+          links += 1
+          return { body: { url: `${ORIGIN}/enter?t=${links}` } }
+        },
+        [`POST ${ROUTES_URL}/sites/7/publish`]: { body: {} },
+      })
+      const wrapper = mountBlocks([
+        {
+          ...preview,
+          sources: [
+            { id: 'live', label: 'Live', route: TEST_ROUTES.site, field: 'liveUrl' },
+            {
+              id: 'admin',
+              label: 'Admin',
+              route: { method: 'get', path: '/sites/{siteId}/admin' },
+              field: 'url',
+              interactive: true,
+              visibleWhen: { route: TEST_ROUTES.site, field: 'available', equals: true },
+            },
+          ],
+        },
+        { kind: PluginBlockKind.Action, label: 'Change', route: TEST_ROUTES.publish, refresh: ['site-preview'] },
+      ], { frameOrigins: [ORIGIN] })
+      await settle()
+      return { wrapper, links: () => links }
+    }
+
+    it('is not offered, nor its link asked for, while its condition does not hold', async () => {
+      const { wrapper, links } = await mountAdmin(false)
+
+      expect(wrapper.find('[data-testid="plugin-preview-source"]').exists()).toBe(false)
+      expect(links()).toBe(0)
+    })
+
+    it('is read only when chosen, keeps its own origin and shows no token', async () => {
+      const { wrapper, links } = await mountAdmin(true)
+      expect(links()).toBe(0)
+      expect(wrapper.get('[data-testid="plugin-preview-frame"]').attributes('sandbox')).toBe('allow-scripts allow-forms')
+
+      await wrapper.get('[data-testid="plugin-preview-source-admin"]').trigger('click')
+      await settle()
+
+      const frame = wrapper.get('[data-testid="plugin-preview-frame"]')
+      expect(links()).toBe(1)
+      expect(frame.attributes('src')).toBe(`${ORIGIN}/enter?t=1`)
+      expect(frame.attributes('sandbox')).toBe('allow-scripts allow-forms allow-same-origin')
+      expect(wrapper.get('[data-testid="plugin-preview-address"]').text()).toBe(ORIGIN)
+      expect(wrapper.find('[data-testid="plugin-preview-open"]').exists()).toBe(false)
+    })
+
+    it('asks for a new link each time it is chosen, since one is good for one use', async () => {
+      const { wrapper, links } = await mountAdmin(true)
+      for (const id of ['admin', 'live', 'admin']) {
+        await wrapper.get(`[data-testid="plugin-preview-source-${id}"]`).trigger('click')
+        await settle()
+      }
+
+      expect(links()).toBe(2)
+      expect(wrapper.get('[data-testid="plugin-preview-frame"]').attributes('src')).toBe(`${ORIGIN}/enter?t=2`)
+    })
+
+    it('keeps its page through a refresh of the block', async () => {
+      const { wrapper, links } = await mountAdmin(true)
+      await wrapper.get('[data-testid="plugin-preview-source-admin"]').trigger('click')
+      await settle()
+      const before = wrapper.get('[data-testid="plugin-preview-frame"]').element
+
+      await wrapper.get('[data-testid="plugin-action-button"]').trigger('click')
+      await settle()
+
+      expect(wrapper.get('[data-testid="plugin-preview-frame"]').element).toBe(before)
+      expect(links()).toBe(1)
+    })
+  })
+
   it('says there is nothing to show when no source has an address', async () => {
     const wrapper = await mountPreview(null, '')
 

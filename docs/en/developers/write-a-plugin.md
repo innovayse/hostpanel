@@ -1032,6 +1032,21 @@ website of the service. Do not build the name yourself: read `PluginHostingCapab
 `PluginCompanionHostnames.For(domain, "stage", zones)` (SDK 3.22.0, host 0.15.0), which gives `stage.<domain>` everywhere
 else, the same name the host checks.
 
+**A source the reader works in.** A source may be more than a picture of a site: the admin of the reader's own site, for
+example. Mark it `"interactive": true` and its frame keeps the page's own origin (`allow-same-origin`), so its session, storage
+and requests work. It may also carry `visibleWhen`, the condition of a block, and is in the switch only while that holds:
+
+```json
+{ "id": "admin", "label": "site.admin", "route": { "method": "get", "path": "/services/{serviceId}/site/admin-frame" }, "field": "url",
+  "interactive": true, "visibleWhen": { "route": { "method": "get", "path": "/services/{serviceId}/site/state" }, "field": "hasAdmin", "equals": true } }
+```
+
+An interactive source is never the first one and never selects elements. Its route is read only when the reader chooses it, once
+per choice and never by a refresh, so it may answer a sign-in link good for one use. The address bar shows its origin alone and
+there is no open button; offer a new tab with an action and `openUrlFrom`, since some browsers keep a framed site signed out. Your
+page must allow the panel in `frame-ancestors`, and nobody else, and its session cookie must be `Secure; SameSite=None; Partitioned`.
+An older host refuses both members, so set `minHostVersion` to `0.19.0`.
+
 **The frame is `sandbox="allow-scripts allow-forms"`.** Scripts run, but the frame has an opaque origin: no cookies or
 storage of the site's own, no pop-ups, no top navigation, no access to the panel. A site that needs its own session
 will look signed out there, and a site that refuses framing (`X-Frame-Options`, `frame-ancestors`) stays blank, so send

@@ -1,5 +1,6 @@
 using Innovayse.Hostpanel.Application.Billing.Common;
 using Innovayse.Hostpanel.Application.Billing.Queries.GetInvoiceBrief;
+using Innovayse.Hostpanel.Application.Clients.Common;
 using Innovayse.Hostpanel.Application.Clients.Extensions;
 using Innovayse.Hostpanel.Application.Common.Errors;
 using Innovayse.Hostpanel.Application.Common.Interfaces;
@@ -101,7 +102,10 @@ public sealed class GetOrderHandler
                     Array.Empty<FraudReasonCode>(),
                     o.CreatedAt,
                     o.BundleId,
-                    null),
+                    null,
+                    o.PayerFirstName == null
+                        ? null
+                        : new ContactPersonDto(o.PayerFirstName, o.PayerLastName!, o.PayerPhone, o.PayerEmail!)),
                 o.FraudReasonCodes,
             })
             .FirstOrDefaultAsync(ct);

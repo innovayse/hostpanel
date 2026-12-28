@@ -102,6 +102,16 @@ public sealed class DomainConfiguration : IEntityTypeConfiguration<RegisteredDom
             .HasField("_lineRenewals")
             .UsePropertyAccessMode(PropertyAccessMode.Field);
 
+        // Navigation: Domain owns the people who hold a role for it via private backing field _roleContacts.
+        builder.HasMany(x => x.RoleContacts)
+            .WithOne()
+            .HasForeignKey(x => x.DomainId)
+            .OnDelete(DeleteBehavior.Cascade);
+
+        builder.Navigation(x => x.RoleContacts)
+            .HasField("_roleContacts")
+            .UsePropertyAccessMode(PropertyAccessMode.Field);
+
         // A client who still has this record cannot be deleted: billing, service and support history
         // is kept, so the database refuses the delete instead of leaving rows without an owner.
         builder.HasOne<Client>()

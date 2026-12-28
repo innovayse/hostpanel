@@ -1,3 +1,4 @@
+using Innovayse.Hostpanel.Application.Clients.Common;
 using Innovayse.Hostpanel.Application.Orders.Common;
 
 namespace Innovayse.Hostpanel.Application.Domains.Commands.RenewMyDomain;
@@ -21,7 +22,9 @@ namespace Innovayse.Hostpanel.Application.Domains.Commands.RenewMyDomain;
 /// <param name="DomainId">Primary key of the domain, which must belong to the caller.</param>
 /// <param name="Years">Number of years to extend the registration by (1-10).</param>
 /// <param name="PaymentMethod">Payment gateway module the client chose to pay the invoice with.</param>
+/// <param name="Payer">The person who pays, who need not be the account's owner; <see langword="null"/> takes the account's own details.</param>
 public sealed record RenewMyDomainCommand(
     int DomainId,
     int Years,
-    string PaymentMethod);
+    string PaymentMethod,
+    ContactPersonDto? Payer = null);

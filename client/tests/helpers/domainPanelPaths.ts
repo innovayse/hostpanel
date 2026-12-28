@@ -24,6 +24,7 @@ export const DomainAction = {
   Nameservers: 'nameservers',
   Whois: 'whois',
   Contact: 'contact',
+  Contacts: 'contacts',
   Epp: 'epp',
   RenewOrder: 'renew-order',
 } as const

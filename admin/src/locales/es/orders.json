@@ -19,6 +19,8 @@
     "confirmCancelTitle": "¿Cancelar esta orden?",
     "confirmCancelMessage": "La orden se cancelará. Esto no se puede deshacer.",
     "linesSubtotal": "Subtotal de la orden (antes de impuestos y crédito)",
+    "payer": "Pagador",
+    "payerNotRecorded": "No registrado",
     "invoiceTotal": "Total de la factura",
     "fulfilment": "Suministro",
     "lineRetried": "Línea reintentada y suministrada.",

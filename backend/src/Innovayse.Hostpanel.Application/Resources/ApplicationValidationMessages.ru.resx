@@ -1936,4 +1936,34 @@
   <data name="ExternalSignInReturnPathInvalid" xml:space="preserve">
     <value>Адрес возврата должен быть путём на этом сайте.</value>
   </data>
+  <data name="ContactPersonFirstNameRequired" xml:space="preserve">
+    <value>Имя обязательно.</value>
+  </data>
+  <data name="ContactPersonFirstNameTooLong" xml:space="preserve">
+    <value>Имя должно содержать не более {0} символов.</value>
+  </data>
+  <data name="ContactPersonLastNameRequired" xml:space="preserve">
+    <value>Фамилия обязательна.</value>
+  </data>
+  <data name="ContactPersonLastNameTooLong" xml:space="preserve">
+    <value>Фамилия должна содержать не более {0} символов.</value>
+  </data>
+  <data name="ContactPersonPhoneRequired" xml:space="preserve">
+    <value>Номер телефона обязателен.</value>
+  </data>
+  <data name="ContactPersonPhoneInvalid" xml:space="preserve">
+    <value>Введите действительный номер телефона с кодом страны, например +374 10 123456.</value>
+  </data>
+  <data name="ContactPersonEmailRequired" xml:space="preserve">
+    <value>Адрес электронной почты обязателен.</value>
+  </data>
+  <data name="ContactPersonEmailInvalid" xml:space="preserve">
+    <value>Введите корректный адрес электронной почты, например name@example.com.</value>
+  </data>
+  <data name="DomainRoleContactsRequired" xml:space="preserve">
+    <value>Заполните данные административного, технического и финансового контактов домена.</value>
+  </data>
+  <data name="OrderPayerRequired" xml:space="preserve">
+    <value>Заполните данные плательщика.</value>
+  </data>
 </root>

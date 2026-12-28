@@ -12,6 +12,8 @@ import type { BankTransferDetails } from '~/types/banktransferdetails'
 import type { ClientCredit } from '~/types/clientcredit'
 import type { ClientCreditNote } from '~/types/clientcreditnote'
 import type { ClientInvoice } from '~/types/clientinvoice'
+import type { ContactPerson } from '~/types/contactperson'
+import type { InvoicePayer } from '~/types/invoicepayer'
 import type { ConsentTextVersion } from '~/types/consenttextversion'
 import type { GatewayCompletion } from '~/types/gatewaycompletion'
 import type { GatewayMethod } from '~/types/gatewaymethod'
@@ -38,6 +40,27 @@ export const useBillingApi = () => {
    */
   const fetchInvoice = (id: string): Promise<ClientInvoice> =>
     apiFetch<ClientInvoice>(`/api/portal/client/invoices/${id}`)
+
+  /**
+   * Reads the order behind an invoice and who pays it.
+   *
+   * @param id - Invoice id.
+   * @returns The order and its payer; the order fields are null when the invoice bills none.
+   * @throws Whatever `apiFetch` throws.
+   */
+  const fetchInvoicePayer = (id: string): Promise<InvoicePayer> =>
+    apiFetch<InvoicePayer>(`/api/portal/client/invoices/${id}/payer`)
+
+  /**
+   * Records who pays the order behind an invoice.
+   *
+   * @param id - Invoice id.
+   * @param payer - The person.
+   * @returns Nothing.
+   * @throws Whatever `apiFetch` throws.
+   */
+  const updateInvoicePayer = (id: string, payer: ContactPerson): Promise<void> =>
+    apiFetch<undefined>(`/api/portal/client/invoices/${id}/payer`, { method: HttpMethod.Put, body: { payer } })
 
   /**
    * Reads the readable name of every stored gateway id, the one naming the admin panel and the invoice PDF use too.
@@ -253,6 +276,8 @@ export const useBillingApi = () => {
 
   return {
     fetchInvoice,
+    fetchInvoicePayer,
+    updateInvoicePayer,
     fetchInvoicePdf,
     fetchGatewayMethods,
     fetchPaymentMethodNames,

@@ -8,6 +8,7 @@ import { flushPromises } from '@vue/test-utils'
 import type { VueWrapper } from '@vue/test-utils'
 import OrderDetailView from '@/views/OrderDetailView.vue'
 import schema from '@/views/OrderDetailView.schema'
+import { EMPTY_VALUE } from '@/lib/format'
 import { mountRouted } from '../helpers/mount'
 import { stubRoutes } from '../helpers/routes'
 import { json, problem } from '../helpers/fetch'
@@ -34,6 +35,7 @@ const pendingOrder = {
   fraudScore: null,
   fraudReasons: [],
   notes: 'Call the client',
+  payer: null,
   items: [
     {
       id: 1,
@@ -114,6 +116,24 @@ describe('OrderDetailView', () => {
     expect(wrapper.find('[data-testid="ui-page-header-skeleton"]').exists()).toBe(true)
     expect(wrapper.text()).toContain('Order Info')
     expect(wrapper.find('[data-testid="order-tab-items"]').exists()).toBe(false)
+  })
+
+  it('shows the payer, with the empty value for a phone that was not given', async () => {
+    stubRoutes({
+      'GET /api/orders/8': () => json({ ...pendingOrder, payer: { firstName: 'Grace', lastName: 'Hopper', phone: null, email: 'grace@example.com' } }),
+    })
+    const { wrapper } = await mountDetail()
+
+    expect(wrapper.get('[data-testid="order-payer-name"]').text()).toBe('Grace Hopper')
+    expect(wrapper.get('[data-testid="order-payer-email"]').text()).toBe('grace@example.com')
+    expect(wrapper.get('[data-testid="order-payer-phone"]').text()).toBe(EMPTY_VALUE)
+  })
+
+  it('says the payer is not recorded on an order placed before payers were', async () => {
+    stubRoutes({ 'GET /api/orders/8': () => json(pendingOrder) })
+    const { wrapper } = await mountDetail()
+
+    expect(wrapper.get('[data-testid="order-payer"]').text()).toBe('Not recorded')
   })
 
   it('renders the order number, status, invoice link, items and notes', async () => {

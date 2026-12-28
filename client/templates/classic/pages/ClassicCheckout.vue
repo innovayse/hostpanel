@@ -140,6 +140,19 @@
             <!-- The registry's extra values for each domain registration or transfer -->
             <CheckoutDomainFields />
 
+            <!-- Who pays the order -->
+            <UiCard padding="none" tone="bare" class="rd-card rd-rise p-4 sm:p-6 md:p-8">
+              <CheckoutPayerBlock
+                v-model:selection="payerSelection"
+                :account="payerAccount"
+                :completable="payerCompletable"
+                :errors="payerErrors"
+                :disabled="!mayPlaceOrders || submitting"
+                :locked-link="payerLockedLink"
+                testid="checkout-payer"
+              />
+            </UiCard>
+
             <!-- Payment method section -->
             <UiCard padding="none" tone="bare" class="rd-card rd-rise p-4 sm:p-6 [animation-delay:120ms] md:p-8" data-testid="checkout-payment">
               <UiStack direction="row" align="center" gap="md" class="mb-6">
@@ -320,6 +333,7 @@ import { CLIENT_LOGIN_PATH } from '~/constants/clientRoutes'
 import { UiHeadingLevel, UiStackTag, UiTextTag } from '~/utils/ui/enums'
 import { useCheckoutPage } from '~/composables/useCheckoutPage'
 import CheckoutChargeNotice from '~/components/checkout/ChargeNotice.vue'
+import CheckoutPayerBlock from '~/components/checkout/PayerBlock.vue'
 import { SITE_CONTACT_PATH, SITE_HOSTING_PATH } from '~/constants/siteRoutes'
 
 /** State and actions of the checkout flow, shared with the other checkout template. */
@@ -350,6 +364,11 @@ const {
   userEmail,
   handleLogout,
   form,
+  payerSelection,
+  payerAccount,
+  payerCompletable,
+  payerErrors,
+  payerLockedLink,
   submitOrder
 } = await useCheckoutPage()
 

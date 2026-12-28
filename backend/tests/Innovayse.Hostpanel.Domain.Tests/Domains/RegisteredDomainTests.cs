@@ -1,3 +1,4 @@
+using Innovayse.Hostpanel.Domain.Clients;
 using Innovayse.Hostpanel.Domain.Domains;
 using Innovayse.Hostpanel.Domain.Domains.Enums;
 using Innovayse.Hostpanel.Domain.Domains.Events;
@@ -858,4 +859,71 @@ public sealed class RegisteredDomainTests
         domain.Activate("REG-R", Now.Add(left), Now);
         return domain;
     }
+
+    // ── Role contacts ────────────────────────────────────────────────────────
+
+    /// <summary>A role nobody held yet gets one entry, and each role keeps its own.</summary>
+    [Fact]
+    public void SetRoleContact_AddsOneEntryPerRole()
+    {
+        var domain = RegisteredDomain.Register(1, "roles.test", Now, Now.AddYears(1), false, false, priceCurrency: Currency);
+
+        domain.SetRoleContact(DomainContactRole.Administrative, Person("Ada"));
+        domain.SetRoleContact(DomainContactRole.Technical, Person("Grace"));
+
+        domain.RoleContacts.Select(c => (c.Role, c.FirstName, c.LastName, c.Phone, c.Email)).Should().BeEquivalentTo(
+        [
+            (DomainContactRole.Administrative, "Ada", "Lovelace", "+37410123456", "ada@example.com"),
+            (DomainContactRole.Technical, "Grace", "Lovelace", "+37410123456", "grace@example.com"),
+        ]);
+    }
+
+    /// <summary>Saving a role again replaces its holder in place, with no second entry for the role.</summary>
+    [Fact]
+    public void SetRoleContact_ReplacesTheHolderInPlace()
+    {
+        var domain = RegisteredDomain.Register(1, "roles.test", Now, Now.AddYears(1), false, false, priceCurrency: Currency);
+        domain.SetRoleContact(DomainContactRole.Financial, Person("Ada"));
+        var held = domain.RoleContacts.Single();
+
+        domain.SetRoleContact(DomainContactRole.Financial, Person("Grace"));
+
+        domain.RoleContacts.Should().ContainSingle().Which.Should().BeSameAs(held);
+        held.FirstName.Should().Be("Grace");
+        held.Email.Should().Be("grace@example.com");
+    }
+
+    /// <summary>A blank name, phone number or email address is refused, and the role keeps whoever held it.</summary>
+    /// <param name="firstName">The first name sent.</param>
+    /// <param name="lastName">The last name sent.</param>
+    /// <param name="phone">The phone number sent.</param>
+    /// <param name="email">The email address sent.</param>
+    [Theory]
+    [InlineData(" ", "Lovelace", "+37410123456", "a@example.com")]
+    [InlineData("Ada", "", "+37410123456", "a@example.com")]
+    [InlineData("Ada", "Lovelace", null, "a@example.com")]
+    [InlineData("Ada", "Lovelace", " ", "a@example.com")]
+    [InlineData("Ada", "Lovelace", "+37410123456", "")]
+    public void SetRoleContact_RefusesABlankDetail(string firstName, string lastName, string? phone, string email)
+    {
+        var domain = RegisteredDomain.Register(1, "roles.test", Now, Now.AddYears(1), false, false, priceCurrency: Currency);
+        var blank = new ContactPerson(firstName, lastName, phone, email);
+
+        var add = () => domain.SetRoleContact(DomainContactRole.Administrative, blank);
+
+        add.Should().Throw<ArgumentException>();
+        domain.RoleContacts.Should().BeEmpty();
+
+        domain.SetRoleContact(DomainContactRole.Administrative, Person("Ada"));
+        var replace = () => domain.SetRoleContact(DomainContactRole.Administrative, blank);
+
+        replace.Should().Throw<ArgumentException>();
+        domain.RoleContacts.Should().ContainSingle().Which.Email.Should().Be("ada@example.com");
+    }
+
+    /// <summary>Builds a complete person named by the given first name.</summary>
+    /// <param name="firstName">The first name, which the email address is made from.</param>
+    /// <returns>The person.</returns>
+    private static ContactPerson Person(string firstName) =>
+        new(firstName, "Lovelace", "+37410123456", $"{firstName.ToLowerInvariant()}@example.com");
 }

@@ -134,4 +134,17 @@ public sealed class GetOrderTests(IntegrationTestFactory factory) : IClassFixtur
 
         response.StatusCode.Should().Be(HttpStatusCode.Forbidden);
     }
+
+    /// <summary>An order placed before payers were recorded answers a null payer.</summary>
+    /// <returns>A task that completes when the test has run.</returns>
+    [Fact]
+    public async Task ReturnsANullPayerForAnOrderWithoutOne()
+    {
+        var orderId = await OrdersTestSeeds.SeedOrderAsync(factory);
+        var admin = await OrdersTestSeeds.AdminClientAsync(factory);
+
+        var dto = await admin.GetFromJsonAsync<JsonElement>($"/api/orders/{orderId}");
+
+        dto.GetProperty("payer").ValueKind.Should().Be(JsonValueKind.Null);
+    }
 }

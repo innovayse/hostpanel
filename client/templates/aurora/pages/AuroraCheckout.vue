@@ -166,6 +166,19 @@
               <!-- The registry's extra values for each domain registration or transfer -->
               <CheckoutDomainFields />
 
+              <!-- Who pays the order -->
+              <UiCard tone="bare" padding="lg" class="border-line bg-surf">
+                <CheckoutPayerBlock
+                  v-model:selection="payerSelection"
+                  :account="payerAccount"
+                  :completable="payerCompletable"
+                  :errors="payerErrors"
+                  :disabled="!mayPlaceOrders || submitting"
+                  :locked-link="payerLockedLink"
+                  testid="checkout-payer"
+                />
+              </UiCard>
+
               <!-- Payment method -->
               <UiCard tone="bare" padding="lg" data-testid="checkout-payment" class="border-line bg-surf">
                 <UiStack direction="row" align="center" gap="sm">
@@ -346,6 +359,7 @@ import { CLIENT_LOGIN_PATH } from '~/constants/clientRoutes'
 import { BRAND_BUTTON } from '~/templates/aurora/buttons'
 import { useCheckoutPage } from '~/composables/useCheckoutPage'
 import CheckoutChargeNotice from '~/components/checkout/ChargeNotice.vue'
+import CheckoutPayerBlock from '~/components/checkout/PayerBlock.vue'
 import { SITE_CONTACT_PATH, SITE_HOSTING_PATH } from '~/constants/siteRoutes'
 import { UiStackTag, UiTextTag } from '~/utils/ui/enums'
 
@@ -380,6 +394,11 @@ const {
   userEmail,
   handleLogout,
   form,
+  payerSelection,
+  payerAccount,
+  payerCompletable,
+  payerErrors,
+  payerLockedLink,
   submitOrder
 } = await useCheckoutPage()
 </script>

@@ -86,5 +86,14 @@
   },
   "errors": {
     "noAnswer": "Не удалось связаться с сервером."
+  },
+  "contactPerson": {
+    "firstName": "Имя",
+    "lastName": "Фамилия",
+    "email": "Эл. почта",
+    "phone": "Телефон",
+    "firstNamePlaceholder": "Иван",
+    "lastNamePlaceholder": "Иванов",
+    "emailPlaceholder": "name{'@'}example.com"
   }
 }

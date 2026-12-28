@@ -292,6 +292,67 @@ describe('useCheckoutPage', () => {
   })
 })
 
+describe('useCheckoutPage payer', () => {
+  beforeEach(async () => {
+    await preloadCurrencies()
+    offer([PaymentModule.BankTransfer])
+    useCartStore().items = [{ ...HOSTING }]
+  })
+
+  /**
+   * The payer of the order the BFF received.
+   *
+   * @returns The payer.
+   */
+  const sentPayer = (): unknown => JSON.parse(requestsTo(stub.requests, BillingEndpoint.OrderCreate)[0]?.body ?? '{}').payer
+
+  it('sends the guest form\'s details as the payer while the guest pays', async () => {
+    const page = await runInPage()
+    Object.assign(page.form, { firstname: 'Gus', lastname: 'T', email: 'gus@acme.test', phonenumber: '+374' })
+
+    await page.submitOrder()
+
+    expect(sentPayer()).toEqual({ firstName: 'Gus', lastName: 'T', email: 'gus@acme.test', phone: '+374' })
+  })
+
+  it('sends the signed-in account as the payer and asks it to complete a missing phone', async () => {
+    signIn(makeClientUser({ permissions: Permission.PlaceNewOrders }))
+    const page = await runInPage()
+
+    expect(page.payerCompletable.value).toBe(true)
+    await page.submitOrder()
+
+    expect(sentPayer()).toEqual({ firstName: 'Ada', lastName: 'Lovelace', email: 'ada@example.test', phone: '' })
+  })
+})
+
+describe('useCheckoutPage payer sources', () => {
+  beforeEach(async () => {
+    await preloadCurrencies()
+    offer([PaymentModule.BankTransfer])
+    useCartStore().items = [{ ...HOSTING }]
+  })
+
+  it('takes the account from the client store, not the auth store\'s older copy', async () => {
+    signIn(makeClientUser({ firstName: 'Old' }))
+    useClientStore().user = makeClientUser({ firstName: 'New' })
+
+    const page = await runInPage()
+
+    expect(page.payerAccount.value.firstName).toBe('New')
+  })
+
+  it('lets a guest\'s later edit of the form replace what was typed in the payer block', async () => {
+    const page = await runInPage()
+    page.payerSelection.value = { ...page.payerSelection.value, own: { phone: '+111', email: 'typed@acme.test' } }
+
+    page.form.phonenumber = '+222'
+    await settle(2)
+
+    expect(page.payerSelection.value.own).toEqual({ email: 'typed@acme.test' })
+  })
+})
+
 describe('useCheckoutPage permissions', () => {
   beforeEach(async () => {
     await preloadCurrencies()

@@ -1936,4 +1936,34 @@
   <data name="ExternalSignInReturnPathInvalid" xml:space="preserve">
     <value>La dirección de retorno debe ser una ruta de este sitio.</value>
   </data>
+  <data name="ContactPersonFirstNameRequired" xml:space="preserve">
+    <value>El nombre es obligatorio.</value>
+  </data>
+  <data name="ContactPersonFirstNameTooLong" xml:space="preserve">
+    <value>El nombre debe tener {0} caracteres como máximo.</value>
+  </data>
+  <data name="ContactPersonLastNameRequired" xml:space="preserve">
+    <value>Los apellidos son obligatorios.</value>
+  </data>
+  <data name="ContactPersonLastNameTooLong" xml:space="preserve">
+    <value>Los apellidos deben tener {0} caracteres como máximo.</value>
+  </data>
+  <data name="ContactPersonPhoneRequired" xml:space="preserve">
+    <value>El número de teléfono es obligatorio.</value>
+  </data>
+  <data name="ContactPersonPhoneInvalid" xml:space="preserve">
+    <value>Introduzca un número de teléfono válido con el prefijo del país, por ejemplo +374 10 123456.</value>
+  </data>
+  <data name="ContactPersonEmailRequired" xml:space="preserve">
+    <value>El correo electrónico es obligatorio.</value>
+  </data>
+  <data name="ContactPersonEmailInvalid" xml:space="preserve">
+    <value>Introduzca un correo electrónico válido, por ejemplo name@example.com.</value>
+  </data>
+  <data name="DomainRoleContactsRequired" xml:space="preserve">
+    <value>Introduzca los contactos administrativo, técnico y financiero del dominio.</value>
+  </data>
+  <data name="OrderPayerRequired" xml:space="preserve">
+    <value>Introduzca los datos del pagador.</value>
+  </data>
 </root>

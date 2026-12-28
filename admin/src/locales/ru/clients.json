@@ -211,7 +211,13 @@
     "eppAuthorizationCode": "Код авторизации EPP",
     "useThisCodeToTransfer": "Используйте этот код для переноса домена к другому регистратору. Храните его в тайне.",
     "registrarCommandDone": "Готово. Регистратор принял изменение.",
-    "contactSaved": "Контактные данные сохранены."
+    "contactSaved": "Контактные данные сохранены.",
+    "roleContacts": "Контакты домена",
+    "roleContactsNote": "Эти контакты хранятся в панели и не передаются регистратору.",
+    "administrativeContact": "Административный контакт",
+    "technicalContact": "Технический контакт",
+    "financialContact": "Финансовый контакт",
+    "notProvided": "Не указано"
   },
   "clientDomainsList": {
     "noDomainsFoundForThis": "Для этого клиента домены не найдены"

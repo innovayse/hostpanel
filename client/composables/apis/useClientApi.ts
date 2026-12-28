@@ -162,15 +162,6 @@ export const useClientApi = () => {
     apiFetch('/api/portal/client/email-change/confirm', { method: HttpMethod.Post, body: { email, token } })
 
   /**
-   * Reads the signed-in client's profile as a one-shot call.
-   *
-   * @returns The client profile.
-   * @throws Whatever `apiFetch` throws.
-   */
-  const fetchMeOnce = (): Promise<ClientUser> =>
-    apiFetch<ClientUser>('/api/portal/client/me')
-
-  /**
    * Reads the people who may sign in to this client account.
    *
    * @returns The team members.
@@ -593,7 +584,6 @@ export const useClientApi = () => {
   return {
     fetchMe,
     fetchSummary,
-    fetchMeOnce,
     updateMe,
     fetchNotificationConsents,
     updateNotificationConsent,

@@ -1,4 +1,5 @@
 using Innovayse.Hostpanel.Domain.Billing;
+using Innovayse.Hostpanel.Domain.Clients;
 using Innovayse.Hostpanel.Domain.Orders;
 using Innovayse.Hostpanel.Domain.Orders.Enums;
 using Innovayse.Hostpanel.Domain.Orders.Events;
@@ -928,4 +929,43 @@ public sealed class OrderTests
     /// <returns>A new pending order.</returns>
     private static Order NewOrder() =>
         Order.Create("ORD-0001", clientId: 1, paymentMethod: "manual", ipAddress: null, currency: "USD", now: Now);
+
+    /// <summary>A new order has no payer until one is recorded, and then holds every detail of the person.</summary>
+    [Fact]
+    public void SetPayer_RecordsThePerson()
+    {
+        var order = NewOrder();
+        order.PayerFirstName.Should().BeNull();
+
+        order.SetPayer(new ContactPerson("Ada", "Lovelace", "+37410123456", "ada@example.com"));
+
+        (order.PayerFirstName, order.PayerLastName, order.PayerPhone, order.PayerEmail)
+            .Should().Be(("Ada", "Lovelace", "+37410123456", "ada@example.com"));
+    }
+
+    /// <summary>The payer can be corrected whatever status the order is in, a missing phone number included.</summary>
+    /// <param name="status">The status the order is moved to first.</param>
+    [Theory]
+    [InlineData(OrderStatus.Pending)]
+    [InlineData(OrderStatus.Active)]
+    [InlineData(OrderStatus.Cancelled)]
+    public void SetPayer_CorrectsThePayerAtAnyStatus(OrderStatus status)
+    {
+        var order = NewOrder();
+        order.SetPayer(new ContactPerson("Ada", "Lovelace", "+37410123456", "ada@example.com"));
+        if (status == OrderStatus.Active)
+        {
+            order.Accept(Now);
+        }
+        else if (status == OrderStatus.Cancelled)
+        {
+            order.Cancel();
+        }
+
+        order.SetPayer(new ContactPerson("Grace", "Hopper", null, "grace@example.com"));
+
+        order.Status.Should().Be(status);
+        (order.PayerFirstName, order.PayerLastName, order.PayerPhone, order.PayerEmail)
+            .Should().Be(("Grace", "Hopper", (string?)null, "grace@example.com"));
+    }
 }

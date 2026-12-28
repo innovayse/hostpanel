@@ -211,7 +211,13 @@
     "eppAuthorizationCode": "EPP թույլտվության կոդ",
     "useThisCodeToTransfer": "Օգտագործեք այս կոդը դոմեյնը մեկ այլ գրանցողի տեղափոխելու համար։ Պահեք այն գաղտնի։",
     "registrarCommandDone": "Պատրաստ է։ Ռեգիստրատորն ընդունեց փոփոխությունը։",
-    "contactSaved": "Կոնտակտային տվյալները պահպանվեցին։"
+    "contactSaved": "Կոնտակտային տվյալները պահպանվեցին։",
+    "roleContacts": "Դոմեյնի կոնտակտներ",
+    "roleContactsNote": "Այս կոնտակտները պահվում են վահանակում և չեն ուղարկվում գրանցողին։",
+    "administrativeContact": "Վարչական կոնտակտ",
+    "technicalContact": "Տեխնիկական կոնտակտ",
+    "financialContact": "Ֆինանսական կոնտակտ",
+    "notProvided": "Նշված չէ"
   },
   "clientDomainsList": {
     "noDomainsFoundForThis": "Այս հաճախորդի համար դոմեյններ չեն գտնվել"

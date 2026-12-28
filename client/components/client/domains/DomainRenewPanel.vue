@@ -49,8 +49,17 @@
         testid="domain-renew-payment"
       />
 
+      <CheckoutPayerBlock
+        v-model:selection="payerSelection"
+        :account="payerAccount"
+        :completable="!profileLoading"
+        :errors="personErrors(renewFieldErrors, 'payer')"
+        :disabled="renewSaving"
+        testid="domain-renew-payer"
+      />
+
       <template #actions>
-        <UiButton variant="primary" type="submit" :loading="renewSaving" :disabled="!payMethod" full-width data-testid="domain-renew-submit">
+        <UiButton variant="primary" type="submit" :loading="renewSaving" :disabled="!payMethod || profileLoading" full-width data-testid="domain-renew-submit">
           <RefreshCw v-if="!renewSaving" :size="14" :stroke-width="2" class="mr-1.5" />
           {{ $t('client.domains.tabRenew') }}
         </UiButton>
@@ -69,7 +78,12 @@ import { clientInvoicePath } from '~/constants/clientRoutes'
 import { computed, onMounted, ref } from 'vue'
 import { CheckCircle, CreditCard, RefreshCw } from 'lucide-vue-next'
 import { storeToRefs } from 'pinia'
+import CheckoutPayerBlock from '~/components/checkout/PayerBlock.vue'
 import { useDomainsStore } from '~/stores/domains'
+import type { ClientUser } from '~/types/clientuser'
+import type { PayerSelection } from '~/types/payerselection'
+import { personErrors, personFromProfile } from '~/utils/contactPerson'
+import { emptyPayerSelection, payerOf } from '~/utils/payer'
 import type { DomainDetail } from '~/types/domaindetail'
 import { DomainStatus } from '~/types/domainstatus'
 import { isExpiringSoon } from '~/utils/domainExpiry'
@@ -97,7 +111,19 @@ const props = defineProps<Props>()
 /** The domains store: the order flags, the saved payment methods and the refusal sentence. */
 const store = useDomainsStore()
 /** Reactive state of the store this component renders. */
-const { renewSaving, renewError, renewResult } = storeToRefs(store)
+const { renewSaving, renewError, renewResult, renewFieldErrors } = storeToRefs(store)
+
+/** Who pays the renewal. */
+const payerSelection = ref<PayerSelection>(emptyPayerSelection())
+
+/** The account's profile the payer starts from; null until read. */
+const profile = ref<ClientUser | null>(null)
+
+/** Whether the profile is still being read; nothing is ordered until it has been. */
+const profileLoading = ref(true)
+
+/** The account owner's details. */
+const payerAccount = computed(() => personFromProfile(profile.value))
 
 /** The renewal period in years. */
 const years = ref(1)
@@ -124,6 +150,8 @@ const standing = computed(() => {
 
 // The payment methods are read when the panel opens, unless an earlier visit already did.
 onMounted(async () => {
+  profile.value = await store.loadPrimaryProfile()
+  profileLoading.value = false
   if (!store.paymentMethods.length) {
     await store.loadPaymentMethods()
   }
@@ -142,6 +170,10 @@ onMounted(async () => {
  * @returns Resolves when the attempt has ended.
  */
 const placeRenewal = async (): Promise<void> => {
-  await store.placeRenewal(props.domainId, years.value, payMethod.value)
+  // Enter submits the form even while the button is disabled.
+  if (profileLoading.value) {
+    return
+  }
+  await store.placeRenewal(props.domainId, years.value, payMethod.value, payerOf(payerSelection.value, payerAccount.value))
 }
 </script>

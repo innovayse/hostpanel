@@ -447,4 +447,31 @@ public static class OrdersTestSeeds
         using var body = JsonDocument.Parse(await response.Content.ReadAsStringAsync());
         body.RootElement.GetProperty("type").GetString().Should().Be(expected);
     }
+
+    /// <summary>
+    /// Seeds, for an existing client, a pending order with one line and the invoice raised for it. The order records no payer,
+    /// as one placed before payers were recorded.
+    /// </summary>
+    /// <param name="factory">The factory whose database to seed against.</param>
+    /// <param name="clientId">The client the order and the invoice belong to.</param>
+    /// <returns>The new order and invoice.</returns>
+    public static async Task<SeededInvoicedOrder> SeedOrderWithInvoiceForClientAsync(IntegrationTestFactory factory, int clientId)
+    {
+        using var scope = factory.Services.CreateScope();
+        var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+
+        var order = Order.Create($"ORD-{Guid.NewGuid():N}"[..12], clientId, "bank_transfer", ipAddress: null, currency: "USD", now: TestMoments.Seeded);
+        order.AddItem(await DomainsTestSeeds.SeedHostingProductAsync(db), "Starter Hosting", BillingCycle.Monthly, 25m, 25m, domain: null, hostname: null);
+        db.Orders.Add(order);
+
+        var invoice = Invoice.Create(clientId, TestMoments.Seeded.AddDays(7), "USD", TestMoments.Seeded);
+        invoice.AddItem("Starter Hosting", 25m, 1);
+        db.Invoices.Add(invoice);
+        await db.SaveChangesAsync();
+
+        order.LinkInvoice(invoice.Id);
+        await db.SaveChangesAsync();
+
+        return new SeededInvoicedOrder(order.Id, order.PaymentToken, invoice.Id);
+    }
 }

@@ -23,6 +23,8 @@ export const DomainCard = {
   Tools: 'tools',
   /** The admin notes. */
   Notes: 'notes',
+  /** The administrative, technical and financial contacts. */
+  Contacts: 'contacts',
 } as const
 
 /** Locale keys of the captions of the nameserver fields, in order; the screen draws one field for each. */
@@ -64,7 +66,14 @@ const DETAILS_COLUMNS: readonly (readonly SkeletonDetailCard[])[] = [
   ],
 ]
 
-/** The cards of the registrar tab: the nameservers beside the registrar commands. */
+/** Locale keys of the captions of the role contacts, in the order the screen draws them. */
+export const ROLE_CONTACT_LABELS = {
+  administrative: 'clients.clientDomainDetail.administrativeContact',
+  technical: 'clients.clientDomainDetail.technicalContact',
+  financial: 'clients.clientDomainDetail.financialContact',
+} as const
+
+/** The cards of the registrar tab: the nameservers beside the registrar commands and the role contacts. */
 export const REGISTRAR_COLUMNS: readonly (readonly SkeletonDetailCard[])[] = [
   [
     {
@@ -73,7 +82,14 @@ export const REGISTRAR_COLUMNS: readonly (readonly SkeletonDetailCard[])[] = [
       rows: NAMESERVER_LABELS,
     },
   ],
-  [{ key: DomainCard.Commands, title: 'clients.clientDomainDetail.registrarCommands' }],
+  [
+    { key: DomainCard.Commands, title: 'clients.clientDomainDetail.registrarCommands' },
+    {
+      key: DomainCard.Contacts,
+      title: 'clients.clientDomainDetail.roleContacts',
+      rows: Object.values(ROLE_CONTACT_LABELS),
+    },
+  ],
 ]
 
 /** The cards of the management tab: the tool switches beside the admin notes. */

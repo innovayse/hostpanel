@@ -162,6 +162,9 @@
         {{ $t('client.invoices.reverseCharge', { vatNumber: invoice.clientVatNumber ?? '' }) }}
       </UiAlert>
 
+      <!-- Who pays the order behind the invoice. -->
+      <ClientInvoicesPayerCard :key="invoice.id" :invoice-id="String(invoice.id)" />
+
       <!-- The reminder to pay: the brand-edged card with the one button that settles it. -->
       <UiAttentionCard
         v-if="isOutstanding"
@@ -190,6 +193,7 @@
 import { CLIENT_INVOICES_PATH, clientInvoicePayPath } from '~/constants/clientRoutes'
 import { AlertCircle, ArrowLeft, CreditCard, Download, FileText, Printer, Wallet } from 'lucide-vue-next'
 import { riseClass } from '~/utils/ui/rowMotion'
+import ClientInvoicesPayerCard from '~/components/client/invoices/PayerCard.vue'
 import { useInvoicePaymentStore } from '~/stores/invoicepayment'
 import { usePaymentMethodNamesStore } from '~/stores/paymentmethodnames'
 import { formatCurrency } from '~/utils/formatCurrency'

@@ -21,6 +21,7 @@ import type { StubRequest, StubServer } from '../helpers/stubServer'
 import { startTransport } from '../helpers/stubTransport'
 import { makeClientUser } from '~/tests/helpers/clientUser'
 import { useCatalogStore } from '~/stores/catalog'
+import { useClientStore } from '~/stores/client'
 import { useDomainsStore } from '~/stores/domains'
 import { DomainActionOutcome } from '~/types/domainactionoutcome'
 import { DomainFieldHolder } from '~/types/domainfieldholder'
@@ -28,6 +29,7 @@ import { DomainFieldOperation } from '~/types/domainfieldoperation'
 import { DomainAvailabilityStatus } from '~/types/domainavailabilitystatus'
 import type { DomainDetail } from '~/types/domaindetail'
 import { HttpMethod } from '~/types/httpmethod'
+import { emptyPerson } from '~/utils/contactPerson'
 import { emptyContact } from '~/utils/domainContacts'
 import { EMPTY_AMOUNT } from '~/utils/formatCurrency'
 
@@ -117,12 +119,13 @@ describe('useDomainsStore', () => {
   it('stores the renewal order on success and the sentence on refusal', async () => {
     table[on(HttpMethod.Post, DomainAction.RenewOrder)] = { body: { orderId: 3, invoiceId: 4 } }
     const store = useDomainsStore()
-    expect(await store.placeRenewal(DOMAIN_ID, 1, 'gw')).toBe(DomainActionOutcome.Done)
-    expect(bodyOf(requestsTo(stub.requests, domainPath(DomainAction.RenewOrder))[0])).toEqual({ years: 1, paymentmethod: 'gw' })
+    const payer = { firstName: 'Ada', lastName: 'L', phone: '+374', email: 'ada@example.test' }
+    expect(await store.placeRenewal(DOMAIN_ID, 1, 'gw', payer)).toBe(DomainActionOutcome.Done)
+    expect(bodyOf(requestsTo(stub.requests, domainPath(DomainAction.RenewOrder))[0])).toEqual({ years: 1, paymentmethod: 'gw', payer })
     expect(store.renewResult).toEqual({ orderId: 3, invoiceId: 4 })
 
     table[on(HttpMethod.Post, DomainAction.RenewOrder)] = REFUSED
-    expect(await store.placeRenewal(DOMAIN_ID, 1, 'gw')).toBe(DomainActionOutcome.Failed)
+    expect(await store.placeRenewal(DOMAIN_ID, 1, 'gw', { firstName: '', lastName: '', phone: '', email: '' })).toBe(DomainActionOutcome.Failed)
     expect(store.renewError).toBe('Refused by the registrar.')
     expect(store.renewSaving).toBe(false)
   })
@@ -424,6 +427,17 @@ describe('useDomainsStore detail reads', () => {
     expect(requestsTo(stub.requests, AccountEndpoint.Me)).toHaveLength(1)
   })
 
+  it('forgets the primary profile when the client signs out', async () => {
+    table[readOf(AccountEndpoint.Me)] = { body: makeClientUser({ firstName: 'Ada' }) }
+    const store = useDomainsStore()
+    await store.loadPrimaryProfile()
+
+    useClientStore().reset()
+    table[readOf(AccountEndpoint.Me)] = { body: makeClientUser({ firstName: 'Bo' }) }
+
+    expect((await store.loadPrimaryProfile())?.firstName).toBe('Bo')
+  })
+
   it('returns null for the primary profile when it cannot be read', async () => {
     table[readOf(AccountEndpoint.Me)] = REFUSED
 
@@ -441,5 +455,31 @@ describe('useDomainsStore detail reads', () => {
     await store.loadPaymentMethods()
     expect(store.paymentMethods).toEqual([])
     expect(store.paymentMethodsLoading).toBe(false)
+  })
+})
+
+describe('useDomainsStore role contacts', () => {
+  /** A person for every contact role. */
+  const people = { administrative: emptyPerson(), technical: emptyPerson(), financial: emptyPerson() }
+
+  /** The path of the role contacts. */
+  const path = domainPath(DomainAction.Contacts)
+
+  it('keeps the sentence and no contacts when the read is refused', async () => {
+    table[`GET ${path}`] = REFUSED
+    const store = useDomainsStore()
+
+    expect(await store.loadRoleContacts(DOMAIN_ID)).toBeNull()
+    expect(store.roleContactsError).toBe('Refused by the registrar.')
+  })
+
+  it('keeps what was sent when the save succeeds but the re-read fails', async () => {
+    table[`PUT ${path}`] = { status: 204 }
+    table[`GET ${path}`] = REFUSED
+    const store = useDomainsStore()
+
+    expect(await store.saveRoleContacts(DOMAIN_ID, people)).toBe(DomainActionOutcome.Done)
+    expect(store.roleContacts).toEqual(people)
+    expect(store.roleContactsSaving).toBe(false)
   })
 })

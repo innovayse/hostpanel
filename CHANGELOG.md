@@ -14,6 +14,7 @@ Upgrade notes: no database migration and no new setting.
 ### Fixed
 
 - An open tab of a plugin workspace page scrolls with the thin bar of the theme instead of a white browser one in dark mode.
+- Saving the options of an invoice without a payment method no longer stores one, and choosing **None** clears it. The payment that settles an invoice now records the gateway it came through, over a method chosen before, so the paid invoice, its PDF and the reports name the right one (#1747). Invoices already paid keep the method they have.
 
 ## [0.17.0] - 2026-12-28
 

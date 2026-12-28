@@ -84,7 +84,7 @@ An invoice cannot be edited if it has been paid, cancelled, or refunded (`INVOIC
 On the **Options** tab you can change:
 
 - **Invoice Date** and **Due Date**
-- **Payment Method**
+- **Payment Method**: **None** leaves the invoice without one. The payment that settles the invoice records its own method here
 - **Tax Rate**: cannot be set on a tax-exempt client's invoice (`CLIENT_TAX_EXEMPT`), nor on the invoice of a client invoiced under the reverse charge (`CLIENT_REVERSE_CHARGE_APPLIES`)
 
 ## Record a payment

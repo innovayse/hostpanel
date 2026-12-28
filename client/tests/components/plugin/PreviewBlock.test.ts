@@ -144,12 +144,13 @@ describe('PluginPreviewBlock', () => {
      * Mounts a live source and an interactive one, whose address is a new one-time link at every read.
      *
      * @param available - Whether the condition of the interactive source holds.
-     * @returns The view and how many links were asked for.
+     * @returns The view, how many links were asked for, and what makes the condition's reads fail from then on.
      */
-    const mountAdmin = async (available: boolean): Promise<{ wrapper: ReturnType<typeof mountBlocks>, links: () => number }> => {
+    const mountAdmin = async (available: boolean): Promise<{ wrapper: ReturnType<typeof mountBlocks>, links: () => number, fail: () => void }> => {
       let links = 0
+      let failing = false
       api = await startPluginApi({
-        [`GET ${ROUTES_URL}/sites/7`]: { body: { liveUrl: `${ORIGIN}/live`, available } },
+        [`GET ${ROUTES_URL}/sites/7`]: () => (failing ? { status: 502, body: {} } : { body: { liveUrl: `${ORIGIN}/live`, available } }),
         [`GET ${ROUTES_URL}/sites/7/admin`]: () => {
           links += 1
           return { body: { url: `${ORIGIN}/enter?t=${links}` } }
@@ -174,7 +175,7 @@ describe('PluginPreviewBlock', () => {
         { kind: PluginBlockKind.Action, label: 'Change', route: TEST_ROUTES.publish, refresh: ['site-preview'] },
       ], { frameOrigins: [ORIGIN] })
       await settle()
-      return { wrapper, links: () => links }
+      return { wrapper, links: () => links, fail: () => { failing = true } }
     }
 
     it('is not offered, nor its link asked for, while its condition does not hold', async () => {
@@ -222,6 +223,30 @@ describe('PluginPreviewBlock', () => {
 
       expect(wrapper.get('[data-testid="plugin-preview-frame"]').element).toBe(before)
       expect(links()).toBe(1)
+    })
+
+    it('asks for one link when it is chosen after a refresh', async () => {
+      const { wrapper, links } = await mountAdmin(true)
+      await wrapper.get('[data-testid="plugin-action-button"]').trigger('click')
+      await settle()
+
+      await wrapper.get('[data-testid="plugin-preview-source-admin"]').trigger('click')
+      await settle()
+
+      expect(links()).toBe(1)
+    })
+
+    it('keeps its page when its condition cannot be read again', async () => {
+      const { wrapper, fail } = await mountAdmin(true)
+      await wrapper.get('[data-testid="plugin-preview-source-admin"]').trigger('click')
+      await settle()
+      const before = wrapper.get('[data-testid="plugin-preview-frame"]').element
+
+      fail()
+      await wrapper.get('[data-testid="plugin-action-button"]').trigger('click')
+      await settle()
+
+      expect(wrapper.get('[data-testid="plugin-preview-frame"]').element).toBe(before)
     })
   })
 

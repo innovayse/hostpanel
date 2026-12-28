@@ -305,10 +305,15 @@ export const usePluginSource = (
   onMounted(() => {
     context.track(reload())
   })
+  // Only a counter that moved is a refresh: a block that starts or stops taking refreshes has not been asked for one.
   watch(() => {
     const id = blockId()
-    return id ? context.refreshes.value[id] ?? 0 : 0
-  }, reload)
+    return id ? context.refreshes.value[id] ?? 0 : undefined
+  }, (count, last) => {
+    if (count !== undefined && last !== undefined) {
+      void reload()
+    }
+  })
   watch(query, reload, { deep: true })
 
   return { value, loading, error, unavailable, reload }
@@ -345,11 +350,14 @@ export const usePluginRead = (): ((source: PluginSource) => Promise<unknown>) =>
  *
  * @param condition - The condition; undefined for none.
  * @param refreshIds - The block ids whose refresh reads the condition again; none means it is read once, on mounting.
+ * @param keepOnFailure - Whether a read that failed leaves the last known answer standing, for a part whose hiding would lose
+ *   what the reader is doing in it.
  * @returns Whether the block shows.
  */
 export const usePluginCondition = (
   condition: () => PluginViewCondition | undefined,
   refreshIds: () => readonly string[],
+  keepOnFailure = false,
 ): ComputedRef<boolean> => {
   const context = usePluginView()
   const store = usePluginsStore()
@@ -376,7 +384,7 @@ export const usePluginCondition = (
       return
     }
     const result = await readPluginRoute(context, store, current.route)
-    if (request !== latest) {
+    if (request !== latest || (keepOnFailure && !result.ok)) {
       return
     }
     holds.value = result.ok && pluginConditionHolds(current, result.data)

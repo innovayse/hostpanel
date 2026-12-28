@@ -227,9 +227,12 @@ const source = computed(() => props.block.sources.find(candidate => candidate.id
 /** Whether the reader works in the selected source, instead of only looking at it. */
 const interactive = computed(() => source.value?.interactive === true)
 
-/** Whether each source is offered, in the order of the view: its condition, read again with this block. */
+/**
+ * Whether each source is offered, in the order of the view: its condition, read again with this block. A failed read changes
+ * nothing, or one lost answer would close a page the reader is filling in.
+ */
 const sourceShown = props.block.sources.map(candidate =>
-  usePluginCondition(() => candidate.visibleWhen, () => (props.block.id ? [props.block.id] : [])))
+  usePluginCondition(() => candidate.visibleWhen, () => (props.block.id ? [props.block.id] : []), true))
 
 /** The sources the switch offers. */
 const offered = computed(() => props.block.sources.filter((_, index) => sourceShown[index]?.value === true))

@@ -1034,7 +1034,7 @@ else, the same name the host checks.
 
 **A source the reader works in.** A source may be more than a picture of a site: the admin of the reader's own site, for
 example. Mark it `"interactive": true` and its frame keeps the page's own origin (`allow-same-origin`), so its session, storage
-and requests work. It may also carry `visibleWhen`, the condition of a block, and is in the switch only while that holds:
+and requests work. It may also carry `visibleWhen`, the condition of a block, and is in the switch only while that holds (a read of it that fails changes nothing):
 
 ```json
 { "id": "admin", "label": "site.admin", "route": { "method": "get", "path": "/services/{serviceId}/site/admin-frame" }, "field": "url",

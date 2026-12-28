@@ -292,6 +292,8 @@ export interface PluginChatBlock extends PluginBlockBase {
   send: PluginViewRoute
   /** Whether a message carries the elements selected on the document's preview; off when absent. */
   selection?: boolean
+  /** What to do with the selected elements, offered while there are any; a press writes the beginning of the message and sends nothing. */
+  selectionActions?: PluginChatSuggestion[]
   /** The GET route answering the earlier messages. */
   history?: PluginViewRoute
   /**
@@ -349,12 +351,29 @@ export interface PluginSplitBlock extends PluginBlockBase {
   panes: PluginSplitPane[]
 }
 
+/** What several sources of a preview are addresses of, such as the site and its admin. */
+export interface PluginPreviewGroup {
+  /** The group's id, the same on each of its sources. */
+  id: string
+  /** The menu's label. */
+  label: string
+}
+
 /** One named address a preview block can show. */
 export interface PluginPreviewSource extends PluginSource {
   /** The source id, unique within the block. */
   id: string
   /** The switch's label and the frame's title. */
   label: string
+  /**
+   * Whether the reader works in the page, such as the admin of their own site, and does not only look at it: the frame then
+   * keeps the page's own origin, so its session and storage work. Never the first source.
+   */
+  interactive?: boolean
+  /** The group the source stands in; every source of a block has one or none does. */
+  group?: PluginPreviewGroup
+  /** The condition under which the switch offers the source; always when absent. */
+  visibleWhen?: PluginViewCondition
 }
 
 /** One address in a sandboxed frame, with a source and a size switch. */

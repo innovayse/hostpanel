@@ -15,6 +15,35 @@ What changed in each release, in short. The full list, with every fix, is in [CH
 - One database migration, applied by the API on startup: `AddDomainRoleContactsAndOrderPayer` adds a table and four empty columns. Existing orders have no payer.
 - No new setting.
 
+## 0.20.0 (2026-12-28) {#v0-20-0}
+
+**Added**
+
+- A plugin can put the pages of its preview in groups, such as the site and its admin. A menu chooses the group, and the switch beside it chooses the live page or the preview.
+
+**Fixed**
+
+- The preview of a plugin no longer shows "404" after a new version of the site.
+- In a page the client works in, the plugin's note no longer covers the page's buttons.
+- On a phone the bar above a plugin's preview stays on one row.
+
+**Upgrade notes**
+
+- No database migration and no new setting.
+- A plugin that uses the groups must ask for Hostpanel 0.20.0 or later.
+
+## 0.19.0 (2026-12-28) {#v0-19-0}
+
+**Added**
+
+- A plugin can show a page the client works in beside its previews, such as the admin of the client's own site. The client signs in and saves there without leaving the panel.
+- When something is selected on a plugin's preview, the chat can offer buttons for what to do with it. A button starts the message; the client finishes and sends it.
+
+**Upgrade notes**
+
+- No database migration and no new setting.
+- A plugin that uses these must ask for Hostpanel 0.19.0 or later.
+
 ## 0.18.2 (2026-12-28) {#v0-18-2}
 
 **Changed**

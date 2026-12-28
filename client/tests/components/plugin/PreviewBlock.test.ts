@@ -139,6 +139,117 @@ describe('PluginPreviewBlock', () => {
     expect(wrapper.get('iframe').attributes('title')).toBe('Live')
   })
 
+  describe('a source the reader works in', () => {
+    /**
+     * Mounts a live source and an interactive one, whose address is a new one-time link at every read.
+     *
+     * @param available - Whether the condition of the interactive source holds.
+     * @returns The view, how many links were asked for, and what makes the condition's reads fail from then on.
+     */
+    const mountAdmin = async (available: boolean): Promise<{ wrapper: ReturnType<typeof mountBlocks>, links: () => number, fail: () => void }> => {
+      let links = 0
+      let failing = false
+      api = await startPluginApi({
+        [`GET ${ROUTES_URL}/sites/7`]: () => (failing ? { status: 502, body: {} } : { body: { liveUrl: `${ORIGIN}/live`, available } }),
+        [`GET ${ROUTES_URL}/sites/7/admin`]: () => {
+          links += 1
+          return { body: { url: `${ORIGIN}/enter?t=${links}` } }
+        },
+        [`POST ${ROUTES_URL}/sites/7/publish`]: { body: {} },
+      })
+      const wrapper = mountBlocks([
+        {
+          ...preview,
+          sources: [
+            { id: 'live', label: 'Live', route: TEST_ROUTES.site, field: 'liveUrl' },
+            {
+              id: 'admin',
+              label: 'Admin',
+              route: { method: 'get', path: '/sites/{siteId}/admin' },
+              field: 'url',
+              interactive: true,
+              visibleWhen: { route: TEST_ROUTES.site, field: 'available', equals: true },
+            },
+          ],
+        },
+        { kind: PluginBlockKind.Action, label: 'Change', route: TEST_ROUTES.publish, refresh: ['site-preview'] },
+      ], { frameOrigins: [ORIGIN] })
+      await settle()
+      return { wrapper, links: () => links, fail: () => { failing = true } }
+    }
+
+    it('is not offered, nor its link asked for, while its condition does not hold', async () => {
+      const { wrapper, links } = await mountAdmin(false)
+
+      expect(wrapper.find('[data-testid="plugin-preview-source"]').exists()).toBe(false)
+      expect(links()).toBe(0)
+    })
+
+    it('is read only when chosen, keeps its own origin and shows no token', async () => {
+      const { wrapper, links } = await mountAdmin(true)
+      expect(links()).toBe(0)
+      expect(wrapper.get('[data-testid="plugin-preview-frame"]').attributes('sandbox')).toBe('allow-scripts allow-forms')
+
+      await wrapper.get('[data-testid="plugin-preview-source-admin"]').trigger('click')
+      await settle()
+
+      const frame = wrapper.get('[data-testid="plugin-preview-frame"]')
+      expect(links()).toBe(1)
+      expect(frame.attributes('src')).toBe(`${ORIGIN}/enter?t=1`)
+      expect(frame.attributes('sandbox')).toBe('allow-scripts allow-forms allow-same-origin')
+      expect(wrapper.get('[data-testid="plugin-preview-address"]').text()).toBe(ORIGIN)
+      expect(wrapper.find('[data-testid="plugin-preview-open"]').exists()).toBe(false)
+    })
+
+    it('asks for a new link each time it is chosen, since one is good for one use', async () => {
+      const { wrapper, links } = await mountAdmin(true)
+      for (const id of ['admin', 'live', 'admin']) {
+        await wrapper.get(`[data-testid="plugin-preview-source-${id}"]`).trigger('click')
+        await settle()
+      }
+
+      expect(links()).toBe(2)
+      expect(wrapper.get('[data-testid="plugin-preview-frame"]').attributes('src')).toBe(`${ORIGIN}/enter?t=2`)
+    })
+
+    it('keeps its page through a refresh of the block', async () => {
+      const { wrapper, links } = await mountAdmin(true)
+      await wrapper.get('[data-testid="plugin-preview-source-admin"]').trigger('click')
+      await settle()
+      const before = wrapper.get('[data-testid="plugin-preview-frame"]').element
+
+      await wrapper.get('[data-testid="plugin-action-button"]').trigger('click')
+      await settle()
+
+      expect(wrapper.get('[data-testid="plugin-preview-frame"]').element).toBe(before)
+      expect(links()).toBe(1)
+    })
+
+    it('asks for one link when it is chosen after a refresh', async () => {
+      const { wrapper, links } = await mountAdmin(true)
+      await wrapper.get('[data-testid="plugin-action-button"]').trigger('click')
+      await settle()
+
+      await wrapper.get('[data-testid="plugin-preview-source-admin"]').trigger('click')
+      await settle()
+
+      expect(links()).toBe(1)
+    })
+
+    it('keeps its page when its condition cannot be read again', async () => {
+      const { wrapper, fail } = await mountAdmin(true)
+      await wrapper.get('[data-testid="plugin-preview-source-admin"]').trigger('click')
+      await settle()
+      const before = wrapper.get('[data-testid="plugin-preview-frame"]').element
+
+      fail()
+      await wrapper.get('[data-testid="plugin-action-button"]').trigger('click')
+      await settle()
+
+      expect(wrapper.get('[data-testid="plugin-preview-frame"]').element).toBe(before)
+    })
+  })
+
   it('says there is nothing to show when no source has an address', async () => {
     const wrapper = await mountPreview(null, '')
 
@@ -292,6 +403,150 @@ describe('PluginPreviewBlock', () => {
     const second = wrapper.get('[data-testid="plugin-preview-frame"]')
     expect(second.element).not.toBe(first.element)
     expect(second.attributes('src')).toBe(`${ORIGIN}/stage?hp-revision=1`)
+  })
+
+  it('never loads a one-time address twice when the note and the release change after the address was read again', async () => {
+    let links = 0
+    let version = 5
+    api = await startPluginApi({
+      [`GET ${ROUTES_URL}/sites/7`]: () => ({ body: { notes: { preview: `Version ${version}` }, release: `r${version}` } }),
+      [`GET ${ROUTES_URL}/sites/7/admin`]: () => {
+        links += 1
+        return { body: { url: `${ORIGIN}/enter?t=${links}` } }
+      },
+      [`POST ${ROUTES_URL}/sites/7/publish`]: { body: {} },
+    })
+    const wrapper = mountBlocks([
+      {
+        ...preview,
+        sources: [{ id: 'preview', label: 'Preview', route: { method: 'get', path: '/sites/{siteId}/admin' }, field: 'url' }],
+        note: { route: TEST_ROUTES.site, field: 'notes' },
+        selection: { sources: ['preview'], route: TEST_ROUTES.publish, release: { route: TEST_ROUTES.site, field: 'release' } },
+      },
+      { kind: PluginBlockKind.Action, label: 'Change', route: TEST_ROUTES.publish, refresh: ['site-preview'] },
+    ], { frameOrigins: [ORIGIN] })
+    await settle()
+
+    // The first refresh answers a new address and the old version; the second finds the version changed.
+    await wrapper.get('[data-testid="plugin-action-button"]').trigger('click')
+    await settle()
+    version = 6
+    await wrapper.get('[data-testid="plugin-action-button"]').trigger('click')
+    await settle()
+
+    expect(wrapper.get('[data-testid="plugin-preview-frame"]').attributes('src')).toBe(`${ORIGIN}/enter?t=${links}`)
+  })
+
+  describe('sources in groups', () => {
+    /** The site and its admin, each live and as a preview. */
+    const grouped: PluginPreviewBlock = {
+      ...preview,
+      sources: [
+        { id: 'live', label: 'Live', group: { id: 'site', label: 'Site' }, route: TEST_ROUTES.site, field: 'liveUrl' },
+        { id: 'preview', label: 'Preview', group: { id: 'site', label: 'Site' }, route: TEST_ROUTES.site, field: 'previewUrl' },
+        { id: 'admin', label: 'Live', group: { id: 'admin', label: 'Admin' }, route: TEST_ROUTES.site, field: 'adminUrl', interactive: true },
+        {
+          id: 'adminPreview',
+          label: 'Preview',
+          group: { id: 'admin', label: 'Admin' },
+          route: TEST_ROUTES.site,
+          field: 'adminPreviewUrl',
+          interactive: true,
+          visibleWhen: { route: TEST_ROUTES.site, field: 'hasPreviewAdmin', equals: true },
+        },
+      ],
+      note: { route: TEST_ROUTES.site, field: 'notes' },
+    }
+
+    /**
+     * Mounts the grouped block.
+     *
+     * @param hasPreviewAdmin - Whether the admin of the preview is offered.
+     * @returns The mounted view, its reads ended.
+     */
+    const mountGrouped = async (hasPreviewAdmin: boolean): Promise<ReturnType<typeof mountBlocks>> => {
+      api = await startPluginApi({
+        [`GET ${ROUTES_URL}/sites/7`]: {
+          body: {
+            liveUrl: `${ORIGIN}/live`,
+            previewUrl: `${ORIGIN}/stage`,
+            adminUrl: `${ORIGIN}/admin`,
+            adminPreviewUrl: `${ORIGIN}/stage-admin`,
+            hasPreviewAdmin,
+            notes: { preview: 'Version 3', adminPreview: 'Only the preview' },
+          },
+        },
+      })
+      const wrapper = mountBlocks([grouped], { frameOrigins: [ORIGIN] })
+      await settle()
+      return wrapper
+    }
+
+    /**
+     * Chooses a group in the menu.
+     *
+     * @param wrapper - The mounted view.
+     * @param id - The group.
+     * @returns Resolves when its source was read.
+     */
+    const chooseGroup = async (wrapper: ReturnType<typeof mountBlocks>, id: string): Promise<void> => {
+      await wrapper.get('[data-testid="plugin-preview-group"]').trigger('click')
+      await wrapper.get(`[data-testid="plugin-preview-group-${id}"]`).trigger('click')
+      await settle()
+    }
+
+    it('offers the source as a menu on a phone, where the switch has no room beside the group', async () => {
+      const wrapper = await mountGrouped(true)
+
+      expect(wrapper.get('[data-testid="plugin-preview-source"]').classes()).toContain('max-sm:hidden')
+      const menu = wrapper.get('[data-testid="plugin-preview-source-menu"]')
+      expect(menu.text()).toBe('Live')
+      await menu.trigger('click')
+      await wrapper.get('[role="menuitemradio"][data-testid="plugin-preview-source-preview"]').trigger('click')
+      await settle()
+
+      expect(wrapper.get('[data-testid="plugin-preview-frame"]').attributes('src')).toBe(`${ORIGIN}/stage`)
+      expect(wrapper.get('[data-testid="plugin-preview-source-menu"]').text()).toBe('Preview')
+    })
+
+    it('switches the group and keeps the live or the preview side', async () => {
+      const wrapper = await mountGrouped(true)
+      expect(wrapper.get('[data-testid="plugin-preview-group"]').text()).toBe('Site')
+      expect(wrapper.find('[data-testid="plugin-preview-source-admin"]').exists()).toBe(false)
+
+      await wrapper.get('[data-testid="plugin-preview-source-preview"]').trigger('click')
+      await settle()
+      await chooseGroup(wrapper, 'admin')
+
+      const frame = wrapper.get('[data-testid="plugin-preview-frame"]')
+      expect(frame.attributes('src')).toBe(`${ORIGIN}/stage-admin`)
+      expect(frame.attributes('title')).toBe('Admin: Preview')
+
+      await wrapper.get('[data-testid="plugin-preview-source-admin"]').trigger('click')
+      await settle()
+      expect(wrapper.get('[data-testid="plugin-preview-frame"]').attributes('src')).toBe(`${ORIGIN}/admin`)
+    })
+
+    it('opens the first offered source of a group without one of the same label', async () => {
+      const wrapper = await mountGrouped(false)
+      await wrapper.get('[data-testid="plugin-preview-source-preview"]').trigger('click')
+      await settle()
+      await chooseGroup(wrapper, 'admin')
+
+      expect(wrapper.get('[data-testid="plugin-preview-frame"]').attributes('src')).toBe(`${ORIGIN}/admin`)
+      expect(wrapper.find('[data-testid="plugin-preview-source-adminPreview"]').exists()).toBe(false)
+    })
+
+    it('writes the note of a page the reader works in above the frame, never over it', async () => {
+      const wrapper = await mountGrouped(true)
+      await wrapper.get('[data-testid="plugin-preview-source-preview"]').trigger('click')
+      await settle()
+      expect(wrapper.get('[data-testid="plugin-preview-canvas"]').find('[data-testid="plugin-preview-note"]').exists()).toBe(true)
+
+      await chooseGroup(wrapper, 'admin')
+      expect(wrapper.get('[data-testid="plugin-preview-note"]').text()).toBe('Only the preview')
+      expect(wrapper.get('[data-testid="plugin-preview-canvas"]').find('[data-testid="plugin-preview-note"]').exists()).toBe(false)
+    })
   })
 
   it('writes the selected source\'s note over the frame, as text', async () => {

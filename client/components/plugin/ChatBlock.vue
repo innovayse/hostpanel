@@ -88,6 +88,14 @@
               @remove="selection?.remove(chip.id)"
             />
           </UiStack>
+          <PluginChatSelectionActions
+            v-if="block.selectionActions?.length"
+            v-model="draft"
+            :actions="block.selectionActions"
+            :disabled="streaming"
+            class="mt-1.5"
+            @chosen="composer?.focus()"
+          />
         </template>
         <template v-if="loaded && messages.length > 0 && block.suggestions?.length" #tools>
           <PluginChatIdeas :suggestions="block.suggestions" :disabled="streaming" @pick="pick" />
@@ -138,7 +146,7 @@
  * has begun the same suggestions wait behind one button of the composer (PluginChatIdeas). `assistant.label`
  * signs each reply, `maxLength` caps the field. With `selection: true` the elements selected on the preview the reader
  * last selected on show as chips inside the message box, above the text, each labelled by the plugin, never by the frame, and go with the next
- * message; sending ends that preview's selection, and a "try again" sends the same one while that preview still holds the
+ * message, and `selectionActions` offers what to do with them (PluginChatSelectionActions); sending ends that preview's selection, and a "try again" sends the same one while that preview still holds the
  * release it was selected on. After that it sends nothing: the ids may name other content in a new release, and the message
  * without them would reach further than what the reader chose, so the reader is asked to select again and the text waits in
  * the field. When another block refreshes this one by its `id` (a "new

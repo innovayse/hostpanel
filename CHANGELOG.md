@@ -14,6 +14,29 @@ Upgrade notes: one database migration, applied by the API on startup, and no new
 - A client can save the administrative, technical and financial contacts of a domain (first name, last name, phone with country code, email), all three together. They are kept in the panel and are not sent to the registrar; staff read them on the domain. New routes: `GET` and `PUT /api/me/domains/{id}/contacts` (permissions `ViewDomains` and `ManageDomainSettings`) and `GET /api/domains/{id}/contacts` for staff.
 - An order records who pays for it, who need not be the account's owner. Checkout, domain renewal and domain transfer have a payer block, the client can correct the payer from the order's invoice and staff see it on the order. `POST /api/orders`, `/api/me/domains/{id}/renew` and `/api/me/domains/transfer-order` take an optional `payer`; without it the account's details are recorded. New routes: `GET` and `PUT /api/me/invoices/{id}/payer` (permissions `ViewPayInvoices` and `PlaceNewOrders`). It does not change who the invoice is addressed to.
 
+## [0.20.0] - 2026-12-28
+
+Upgrade notes: no database migration and no new setting. Existing plugins work as before; a plugin that puts the sources of a preview in groups must set `minHostVersion` to 0.20.0, since an older host refuses its view.
+
+### Added
+
+- The sources of a plugin's `preview` block may stand in groups (`group`), such as the site and its admin, each live and as a preview: a menu chooses the group and the switch beside it the source. Another group opens at its source of the same label.
+
+### Fixed
+
+- A plugin's preview no longer turns to 404 after a new version when its address is a link good for one use: the address is read again before the frame is drawn again (#1764).
+- The note of a page the reader works in stands above the frame and no longer covers that page's buttons (#1763).
+- On a phone the bar of a preview is one row in every language: the group and the source as two menus, or the switch across the free width when there are no groups, and one button, with "Select an element" on a full-width row below. On a tablet the bar's buttons stay together when they go to a second row (#1763).
+
+## [0.19.0] - 2026-12-28
+
+Upgrade notes: no database migration and no new setting. Existing plugins work as before; a plugin that uses an `interactive` source or a source's `visibleWhen` must set `minHostVersion` to 0.19.0, since an older host refuses its view.
+
+### Added
+
+- A source of a plugin's `preview` block may be a page the reader works in, such as the admin of their own site (`"interactive": true`): its frame keeps the page's own origin, so signing in and saving work there. It is read only when the reader chooses it, a refresh of the block leaves it alone, and it is refused on the panel's own origin. A source may also carry `visibleWhen` and is then offered only while the condition holds (#1759). Existing views behave as before.
+- A plugin's chat that takes a selection may offer what to do with the selected elements, as buttons under them (`selectionActions`): a press writes the beginning of the message and leaves the sending to the reader.
+
 ## [0.18.2] - 2026-12-28
 
 Upgrade notes: no database migration and no new setting.

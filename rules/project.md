@@ -784,7 +784,7 @@ docker/                              compose set (shared·dev·prod·platform), 
     value and the page answers it (`PluginPageViewDto.Layout`, `standard` when absent); another value or any layout on an
     admin page is `PLUGIN_PAGE_LAYOUT_UNKNOWN` (`CheckPageLayouts` in the manifest validator). `split` holds exactly two
     panes of `{ blocks }` and never nests in a split (`PLUGIN_VIEW_SPLIT_INVALID`). `preview` holds 1 to 5 `sources`
-    (exactly `id`, `label`, a GET `route`, a dotted `field`) and an optional `size`, and is allowed **only on a client
+    (`id`, `label`, a GET `route`, a dotted `field`, and optionally `interactive`, `group` and `visibleWhen`, #1759) and an optional `size`, and is allowed **only on a client
     page** (`PLUGIN_VIEW_PREVIEW_INVALID`), because no other document gets the narrowed frame policy.
     - **Origins.** `PluginPageViewDto.FrameOrigins`, computed per request by `PluginFrameOriginResolver` from the one
       page reader, empty in the admin panel, never holding the panel's own origin (`ClientBaseUrl`): the manifest's `externalOrigins` that are pure https origins, the domains (as typed at order) of
@@ -832,7 +832,7 @@ docker/                              compose set (shared·dev·prod·platform), 
       the panel draws what is written, as text only, and the plugin author finds out on the page. A check at install
       would be a rule added after plugins were installed, which follows the decision under "View state": refused at
       install and only warned at load. Add it as an advisory, never as a violation, when it is wanted.
-    - **Sandbox decision.** `allow-scripts allow-forms`, **never `allow-same-origin`**: a client chooses a service's
+    - **Sandbox decision.** `allow-scripts allow-forms`, **never `allow-same-origin` for a page that is only looked at**: a client chooses a service's
       domain, so it could name the panel's own host, and that pair is an escape from the sandbox on a shared origin. The
       opaque origin also means a framed site's session can never be driven from the panel. Accepted cost: a page that
       needs its own cookies or storage degrades in the preview. The sandbox limits what the framed page is, not
@@ -840,6 +840,17 @@ docker/                              compose set (shared·dev·prod·platform), 
       frame may end up on a site other than the address that was framed. It stays in an opaque origin there, with no access
       to the panel, its cookies or its storage, which is why the address is never treated as a promise of what will be
       shown and the page's messages stay claims (see the selection rule below).
+    - **The one exception is a source marked `interactive` (#1759)**, a page the reader works in, such as the admin of their own site: it
+      needs its session, storage and same-origin requests, so `UiPreviewFrame` adds `allow-same-origin` for it and nothing else (no
+      popups, no top navigation). What keeps that safe is the origin: `pluginFrameAddress` refuses the panel's own and the API never
+      lists it, so script and a shared origin never meet. The view must ask for it by name, the first source may not be one, and it
+      never selects elements. Its route is read only when the reader chooses it, unshared (`usePluginSource`'s `unshared`) because the answer may be a
+      one-time sign-in link, and never by a refresh of the block, which would throw away a form being filled in. The address
+      bar shows its origin only and the open button is hidden, since the link is spent. The switch offers it only while its `visibleWhen` holds. Its note stands above the frame, not over it (#1763).
+    - **An address may be good for one use (#1764).** A changed release or note never draws the address on screen again: it is read again,
+      unshared, and only an address that came back the same gets a new `hp-revision`.
+    - **Groups.** A source's `group` (`id`, `label`; every source has one or none does, one label per id) puts a menu of the groups before the
+      switch; another group opens at its source of the same label.
     - **http only in Development.** `PluginPreviewOptionsValidator` refuses to start with `DevelopmentHttpOrigins` set
       outside Development (a blank entry counts as unset, which is what `PLUGIN_PREVIEW_DEV_HTTP_ORIGIN`, a dev compose key only,
       passes when empty), and with anything but an http origin on a loopback host (a browser blocks other http frames in

@@ -25,7 +25,7 @@ const ELEMENT = 'pages.0.title'
 const PICK = { method: 'post', path: '/sites/{siteId}/selection' } as const
 /** The chat and the preview, wired as a view declares them. */
 const BLOCKS: PluginBlock[] = [
-  { kind: PluginBlockKind.Chat, send: TEST_ROUTES.chat, selection: true },
+  { kind: PluginBlockKind.Chat, send: TEST_ROUTES.chat, selection: true, selectionActions: [{ label: 'Remove', text: 'Remove this' }] },
   {
     kind: PluginBlockKind.Preview,
     id: 'site-preview',
@@ -251,6 +251,21 @@ describe('element selection', () => {
     await deliver(message('toggle', { id: ELEMENT }), frameWindow(wrapper))
     await deliver(message('toggle', { id: ELEMENT }), frameWindow(wrapper))
     expect(wrapper.find('[data-testid="plugin-chat-selection-chip"]').exists()).toBe(false)
+  })
+
+  it('offers what to do with an element only while one is selected, and sends nothing by itself', async () => {
+    const wrapper = await mountView()
+    await enterMode(wrapper)
+    expect(wrapper.find('[data-testid="plugin-chat-selection-actions"]').exists()).toBe(false)
+    await deliver(message('toggle', { id: ELEMENT }), frameWindow(wrapper))
+    const fetched = vi.spyOn(globalThis, 'fetch')
+
+    await wrapper.get('[data-testid="plugin-chat-selection-action-0"]').trigger('click')
+    await settle()
+
+    expect((wrapper.get('[data-testid="plugin-chat-input"]').element as HTMLTextAreaElement).value).toBe('Remove this ')
+    expect(fetched).not.toHaveBeenCalled()
+    fetched.mockRestore()
   })
 
   it('sends what the server confirmed with the message, then empties the selection', async () => {

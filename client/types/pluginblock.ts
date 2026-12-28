@@ -292,6 +292,8 @@ export interface PluginChatBlock extends PluginBlockBase {
   send: PluginViewRoute
   /** Whether a message carries the elements selected on the document's preview; off when absent. */
   selection?: boolean
+  /** What to do with the selected elements, offered while there are any; a press writes the beginning of the message and sends nothing. */
+  selectionActions?: PluginChatSuggestion[]
   /** The GET route answering the earlier messages. */
   history?: PluginViewRoute
   /**

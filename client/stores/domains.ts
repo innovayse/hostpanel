@@ -644,22 +644,34 @@ export const useDomainsStore = defineStore('domains', () => {
     roleContactsFieldErrors.value = {}
   }
 
+  /** Number of the latest read of role contacts; an earlier one that answers later belongs to another domain and is dropped. */
+  let roleContactsReads = 0
+
   /**
    * Reads the role contacts of a domain.
    *
    * @param id - Domain id.
-   * @returns The contacts; null when they could not be read ({@link roleContactsError} holds the sentence).
+   * @returns The contacts; null when they could not be read ({@link roleContactsError} holds the sentence)
+   * or another domain was asked for meanwhile.
    */
   const loadRoleContacts = async (id: string): Promise<DomainRoleContacts | null> => {
+    const read = ++roleContactsReads
     roleContacts.value = null
     roleContactsError.value = ''
     clearRoleContactsRefusal()
     try {
-      roleContacts.value = await api.fetchRoleContacts(id)
+      const answer = await api.fetchRoleContacts(id)
+      if (read !== roleContactsReads) {
+        return null
+      }
+      roleContacts.value = answer
+      return answer
     } catch (e: unknown) {
-      roleContactsError.value = apiErrorMessage(e)
+      if (read === roleContactsReads) {
+        roleContactsError.value = apiErrorMessage(e)
+      }
+      return null
     }
-    return roleContacts.value
   }
 
   /**
@@ -671,24 +683,30 @@ export const useDomainsStore = defineStore('domains', () => {
    * {@link roleContactsFieldErrors} the refusal of each field.
    */
   const saveRoleContacts = async (id: string, contacts: DomainRoleContactsInput): Promise<DomainActionOutcome> => {
+    // A read started while the save is on its way is another domain's: nothing of this save may land in it.
+    const read = roleContactsReads
     roleContactsSaving.value = true
     clearRoleContactsRefusal()
     try {
       await api.setRoleContacts(id, contacts)
     } catch (e: unknown) {
-      roleContactsSaveError.value = apiErrorMessage(e)
-      roleContactsFieldErrors.value = apiFieldErrors(e)
+      if (read === roleContactsReads) {
+        roleContactsSaveError.value = apiErrorMessage(e)
+        roleContactsFieldErrors.value = apiFieldErrors(e)
+      }
       roleContactsSaving.value = false
       return DomainActionOutcome.Failed
     }
+    let stored: DomainRoleContacts = contacts
     try {
-      roleContacts.value = await api.fetchRoleContacts(id)
+      stored = await api.fetchRoleContacts(id)
     } catch {
       // The save itself succeeded, so a failed re-read is not reported as a failed save: what was sent stands.
-      roleContacts.value = contacts
-    } finally {
-      roleContactsSaving.value = false
     }
+    if (read === roleContactsReads) {
+      roleContacts.value = stored
+    }
+    roleContactsSaving.value = false
     return DomainActionOutcome.Done
   }
 

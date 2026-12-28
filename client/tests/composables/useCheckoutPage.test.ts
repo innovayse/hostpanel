@@ -11,6 +11,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { defineComponent, h } from 'vue'
 import { createPinia, setActivePinia } from 'pinia'
 import type { Pinia } from 'pinia'
+import { AccountEndpoint } from '~/tests/helpers/accountPaths'
 import { bankTransferPath, BillingEndpoint, orderPaymentStartPath } from '~/tests/helpers/billingPaths'
 import { CatalogPath } from '~/tests/helpers/catalogPaths'
 import { cartLine } from '~/tests/helpers/checkoutFlow'
@@ -323,6 +324,19 @@ describe('useCheckoutPage payer', () => {
     await page.submitOrder()
 
     expect(sentPayer()).toEqual({ firstName: 'Ada', lastName: 'Lovelace', email: 'ada@example.test', phone: '' })
+  })
+
+  it('reads a profile that is not there yet before it names the payer', async () => {
+    const account = makeClientUser({ permissions: Permission.PlaceNewOrders })
+    signIn(account)
+    const page = await runInPage()
+    useClientStore().user = null
+    useClientStore().userLoaded = false
+    table[readOf(AccountEndpoint.Me)] = { body: account }
+
+    await page.submitOrder()
+
+    expect(sentPayer()).toMatchObject({ firstName: 'Ada', lastName: 'Lovelace', email: 'ada@example.test' })
   })
 })
 

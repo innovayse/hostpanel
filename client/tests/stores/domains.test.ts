@@ -15,10 +15,11 @@ import { BillingEndpoint } from '../helpers/billingPaths'
 import { CatalogPath } from '../helpers/catalogPaths'
 import { DOMAIN_ID, DomainAction, domainPath, DomainEndpoint } from '../helpers/domainPanelPaths'
 import { bodyOf } from '../helpers/requestBody'
-import { readOf, refusal, requestsTo, routeTable, writeOf } from '../helpers/stubRoutes'
+import { heldReply, readOf, refusal, requestsTo, routeTable, writeOf } from '../helpers/stubRoutes'
 import type { StubRouteTable } from '../helpers/stubRoutes'
 import type { StubRequest, StubServer } from '../helpers/stubServer'
 import { startTransport } from '../helpers/stubTransport'
+import { waitUntil } from '../helpers/waitUntil'
 import { makeClientUser } from '~/tests/helpers/clientUser'
 import { useCatalogStore } from '~/stores/catalog'
 import { useClientStore } from '~/stores/client'
@@ -485,5 +486,22 @@ describe('useDomainsStore role contacts', () => {
     expect(await store.saveRoleContacts(DOMAIN_ID, people)).toBe(DomainActionOutcome.Done)
     expect(store.roleContacts).toEqual(people)
     expect(store.roleContactsSaving).toBe(false)
+  })
+
+  it('drops the late answer of a domain the reader has left', async () => {
+    const other = `${DomainEndpoint.List}/8/contacts`
+    const late = heldReply()
+    table[`GET ${path}`] = late.reply
+    table[`GET ${other}`] = REFUSED
+    const store = useDomainsStore()
+
+    const first = store.loadRoleContacts(DOMAIN_ID)
+    await waitUntil(() => expect(late.waiting()).toBe(1))
+    expect(await store.loadRoleContacts('8')).toBeNull()
+    late.release({ body: people })
+
+    expect(await first).toBeNull()
+    expect(store.roleContacts).toBeNull()
+    expect(store.roleContactsError).toBe('Refused by the registrar.')
   })
 })

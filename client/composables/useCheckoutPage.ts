@@ -182,6 +182,10 @@ export const useCheckoutPage = async () => {
     if (!mayPlaceOrders.value) {
       return
     }
+    if (isLoggedIn.value) {
+      // Joins a read still on its way and repeats a failed one, so the payer is not taken from an empty profile.
+      await clientStore.fetchUser()
+    }
     const destination = await checkout.placeOrder({
       guest: { ...form },
       payer: { ...payerOf(payerSelection.value, payerAccount.value) },

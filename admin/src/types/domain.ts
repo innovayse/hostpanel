@@ -128,12 +128,13 @@ export interface DomainRoleContact {
   phone: string
   /** E-mail address. */
   email: string
+  /** When the client stated that the details may be sent to the registrar and the registry (ISO 8601); null when they may not. */
+  shareConsentAt: string | null
+  /** Whether the details may be shown in the public WHOIS record. */
+  publishInWhois: boolean
 }
 
-/**
- * The role contacts of a domain, as `GET /api/domains/{id}/contacts` answers them. They are kept in the panel and are not
- * sent to the registrar.
- */
+/** The role contacts of a domain, as `GET /api/domains/{id}/contacts` answers them. */
 export interface DomainRoleContacts {
   /** Administrative contact; null until the client saves it. */
   administrative: DomainRoleContact | null

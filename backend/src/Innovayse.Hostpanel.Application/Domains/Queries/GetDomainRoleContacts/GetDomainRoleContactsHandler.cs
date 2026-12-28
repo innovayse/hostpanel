@@ -1,4 +1,3 @@
-using Innovayse.Hostpanel.Application.Clients.Common;
 using Innovayse.Hostpanel.Application.Common.Errors;
 using Innovayse.Hostpanel.Application.Common.Interfaces;
 using Innovayse.Hostpanel.Application.Domains.Common;
@@ -49,10 +48,11 @@ public sealed class GetDomainRoleContactsHandler
     /// <param name="domain">The domain, with its role contacts loaded.</param>
     /// <param name="role">The role to look up.</param>
     /// <returns>The person, or <see langword="null"/> when nobody was saved for the role yet.</returns>
-    private static ContactPersonDto? PersonIn(RegisteredDomain domain, DomainContactRole role)
+    private static DomainRoleContactDto? PersonIn(RegisteredDomain domain, DomainContactRole role)
     {
         return domain.RoleContacts.FirstOrDefault(contact => contact.Role == role) is { } held
-            ? new ContactPersonDto(held.FirstName, held.LastName, held.Phone, held.Email)
+            ? new DomainRoleContactDto(
+                held.FirstName, held.LastName, held.Phone, held.Email, held.ShareConsentAt != null, held.ShareConsentAt, held.PublishInWhois)
             : null;
     }
 }

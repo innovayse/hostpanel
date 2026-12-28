@@ -10,7 +10,9 @@ using Innovayse.Hostpanel.Application.Domains.Commands.TransferDomain;
 using Innovayse.Hostpanel.Application.Domains.Registrar;
 using Innovayse.Hostpanel.Application.Orders.Commands.FulfillOrderLines;
 using Innovayse.Hostpanel.Application.Orders.Common;
+using Innovayse.Hostpanel.Domain.Clients;
 using Innovayse.Hostpanel.Domain.Domains;
+using Innovayse.Hostpanel.Domain.Domains.Enums;
 using Innovayse.Hostpanel.Domain.Orders;
 using Innovayse.Hostpanel.Domain.Orders.Enums;
 using Innovayse.Hostpanel.Domain.Products.Enums;
@@ -350,6 +352,41 @@ public sealed class DomainFieldsValidationTests(IntegrationTestFactory factory) 
             .Should().BeEquivalentTo(new Dictionary<string, string> { ["holder-number"] = "EF9012" });
         var read = await scenario.Admin.GetFromJsonAsync<JsonElement>($"/api/domains/{id}/contact");
         read.GetProperty("extendedAttributes").GetProperty("holder-number").GetString().Should().Be("EF9012");
+    }
+
+    /// <summary>
+    /// A change of the registrant also sends the contacts whose holder agreed to be shared, at the registrant's address, and leaves
+    /// out the one who did not.
+    /// </summary>
+    /// <returns>A task that completes when the test has run.</returns>
+    [Fact]
+    public async Task ModifyDomainContact_SendsOnlyTheRoleContactsThatMayBeSharedAsync()
+    {
+        var scenario = await DomainFieldsScenario.StartAsync(factory, _ => []);
+        var id = await SeedHeldDomainAsync(scenario);
+        using (var scope = factory.Services.CreateScope())
+        {
+            var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+            var domain = await db.Domains.Include(d => d.RoleContacts).SingleAsync(d => d.Id == id);
+            domain.SetRoleContact(
+                DomainContactRole.Administrative,
+                new ContactPerson("Ada", "Tester", "+37410123456", "ada@example.com"),
+                new DomainRoleContactConsent(true, false, TestMoments.Seeded));
+            domain.SetRoleContact(
+                DomainContactRole.Technical,
+                new ContactPerson("Grace", "Tester", "+37410123456", "grace@example.com"),
+                new DomainRoleContactConsent(false, true, TestMoments.Seeded));
+            await db.SaveChangesAsync();
+        }
+
+        var changed = await scenario.Admin.PostAsJsonAsync($"/api/domains/{id}/modify-contact", ContactBody(null));
+
+        changed.StatusCode.Should().Be(HttpStatusCode.NoContent);
+        var sent = scenario.Registrar.ContactChanges.Should().ContainSingle().Which;
+        sent.RoleContacts.Administrative.Should().Be(
+            sent.Contact with { FirstName = "Ada", LastName = "Tester", Phone = "+37410123456", Email = "ada@example.com" });
+        sent.RoleContacts.Technical.Should().BeNull();
+        sent.RoleContacts.Financial.Should().BeNull();
     }
 
     /// <summary>A contact change with no values clears the ones stored, because the registrar now holds none.</summary>

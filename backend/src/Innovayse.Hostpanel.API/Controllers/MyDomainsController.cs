@@ -363,10 +363,11 @@ public sealed class MyDomainsController : BaseApiController
 
     /// <summary>
     /// Saves the administrative, technical and financial contacts of a domain owned by the authenticated client, all three
-    /// together. The registrar is not called.
+    /// together, with what each of them agreed to. The registrar is not called: it gets the contacts that may be shared with the next
+    /// change of the registrant.
     /// </summary>
     /// <param name="id">Domain primary key; wins over any id in the body.</param>
-    /// <param name="command">The three contacts, each with first name, last name, phone and email.</param>
+    /// <param name="command">The three contacts, each with first name, last name, phone and email, whether they may be shared with the registry and published in WHOIS (both off when absent).</param>
     /// <param name="ct">Cancellation token.</param>
     /// <returns>
     /// 204 on success; 400 when a field is refused; 404 with <c>DOMAIN_NOT_FOUND</c> when the domain is not the caller's; 401 without

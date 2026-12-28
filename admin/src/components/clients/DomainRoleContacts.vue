@@ -2,8 +2,9 @@
 /**
  * The administrative, technical and financial contacts of a domain, read only.
  *
- * They are kept in the panel and are not sent to the registrar, which the card says. A contact the client has not saved
- * reads "Not provided". A refused read shows the API's sentence with a retry, inside the card only.
+ * Each says what the person agreed to: only a contact that may be shared goes to the registrar, with the next change of the
+ * registrant. A contact the client has not saved reads "Not provided". A refused read shows the API's sentence with a retry,
+ * inside the card only.
  */
 import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
@@ -11,6 +12,7 @@ import UiErrorState from '@/components/ui/UiErrorState.vue'
 import UiSkeletonBar from '@/components/ui/UiSkeletonBar.vue'
 import UiStack from '@/components/ui/UiStack.vue'
 import UiText from '@/components/ui/UiText.vue'
+import { formatDate } from '@/lib/format'
 import type { DomainRoleContact, DomainRoleContacts } from '@/types/domain'
 import { UiGap } from '@/utils/ui/layout'
 import { UiTextSize, UiTextTone } from '@/utils/ui/text'
@@ -74,6 +76,16 @@ const rows = computed<RoleRow[]>(() =>
         <UiText>{{ row.contact.firstName }} {{ row.contact.lastName }}</UiText>
         <UiText class="break-all">{{ row.contact.email }}</UiText>
         <UiText>{{ row.contact.phone }}</UiText>
+        <UiText :tone="UiTextTone.Muted" :size="UiTextSize.Sm" :data-testid="`client-domain-contact-${row.role}-share`">
+          {{ row.contact.shareConsentAt
+            ? t('clients.clientDomainDetail.contactShared', { date: formatDate(row.contact.shareConsentAt) })
+            : t('clients.clientDomainDetail.contactNotShared') }}
+        </UiText>
+        <UiText :tone="UiTextTone.Muted" :size="UiTextSize.Sm" :data-testid="`client-domain-contact-${row.role}-publish`">
+          {{ t(row.contact.publishInWhois
+            ? 'clients.clientDomainDetail.contactPublished'
+            : 'clients.clientDomainDetail.contactNotPublished') }}
+        </UiText>
       </template>
       <UiText v-else :tone="UiTextTone.Muted">
         {{ t('clients.clientDomainDetail.notProvided') }}

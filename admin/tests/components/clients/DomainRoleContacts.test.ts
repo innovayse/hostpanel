@@ -1,6 +1,6 @@
 /**
- * Mount tests for DomainRoleContacts: saved contacts are listed, an unsaved one reads "Not provided", the card says the
- * contacts stay in the panel, and a refused read shows the sentence with a retry.
+ * Mount tests for DomainRoleContacts: saved contacts are listed, an unsaved one reads "Not provided", each says
+ * what the person agreed to, and a refused read shows the sentence with a retry.
  */
 import { describe, expect, it } from 'vitest'
 import { mount } from '@vue/test-utils'
@@ -21,7 +21,10 @@ describe('DomainRoleContacts', () => {
     const wrapper = mountContacts({
       contacts: {
         administrative: null,
-        technical: { firstName: 'Alan', lastName: 'Turing', phone: '+1.5550000000', email: 'alan@example.com' },
+        technical: {
+          firstName: 'Alan', lastName: 'Turing', phone: '+1.5550000000', email: 'alan@example.com',
+          shareConsentAt: null, publishInWhois: false,
+        },
         financial: null,
       },
       loading: false,
@@ -33,7 +36,24 @@ describe('DomainRoleContacts', () => {
     expect(technical).toContain('alan@example.com')
     expect(technical).toContain('+1.5550000000')
     expect(wrapper.get('[data-testid="client-domain-contact-financial"]').text()).toContain('Not provided')
-    expect(wrapper.get('[data-testid="client-domain-contacts-note"]').text()).toContain('not sent to the registrar')
+  })
+
+  it('says what each person agreed to', () => {
+    const person = { firstName: 'Alan', lastName: 'Turing', phone: '+1.5550000000', email: 'alan@example.com' }
+    const wrapper = mountContacts({
+      contacts: {
+        administrative: { ...person, shareConsentAt: '2026-05-04T10:00:00Z', publishInWhois: false },
+        technical: { ...person, shareConsentAt: null, publishInWhois: true },
+        financial: null,
+      },
+      loading: false,
+      error: null,
+    })
+
+    expect(wrapper.get('[data-testid="client-domain-contact-administrative-share"]').text()).toContain('2026')
+    expect(wrapper.get('[data-testid="client-domain-contact-administrative-publish"]').text()).toContain('May not be published')
+    expect(wrapper.get('[data-testid="client-domain-contact-technical-share"]').text()).toContain('May not be sent')
+    expect(wrapper.get('[data-testid="client-domain-contact-technical-publish"]').text()).toBe('May be published in WHOIS')
   })
 
   it('does not claim a contact is missing before the contacts are read', () => {

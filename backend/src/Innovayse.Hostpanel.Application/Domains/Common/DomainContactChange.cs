@@ -9,10 +9,12 @@ namespace Innovayse.Hostpanel.Application.Domains.Common;
 /// </summary>
 /// <param name="Domain">The domain at the registrar.</param>
 /// <param name="Contact">The updated contact details.</param>
+/// <param name="RoleContacts">The administrative, technical and financial contacts to send with the registrant; a role without one gets the registrant.</param>
 /// <param name="ExtendedAttributes">The registry's extra values by field key, already checked against the registrar plugin's fields; absent for none. Printed masked.</param>
 public sealed record DomainContactChange(
     DomainRef Domain,
     DomainContact Contact,
+    DomainRoleContactDetails RoleContacts,
     [property: SecretMember] IReadOnlyDictionary<string, string>? ExtendedAttributes = null)
 {
     /// <summary>Prints the record without its secret members; see <see cref="SecretMembers"/>.</summary>

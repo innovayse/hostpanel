@@ -723,7 +723,11 @@
       "cancelChanges": "Cancel Changes",
       "roleContacts": {
         "title": "Domain contacts",
-        "localNote": "These contacts are kept with the domain in this account. They are not sent to the registrar.",
+        "shareNote": "Tick what each person agreed to. The registrar gets the contacts that may be shared the next time you save the registrant in Contact info.",
+        "share": "May be sent to the registrar and the registry",
+        "shareHint": "Without this the details stay in this account.",
+        "publish": "May be published in WHOIS",
+        "publishHint": "The person’s answer is kept with the contact. What WHOIS shows is up to the registry.",
         "administrative": "Administrative contact",
         "administrativeHint": "The person who decides about the domain.",
         "technical": "Technical contact",

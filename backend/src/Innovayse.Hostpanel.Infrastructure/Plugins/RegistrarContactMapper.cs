@@ -1,4 +1,5 @@
 using Hostpanel.Sdk.Plugins.Registrar;
+using Innovayse.Hostpanel.Application.Domains.Common;
 using Innovayse.Hostpanel.Domain.Domains;
 using Innovayse.Hostpanel.Infrastructure.Phones;
 
@@ -38,6 +39,19 @@ public static class RegistrarContactMapper
         {
             PhoneNumber = ToPluginPhone(contact.Phone, contact.Country),
         };
+    }
+
+    /// <summary>Maps the contacts of the roles; the host's financial contact is the SDK's billing contact.</summary>
+    /// <param name="contacts">The host's contacts.</param>
+    /// <returns>The same contacts for a plugin, without one for a role the host sends nobody for.</returns>
+    public static RegistrarRoleContacts ToPlugin(DomainRoleContactDetails contacts)
+    {
+        ArgumentNullException.ThrowIfNull(contacts);
+
+        return new RegistrarRoleContacts(
+            contacts.Administrative is { } administrative ? ToPlugin(administrative) : null,
+            contacts.Technical is { } technical ? ToPlugin(technical) : null,
+            contacts.Financial is { } financial ? ToPlugin(financial) : null);
     }
 
     /// <summary>Maps the contact a plugin read to the host's contact.</summary>

@@ -1,5 +1,3 @@
-using Innovayse.Hostpanel.Application.Clients.Common;
-
 namespace Innovayse.Hostpanel.Application.Domains.Common;
 
 /// <summary>
@@ -10,4 +8,4 @@ namespace Innovayse.Hostpanel.Application.Domains.Common;
 /// <param name="Technical">Who looks after its name servers and DNS, or <see langword="null"/> when nobody was saved yet.</param>
 /// <param name="Financial">Who answers for its payments, or <see langword="null"/> when nobody was saved yet.</param>
 public sealed record DomainRoleContactsDto(
-    ContactPersonDto? Administrative, ContactPersonDto? Technical, ContactPersonDto? Financial);
+    DomainRoleContactDto? Administrative, DomainRoleContactDto? Technical, DomainRoleContactDto? Financial);

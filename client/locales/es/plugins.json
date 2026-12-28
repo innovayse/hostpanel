@@ -33,6 +33,7 @@
     "previewOpen": "Abrir",
     "previewSelectDone": "Terminar selección",
     "previewSelectHint": "Modo de selección: haga clic o toque un elemento. Vuelva a hacer clic para quitarlo. Pulse Esc para salir.",
+    "chatSelectionActions": "Qué hacer con los elementos seleccionados",
     "chatSelectionStale": "Esta página cambió después de seleccionar estos elementos. Selecciónelos de nuevo y envíe su mensaje.",
     "previewEmpty": "Aún no hay nada que previsualizar.",
     "previewInsecure": "La vista previa requiere una conexión segura. Con http sin cifrar, este navegador oculta lo que el panel comprueba antes de mostrar un sitio, por lo que la vista previa permanece desactivada. Abra el panel mediante https.",

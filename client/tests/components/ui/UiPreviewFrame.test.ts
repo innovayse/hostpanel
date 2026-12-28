@@ -19,4 +19,10 @@ describe('UiPreviewFrame', () => {
     expect(frame.attributes('loading')).toBe('lazy')
     expect(frame.attributes('data-testid')).toBe('frame')
   })
+
+  it('leaves a page the reader works in its own origin, and grants it nothing else', () => {
+    const frame = mountWithKit(UiPreviewFrame, { props: { src: 'https://a.example/', title: 'Admin', interactive: true } })
+
+    expect(frame.attributes('sandbox')).toBe('allow-scripts allow-forms allow-same-origin')
+  })
 })

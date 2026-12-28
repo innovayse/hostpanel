@@ -193,8 +193,11 @@ internal static partial class PluginViewDocumentReader
     /// <summary>The number of members a pane holds: blocks, nothing else.</summary>
     private const int PaneMemberCount = 1;
 
-    /// <summary>The number of members a preview source holds: id, label, route and field, nothing else.</summary>
+    /// <summary>The number of members every preview source holds: id, label, route and field; <see cref="PreviewSourceInteractiveMember"/> and a condition may join them.</summary>
     private const int PreviewSourceMemberCount = 4;
+
+    /// <summary>The member of a preview source saying the reader works in it; the host's own contract name until the SDK documents it.</summary>
+    private const string PreviewSourceInteractiveMember = "interactive";
 
     /// <summary>The member of a preview source naming it within its block.</summary>
     private const string PreviewSourceIdMember = "id";
@@ -774,7 +777,7 @@ internal static partial class PluginViewDocumentReader
                         scan.Malformed ??= $"the member '{member.Name}' appears twice in one object";
                     }
 
-                    if (!WalkStateMember(member, kind, string.Equals(via, SubmitMember, StringComparison.Ordinal), scan))
+                    if (!WalkStateMember(member, kind, via, scan))
                     {
                         WalkMember(member, scan);
                     }
@@ -1135,7 +1138,8 @@ internal static partial class PluginViewDocumentReader
     }
 
     /// <summary>
-    /// Checks a preview's <c>sources</c> and <c>size</c>. The routes and labels of the sources are collected by the ordinary
+    /// Checks a preview's <c>sources</c> and <c>size</c>. The first source shows when the page opens, so it is never one the
+    /// reader works in: that one is read only once the reader asks for it. The routes and labels of the sources are collected by the ordinary
     /// walk, so a route must also be declared in the area and a label key must exist. The address itself is only known
     /// when the panel reads it, so its origin is checked there, against what the host allows for that reader.
     /// </summary>
@@ -1150,6 +1154,7 @@ internal static partial class PluginViewDocumentReader
             && sources.ValueKind == JsonValueKind.Array
             && sources.GetArrayLength() is >= 1 and <= PluginViews.MaxPreviewSources
             && sources.EnumerateArray().All(IsPreviewSource)
+            && !IsInteractive(sources[0])
             && sources.EnumerateArray()
                 .Select(source => source.GetProperty(PreviewSourceIdMember).GetString())
                 .Distinct(StringComparer.Ordinal)
@@ -1216,10 +1221,12 @@ internal static partial class PluginViewDocumentReader
         }
 
         // The sources have not been validated yet when this runs, and GetString throws on anything but a string.
+        // A source the reader works in never selects: a click there belongs to the page.
         var known = declared.EnumerateArray()
             .Where(source => source.ValueKind == JsonValueKind.Object
                 && source.TryGetProperty(PreviewSourceIdMember, out var id)
-                && id.ValueKind == JsonValueKind.String)
+                && id.ValueKind == JsonValueKind.String
+                && !IsInteractive(source))
             .Select(source => source.GetProperty(PreviewSourceIdMember).GetString())
             .ToHashSet(StringComparer.Ordinal);
         var named = sources.EnumerateArray().Select(source => source.ValueKind == JsonValueKind.String ? source.GetString() : null).ToList();
@@ -1238,13 +1245,23 @@ internal static partial class PluginViewDocumentReader
             : null;
     }
 
-    /// <summary>Tells whether a preview source holds exactly an id, a label, a GET route and a dotted field.</summary>
+    /// <summary>
+    /// Tells whether a preview source holds an id, a label, a GET route and a dotted field, and nothing else but an optional
+    /// boolean <c>interactive</c> and an optional <c>visibleWhen</c>, whose shape the walk checks like any condition.
+    /// </summary>
     /// <param name="source">The source.</param>
     /// <returns><see langword="true"/> when it does.</returns>
     private static bool IsPreviewSource(JsonElement source)
     {
-        return source.ValueKind == JsonValueKind.Object
-            && source.EnumerateObject().Count() == PreviewSourceMemberCount
+        if (source.ValueKind != JsonValueKind.Object)
+        {
+            return false;
+        }
+
+        var hasInteractive = source.TryGetProperty(PreviewSourceInteractiveMember, out var interactive);
+        var optional = (hasInteractive ? 1 : 0) + (source.TryGetProperty(PluginViews.VisibleWhenProperty, out _) ? 1 : 0);
+        return source.EnumerateObject().Count() == PreviewSourceMemberCount + optional
+            && (!hasInteractive || interactive.ValueKind is JsonValueKind.True or JsonValueKind.False)
             && source.TryGetProperty(PreviewSourceIdMember, out var id)
             && id.ValueKind == JsonValueKind.String
             && id.GetString() is { Length: <= PluginViews.MaxPreviewSourceIdLength } name
@@ -1258,6 +1275,14 @@ internal static partial class PluginViewDocumentReader
             && field.ValueKind == JsonValueKind.String
             && field.GetString() is { Length: <= MaxConditionFieldLength } path
             && ConditionFieldPattern().IsMatch(path);
+    }
+
+    /// <summary>Tells whether a preview source says the reader works in it.</summary>
+    /// <param name="source">The source, an object.</param>
+    /// <returns><see langword="true"/> when its <c>interactive</c> is true.</returns>
+    private static bool IsInteractive(JsonElement source)
+    {
+        return source.TryGetProperty(PreviewSourceInteractiveMember, out var interactive) && interactive.ValueKind == JsonValueKind.True;
     }
 
     /// <summary>
@@ -1283,17 +1308,18 @@ internal static partial class PluginViewDocumentReader
     /// </summary>
     /// <param name="member">The member.</param>
     /// <param name="kind">The block kind of the object holding it, or <see langword="null"/> when that object is no block.</param>
-    /// <param name="inSubmit">Whether the object holding it is a form's <c>submit</c>.</param>
+    /// <param name="via">The name of the member holding that object, or <see langword="null"/> at the root.</param>
     /// <param name="scan">Receives what is found.</param>
     /// <returns><see langword="true"/> when the member is a state member and was handled here.</returns>
-    private static bool WalkStateMember(JsonProperty member, string? kind, bool inSubmit, DocumentScan scan)
+    private static bool WalkStateMember(JsonProperty member, string? kind, string? via, DocumentScan scan)
     {
+        var inSubmit = string.Equals(via, SubmitMember, StringComparison.Ordinal);
         if (member.NameEquals(PluginViews.VisibleWhenProperty))
         {
-            if (kind is null)
+            if (kind is null && !string.Equals(via, PluginViews.PreviewSourcesProperty, StringComparison.Ordinal))
             {
                 scan.StateViolation ??= new PluginManifestViolation(
-                    PluginManifestRule.ViewConditionInvalid, $"has a '{PluginViews.VisibleWhenProperty}' on something that is not a block");
+                    PluginManifestRule.ViewConditionInvalid, $"has a '{PluginViews.VisibleWhenProperty}' on something that is neither a block nor a preview source");
             }
             else
             {

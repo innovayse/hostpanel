@@ -3,7 +3,7 @@
     <UiText v-if="block.title" :as="UiTextTag.P" weight="semibold" data-testid="plugin-preview-title">{{ block.title }}</UiText>
     <UiStack direction="row" gap="xs" align="center" wrap class="rounded-[var(--rd-r-lg)] border border-rd-line bg-rd-surface p-1.5 shadow-[var(--rd-shadow-1)]" data-testid="plugin-preview-bar">
       <UiSegmentedControl
-        v-if="block.sources.length > 1"
+        v-if="offered.length > 1"
         :model-value="sourceId"
         :options="sourceOptions"
         :label="$t('plugins.previewSource')"
@@ -13,7 +13,7 @@
       />
       <UiAddressBar
         v-if="address"
-        :address="address"
+        :address="shownAddress"
         :secure="secureAddress"
         :label="$t('plugins.previewAddress')"
         class="max-lg:hidden"
@@ -48,7 +48,7 @@
         testid="plugin-preview-size"
       />
       <UiButton
-        v-if="showFrame && address"
+        v-if="showFrame && address && !interactive"
         :variant="UiButtonVariant.Bare"
         :href="address"
         target="_blank"
@@ -77,7 +77,7 @@
         :data-device="size"
         data-testid="plugin-preview-viewport"
       >
-        <UiPreviewFrame ref="frame" :key="frameKey" :src="frameSrc" :title="source?.label ?? ''" testid="plugin-preview-frame" />
+        <UiPreviewFrame ref="frame" :key="frameKey" :src="frameSrc" :title="source?.label ?? ''" :interactive="interactive" testid="plugin-preview-frame" />
       </UiDeviceFrame>
       <UiAlert v-else-if="insecureContext" :variant="UiAlertVariant.Warning" class="w-full" data-testid="plugin-preview-insecure">{{ $t('plugins.previewInsecure') }}</UiAlert>
       <!-- While the address is read, a ghost window with a shimmering page stands where the site will be. -->
@@ -132,6 +132,12 @@
  * read has answered, or, when the view names a `note`, once the note changed: an address that also changed loads once, and the sandbox stays as it is. The optional `note` reads
  * an object of sentences by source id, written over the frame; it is text, and only ever beside a frame.
  *
+ * A source marked `interactive` is a page the reader works in, such as the admin of their own site. Its frame keeps the page's own
+ * origin, which `pluginFrameAddress` has checked is not the panel's. It is read only when the reader chooses it and never again by a
+ * refresh, since its address may be a sign-in link good for one use and a new frame would lose a form being filled in. For the same
+ * reason the bar shows its origin alone and offers no open button. A source with `visibleWhen` is in the switch only while the
+ * condition holds; when it stops holding the first source shows again.
+ *
  * With a `selection` the reader can point at elements in the frame. The panel cannot read an opaque-origin frame, so a small
  * script there reports what was pointed at, and any script in the frame could send the same thing: a message is a claim. It
  * is taken only from this frame's window (`event.source`; the origin is `null` and proves nothing), only in the exact versioned
@@ -144,7 +150,7 @@
  */
 import type { ComponentPublicInstance } from 'vue'
 import { usePluginSelection } from '~/composables/usePluginSelection'
-import { usePluginIcon, usePluginRead, usePluginSource, usePluginView } from '~/composables/usePluginView'
+import { usePluginCondition, usePluginIcon, usePluginRead, usePluginSource, usePluginView } from '~/composables/usePluginView'
 import { PLUGIN_SELECTION_MESSAGE_TYPE, PLUGIN_SELECTION_MESSAGE_VERSION } from '~/constants/pluginSelection'
 import type { PluginPreviewBlock, PluginSource } from '~/types/pluginblock'
 import { PluginPreviewSize } from '~/types/pluginpreviewsize'
@@ -218,8 +224,21 @@ const insecureContext = ref(false)
 /** The selected source. */
 const source = computed(() => props.block.sources.find(candidate => candidate.id === sourceId.value))
 
+/** Whether the reader works in the selected source, instead of only looking at it. */
+const interactive = computed(() => source.value?.interactive === true)
+
+/**
+ * Whether each source is offered, in the order of the view: its condition, read again with this block. A failed read changes
+ * nothing, or one lost answer would close a page the reader is filling in.
+ */
+const sourceShown = props.block.sources.map(candidate =>
+  usePluginCondition(() => candidate.visibleWhen, () => (props.block.id ? [props.block.id] : []), true))
+
+/** The sources the switch offers. */
+const offered = computed(() => props.block.sources.filter((_, index) => sourceShown[index]?.value === true))
+
 /** The source switch's options. */
-const sourceOptions = computed(() => props.block.sources.map(candidate => ({
+const sourceOptions = computed(() => offered.value.map(candidate => ({
   value: candidate.id,
   label: candidate.label,
   testid: `plugin-preview-source-${candidate.id}`,
@@ -244,7 +263,9 @@ const readOf = (candidate: PluginPreviewBlock['sources'][number]): PluginSource 
 /** The selected source's value. */
 const { value, loading, error, reload } = usePluginSource(
   () => (source.value ? readOf(source.value) : undefined),
-  () => props.block.id,
+  () => (interactive.value ? undefined : props.block.id),
+  () => ({}),
+  () => interactive.value,
 )
 /** Reads a source that is not on screen. */
 const readSource = usePluginRead()
@@ -280,6 +301,9 @@ const frameKey = computed(() => `${address.value}#${revision.value}`)
 
 /** The address that may be framed; null when the value is refused. */
 const address = computed(() => pluginFrameAddress(value.value, context.frameOrigins, window.location.origin))
+
+/** What the address bar shows: an interactive source's origin alone, since its address may carry a used sign-in token. */
+const shownAddress = computed(() => (address.value !== null && interactive.value ? new URL(address.value).origin : address.value ?? ''))
 
 /** What the frame loads: the address, with the revision in its query once drawn again, so the browser's cache cannot show the old page. */
 const frameSrc = computed(() => (address.value === null ? '' : pluginFrameRevisionAddress(address.value, revision.value)))
@@ -416,7 +440,7 @@ const showFirstWithAddress = async (): Promise<void> => {
     return
   }
   searching.value = true
-  for (const candidate of props.block.sources.filter(other => other.id !== empty)) {
+  for (const candidate of offered.value.filter(other => other.id !== empty && other.interactive !== true)) {
     const found = await readSource(readOf(candidate))
     // The reader pressed the switch, or a refresh began, while this was read: theirs counts, and the refresh asks again.
     if (sourceId.value !== empty || !mayMoveOn()) {
@@ -493,7 +517,9 @@ watch(expectedRelease, (next, last) => {
     selection.clear()
     frameReady.value = false
     // The release on the preview moved while the address did not: draw the new page, never the one the browser kept.
-    revision.value += 1
+    if (!interactive.value) {
+      revision.value += 1
+    }
   }
   takeHeldReady()
 }, { immediate: true })
@@ -502,9 +528,19 @@ watch(sourceId, () => {
   frameReady.value = false
   heldReady = null
 })
-watch(sourceId, reload)
+watch(sourceId, () => {
+  // The address on screen is the last source's: the two may not share a frame, whose rights differ.
+  value.value = undefined
+  void reload()
+})
+watch(offered, (sources) => {
+  // The first source is left alone: it is where the block starts, and what it falls back to.
+  if (sourceId.value !== props.block.sources[0]?.id && !sources.some(candidate => candidate.id === sourceId.value)) {
+    sourceId.value = props.block.sources[0]?.id ?? ''
+  }
+})
 watch(() => (props.block.id ? context.refreshes.value[props.block.id] ?? 0 : 0), () => {
-  refreshing = true
+  refreshing = !interactive.value
 })
 watch(loading, (reading) => {
   if (!reading) {
@@ -520,7 +556,7 @@ watch(loading, (reading) => {
   }
 })
 watch([sourceId, noteText], ([id, note], [lastId, lastNote]) => {
-  if (id === lastId && note !== lastNote && lastNote !== '') {
+  if (!interactive.value && id === lastId && note !== lastNote && lastNote !== '') {
     revision.value += 1
   }
 })

@@ -7,6 +7,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.19.0] - 2026-12-28
+
+Upgrade notes: no database migration and no new setting. Existing plugins work as before; a plugin that uses an `interactive` source or a source's `visibleWhen` must set `minHostVersion` to 0.19.0, since an older host refuses its view.
+
+### Added
+
+- A source of a plugin's `preview` block may be a page the reader works in, such as the admin of their own site (`"interactive": true`): its frame keeps the page's own origin, so signing in and saving work there. It is read only when the reader chooses it, a refresh of the block leaves it alone, and it is refused on the panel's own origin. A source may also carry `visibleWhen` and is then offered only while the condition holds (#1759). Existing views behave as before.
+- A plugin's chat that takes a selection may offer what to do with the selected elements, as buttons under them (`selectionActions`): a press writes the beginning of the message and leaves the sending to the reader.
+
 ## [0.18.2] - 2026-12-28
 
 Upgrade notes: no database migration and no new setting.

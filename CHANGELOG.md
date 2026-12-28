@@ -7,6 +7,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.20.0] - 2026-12-28
+
+Upgrade notes: no database migration and no new setting. Existing plugins work as before; a plugin that puts the sources of a preview in groups must set `minHostVersion` to 0.20.0, since an older host refuses its view.
+
+### Added
+
+- The sources of a plugin's `preview` block may stand in groups (`group`), such as the site and its admin, each live and as a preview: a menu chooses the group and the switch beside it the source. Another group opens at its source of the same label.
+
+### Fixed
+
+- A plugin's preview no longer turns to 404 after a new version when its address is a link good for one use: the address is read again before the frame is drawn again (#1764).
+- The note of a page the reader works in stands above the frame and no longer covers that page's buttons (#1763).
+- On a phone and a tablet the buttons of a preview's bar stay together when they go to a second row (#1763).
+
 ## [0.19.0] - 2026-12-28
 
 Upgrade notes: no database migration and no new setting. Existing plugins work as before; a plugin that uses an `interactive` source or a source's `visibleWhen` must set `minHostVersion` to 0.19.0, since an older host refuses its view.

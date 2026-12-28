@@ -42,4 +42,12 @@ describe('UiChoiceMenu', () => {
     expect(await press(wrapper, 'size-phone')).toBe('false')
     expect(wrapper.emitted('update:modelValue')).toEqual([['phone']])
   })
+
+  it('writes the chosen name on the trigger when asked to, without icons', () => {
+    const wrapper = mountClient(UiChoiceMenu, {
+      props: { label: 'Part', testid: 'part', showLabel: true, modelValue: 'site', options: [{ value: 'site', label: 'Site' }, { value: 'admin', label: 'Admin' }] },
+    })
+
+    expect(wrapper.get('[data-testid="part"]').text()).toBe('Site')
+  })
 })

@@ -216,8 +216,9 @@ public sealed class Invoice : BaseEntity, IAggregateRoot
     public string? Notes { get; private set; }
 
     /// <summary>
-    /// Gets the payment method of the invoice: the one chosen for it, otherwise the gateway of the first payment recorded on
-    /// it (<see cref="AddPayment"/> and <see cref="Settle"/> fill it when none was chosen); null while neither exists.
+    /// Gets the payment method of the invoice. While it is open: the one chosen for it, otherwise the gateway of the first
+    /// partial payment; null while neither exists. The payment that settles it (<see cref="AddPayment"/>,
+    /// <see cref="Settle"/>) records its own gateway over either, so a paid invoice names what it was paid through.
     /// </summary>
     public string? PaymentMethod { get; private set; }
 
@@ -858,6 +859,7 @@ public sealed class Invoice : BaseEntity, IAggregateRoot
         PaymentMethod ??= gateway;
         if (PaymentsRecorded >= Total)
         {
+            PaymentMethod = gateway;
             ApplyPaid(transactionId, date);
         }
 
@@ -909,7 +911,7 @@ public sealed class Invoice : BaseEntity, IAggregateRoot
     /// </summary>
     /// <param name="invoiceDate">Issue date.</param>
     /// <param name="dueDate">Date payment is due.</param>
-    /// <param name="paymentMethod">Gateway module chosen for the invoice, or null.</param>
+    /// <param name="paymentMethod">Gateway module chosen for the invoice; null or blank when none is.</param>
     /// <param name="taxRate">Tax percentage applied to the subtotal.</param>
     /// <remarks>
     /// A lower rate may leave the applied credit above what is left to pay; the caller returns
@@ -930,7 +932,7 @@ public sealed class Invoice : BaseEntity, IAggregateRoot
 
         InvoiceDate = invoiceDate;
         DueDate = dueDate;
-        PaymentMethod = paymentMethod;
+        PaymentMethod = string.IsNullOrWhiteSpace(paymentMethod) ? null : paymentMethod;
         RecalculateTotals();
     }
 
@@ -1184,7 +1186,7 @@ public sealed class Invoice : BaseEntity, IAggregateRoot
         // RefundableAmount stay right after a partial AddPayment followed by a settlement.
         _transactions.Add(InvoiceTransaction.Create(
             Id, paidAt, paymentMethod, reference, taken, InvoiceTransactionType.Payment, 0m, null));
-        PaymentMethod ??= paymentMethod;
+        PaymentMethod = paymentMethod;
         ApplyPaid(reference, paidAt);
         RecordSessionPayment(reference, throughGatewaySession);
         return Transaction.CreateInvoicePayment(this, paidAt, paymentMethod, reference, taken, 0m, source);
@@ -1252,7 +1254,7 @@ public sealed class Invoice : BaseEntity, IAggregateRoot
         // Back to open first: Settle takes money only from an open invoice, and the wait ends with this call either way.
         ReturnFromBankTransfer(paidAt);
 
-        // The confirmed transfer is how the invoice was paid, whatever method it recorded before: the wait already showed it.
+        // The confirmed transfer is the method even when nothing was due and Settle records no payment: the wait already showed it.
         PaymentMethod = PaymentMethodNames.BankTransfer;
 
         var ledgerRow = Settle(PaymentMethodNames.BankTransfer, BankTransferReference, paidAt, TransactionSource.Manual);

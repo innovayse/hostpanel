@@ -2,6 +2,22 @@
 
 What changed in each release, in short. The full list, with every fix, is in [CHANGELOG.md](https://github.com/innovayse/hostpanel/blob/main/CHANGELOG.md) and the [GitHub releases](https://github.com/innovayse/hostpanel/releases).
 
+## 0.18.0 (2026-12-28) {#v0-18-0}
+
+**Changed**
+
+- "Open webmail" opens the address you set for the server. It used to point at one fixed port, which only one control panel uses.
+
+**Fixed**
+
+- In dark mode an open tab on a plugin's workspace page scrolls with a thin dark bar instead of a white one.
+- A paid invoice always names the payment method it was really paid with. Saving the options of an invoice no longer sets a method nobody chose. Invoices paid earlier keep the method they have.
+
+**Upgrade notes**
+
+- One database migration, applied by the API on startup.
+- Fill in **Webmail address** on each server whose clients use webmail (Servers, edit the server, General). Until then "Open webmail" is not shown for it. On cPanel the address is usually `https://<server>:2096`.
+
 ## 0.17.0 (2026-12-28) {#v0-17-0}
 
 **Added**

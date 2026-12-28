@@ -33,7 +33,7 @@ public static class ServerMapper
             new ServerEndpointDto(s.Hostname, s.IpAddress, s.AssignedIpAddresses, s.UseSSL, s.AcceptsSelfSignedCertificate, s.ApiHost),
             s.Module, s.Username,
             new ServerLimitsDto(s.MaxAccounts, s.IsDefault, s.IsDisabled),
-            new ServerHostingDto(s.Datacenter, s.ServerStatusAddress, s.MonthlyCost),
+            new ServerHostingDto(s.Datacenter, s.ServerStatusAddress, s.MonthlyCost, s.WebmailAddress),
             new ServerNameServers(
                 s.Ns1Hostname, s.Ns1Ip, s.Ns2Hostname, s.Ns2Ip, s.Ns3Hostname, s.Ns3Ip,
                 s.Ns4Hostname, s.Ns4Ip, s.Ns5Hostname, s.Ns5Ip),

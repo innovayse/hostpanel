@@ -252,8 +252,8 @@ export interface InvoiceOptionsPayload {
   invoiceDate: string
   /** ISO 8601 due date. */
   dueDate: string
-  /** Payment method label. */
-  paymentMethod: string
+  /** Payment method label; null when the invoice has none. */
+  paymentMethod: string | null
   /** Tax rate percentage. */
   taxRate: number
 }

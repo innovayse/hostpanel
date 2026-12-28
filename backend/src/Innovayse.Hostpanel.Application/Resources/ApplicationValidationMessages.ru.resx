@@ -1132,6 +1132,9 @@
   <data name="ServerHostnameTooLong" xml:space="preserve">
     <value>Имя хоста не должно превышать {0} символов.</value>
   </data>
+  <data name="ServerWebmailAddressInvalid" xml:space="preserve">
+    <value>Укажите адрес веб-почты, который начинается с https://, без имени пользователя и пароля, не длиннее {0} символов.</value>
+  </data>
   <data name="ServerApiHostInvalid" xml:space="preserve">
     <value>Укажите имя хоста или IP-адрес без схемы, пути, порта и пробелов.</value>
   </data>

@@ -10,7 +10,7 @@ import ServicePanelIcon from '~/components/client/services/ServicePanelIcon.vue'
 
 /** A server whose module a plugin serves, with the given icon version (null when the plugin ships no icon). */
 const served = (iconVersion: string | null) => ({
-  server: { name: 'srv', hostname: 'srv.test', ipAddress: null, panelPlugin: { id: 'acme-panel', name: 'Acme Panel', iconVersion } },
+  server: { name: 'srv', hostname: 'srv.test', ipAddress: null, webmailAddress: null, panelPlugin: { id: 'acme-panel', name: 'Acme Panel', iconVersion } },
 })
 
 describe('ServicePanelIcon', () => {
@@ -30,7 +30,7 @@ describe('ServicePanelIcon', () => {
   })
 
   it('draws the generic icon when no plugin serves the server, or no server is known', () => {
-    const unserved = mountClient(ServicePanelIcon, { props: { service: { server: { name: 's', hostname: 'h', ipAddress: null, panelPlugin: null } }, fallback: Monitor } })
+    const unserved = mountClient(ServicePanelIcon, { props: { service: { server: { name: 's', hostname: 'h', ipAddress: null, webmailAddress: null, panelPlugin: null } }, fallback: Monitor } })
     const unknown = mountClient(ServicePanelIcon, { props: { service: { server: null }, fallback: Monitor } })
 
     for (const wrapper of [unserved, unknown]) {

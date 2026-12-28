@@ -116,7 +116,7 @@ describe('serverFacts', () => {
   })
 
   it('adds the group, datacenter and nameservers when the server has them, in display order', () => {
-    const server = serverDto({ serverGroupName: 'Shared', hosting: { datacenter: 'Frankfurt', serverStatusAddress: null, monthlyCost: 20 } })
+    const server = serverDto({ serverGroupName: 'Shared', hosting: { datacenter: 'Frankfurt', serverStatusAddress: null, webmailAddress: null, monthlyCost: 20 } })
     server.nameServers.ns1Hostname = 'ns1.example.com'
     server.nameServers.ns2Hostname = 'ns2.example.com'
 

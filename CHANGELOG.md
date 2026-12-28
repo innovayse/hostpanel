@@ -7,6 +7,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.18.0] - 2026-12-28
+
+Upgrade notes: one database migration, applied by the API on startup. `AddServerWebmailAddress` adds an empty column to the servers. Fill in the new **Webmail address** on every server whose clients use webmail (**Servers**, edit the server, **General**): until it is set, clients are not shown "Open webmail" for that server. On cPanel it is usually `https://<server>:2096`, the address the link used before.
+
+### Changed
+
+- "Open webmail" in the client area opens the webmail address set on the server and is shown only when there is one. It used to point at port 2096 of the server, whatever control panel ran there (#1688). The address must start with `https://` and carry no credentials. The admin API takes and answers it as `hosting.webmailAddress`, and the service responses answer `server.webmailAddress`.
+
+### Fixed
+
+- An open tab of a plugin workspace page scrolls with the thin bar of the theme instead of a white browser one in dark mode.
+- Saving the options of an invoice without a payment method no longer stores one, and choosing **None** clears it. The payment that settles an invoice now records the gateway it came through, over a method chosen before, so the paid invoice, its PDF and the reports name the right one (#1747). Invoices already paid keep the method they have.
+
 ## [0.17.0] - 2026-12-28
 
 Upgrade notes: one database migration, applied by the API on startup, and no new setting. `AddSignOnRecordsAndServiceReadyTemplate` adds the table of sign-ins over single sign-on and replaces the text of the "Your Service is Ready" email where it is still the shipped one; a text you changed stays as it is.

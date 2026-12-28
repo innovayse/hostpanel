@@ -162,6 +162,7 @@ public sealed class GetMyServicesTests(IntegrationTestFactory factory) : IClassF
         using var body = JsonDocument.Parse(await response.Content.ReadAsStringAsync());
         var row = body.RootElement.EnumerateArray().Single(s => s.GetProperty("id").GetInt32() == serviceId);
         row.GetProperty("server").GetProperty("name").ValueKind.Should().Be(JsonValueKind.String);
+        row.GetProperty("server").GetProperty("webmailAddress").GetString().Should().Be("https://srv.example.test/webmail/");
         row.TryGetProperty("serverId", out _).Should().BeFalse();
     }
 
@@ -215,7 +216,8 @@ public sealed class GetMyServicesTests(IntegrationTestFactory factory) : IClassF
             Datacenter: null,
             ServerStatusAddress: null,
             NameServers: ServerNameServers.None,
-            AcceptsSelfSignedCertificate: false), TestMoments.Seeded);
+            AcceptsSelfSignedCertificate: false,
+            WebmailAddress: " https://srv.example.test/webmail/ "), TestMoments.Seeded);
         context.Servers.Add(server);
         await context.SaveChangesAsync(CancellationToken.None);
 

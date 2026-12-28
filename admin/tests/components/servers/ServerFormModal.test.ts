@@ -144,6 +144,19 @@ describe('ServerFormModal', () => {
     })
   })
 
+  it('sends the webmail address, empty text as null and a filled one as typed', async () => {
+    const wrapper = mountModal({ server: serverDto() })
+
+    await wrapper.get('[data-testid="server-form-save"]').trigger('click')
+    expect(wrapper.emitted('saved')?.at(-1)?.[0]).toMatchObject({ hosting: { webmailAddress: null } })
+
+    await wrapper.get('[data-testid="server-form-tab-details"]').trigger('click')
+    await wrapper.get('[data-testid="server-form-tab-general"]').trigger('click')
+    await wrapper.get('[data-testid="server-form-webmail-address"]').setValue('https://host9.example.com/webmail/')
+    await wrapper.get('[data-testid="server-form-save"]').trigger('click')
+    expect(wrapper.emitted('saved')?.at(-1)?.[0]).toMatchObject({ hosting: { webmailAddress: 'https://host9.example.com/webmail/' } })
+  })
+
   it('sends the API address, empty text as null and a filled one as typed', async () => {
     const wrapper = mountModal()
 

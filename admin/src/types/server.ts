@@ -135,7 +135,7 @@ export interface ServerEndpoint {
   /**
    * Address the panel's API is dialled at when it does not answer at the hostname, a panel whose
    * API port is reachable only on a private or VPN address, for example. Null or blank keeps the
-   * hostname; the hostname still builds the client-facing panel and webmail URLs.
+   * hostname; the hostname still builds the client-facing panel URL.
    */
   apiHost: string | null
 }
@@ -156,6 +156,8 @@ export interface ServerHosting {
   datacenter: string | null
   /** Status page URL, or null. */
   serverStatusAddress: string | null
+  /** Secure address clients open the webmail at, or null when no webmail link is offered. */
+  webmailAddress: string | null
   /** Monthly cost in USD. */
   monthlyCost: number
 }

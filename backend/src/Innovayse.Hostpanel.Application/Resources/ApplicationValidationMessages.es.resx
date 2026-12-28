@@ -1126,6 +1126,9 @@
   <data name="ServerHostnameTooLong" xml:space="preserve">
     <value>Limite el nombre de host a {0} caracteres.</value>
   </data>
+  <data name="ServerWebmailAddressInvalid" xml:space="preserve">
+    <value>Introduce una dirección de correo web que empiece por https://, sin usuario ni contraseña, de hasta {0} caracteres.</value>
+  </data>
   <data name="ServerApiHostInvalid" xml:space="preserve">
     <value>Introduce un nombre de host o una dirección IP, sin esquema, ruta, puerto ni espacios.</value>
   </data>

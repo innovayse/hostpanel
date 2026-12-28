@@ -8,18 +8,9 @@
  * @module utils/controlPanel
  */
 
-import { WEBMAIL_PORT } from '~/constants/controlPanel'
 import { HTTPS_PREFIX } from '~/constants/urlScheme'
 import type { ClientService } from '~/types/clientservice'
 import { ServiceStatus } from '~/types/servicestatus'
-
-/**
- * Address of the service's webmail.
- *
- * @param host - The service's server host name.
- * @returns The secure address with the webmail port.
- */
-export const webmailUrl = (host: string): string => `${HTTPS_PREFIX}${host}:${WEBMAIL_PORT}`
 
 /**
  * Address of a service's website.
@@ -41,6 +32,17 @@ export const websiteUrl = (domain: string): string => `${HTTPS_PREFIX}${domain}`
  */
 export const hasLiveHostingAccount = (service: Pick<ClientService, 'status'>): boolean => {
   return service.status !== ServiceStatus.Terminated
+}
+
+/**
+ * Address of the service's webmail. Panels serve it at different places, so it is the one the operator set on the server
+ * and is never guessed from the host name.
+ *
+ * @param service - The service, only its status and assigned server are read.
+ * @returns The address, or undefined without one or without a live account, when no link is shown.
+ */
+export const webmailUrl = (service: Pick<ClientService, 'status' | 'server'>): string | undefined => {
+  return hasLiveHostingAccount(service) ? service.server?.webmailAddress ?? undefined : undefined
 }
 
 /**

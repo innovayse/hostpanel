@@ -57,7 +57,7 @@ import { useClientStore } from '~/stores/client'
 import type { ClientService } from '~/types/clientservice'
 import { ServiceStatus } from '~/types/servicestatus'
 import { ServiceTab } from '~/types/servicetab'
-import { canSignInToControlPanel, hasLiveHostingAccount, webmailUrl as buildWebmailUrl } from '~/utils/controlPanel'
+import { canSignInToControlPanel, hasLiveHostingAccount, webmailUrl as webmailUrlOf } from '~/utils/controlPanel'
 
 /** One tool tile. */
 interface Tool {
@@ -135,8 +135,8 @@ const canSignIn = computed(() => canSignInToControlPanel(props.service, store.ma
 /** Whether the service still has a hosting account. */
 const liveAccount = computed(() => hasLiveHostingAccount(props.service))
 
-/** Address of the service's webmail on its own server; undefined without a server or a live account, which hides the tile. */
-const webmailUrl = computed(() => (props.service.server && liveAccount.value ? buildWebmailUrl(props.service.server.hostname) : undefined))
+/** Address of the service's webmail; undefined when the server has none or the account is gone, which hides the tile. */
+const webmailUrl = computed(() => webmailUrlOf(props.service))
 
 /** The tiles after the control panel, each when the service and the person allow it. */
 const tools = computed<Tool[]>(() => {

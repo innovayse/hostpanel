@@ -12,7 +12,7 @@ namespace Innovayse.Hostpanel.Application.Admin.Servers.Common;
 /// <param name="ApiHost">
 /// Address the panel's API is dialled at when it does not answer at <paramref name="Hostname"/>,
 /// a panel whose API port is reachable only on a private or VPN address, for example. Null or
-/// blank keeps the hostname; the hostname still builds the client-facing panel and webmail URLs.
+/// blank keeps the hostname; the hostname still builds the client-facing panel URL.
 /// </param>
 public sealed record ServerEndpointDto(
     string Hostname,

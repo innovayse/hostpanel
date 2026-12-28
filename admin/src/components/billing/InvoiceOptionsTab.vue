@@ -24,6 +24,7 @@ import { toDateInputValue } from '@/lib/format'
 import { InvoiceStatus } from '@/types/invoice'
 import { useBillingStore } from '@/stores/billing'
 import type { InvoiceDetail } from '@/types/invoice'
+import { PaymentMethod } from '@/types/transaction'
 import { UiActionKind } from '@/utils/ui/actions'
 import { UiButtonType, UiButtonVariant } from '@/utils/ui/button'
 import { UiCardPadding } from '@/utils/ui/card'
@@ -46,8 +47,8 @@ const invoiceDate = ref<string | null>(null)
 /** Editable due date (ISO day). */
 const dueDate = ref<string | null>(null)
 
-/** Editable payment method. */
-const paymentMethod = ref('')
+/** Editable payment method; "None" stands for an invoice without one. */
+const paymentMethod = ref<string>(PaymentMethod.None)
 
 /** Tax rate, percent. */
 const taxRate = ref(0)
@@ -65,7 +66,7 @@ const isDraft = computed<boolean>(() => props.invoice.status === InvoiceStatus.D
 const populate = (): void => {
   invoiceDate.value = toDateInputValue(props.invoice.dates.invoiceDate)
   dueDate.value = toDateInputValue(props.invoice.dates.dueDate)
-  paymentMethod.value = props.invoice.payment.recordedMethod ?? GATEWAY_OPTIONS[0]?.value ?? ''
+  paymentMethod.value = props.invoice.payment.recordedMethod ?? PaymentMethod.None
   taxRate.value = props.invoice.amounts.taxRate ?? 0
 }
 
@@ -79,7 +80,7 @@ const save = async (): Promise<void> => {
   const ok = await store.updateOptions(props.invoice.id, {
     invoiceDate: invoiceDate.value ?? '',
     dueDate: dueDate.value ?? '',
-    paymentMethod: paymentMethod.value,
+    paymentMethod: paymentMethod.value === PaymentMethod.None ? null : paymentMethod.value,
     taxRate: taxRate.value,
   })
   saving.value = false
@@ -113,7 +114,7 @@ onMounted(populate)
             <UiDatePicker v-model="dueDate" :direction="UiDatePickerDirection.Future" :placeholder="t('shared.selectDate')" />
           </UiField>
           <UiField :label="t('shared.paymentMethod')" :error="store.fieldErrors.paymentMethod">
-            <UiSelect v-model="paymentMethod" :options="GATEWAY_OPTIONS" :placeholder="t('shared.paymentMethod')" />
+            <UiSelect v-model="paymentMethod" :options="GATEWAY_OPTIONS" :value-label="paymentMethod" :placeholder="t('shared.paymentMethod')" />
           </UiField>
           <UiField :label="t('billing.invoiceOptionsTab.taxRate')" :error="store.fieldErrors.taxRate">
             <UiStack :direction="UiDirection.Row" :gap="UiGap.Sm" :align="UiAlignItems.Center">

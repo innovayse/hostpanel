@@ -67,6 +67,28 @@ describe('InvoiceOptionsTab', () => {
     expect(useToastStore().toasts.map((toast) => toast.message)).toEqual(['Changes saved successfully.'])
   })
 
+  it('shows a recorded gateway that is not among the choices', async () => {
+    const wrapper = mountWithApp(InvoiceOptionsTab, { props: { invoice: invoiceFixture() } })
+    await flushPromises()
+
+    expect(wrapper.get('[data-testid="billing-invoice-options-form"]').text()).toContain('Example Gateway')
+  })
+
+  it.each([null, 'None'])('sends no payment method for an invoice that records %s', async (recordedMethod) => {
+    const invoice = invoiceFixture({ payment: { method: recordedMethod, recordedMethod, gatewayTransactionId: null } })
+    const mock = stubRoutes({
+      'PUT /api/billing/1/options': () => new Response(null, { status: 204 }),
+      'GET /api/billing/1': () => json(invoice),
+    })
+    const wrapper = mountWithApp(InvoiceOptionsTab, { props: { invoice } })
+
+    await wrapper.get('[data-testid="billing-invoice-options-form"]').trigger('submit')
+    await flushPromises()
+
+    const put = mock.mock.calls.find(([, init]) => (init as RequestInit | undefined)?.method === 'PUT')
+    expect(JSON.parse(String((put?.[1] as RequestInit | undefined)?.body)).paymentMethod).toBeNull()
+  })
+
   it('shows the API sentence under the form when the save is refused', async () => {
     stubRoutes({ 'PUT /api/billing/1/options': () => problem('The due date is before the invoice date.', 400) })
     const wrapper = mountWithApp(InvoiceOptionsTab, { props: { invoice: invoiceFixture() } })

@@ -46,7 +46,7 @@ interface Props {
  * The open tab in a pane: on a wide screen it scrolls inside the pane's height, blocks at their own height and a chat in
  * what is left; on a phone it keeps a floor, so a switch to a short or a loading tab does not make the page jump.
  */
-const PANE_PANEL_CLASSES = 'min-h-[60dvh] flex-1 [scrollbar-width:thin] md:min-h-0 md:overflow-y-auto md:overflow-x-hidden [&>*]:shrink-0 [&>[data-testid=plugin-chat]]:shrink'
+const PANE_PANEL_CLASSES = 'min-h-[60dvh] flex-1 md:min-h-0 md:overflow-y-auto md:overflow-x-hidden [&>*]:shrink-0 [&>[data-testid=plugin-chat]]:shrink'
 
 /** The props. */
 const props = defineProps<Props>()

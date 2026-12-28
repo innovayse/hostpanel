@@ -2,6 +2,16 @@
 
 What changed in each release, in short. The full list, with every fix, is in [CHANGELOG.md](https://github.com/innovayse/hostpanel/blob/main/CHANGELOG.md) and the [GitHub releases](https://github.com/innovayse/hostpanel/releases).
 
+## 0.17.1 (2026-12-28) {#v0-17-1}
+
+**Fixed**
+
+- In dark mode an open tab on a plugin's workspace page scrolls with a thin dark bar instead of a white one.
+
+**Upgrade notes**
+
+- No database migration and no new setting.
+
 ## 0.17.0 (2026-12-28) {#v0-17-0}
 
 **Added**

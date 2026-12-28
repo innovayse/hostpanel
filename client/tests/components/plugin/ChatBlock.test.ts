@@ -694,15 +694,15 @@ describe('PluginChatBlock', () => {
     wrapper.unmount()
   })
 
-  it('shows the typing dots until the first text, then the text with a caret that ends with the reply', async () => {
+  it('shows that the assistant thinks until the first text, then the text with a caret that ends with the reply', async () => {
     const reply = stubStream()
     const wrapper = await mountChat()
     await sendMessage(wrapper, 'Add a page')
-    expect(wrapper.find('[data-testid="ui-typing-dots"]').exists()).toBe(true)
+    expect(wrapper.get('[data-testid="plugin-chat-status"]').text()).toBe('plugins.chatThinking')
 
     reply.send('delta', { text: 'Working' })
     await settle()
-    expect(wrapper.find('[data-testid="ui-typing-dots"]').exists()).toBe(false)
+    expect(wrapper.get('[data-testid="plugin-chat-status"]').text()).toBe('plugins.chatWriting')
     expect(wrapper.find('[data-testid="plugin-chat-reply"] span[aria-hidden="true"].animate-pulse').exists()).toBe(true)
 
     reply.send('done', {})
@@ -711,7 +711,7 @@ describe('PluginChatBlock', () => {
     expect(wrapper.find('[data-testid="plugin-chat-reply"] span.animate-pulse').exists()).toBe(false)
   })
 
-  it('shows what the plugin is doing inside the reply being written, with a spinner, until the reply ends', async () => {
+  it('shows what the plugin is doing inside the reply being written, with the time, until the reply ends', async () => {
     const reply = stubStream()
     const wrapper = await mountChat()
     await sendMessage(wrapper, 'Add a page')
@@ -720,7 +720,7 @@ describe('PluginChatBlock', () => {
     await settle()
     const status = wrapper.get('[data-testid="plugin-chat-status"]')
     expect(status.text()).toBe('Building pages…')
-    expect(wrapper.findAll('[data-testid="plugin-chat-reply"]').at(-1)!.find('.animate-spin').exists()).toBe(true)
+    expect(wrapper.findAll('[data-testid="plugin-chat-reply"]').at(-1)!.get('[data-testid="plugin-chat-elapsed"]').text()).toMatch(/^\d+:\d{2}$/)
 
     reply.send('done', {})
     reply.close()

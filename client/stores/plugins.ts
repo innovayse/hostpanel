@@ -10,6 +10,7 @@
  */
 
 import { defineStore } from 'pinia'
+import { useClientApi } from '~/composables/apis/useClientApi'
 import { usePluginsApi } from '~/composables/apis/usePluginsApi'
 import { useClientStore } from '~/stores/client'
 import type { PluginMenuLink } from '~/types/pluginmenulink'
@@ -33,6 +34,7 @@ const UNAVAILABLE: PluginCallResult = { ok: false, data: null, error: '', fieldE
  */
 export const usePluginsStore = defineStore('plugins', () => {
   const api = usePluginsApi()
+  const { panelPluginIconPath } = useClientApi()
   const client = useClientStore()
 
   /** The plugin menu links the signed-in person may open, in display order; empty until {@link loadUi} or with no plugin. */
@@ -281,5 +283,14 @@ export const usePluginsStore = defineStore('plugins', () => {
     }
   }
 
-  return { menu, pages, uiLoaded, page, pageLoading, pageError, pageNotFound, pageValues, writes, loadUi, loadPage, reset, loadSlot, loadSlotWidget, callRoute, streamRoute }
+  /**
+   * Address of the icon a plugin ships, which signs what the plugin's assistant says.
+   *
+   * @param pluginId - The plugin id.
+   * @param version - The plugin's version, as the page's answer names it.
+   * @returns The same-origin address of the icon, for an `<img>`.
+   */
+  const iconUrl = (pluginId: string, version: string): string => panelPluginIconPath(pluginId, version)
+
+  return { iconUrl, menu, pages, uiLoaded, page, pageLoading, pageError, pageNotFound, pageValues, writes, loadUi, loadPage, reset, loadSlot, loadSlotWidget, callRoute, streamRoute }
 })

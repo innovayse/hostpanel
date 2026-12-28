@@ -96,7 +96,7 @@
       <UiEmptyState v-else :icon="MonitorSmartphone" :title="$t('plugins.previewEmpty')" :description="$t('rdPlugins.previewEmptyHint')" class="my-auto" data-testid="plugin-preview-empty" />
       <!-- What the plugin says about the frame (a build in progress, the version shown) floats over it as a card. -->
       <UiCard v-if="showFrame && noteText" :key="noteText" padding="none" class="plugin-preview-note absolute bottom-4 right-4 z-10 flex max-w-xs items-center gap-2.5 py-2 pl-2 pr-3.5 !shadow-[var(--rd-shadow-3)] sm:bottom-8 sm:right-8" role="status" data-testid="plugin-preview-note">
-        <UiAssistantMark />
+        <UiAssistantMark :icon="pluginIcon" />
         <UiText :as="UiTextTag.Span" size="sm" weight="medium" class="min-w-0">{{ noteText }}</UiText>
       </UiCard>
     </UiDeviceStage>
@@ -144,7 +144,7 @@
  */
 import type { ComponentPublicInstance } from 'vue'
 import { usePluginSelection } from '~/composables/usePluginSelection'
-import { usePluginRead, usePluginSource, usePluginView } from '~/composables/usePluginView'
+import { usePluginIcon, usePluginRead, usePluginSource, usePluginView } from '~/composables/usePluginView'
 import { PLUGIN_SELECTION_MESSAGE_TYPE, PLUGIN_SELECTION_MESSAGE_VERSION } from '~/constants/pluginSelection'
 import type { PluginPreviewBlock, PluginSource } from '~/types/pluginblock'
 import { PluginPreviewSize } from '~/types/pluginpreviewsize'
@@ -183,6 +183,9 @@ const props = defineProps<Props>()
 const { t } = useI18n()
 /** The view's context: the frame origins. */
 const context = usePluginView()
+
+/** The address of the plugin's own icon, which signs the note; undefined when it ships none. */
+const pluginIcon = usePluginIcon()
 /** The address of the page on screen, which the document must have been served for. */
 const route = useRoute()
 

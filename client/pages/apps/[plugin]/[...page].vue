@@ -42,6 +42,7 @@
       :view="store.page.view"
       :external-origins="store.page.externalOrigins"
       :frame-origins="store.page.frameOrigins"
+      :icon-version="store.page.iconVersion"
       :class="['plugin-page-view', workspace ? 'flex-1 md:min-h-0' : '']"
       :values="store.pageValues"
       :workspace="workspace"

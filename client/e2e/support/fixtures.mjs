@@ -991,7 +991,7 @@ export const pluginUi = (language) => {
 export const pluginPage = (address, language) => {
   const text = PLUGIN_TEXTS[language] ?? PLUGIN_TEXTS.en
   const segments = address.split('/').filter(Boolean)
-  const base = { pluginId: PLUGIN_ID, externalOrigins: [PLUGIN_ORIGIN] }
+  const base = { pluginId: PLUGIN_ID, externalOrigins: [PLUGIN_ORIGIN], iconVersion: '1.0.0' }
   if (segments.length === 1 && segments[0] === 'workspace') {
     return {
       ...base,

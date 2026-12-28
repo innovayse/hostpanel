@@ -19,6 +19,7 @@ namespace Innovayse.Hostpanel.Application.Plugins.Common;
 /// The origins a <c>preview</c> block may frame for this caller (<see cref="PluginFrameOriginResolver"/>), also what the
 /// client's document policy narrows <c>frame-src</c> to; empty in the admin panel.
 /// </param>
+/// <param name="IconVersion">The plugin's version when it ships an icon the icon routes serve, the cache key of its address; <see langword="null"/> when it ships none.</param>
 public sealed record PluginPageViewDto(
     string PluginId,
     string Id,
@@ -27,4 +28,5 @@ public sealed record PluginPageViewDto(
     JsonElement View,
     IReadOnlyList<string> ExternalOrigins,
     string Layout,
-    IReadOnlyList<string> FrameOrigins);
+    IReadOnlyList<string> FrameOrigins,
+    string? IconVersion);

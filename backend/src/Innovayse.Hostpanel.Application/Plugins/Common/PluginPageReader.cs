@@ -114,6 +114,7 @@ public sealed class PluginPageReader
             view,
             PluginFrameOriginResolver.LinkOrigins(manifest, frameOrigins),
             page.Layout ?? PluginPageLayouts.Standard,
-            frameOrigins));
+            frameOrigins,
+            package.IconVersion));
     }
 }

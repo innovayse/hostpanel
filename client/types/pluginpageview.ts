@@ -23,6 +23,8 @@ export interface PluginPageView {
   layout: string
   /** The exact origins a preview block may frame, computed by the host per caller; never read from a view or a reply. */
   frameOrigins: string[]
+  /** The plugin's version when it ships an icon, which goes into the icon's address; null when it ships none. */
+  iconVersion: string | null
   /** The view document. */
   view: PluginView
 }

@@ -901,7 +901,7 @@ const route = (method, path, body, res, query = new URLSearchParams(), language 
       return true
     }
   }
-  if (isGet && path === `/api/me/plugins/${PANEL_PLUGIN.id}/icon`) {
+  if (isGet && [PANEL_PLUGIN.id, PLUGIN_ID].some(id => path === `/api/me/plugins/${id}/icon`)) {
     // Raw bytes: `send` would serialise the markup as a JSON string.
     res.writeHead(200, { 'Content-Type': 'image/svg+xml' })
     res.end('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 8 8"><rect width="8" height="8" fill="#1d4ed8"/></svg>')

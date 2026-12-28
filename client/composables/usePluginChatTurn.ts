@@ -133,6 +133,8 @@ export interface PluginChatTurn {
    * @returns Nothing.
    */
   onScroll: () => void
+  /** Keeps up with a reply that grew on screen, unless the reader scrolled up. */
+  follow: () => void
   /**
    * Scrolls to the newest message and follows it again.
    *
@@ -209,7 +211,7 @@ export const usePluginChatTurn = (options: PluginChatTurnOptions): PluginChatTur
   /** The unsent draft. */
   const { draft, take, forget, giveBack } = usePluginChatDraft(context.pluginId, block().send.path, context.values)
   /** The log's scrolling. */
-  const { log, following, onScroll, jumpToLatest } = usePluginChatScroll(messages)
+  const { log, following, onScroll, jumpToLatest, follow } = usePluginChatScroll(messages)
 
   /** Whether a message can be sent now. */
   const canSend = computed(() => !streaming.value && draft.value.trim() !== '')
@@ -434,6 +436,6 @@ export const usePluginChatTurn = (options: PluginChatTurnOptions): PluginChatTur
 
   return {
     messages, draft, log, following, error, retryable, selectionStale, streaming, loaded, canSend,
-    isWriting, onScroll, jumpToLatest, send, pick, resendLast, stop,
+    isWriting, onScroll, jumpToLatest, follow, send, pick, resendLast, stop,
   }
 }

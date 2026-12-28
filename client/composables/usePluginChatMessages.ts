@@ -234,9 +234,11 @@ export const usePluginChatMessages = (
     switch (event.type) {
       case PluginChatEventType.Delta:
         target.text += textOf(event)
+        target.answering = true
         break
       case PluginChatEventType.Message:
         target.text = textOf(event)
+        target.answering = true
         break
       case PluginChatEventType.Status:
         target.status = textOf(event)
@@ -252,6 +254,7 @@ export const usePluginChatMessages = (
         break
       case PluginChatEventType.Step:
         applyStep(target, event.data)
+        target.answering = false
         break
       case PluginChatEventType.Result:
         applyResult(target, event.data)

@@ -150,6 +150,20 @@ public sealed class GetPluginPageTests : IClassFixture<PluginUiFixture>
         origins.Should().Equal(PluginUiFixture.ExternalOrigin);
     }
 
+    /// <summary>A page names the version of its plugin's icon, the cache key of the icon's address; a plugin without an icon answers null.</summary>
+    /// <returns>A task that completes when the assertions have run.</returns>
+    [Fact]
+    public async Task Client_Page_NamesTheIconVersionOnlyOfAPluginWithAnIcon()
+    {
+        var (_, http) = await _fixture.OwnerAsync("page-icon");
+
+        using var withIcon = await http.GetAsync(ClientUrl(_fixture.PluginId, PluginUiFixture.HomePage));
+        using var without = await http.GetAsync(ClientUrl(_fixture.SecondPluginId, PluginUiFixture.StartPage));
+
+        (await JsonOfAsync(withIcon)).GetProperty("iconVersion").GetString().Should().NotBeNullOrEmpty();
+        (await JsonOfAsync(without)).GetProperty("iconVersion").ValueKind.Should().Be(JsonValueKind.Null);
+    }
+
     /// <summary>A plugin whose manifest declares no external origin answers an empty list, never a missing member or null.</summary>
     /// <returns>A task that completes when the assertions have run.</returns>
     [Fact]

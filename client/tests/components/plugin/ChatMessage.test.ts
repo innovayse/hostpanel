@@ -63,9 +63,9 @@ describe('PluginChatMessage', () => {
     const wrapper = mountMessage({}, { writing: true })
     expect(wrapper.get('[data-testid="plugin-chat-status"]').text()).toBe('plugins.chatThinking')
 
-    await wrapper.setProps({ message: message({ text: 'Working' }) })
+    await wrapper.setProps({ message: message({ text: 'Working', answering: true }) })
 
-    expect(wrapper.find('[data-testid="plugin-chat-status"]').exists()).toBe(false)
+    expect(wrapper.get('[data-testid="plugin-chat-status"]').text()).toBe('plugins.chatWriting')
     expect(wrapper.find('[data-testid="plugin-chat-assistant"] span.animate-pulse').exists()).toBe(true)
   })
 

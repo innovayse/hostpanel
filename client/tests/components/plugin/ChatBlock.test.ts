@@ -702,7 +702,7 @@ describe('PluginChatBlock', () => {
 
     reply.send('delta', { text: 'Working' })
     await settle()
-    expect(wrapper.find('[data-testid="plugin-chat-status"]').exists()).toBe(false)
+    expect(wrapper.get('[data-testid="plugin-chat-status"]').text()).toBe('plugins.chatWriting')
     expect(wrapper.find('[data-testid="plugin-chat-reply"] span[aria-hidden="true"].animate-pulse').exists()).toBe(true)
 
     reply.send('done', {})

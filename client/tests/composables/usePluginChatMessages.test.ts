@@ -57,6 +57,10 @@ describe('usePluginChatMessages', () => {
     chat.apply(reply, { type: PluginChatEventType.Status, data: { text: 'Working' } })
     expect(reply.text).toBe('One two')
     expect(reply.status).toBe('Working')
+    expect(reply.answering).toBe(true)
+
+    chat.apply(reply, { type: PluginChatEventType.Step, data: { label: 'Reading', state: 'running' } })
+    expect(reply.answering).toBe(false)
 
     chat.apply(reply, { type: PluginChatEventType.Message, data: { text: 'Whole' } })
     chat.apply(reply, { type: PluginChatEventType.Done, data: {} })

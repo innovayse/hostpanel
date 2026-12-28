@@ -7,7 +7,8 @@ What changed in each release, in short. The full list, with every fix, is in [CH
 **Changed**
 
 - The chat of a plugin in the client area shows the plugin's own icon beside each reply, on the first screen of an empty chat and on the note over the preview.
-- While a reply is on its way the chat says what the assistant is doing and for how long, instead of three moving dots.
+- While a reply is on its way the chat says all the time whether the assistant is thinking or writing, and for how long, instead of three moving dots.
+- A reply is written out evenly. A short one used to jump onto the page whole.
 
 **Upgrade notes**
 

@@ -46,6 +46,7 @@
               :disabled="streaming"
               :writing="isWriting(message.key)"
               @resend="resendLast(false)"
+              @grow="follow"
             />
             <UiAlert v-if="error" :variant="UiAlertVariant.Error">
               <UiText :as="UiTextTag.Span" :size="UiTextSize.Sm" data-testid="plugin-chat-error">{{ error }}</UiText>
@@ -249,7 +250,7 @@ const selectionHooks: PluginChatSelectionHooks = {
 /** The turns of the chat and the state the screen draws. */
 const {
   messages, draft, log, following, error, retryable, selectionStale, streaming, loaded, canSend,
-  isWriting, onScroll, jumpToLatest, send, pick, resendLast, stop,
+  isWriting, onScroll, jumpToLatest, follow, send, pick, resendLast, stop,
 } = usePluginChatTurn({
   /**
    * Reads the block this chat draws.

@@ -22,7 +22,7 @@
         <UiStack v-if="message.text !== '' || message.links.length" :gap="UiGap.Xs" class="text-rd-text" :data-testid="`plugin-chat-${message.role}`">
           <UiMarkdownText
             v-if="message.text !== ''"
-            :text="message.text"
+            :text="shownText"
             :copy-label="$t('plugins.chatCopyCode')"
             :copied-label="$t('common.copied')"
             :caret="writing"
@@ -32,7 +32,6 @@
             <UiLink v-else :to="link.href" :tone="UiLinkTone.Primary" class="block" testid="plugin-chat-link">{{ link.text }}</UiLink>
           </template>
         </UiStack>
-        <PluginChatProgress v-if="progress" :text="progress" :since="startedAt" />
         <PluginChatSteps v-if="message.steps.length" :steps="message.steps" />
         <UiAlert v-for="issue in message.issues" :key="issue.key" :variant="UiAlertVariant.Error" data-testid="plugin-chat-issue">{{ issue.text }}</UiAlert>
         <PluginChatResultCard
@@ -43,6 +42,7 @@
           :disabled="disabled"
           @resend="emit('resend')"
         />
+        <PluginChatProgress v-if="progress" :text="progress" :since="startedAt" />
       </UiMessageBubble>
       <UiStack v-if="!writing && (message.text !== '' || message.sentAt)" :direction="UiDirection.Row" :gap="UiGap.Xs" :align="UiCrossAlign.Center" class="plugin-msg-meta">
         <UiCopyButton
@@ -67,12 +67,14 @@
  * Every motion stands still for readers who ask for reduced motion. The mark is the plugin's own icon when it ships one.
  *
  * A reply is read as the small Markdown subset of `UiMarkdownText` (code blocks carry their own copy button) and ends in a
- * blinking caret while it is written. Before its first words the line says the assistant is thinking; once
- * the plugin says what it is doing (`status`), the line says that. Steps, issues and result cards follow the text. The time shows for
+ * blinking caret while it is written. What arrives in a burst is written out evenly
+ * (`useSmoothText`). Steps, issues and result cards follow the text, and the line stands last for as long as the reply is written: it
+ * says what the plugin reports (`status`), else that the assistant writes while text arrives and that it thinks otherwise. The time shows for
  * a message this session wrote, never for one read from the history.
  */
 import { MousePointer2 } from 'lucide-vue-next'
 import { usePluginIcon } from '~/composables/usePluginView'
+import { useSmoothText } from '~/composables/useSmoothText'
 import type { PluginChatMessage } from '~/types/pluginchatmessage'
 import { PluginChatRole } from '~/types/pluginchatrole'
 import { formatTime } from '~/utils/formatDate'
@@ -101,6 +103,8 @@ const props = withDefaults(defineProps<Props>(), {
 const emit = defineEmits<{
   /** A card's action asked to send the conversation's last message again. */
   resend: []
+  /** The text on screen grew, so the log may have to follow it. */
+  grow: []
 }>()
 
 /** Translates the line shown before the first words. */
@@ -118,17 +122,22 @@ const time = computed(() => formatTime(props.message.sentAt))
 /** The same moment for the `datetime` attribute. */
 const isoTime = computed(() => (props.message.sentAt ? new Date(props.message.sentAt).toISOString() : undefined))
 
+/** The part of the text on screen: a burst of a reply being written is written out evenly. */
+const shownText = useSmoothText(() => props.message.text, () => props.writing)
+
+watch(shownText, () => emit('grow'), { flush: 'post' })
+
 /** Whether the reply has anything of its own to show inside its bubble: text, a link, steps, issues or cards. */
 const hasBody = computed(() =>
   props.message.text !== '' || props.message.links.length > 0
   || props.message.steps.length > 0 || props.message.results.length > 0 || props.message.issues.length > 0)
 
-/** What the assistant does now, while the reply is written: the plugin's status, else that it thinks until the reply shows something; empty when there is nothing to say. */
+/** What the assistant does now: the plugin's status, else that it writes while text arrives and thinks otherwise; empty once the reply is finished. */
 const progress = computed(() => {
   if (!props.writing) {
     return ''
   }
-  return props.message.status || (hasBody.value ? '' : t('plugins.chatThinking'))
+  return props.message.status || t(props.message.answering ? 'plugins.chatWriting' : 'plugins.chatThinking')
 })
 </script>
 

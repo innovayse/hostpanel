@@ -35,6 +35,8 @@ export interface PluginChatMessage {
   issues: PluginChatIssue[]
   /** What the plugin says it is doing now while the reply is written; empty when nothing. */
   status: string
+  /** Whether the last thing the reply received is text, not a step or a card: the assistant writes now, else it thinks. */
+  answering?: boolean
   /** When this session wrote the message, in milliseconds since the epoch; absent for a message read from the history. */
   sentAt?: number
 }

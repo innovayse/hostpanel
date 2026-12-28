@@ -55,6 +55,15 @@ describe('ClientDashboardStatGrid', () => {
     }
   })
 
+  it('gives the label the whole width of a phone tile, so a long word is not split', () => {
+    const wrapper = mountClient(StatGrid, { props: { loading: false } })
+
+    expect(wrapper.find('[data-testid="dashboard-stats"]').classes()).toContain('max-[359px]:grid-cols-1')
+    for (const stat of Object.values(DashboardStat)) {
+      expect(wrapper.find(`[data-testid="dashboard-stat-label-${stat}"]`).classes()).toContain('max-sm:col-span-2')
+    }
+  })
+
   it('links each tile to its section', () => {
     const wrapper = mountClient(StatGrid, { props: { loading: false } })
 

@@ -1,5 +1,5 @@
 <template>
-  <UiGrid ref="grid" cols="4" gap="md" data-testid="dashboard-stats">
+  <UiGrid ref="grid" cols="4" gap="md" class="max-[359px]:grid-cols-1" data-testid="dashboard-stats">
     <NuxtLink
       v-for="stat in stats"
       :key="stat.key"
@@ -8,24 +8,27 @@
       :data-testid="`dashboard-stat-${stat.key}`"
       @pointermove="spotlight"
     >
-      <UiBlock class="flex items-start justify-between gap-3">
-        <UiBlock as="span" class="min-w-0 hyphens-auto break-words text-xs font-semibold uppercase tracking-normal sm:tracking-[0.06em] text-rd-faint">{{ stat.label }}</UiBlock>
-        <UiBlock
-as="span"
-          class="grid h-10 w-10 sm:h-11 sm:w-11 shrink-0 place-items-center rounded-[10px] transition-transform duration-300 ease-out group-hover:-rotate-6 group-hover:scale-110"
-          :class="ICON_TONE_CLASSES[stat.tone]"
-          aria-hidden="true"
-        >
-          <component :is="stat.icon" :size="18" :stroke-width="1.9" />
-        </UiBlock>
+      <!-- On a phone the label has the full width and the icon sits beside the number, so a long word is not split. -->
+      <UiBlock
+        as="span"
+        class="min-w-0 hyphens-auto break-words text-[11px] font-semibold uppercase leading-4 tracking-normal text-rd-faint max-sm:col-span-2 sm:text-xs sm:tracking-[0.06em]"
+        :data-testid="`dashboard-stat-label-${stat.key}`"
+      >{{ stat.label }}</UiBlock>
+      <UiBlock
+        as="span"
+        class="col-start-2 grid h-10 w-10 place-items-center rounded-[10px] transition-transform duration-300 ease-out group-hover:-rotate-6 group-hover:scale-110 max-sm:row-start-2 sm:h-11 sm:w-11"
+        :class="ICON_TONE_CLASSES[stat.tone]"
+        aria-hidden="true"
+      >
+        <component :is="stat.icon" :size="18" :stroke-width="1.9" />
       </UiBlock>
-      <UiSkeleton v-if="loading" shape="block" class="h-8 !w-16" />
+      <UiSkeleton v-if="loading" shape="block" class="col-start-1 row-start-2 h-8 !w-16 self-center" />
       <UiText
         :as="UiTextTag.P"
         size="inherit"
         tone="inherit"
         weight="bold"
-        class="font-display text-[32px] leading-none tracking-tight tabular-nums text-rd-text"
+        class="col-start-1 row-start-2 self-center font-display text-[32px] leading-none tracking-tight tabular-nums text-rd-text"
         :class="loading ? 'sr-only' : ''"
         data-testid="ui-stat-tile-value"
       >{{ loading ? '—' : shown(stat) }}</UiText>
@@ -34,7 +37,7 @@ as="span"
         size="xs"
         tone="inherit"
         :weight="stat.hint ? 'medium' : 'normal'"
-        class="flex min-h-[18px] items-center gap-1.5"
+        class="col-span-2 flex min-h-[18px] items-center gap-1.5"
         :class="stat.hint ? 'text-rd-warn' : 'text-rd-faint'"
       >
         <UiBlock v-if="stat.hint" as="span" class="rd-live-dot !h-1.5 !w-1.5" aria-hidden="true" />
@@ -151,7 +154,7 @@ const targets = computed<Partial<Record<DashboardStat, number>>>(() =>
 
 /** Class list of a tile's link: the redesign card, the lift and the pointer spotlight on hover, and the focus ring. */
 const tileLinkClasses = [
-  'rd-card rd-lift rd-spot group flex h-full flex-col gap-3 p-4 sm:p-5',
+  'rd-card rd-lift rd-spot group grid h-full grid-cols-[minmax(0,1fr)_auto] grid-rows-[1fr_auto_auto] gap-3 p-3 sm:p-5',
   FOCUS_RING,
 ].join(' ')
 

@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- The header of the public pages stays on one row on a phone when a client is signed in. The logo gives up its width instead of pushing the menu button to a second row (#1754).
+- The labels of the counters on the client dashboard no longer break inside a word on a phone: the label has the whole width of its tile, and below 360px the tiles stand in one column (#1755).
+
 ## [0.18.0] - 2026-12-28
 
 Upgrade notes: one database migration, applied by the API on startup. `AddServerWebmailAddress` adds an empty column to the servers. Fill in the new **Webmail address** on every server whose clients use webmail (**Servers**, edit the server, **General**): until it is set, clients are not shown "Open webmail" for that server. On cPanel it is usually `https://<server>:2096`, the address the link used before.

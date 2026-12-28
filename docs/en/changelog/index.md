@@ -2,6 +2,13 @@
 
 What changed in each release, in short. The full list, with every fix, is in [CHANGELOG.md](https://github.com/innovayse/hostpanel/blob/main/CHANGELOG.md) and the [GitHub releases](https://github.com/innovayse/hostpanel/releases).
 
+## 0.18.1 (2026-12-28) {#v0-18-1}
+
+**Fixed**
+
+- On a phone the header of the public pages stays on one row when a client is signed in.
+- On a phone the labels of the counters on the client dashboard no longer break in the middle of a word.
+
 ## 0.18.0 (2026-12-28) {#v0-18-0}
 
 **Changed**

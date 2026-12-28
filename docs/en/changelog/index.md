@@ -2,6 +2,18 @@
 
 What changed in each release, in short. The full list, with every fix, is in [CHANGELOG.md](https://github.com/innovayse/hostpanel/blob/main/CHANGELOG.md) and the [GitHub releases](https://github.com/innovayse/hostpanel/releases).
 
+## 0.19.0 (2026-12-28) {#v0-19-0}
+
+**Added**
+
+- A plugin can show a page the client works in beside its previews, such as the admin of the client's own site. The client signs in and saves there without leaving the panel.
+- When something is selected on a plugin's preview, the chat can offer buttons for what to do with it. A button starts the message; the client finishes and sends it.
+
+**Upgrade notes**
+
+- No database migration and no new setting.
+- A plugin that uses these must ask for Hostpanel 0.19.0 or later.
+
 ## 0.18.2 (2026-12-28) {#v0-18-2}
 
 **Changed**

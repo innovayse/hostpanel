@@ -7,6 +7,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+Upgrade notes: one database migration, applied by the API on startup, and no new setting. `AddDomainRoleContactConsent` adds two columns to the contacts of a domain; nobody has agreed to anything until the client saves the contacts again.
+
+### Added
+
+- Each administrative, technical and financial contact of a domain keeps two answers of the person: whether the details may be sent to the registrar and the registry, with the date, and whether they may be published in WHOIS. The client ticks them on the domain, staff read them there, and the client data export carries them. `PUT /api/me/domains/{id}/contacts` takes the optional `shareWithRegistry` and `publishInWhois` per contact, both off when absent; the reads answer them with `shareConsentAt`. The WHOIS answer is a record only: it is not sent to the registrar.
+- Saving the registrant of a domain also sends the contacts that may be shared to the registrar plugin, with the registrant's organization and address. Saving the contacts alone does not call the registrar.
+
+### Fixed
+
+- Saving the registrant of a domain no longer makes a registrar plugin that keeps separate administrative, technical and billing contacts replace a contact that may be shared with the registrant.
+
 ## [0.21.0] - 2026-12-28
 
 Upgrade notes: one database migration, applied by the API on startup, and no new setting. `AddDomainRoleContactsAndOrderPayer` adds a table and four empty columns; existing orders have no payer.

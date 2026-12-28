@@ -21,8 +21,10 @@ import { waitUntil } from '~/tests/helpers/waitUntil'
 /** The BFF path of the role contacts. */
 const PATH = domainPath(DomainAction.Contacts)
 
-/** A stored contact. */
-const ada = { firstName: 'Ada', lastName: 'Lovelace', phone: '+15550100', email: 'ada@example.com' }
+/** A stored contact that may be shared but not published. */
+const ada = {
+  firstName: 'Ada', lastName: 'Lovelace', phone: '+15550100', email: 'ada@example.com', shareWithRegistry: true, publishInWhois: false,
+}
 
 /** The stub playing the BFF. */
 let stub: StubServer
@@ -136,6 +138,25 @@ describe('DomainRoleContactsPanel', () => {
     expect(bodyOf(saves()[0])).toMatchObject({ administrative: ada, technical: { firstName: 'Linus' }, financial: { firstName: 'Linus' } })
     expect(value(wrapper, 'technical-firstName')).toBe('Grace')
     expect(wrapper.find('[data-testid="domain-role-contacts-technical-unsaved"]').exists()).toBe(false)
+  })
+
+  it('assumes no agreement for an unsaved contact and sends what was ticked', async () => {
+    table[`PUT ${PATH}`] = { status: 204 }
+    const wrapper = await mountPanel()
+    const box = (key: string) => wrapper.find(`[data-testid="domain-role-contact-${key}-input"]`)
+
+    expect((box('administrative-share').element as HTMLInputElement).checked).toBe(true)
+    expect((box('technical-share').element as HTMLInputElement).checked).toBe(false)
+    await box('technical-publish').setValue(true)
+    await box('administrative-share').setValue(false)
+    await wrapper.find('form').trigger('submit')
+
+    await waitUntil(() => expect(saves()).toHaveLength(1))
+    expect(bodyOf(saves()[0])).toMatchObject({
+      administrative: { firstName: 'Ada', shareWithRegistry: false, publishInWhois: false },
+      technical: { shareWithRegistry: false, publishInWhois: true },
+      financial: { shareWithRegistry: false, publishInWhois: false },
+    })
   })
 
   it('shows the refusal of a field under its role', async () => {

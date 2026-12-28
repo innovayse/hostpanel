@@ -2,6 +2,23 @@
 
 What changed in each release, in short. The full list, with every fix, is in [CHANGELOG.md](https://github.com/innovayse/hostpanel/blob/main/CHANGELOG.md) and the [GitHub releases](https://github.com/innovayse/hostpanel/releases).
 
+## Unreleased {#unreleased}
+
+**Added**
+
+- On a domain you can state, for each administrative, technical and financial contact, whether the details may be sent to the registrar and the registry and whether they may be published in WHOIS. Staff see the answers and the date. The WHOIS answer is a record only and is not sent to the registrar.
+- Saving the registrant of a domain also sends the contacts that may be shared to the registrar. Saving the contacts alone does not.
+- API: `PUT /api/me/domains/{id}/contacts` takes the optional `shareWithRegistry` and `publishInWhois` per contact, both off when absent; the reads also answer `shareConsentAt`.
+
+**Fixed**
+
+- Saving the registrant no longer replaces the other contacts at the registrar with the registrant when they may be shared.
+
+**Upgrade notes**
+
+- One database migration, applied by the API on startup: `AddDomainRoleContactConsent` adds two columns. Nobody has agreed to anything until the contacts are saved again.
+- No new setting.
+
 ## 0.21.0 (2026-12-28) {#v0-21-0}
 
 **Added**

@@ -464,8 +464,11 @@ describe('useDomainsStore detail reads', () => {
 })
 
 describe('useDomainsStore role contacts', () => {
-  /** A person for every contact role. */
-  const people = { administrative: emptyPerson(), technical: emptyPerson(), financial: emptyPerson() }
+  /** A person who agreed to nothing. */
+  const holder = { ...emptyPerson(), shareWithRegistry: false, publishInWhois: false }
+
+  /** The holders of every contact role. */
+  const people = { administrative: holder, technical: holder, financial: holder }
 
   /** The path of the role contacts. */
   const path = domainPath(DomainAction.Contacts)

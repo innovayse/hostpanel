@@ -29,6 +29,9 @@ public sealed class PluginRegistrarProviderTests
     private static readonly DomainContact Contact =
         new("Grace", "Hopper", "Navy", "grace@example.test", "+1555", "2 Side St", "Floor 3", "City", "ST", "00200", "US");
 
+    /// <summary>A contact change that sends nobody beside the registrant.</summary>
+    private static readonly DomainRoleContactDetails NoRoleContacts = new(null, null, null);
+
     /// <summary>Builds the provider over a scripted plugin, declaring the given capabilities in its manifest.</summary>
     /// <param name="plugin">The scripted plugin.</param>
     /// <param name="capabilities">The capabilities the manifest declares.</param>
@@ -264,12 +267,28 @@ public sealed class PluginRegistrarProviderTests
         var (plugin, provider) = Full();
 
         var read = await provider.GetContactDetailsAsync(Domain, CancellationToken.None);
-        var write = await provider.ModifyContactDetailsAsync(new DomainContactChange(Domain, Contact), CancellationToken.None);
+        var write = await provider.ModifyContactDetailsAsync(new DomainContactChange(Domain, Contact, NoRoleContacts), CancellationToken.None);
 
         read.Should().NotBeNull();
         read!.FirstName.Should().Be("Ada");
         write.Success.Should().BeTrue();
         plugin.Received.OfType<RegistrarContactContext>().Single().Contact.Should().Be(RegistrarContactMapper.ToPlugin(Contact));
+    }
+
+    /// <summary>The contacts of the roles reach the plugin beside the registrant, and a role without one stays empty for its fallback.</summary>
+    /// <returns>A task that completes when the assertions have run.</returns>
+    [Fact]
+    public async Task ContactChange_CarriesTheRoleContactsAsync()
+    {
+        var (plugin, provider) = Full();
+        var administrative = Contact with { FirstName = "Ada" };
+        var financial = Contact with { FirstName = "Alan" };
+
+        await provider.ModifyContactDetailsAsync(
+            new DomainContactChange(Domain, Contact, new DomainRoleContactDetails(administrative, null, financial)), CancellationToken.None);
+
+        plugin.Received.OfType<RegistrarContactContext>().Single().RoleContacts.Should().Be(
+            new RegistrarRoleContacts(RegistrarContactMapper.ToPlugin(administrative), null, RegistrarContactMapper.ToPlugin(financial)));
     }
 
     /// <summary>A DNS update carries the record as it stood and as it must be, a delete carries the record, and an add the new one.</summary>

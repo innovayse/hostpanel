@@ -612,17 +612,18 @@ public sealed class RegisteredDomain : BaseEntity, IAggregateRoot
     /// </summary>
     /// <param name="role">The role the person holds from now on.</param>
     /// <param name="person">The person, with a phone number.</param>
+    /// <param name="consent">What the person agreed to; absent when nothing was stated, which withdraws an earlier consent.</param>
     /// <exception cref="ArgumentException">The name, the phone number or the email address is blank.</exception>
-    public void SetRoleContact(DomainContactRole role, ContactPerson person)
+    public void SetRoleContact(DomainContactRole role, ContactPerson person, DomainRoleContactConsent? consent = null)
     {
         var held = _roleContacts.Find(contact => contact.Role == role);
         if (held is null)
         {
-            _roleContacts.Add(new DomainRoleContact(Id, role, person));
+            _roleContacts.Add(new DomainRoleContact(Id, role, person, consent));
             return;
         }
 
-        held.Replace(person);
+        held.Replace(person, consent);
     }
 
     /// <summary>

@@ -1,7 +1,7 @@
 using FluentValidation;
-using Innovayse.Hostpanel.Application.Clients.Common;
 using Innovayse.Hostpanel.Application.Common.Interfaces;
 using Innovayse.Hostpanel.Application.Common.Validators;
+using Innovayse.Hostpanel.Application.Domains.Common;
 using Innovayse.Hostpanel.Application.Resources;
 using Microsoft.Extensions.Localization;
 
@@ -16,11 +16,11 @@ public sealed class SaveMyDomainRoleContactsValidator : LocalizedValidator<SaveM
     public SaveMyDomainRoleContactsValidator(IStringLocalizer<ApplicationValidationMessages> localizer, IPhoneNumberNormalizer phones)
         : base(localizer)
     {
-        var person = new ContactPersonValidator(localizer, phones);
+        var contact = new DomainRoleContactInputValidator(localizer, phones);
 
         RuleFor(x => x.DomainId).MustBePositiveId(L["DomainIdRequired"]);
-        RuleFor(x => x.Administrative).NotNull().WithMessage(L["DomainRoleContactsRequired"]).SetValidator(person);
-        RuleFor(x => x.Technical).NotNull().WithMessage(L["DomainRoleContactsRequired"]).SetValidator(person);
-        RuleFor(x => x.Financial).NotNull().WithMessage(L["DomainRoleContactsRequired"]).SetValidator(person);
+        RuleFor(x => x.Administrative).NotNull().WithMessage(L["DomainRoleContactsRequired"]).SetValidator(contact);
+        RuleFor(x => x.Technical).NotNull().WithMessage(L["DomainRoleContactsRequired"]).SetValidator(contact);
+        RuleFor(x => x.Financial).NotNull().WithMessage(L["DomainRoleContactsRequired"]).SetValidator(contact);
     }
 }

@@ -39,6 +39,40 @@ public sealed class SaveMyDomainRoleContactsTests(IntegrationTestFactory factory
             .Should().Be(("Alan", "Tester", "+37410123456", "alan@example.com"));
     }
 
+    /// <summary>
+    /// What each contact agreed to is kept per contact and answered with the date; a body that says nothing agrees to nothing, and
+    /// so withdraws an earlier consent.
+    /// </summary>
+    /// <returns>A task that completes when the test has run.</returns>
+    [Fact]
+    public async Task SaveRoleContacts_KeepsWhatEachContactAgreedToAsync()
+    {
+        var (_, owner, domainId, _) = await DomainsTestSeeds.SeedOwnerWithDomainAsync(factory, "consent-role-contacts");
+        var silent = ContactPersonTestBodies.Person("Alan");
+
+        (await owner.PutAsJsonAsync(Route(domainId), new
+        {
+            administrative = new
+            {
+                firstName = "Ada", lastName = "Tester", phone = "+37410123456", email = "ada@example.com", shareWithRegistry = true,
+            },
+            technical = new
+            {
+                firstName = "Grace", lastName = "Tester", phone = "+37410123456", email = "grace@example.com", publishInWhois = true,
+            },
+            financial = silent,
+        })).StatusCode.Should().Be(HttpStatusCode.NoContent);
+        var agreed = await owner.GetFromJsonAsync<JsonElement>(Route(domainId));
+        (await owner.PutAsJsonAsync(Route(domainId), Body("Ada", "Grace", "Alan"))).StatusCode.Should().Be(HttpStatusCode.NoContent);
+        var withdrawn = await owner.GetFromJsonAsync<JsonElement>(Route(domainId));
+
+        Consent(agreed, "administrative").Should().Be((true, true, false));
+        Consent(agreed, "technical").Should().Be((false, false, true));
+        Consent(agreed, "financial").Should().Be((false, false, false));
+        Consent(withdrawn, "administrative").Should().Be((false, false, false));
+        Consent(withdrawn, "technical").Should().Be((false, false, false));
+    }
+
     /// <summary>A second save replaces the holders, keeping one row per role.</summary>
     /// <returns>A task that completes when the test has run.</returns>
     [Fact]
@@ -198,6 +232,19 @@ public sealed class SaveMyDomainRoleContactsTests(IntegrationTestFactory factory
         using var scope = factory.Services.CreateScope();
         var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
         (await db.DomainRoleContacts.AnyAsync(c => c.DomainId == domainId)).Should().BeFalse();
+    }
+
+    /// <summary>Reads what a contact agreed to out of an answer.</summary>
+    /// <param name="contacts">The three contacts.</param>
+    /// <param name="role">The property of the role.</param>
+    /// <returns>Whether the details may be shared, whether that is dated, and whether they may be published.</returns>
+    private static (bool Shared, bool Dated, bool Published) Consent(JsonElement contacts, string role)
+    {
+        var contact = contacts.GetProperty(role);
+        return (
+            contact.GetProperty("shareWithRegistry").GetBoolean(),
+            contact.GetProperty("shareConsentAt").ValueKind != JsonValueKind.Null,
+            contact.GetProperty("publishInWhois").GetBoolean());
     }
 
     /// <summary>The route of a domain's contacts.</summary>

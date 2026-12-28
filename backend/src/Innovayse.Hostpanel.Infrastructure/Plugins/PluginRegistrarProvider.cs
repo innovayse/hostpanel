@@ -259,6 +259,7 @@ public sealed class PluginRegistrarProvider : IRegistrarProvider
         var answer = await _plugin.SetContactAsync(
             new RegistrarContactContext(_connection, ToPlugin(change.Domain), RegistrarContactMapper.ToPlugin(change.Contact))
             {
+                RoleContacts = RegistrarContactMapper.ToPlugin(change.RoleContacts),
                 ExtendedAttributes = ToPluginAttributes(change.ExtendedAttributes),
             },
             ct);

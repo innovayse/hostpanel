@@ -723,7 +723,11 @@
       "cancelChanges": "Annuler les modifications",
       "roleContacts": {
         "title": "Contacts du domaine",
-        "localNote": "Ces contacts sont conservés avec le domaine dans ce compte. Ils ne sont pas transmis au registraire.",
+        "shareNote": "Cochez ce que chaque personne a accepté. Le registraire reçoit les contacts qui peuvent être partagés la prochaine fois que vous enregistrez le titulaire dans les coordonnées.",
+        "share": "Peut être transmis au registraire et au registre",
+        "shareHint": "Sans cet accord, les données restent dans ce compte.",
+        "publish": "Peut être publié dans le WHOIS",
+        "publishHint": "La réponse de la personne est conservée avec le contact. Ce qu’affiche le WHOIS dépend du registre.",
         "administrative": "Contact administratif",
         "administrativeHint": "La personne qui prend les décisions concernant le domaine.",
         "technical": "Contact technique",

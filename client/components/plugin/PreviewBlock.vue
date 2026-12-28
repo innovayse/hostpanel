@@ -8,6 +8,7 @@
         :options="groupOptions"
         :label="$t('plugins.previewGroup')"
         size="sm"
+        class="max-sm:grow"
         testid="plugin-preview-group-row"
         @update:model-value="chooseGroup"
       />
@@ -20,12 +21,24 @@
         testid="plugin-preview-group"
         @update:model-value="chooseGroup"
       />
+      <!-- Beside the group's menu a phone has no room for the switch, whose names may be long, so there the source is a menu too. -->
+      <UiChoiceMenu
+        v-if="twoMenus"
+        :model-value="sourceId"
+        :options="sourceOptions"
+        :label="$t('plugins.previewSource')"
+        show-label
+        class="min-w-24 flex-1 sm:hidden"
+        testid="plugin-preview-source-menu"
+        @update:model-value="chooseSource"
+      />
       <UiSegmentedControl
         v-if="offered.length > 1"
         :model-value="sourceId"
         :options="sourceOptions"
         :label="$t('plugins.previewSource')"
         size="sm"
+        :class="twoMenus ? 'max-sm:hidden' : 'max-sm:grow'"
         testid="plugin-preview-source"
         @update:model-value="chooseSource"
       />
@@ -37,14 +50,14 @@
         class="max-lg:hidden"
         data-testid="plugin-preview-address"
       />
-      <!-- One group, so on a narrow bar the buttons go to the next row together. -->
-      <UiStack direction="row" gap="xs" align="center" wrap class="ml-auto">
+      <!-- One group, so on a tablet's bar the buttons go to the next row together. On a phone they stand in the bar itself: one button closes the first row and the select button takes a row of its own. -->
+      <UiStack direction="row" gap="xs" align="center" wrap class="ml-auto max-sm:contents" data-testid="plugin-preview-tools">
         <UiButton
           v-if="canSelect"
           :variant="selection?.active.value ? UiButtonVariant.Primary : UiButtonVariant.Ghost"
           size="sm"
           icon="mdi:cursor-default-click-outline"
-          :class="selection?.active.value ? 'shadow-glow-primary' : ''"
+          :class="['max-sm:order-last max-sm:w-full', selection?.active.value ? 'shadow-glow-primary' : '']"
           :aria-pressed="selection?.active.value"
           data-testid="plugin-preview-select"
           @click="toggleMode"
@@ -68,13 +81,13 @@
           testid="plugin-preview-size"
         />
         <UiButton
-          v-if="showFrame && address && !interactive"
+          v-if="canOpen && address"
           :variant="UiButtonVariant.Bare"
           :href="address"
           target="_blank"
           rel="noopener noreferrer"
           :hint="$t('plugins.previewOpen')"
-          class="size-11 shrink-0 border border-rd-line bg-rd-surface-2 text-rd-muted hover:border-rd-accent-edge hover:text-rd-text sm:size-9"
+          class="size-11 shrink-0 max-sm:ml-auto border border-rd-line bg-rd-surface-2 text-rd-muted hover:border-rd-accent-edge hover:text-rd-text sm:size-9"
           data-testid="plugin-preview-open"
         >
           <ExternalLink :size="18" :stroke-width="2" aria-hidden="true" />
@@ -83,6 +96,7 @@
           v-if="fullscreen || (showFrame && fullscreenSupported)"
           :icon="fullscreen ? Minimize2 : Maximize2"
           :label="fullscreen ? $t('rdPlugins.previewFullscreenExit') : $t('rdPlugins.previewFullscreen')"
+          :class="canOpen ? (fullscreen ? '' : 'max-sm:hidden') : 'max-sm:ml-auto'"
           testid="plugin-preview-fullscreen"
           @click="toggleFullscreen"
         />
@@ -138,7 +152,8 @@
  * over the frame as a card signed by the assistant mark, and the frame takes an accent ring while elements are selected.
  *
  * The full screen button gives the whole block the screen, bar and frame together, so the site does not load again and the
- * switches stay at hand; it is offered only where the browser can do it (an iPhone cannot, and has the open button).
+ * switches stay at hand; it is offered only where the browser can do it (an iPhone cannot, and has the open button). On a
+ * phone the bar keeps one of the two: the open button, or full screen for a page that has none.
  *
  * The frame shows only an address `pluginFrameAddress` admits against the page's `frameOrigins`, and only in a document
  * the panel's server wrote the narrow `frame-src` for this page. A CSP belongs to the document, so a router move here, from
@@ -283,6 +298,9 @@ const groupOptions = computed(() => {
 /** The frame's accessible name: the source's label, after its group's when it has one. */
 const frameTitle = computed(() => [source.value?.group?.label, source.value?.label].filter(Boolean).join(': '))
 
+/** Whether a phone gets the source as a menu beside the group's; full screen shows only this block, and a menu opens outside it. */
+const twoMenus = computed(() => groupOptions.value.length > 1 && offered.value.length > 1 && !fullscreen.value)
+
 /** The source switch's options. */
 const sourceOptions = computed(() => groupSources.value.map(candidate => ({
   value: candidate.id,
@@ -362,6 +380,9 @@ const secureAddress = computed(() => address.value?.startsWith('https:') === tru
 
 /** Whether the frame may be drawn. */
 const showFrame = computed(() => address.value !== null && documentReady.value)
+
+/** Whether the open button is offered: never for a page the reader works in, whose address may be a used sign-in link. */
+const canOpen = computed(() => showFrame.value && address.value !== null && !interactive.value)
 
 /** Whether the select button is offered. */
 const canSelect = computed(() => selectableSource.value && showFrame.value && frameReady.value && expectedRelease.value !== '')

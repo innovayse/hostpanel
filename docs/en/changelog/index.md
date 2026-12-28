@@ -12,6 +12,7 @@ What changed in each release, in short. The full list, with every fix, is in [CH
 
 - The preview of a plugin no longer shows "404" after a new version of the site.
 - In a page the client works in, the plugin's note no longer covers the page's buttons.
+- On a phone the bar above a plugin's preview stays on one row.
 
 **Upgrade notes**
 

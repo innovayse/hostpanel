@@ -19,7 +19,7 @@ Upgrade notes: no database migration and no new setting. Existing plugins work a
 
 - A plugin's preview no longer turns to 404 after a new version when its address is a link good for one use: the address is read again before the frame is drawn again (#1764).
 - The note of a page the reader works in stands above the frame and no longer covers that page's buttons (#1763).
-- On a phone and a tablet the buttons of a preview's bar stay together when they go to a second row (#1763).
+- On a phone the bar of a preview is one row in every language: the group and the source as two menus, or the switch across the free width when there are no groups, and one button, with "Select an element" on a full-width row below. On a tablet the bar's buttons stay together when they go to a second row (#1763).
 
 ## [0.19.0] - 2026-12-28
 

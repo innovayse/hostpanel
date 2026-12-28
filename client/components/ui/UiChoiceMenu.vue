@@ -12,8 +12,8 @@
         @click="toggle"
       >
         <component :is="chosen.icon" v-if="chosen?.icon" :size="18" :stroke-width="2" aria-hidden="true" />
-        <span v-if="showLabel" class="max-w-32 truncate text-sm font-semibold text-rd-text">{{ chosen?.label }}</span>
-        <ChevronDown :size="14" :stroke-width="2" :class="['transition-transform duration-200', open ? 'rotate-180' : '']" aria-hidden="true" />
+        <span v-if="showLabel" class="min-w-0 truncate text-sm font-semibold text-rd-text">{{ chosen?.label }}</span>
+        <ChevronDown :size="14" :stroke-width="2" :class="['shrink-0 transition-transform duration-200', open ? 'rotate-180' : '']" aria-hidden="true" />
       </button>
     </template>
     <button
@@ -82,8 +82,8 @@ const emit = defineEmits<{
   'update:modelValue': [value: T]
 }>()
 
-/** The trigger: as tall as the medium icon button beside it. */
-const TRIGGER_CLASSES = `inline-flex h-11 shrink-0 items-center justify-center gap-1.5 rounded-[var(--rd-r)] border border-rd-line bg-rd-surface-2 px-3 text-rd-muted transition duration-200 ease-[var(--rd-ease)] hover:border-rd-accent-edge hover:text-rd-text sm:h-9 sm:px-2.5 ${FOCUS_RING}`
+/** The trigger: as tall as the medium icon button beside it, and as wide as the menu, which a toolbar may stretch; a long name is cut. */
+const TRIGGER_CLASSES = `inline-flex h-11 w-full items-center justify-between gap-1.5 rounded-[var(--rd-r)] border border-rd-line bg-rd-surface-2 px-3 text-rd-muted transition duration-200 ease-[var(--rd-ease)] hover:border-rd-accent-edge hover:text-rd-text sm:h-9 sm:px-2.5 ${FOCUS_RING}`
 
 /** One row of the menu, without its colours. */
 const ROW_CLASSES = `flex min-h-11 w-full items-center gap-2.5 rounded-[var(--rd-r)] px-3 py-2 text-left text-sm transition-colors duration-200 sm:min-h-9 ${FOCUS_RING}`

@@ -495,6 +495,20 @@ describe('PluginPreviewBlock', () => {
       await settle()
     }
 
+    it('offers the source as a menu on a phone, where the switch has no room beside the group', async () => {
+      const wrapper = await mountGrouped(true)
+
+      expect(wrapper.get('[data-testid="plugin-preview-source"]').classes()).toContain('max-sm:hidden')
+      const menu = wrapper.get('[data-testid="plugin-preview-source-menu"]')
+      expect(menu.text()).toBe('Live')
+      await menu.trigger('click')
+      await wrapper.get('[role="menuitemradio"][data-testid="plugin-preview-source-preview"]').trigger('click')
+      await settle()
+
+      expect(wrapper.get('[data-testid="plugin-preview-frame"]').attributes('src')).toBe(`${ORIGIN}/stage`)
+      expect(wrapper.get('[data-testid="plugin-preview-source-menu"]').text()).toBe('Preview')
+    })
+
     it('switches the group and keeps the live or the preview side', async () => {
       const wrapper = await mountGrouped(true)
       expect(wrapper.get('[data-testid="plugin-preview-group"]').text()).toBe('Site')

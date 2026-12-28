@@ -9,17 +9,28 @@ import { canSignInToControlPanel, hasLiveHostingAccount, webmailUrl, websiteUrl 
 import { ServiceStatus } from '~/types/servicestatus'
 
 describe('service addresses', () => {
-  it('builds the secure webmail address with the webmail port', () => {
-    expect(webmailUrl('srv.test')).toBe('https://srv.test:2096')
-  })
-
   it('builds the secure website address without a port', () => {
     expect(websiteUrl('example.com')).toBe('https://example.com')
   })
 })
 
 /** A known server. */
-const SERVER = { name: 'srv', hostname: 'srv.test', ipAddress: null, panelPlugin: null }
+const SERVER = { name: 'srv', hostname: 'srv.test', ipAddress: null, webmailAddress: null, panelPlugin: null }
+
+describe('webmailUrl', () => {
+  const withWebmail = { ...SERVER, webmailAddress: 'https://srv.test/webmail/' }
+
+  it('is the address set on the server, while the account is live', () => {
+    expect(webmailUrl({ status: ServiceStatus.Active, server: withWebmail })).toBe('https://srv.test/webmail/')
+    expect(webmailUrl({ status: ServiceStatus.Suspended, server: withWebmail })).toBe('https://srv.test/webmail/')
+    expect(webmailUrl({ status: ServiceStatus.Terminated, server: withWebmail })).toBeUndefined()
+  })
+
+  it('is never guessed when the server has no address or is not known', () => {
+    expect(webmailUrl({ status: ServiceStatus.Active, server: SERVER })).toBeUndefined()
+    expect(webmailUrl({ status: ServiceStatus.Active, server: null })).toBeUndefined()
+  })
+})
 
 describe('hasLiveHostingAccount', () => {
   it('is true for a pending, active or suspended service', () => {

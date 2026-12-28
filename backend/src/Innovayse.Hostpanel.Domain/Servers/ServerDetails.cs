@@ -23,8 +23,9 @@ namespace Innovayse.Hostpanel.Domain.Servers;
 /// <param name="ApiHost">
 /// Address the control panel's API is dialled at when it is not reachable at <paramref name="Hostname"/>,
 /// such as a panel whose API port only answers on a private or VPN address. Null or blank keeps the
-/// hostname. <paramref name="Hostname"/> still builds the client-facing panel and webmail URLs.
+/// hostname. <paramref name="Hostname"/> still builds the client-facing panel URL.
 /// </param>
+/// <param name="WebmailAddress">Address clients open the webmail of the server's accounts at; null or blank offers no webmail link.</param>
 public record ServerDetails(
     string Name,
     string Hostname,
@@ -42,4 +43,5 @@ public record ServerDetails(
     string? ServerStatusAddress,
     ServerNameServers NameServers,
     bool AcceptsSelfSignedCertificate,
-    string? ApiHost = null);
+    string? ApiHost = null,
+    string? WebmailAddress = null);

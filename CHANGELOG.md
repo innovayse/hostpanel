@@ -7,9 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
-## [0.17.1] - 2026-12-28
+## [0.18.0] - 2026-12-28
 
-Upgrade notes: no database migration and no new setting.
+Upgrade notes: one database migration, applied by the API on startup. `AddServerWebmailAddress` adds an empty column to the servers. Fill in the new **Webmail address** on every server whose clients use webmail (**Servers**, edit the server, **General**): until it is set, clients are not shown "Open webmail" for that server. On cPanel it is usually `https://<server>:2096`, the address the link used before.
+
+### Changed
+
+- "Open webmail" in the client area opens the webmail address set on the server and is shown only when there is one. It used to point at port 2096 of the server, whatever control panel ran there (#1688). The address must start with `https://` and carry no credentials. The admin API takes and answers it as `hosting.webmailAddress`, and the service responses answer `server.webmailAddress`.
 
 ### Fixed
 

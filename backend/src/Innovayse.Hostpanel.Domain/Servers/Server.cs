@@ -19,7 +19,7 @@ public sealed class Server : BaseEntity, IAggregateRoot
     /// Gets the address the control panel's API is dialled at when it does not answer at
     /// <see cref="Hostname"/>, such as a panel whose API port is only reachable on a private or VPN
     /// address. Null or blank keeps the hostname. This never affects the
-    /// client-facing panel and webmail URLs, which are always built from <see cref="Hostname"/>.
+    /// client-facing panel URL, which is always built from <see cref="Hostname"/>.
     /// </summary>
     public string? ApiHost { get; private set; }
 
@@ -79,6 +79,12 @@ public sealed class Server : BaseEntity, IAggregateRoot
 
     /// <summary>Gets the URL to this server's status page folder.</summary>
     public string? ServerStatusAddress { get; private set; }
+
+    /// <summary>
+    /// Gets the address clients open the webmail of this server's accounts at, or null when none is offered. Every panel serves
+    /// webmail somewhere else, so the host never guesses it: the link is shown only when the operator set this.
+    /// </summary>
+    public string? WebmailAddress { get; private set; }
 
     // --- Nameservers ---
 
@@ -292,6 +298,7 @@ public sealed class Server : BaseEntity, IAggregateRoot
         MonthlyCost = d.MonthlyCost;
         Datacenter = d.Datacenter;
         ServerStatusAddress = d.ServerStatusAddress;
+        WebmailAddress = string.IsNullOrWhiteSpace(d.WebmailAddress) ? null : d.WebmailAddress.Trim();
         Ns1Hostname = d.NameServers.Ns1Hostname;
         Ns1Ip = d.NameServers.Ns1Ip;
         Ns2Hostname = d.NameServers.Ns2Hostname;

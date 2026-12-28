@@ -1132,6 +1132,9 @@
   <data name="ServerHostnameTooLong" xml:space="preserve">
     <value>Keep the hostname within {0} characters.</value>
   </data>
+  <data name="ServerWebmailAddressInvalid" xml:space="preserve">
+    <value>Enter a webmail address that starts with https://, without a username or password, up to {0} characters.</value>
+  </data>
   <data name="ServerApiHostInvalid" xml:space="preserve">
     <value>Enter a host name or an IP address, without a scheme, path, port or spaces.</value>
   </data>

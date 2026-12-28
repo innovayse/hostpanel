@@ -22,7 +22,7 @@ export const serverDto = (overrides: Partial<ServerDto> = {}): ServerDto => ({
   module: 'Linux',
   username: 'root',
   limits: { maxAccounts: 100, isDefault: true, isDisabled: false },
-  hosting: { datacenter: null, serverStatusAddress: null, monthlyCost: 20 },
+  hosting: { datacenter: null, serverStatusAddress: null, webmailAddress: null, monthlyCost: 20 },
   nameServers: {
     ns1Hostname: null,
     ns1Ip: null,

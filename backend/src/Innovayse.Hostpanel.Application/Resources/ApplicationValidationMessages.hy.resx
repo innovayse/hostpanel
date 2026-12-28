@@ -1063,6 +1063,9 @@
   <data name="ServerHostnameTooLong" xml:space="preserve">
     <value>Հոսթի անունը չպետք է գերազանցի {0} նիշը։</value>
   </data>
+  <data name="ServerWebmailAddressInvalid" xml:space="preserve">
+    <value>Նշեք վեբ-փոստի հասցե, որը սկսվում է https://-ով, առանց օգտանվան և գաղտնաբառի, առավելագույնը {0} նիշ։</value>
+  </data>
   <data name="ServerApiHostInvalid" xml:space="preserve">
     <value>Նշեք հոսթի անուն կամ IP հասցե՝ առանց սխեմայի, ուղու, պորտի և բացատների։</value>
   </data>

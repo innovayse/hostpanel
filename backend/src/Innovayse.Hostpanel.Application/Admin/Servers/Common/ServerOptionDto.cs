@@ -1,7 +1,7 @@
 namespace Innovayse.Hostpanel.Application.Admin.Servers.Common;
 
 /// <summary>
-/// What a screen that picks or summarises a server needs to know about it: the brief (name and where it answers), whether it
+/// What a screen that picks or summarises a server needs to know about it: its name and where it answers, whether it
 /// is up and how full it is. No credential, name server or hosting detail travels with it, so the whole set is cheap to send.
 /// </summary>
 /// <param name="Id">The server's id.</param>
@@ -22,4 +22,4 @@ public sealed record ServerOptionDto(
     bool? IsOnline,
     DateTimeOffset? LastTestedAt,
     int? AccountsCount,
-    ServerLimitsDto Limits) : ServerBriefDto(Id, Name, Hostname, IpAddress, Module);
+    ServerLimitsDto Limits);

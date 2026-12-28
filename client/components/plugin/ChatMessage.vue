@@ -13,15 +13,12 @@
   <UiStack v-else :gap="UiGap.Sm" class="plugin-msg min-w-0" data-testid="plugin-chat-reply">
     <!-- The signature stands over the reply, not beside it, so the reply has the whole width of a narrow pane. -->
     <UiStack :direction="UiDirection.Row" :gap="UiGap.Sm" :align="UiCrossAlign.Center" class="min-w-0">
-      <!-- While the reply is written the mark breathes with a soft halo, so the reader sees the assistant at work. -->
-      <UiBlock as="span" class="relative shrink-0">
-        <UiBlock v-if="writing" as="span" class="plugin-mark-halo absolute inset-0 rounded-lg bg-rd-accent/40" aria-hidden="true" />
-        <UiAssistantMark :label="assistantLabel" class="relative" />
-      </UiBlock>
+      <!-- While the reply is written the mark breathes, so the reader sees the assistant at work. -->
+      <UiAssistantMark :label="assistantLabel" :icon="pluginIcon" :class="writing ? 'plugin-mark-breathing' : ''" />
       <UiText v-if="assistantLabel" :as="UiTextTag.Span" :size="UiTextSize.Sm" :weight="UiTextWeight.Medium" class="truncate" data-testid="plugin-chat-assistant-label">{{ assistantLabel }}</UiText>
     </UiStack>
     <UiStack :gap="UiGap.Xs" class="min-w-0">
-      <UiMessageBubble v-if="hasBody">
+      <UiMessageBubble v-if="hasBody || progress">
         <UiStack v-if="message.text !== '' || message.links.length" :gap="UiGap.Xs" class="text-rd-text" :data-testid="`plugin-chat-${message.role}`">
           <UiMarkdownText
             v-if="message.text !== ''"
@@ -35,10 +32,7 @@
             <UiLink v-else :to="link.href" :tone="UiLinkTone.Primary" class="block" testid="plugin-chat-link">{{ link.text }}</UiLink>
           </template>
         </UiStack>
-        <UiStack v-if="writing && message.status" :direction="UiDirection.Row" :gap="UiGap.Xs" :align="UiCrossAlign.Center" class="w-fit max-w-full rounded-xl border border-rd-accent/30 bg-rd-accent/5 px-2.5 py-1.5" role="status">
-          <LoaderCircle :size="14" class="shrink-0 animate-spin text-rd-accent motion-reduce:animate-none" aria-hidden="true" />
-          <UiText :as="UiTextTag.Span" :size="UiTextSize.Xs" class="plugin-status-text min-w-0 font-medium" data-testid="plugin-chat-status">{{ message.status }}</UiText>
-        </UiStack>
+        <PluginChatProgress v-if="progress" :text="progress" :since="startedAt" />
         <PluginChatSteps v-if="message.steps.length" :steps="message.steps" />
         <UiAlert v-for="issue in message.issues" :key="issue.key" :variant="UiAlertVariant.Error" data-testid="plugin-chat-issue">{{ issue.text }}</UiAlert>
         <PluginChatResultCard
@@ -49,9 +43,6 @@
           :disabled="disabled"
           @resend="emit('resend')"
         />
-      </UiMessageBubble>
-      <UiMessageBubble v-else-if="waiting">
-        <UiTypingDots :label="$t('plugins.chatWriting')" />
       </UiMessageBubble>
       <UiStack v-if="!writing && (message.text !== '' || message.sentAt)" :direction="UiDirection.Row" :gap="UiGap.Xs" :align="UiCrossAlign.Center" class="plugin-msg-meta">
         <UiCopyButton
@@ -72,15 +63,16 @@
  * PluginChatMessage: one message of a plugin chat. The reader's own message is an accent bubble on the right; the plugin's
  * reply stands under the assistant mark and its optional name with no frame of its own, over the whole width of the chat up
  * to about 75 characters, with a copy button under it. Both rise into place as they appear. While a reply is written the
- * assistant mark breathes with a soft halo and the plugin's `status` is a pill whose words shimmer. Every motion stands still for readers
- * who ask for reduced motion.
+ * assistant mark breathes and a line says what the assistant does now with the time since the reply began (`PluginChatProgress`).
+ * Every motion stands still for readers who ask for reduced motion. The mark is the plugin's own icon when it ships one.
  *
  * A reply is read as the small Markdown subset of `UiMarkdownText` (code blocks carry their own copy button) and ends in a
- * blinking caret while it is written. Before its first words it shows the typing dots; what the plugin says it is doing
- * (`status`) shows inside it with a spinner. Steps, issues and result cards follow the text. The time shows for
+ * blinking caret while it is written. Before its first words the line says the assistant is thinking; once
+ * the plugin says what it is doing (`status`), the line says that. Steps, issues and result cards follow the text. The time shows for
  * a message this session wrote, never for one read from the history.
  */
-import { LoaderCircle, MousePointer2 } from 'lucide-vue-next'
+import { MousePointer2 } from 'lucide-vue-next'
+import { usePluginIcon } from '~/composables/usePluginView'
 import type { PluginChatMessage } from '~/types/pluginchatmessage'
 import { PluginChatRole } from '~/types/pluginchatrole'
 import { formatTime } from '~/utils/formatDate'
@@ -111,21 +103,33 @@ const emit = defineEmits<{
   resend: []
 }>()
 
+/** Translates the line shown before the first words. */
+const { t } = useI18n()
+
+/** The address of the plugin's own icon; undefined when it ships none. */
+const pluginIcon = usePluginIcon()
+
+/** When the message appeared, which for a reply being written is when it began. */
+const startedAt = Date.now()
+
 /** The time the message was written, for the reader. */
 const time = computed(() => formatTime(props.message.sentAt))
 
 /** The same moment for the `datetime` attribute. */
 const isoTime = computed(() => (props.message.sentAt ? new Date(props.message.sentAt).toISOString() : undefined))
 
-/** Whether the reply has anything to show inside its bubble: text, a link, a status, steps, issues or cards. */
+/** Whether the reply has anything of its own to show inside its bubble: text, a link, steps, issues or cards. */
 const hasBody = computed(() =>
-  props.message.text !== '' || props.message.links.length > 0 || (props.writing && props.message.status !== '')
+  props.message.text !== '' || props.message.links.length > 0
   || props.message.steps.length > 0 || props.message.results.length > 0 || props.message.issues.length > 0)
 
-/** Whether the reply has shown nothing yet while it is written: the typing dots stand in. */
-const waiting = computed(() =>
-  props.writing && props.message.text === '' && props.message.status === '' && props.message.links.length === 0
-  && props.message.steps.length === 0 && props.message.results.length === 0 && props.message.issues.length === 0)
+/** What the assistant does now, while the reply is written: the plugin's status, else that it thinks until the reply shows something; empty when there is nothing to say. */
+const progress = computed(() => {
+  if (!props.writing) {
+    return ''
+  }
+  return props.message.status || (hasBody.value ? '' : t('plugins.chatThinking'))
+})
 </script>
 
 <style scoped>
@@ -142,17 +146,8 @@ const waiting = computed(() =>
   animation: plugin-msg-fade 0.4s var(--ease-out) both;
 }
 
-.plugin-mark-halo {
-  animation: plugin-mark-halo 1.6s var(--ease-out) infinite;
-}
-
-.plugin-status-text {
-  background: linear-gradient(90deg, var(--rd-muted) 0%, var(--rd-text) 50%, var(--rd-muted) 100%);
-  background-size: 200% 100%;
-  background-clip: text;
-  -webkit-background-clip: text;
-  color: transparent;
-  animation: plugin-status-shimmer 2s linear infinite;
+.plugin-mark-breathing {
+  animation: plugin-mark-breathe 1.4s ease-in-out infinite;
 }
 
 @keyframes plugin-msg-in {
@@ -177,43 +172,26 @@ const waiting = computed(() =>
   }
 }
 
-@keyframes plugin-mark-halo {
-  0% {
-    opacity: 0.6;
-    transform: scale(1);
-  }
-
+@keyframes plugin-mark-breathe {
+  0%,
   100% {
-    opacity: 0;
-    transform: scale(1.6);
-  }
-}
-
-@keyframes plugin-status-shimmer {
-  from {
-    background-position: 100% 0;
+    opacity: 1;
+    transform: scale(1);
+    filter: drop-shadow(0 0 0 transparent);
   }
 
-  to {
-    background-position: -100% 0;
+  50% {
+    opacity: 0.6;
+    transform: scale(0.88);
+    filter: drop-shadow(0 0 6px var(--rd-accent));
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
   .plugin-msg,
   .plugin-msg-meta,
-  .plugin-mark-halo,
-  .plugin-status-text {
+  .plugin-mark-breathing {
     animation: none;
-  }
-
-  .plugin-mark-halo {
-    opacity: 0;
-  }
-
-  .plugin-status-text {
-    color: var(--rd-muted);
-    background: none;
   }
 }
 </style>

@@ -2,6 +2,17 @@
 
 What changed in each release, in short. The full list, with every fix, is in [CHANGELOG.md](https://github.com/innovayse/hostpanel/blob/main/CHANGELOG.md) and the [GitHub releases](https://github.com/innovayse/hostpanel/releases).
 
+## 0.18.2 (2026-12-28) {#v0-18-2}
+
+**Changed**
+
+- The chat of a plugin in the client area shows the plugin's own icon beside each reply, on the first screen of an empty chat and on the note over the preview.
+- While a reply is on its way the chat says what the assistant is doing and for how long, instead of three moving dots.
+
+**Upgrade notes**
+
+- No database migration and no new setting.
+
 ## 0.18.1 (2026-12-28) {#v0-18-1}
 
 **Fixed**

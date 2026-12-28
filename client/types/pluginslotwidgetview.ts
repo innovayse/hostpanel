@@ -17,6 +17,8 @@ export interface PluginSlotWidgetView {
   title: string | null
   /** The web origins the widget's links may open (the manifest's `externalOrigins` plus the https origins of the reader's own bound services); empty allows host-relative links only. */
   externalOrigins: string[]
+  /** The plugin's version when it ships an icon, which goes into the icon's address; null when it ships none. */
+  iconVersion: string | null
   /** The view document, its labels resolved by the host. */
   view: PluginView
 }

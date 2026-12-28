@@ -7,6 +7,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.18.2] - 2026-12-28
+
+Upgrade notes: no database migration and no new setting.
+
+### Changed
+
+- The chat of a plugin in the client area is signed with the icon the plugin ships: beside each reply, on the first screen of an empty chat and on the note over the preview. A plugin without an icon keeps the generic mark. The page and slot widget answers carry `iconVersion`, the version that goes into the icon's address, or null without an icon.
+- While a reply is on its way the chat says what the assistant is doing, "Thinking…" until the plugin says more, with the time since the reply began. It replaces the three moving dots and the spinner.
+
 ## [0.18.1] - 2026-12-28
 
 Upgrade notes: no database migration and no new setting. Only the client portal changed.

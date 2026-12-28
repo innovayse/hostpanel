@@ -47,7 +47,7 @@
     "chatCopyCode": "Code kopieren",
     "openUrlBlocked": "Der Browser hat den neuen Tab blockiert. Erlauben Sie Pop-ups für diese Seite und versuchen Sie es erneut.",
     "openUrlRefused": "Das Plugin hat eine Adresse zurückgegeben, die nicht geöffnet werden kann.",
-    "chatWriting": "Antwort wird geschrieben",
+    "chatThinking": "Denkt nach…",
     "previewAddress": "Seitenadresse",
     "previewSelect": "Element auswählen"
   }

@@ -24,7 +24,7 @@
           <!-- While the history is read, ghost bubbles stand where the conversation will be. -->
           <UiStack v-if="!loaded && messages.length === 0" :gap="UiGap.Md" class="px-1 py-3" aria-hidden="true" data-testid="plugin-chat-loading">
             <UiBlock v-for="ghost in GHOSTS" :key="ghost.key" :class="['flex gap-2.5', ghost.own ? 'flex-row-reverse' : '']">
-              <UiSkeleton v-if="!ghost.own" shape="block" class="size-6 shrink-0 rounded-lg" />
+              <UiSkeleton v-if="!ghost.own" shape="block" class="size-7 shrink-0 rounded-lg" />
               <UiSkeleton shape="block" :class="['h-12 rounded-card', ghost.width]" />
             </UiBlock>
           </UiStack>

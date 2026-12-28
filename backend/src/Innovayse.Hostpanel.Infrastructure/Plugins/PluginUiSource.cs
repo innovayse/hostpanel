@@ -46,7 +46,7 @@ public sealed class PluginUiSource : IPluginUiSource
         return Serving()
             .Where(plugin => available.Contains(plugin.Manifest.Id))
             .OrderBy(plugin => plugin.Manifest.Id, StringComparer.Ordinal)
-            .Select(plugin => new PluginUiPackage(plugin.Manifest, plugin.Views))
+            .Select(plugin => new PluginUiPackage(plugin.Manifest, plugin.Views, plugin.Icon is not null))
             .ToList();
     }
 
@@ -63,7 +63,7 @@ public sealed class PluginUiSource : IPluginUiSource
 
         var plugin = _registry.Find(pluginId);
         return plugin is not null && plugin.Manifest.ServesEndpoints()
-            ? new PluginUiPackage(plugin.Manifest, plugin.Views)
+            ? new PluginUiPackage(plugin.Manifest, plugin.Views, plugin.Icon is not null)
             : null;
     }
 

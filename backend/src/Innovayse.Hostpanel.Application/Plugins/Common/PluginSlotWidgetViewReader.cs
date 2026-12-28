@@ -69,6 +69,7 @@ public sealed class PluginSlotWidgetViewReader
             widget.Id,
             widget.Title,
             document,
-            PluginFrameOriginResolver.LinkOrigins(package.Manifest, frameOrigins));
+            PluginFrameOriginResolver.LinkOrigins(package.Manifest, frameOrigins),
+            package.IconVersion);
     }
 }

@@ -1,6 +1,7 @@
 using System.Text.Json;
 using Hostpanel.Sdk.Plugins.Enums;
 using Hostpanel.Sdk.Plugins.Manifest;
+using Innovayse.Hostpanel.Application.Admin.Plugins.Common;
 using Innovayse.Hostpanel.Application.Plugins.Common;
 using Innovayse.Hostpanel.Domain.Clients.Enums;
 using Innovayse.Hostpanel.Infrastructure.Persistence;
@@ -309,7 +310,7 @@ public sealed class PluginUiFixture : IAsyncLifetime
                 [$"views/{AdminPage}.json"] = RichView("admin"),
             },
             externalOrigins: [ExternalOrigin],
-            frameSubdomains: [FrameSubdomain]);
+            frameSubdomains: [FrameSubdomain]) with { Icon = new PluginIconDto("image/png", [1, 2, 3], "\"icon\"") };
     }
 
     /// <summary>The second plugin: one client page and two menus, one of which ties on order with the primary plugin's home menu.</summary>

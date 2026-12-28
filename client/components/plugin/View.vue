@@ -16,7 +16,7 @@
  * server checks the caller again on every call, so nothing here decides who may call what.
  */
 import { providePluginSelection } from '~/composables/usePluginSelection'
-import { providePluginEmbedded, providePluginView } from '~/composables/usePluginView'
+import { providePluginEmbedded, providePluginIcon, providePluginView } from '~/composables/usePluginView'
 import { clientPluginPagePath } from '~/constants/clientRoutes'
 import type { PluginPageLink } from '~/types/pluginblock'
 import { usePluginsStore } from '~/stores/plugins'
@@ -35,6 +35,8 @@ interface Props {
   externalOrigins?: string[]
   /** The exact origins a preview block may frame, from the page's answer; a slot has none. */
   frameOrigins?: string[]
+  /** The plugin's version when it ships an icon, null when it ships none. */
+  iconVersion?: string | null
   /** Whether the view sits inside a host page (a slot widget) instead of being a plugin page of its own; its header is then compact. */
   embedded?: boolean
   /** Whether the view fills a workspace page, whose bars and panes stand close together. */
@@ -47,6 +49,7 @@ interface Props {
 const props = withDefaults(defineProps<Props>(), {
   externalOrigins: () => [],
   frameOrigins: () => [],
+  iconVersion: null,
   embedded: false,
   workspace: false,
   track: undefined,
@@ -130,6 +133,8 @@ const open = (link: PluginPageLink, row: unknown): void => {
 providePluginSelection(props.pluginId, props.values)
 
 providePluginEmbedded(props.embedded)
+
+providePluginIcon(props.iconVersion ? store.iconUrl(props.pluginId, props.iconVersion) : undefined)
 
 providePluginView({
   pluginId: props.pluginId,

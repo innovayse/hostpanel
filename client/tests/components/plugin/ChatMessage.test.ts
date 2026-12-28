@@ -1,7 +1,7 @@
 /**
  * Tests for PluginChatMessage: the reader's message as a bubble with its time, the reply as plain text under an avatar
- * and an optional name, the Markdown and caret while it is written, the typing dots before its first words, the status
- * with a spinner, the copy button once it is finished, and the time only for a message of this session.
+ * and an optional name, the Markdown and caret while it is written, that the assistant thinks before its first words, the status
+ * with the time, the copy button once it is finished, and the time only for a message of this session.
  *
  * @module tests/components/plugin/ChatMessage.test
  */
@@ -59,22 +59,21 @@ describe('PluginChatMessage', () => {
     expect(mountMessage({ text: 'Hi' }).find('[data-testid="plugin-chat-assistant-label"]').exists()).toBe(false)
   })
 
-  it('shows the typing dots while a reply has shown nothing, then the text with a caret', async () => {
+  it('shows that the assistant thinks while a reply has shown nothing, then the text with a caret', async () => {
     const wrapper = mountMessage({}, { writing: true })
-    expect(wrapper.find('[data-testid="ui-typing-dots"]').exists()).toBe(true)
+    expect(wrapper.get('[data-testid="plugin-chat-status"]').text()).toBe('plugins.chatThinking')
 
     await wrapper.setProps({ message: message({ text: 'Working' }) })
 
-    expect(wrapper.find('[data-testid="ui-typing-dots"]').exists()).toBe(false)
+    expect(wrapper.find('[data-testid="plugin-chat-status"]').exists()).toBe(false)
     expect(wrapper.find('[data-testid="plugin-chat-assistant"] span.animate-pulse').exists()).toBe(true)
   })
 
-  it('shows the status with a spinner only while the reply is written', async () => {
+  it('shows the status with the time only while the reply is written', async () => {
     const wrapper = mountMessage({ status: 'Building pages…' }, { writing: true })
 
     expect(wrapper.get('[data-testid="plugin-chat-status"]').text()).toBe('Building pages…')
-    expect(wrapper.find('.animate-spin').exists()).toBe(true)
-    expect(wrapper.find('[data-testid="ui-typing-dots"]').exists()).toBe(false)
+    expect(wrapper.get('[data-testid="plugin-chat-elapsed"]').text()).toBe('0:00')
 
     await wrapper.setProps({ writing: false })
     expect(wrapper.find('[data-testid="plugin-chat-status"]').exists()).toBe(false)

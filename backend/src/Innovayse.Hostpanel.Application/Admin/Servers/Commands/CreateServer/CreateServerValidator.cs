@@ -47,6 +47,10 @@ public sealed class CreateServerValidator : LocalizedValidator<CreateServerComma
         RuleFor(x => x.Credentials.AccessHash).MaximumLength(ProtectedValueLimits.ServerAccessHash)
             .WithMessage(L["ServerCredentialTooLong", ProtectedValueLimits.ServerAccessHash]);
 
+        // Optional: blank means clients are offered no webmail link.
+        RuleFor(x => x.Hosting.WebmailAddress).Must(ServerWebmailAddressRules.IsWellFormed)
+            .WithMessage(L["ServerWebmailAddressInvalid", ServerWebmailAddressRules.MaxLength]);
+
         RuleFor(x => x.Hosting.MonthlyCost).GreaterThanOrEqualTo(0).WithMessage(L["ServerMonthlyCostInvalid"]);
 
         RuleFor(x => x.Limits.MaxAccounts).GreaterThan(0).When(x => x.Limits.MaxAccounts.HasValue)

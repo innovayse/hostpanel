@@ -80,7 +80,8 @@ public sealed class GetServiceHandler
             order = reference.IsSuccess ? reference.Value : null;
         }
 
-        var assignedServer = server is null ? null : new ServiceServerDto(server.Name, server.Hostname, server.IpAddress, _panelPlugins.Find(server.Module));
+        var assignedServer = server is null ? null : new ServiceServerDto(
+            server.Name, server.Hostname, server.IpAddress, _panelPlugins.Find(server.Module), server.WebmailAddress);
 
         var dto = new ServiceDetailDto(
             svc.Id,

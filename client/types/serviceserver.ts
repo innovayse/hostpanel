@@ -16,4 +16,6 @@ export interface ServiceServer {
   ipAddress: string | null
   /** The panel plugin that serves the server's module; null when none does (a module the host provisions itself). */
   panelPlugin: ServicePanelPlugin | null
+  /** Secure address the server's webmail is opened at; null when the operator set none. */
+  webmailAddress: string | null
 }

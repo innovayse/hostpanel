@@ -67,11 +67,14 @@ describe('ServiceSidebar', () => {
     expect(wrapper.find('[data-testid="service-nav-setup"]').exists()).toBe(false)
   })
 
-  it('offers the quick links only with a known server', () => {
+  it('offers the webmail link only when the server has an address for it', () => {
     const known = mountSidebar()
+    const without = mountSidebar({ service: service({ server: { ...service().server!, webmailAddress: null } }) })
     const unknown = mountSidebar({ service: service({ server: null }) })
 
-    expect(known.find('[data-testid="service-link-webmail"]').attributes('href')).toBe('https://srv1.example.net:2096')
+    expect(known.find('[data-testid="service-link-webmail"]').attributes('href')).toBe('https://srv1.example.net/webmail/')
+    expect(without.find('[data-testid="service-link-webmail"]').exists()).toBe(false)
+    expect(unknown.find('[data-testid="service-link-webmail"]').exists()).toBe(false)
     expect(unknown.find('[data-testid="service-link-panel"]').exists()).toBe(false)
   })
 
@@ -121,7 +124,7 @@ describe('ServiceSidebar', () => {
 describe('ServiceSidebar panel icon', () => {
   it('shows the icon of the plugin that serves the server, named after the plugin', async () => {
     await grantPermissions(Permission.AllowSingleSignOn)
-    const served = { name: 'srv', hostname: 'srv.test', ipAddress: null, panelPlugin: { id: 'acme-panel', name: 'Acme Panel', iconVersion: '1.2.0' } }
+    const served = { name: 'srv', hostname: 'srv.test', ipAddress: null, webmailAddress: null, panelPlugin: { id: 'acme-panel', name: 'Acme Panel', iconVersion: '1.2.0' } }
     const wrapper = mountSidebar({ service: service({ server: served }) })
 
     const icon = wrapper.get('[data-testid="service-link-panel"] [data-testid="service-panel-plugin-icon"]')

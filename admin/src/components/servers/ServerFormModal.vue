@@ -107,6 +107,8 @@ interface ServerFormState {
   maxAccounts: number | null
   /** Status page URL. */
   serverStatusAddress: string
+  /** Address clients open the webmail at; blank offers no webmail link. */
+  webmailAddress: string
   /** Whether this server is disabled. */
   isDisabled: boolean
   /** Whether this is the default server for the module. */
@@ -184,6 +186,7 @@ const initialForm = (s: ServerDto | null, options: readonly ServerModuleOptionDt
   datacenter: s?.hosting.datacenter ?? '',
   maxAccounts: s?.limits.maxAccounts ?? null,
   serverStatusAddress: s?.hosting.serverStatusAddress ?? '',
+  webmailAddress: s?.hosting.webmailAddress ?? '',
   isDisabled: s?.limits.isDisabled ?? false,
   isDefault: s?.limits.isDefault ?? false,
   module: s?.module ?? options[0]?.id ?? '',
@@ -285,6 +288,7 @@ const handleSubmit = (): void => {
     hosting: {
       datacenter: orNull(form.datacenter),
       serverStatusAddress: orNull(form.serverStatusAddress),
+      webmailAddress: orNull(form.webmailAddress),
       monthlyCost: form.monthlyCost,
     },
     nameServers: {
@@ -458,6 +462,24 @@ const handleSubmit = (): void => {
                 :aria-describedby="describedby"
                 :placeholder="t('servers.serverForm.statusPlaceholder')"
                 data-testid="server-form-status-address"
+              />
+            </template>
+          </UiField>
+
+          <UiField
+            :label="t('servers.serverForm.webmailAddress')"
+            :hint="t('servers.serverForm.webmailAddressHint')"
+            :error="props.fieldErrors['hosting.webmailAddress']"
+          >
+            <template #default="{ id, invalid, describedby }">
+              <UiInput
+                :id="id"
+                v-model="form.webmailAddress"
+                :type="UiInputType.Text"
+                :invalid="invalid"
+                :aria-describedby="describedby"
+                :placeholder="t('servers.serverForm.webmailPlaceholder')"
+                data-testid="server-form-webmail-address"
               />
             </template>
           </UiField>

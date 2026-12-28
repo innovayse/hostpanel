@@ -94,7 +94,7 @@ import type { ClientService } from '~/types/clientservice'
 import { ServiceStatus } from '~/types/servicestatus'
 import type { PluginServiceTab } from '~/types/pluginservicetab'
 import { ServiceTab } from '~/types/servicetab'
-import { canSignInToControlPanel, hasLiveHostingAccount, webmailUrl as buildWebmailUrl } from '~/utils/controlPanel'
+import { canSignInToControlPanel, hasLiveHostingAccount, webmailUrl as webmailUrlOf } from '~/utils/controlPanel'
 import { serviceAwaitsSetup } from '~/utils/serviceSetup'
 
 /** One tab of the row. */
@@ -168,8 +168,8 @@ const canSignIn = computed(() => Boolean(props.service.server) && liveAccount.va
 /** Whether the person may change the service's control-panel password, on a service whose account is still there. */
 const canChangePassword = computed(() => liveAccount.value && store.mayDo(Permission.ViewModifyPasswords))
 
-/** Address of the service's webmail, on its own server; undefined without a server or a live account (the chip is hidden then). */
-const webmailUrl = computed(() => (props.service.server && liveAccount.value ? buildWebmailUrl(props.service.server.hostname) : undefined))
+/** Address of the service's webmail; undefined when the server has none or the account is gone (the chip is hidden then). */
+const webmailUrl = computed(() => webmailUrlOf(props.service))
 
 /** Whether any action chip shows. */
 const hasLinks = computed(() => canSignIn.value || Boolean(webmailUrl.value) || canTicket.value || canSetUp.value)

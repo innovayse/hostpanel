@@ -112,7 +112,7 @@ public sealed class GetMyServicesHandler
                 ServiceServerDto? server = null;
                 if (svc.ServerId.HasValue && servers.TryGetValue(svc.ServerId.Value, out var srv))
                 {
-                    server = new ServiceServerDto(srv.Name, srv.Hostname, srv.IpAddress, _panelPlugins.Find(srv.Module));
+                    server = new ServiceServerDto(srv.Name, srv.Hostname, srv.IpAddress, _panelPlugins.Find(srv.Module), srv.WebmailAddress);
                 }
 
                 ServiceUsageDto? serviceUsage = null;

@@ -36,7 +36,7 @@ let stub: StubServer
 let table: StubRouteTable
 
 /** A provisioned active service on a known host. */
-const ACTIVE = makeClientService({ id: 1, productName: 'Starter', domain: 'a.test', username: 'ada', server: { name: 'srv', hostname: 'srv.test', ipAddress: null, panelPlugin: null } })
+const ACTIVE = makeClientService({ id: 1, productName: 'Starter', domain: 'a.test', username: 'ada', server: { name: 'srv', hostname: 'srv.test', ipAddress: null, webmailAddress: null, panelPlugin: null } })
 
 /** A paid service that is not provisioned yet. */
 const PENDING = makeClientService({ id: 2, productName: 'Pro', domain: null, username: null, status: ServiceStatus.Pending, server: null })
@@ -107,7 +107,7 @@ describe('ClientDashboardServicesCard', () => {
 
   it('offers the control panel only for an active service on a known host', async () => {
     const wrapper = mountClient(ServicesCard)
-    useClientStore().services = [ACTIVE, { ...PENDING, id: 3, username: 'x', status: ServiceStatus.Suspended, server: { name: 'srv', hostname: 'srv.test', ipAddress: null, panelPlugin: null } }]
+    useClientStore().services = [ACTIVE, { ...PENDING, id: 3, username: 'x', status: ServiceStatus.Suspended, server: { name: 'srv', hostname: 'srv.test', ipAddress: null, webmailAddress: null, panelPlugin: null } }]
     await nextTick()
 
     expect(wrapper.find('[data-testid="dashboard-service-panel-1"]').exists()).toBe(true)
@@ -157,7 +157,7 @@ describe('ClientDashboardServicesCard', () => {
   })
 
   it('draws the icon of the plugin that serves the server on the panel shortcut, named after the plugin', async () => {
-    const served = { ...ACTIVE, server: { name: 'srv', hostname: 'srv.test', ipAddress: null, panelPlugin: { id: 'acme-panel', name: 'Acme Panel', iconVersion: '1.2.0' } } }
+    const served = { ...ACTIVE, server: { name: 'srv', hostname: 'srv.test', ipAddress: null, webmailAddress: null, panelPlugin: { id: 'acme-panel', name: 'Acme Panel', iconVersion: '1.2.0' } } }
     const wrapper = mountClient(ServicesCard)
     useClientStore().services = [served]
     await nextTick()

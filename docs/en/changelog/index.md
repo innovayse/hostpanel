@@ -2,7 +2,11 @@
 
 What changed in each release, in short. The full list, with every fix, is in [CHANGELOG.md](https://github.com/innovayse/hostpanel/blob/main/CHANGELOG.md) and the [GitHub releases](https://github.com/innovayse/hostpanel/releases).
 
-## 0.17.1 (2026-12-28) {#v0-17-1}
+## 0.18.0 (2026-12-28) {#v0-18-0}
+
+**Changed**
+
+- "Open webmail" opens the address you set for the server. It used to point at one fixed port, which only one control panel uses.
 
 **Fixed**
 
@@ -11,7 +15,8 @@ What changed in each release, in short. The full list, with every fix, is in [CH
 
 **Upgrade notes**
 
-- No database migration and no new setting.
+- One database migration, applied by the API on startup.
+- Fill in **Webmail address** on each server whose clients use webmail (Servers, edit the server, General). Until then "Open webmail" is not shown for it. On cPanel the address is usually `https://<server>:2096`.
 
 ## 0.17.0 (2026-12-28) {#v0-17-0}
 

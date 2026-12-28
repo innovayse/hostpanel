@@ -63,7 +63,8 @@ public sealed class CreateServerHandler
             module, cmd.Username, cmd.Credentials, cmd.Endpoint.UseSSL,
             cmd.Limits.MaxAccounts, cmd.Limits.IsDefault, cmd.Limits.IsDisabled,
             cmd.Hosting.MonthlyCost, cmd.Hosting.Datacenter, cmd.Hosting.ServerStatusAddress,
-            cmd.NameServers, cmd.Endpoint.AcceptsSelfSignedCertificate, cmd.Endpoint.ApiHost);
+            cmd.NameServers, cmd.Endpoint.AcceptsSelfSignedCertificate, cmd.Endpoint.ApiHost,
+            cmd.Hosting.WebmailAddress);
 
         var server = Server.Create(details, _clock.UtcNow);
         server.ConfigurePluginSettings([.. fields.Select(field => field.Key)], cmd.PluginSettings, cmd.ClearedPluginSettings);

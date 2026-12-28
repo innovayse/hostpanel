@@ -30,6 +30,7 @@ public sealed class ServerConfiguration : IEntityTypeConfiguration<Server>
         builder.Property(x => x.MonthlyCost).IsRequired().HasColumnType("numeric(18,4)");
         builder.Property(x => x.Datacenter).HasMaxLength(200);
         builder.Property(x => x.ServerStatusAddress).HasMaxLength(500);
+        builder.Property(x => x.WebmailAddress).HasMaxLength(500);
         builder.Property(x => x.Ns1Hostname).HasMaxLength(200);
         builder.Property(x => x.Ns1Ip).HasMaxLength(45);
         builder.Property(x => x.Ns2Hostname).HasMaxLength(200);

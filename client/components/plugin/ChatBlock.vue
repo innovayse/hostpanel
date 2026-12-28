@@ -24,7 +24,7 @@
           <!-- While the history is read, ghost bubbles stand where the conversation will be. -->
           <UiStack v-if="!loaded && messages.length === 0" :gap="UiGap.Md" class="px-1 py-3" aria-hidden="true" data-testid="plugin-chat-loading">
             <UiBlock v-for="ghost in GHOSTS" :key="ghost.key" :class="['flex gap-2.5', ghost.own ? 'flex-row-reverse' : '']">
-              <UiSkeleton v-if="!ghost.own" shape="block" class="size-6 shrink-0 rounded-lg" />
+              <UiSkeleton v-if="!ghost.own" shape="block" class="size-7 shrink-0 rounded-lg" />
               <UiSkeleton shape="block" :class="['h-12 rounded-card', ghost.width]" />
             </UiBlock>
           </UiStack>
@@ -46,6 +46,7 @@
               :disabled="streaming"
               :writing="isWriting(message.key)"
               @resend="resendLast(false)"
+              @grow="follow"
             />
             <UiAlert v-if="error" :variant="UiAlertVariant.Error">
               <UiText :as="UiTextTag.Span" :size="UiTextSize.Sm" data-testid="plugin-chat-error">{{ error }}</UiText>
@@ -249,7 +250,7 @@ const selectionHooks: PluginChatSelectionHooks = {
 /** The turns of the chat and the state the screen draws. */
 const {
   messages, draft, log, following, error, retryable, selectionStale, streaming, loaded, canSend,
-  isWriting, onScroll, jumpToLatest, send, pick, resendLast, stop,
+  isWriting, onScroll, jumpToLatest, follow, send, pick, resendLast, stop,
 } = usePluginChatTurn({
   /**
    * Reads the block this chat draws.

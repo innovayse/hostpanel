@@ -12,5 +12,6 @@ namespace Innovayse.Hostpanel.Application.Plugins.Common;
 /// https origins of the caller's own bound services); empty when there are none. The panels render a link to an absolute
 /// <c>https</c> address only on one of these.
 /// </param>
+/// <param name="IconVersion">The plugin's version when it ships an icon the icon routes serve, the cache key of its address; <see langword="null"/> when it ships none.</param>
 public sealed record PluginSlotWidgetViewDto(
-    string PluginId, string Id, string? Title, JsonElement View, IReadOnlyList<string> ExternalOrigins);
+    string PluginId, string Id, string? Title, JsonElement View, IReadOnlyList<string> ExternalOrigins, string? IconVersion);

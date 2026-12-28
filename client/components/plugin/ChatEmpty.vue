@@ -2,9 +2,7 @@
   <UiStack :gap="UiGap.Sm" :align="UiCrossAlign.Center" class="plugin-empty relative px-4 py-10 text-center" data-testid="plugin-chat-empty">
     <!-- A soft brand glow behind the mark makes the first screen of the assistant feel alive before any message. -->
     <UiBlock as="span" class="plugin-empty-glow pointer-events-none absolute left-1/2 top-6 size-40 -translate-x-1/2 rounded-full bg-rd-accent/20 blur-3xl" aria-hidden="true" />
-    <UiBlock as="span" class="plugin-empty-mark relative grid size-14 place-items-center rounded-[var(--rd-r-lg)] bg-gradient-brand text-on-brand shadow-glow-primary" aria-hidden="true">
-      <Sparkles :size="26" :stroke-width="2" />
-    </UiBlock>
+    <UiAssistantMark :icon="pluginIcon" size="lg" class="plugin-empty-mark relative shadow-glow-primary" />
     <UiText v-if="intro?.title" :as="UiTextTag.P" :size="UiTextSize.Lg" :weight="UiTextWeight.Semibold" class="relative mt-2 tracking-tight" data-testid="plugin-chat-intro-title">{{ intro.title }}</UiText>
     <UiText :as="UiTextTag.P" :size="UiTextSize.Sm" :tone="UiTextTone.Muted" class="relative max-w-sm" data-testid="plugin-chat-intro-text">{{ intro?.text ?? placeholder }}</UiText>
     <UiStack v-if="suggestions.length" :direction="UiDirection.Row" :gap="UiGap.Xs" :justify="UiJustify.Center" wrap class="relative mt-3 max-w-md" data-testid="plugin-chat-suggestions">
@@ -25,11 +23,12 @@
 
 <script setup lang="ts">
 /**
- * PluginChatEmpty. What an empty chat shows: a large brand mark on a soft glow, the plugin's introduction (the block's
+ * PluginChatEmpty. What an empty chat shows: the assistant's mark (the plugin's own icon when it ships one), large and on a soft glow, the plugin's introduction (the block's
  * `intro`, else its placeholder as the sentence) and its ready-made messages as chips that rise in one after another.
  * Pressing a chip asks the chat to send that message. Every motion stands still for readers who ask for reduced motion.
  */
-import { Sparkles, Wand2 } from 'lucide-vue-next'
+import { Wand2 } from 'lucide-vue-next'
+import { usePluginIcon } from '~/composables/usePluginView'
 import type { PluginChatSuggestion } from '~/types/pluginblock'
 import { UiCrossAlign, UiDirection, UiGap, UiJustify, UiTextSize, UiTextTag, UiTextTone, UiTextWeight } from '~/utils/ui/enums'
 
@@ -60,6 +59,9 @@ const emit = defineEmits<{
   /** The reader pressed a chip: the message to send. */
   pick: [text: string]
 }>()
+
+/** The address of the plugin's own icon; undefined when it ships none. */
+const pluginIcon = usePluginIcon()
 
 /** The entrance delay of each chip in turn, as complete classes so Tailwind emits them. */
 const CHIP_DELAYS: readonly string[] = [

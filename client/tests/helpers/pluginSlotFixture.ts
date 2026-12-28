@@ -77,6 +77,7 @@ export const slotView = (id: string, blocks: PluginBlock[]): PluginSlotWidgetVie
   id,
   title: `Widget ${id}`,
   externalOrigins: [],
+  iconVersion: null,
   view: { schema: 1, blocks },
 })
 

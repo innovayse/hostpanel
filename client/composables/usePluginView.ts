@@ -70,6 +70,26 @@ export const providePluginPane = (): void => {
  */
 export const usePluginPane = (): boolean => inject(PLUGIN_PANE_KEY, false)
 
+/** The injection key of the address of the plugin's own icon. */
+const PLUGIN_ICON_KEY: InjectionKey<string | undefined> = Symbol('plugin-icon')
+
+/**
+ * Hands the address of the plugin's own icon to the blocks below the calling component.
+ *
+ * @param src - The address; undefined when the plugin ships no icon.
+ * @returns Nothing.
+ */
+export const providePluginIcon = (src: string | undefined): void => {
+  provide(PLUGIN_ICON_KEY, src)
+}
+
+/**
+ * Reads the address of the plugin's own icon, which signs what its assistant says.
+ *
+ * @returns The address, or undefined when the plugin ships no icon.
+ */
+export const usePluginIcon = (): string | undefined => inject(PLUGIN_ICON_KEY, undefined)
+
 /** The link back from a workspace page. */
 export interface PluginBackLink {
   /** Where it goes. */

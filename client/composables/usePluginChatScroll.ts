@@ -28,6 +28,12 @@ export interface PluginChatScroll {
    * @returns Nothing.
    */
   jumpToLatest: () => void
+  /**
+   * Keeps up with a message that grew on screen, unless the reader scrolled up.
+   *
+   * @returns Nothing.
+   */
+  follow: () => void
 }
 
 /**
@@ -75,12 +81,19 @@ export const usePluginChatScroll = (content: WatchSource): PluginChatScroll => {
     scrollToEnd()
   }
 
-  // After the render, when the new height is known; a reader who scrolled up keeps their place.
-  watch(content, () => {
+  /**
+   * Keeps up with a message that grew on screen, unless the reader scrolled up.
+   *
+   * @returns Nothing.
+   */
+  const follow = (): void => {
     if (following.value) {
       scrollToEnd()
     }
-  }, { deep: true, flush: 'post' })
+  }
 
-  return { log, following, onScroll, jumpToLatest }
+  // After the render, when the new height is known; a reader who scrolled up keeps their place.
+  watch(content, follow, { deep: true, flush: 'post' })
+
+  return { log, following, onScroll, jumpToLatest, follow }
 }

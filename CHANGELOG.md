@@ -7,6 +7,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.18.2] - 2026-12-28
+
+Upgrade notes: no database migration and no new setting.
+
+### Changed
+
+- The chat of a plugin in the client area is signed with the icon the plugin ships: beside each reply, on the first screen of an empty chat and on the note over the preview. A plugin without an icon keeps the generic mark. The page and slot widget answers carry `iconVersion`, the version that goes into the icon's address, or null without an icon.
+- While a reply is on its way a line says what the assistant is doing, with the time since the reply began: "Thinking…", "Writing a reply…" while text arrives, or the status the plugin sends. It stays until the reply ends and replaces the three moving dots and the spinner.
+- The text of a reply is written out evenly. It often arrives in a burst, so a short reply used to appear whole; nothing is paced for readers who ask for reduced motion.
+
 ## [0.18.1] - 2026-12-28
 
 Upgrade notes: no database migration and no new setting. Only the client portal changed.

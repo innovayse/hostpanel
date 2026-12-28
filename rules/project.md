@@ -784,7 +784,7 @@ docker/                              compose set (shared·dev·prod·platform), 
     value and the page answers it (`PluginPageViewDto.Layout`, `standard` when absent); another value or any layout on an
     admin page is `PLUGIN_PAGE_LAYOUT_UNKNOWN` (`CheckPageLayouts` in the manifest validator). `split` holds exactly two
     panes of `{ blocks }` and never nests in a split (`PLUGIN_VIEW_SPLIT_INVALID`). `preview` holds 1 to 5 `sources`
-    (`id`, `label`, a GET `route`, a dotted `field`, and optionally `interactive` and `visibleWhen`, #1759) and an optional `size`, and is allowed **only on a client
+    (`id`, `label`, a GET `route`, a dotted `field`, and optionally `interactive`, `group` and `visibleWhen`, #1759) and an optional `size`, and is allowed **only on a client
     page** (`PLUGIN_VIEW_PREVIEW_INVALID`), because no other document gets the narrowed frame policy.
     - **Origins.** `PluginPageViewDto.FrameOrigins`, computed per request by `PluginFrameOriginResolver` from the one
       page reader, empty in the admin panel, never holding the panel's own origin (`ClientBaseUrl`): the manifest's `externalOrigins` that are pure https origins, the domains (as typed at order) of
@@ -846,7 +846,11 @@ docker/                              compose set (shared·dev·prod·platform), 
       lists it, so script and a shared origin never meet. The view must ask for it by name, the first source may not be one, and it
       never selects elements. Its route is read only when the reader chooses it, unshared (`usePluginSource`'s `unshared`) because the answer may be a
       one-time sign-in link, and never by a refresh of the block, which would throw away a form being filled in. The address
-      bar shows its origin only and the open button is hidden, since the link is spent. The switch offers it only while its `visibleWhen` holds.
+      bar shows its origin only and the open button is hidden, since the link is spent. The switch offers it only while its `visibleWhen` holds. Its note stands above the frame, not over it (#1763).
+    - **An address may be good for one use (#1764).** A changed release or note never draws the address on screen again: it is read again,
+      unshared, and only an address that came back the same gets a new `hp-revision`.
+    - **Groups.** A source's `group` (`id`, `label`; every source has one or none does, one label per id) puts a menu of the groups before the
+      switch; another group opens at its source of the same label.
     - **http only in Development.** `PluginPreviewOptionsValidator` refuses to start with `DevelopmentHttpOrigins` set
       outside Development (a blank entry counts as unset, which is what `PLUGIN_PREVIEW_DEV_HTTP_ORIGIN`, a dev compose key only,
       passes when empty), and with anything but an http origin on a loopback host (a browser blocks other http frames in

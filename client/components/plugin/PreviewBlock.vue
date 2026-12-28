@@ -3,11 +3,42 @@
     <UiText v-if="block.title" :as="UiTextTag.P" weight="semibold" data-testid="plugin-preview-title">{{ block.title }}</UiText>
     <UiStack direction="row" gap="xs" align="center" wrap class="rounded-[var(--rd-r-lg)] border border-rd-line bg-rd-surface p-1.5 shadow-[var(--rd-shadow-1)]" data-testid="plugin-preview-bar">
       <UiSegmentedControl
+        v-if="groupOptions.length > 1 && fullscreen"
+        :model-value="groupId"
+        :options="groupOptions"
+        :label="$t('plugins.previewGroup')"
+        size="sm"
+        class="max-sm:grow"
+        testid="plugin-preview-group-row"
+        @update:model-value="chooseGroup"
+      />
+      <UiChoiceMenu
+        v-else-if="groupOptions.length > 1"
+        :model-value="groupId"
+        :options="groupOptions"
+        :label="$t('plugins.previewGroup')"
+        show-label
+        testid="plugin-preview-group"
+        @update:model-value="chooseGroup"
+      />
+      <!-- Beside the group's menu a phone has no room for the switch, whose names may be long, so there the source is a menu too. -->
+      <UiChoiceMenu
+        v-if="twoMenus"
+        :model-value="sourceId"
+        :options="sourceOptions"
+        :label="$t('plugins.previewSource')"
+        show-label
+        class="min-w-24 flex-1 sm:hidden"
+        testid="plugin-preview-source-menu"
+        @update:model-value="chooseSource"
+      />
+      <UiSegmentedControl
         v-if="offered.length > 1"
         :model-value="sourceId"
         :options="sourceOptions"
         :label="$t('plugins.previewSource')"
         size="sm"
+        :class="twoMenus ? 'max-sm:hidden' : 'max-sm:grow'"
         testid="plugin-preview-source"
         @update:model-value="chooseSource"
       />
@@ -19,56 +50,64 @@
         class="max-lg:hidden"
         data-testid="plugin-preview-address"
       />
-      <UiButton
-        v-if="canSelect"
-        :variant="selection?.active.value ? UiButtonVariant.Primary : UiButtonVariant.Ghost"
-        size="sm"
-        icon="mdi:cursor-default-click-outline"
-        :class="selection?.active.value ? 'shadow-glow-primary' : ''"
-        :aria-pressed="selection?.active.value"
-        data-testid="plugin-preview-select"
-        @click="toggleMode"
-      >{{ selection?.active.value ? $t('plugins.previewSelectDone') : $t('plugins.previewSelect') }}</UiButton>
-      <!-- Full screen shows only this block: a menu opens on the page outside it, so there the screens stand side by side. -->
-      <UiSegmentedControl
-        v-if="fullscreen"
-        v-model="size"
-        :options="sizeOptions"
-        :label="$t('plugins.previewSize')"
-        size="sm"
-        class="max-sm:hidden"
-        testid="plugin-preview-size-row"
-      />
-      <UiChoiceMenu
-        v-else
-        v-model="size"
-        :options="sizeOptions"
-        :label="$t('plugins.previewSize')"
-        class="ml-auto max-sm:hidden"
-        testid="plugin-preview-size"
-      />
-      <UiButton
-        v-if="showFrame && address && !interactive"
-        :variant="UiButtonVariant.Bare"
-        :href="address"
-        target="_blank"
-        rel="noopener noreferrer"
-        :hint="$t('plugins.previewOpen')"
-        class="size-11 shrink-0 border max-sm:ml-auto border-rd-line bg-rd-surface-2 text-rd-muted hover:border-rd-accent-edge hover:text-rd-text sm:size-9"
-        data-testid="plugin-preview-open"
-      >
-        <ExternalLink :size="18" :stroke-width="2" aria-hidden="true" />
-      </UiButton>
-      <UiIconButton
-        v-if="fullscreen || (showFrame && fullscreenSupported)"
-        :icon="fullscreen ? Minimize2 : Maximize2"
-        :label="fullscreen ? $t('rdPlugins.previewFullscreenExit') : $t('rdPlugins.previewFullscreen')"
-        testid="plugin-preview-fullscreen"
-        @click="toggleFullscreen"
-      />
+      <!-- One group, so on a tablet's bar the buttons go to the next row together. On a phone they stand in the bar itself: one button closes the first row and the select button takes a row of its own. -->
+      <UiStack direction="row" gap="xs" align="center" wrap class="ml-auto max-sm:contents" data-testid="plugin-preview-tools">
+        <UiButton
+          v-if="canSelect"
+          :variant="selection?.active.value ? UiButtonVariant.Primary : UiButtonVariant.Ghost"
+          size="sm"
+          icon="mdi:cursor-default-click-outline"
+          :class="['max-sm:order-last max-sm:w-full', selection?.active.value ? 'shadow-glow-primary' : '']"
+          :aria-pressed="selection?.active.value"
+          data-testid="plugin-preview-select"
+          @click="toggleMode"
+        >{{ selection?.active.value ? $t('plugins.previewSelectDone') : $t('plugins.previewSelect') }}</UiButton>
+        <!-- Full screen shows only this block: a menu opens on the page outside it, so there the screens stand side by side. -->
+        <UiSegmentedControl
+          v-if="fullscreen"
+          v-model="size"
+          :options="sizeOptions"
+          :label="$t('plugins.previewSize')"
+          size="sm"
+          class="max-sm:hidden"
+          testid="plugin-preview-size-row"
+        />
+        <UiChoiceMenu
+          v-else
+          v-model="size"
+          :options="sizeOptions"
+          :label="$t('plugins.previewSize')"
+          class="max-sm:hidden"
+          testid="plugin-preview-size"
+        />
+        <UiButton
+          v-if="canOpen && address"
+          :variant="UiButtonVariant.Bare"
+          :href="address"
+          target="_blank"
+          rel="noopener noreferrer"
+          :hint="$t('plugins.previewOpen')"
+          class="size-11 shrink-0 max-sm:ml-auto border border-rd-line bg-rd-surface-2 text-rd-muted hover:border-rd-accent-edge hover:text-rd-text sm:size-9"
+          data-testid="plugin-preview-open"
+        >
+          <ExternalLink :size="18" :stroke-width="2" aria-hidden="true" />
+        </UiButton>
+        <UiIconButton
+          v-if="fullscreen || (showFrame && fullscreenSupported)"
+          :icon="fullscreen ? Minimize2 : Maximize2"
+          :label="fullscreen ? $t('rdPlugins.previewFullscreenExit') : $t('rdPlugins.previewFullscreen')"
+          :class="canOpen ? (fullscreen ? '' : 'max-sm:hidden') : 'max-sm:ml-auto'"
+          testid="plugin-preview-fullscreen"
+          @click="toggleFullscreen"
+        />
+      </UiStack>
     </UiStack>
     <UiText v-if="canSelect && selection?.active.value" size="sm" role="status" class="flex animate-rise items-center gap-2 rounded-control border border-rd-accent/30 bg-rd-accent/5 px-3 py-2 text-rd-accent" data-testid="plugin-preview-select-hint">
       <MousePointer2 :size="14" class="shrink-0" aria-hidden="true" />{{ $t('plugins.previewSelectHint') }}
+    </UiText>
+    <!-- A page the reader works in has its own buttons everywhere, so its note stands above the frame and covers none of them. -->
+    <UiText v-if="showFrame && noteText && interactive" size="sm" role="status" class="flex animate-rise items-center gap-2 rounded-control border border-rd-line bg-rd-surface px-3 py-2 text-rd-muted" data-testid="plugin-preview-note">
+      <Info :size="14" class="shrink-0" aria-hidden="true" />{{ noteText }}
     </UiText>
     <UiDeviceStage data-testid="plugin-preview-canvas">
       <UiDeviceFrame
@@ -77,7 +116,7 @@
         :data-device="size"
         data-testid="plugin-preview-viewport"
       >
-        <UiPreviewFrame ref="frame" :key="frameKey" :src="frameSrc" :title="source?.label ?? ''" :interactive="interactive" testid="plugin-preview-frame" />
+        <UiPreviewFrame ref="frame" :key="frameKey" :src="frameSrc" :title="frameTitle" :interactive="interactive" testid="plugin-preview-frame" />
       </UiDeviceFrame>
       <UiAlert v-else-if="insecureContext" :variant="UiAlertVariant.Warning" class="w-full" data-testid="plugin-preview-insecure">{{ $t('plugins.previewInsecure') }}</UiAlert>
       <!-- While the address is read, a ghost window with a shimmering page stands where the site will be. -->
@@ -95,7 +134,7 @@
       </UiCard>
       <UiEmptyState v-else :icon="MonitorSmartphone" :title="$t('plugins.previewEmpty')" :description="$t('rdPlugins.previewEmptyHint')" class="my-auto" data-testid="plugin-preview-empty" />
       <!-- What the plugin says about the frame (a build in progress, the version shown) floats over it as a card. -->
-      <UiCard v-if="showFrame && noteText" :key="noteText" padding="none" class="plugin-preview-note absolute bottom-4 right-4 z-10 flex max-w-xs items-center gap-2.5 py-2 pl-2 pr-3.5 !shadow-[var(--rd-shadow-3)] sm:bottom-8 sm:right-8" role="status" data-testid="plugin-preview-note">
+      <UiCard v-if="showFrame && noteText && !interactive" :key="noteText" padding="none" class="plugin-preview-note absolute bottom-4 right-4 z-10 flex max-w-xs items-center gap-2.5 py-2 pl-2 pr-3.5 !shadow-[var(--rd-shadow-3)] sm:bottom-8 sm:right-8" role="status" data-testid="plugin-preview-note">
         <UiAssistantMark :icon="pluginIcon" />
         <UiText :as="UiTextTag.Span" size="sm" weight="medium" class="min-w-0">{{ noteText }}</UiText>
       </UiCard>
@@ -113,7 +152,8 @@
  * over the frame as a card signed by the assistant mark, and the frame takes an accent ring while elements are selected.
  *
  * The full screen button gives the whole block the screen, bar and frame together, so the site does not load again and the
- * switches stay at hand; it is offered only where the browser can do it (an iPhone cannot, and has the open button).
+ * switches stay at hand; it is offered only where the browser can do it (an iPhone cannot, and has the open button). On a
+ * phone the bar keeps one of the two: the open button, or full screen for a page that has none.
  *
  * The frame shows only an address `pluginFrameAddress` admits against the page's `frameOrigins`, and only in a document
  * the panel's server wrote the narrow `frame-src` for this page. A CSP belongs to the document, so a router move here, from
@@ -129,8 +169,14 @@
  * reader to another source.
  *
  * The address of a site does not change when its content does, so a refresh of this block draws a new frame once its
- * read has answered, or, when the view names a `note`, once the note changed: an address that also changed loads once, and the sandbox stays as it is. The optional `note` reads
- * an object of sentences by source id, written over the frame; it is text, and only ever beside a frame.
+ * read has answered, or, when the view names a `note`, once the note or the release on the preview changed. An address may be
+ * good for one use, so none is ever loaded twice: before a new frame the address is read again, and only one that came back
+ * the same is drawn anew, with a revision. The sandbox stays as it is. The optional `note` reads
+ * an object of sentences by source id, written over the frame, or above it for a page the reader works in; it is text, and
+ * only ever beside a frame.
+ *
+ * Sources may stand in groups, such as the site and its admin, each with a live and a preview address: a menu then chooses
+ * the group and the switch beside it the source, and another group opens at its source of the same label.
  *
  * A source marked `interactive` is a page the reader works in, such as the admin of their own site. Its frame keeps the page's own
  * origin, which `pluginFrameAddress` has checked is not the panel's. It is read only when the reader chooses it and never again by a
@@ -158,7 +204,7 @@ import { PluginSelectionEvent } from '~/types/pluginselectionevent'
 import { parsePluginSelectionMessage, pluginDocumentLoaded, pluginFrameAddress, pluginFrameRevisionAddress, readPluginField } from '~/utils/plugins'
 import { UiAlertVariant, UiButtonVariant, UiTextTag } from '~/utils/ui/enums'
 import { useFullscreen } from '@vueuse/core'
-import { ExternalLink, Maximize2, Minimize2, Monitor, MonitorSmartphone, MousePointer2, Smartphone, Tablet } from 'lucide-vue-next'
+import { ExternalLink, Info, Maximize2, Minimize2, Monitor, MonitorSmartphone, MousePointer2, Smartphone, Tablet } from 'lucide-vue-next'
 
 /** Props of PluginPreviewBlock. */
 interface Props {
@@ -237,8 +283,26 @@ const sourceShown = props.block.sources.map(candidate =>
 /** The sources the switch offers. */
 const offered = computed(() => props.block.sources.filter((_, index) => sourceShown[index]?.value === true))
 
+/** The group of the selected source; empty when the view declares no groups. */
+const groupId = computed(() => source.value?.group?.id ?? '')
+
+/** The offered sources of the selected group; all of them without groups. */
+const groupSources = computed(() => offered.value.filter(candidate => (candidate.group?.id ?? '') === groupId.value))
+
+/** The group menu's options: every group with an offered source, in the order of the view; none without groups. */
+const groupOptions = computed(() => {
+  const groups = new Map(offered.value.flatMap(({ group }) => (group ? [[group.id, group.label] as const] : [])))
+  return [...groups].map(([value, label]) => ({ value, label, testid: `plugin-preview-group-${value}` }))
+})
+
+/** The frame's accessible name: the source's label, after its group's when it has one. */
+const frameTitle = computed(() => [source.value?.group?.label, source.value?.label].filter(Boolean).join(': '))
+
+/** Whether a phone gets the source as a menu beside the group's; full screen shows only this block, and a menu opens outside it. */
+const twoMenus = computed(() => groupOptions.value.length > 1 && offered.value.length > 1 && !fullscreen.value)
+
 /** The source switch's options. */
-const sourceOptions = computed(() => offered.value.map(candidate => ({
+const sourceOptions = computed(() => groupSources.value.map(candidate => ({
   value: candidate.id,
   label: candidate.label,
   testid: `plugin-preview-source-${candidate.id}`,
@@ -260,12 +324,15 @@ const sizeOptions = computed(() => [
 const readOf = (candidate: PluginPreviewBlock['sources'][number]): PluginSource =>
   ({ route: candidate.route, ...(candidate.field ? { field: candidate.field } : {}) })
 
+/** Whether the read being started is for a new frame, and so must not take an answer whose address a frame may have used. */
+let redrawing = false
+
 /** The selected source's value. */
 const { value, loading, error, reload } = usePluginSource(
   () => (source.value ? readOf(source.value) : undefined),
   () => (interactive.value ? undefined : props.block.id),
   () => ({}),
-  () => interactive.value,
+  () => interactive.value || redrawing,
 )
 /** Reads a source that is not on screen. */
 const readSource = usePluginRead()
@@ -293,8 +360,8 @@ const selectableSource = computed(() => props.block.selection?.sources.includes(
 
 /** How many times this block has drawn a new frame: bumped by a refresh, a change of the release on the preview and a change of the note. */
 const revision = ref(0)
-/** Whether a refresh was asked for and its read has not answered yet. */
-let refreshing = false
+/** The address on screen when a new frame was asked for, until the read that follows has answered; undefined when none was. */
+let staleAddress: string | null | undefined
 
 /** The frame's identity: a new value is a new frame, which is what makes the browser load the address again. */
 const frameKey = computed(() => `${address.value}#${revision.value}`)
@@ -313,6 +380,9 @@ const secureAddress = computed(() => address.value?.startsWith('https:') === tru
 
 /** Whether the frame may be drawn. */
 const showFrame = computed(() => address.value !== null && documentReady.value)
+
+/** Whether the open button is offered: never for a page the reader works in, whose address may be a used sign-in link. */
+const canOpen = computed(() => showFrame.value && address.value !== null && !interactive.value)
 
 /** Whether the select button is offered. */
 const canSelect = computed(() => selectableSource.value && showFrame.value && frameReady.value && expectedRelease.value !== '')
@@ -407,6 +477,36 @@ const toggleMode = (): void => {
   selection.active.value = !selection.active.value
   if (selection.active.value) {
     selection.focus()
+  }
+}
+
+/**
+ * Asks for a new frame: the address is read again first, since the one on screen may have been good for one use only.
+ *
+ * @returns Nothing.
+ */
+const drawAgain = (): void => {
+  if (interactive.value) {
+    return
+  }
+  staleAddress ??= address.value
+  redrawing = true
+  void reload()
+  redrawing = false
+}
+
+/**
+ * Shows another group of sources: its source of the same label, so the reader stays on the live or the preview side, else
+ * its first one.
+ *
+ * @param id - The group's id.
+ * @returns Nothing.
+ */
+const chooseGroup = (id: string): void => {
+  const sources = offered.value.filter(candidate => candidate.group?.id === id)
+  const next = sources.find(candidate => candidate.label === source.value?.label) ?? sources[0]
+  if (next) {
+    chooseSource(next.id)
   }
 }
 
@@ -516,10 +616,8 @@ watch(expectedRelease, (next, last) => {
   if (last !== undefined && last !== '' && next !== last) {
     selection.clear()
     frameReady.value = false
-    // The release on the preview moved while the address did not: draw the new page, never the one the browser kept.
-    if (!interactive.value) {
-      revision.value += 1
-    }
+    // The release on the preview moved: draw the new page, never the one the browser kept.
+    drawAgain()
   }
   takeHeldReady()
 }, { immediate: true })
@@ -530,6 +628,7 @@ watch(sourceId, () => {
 })
 watch(sourceId, () => {
   // The address on screen is the last source's: the two may not share a frame, whose rights differ.
+  staleAddress = undefined
   value.value = undefined
   void reload()
 })
@@ -540,24 +639,27 @@ watch(offered, (sources) => {
   }
 })
 watch(() => (props.block.id ? context.refreshes.value[props.block.id] ?? 0 : 0), () => {
-  refreshing = !interactive.value
+  // A note says which content the frame holds, so with one only a changed note draws a new frame: a follow-up reads
+  // this block every few seconds, and a site that reloads each time could not be looked at.
+  if (!interactive.value && !props.block.note) {
+    staleAddress ??= address.value
+  }
 })
 watch(loading, (reading) => {
   if (!reading) {
     void showFirstWithAddress()
   }
-  if (!reading && refreshing) {
-    refreshing = false
-    // A note says which content the frame holds, so with one only a changed note draws a new frame: a follow-up reads
-    // this block every few seconds, and a site that reloads each time could not be looked at.
-    if (!props.block.note) {
+  if (!reading && staleAddress !== undefined) {
+    // An address that changed is a new frame already.
+    if (address.value === staleAddress) {
       revision.value += 1
     }
+    staleAddress = undefined
   }
 })
 watch([sourceId, noteText], ([id, note], [lastId, lastNote]) => {
-  if (!interactive.value && id === lastId && note !== lastNote && lastNote !== '') {
-    revision.value += 1
+  if (id === lastId && note !== lastNote && lastNote !== '') {
+    drawAgain()
   }
 })
 </script>

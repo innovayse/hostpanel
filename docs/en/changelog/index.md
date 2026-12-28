@@ -20,6 +20,16 @@ What changed in each release, in short. The full list, with every fix, is in [CH
 - One database migration, applied by the API on startup: `AddDomainRoleContactsAndOrderPayer` adds a table and four empty columns. Existing orders have no payer.
 - No new setting.
 
+## 0.20.1 (2026-12-28) {#v0-20-1}
+
+**Fixed**
+
+- On a demo installation the notice at the top of the sign-in pages no longer covers the page or its buttons.
+
+**Upgrade notes**
+
+- No database migration and no new setting.
+
 ## 0.20.0 (2026-12-28) {#v0-20-0}
 
 **Added**

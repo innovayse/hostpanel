@@ -4,6 +4,8 @@ using System.Text.Json;
 using Innovayse.Hostpanel.Application.Common.Errors;
 using Innovayse.Hostpanel.Application.Common.Interfaces;
 using Innovayse.Hostpanel.Domain.Audit;
+using Innovayse.Hostpanel.Domain.Clients;
+using Innovayse.Hostpanel.Domain.Domains.Enums;
 using Innovayse.Hostpanel.Domain.Notifications;
 using Innovayse.Hostpanel.Domain.Notifications.Enums;
 using Microsoft.EntityFrameworkCore;
@@ -221,6 +223,65 @@ public sealed class ExportClientDataTests(IntegrationTestFactory factory) : ICla
         body.RootElement.GetProperty("payMethods").GetArrayLength().Should().Be(0);
         body.RootElement.GetProperty("consentHistory").EnumerateArray().Single().GetProperty("granted").GetBoolean().Should().BeFalse();
         json.Should().NotContain("note").And.NotContain("not stored");
+    }
+
+    /// <summary>The domains section names who holds each role of a domain, and null for a role nobody was saved for.</summary>
+    /// <returns>A task that completes when the test has run.</returns>
+    [Fact]
+    public async Task ExportDomainsCarryTheirRoleContacts()
+    {
+        var (admin, _, domainId, _) = await DomainsTestSeeds.SeedOwnerWithDomainAsync(factory, "export-role-contacts");
+        int clientId;
+        using (var scope = factory.Services.CreateScope())
+        {
+            var context = scope.ServiceProvider.GetRequiredService<IHostpanelDbContext>();
+            var domain = await context.Domains.Include(d => d.RoleContacts).SingleAsync(d => d.Id == domainId);
+            domain.SetRoleContact(DomainContactRole.Technical, new ContactPerson("Grace", "Hopper", "+37410123456", "grace@example.test"));
+            await context.SaveChangesAsync(CancellationToken.None);
+            clientId = domain.ClientId;
+        }
+
+        var response = await admin.GetAsync($"/api/clients/{clientId}/export?fields=domains");
+
+        response.StatusCode.Should().Be(HttpStatusCode.OK);
+        var contacts = (await response.Content.ReadFromJsonAsync<JsonElement>())
+            .GetProperty("domains").EnumerateArray().Single(d => d.GetProperty("id").GetInt32() == domainId).GetProperty("roleContacts");
+        var technical = contacts.GetProperty("technical");
+        technical.GetProperty("firstName").GetString().Should().Be("Grace");
+        technical.GetProperty("lastName").GetString().Should().Be("Hopper");
+        technical.GetProperty("phone").GetString().Should().Be("+37410123456");
+        technical.GetProperty("email").GetString().Should().Be("grace@example.test");
+        contacts.GetProperty("administrative").ValueKind.Should().Be(JsonValueKind.Null);
+        contacts.GetProperty("financial").ValueKind.Should().Be(JsonValueKind.Null);
+    }
+
+    /// <summary>The orders section names the payer of an order, and null for an order that records none.</summary>
+    /// <returns>A task that completes when the test has run.</returns>
+    [Fact]
+    public async Task ExportOrdersCarryTheirPayer()
+    {
+        var (clientId, _) = await ClientsTestSeeds.SeedClientAsync(factory);
+        var paid = await OrdersTestSeeds.SeedOrderWithInvoiceForClientAsync(factory, clientId);
+        var unnamed = await OrdersTestSeeds.SeedOrderWithInvoiceForClientAsync(factory, clientId);
+        using (var scope = factory.Services.CreateScope())
+        {
+            var context = scope.ServiceProvider.GetRequiredService<IHostpanelDbContext>();
+            var order = await context.Orders.SingleAsync(o => o.Id == paid.OrderId);
+            order.SetPayer(new ContactPerson("Ada", "Lovelace", "+37410123456", "ada@example.test"));
+            await context.SaveChangesAsync(CancellationToken.None);
+        }
+
+        var admin = await ClientsTestSeeds.AdminClientAsync(factory);
+
+        var response = await admin.GetAsync($"/api/clients/{clientId}/export?fields=orders");
+
+        response.StatusCode.Should().Be(HttpStatusCode.OK);
+        var orders = (await response.Content.ReadFromJsonAsync<JsonElement>()).GetProperty("orders").EnumerateArray().ToList();
+        orders.Select(o => o.GetProperty("id").GetInt32()).Should().Equal(paid.OrderId, unnamed.OrderId);
+        orders[0].GetProperty("invoiceId").GetInt32().Should().Be(paid.InvoiceId);
+        orders[0].GetProperty("payer").GetProperty("lastName").GetString().Should().Be("Lovelace");
+        orders[0].GetProperty("payer").GetProperty("phone").GetString().Should().Be("+37410123456");
+        orders[1].GetProperty("payer").ValueKind.Should().Be(JsonValueKind.Null);
     }
 
     /// <summary>A section key that names nothing is refused with 400 instead of being silently skipped.</summary>

@@ -238,6 +238,10 @@ describe('useDomainsStore', () => {
     expect(await store.loadWhois(DOMAIN_ID)).toBeNull()
     expect(store.whoisLoading).toBe(false)
 
+    const contacts = [{ id: 3, firstName: 'Ada', lastName: 'Lovelace', email: 'ada@example.test' }]
+    table[readOf(AccountEndpoint.Contacts)] = { body: contacts }
+    expect(await store.loadContacts()).toEqual(contacts)
+
     table[readOf(AccountEndpoint.Contacts)] = REFUSED
     expect(await store.loadContacts()).toBeNull()
 

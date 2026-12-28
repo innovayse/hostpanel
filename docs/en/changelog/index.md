@@ -9,6 +9,11 @@ What changed in each release, in short. The full list, with every fix, is in [CH
 - On a domain you can save the administrative, technical and financial contacts. They are kept in the panel and not sent to the registrar; staff see them on the domain.
 - Checkout, domain renewal and domain transfer have a payer block. The payer is shown on the invoice of an order, where it can be corrected, and staff see it on the order.
 - API: `GET`/`PUT /api/me/domains/{id}/contacts`, `GET /api/domains/{id}/contacts`, `GET`/`PUT /api/me/invoices/{id}/payer`. `POST /api/orders`, `/api/me/domains/{id}/renew` and `/api/me/domains/transfer-order` take an optional `payer`; without it the account's details are recorded.
+- The client data export has an orders section, with the payer of each order, and lists the contacts of each domain.
+
+**Fixed**
+
+- Checkout no longer shows the name of a domain on its own when its registry asks for no extra details.
 
 **Upgrade notes**
 

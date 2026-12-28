@@ -20,6 +20,7 @@
 
 import { defineStore } from 'pinia'
 import { useBillingApi } from '~/composables/apis/useBillingApi'
+import { useClientApi } from '~/composables/apis/useClientApi'
 import { useCatalogApi } from '~/composables/apis/useCatalogApi'
 import { useDomainsApi } from '~/composables/apis/useDomainsApi'
 import { useCatalogStore } from '~/stores/catalog'
@@ -65,6 +66,7 @@ export const useDomainsStore = defineStore('domains', () => {
   const api = useDomainsApi()
   const catalog = useCatalogApi()
   const billing = useBillingApi()
+  const clientApi = useClientApi()
   const catalogStore = useCatalogStore()
   const currencyStore = useCurrencyStore()
 
@@ -580,7 +582,7 @@ export const useDomainsStore = defineStore('domains', () => {
    */
   const loadContacts = async (): Promise<AccountContact[] | null> => {
     try {
-      return await client.fetchContacts()
+      return await clientApi.fetchContacts()
     } catch {
       return null
     }

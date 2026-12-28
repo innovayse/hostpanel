@@ -15,6 +15,9 @@ public static class ClientExportSections
     /// <summary>Products and services. Key <c>productsServices</c>.</summary>
     public const string ProductsServices = "productsServices";
 
+    /// <summary>Orders. Key <c>orders</c>.</summary>
+    public const string Orders = "orders";
+
     /// <summary>Invoices. Key <c>invoices</c>.</summary>
     public const string Invoices = "invoices";
 
@@ -57,7 +60,7 @@ public static class ClientExportSections
     /// <summary>Every section key, which is the whole set a request may name.</summary>
     public static readonly IReadOnlySet<string> All = new HashSet<string>(StringComparer.OrdinalIgnoreCase)
     {
-        ProfileData, Domains, ProductsServices, Invoices, Transactions, Quotes, BillableItems, Contacts,
+        ProfileData, Domains, ProductsServices, Orders, Invoices, Transactions, Quotes, BillableItems, Contacts,
         Users, Invitations, Tickets, Emails, ActivityLog, Notes, ConsentHistory, PayMethods,
     };
 }

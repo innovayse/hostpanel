@@ -60,6 +60,7 @@ const FIELDS: ExportField[] = [
   { key: 'productsServices', label: t('clients.clientSummary.productsServices2') },
   { key: 'domains', label: t('shared.domains') },
   { key: 'billableItems', label: t('nav.billingChildren.billableItems') },
+  { key: 'orders', label: t('nav.orders') },
   { key: 'invoices', label: t('shared.invoices') },
   { key: 'quotes', label: t('shared.quotes') },
   { key: 'transactions', label: t('shared.transactions') },

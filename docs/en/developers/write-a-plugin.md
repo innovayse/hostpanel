@@ -1045,7 +1045,13 @@ An interactive source is never the first one and never selects elements. Its rou
 per choice and never by a refresh, so it may answer a sign-in link good for one use. The address bar shows its origin alone and
 there is no open button; offer a new tab with an action and `openUrlFrom`, since some browsers keep a framed site signed out. Your
 page must allow the panel in `frame-ancestors`, and nobody else, and its session cookie must be `Secure; SameSite=None; Partitioned`.
-An older host refuses both members, so set `minHostVersion` to `0.19.0`.
+An older host refuses both members, so set `minHostVersion` to `0.19.0`. The note of such a source stands above the frame, not over it.
+
+**Groups of sources.** When the sources are addresses of two things, such as the site and its admin, each live and as a preview, give
+every source a `"group": { "id": "admin", "label": "site.admin" }`. A menu then chooses the group and the switch beside it shows the
+sources of that group; another group opens at its source of the same label, so the reader stays on the live or the preview side.
+Every source has a group or none does, and one group id has one label. An older host refuses the member, so set
+`minHostVersion` to `0.20.0`.
 
 **The frame is `sandbox="allow-scripts allow-forms"`.** Scripts run, but the frame has an opaque origin: no cookies or
 storage of the site's own, no pop-ups, no top navigation, no access to the panel. A site that needs its own session

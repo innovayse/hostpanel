@@ -193,11 +193,17 @@ internal static partial class PluginViewDocumentReader
     /// <summary>The number of members a pane holds: blocks, nothing else.</summary>
     private const int PaneMemberCount = 1;
 
-    /// <summary>The number of members every preview source holds: id, label, route and field; <see cref="PreviewSourceInteractiveMember"/> and a condition may join them.</summary>
+    /// <summary>The number of members every preview source holds: id, label, route and field; <see cref="PreviewSourceInteractiveMember"/>, <see cref="PreviewSourceGroupMember"/> and a condition may join them.</summary>
     private const int PreviewSourceMemberCount = 4;
 
     /// <summary>The member of a preview source saying the reader works in it; the host's own contract name until the SDK documents it.</summary>
     private const string PreviewSourceInteractiveMember = "interactive";
+
+    /// <summary>The member of a preview source naming the group it stands in; the host's own contract name until the SDK documents it.</summary>
+    private const string PreviewSourceGroupMember = "group";
+
+    /// <summary>The number of members a preview source's group holds: id and label, nothing else.</summary>
+    private const int PreviewGroupMemberCount = 2;
 
     /// <summary>The member of a preview source naming it within its block.</summary>
     private const string PreviewSourceIdMember = "id";
@@ -1155,6 +1161,7 @@ internal static partial class PluginViewDocumentReader
             && sources.GetArrayLength() is >= 1 and <= PluginViews.MaxPreviewSources
             && sources.EnumerateArray().All(IsPreviewSource)
             && !IsInteractive(sources[0])
+            && AreGroupsConsistent(sources)
             && sources.EnumerateArray()
                 .Select(source => source.GetProperty(PreviewSourceIdMember).GetString())
                 .Distinct(StringComparer.Ordinal)
@@ -1247,7 +1254,7 @@ internal static partial class PluginViewDocumentReader
 
     /// <summary>
     /// Tells whether a preview source holds an id, a label, a GET route and a dotted field, and nothing else but an optional
-    /// boolean <c>interactive</c> and an optional <c>visibleWhen</c>, whose shape the walk checks like any condition.
+    /// boolean <c>interactive</c>, an optional <c>group</c> and an optional <c>visibleWhen</c>, whose shape the walk checks like any condition.
     /// </summary>
     /// <param name="source">The source.</param>
     /// <returns><see langword="true"/> when it does.</returns>
@@ -1259,22 +1266,62 @@ internal static partial class PluginViewDocumentReader
         }
 
         var hasInteractive = source.TryGetProperty(PreviewSourceInteractiveMember, out var interactive);
-        var optional = (hasInteractive ? 1 : 0) + (source.TryGetProperty(PluginViews.VisibleWhenProperty, out _) ? 1 : 0);
+        var hasGroup = source.TryGetProperty(PreviewSourceGroupMember, out var group);
+        var optional = (hasInteractive ? 1 : 0)
+            + (hasGroup ? 1 : 0)
+            + (source.TryGetProperty(PluginViews.VisibleWhenProperty, out _) ? 1 : 0);
         return source.EnumerateObject().Count() == PreviewSourceMemberCount + optional
             && (!hasInteractive || interactive.ValueKind is JsonValueKind.True or JsonValueKind.False)
-            && source.TryGetProperty(PreviewSourceIdMember, out var id)
-            && id.ValueKind == JsonValueKind.String
-            && id.GetString() is { Length: <= PluginViews.MaxPreviewSourceIdLength } name
-            && PreviewSourceIdPattern().IsMatch(name)
-            && source.TryGetProperty(PreviewSourceLabelMember, out var label)
-            && label.ValueKind == JsonValueKind.String
-            && !string.IsNullOrEmpty(label.GetString())
+            && (!hasGroup || IsPreviewGroup(group))
+            && HasPreviewIdAndLabel(source)
             && source.TryGetProperty(ConditionRouteMember, out var route)
             && ReadRoute(route) is { Method: PluginRouteMethod.Get }
             && source.TryGetProperty(ConditionFieldMember, out var field)
             && field.ValueKind == JsonValueKind.String
             && field.GetString() is { Length: <= MaxConditionFieldLength } path
             && ConditionFieldPattern().IsMatch(path);
+    }
+
+    /// <summary>Tells whether an object holds the id and the label a preview source and its group are both named by.</summary>
+    /// <param name="named">The source or the group, an object.</param>
+    /// <returns><see langword="true"/> when both are of the right shape.</returns>
+    private static bool HasPreviewIdAndLabel(JsonElement named)
+    {
+        return named.TryGetProperty(PreviewSourceIdMember, out var id)
+            && id.ValueKind == JsonValueKind.String
+            && id.GetString() is { Length: <= PluginViews.MaxPreviewSourceIdLength } name
+            && PreviewSourceIdPattern().IsMatch(name)
+            && named.TryGetProperty(PreviewSourceLabelMember, out var label)
+            && label.ValueKind == JsonValueKind.String
+            && !string.IsNullOrEmpty(label.GetString());
+    }
+
+    /// <summary>Tells whether a preview source's group holds exactly an id and a label.</summary>
+    /// <param name="group">The group.</param>
+    /// <returns><see langword="true"/> when it does.</returns>
+    private static bool IsPreviewGroup(JsonElement group)
+    {
+        return group.ValueKind == JsonValueKind.Object
+            && group.EnumerateObject().Count() == PreviewGroupMemberCount
+            && HasPreviewIdAndLabel(group);
+    }
+
+    /// <summary>
+    /// Tells whether every source stands in a group or none does, and each group has one label: a source without a group would
+    /// be out of reach of the menu, and a second label would never show.
+    /// </summary>
+    /// <param name="sources">The sources, each of the right shape.</param>
+    /// <returns><see langword="true"/> when they do.</returns>
+    private static bool AreGroupsConsistent(JsonElement sources)
+    {
+        var groups = sources.EnumerateArray()
+            .Where(source => source.TryGetProperty(PreviewSourceGroupMember, out _))
+            .Select(source => source.GetProperty(PreviewSourceGroupMember))
+            .Select(group => (Id: group.GetProperty(PreviewSourceIdMember).GetString(), Label: group.GetProperty(PreviewSourceLabelMember).GetString()))
+            .ToList();
+        return groups.Count == 0
+            || (groups.Count == sources.GetArrayLength()
+                && groups.Distinct().Count() == groups.Select(group => group.Id).Distinct(StringComparer.Ordinal).Count());
     }
 
     /// <summary>Tells whether a preview source says the reader works in it.</summary>

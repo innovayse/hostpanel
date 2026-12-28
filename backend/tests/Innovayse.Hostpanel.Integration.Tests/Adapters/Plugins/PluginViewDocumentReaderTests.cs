@@ -1016,6 +1016,20 @@ public sealed class PluginViewDocumentReaderTests : IDisposable
         PluginViewDocumentReader.Read(_folder, ClientPageManifest(), MaxViewBytes).Violation.Should().BeNull();
     }
 
+    /// <summary>Sources that all stand in groups, each with one label, are accepted.</summary>
+    [Fact]
+    public void Read_PreviewSourcesInGroups_AreAccepted()
+    {
+        Write("views/a.json", """
+            {"schema":1,"blocks":[{"kind":"preview","sources":[
+              {"id":"live","label":"Live","group":{"id":"site","label":"Site"},"route":{"method":"get","path":"/site"},"field":"url"},
+              {"id":"preview","label":"Preview","group":{"id":"site","label":"Site"},"route":{"method":"get","path":"/site"},"field":"previewUrl"},
+              {"id":"admin","label":"Live","group":{"id":"admin","label":"Admin"},"route":{"method":"get","path":"/site"},"field":"adminUrl","interactive":true}]}]}
+            """);
+
+        PluginViewDocumentReader.Read(_folder, ClientPageManifest(), MaxViewBytes).Violation.Should().BeNull();
+    }
+
     /// <summary>A preview source's condition is checked like a block's: a wrong shape breaks ViewConditionInvalid.</summary>
     [Fact]
     public void Read_PreviewSourceConditionMalformed_BreaksViewConditionInvalid()
@@ -1045,6 +1059,10 @@ public sealed class PluginViewDocumentReaderTests : IDisposable
     [InlineData("""{"kind":"preview","sources":[{"id":"a","label":"A","route":{"method":"get","path":"/site"},"field":"u"},{"id":"a","label":"B","route":{"method":"get","path":"/site"},"field":"v"}]}""")]
     [InlineData("""{"kind":"preview","sources":[{"id":"a","label":"A","route":{"method":"get","path":"/site"},"field":"url","interactive":"yes"}]}""")]
     [InlineData("""{"kind":"preview","sources":[{"id":"a","label":"A","route":{"method":"get","path":"/site"},"field":"url","interactive":true}]}""")]
+    [InlineData("""{"kind":"preview","sources":[{"id":"a","label":"A","route":{"method":"get","path":"/site"},"field":"u","group":{"id":"g","label":"G"}},{"id":"b","label":"B","route":{"method":"get","path":"/site"},"field":"v"}]}""")]
+    [InlineData("""{"kind":"preview","sources":[{"id":"a","label":"A","route":{"method":"get","path":"/site"},"field":"u","group":{"id":"g","label":"G"}},{"id":"b","label":"B","route":{"method":"get","path":"/site"},"field":"v","group":{"id":"g","label":"H"}}]}""")]
+    [InlineData("""{"kind":"preview","sources":[{"id":"a","label":"A","route":{"method":"get","path":"/site"},"field":"u","group":"g"},{"id":"b","label":"B","route":{"method":"get","path":"/site"},"field":"v","group":"g"}]}""")]
+    [InlineData("""{"kind":"preview","sources":[{"id":"a","label":"A","route":{"method":"get","path":"/site"},"field":"u","group":{"id":"g"}},{"id":"b","label":"B","route":{"method":"get","path":"/site"},"field":"v","group":{"id":"g"}}]}""")]
     public void Read_PreviewMalformed_BreaksViewPreviewInvalid(string block)
     {
         Write("views/a.json", $$"""{"schema":1,"blocks":[{{block}}]}""");

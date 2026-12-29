@@ -5,9 +5,9 @@
  * Decorative: the reply's own name line, when there is one, names the sender, so the mark is hidden from
  * assistive technology; `label` only gives sighted readers a tooltip.
  */
-import UiIcon from '@/components/ui/UiIcon.vue'
-import { Icon } from '@/lib/icons'
-import { UiSize } from '@/utils/ui/size'
+
+/** The Sonik feather, the mark of the assistant. */
+const SONIK_MARK = `${import.meta.env.BASE_URL}sonik-mark.svg`
 
 /** Props for UiChatAvatar. */
 withDefaults(defineProps<{
@@ -20,11 +20,11 @@ withDefaults(defineProps<{
 
 <template>
   <span
-    class="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-tint-blue text-text-accent"
+    class="grid h-7 w-7 shrink-0 place-items-center rounded-full border border-border bg-surface-card"
     :title="label"
     aria-hidden="true"
     data-testid="ui-chat-avatar"
   >
-    <UiIcon :markup="Icon.Sparkles" :size="UiSize.Sm" />
+    <img :src="SONIK_MARK" alt="" class="size-5 object-contain">
   </span>
 </template>

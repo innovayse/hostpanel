@@ -14,7 +14,7 @@
         :data-testid="`plugin-chat-suggestion-${position}`"
         @click="emit('pick', suggestion.text ?? suggestion.label)"
       >
-        <Wand2 :size="12" :stroke-width="2" class="text-rd-accent" aria-hidden="true" />
+        <UiImage src="/sonik-mark.svg" alt="" :width="16" :height="16" unoptimised class="shrink-0" />
         {{ suggestion.label }}
       </UiSuggestionChip>
     </UiStack>
@@ -27,7 +27,6 @@
  * `intro`, else its placeholder as the sentence) and its ready-made messages as chips that rise in one after another.
  * Pressing a chip asks the chat to send that message. Every motion stands still for readers who ask for reduced motion.
  */
-import { Wand2 } from 'lucide-vue-next'
 import { usePluginIcon } from '~/composables/usePluginView'
 import type { PluginChatSuggestion } from '~/types/pluginblock'
 import { UiCrossAlign, UiDirection, UiGap, UiJustify, UiTextSize, UiTextTag, UiTextTone, UiTextWeight } from '~/utils/ui/enums'

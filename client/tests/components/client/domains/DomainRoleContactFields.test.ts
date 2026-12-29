@@ -52,10 +52,10 @@ describe('DomainRoleContactFields', () => {
   it('reports each answer on its own', async () => {
     const wrapper = mountFields()
 
-    await wrapper.find('[data-testid="field-share"]').setValue(false)
+    await wrapper.find('[data-testid="field-share-input"]').setValue(false)
     expect(wrapper.emitted('update:modelValue')?.at(-1)).toEqual([{ ...CONTACT, shareWithRegistry: false }])
 
-    await wrapper.find('[data-testid="field-publish"]').setValue(true)
+    await wrapper.find('[data-testid="field-publish-input"]').setValue(true)
     expect(wrapper.emitted('update:modelValue')?.at(-1)).toEqual([{ ...CONTACT, publishInWhois: true }])
   })
 })

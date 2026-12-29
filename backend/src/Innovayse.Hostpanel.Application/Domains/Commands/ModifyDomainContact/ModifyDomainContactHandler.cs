@@ -13,7 +13,8 @@ using Microsoft.Extensions.Logging;
 namespace Innovayse.Hostpanel.Application.Domains.Commands.ModifyDomainContact;
 
 /// <summary>
-/// Sends updated WHOIS registrant contact details to the registrar for a domain.
+/// Sends updated WHOIS registrant contact details to the registrar for a domain, together with the administrative, technical and
+/// financial contacts whose holder agreed to it, which the registrar would otherwise replace with the registrant.
 /// </summary>
 public sealed class ModifyDomainContactHandler
 {
@@ -66,6 +67,7 @@ public sealed class ModifyDomainContactHandler
     {
         var domain = await _context.Domains
             .IncludeChildren()
+            .Include(x => x.RoleContacts)
             .FirstOrDefaultAsync(x => x.Id == cmd.DomainId!.Value, ct);
         if (domain is null)
         {
@@ -93,7 +95,7 @@ public sealed class ModifyDomainContactHandler
         var extendedAttributes = DomainExtendedAttributes.From(cmd.ExtendedAttributes);
         var registrar = await _registrars.ResolveAsync(domain, ct);
         var result = await registrar.ModifyContactDetailsAsync(
-            new DomainContactChange(domain.ToRef(), contact, extendedAttributes.Values), ct);
+            new DomainContactChange(domain.ToRef(), contact, DomainRoleContactDetails.Shared(domain, contact), extendedAttributes.Values), ct);
         if (!result.Success)
         {
             _logger.LogWarning(

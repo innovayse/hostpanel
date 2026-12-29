@@ -28,7 +28,11 @@ afterEach(async () => {
 const api = useDomainsApi()
 
 /** A person for every contact role. */
-const PEOPLE = { administrative: emptyPerson(), technical: emptyPerson(), financial: emptyPerson() }
+const PEOPLE = {
+  administrative: { ...emptyPerson(), shareWithRegistry: true, publishInWhois: false },
+  technical: { ...emptyPerson(), shareWithRegistry: true, publishInWhois: false },
+  financial: { ...emptyPerson(), shareWithRegistry: true, publishInWhois: false },
+}
 
 /** Every endpoint function with the request it must send. */
 const rows: ExpectedRequest[] = [

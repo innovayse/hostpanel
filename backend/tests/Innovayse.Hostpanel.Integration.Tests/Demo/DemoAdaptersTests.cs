@@ -44,7 +44,7 @@ public sealed class DemoAdaptersTests
         var registrar = new DemoRegistrarProvider(new SystemClock(new ManualTimeProvider(TestMoments.Seeded)));
         var contact = new DomainContact(
             "Ani", "Hakobyan", null, "ani@example.test", "+374.10123456", "1 Main St", null, "Yerevan", "Yerevan", "0010", "AM");
-        var order = new DomainRegistrationOrder("Example.COM", 1, true, true, null, null, contact);
+        var order = new DomainRegistrationOrder("Example.COM", 1, true, true, null, null, contact, new DomainRoleContactDetails(null, null, null));
 
         var first = await registrar.RegisterAsync(order, CancellationToken.None);
         var second = await registrar.RegisterAsync(order, CancellationToken.None);

@@ -1,5 +1,7 @@
 using Innovayse.Hostpanel.Domain.Billing;
 using Innovayse.Hostpanel.Domain.Clients;
+using Innovayse.Hostpanel.Domain.Domains;
+using Innovayse.Hostpanel.Domain.Domains.Enums;
 using Innovayse.Hostpanel.Domain.Orders;
 using Innovayse.Hostpanel.Domain.Orders.Enums;
 using Innovayse.Hostpanel.Domain.Orders.Events;
@@ -967,5 +969,35 @@ public sealed class OrderTests
         order.Status.Should().Be(status);
         (order.PayerFirstName, order.PayerLastName, order.PayerPhone, order.PayerEmail)
             .Should().Be(("Grace", "Hopper", (string?)null, "grace@example.com"));
+    }
+
+    /// <summary>The order keeps one person per role, and hands them on with their answers and the date these were stated.</summary>
+    [Fact]
+    public void SetDomainContacts_KeepsOnePersonPerRole()
+    {
+        var order = NewOrder();
+        var technical = new DomainRoleAssignment(
+            DomainContactRole.Technical, new ContactPerson("Grace", "Hopper", "+37410123456", "grace@example.com"),
+            new DomainRoleContactConsent(ShareWithRegistry: true, PublishInWhois: false, Now));
+
+        order.SetDomainContacts([technical]);
+
+        order.DomainContacts.Should().ContainSingle().Which.ToAssignment().Should().Be(technical);
+        var again = () => order.SetDomainContacts([technical]);
+        again.Should().Throw<ArgumentException>();
+        order.DomainContacts.Should().ContainSingle();
+    }
+
+    /// <summary>A person without a phone number cannot hold a role: a domain could not take them over.</summary>
+    [Fact]
+    public void SetDomainContacts_RefusesAPersonWithoutAPhone()
+    {
+        var order = NewOrder();
+
+        var act = () => order.SetDomainContacts(
+            [new DomainRoleAssignment(DomainContactRole.Financial, new ContactPerson("Grace", "Hopper", null, "grace@example.com"), new DomainRoleContactConsent(false, false, Now))]);
+
+        act.Should().Throw<ArgumentException>();
+        order.DomainContacts.Should().BeEmpty();
     }
 }

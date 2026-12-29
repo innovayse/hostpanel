@@ -9,10 +9,12 @@ namespace Innovayse.Hostpanel.Application.Clients.Common;
 /// <param name="CreatedAt">When the order was placed.</param>
 /// <param name="InvoiceId">The invoice raised for it, or null when it has none.</param>
 /// <param name="Payer">Who pays for it, or null for an order placed before payers were recorded.</param>
+/// <param name="DomainContacts">The people it names for the roles of the domains it creates; empty when it names nobody.</param>
 public sealed record ClientExportOrderDto(
     int Id,
     string OrderNumber,
     OrderStatus Status,
     DateTimeOffset CreatedAt,
     int? InvoiceId,
-    ContactPersonDto? Payer);
+    ContactPersonDto? Payer,
+    IReadOnlyList<ClientExportOrderDomainContactDto> DomainContacts);

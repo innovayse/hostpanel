@@ -162,6 +162,7 @@ public sealed class FulfillOrderLinesHandler
             .AsNoTracking()
             .Include(o => o.Items)
                 .ThenInclude(i => i.Options)
+            .Include(o => o.DomainContacts)
             .FirstOrDefaultAsync(o => o.Id == orderId, ct);
     }
 
@@ -626,7 +627,8 @@ public sealed class FulfillOrderLinesHandler
                     PaymentMethod: order.PaymentMethod,
                     PriceCurrency: order.Currency,
                     ExtendedAttributes: item.ExtendedAttributes.Values,
-                    OrderId: order.Id), ct);
+                    OrderId: order.Id,
+                    RoleContacts: order.DomainContacts.Select(c => c.ToAssignment()).ToList()), ct);
 
             return outcome.IsFailure
                 ? new DomainActionOutcome(null, outcome.ErrorCode, DescribeFailure(outcome))
@@ -652,7 +654,8 @@ public sealed class FulfillOrderLinesHandler
                     PaymentMethod: order.PaymentMethod,
                     Years: item.Years ?? 1,
                     ExtendedAttributes: item.ExtendedAttributes.Values,
-                    OrderId: order.Id), ct);
+                    OrderId: order.Id,
+                    RoleContacts: order.DomainContacts.Select(c => c.ToAssignment()).ToList()), ct);
 
             return outcome.IsFailure
                 ? new DomainActionOutcome(null, outcome.ErrorCode, DescribeFailure(outcome))

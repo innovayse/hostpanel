@@ -104,6 +104,12 @@ public sealed class Order : BaseEntity, IAggregateRoot
     /// <summary>Gets the read-only collection of order items.</summary>
     public IReadOnlyList<OrderItem> Items => _items.AsReadOnly();
 
+    /// <summary>Internal mutable list of the contacts for the domains the order creates.</summary>
+    private readonly List<OrderDomainContact> _domainContacts = [];
+
+    /// <summary>Gets the contacts for the domains the order registers or transfers in, at most one per role; empty when nobody was named.</summary>
+    public IReadOnlyList<OrderDomainContact> DomainContacts => _domainContacts.AsReadOnly();
+
     /// <summary>Gets the reasons the fraud score came from; empty when the order was never held.</summary>
     public IReadOnlyList<FraudReasonCode> FraudReasons => FraudReasonText.Parse(FraudReasonCodes);
 
@@ -614,6 +620,24 @@ public sealed class Order : BaseEntity, IAggregateRoot
         PayerLastName = payer.LastName;
         PayerPhone = payer.Phone;
         PayerEmail = payer.Email;
+    }
+
+    /// <summary>Records who holds the roles of the domains the order creates. Called once, while the order is being placed.</summary>
+    /// <param name="contacts">The people, one per role.</param>
+    /// <exception cref="ArgumentException">A role is named twice or was named before, or a detail of a person is blank.</exception>
+    public void SetDomainContacts(IReadOnlyCollection<DomainRoleAssignment> contacts)
+    {
+        ArgumentNullException.ThrowIfNull(contacts);
+
+        foreach (var contact in contacts)
+        {
+            if (_domainContacts.Exists(held => held.Role == contact.Role))
+            {
+                throw new ArgumentException($"The order already names a contact for the role {contact.Role}.", nameof(contacts));
+            }
+
+            _domainContacts.Add(new OrderDomainContact(contact));
+        }
     }
 
     /// <summary>

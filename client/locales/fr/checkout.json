@@ -1,5 +1,12 @@
 {
   "checkout": {
+    "domainContacts": {
+      "title": "Contacts du domaine",
+      "hint": "Qui répond des domaines de cette commande. Le registraire ne reçoit un contact que si la personne a donné son accord ; sinon, il reçoit le titulaire du compte.",
+      "owner": "Je suis les trois contacts",
+      "named": "Indiquer les contacts",
+      "locked": "La commande est déjà passée. Une fois le domaine enregistré, vous pourrez modifier ses contacts sur la page du domaine."
+    },
     "payer": {
       "title": "Payeur",
       "hint": "Qui paie cette commande.",

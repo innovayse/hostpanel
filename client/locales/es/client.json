@@ -723,7 +723,11 @@
       "cancelChanges": "Cancelar cambios",
       "roleContacts": {
         "title": "Contactos del dominio",
-        "localNote": "Estos contactos se guardan con el dominio en esta cuenta. No se envían al registrador.",
+        "shareNote": "Marque lo que ha aceptado cada persona. El registrador recibe los contactos que se pueden compartir la próxima vez que guarde el titular en la información de contacto.",
+        "share": "Se puede enviar al registrador y al registro",
+        "shareHint": "Sin este consentimiento los datos se quedan en esta cuenta.",
+        "publish": "Se puede publicar en WHOIS",
+        "publishHint": "La respuesta de la persona se guarda con el contacto. Lo que muestra WHOIS lo decide el registro.",
         "administrative": "Contacto administrativo",
         "administrativeHint": "La persona que decide sobre el dominio.",
         "technical": "Contacto técnico",

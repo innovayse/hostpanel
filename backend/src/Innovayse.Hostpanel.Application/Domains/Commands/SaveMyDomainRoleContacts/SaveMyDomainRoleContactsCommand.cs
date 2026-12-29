@@ -1,4 +1,4 @@
-using Innovayse.Hostpanel.Application.Clients.Common;
+using Innovayse.Hostpanel.Application.Domains.Common;
 
 namespace Innovayse.Hostpanel.Application.Domains.Commands.SaveMyDomainRoleContacts;
 
@@ -15,4 +15,4 @@ namespace Innovayse.Hostpanel.Application.Domains.Commands.SaveMyDomainRoleConta
 /// <param name="Technical">Who looks after its name servers and DNS.</param>
 /// <param name="Financial">Who answers for its payments.</param>
 public sealed record SaveMyDomainRoleContactsCommand(
-    int DomainId, ContactPersonDto Administrative, ContactPersonDto Technical, ContactPersonDto Financial);
+    int DomainId, DomainRoleContactInput Administrative, DomainRoleContactInput Technical, DomainRoleContactInput Financial);

@@ -7,6 +7,21 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.22.0] - 2026-12-29
+
+Upgrade notes: two database migrations, applied by the API on startup, and no new setting. `AddDomainRoleContactConsent` adds two columns to the contacts of a domain; nobody has agreed to anything until the client saves the contacts again. `AddOrderDomainContacts` adds a table; existing orders name no contacts.
+
+### Added
+
+- Each administrative, technical and financial contact of a domain keeps two answers of the person: whether the details may be sent to the registrar and the registry, with the date, and whether they may be published in WHOIS. The client ticks them on the domain, staff read them there, and the client data export carries them. `PUT /api/me/domains/{id}/contacts` takes the optional `shareWithRegistry` and `publishInWhois` per contact, both off when absent; the reads answer them with `shareConsentAt`. The WHOIS answer is a record only: it is not sent to the registrar.
+- Saving the registrant of a domain also sends the contacts that may be shared to the registrar plugin, with the registrant's organization and address. Saving the contacts alone does not call the registrar.
+- An order that registers or transfers in a domain can name its administrative, technical and financial contacts. Checkout and the domain transfer have a domain contacts block: the account owner holds all three roles unless people are named, each with their two answers. The contacts are stored on the domain once it is registered or its transfer starts, and the ones that may be shared go to the registrar plugin with that request, with the registrant's organization and address; for every other role the plugin gets the registrant, as before. `POST /api/orders` and `/api/me/domains/transfer-order` take an optional `domainContacts` with all three roles. The client data export lists the contacts an order names.
+
+### Fixed
+
+- Saving the registrant of a domain no longer makes a registrar plugin that keeps separate administrative, technical and billing contacts replace a contact that may be shared with the registrant.
+- On phones, a checkbox in the client portal is level with the first line of its label again instead of above it ([#1778](https://github.com/innovayse/hostpanel/issues/1778)).
+
 ## [0.21.0] - 2026-12-28
 
 Upgrade notes: one database migration, applied by the API on startup, and no new setting. `AddDomainRoleContactsAndOrderPayer` adds a table and four empty columns; existing orders have no payer.

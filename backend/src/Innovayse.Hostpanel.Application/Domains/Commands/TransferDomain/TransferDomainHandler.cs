@@ -89,7 +89,8 @@ public sealed class TransferDomainHandler
 
         var extendedAttributes = DomainExtendedAttributes.From(cmd.ExtendedAttributes);
         var request = new DomainTransferOrder(
-            cmd.DomainName, cmd.EppCode, cmd.WhoisPrivacy, contact.Value!, extendedAttributes.Values);
+            cmd.DomainName, cmd.EppCode, cmd.WhoisPrivacy, contact.Value!,
+            DomainRoleContactDetails.Shared(cmd.RoleContacts, contact.Value!), extendedAttributes.Values);
         var result = await registrar.Provider.TransferAsync(request, ct);
 
         if (!result.Success)
@@ -118,6 +119,11 @@ public sealed class TransferDomainHandler
         {
             var expiresAt = result.ExpiresAt ?? now.AddYears(cmd.Years);
             domain.ActivateTransfer(result.RegistrarRef!, expiresAt, now);
+        }
+
+        foreach (var held in cmd.RoleContacts ?? [])
+        {
+            domain.SetRoleContact(held.Role, held.Person, held.Consent);
         }
 
         _context.Domains.Add(domain);

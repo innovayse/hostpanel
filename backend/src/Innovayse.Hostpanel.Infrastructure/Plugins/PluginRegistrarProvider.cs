@@ -100,6 +100,7 @@ public sealed class PluginRegistrarProvider : IRegistrarProvider
                 nameservers,
                 RegistrarContactMapper.ToPlugin(request.Contact))
             {
+                RoleContacts = RegistrarContactMapper.ToPlugin(request.RoleContacts),
                 ExtendedAttributes = ToPluginAttributes(request.ExtendedAttributes),
             },
             ct);
@@ -118,6 +119,7 @@ public sealed class PluginRegistrarProvider : IRegistrarProvider
                 request.WhoisPrivacy,
                 RegistrarContactMapper.ToPlugin(request.Contact))
             {
+                RoleContacts = RegistrarContactMapper.ToPlugin(request.RoleContacts),
                 ExtendedAttributes = ToPluginAttributes(request.ExtendedAttributes),
             },
             ct);
@@ -259,6 +261,7 @@ public sealed class PluginRegistrarProvider : IRegistrarProvider
         var answer = await _plugin.SetContactAsync(
             new RegistrarContactContext(_connection, ToPlugin(change.Domain), RegistrarContactMapper.ToPlugin(change.Contact))
             {
+                RoleContacts = RegistrarContactMapper.ToPlugin(change.RoleContacts),
                 ExtendedAttributes = ToPluginAttributes(change.ExtendedAttributes),
             },
             ct);

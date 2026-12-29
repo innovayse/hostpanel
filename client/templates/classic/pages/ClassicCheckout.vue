@@ -153,6 +153,18 @@
               />
             </UiCard>
 
+            <!-- Who holds the roles of the domains in the order -->
+            <UiCard v-if="asksDomainContacts" padding="none" tone="bare" class="rd-card rd-rise p-4 sm:p-6 md:p-8">
+              <CheckoutDomainContactsBlock
+                v-model:selection="domainContactsSelection"
+                :owner="domainContactsOwner"
+                :errors="fieldErrors"
+                :disabled="!mayPlaceOrders || submitting"
+                :locked="domainContactsLocked"
+                testid="checkout-domain-contacts"
+              />
+            </UiCard>
+
             <!-- Payment method section -->
             <UiCard padding="none" tone="bare" class="rd-card rd-rise p-4 sm:p-6 [animation-delay:120ms] md:p-8" data-testid="checkout-payment">
               <UiStack direction="row" align="center" gap="md" class="mb-6">
@@ -333,6 +345,7 @@ import { CLIENT_LOGIN_PATH } from '~/constants/clientRoutes'
 import { UiHeadingLevel, UiStackTag, UiTextTag } from '~/utils/ui/enums'
 import { useCheckoutPage } from '~/composables/useCheckoutPage'
 import CheckoutChargeNotice from '~/components/checkout/ChargeNotice.vue'
+import CheckoutDomainContactsBlock from '~/components/checkout/DomainContactsBlock.vue'
 import CheckoutPayerBlock from '~/components/checkout/PayerBlock.vue'
 import { SITE_CONTACT_PATH, SITE_HOSTING_PATH } from '~/constants/siteRoutes'
 
@@ -369,6 +382,11 @@ const {
   payerCompletable,
   payerErrors,
   payerLockedLink,
+  fieldErrors,
+  asksDomainContacts,
+  domainContactsSelection,
+  domainContactsOwner,
+  domainContactsLocked,
   submitOrder
 } = await useCheckoutPage()
 

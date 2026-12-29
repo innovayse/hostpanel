@@ -3,7 +3,7 @@
     <UiCardHeader :title="$t('client.domains.roleContacts.title')" :icon="Users" />
 
     <UiAlert variant="info" :icon-size="16" class="mb-5" data-testid="domain-role-contacts-note">
-      {{ $t('client.domains.roleContacts.localNote') }}
+      {{ $t('client.domains.roleContacts.shareNote') }}
     </UiAlert>
 
     <UiStack v-if="roleContactsError" gap="sm" data-testid="domain-role-contacts-failed">
@@ -28,9 +28,17 @@
       spacing="lg"
       @submit="save"
     >
-      <UiStack v-for="role in ROLES" :key="role" gap="sm" :data-testid="`domain-role-contacts-${role}`">
-        <UiHeading :level="3">{{ $t(`client.domains.roleContacts.${role}`) }}</UiHeading>
-        <UiText size="sm" tone="muted">{{ $t(`client.domains.roleContacts.${role}Hint`) }}</UiText>
+      <DomainRoleContactFields
+        v-for="role in ROLES"
+        :key="role"
+        :role="role"
+        :model-value="form[role]"
+        :errors="personErrors(roleContactsFieldErrors, role)"
+        :disabled="!canManage || roleContactsSaving"
+        :testid="`domain-role-contacts-${role}`"
+        :field-testid="`domain-role-contact-${role}`"
+        @update:model-value="edit(role, $event)"
+      >
         <UiAlert
           v-if="!roleContacts?.[role]"
           variant="warning"
@@ -39,13 +47,7 @@
         >
           {{ $t(hasProfile ? 'client.domains.roleContacts.prefilled' : 'client.domains.roleContacts.empty') }}
         </UiAlert>
-        <ClientContactPersonFields
-          v-model="form[role]"
-          :errors="personErrors(roleContactsFieldErrors, role)"
-          :disabled="!canManage || roleContactsSaving"
-          :testid="`domain-role-contact-${role}`"
-        />
-      </UiStack>
+      </DomainRoleContactFields>
 
       <template v-if="canManage" #actions>
         <UiButton
@@ -75,21 +77,23 @@
 
 <script setup lang="ts">
 /**
- * DomainRoleContactsPanel: the administrative, technical and financial contacts of a domain. They
- * are kept in this account only and are not sent to the registrar. A role with no saved contact
- * starts from the account's profile and says it is not saved yet. A failed read shows no form, so
+ * DomainRoleContactsPanel: the administrative, technical and financial contacts of a domain, each
+ * with what the person agreed to. The registrar gets the ones that may be shared with the next save
+ * of the registrant. A role with no saved contact starts from the account's profile, with nothing
+ * agreed to, and says it is not saved yet. A failed read shows no form, so
  * saved contacts cannot be overwritten by a guess. Reading, saving and the API's refusal belong to
  * the domains store.
  */
 import { computed, onMounted, ref } from 'vue'
 import { RotateCw, Save, Users } from 'lucide-vue-next'
 import { storeToRefs } from 'pinia'
+import DomainRoleContactFields from '~/components/client/domains/DomainRoleContactFields.vue'
 import { useClientStore } from '~/stores/client'
 import { useDomainsStore } from '~/stores/domains'
 import { DomainActionOutcome } from '~/types/domainactionoutcome'
 import { DomainContactRole } from '~/types/domaincontactrole'
 import type { ClientUser } from '~/types/clientuser'
-import type { DomainRoleContacts, DomainRoleContactsInput } from '~/types/domainrolecontacts'
+import type { DomainRoleContact, DomainRoleContacts, DomainRoleContactsInput } from '~/types/domainrolecontacts'
 import { Permission } from '~/types/permission'
 import { personErrors, personFromProfile } from '~/utils/contactPerson'
 
@@ -147,6 +151,36 @@ const copy = (people: DomainRoleContactsInput): DomainRoleContactsInput => ({
 })
 
 /**
+ * Takes a stored contact into the form, or the profile with nothing agreed to when none is stored.
+ *
+ * @param stored - The stored contact of the role; null when there is none.
+ * @returns What the form starts from.
+ */
+const startFrom = (stored: DomainRoleContact | null): DomainRoleContact => {
+  const { firstName, lastName, phone, email } = stored ?? personFromProfile(profile.value)
+  return {
+    firstName,
+    lastName,
+    phone,
+    email,
+    shareWithRegistry: stored?.shareWithRegistry ?? false,
+    publishInWhois: stored?.publishInWhois ?? false,
+  }
+}
+
+/**
+ * Applies an edit of one role.
+ *
+ * @param role - The role that was edited.
+ * @param contact - The contact after the edit.
+ */
+const edit = (role: DomainContactRole, contact: DomainRoleContact): void => {
+  if (form.value) {
+    form.value[role] = contact
+  }
+}
+
+/**
  * Fills the form and its baseline from the stored contacts, the profile standing in for a role with none.
  *
  * @param stored - The stored contacts.
@@ -154,9 +188,9 @@ const copy = (people: DomainRoleContactsInput): DomainRoleContactsInput => ({
 const fill = (stored: DomainRoleContacts): void => {
   hasProfile.value = profile.value !== null
   baseline.value = {
-    administrative: { ...(stored.administrative ?? personFromProfile(profile.value)) },
-    technical: { ...(stored.technical ?? personFromProfile(profile.value)) },
-    financial: { ...(stored.financial ?? personFromProfile(profile.value)) },
+    administrative: startFrom(stored.administrative),
+    technical: startFrom(stored.technical),
+    financial: startFrom(stored.financial),
   }
   form.value = copy(baseline.value)
 }

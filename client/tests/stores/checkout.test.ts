@@ -30,6 +30,8 @@ import { useCartStore } from '~/stores/cart'
 import { useCheckoutStore } from '~/stores/checkout'
 import { useClientStore } from '~/stores/client'
 import { PayerChoice } from '~/types/payerchoice'
+import { DomainRolesChoice } from '~/types/domainroleschoice'
+import { emptyDomainRolesSelection } from '~/utils/orderDomainContacts'
 import { emptyPayerSelection } from '~/utils/payer'
 import { useCurrencyStore } from '~/stores/currency'
 import { BundleDiscountType } from '~/types/bundlediscounttype'
@@ -965,5 +967,18 @@ describe('useCheckoutStore payer identity', () => {
     await nextTick()
 
     expect(store.payerSelection).toEqual(TYPED)
+  })
+})
+
+describe('useCheckoutStore domain contacts', () => {
+  it('forgets the people named for the domains with the payer', () => {
+    const store = useCheckoutStore()
+    store.domainContactsSelection = { choice: DomainRolesChoice.Named, named: {} }
+    store.payerSelection = { choice: PayerChoice.Other, own: null, other: null }
+
+    store.forgetPeople()
+
+    expect(store.domainContactsSelection).toEqual(emptyDomainRolesSelection())
+    expect(store.payerSelection).toEqual(emptyPayerSelection())
   })
 })

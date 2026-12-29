@@ -893,6 +893,32 @@ public sealed class RegisteredDomainTests
         held.Email.Should().Be("grace@example.com");
     }
 
+    /// <summary>
+    /// The date of a consent stays while the same person keeps agreeing, starts again for another person, and goes when nothing is
+    /// stated.
+    /// </summary>
+    [Fact]
+    public void SetRoleContact_DatesTheConsentOfThePersonWhoHoldsTheRole()
+    {
+        var domain = RegisteredDomain.Register(1, "roles.test", Now, Now.AddYears(1), false, false, priceCurrency: Currency);
+
+        domain.SetRoleContact(DomainContactRole.Technical, Person("Ada"), new DomainRoleContactConsent(true, false, Now));
+        var held = domain.RoleContacts.Single();
+        held.ShareConsentAt.Should().Be(Now);
+        held.PublishInWhois.Should().BeFalse();
+
+        domain.SetRoleContact(DomainContactRole.Technical, Person("Ada"), new DomainRoleContactConsent(true, true, Now.AddDays(1)));
+        held.ShareConsentAt.Should().Be(Now);
+        held.PublishInWhois.Should().BeTrue();
+
+        domain.SetRoleContact(DomainContactRole.Technical, Person("Grace"), new DomainRoleContactConsent(true, false, Now.AddDays(2)));
+        held.ShareConsentAt.Should().Be(Now.AddDays(2));
+
+        domain.SetRoleContact(DomainContactRole.Technical, Person("Grace"));
+        held.ShareConsentAt.Should().BeNull();
+        held.PublishInWhois.Should().BeFalse();
+    }
+
     /// <summary>A blank name, phone number or email address is refused, and the role keeps whoever held it.</summary>
     /// <param name="firstName">The first name sent.</param>
     /// <param name="lastName">The last name sent.</param>

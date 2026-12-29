@@ -25,6 +25,9 @@ public sealed class PluginRegistrarProviderDomainFieldsTests
     /// <summary>The registrant contact every order carries: the stub registrar's own, so no address or country is written here.</summary>
     private static readonly DomainContact Contact = StubRegistrarProvider.StubContact;
 
+    /// <summary>A contact change that sends nobody beside the registrant.</summary>
+    private static readonly DomainRoleContactDetails NoRoleContacts = new(null, null, null);
+
     /// <summary>The extra values every test hands the provider.</summary>
     private static readonly IReadOnlyDictionary<string, string> Attributes =
         new Dictionary<string, string> { ["holder-number"] = "AB1234", ["category"] = "a" };
@@ -47,7 +50,7 @@ public sealed class PluginRegistrarProviderDomainFieldsTests
         var (plugin, provider) = Full();
 
         await provider.RegisterAsync(
-            new DomainRegistrationOrder("example.test", 1, false, false, null, null, Contact, Attributes), CancellationToken.None);
+            new DomainRegistrationOrder("example.test", 1, false, false, null, null, Contact, NoRoleContacts, Attributes), CancellationToken.None);
 
         plugin.Received.OfType<RegistrarRegisterContext>().Single().ExtendedAttributes.Should().BeEquivalentTo(Attributes);
     }
@@ -60,7 +63,7 @@ public sealed class PluginRegistrarProviderDomainFieldsTests
         var (plugin, provider) = Full();
 
         await provider.TransferAsync(
-            new DomainTransferOrder("example.test", "auth-code-1", false, Contact, Attributes), CancellationToken.None);
+            new DomainTransferOrder("example.test", "auth-code-1", false, Contact, NoRoleContacts, Attributes), CancellationToken.None);
 
         plugin.Received.OfType<RegistrarTransferContext>().Single().ExtendedAttributes.Should().BeEquivalentTo(Attributes);
     }
@@ -72,7 +75,7 @@ public sealed class PluginRegistrarProviderDomainFieldsTests
     {
         var (plugin, provider) = Full();
 
-        await provider.ModifyContactDetailsAsync(new DomainContactChange(Domain, Contact, Attributes), CancellationToken.None);
+        await provider.ModifyContactDetailsAsync(new DomainContactChange(Domain, Contact, NoRoleContacts, Attributes), CancellationToken.None);
 
         plugin.Received.OfType<RegistrarContactContext>().Single().ExtendedAttributes.Should().BeEquivalentTo(Attributes);
     }
@@ -84,9 +87,9 @@ public sealed class PluginRegistrarProviderDomainFieldsTests
     {
         var (plugin, provider) = Full();
 
-        await provider.RegisterAsync(new DomainRegistrationOrder("example.test", 1, false, false, null, null, Contact), CancellationToken.None);
-        await provider.TransferAsync(new DomainTransferOrder("example.test", "auth-code-1", false, Contact), CancellationToken.None);
-        await provider.ModifyContactDetailsAsync(new DomainContactChange(Domain, Contact), CancellationToken.None);
+        await provider.RegisterAsync(new DomainRegistrationOrder("example.test", 1, false, false, null, null, Contact, NoRoleContacts), CancellationToken.None);
+        await provider.TransferAsync(new DomainTransferOrder("example.test", "auth-code-1", false, Contact, NoRoleContacts), CancellationToken.None);
+        await provider.ModifyContactDetailsAsync(new DomainContactChange(Domain, Contact, NoRoleContacts), CancellationToken.None);
 
         plugin.Received.OfType<RegistrarRegisterContext>().Single().ExtendedAttributes.Should().BeEmpty();
         plugin.Received.OfType<RegistrarTransferContext>().Single().ExtendedAttributes.Should().BeEmpty();
@@ -97,9 +100,9 @@ public sealed class PluginRegistrarProviderDomainFieldsTests
     [Fact]
     public void Orders_PrintTheirExtendedAttributesMasked()
     {
-        var register = new DomainRegistrationOrder("example.test", 1, false, false, null, null, Contact, Attributes).ToString();
-        var transfer = new DomainTransferOrder("example.test", "auth-code-1", false, Contact, Attributes).ToString();
-        var change = new DomainContactChange(Domain, Contact, Attributes).ToString();
+        var register = new DomainRegistrationOrder("example.test", 1, false, false, null, null, Contact, NoRoleContacts, Attributes).ToString();
+        var transfer = new DomainTransferOrder("example.test", "auth-code-1", false, Contact, NoRoleContacts, Attributes).ToString();
+        var change = new DomainContactChange(Domain, Contact, NoRoleContacts, Attributes).ToString();
 
         foreach (var printed in new[] { register, transfer, change })
         {

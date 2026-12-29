@@ -1,7 +1,9 @@
 <template>
-  <div class="flex min-h-11 items-start gap-3 sm:min-h-0" :class="disabled ? 'opacity-60' : ''">
-    <!-- The wrapper is positioned so the visually hidden input sits on its box: focusing it scrolls to the right place. -->
-    <span class="relative flex flex-shrink-0 mt-0.5">
+  <div class="flex min-h-11 items-baseline gap-3 sm:min-h-0" :class="disabled ? 'opacity-60' : ''">
+    <!-- The wrapper is positioned so the visually hidden input sits on its box: focusing it scrolls to the right place.
+         The zero-width character gives it the baseline of a line of the label's text, so the row sets the box level with
+         the first line whatever the padding or height of that line. -->
+    <span class="relative flex flex-shrink-0 items-center text-sm leading-relaxed before:content-['\200b']">
       <input
         :id="inputId"
         type="checkbox"

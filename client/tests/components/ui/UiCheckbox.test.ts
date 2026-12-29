@@ -87,6 +87,14 @@ describe('UiCheckbox', () => {
     expect(plain.find('input').attributes('data-testid')).toBeUndefined()
   })
 
+  it('sets the box on the baseline of the first line of the label', () => {
+    const wrapper = mountWithKit(UiCheckbox, { props: { label: 'Terms' } })
+    const box = wrapper.find('.ui-check').element.parentElement
+
+    expect(wrapper.classes()).toContain('items-baseline')
+    expect(box?.classList.contains(String.raw`before:content-['\200b']`)).toBe(true)
+  })
+
   it('draws the kit focus ring on the box when the native input is focused', () => {
     const box = mountWithKit(UiCheckbox).find('.ui-check')
 

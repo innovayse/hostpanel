@@ -7,6 +7,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.22.1] - 2026-12-29
+
+Upgrade notes: no database migration and no new setting.
+
+### Fixed
+
+- In demo mode a visitor can place orders, domain renewals and domain transfers: bank transfer is on, with fictional bank details that say not to send money. Before, the demo offered no payment method and the order buttons stayed off ([#1782](https://github.com/innovayse/hostpanel/issues/1782)).
+- The period of a domain in the cart and at checkout is in the language of the page when the domain is added from the Aurora template, instead of always "1 Year" ([#1783](https://github.com/innovayse/hostpanel/issues/1783)).
+
 ## [0.22.0] - 2026-12-29
 
 Upgrade notes: two database migrations, applied by the API on startup, and no new setting. `AddDomainRoleContactConsent` adds two columns to the contacts of a domain; nobody has agreed to anything until the client saves the contacts again. `AddOrderDomainContacts` adds a table; existing orders name no contacts.

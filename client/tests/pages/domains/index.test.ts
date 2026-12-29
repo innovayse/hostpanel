@@ -138,7 +138,7 @@ describe('domains page', () => {
     const items = useCartStore().items
     expect(items).toHaveLength(1)
     expect(items[0]).toMatchObject({
-      pid: 7, name: 'example.com', domain: 'example.com', itemType: CartItemType.Domain, domainAction: DomainOrderAction.Register, tld: 'com', years: 1, amount: 10, currency: 'USD',
+      pid: 7, name: 'example.com', domain: 'example.com', itemType: CartItemType.Domain, domainAction: DomainOrderAction.Register, tld: 'com', years: 1, amount: 10, currency: 'USD', cycleLabel: 'domains.years',
     })
     expect(received.props.inCart).toEqual(['example.com'])
   })

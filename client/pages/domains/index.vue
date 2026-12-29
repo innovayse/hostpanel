@@ -172,7 +172,7 @@ const addDomain = (domain: string): void => {
     pid: domainProductId.value,
     name: domain,
     billingcycle: DOMAIN_BILLING_CYCLE,
-    cycleLabel: '1 Year',
+    cycleLabel: t('domains.years', 1),
     amount: row.registerAmount,
     currency: currencyStore.payerCode,
     domain,

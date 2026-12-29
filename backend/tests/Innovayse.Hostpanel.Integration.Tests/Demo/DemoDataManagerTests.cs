@@ -1,5 +1,8 @@
 using System.Net;
 using System.Net.Http.Json;
+using Innovayse.Hostpanel.Application.Billing.Common;
+using Innovayse.Hostpanel.Application.Billing.Constants;
+using Innovayse.Hostpanel.Application.Billing.Queries.ListAvailablePaymentMethods;
 using Innovayse.Hostpanel.Application.Common.Interfaces;
 using Innovayse.Hostpanel.Domain.Auth.Enums;
 using Innovayse.Hostpanel.Domain.Billing.Enums;
@@ -16,9 +19,11 @@ using Innovayse.Hostpanel.Domain.Support.Enums;
 using Innovayse.Hostpanel.Infrastructure.Auth;
 using Innovayse.Hostpanel.Infrastructure.Demo;
 using Innovayse.Hostpanel.Infrastructure.Persistence;
+using Innovayse.Hostpanel.Shared.Models;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
+using Wolverine;
 
 namespace Innovayse.Hostpanel.Integration.Tests.Demo;
 
@@ -342,6 +347,34 @@ public sealed class DemoDataManagerTests(IntegrationTestFactory factory)
         var slides = await db.Slides.Include(s => s.Translations).ToListAsync();
         slides.Should().HaveCountGreaterThanOrEqualTo(5);
         slides.Should().OnlyContain(s => s.Translations.Select(t => t.Locale).OrderBy(l => l).SequenceEqual(new[] { "de", "en", "es", "hy", "ru" }));
+    }
+
+    /// <summary>A demo visitor can pay: bank transfer is offered in every seeded currency, and a restart switches it back on.</summary>
+    /// <returns>A task that completes when the test has run.</returns>
+    [Fact]
+    public async Task Seed_OffersBankTransferInEveryCurrencyAsync()
+    {
+        var host = DemoTestHost.Enabled(factory);
+        await ResetAsync(host);
+        using var scope = host.Services.CreateScope();
+        var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+
+        var enabledKey = IntegrationSettingKeys.EnabledKey(BuiltInPaymentModules.BankTransferIntegrationSlug);
+        (await db.Settings.SingleAsync(s => s.Key == enabledKey)).UpdateValue(IntegrationSettingKeys.DisabledValue);
+        await db.SaveChangesAsync();
+        await scope.ServiceProvider.GetRequiredService<IDemoDataManager>().SeedAsync(CancellationToken.None);
+
+        var currencies = await db.Currencies.Select(c => c.Code).ToListAsync();
+        currencies.Should().NotBeEmpty();
+        var bus = scope.ServiceProvider.GetRequiredService<IMessageBus>();
+        foreach (var currency in currencies)
+        {
+            var methods = await bus.InvokeAsync<Result<IReadOnlyList<AvailablePaymentMethodDto>>>(
+                new ListAvailablePaymentMethodsQuery(currency));
+
+            methods.IsSuccess.Should().BeTrue();
+            methods.Value.Should().ContainSingle(m => m.Module == BuiltInPaymentModules.BankTransfer, "an order in {0} needs a method", currency);
+        }
     }
 
     /// <summary>The published accounts are real: both sign in with the published passwords.</summary>

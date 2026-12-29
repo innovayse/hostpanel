@@ -7,6 +7,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.22.2] - 2026-12-29
+
+Upgrade notes: no database migration and no new setting.
+
+### Fixed
+
+- In demo mode the sample domains can be renewed. Their zone had no price, so placing a renewal was refused. Every zone of the demo price list is now priced for 1 to 3 years, the periods the renewal and transfer forms offer ([#1787](https://github.com/innovayse/hostpanel/issues/1787)).
+- In demo mode the domains of customers billed in euros cost 10.99 a year instead of 4600.
+
 ## [0.22.1] - 2026-12-29
 
 Upgrade notes: no database migration and no new setting.

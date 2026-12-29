@@ -25,6 +25,15 @@ internal sealed class DemoCatalogueSeeder
     /// <summary>How many euros one dollar buys; the fixed demo exchange rate.</summary>
     internal const decimal EurosPerDollar = 0.92m;
 
+    /// <summary>What a sample domain costs a year, in dollars: the list price of the reserved zone every sample domain is under.</summary>
+    private const decimal SampleDomainPrice = 11.99m;
+
+    /// <summary>The share of a sell price the registrar charges for it.</summary>
+    private const decimal CostFactor = 0.8m;
+
+    /// <summary>The longest period, in years, a zone is priced for; the portal's renewal and transfer forms offer up to this many.</summary>
+    internal const int LongestPricedPeriod = 3;
+
     /// <summary>The amount, in euros, subtracted from a rounded converted price so it ends in .99 like a list price.</summary>
     private const decimal PsychologicalStep = 0.01m;
 
@@ -80,6 +89,18 @@ internal sealed class DemoCatalogueSeeder
         usd <= 0m
             ? 0m
             : Math.Max(1m, Math.Round(usd * EurosPerDollar, MidpointRounding.AwayFromZero)) - PsychologicalStep;
+
+    /// <summary>What a sample domain costs a year in a customer's currency.</summary>
+    /// <param name="currency">The customer's billing currency, one of the two seeded ones.</param>
+    /// <returns>The yearly price in that currency.</returns>
+    internal static decimal DomainPriceIn(string currency) =>
+        currency == BaseCurrency ? SampleDomainPrice : ToEuros(SampleDomainPrice);
+
+    /// <summary>Builds the price table of a zone from its yearly price, for every period that is offered.</summary>
+    /// <param name="yearly">The price of one year.</param>
+    /// <returns>The prices keyed by number of years.</returns>
+    private static Dictionary<int, decimal> PricePerPeriod(decimal yearly) =>
+        Enumerable.Range(1, LongestPricedPeriod).ToDictionary(years => years, years => Math.Round(yearly * years, 2));
 
     /// <summary>Seeds currencies, products and TLD pricing that are not there yet.</summary>
     /// <param name="ct">Cancels the save.</param>
@@ -268,7 +289,10 @@ internal sealed class DemoCatalogueSeeder
         }
     }
 
-    /// <summary>Seeds TLD pricing: dollar-priced global extensions across several categories and a euro-priced regional one.</summary>
+    /// <summary>
+    /// Seeds TLD pricing: dollar-priced global extensions across several categories, a euro-priced regional one and the
+    /// reserved zone the sample domains are under, without which none of them could be renewed.
+    /// </summary>
     /// <param name="ct">Cancels the save.</param>
     /// <returns>A task that completes once the rows are saved.</returns>
     private async Task SeedTldsAsync(CancellationToken ct)
@@ -294,21 +318,17 @@ internal sealed class DemoCatalogueSeeder
             ("eu", BaseCurrency, 7.99m, 9.99m, 7.99m, ["regional"], true),
             ("de", LocalCurrency, 8.99m, 10.99m, 8.99m, ["regional"], true),
             ("xxx", BaseCurrency, 89.99m, 94.99m, 89.99m, ["adult"], false),
+            ("example", BaseCurrency, SampleDomainPrice, SampleDomainPrice, SampleDomainPrice, ["business"], true),
         ];
 
         var sortOrder = 0;
         foreach (var (tld, currency, register, renew, transfer, categories, enabled) in tlds)
         {
-            var costFactor = 0.8m;
             var config = TldConfig.Create(tld, DemoRegistrarModuleCatalogue.ModuleId, currency, currency, enabled, sortOrder, [.. categories]);
             config.UpdateCostPrices(
-                new Dictionary<int, decimal> { [1] = Math.Round(register * costFactor, 2), [2] = Math.Round(register * costFactor * 2, 2) },
-                new Dictionary<int, decimal> { [1] = Math.Round(transfer * costFactor, 2) },
-                new Dictionary<int, decimal> { [1] = Math.Round(renew * costFactor, 2), [2] = Math.Round(renew * costFactor * 2, 2) });
+                PricePerPeriod(register * CostFactor), PricePerPeriod(transfer * CostFactor), PricePerPeriod(renew * CostFactor));
             config.UpdateSellPrices(
-                new Dictionary<int, decimal> { [1] = register, [2] = register * 2 },
-                new Dictionary<int, decimal> { [1] = transfer },
-                new Dictionary<int, decimal> { [1] = renew, [2] = renew * 2 });
+                PricePerPeriod(register), PricePerPeriod(transfer), PricePerPeriod(renew));
             config.MarkSynced(_today);
             _db.TldConfigs.Add(config);
             sortOrder++;

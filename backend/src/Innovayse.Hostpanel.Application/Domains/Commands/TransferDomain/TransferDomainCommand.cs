@@ -1,5 +1,6 @@
 using System.Text;
 using System.Text.Json.Serialization;
+using Innovayse.Hostpanel.Domain.Domains;
 using Innovayse.Hostpanel.SharedKernel.Domain;
 
 namespace Innovayse.Hostpanel.Application.Domains.Commands.TransferDomain;
@@ -19,6 +20,10 @@ namespace Innovayse.Hostpanel.Application.Domains.Commands.TransferDomain;
 /// The order whose line transfers the domain in, set only by order fulfilment and stored on the domain so a retry of the
 /// line can tell the transfer it made from a domain the client holds from elsewhere. Never bound from a request body.
 /// </param>
+/// <param name="RoleContacts">
+/// The people named for the domain's roles, set only by order fulfilment: stored on the domain, and sent to the registrar where
+/// they agreed to it. <see langword="null"/> when nobody was named. Never bound from a request body.
+/// </param>
 public sealed record TransferDomainCommand(
     int ClientId,
     string DomainName,
@@ -30,7 +35,8 @@ public sealed record TransferDomainCommand(
     int Years = 1,
     string? PriceCurrency = null,
     [property: SecretMember] IReadOnlyDictionary<string, string>? ExtendedAttributes = null,
-    [property: JsonIgnore] int? OrderId = null)
+    [property: JsonIgnore] int? OrderId = null,
+    [property: JsonIgnore, SecretMember] IReadOnlyList<DomainRoleAssignment>? RoleContacts = null)
 {
     /// <summary>Prints the record without its secret members; see <see cref="SecretMembers"/>.</summary>
     /// <param name="builder">The builder the generated <c>ToString</c> is assembling.</param>

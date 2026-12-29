@@ -8,7 +8,9 @@ What changed in each release, in short. The full list, with every fix, is in [CH
 
 - On a domain you can state, for each administrative, technical and financial contact, whether the details may be sent to the registrar and the registry and whether they may be published in WHOIS. Staff see the answers and the date. The WHOIS answer is a record only and is not sent to the registrar.
 - Saving the registrant of a domain also sends the contacts that may be shared to the registrar. Saving the contacts alone does not.
+- Checkout and the domain transfer have a domain contacts block. You are all three contacts unless you name other people. The contacts are stored on the domain, and the ones that may be sent go to the registrar with the registration or transfer.
 - API: `PUT /api/me/domains/{id}/contacts` takes the optional `shareWithRegistry` and `publishInWhois` per contact, both off when absent; the reads also answer `shareConsentAt`.
+- API: `POST /api/orders` and `/api/me/domains/transfer-order` take an optional `domainContacts` with all three roles. The client data export lists them on the order.
 
 **Fixed**
 
@@ -16,7 +18,7 @@ What changed in each release, in short. The full list, with every fix, is in [CH
 
 **Upgrade notes**
 
-- One database migration, applied by the API on startup: `AddDomainRoleContactConsent` adds two columns. Nobody has agreed to anything until the contacts are saved again.
+- Two database migrations, applied by the API on startup. `AddDomainRoleContactConsent` adds two columns; nobody has agreed to anything until the contacts are saved again. `AddOrderDomainContacts` adds a table; existing orders name no contacts.
 - No new setting.
 
 ## 0.21.0 (2026-12-28) {#v0-21-0}

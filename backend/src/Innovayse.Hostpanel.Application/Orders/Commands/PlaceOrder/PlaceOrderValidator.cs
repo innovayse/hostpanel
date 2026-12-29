@@ -2,6 +2,7 @@ using FluentValidation;
 using Innovayse.Hostpanel.Application.Clients.Common;
 using Innovayse.Hostpanel.Application.Common.Interfaces;
 using Innovayse.Hostpanel.Application.Common.Validators;
+using Innovayse.Hostpanel.Application.Domains.Common;
 using Innovayse.Hostpanel.Application.Orders.Common;
 using Innovayse.Hostpanel.Application.Resources;
 using Innovayse.Hostpanel.Application.Services.Common;
@@ -53,6 +54,7 @@ public sealed class PlaceOrderValidator : LocalizedValidator<PlaceOrderCommand>
         RuleFor(x => x.PhoneNumber).MustBePhoneNumber(phones, _ => null, L["PhoneNumberInvalid"]);
 
         RuleFor(x => x.Payer!).SetValidator(new ContactPersonValidator(localizer, phones)).When(x => x.Payer is not null);
+        RuleFor(x => x.DomainContacts!).SetValidator(new DomainRoleContactsInputValidator(localizer, phones)).When(x => x.DomainContacts is not null);
 
         // Shape only. Whether the code names a currency this panel offers is an I/O question,
         // and no validator here reads the database; the handler asks it and refuses with the

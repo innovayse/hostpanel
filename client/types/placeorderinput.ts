@@ -5,6 +5,7 @@
  */
 
 import type { ContactPerson } from '~/types/contactperson'
+import type { DomainRoleContactsInput } from '~/types/domainrolecontacts'
 import type { GuestDetails } from '~/types/guestdetails'
 
 /** What a checkout page hands `stores/checkout.ts` `placeOrder`; the page owns the form. */
@@ -13,6 +14,8 @@ export interface PlaceOrderInput {
   guest: GuestDetails
   /** Who pays the order; always sent. */
   payer: ContactPerson
+  /** Who holds the roles of the domains the order creates; absent when it creates none or names nobody. */
+  domainContacts?: DomainRoleContactsInput
   /**
    * Asks the payer whether to pay a total that differs from the one the cart showed.
    *

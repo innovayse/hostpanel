@@ -415,6 +415,11 @@ public sealed class PlaceOrderHandler
         var order = Order.Create(
             _orderOptions.Value.FormatNumber(nextNumber), clientId.Value, cmd.PaymentMethod, _caller.IpAddress, currency.Value!, now);
         order.SetPayer(payer.Value!);
+        if (cmd.DomainContacts is not null && lines.Any(l => l.Item.DomainAction is DomainAction.Register or DomainAction.Transfer))
+        {
+            order.SetDomainContacts(cmd.DomainContacts.ToAssignments(_phones, now));
+        }
+
         if (bundle is not null)
         {
             order.PlaceFromBundle(bundle.Id);

@@ -1,9 +1,7 @@
 using Innovayse.Hostpanel.Application.Audit.Common;
-using Innovayse.Hostpanel.Application.Clients.Extensions;
 using Innovayse.Hostpanel.Application.Common.Errors;
 using Innovayse.Hostpanel.Application.Common.Interfaces;
-using Innovayse.Hostpanel.Domain.Domains;
-using Innovayse.Hostpanel.Domain.Domains.Enums;
+using Innovayse.Hostpanel.Application.Domains.Common;
 using Innovayse.Hostpanel.Shared.Models;
 using Microsoft.EntityFrameworkCore;
 
@@ -75,16 +73,10 @@ public sealed class SaveMyDomainRoleContactsHandler
             return Result.FailureCode(HostpanelErrorCodes.DOMAIN_NOT_FOUND);
         }
 
-        var now = _clock.UtcNow;
-        foreach (var (role, input) in new[]
+        var contacts = new DomainRoleContactsInput(cmd.Administrative, cmd.Technical, cmd.Financial);
+        foreach (var contact in contacts.ToAssignments(_phones, _clock.UtcNow))
         {
-            (DomainContactRole.Administrative, cmd.Administrative),
-            (DomainContactRole.Technical, cmd.Technical),
-            (DomainContactRole.Financial, cmd.Financial),
-        })
-        {
-            domain.SetRoleContact(
-                role, input.ToPerson().ToStored(_phones), new DomainRoleContactConsent(input.ShareWithRegistry, input.PublishInWhois, now));
+            domain.SetRoleContact(contact.Role, contact.Person, contact.Consent);
         }
 
         // Names no person: the log is read by more people than the contacts are.

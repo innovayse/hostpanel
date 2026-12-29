@@ -2,6 +2,7 @@ using FluentValidation;
 using Innovayse.Hostpanel.Application.Clients.Common;
 using Innovayse.Hostpanel.Application.Common.Interfaces;
 using Innovayse.Hostpanel.Application.Common.Validators;
+using Innovayse.Hostpanel.Application.Domains.Common;
 using Innovayse.Hostpanel.Application.Resources;
 using Microsoft.Extensions.Localization;
 
@@ -36,5 +37,6 @@ public sealed class TransferMyDomainValidator : LocalizedValidator<TransferMyDom
         RuleFor(x => x.Years).InclusiveBetween(1, 10).WithMessage(L["DomainYearsRange"]);
         RuleFor(x => x.PaymentMethod).NotEmpty().WithMessage(L["PaymentMethodRequired"]);
         RuleFor(x => x.Payer!).SetValidator(new ContactPersonValidator(localizer, phones)).When(x => x.Payer is not null);
+        RuleFor(x => x.DomainContacts!).SetValidator(new DomainRoleContactsInputValidator(localizer, phones)).When(x => x.DomainContacts is not null);
     }
 }

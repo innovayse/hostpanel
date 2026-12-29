@@ -28,9 +28,17 @@
       spacing="lg"
       @submit="save"
     >
-      <UiStack v-for="role in ROLES" :key="role" gap="sm" :data-testid="`domain-role-contacts-${role}`">
-        <UiHeading :level="3">{{ $t(`client.domains.roleContacts.${role}`) }}</UiHeading>
-        <UiText size="sm" tone="muted">{{ $t(`client.domains.roleContacts.${role}Hint`) }}</UiText>
+      <DomainRoleContactFields
+        v-for="role in ROLES"
+        :key="role"
+        :role="role"
+        :model-value="form[role]"
+        :errors="personErrors(roleContactsFieldErrors, role)"
+        :disabled="!canManage || roleContactsSaving"
+        :testid="`domain-role-contacts-${role}`"
+        :field-testid="`domain-role-contact-${role}`"
+        @update:model-value="edit(role, $event)"
+      >
         <UiAlert
           v-if="!roleContacts?.[role]"
           variant="warning"
@@ -39,30 +47,7 @@
         >
           {{ $t(hasProfile ? 'client.domains.roleContacts.prefilled' : 'client.domains.roleContacts.empty') }}
         </UiAlert>
-        <ClientContactPersonFields
-          :model-value="form[role]"
-          :errors="personErrors(roleContactsFieldErrors, role)"
-          :disabled="!canManage || roleContactsSaving"
-          :testid="`domain-role-contact-${role}`"
-          @update:model-value="edit(role, $event)"
-        />
-        <UiCheckbox
-          :model-value="form[role].shareWithRegistry"
-          :label="$t('client.domains.roleContacts.share')"
-          :description="$t('client.domains.roleContacts.shareHint')"
-          :disabled="!canManage || roleContactsSaving"
-          :testid="`domain-role-contact-${role}-share`"
-          @update:model-value="edit(role, { shareWithRegistry: $event })"
-        />
-        <UiCheckbox
-          :model-value="form[role].publishInWhois"
-          :label="$t('client.domains.roleContacts.publish')"
-          :description="$t('client.domains.roleContacts.publishHint')"
-          :disabled="!canManage || roleContactsSaving"
-          :testid="`domain-role-contact-${role}-publish`"
-          @update:model-value="edit(role, { publishInWhois: $event })"
-        />
-      </UiStack>
+      </DomainRoleContactFields>
 
       <template v-if="canManage" #actions>
         <UiButton
@@ -102,6 +87,7 @@
 import { computed, onMounted, ref } from 'vue'
 import { RotateCw, Save, Users } from 'lucide-vue-next'
 import { storeToRefs } from 'pinia'
+import DomainRoleContactFields from '~/components/client/domains/DomainRoleContactFields.vue'
 import { useClientStore } from '~/stores/client'
 import { useDomainsStore } from '~/stores/domains'
 import { DomainActionOutcome } from '~/types/domainactionoutcome'
@@ -186,11 +172,11 @@ const startFrom = (stored: DomainRoleContact | null): DomainRoleContact => {
  * Applies an edit of one role.
  *
  * @param role - The role that was edited.
- * @param change - The fields that changed.
+ * @param contact - The contact after the edit.
  */
-const edit = (role: DomainContactRole, change: Partial<DomainRoleContact>): void => {
+const edit = (role: DomainContactRole, contact: DomainRoleContact): void => {
   if (form.value) {
-    form.value[role] = { ...form.value[role], ...change }
+    form.value[role] = contact
   }
 }
 

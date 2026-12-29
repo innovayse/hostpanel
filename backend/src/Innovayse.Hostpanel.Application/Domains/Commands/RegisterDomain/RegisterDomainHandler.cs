@@ -111,6 +111,7 @@ public sealed class RegisterDomainHandler
             cmd.Nameserver1,
             cmd.Nameserver2,
             contact.Value!,
+            DomainRoleContactDetails.Shared(cmd.RoleContacts, contact.Value!),
             extendedAttributes.Values);
 
         var result = await registrar.Provider.RegisterAsync(request, ct);
@@ -145,6 +146,11 @@ public sealed class RegisterDomainHandler
         if (!result.RequiresPolling)
         {
             domain.Activate(result.RegistrarRef!, expiresAt, now);
+        }
+
+        foreach (var held in cmd.RoleContacts ?? [])
+        {
+            domain.SetRoleContact(held.Role, held.Person, held.Consent);
         }
 
         _context.Domains.Add(domain);

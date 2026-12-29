@@ -23,9 +23,12 @@ import { useCheckoutStore } from '~/stores/checkout'
 import { useClientStore } from '~/stores/client'
 import { useCurrencyStore } from '~/stores/currency'
 import type { ContactPerson } from '~/types/contactperson'
+import { DomainOrderAction } from '~/types/domainorderaction'
+import { PayerChoice } from '~/types/payerchoice'
 import { CheckoutDestinationKind } from '~/types/checkoutdestinationkind'
 import { personErrors, personFromProfile } from '~/utils/contactPerson'
-import { emptyPayerSelection, payerOf } from '~/utils/payer'
+import { orderDomainContacts } from '~/utils/orderDomainContacts'
+import { payerOf } from '~/utils/payer'
 import { clientInvoicePath } from '~/constants/clientRoutes'
 import { redirectToGateway } from '~/utils/externalRedirect'
 import { detailTitle } from '~/utils/seoTitle'
@@ -100,6 +103,7 @@ export const useCheckoutPage = async () => {
     error: orderError,
     fieldErrors,
     payerSelection,
+    domainContactsSelection,
     payerLocked,
     pendingOrder
   } = storeToRefs(checkout)
@@ -128,8 +132,8 @@ export const useCheckoutPage = async () => {
   /** Signs the client out so the guest form shows. */
   const handleLogout = async (): Promise<void> => {
     await logout()
-    // Another account is not offered the person typed for this one.
-    payerSelection.value = emptyPayerSelection()
+    // Another account is not offered the people typed for this one.
+    checkout.forgetPeople()
   }
 
   /** The guest's details; sent with the order when nobody is signed in. */
@@ -166,6 +170,17 @@ export const useCheckoutPage = async () => {
   /** The API's refusal of each payer field. */
   const payerErrors = computed(() => personErrors(fieldErrors.value, 'payer'))
 
+  /** Whether the order registers or transfers in a domain, whose contacts are then asked. */
+  const asksDomainContacts = computed(() => cart.itemsInCurrency(currencyStore.payerCode).some(item =>
+    item.domainAction === DomainOrderAction.Register || item.domainAction === DomainOrderAction.Transfer))
+
+  /** The account owner with the details they completed in the payer block, who holds every role nobody is named for. */
+  const domainContactsOwner = computed<ContactPerson>(() =>
+    payerOf({ ...payerSelection.value, choice: PayerChoice.Self }, payerAccount.value))
+
+  /** Whether the order is already placed, so its domain contacts are changed on the domain instead. */
+  const domainContactsLocked = computed(() => pendingOrder.value !== null)
+
   /** The invoice page of a placed order whose payer can only be changed there; null otherwise. */
   const payerLockedLink = computed(() => payerLocked.value && pendingOrder.value?.invoiceId
     ? localePath(clientInvoicePath(pendingOrder.value.invoiceId))
@@ -189,6 +204,9 @@ export const useCheckoutPage = async () => {
     const destination = await checkout.placeOrder({
       guest: { ...form },
       payer: { ...payerOf(payerSelection.value, payerAccount.value) },
+      domainContacts: asksDomainContacts.value
+        ? orderDomainContacts(domainContactsSelection.value, domainContactsOwner.value)
+        : undefined,
       confirmTotalChange: (shown, charged) => confirm(t('checkout.totalChangedConfirm', { shown, charged })),
       localizePath: localePath
     })
@@ -248,6 +266,11 @@ export const useCheckoutPage = async () => {
     payerCompletable,
     payerErrors,
     payerLockedLink,
+    fieldErrors,
+    asksDomainContacts,
+    domainContactsSelection,
+    domainContactsOwner,
+    domainContactsLocked,
     submitOrder
   }
 }

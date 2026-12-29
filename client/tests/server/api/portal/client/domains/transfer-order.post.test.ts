@@ -55,6 +55,15 @@ describe('POST /api/portal/client/domains/transfer-order', () => {
     expect(JSON.parse(backend.requests[0]?.body ?? '{}').extendedAttributes).toEqual({ 'holder-number': 'N-1' })
   })
 
+  it('forwards the domain contacts as they came', async () => {
+    backend.respondWith(() => ({ body: { orderId: 9, invoiceId: 11 } }))
+    const domainContacts = { technical: { firstName: 'Grace' } }
+
+    await route.default(makeEvent({ body: { ...form, domainContacts }, cookies: await signedIn('jwt') }))
+
+    expect(JSON.parse(backend.requests[0]?.body ?? '{}').domainContacts).toEqual(domainContacts)
+  })
+
   it('passes the backend refusal through with its code and sentence', async () => {
     backend.respondWith(() => ({ status: 422, body: { type: 'DOMAIN_NOT_TRANSFERABLE', detail: 'Locked.' } }))
 

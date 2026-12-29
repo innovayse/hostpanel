@@ -50,6 +50,13 @@ public sealed class OrderConfiguration : IEntityTypeConfiguration<Order>
             .WithOne()
             .HasForeignKey(x => x.OrderId)
             .OnDelete(DeleteBehavior.Cascade);
+        builder.HasMany(x => x.DomainContacts)
+            .WithOne()
+            .HasForeignKey(x => x.OrderId)
+            .OnDelete(DeleteBehavior.Cascade);
+        builder.Navigation(x => x.DomainContacts)
+            .HasField("_domainContacts")
+            .UsePropertyAccessMode(PropertyAccessMode.Field);
         builder.Ignore(x => x.DomainEvents);
 
         // A client who still has this record cannot be deleted: billing, service and support history

@@ -50,7 +50,7 @@ public sealed class PluginRegistrarProviderDomainFieldsTests
         var (plugin, provider) = Full();
 
         await provider.RegisterAsync(
-            new DomainRegistrationOrder("example.test", 1, false, false, null, null, Contact, Attributes), CancellationToken.None);
+            new DomainRegistrationOrder("example.test", 1, false, false, null, null, Contact, NoRoleContacts, Attributes), CancellationToken.None);
 
         plugin.Received.OfType<RegistrarRegisterContext>().Single().ExtendedAttributes.Should().BeEquivalentTo(Attributes);
     }
@@ -63,7 +63,7 @@ public sealed class PluginRegistrarProviderDomainFieldsTests
         var (plugin, provider) = Full();
 
         await provider.TransferAsync(
-            new DomainTransferOrder("example.test", "auth-code-1", false, Contact, Attributes), CancellationToken.None);
+            new DomainTransferOrder("example.test", "auth-code-1", false, Contact, NoRoleContacts, Attributes), CancellationToken.None);
 
         plugin.Received.OfType<RegistrarTransferContext>().Single().ExtendedAttributes.Should().BeEquivalentTo(Attributes);
     }
@@ -87,8 +87,8 @@ public sealed class PluginRegistrarProviderDomainFieldsTests
     {
         var (plugin, provider) = Full();
 
-        await provider.RegisterAsync(new DomainRegistrationOrder("example.test", 1, false, false, null, null, Contact), CancellationToken.None);
-        await provider.TransferAsync(new DomainTransferOrder("example.test", "auth-code-1", false, Contact), CancellationToken.None);
+        await provider.RegisterAsync(new DomainRegistrationOrder("example.test", 1, false, false, null, null, Contact, NoRoleContacts), CancellationToken.None);
+        await provider.TransferAsync(new DomainTransferOrder("example.test", "auth-code-1", false, Contact, NoRoleContacts), CancellationToken.None);
         await provider.ModifyContactDetailsAsync(new DomainContactChange(Domain, Contact, NoRoleContacts), CancellationToken.None);
 
         plugin.Received.OfType<RegistrarRegisterContext>().Single().ExtendedAttributes.Should().BeEmpty();
@@ -100,8 +100,8 @@ public sealed class PluginRegistrarProviderDomainFieldsTests
     [Fact]
     public void Orders_PrintTheirExtendedAttributesMasked()
     {
-        var register = new DomainRegistrationOrder("example.test", 1, false, false, null, null, Contact, Attributes).ToString();
-        var transfer = new DomainTransferOrder("example.test", "auth-code-1", false, Contact, Attributes).ToString();
+        var register = new DomainRegistrationOrder("example.test", 1, false, false, null, null, Contact, NoRoleContacts, Attributes).ToString();
+        var transfer = new DomainTransferOrder("example.test", "auth-code-1", false, Contact, NoRoleContacts, Attributes).ToString();
         var change = new DomainContactChange(Domain, Contact, NoRoleContacts, Attributes).ToString();
 
         foreach (var printed in new[] { register, transfer, change })

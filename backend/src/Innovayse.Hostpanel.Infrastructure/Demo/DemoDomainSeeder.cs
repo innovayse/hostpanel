@@ -124,7 +124,7 @@ internal sealed class DemoDomainSeeder
     {
         var status = client.Status == ClientStatus.Closed ? DomainStatus.Cancelled : requested;
         var currency = client.Currency ?? DemoCatalogueSeeder.BaseCurrency;
-        var price = currency == DemoCatalogueSeeder.BaseCurrency ? 11.99m : 4600m;
+        var price = DemoCatalogueSeeder.DomainPriceIn(currency);
         var expiresAt = _today.AddDays(expiresInDays);
 
         var domain = status == DomainStatus.PendingTransfer

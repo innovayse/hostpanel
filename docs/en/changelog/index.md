@@ -2,7 +2,7 @@
 
 What changed in each release, in short. The full list, with every fix, is in [CHANGELOG.md](https://github.com/innovayse/hostpanel/blob/main/CHANGELOG.md) and the [GitHub releases](https://github.com/innovayse/hostpanel/releases).
 
-## Unreleased {#unreleased}
+## 0.22.0 (2026-12-29) {#v0-22-0}
 
 **Added**
 

@@ -13,6 +13,7 @@ import { stubAuthRuntime } from '~/tests/helpers/authScreens'
 import { makeClientUser } from '~/tests/helpers/clientUser'
 import { mountPage } from '~/tests/helpers/mountClient'
 import { bodyOf } from '~/tests/helpers/requestBody'
+import { stubLocalePath, TEST_LOCALE_PREFIX } from '~/tests/helpers/runtimeStubs'
 import { settle } from '~/tests/helpers/settle'
 import { AccountEndpoint } from '~/tests/helpers/accountPaths'
 import { CLIENT_DASHBOARD_PATH, CLIENT_FORGOT_PASSWORD_PATH, clientInvoicePath, CLIENT_REDIRECT_QUERY, CLIENT_REGISTER_PATH, SSO_AUTHORIZE_PATH } from '~/constants/clientRoutes'
@@ -112,6 +113,17 @@ describe('client login page (local mode)', () => {
     await waitUntil(() => expect(push).toHaveBeenCalledWith(CLIENT_DASHBOARD_PATH))
 
     expect(bodyOf(requestsTo(stub.requests, AccountEndpoint.Login)[0])).toEqual({ email: 'ada@example.com', password: 'secret' })
+  })
+
+  it('opens the dashboard in the language of the sign-in page', async () => {
+    const { push } = stubAuthRuntime()
+    stubLocalePath(TEST_LOCALE_PREFIX)
+    table[writeOf(AccountEndpoint.Login)] = { body: makeClientUser({ email: 'ada@example.com' }) }
+    const wrapper = await mountPage(LoginPage)
+
+    await signIn(wrapper)
+
+    await waitUntil(() => expect(push).toHaveBeenCalledWith(`${TEST_LOCALE_PREFIX}${CLIENT_DASHBOARD_PATH}`))
   })
 
   it('goes back to the page the visitor asked for', async () => {

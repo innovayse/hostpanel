@@ -2,6 +2,18 @@
 
 What changed in each release, in short. The full list, with every fix, is in [CHANGELOG.md](https://github.com/innovayse/hostpanel/blob/main/CHANGELOG.md) and the [GitHub releases](https://github.com/innovayse/hostpanel/releases).
 
+## 0.22.3 (2026-12-29) {#v0-22-3}
+
+**Fixed**
+
+- On a demo installation a renewal adds the ordered years to the current expiry date of the domain.
+- The invoice of a domain renewal or transfer says so, instead of "Domain Registration".
+- The portal keeps your language after signing in and when you open the invoice of a domain renewal or transfer.
+
+**Upgrade notes**
+
+- No database migration and no new setting. Invoices already issued keep their text.
+
 ## 0.22.2 (2026-12-29) {#v0-22-2}
 
 **Fixed**

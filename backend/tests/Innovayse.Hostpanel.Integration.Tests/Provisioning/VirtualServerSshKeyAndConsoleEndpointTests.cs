@@ -288,7 +288,8 @@ public sealed class VirtualServerSshKeyAndConsoleEndpointTests(IntegrationTestFa
         await refused.Should().ThrowAsync<DomainRuleException>();
 
         log.Messages.Should().NotBeEmpty("the refused endpoint is logged, without its details");
-        string.Join(Environment.NewLine, log.Messages).Should()
+        // The generated plugin id is random hex, so it can hold the port's digits by chance: it is taken out before the check.
+        string.Join(Environment.NewLine, log.Messages).Replace(harness.PluginId, string.Empty, StringComparison.Ordinal).Should()
             .NotContain(ConsolePassword).And.NotContain("console.example.test").And.NotContain("refused-host").And.NotContain("5901");
     }
 

@@ -15,6 +15,7 @@ What changed in each release, in short. The full list, with every fix, is in [CH
 **Fixed**
 
 - Saving the registrant no longer replaces the other contacts at the registrar with the registrant when they may be shared.
+- On phones, checkboxes in the client portal are level with their label.
 
 **Upgrade notes**
 

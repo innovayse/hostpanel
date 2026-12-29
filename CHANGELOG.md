@@ -18,6 +18,7 @@ Upgrade notes: two database migrations, applied by the API on startup, and no ne
 ### Fixed
 
 - Saving the registrant of a domain no longer makes a registrar plugin that keeps separate administrative, technical and billing contacts replace a contact that may be shared with the registrant.
+- On phones, a checkbox in the client portal is level with the first line of its label again instead of above it ([#1778](https://github.com/innovayse/hostpanel/issues/1778)).
 
 ## [0.21.0] - 2026-12-28
 

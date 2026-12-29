@@ -23,7 +23,7 @@
       :data-testid="`plugin-chat-quick-${position}`"
       @click="choose(suggestion)"
     >
-      <Sparkles :size="14" :stroke-width="2" class="shrink-0 text-rd-accent" aria-hidden="true" />
+      <UiImage src="/sonik-mark.svg" alt="" :width="16" :height="16" unoptimised class="shrink-0" />
       {{ suggestion.label }}
     </UiButton>
   </UiPopover>
@@ -34,7 +34,7 @@
  * PluginChatIdeas: the chat's ready-made messages behind one button of the composer, once the conversation has begun. As
  * chips over the field they took a line or two from a narrow conversation for good; here they take none until asked for.
  */
-import { Lightbulb, Sparkles } from 'lucide-vue-next'
+import { Lightbulb } from 'lucide-vue-next'
 import type { PluginChatSuggestion } from '~/types/pluginblock'
 import { UiButtonVariant, UiIconButtonVariant, UiMenuAlign, UiSize } from '~/utils/ui/enums'
 

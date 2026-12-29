@@ -5,7 +5,7 @@
     aria-hidden="true"
     data-testid="ui-chat-avatar"
   >
-    <Sparkles :size="14" :stroke-width="2" />
+    <UiImage src="/sonik-mark.svg" alt="" :width="20" :height="20" unoptimised />
   </span>
 </template>
 
@@ -16,7 +16,6 @@
  * Decorative: the reply's own name line, when there is one, names the sender, so the mark is hidden from assistive
  * technology; `label` only gives sighted readers a tooltip.
  */
-import { Sparkles } from 'lucide-vue-next'
 
 /** Props of UiChatAvatar. */
 interface Props {

@@ -119,11 +119,7 @@ public sealed class OrderDomainContactsTests(IntegrationTestFactory factory) : I
     public async Task PlaceOrder_WithoutADomainLine_KeepsNoContactsAsync()
     {
         await EnableBankTransferAsync();
-        int productId;
-        using (var scope = factory.Services.CreateScope())
-        {
-            productId = await DomainsTestSeeds.SeedHostingProductAsync(scope.ServiceProvider.GetRequiredService<IHostpanelDbContext>());
-        }
+        var productId = await ProductsTestSeeds.SeedProductWithUsdPricesAsync(factory, (BillingCycle.Monthly, 10m));
 
         var response = await PlaceAsync(
             new { productId, billingCycle = nameof(BillingCycle.Monthly) },

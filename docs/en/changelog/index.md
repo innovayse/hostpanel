@@ -2,6 +2,17 @@
 
 What changed in each release, in short. The full list, with every fix, is in [CHANGELOG.md](https://github.com/innovayse/hostpanel/blob/main/CHANGELOG.md) and the [GitHub releases](https://github.com/innovayse/hostpanel/releases).
 
+## 0.22.2 (2026-12-29) {#v0-22-2}
+
+**Fixed**
+
+- On a demo installation the sample domains can be renewed for 1 to 3 years.
+- On a demo installation the domains of customers billed in euros have a realistic price.
+
+**Upgrade notes**
+
+- No database migration and no new setting.
+
 ## 0.22.1 (2026-12-29) {#v0-22-1}
 
 **Fixed**

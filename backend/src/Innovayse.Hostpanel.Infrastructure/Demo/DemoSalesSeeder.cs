@@ -330,7 +330,7 @@ internal sealed class DemoSalesSeeder
             order.AddItem(product.Id, product.Name, cycle, price, price, DemoSites.HostOf(client), null);
             if (n % 5 == 0 && domainProduct is not null)
             {
-                var domainPrice = currency == DemoCatalogueSeeder.BaseCurrency ? 11.99m : 4600m;
+                var domainPrice = DemoCatalogueSeeder.DomainPriceIn(currency);
                 order.AddItem(
                     domainProduct.Id, domainProduct.Name, BillingCycle.Annual, domainPrice, domainPrice,
                     $"{DemoSites.LabelOf(client)}-order{n}.example", null, DomainAction.Register, null, 1);

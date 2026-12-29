@@ -4,6 +4,7 @@ using Innovayse.Hostpanel.Application.Billing.Common;
 using Innovayse.Hostpanel.Application.Billing.Constants;
 using Innovayse.Hostpanel.Application.Billing.Queries.ListAvailablePaymentMethods;
 using Innovayse.Hostpanel.Application.Common.Interfaces;
+using Innovayse.Hostpanel.Application.Orders.Common;
 using Innovayse.Hostpanel.Domain.Auth.Enums;
 using Innovayse.Hostpanel.Domain.Billing.Enums;
 using Innovayse.Hostpanel.Domain.Clients;
@@ -39,7 +40,7 @@ public sealed class DemoDataManagerTests(IntegrationTestFactory factory)
 {
     /// <summary>The amounts the seed produces; they are fixed, so a change here is a deliberate change of the demo.</summary>
     private static readonly Counts Expected = new(
-        Currencies: 2, ProductGroups: 8, Products: 32, Prices: 128, Features: 164, Tlds: 19,
+        Currencies: 2, ProductGroups: 8, Products: 32, Prices: 128, Features: 164, Tlds: 20,
         Clients: 65, Users: 73, SubjectRoles: 73, Contacts: 99, ClientUsers: 3, Invitations: 4,
         Servers: 7, ServerGroups: 3, SslChecks: 66, DiskUsage: 58, Services: 140, Cancellations: 75,
         Domains: 108, DomainReminders: 40, DnsRecords: 280, ForwardingRules: 46,
@@ -374,6 +375,44 @@ public sealed class DemoDataManagerTests(IntegrationTestFactory factory)
 
             methods.IsSuccess.Should().BeTrue();
             methods.Value.Should().ContainSingle(m => m.Module == BuiltInPaymentModules.BankTransfer, "an order in {0} needs a method", currency);
+        }
+    }
+
+    /// <summary>
+    /// The demo client can order the renewal of a sample domain for every period the portal offers, and the invoice
+    /// charges what the renewal page announces: the domain's yearly amount times the years.
+    /// </summary>
+    /// <returns>A task that completes when the test has run.</returns>
+    [Fact]
+    public async Task DemoClient_CanOrderRenewalOfItsDomainsAsync()
+    {
+        var host = DemoTestHost.Enabled(factory);
+        await ResetAsync(host);
+        using var scope = host.Services.CreateScope();
+        var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+        var user = await scope.ServiceProvider.GetRequiredService<UserManager<AppUser>>().FindByEmailAsync(DemoTestHost.ClientEmail);
+        var clientId = await db.Clients.Where(c => c.UserId == user!.Id).Select(c => c.Id).SingleAsync();
+        var domains = await db.Domains.AsNoTracking()
+            .Where(d => d.ClientId == clientId && d.Status == DomainStatus.Active)
+            .OrderBy(d => d.Id).Take(DemoCatalogueSeeder.LongestPricedPeriod).ToListAsync();
+        domains.Should().HaveCount(DemoCatalogueSeeder.LongestPricedPeriod);
+
+        // The session cookie is set by the sign-in; a write that rides on it needs this header.
+        using var client = host.CreateClient();
+        client.DefaultRequestHeaders.Add("X-Requested-With", "XMLHttpRequest");
+        (await client.PostAsJsonAsync("/api/auth/login", new { email = DemoTestHost.ClientEmail, password = DemoTestHost.ClientPassword }))
+            .StatusCode.Should().Be(HttpStatusCode.OK);
+
+        for (var i = 0; i < domains.Count; i++)
+        {
+            var years = i + 1;
+            var response = await client.PostAsJsonAsync(
+                $"/api/me/domains/{domains[i].Id}/renew", new { years, paymentMethod = BuiltInPaymentModules.BankTransfer });
+
+            response.StatusCode.Should().Be(HttpStatusCode.Created, await response.Content.ReadAsStringAsync());
+            var placed = await response.Content.ReadFromJsonAsync<PlaceOrderResultDto>();
+            placed!.Total.Should().Be(domains[i].RecurringAmount * years);
+            placed.Currency.Should().Be(domains[i].PriceCurrency);
         }
     }
 

@@ -390,7 +390,8 @@ public sealed class DemoDataManagerTests(IntegrationTestFactory factory)
         await ResetAsync(host);
         using var scope = host.Services.CreateScope();
         var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
-        var clientId = await db.Clients.Where(c => c.Email == DemoTestHost.ClientEmail).Select(c => c.Id).SingleAsync();
+        var user = await scope.ServiceProvider.GetRequiredService<UserManager<AppUser>>().FindByEmailAsync(DemoTestHost.ClientEmail);
+        var clientId = await db.Clients.Where(c => c.UserId == user!.Id).Select(c => c.Id).SingleAsync();
         var domains = await db.Domains.AsNoTracking()
             .Where(d => d.ClientId == clientId && d.Status == DomainStatus.Active)
             .OrderBy(d => d.Id).Take(DemoCatalogueSeeder.LongestPricedPeriod).ToListAsync();

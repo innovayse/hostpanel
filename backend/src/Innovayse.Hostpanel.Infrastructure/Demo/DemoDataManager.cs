@@ -146,6 +146,7 @@ public sealed class DemoDataManager : IDemoDataManager
 
         // After the shared seeder created its empty rows at the top of this method.
         await new DemoPortalSettingsSeeder(_db, _options.Value).SeedAsync(ct);
+        await new DemoBankTransferSeeder(_db).SeedAsync(ct);
 
         // The hook the storefront content (testimonials, partners, projects, FAQs) is filled through.
         await new DemoStorefrontSeeder(_db, today).SeedAsync(ct);

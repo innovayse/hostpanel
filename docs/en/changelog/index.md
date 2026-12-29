@@ -2,6 +2,17 @@
 
 What changed in each release, in short. The full list, with every fix, is in [CHANGELOG.md](https://github.com/innovayse/hostpanel/blob/main/CHANGELOG.md) and the [GitHub releases](https://github.com/innovayse/hostpanel/releases).
 
+## 0.22.1 (2026-12-29) {#v0-22-1}
+
+**Fixed**
+
+- On a demo installation you can place orders, domain renewals and domain transfers. They are paid by bank transfer, with fictional bank details.
+- The period of a domain in the cart and at checkout is in the language of the page.
+
+**Upgrade notes**
+
+- No database migration and no new setting.
+
 ## 0.22.0 (2026-12-29) {#v0-22-0}
 
 **Added**

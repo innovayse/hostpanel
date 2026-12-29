@@ -7,6 +7,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.22.3] - 2026-12-29
+
+Upgrade notes: no database migration and no new setting. Invoices already issued keep their text.
+
+### Fixed
+
+- In demo mode a paid renewal adds the ordered years to the current expiry date of the domain, and a registration lasts the ordered years. Before, both ended one year from today, whatever was ordered ([#1791](https://github.com/innovayse/hostpanel/issues/1791)).
+- The invoice of a domain renewal or transfer order says "Domain renewal" or "Domain transfer" with the domain, instead of the name of the registration product.
+- After signing in with email and password the dashboard opens in the language of the sign-in page, and the invoice opened from a placed domain renewal or transfer keeps the language of the page.
+
 ## [0.22.2] - 2026-12-29
 
 Upgrade notes: no database migration and no new setting.

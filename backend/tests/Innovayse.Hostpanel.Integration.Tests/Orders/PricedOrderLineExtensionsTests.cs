@@ -25,6 +25,19 @@ public sealed class PricedOrderLineExtensionsTests
         Line("Domain Registration", "example.com").Describe("Starter").Should().Be("Domain Registration (example.com) (Starter)");
     }
 
+    /// <summary>A renewal and a transfer say what they are; the product they are sold as is named after registration.</summary>
+    /// <param name="action">What the line does with the domain.</param>
+    /// <param name="expected">The text on the invoice.</param>
+    [Theory]
+    [InlineData(DomainAction.Renew, "Domain renewal: example.com")]
+    [InlineData(DomainAction.Transfer, "Domain transfer: example.com")]
+    public void RenewalAndTransfer_AreNotCalledARegistration(DomainAction action, string expected)
+    {
+        var line = Line("Domain Registration", "example.com");
+
+        (line with { Item = line.Item with { DomainAction = action } }).Describe(null).Should().Be(expected);
+    }
+
     /// <summary>
     /// A product name, a domain and a bundle name at their longest together fit the invoice column: the product and
     /// domain part is cut and the bundle's name stays whole at the end.

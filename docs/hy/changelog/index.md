@@ -2,7 +2,7 @@
 
 Ամեն թողարկման փոփոխությունները՝ համառոտ։ Ամբողջական ցանկը՝ բոլոր ուղղումներով, [CHANGELOG.md](https://github.com/innovayse/hostpanel/blob/main/CHANGELOG.md)-ում և [GitHub-ի թողարկումներում](https://github.com/innovayse/hostpanel/releases) է։
 
-## Չթողարկված {#unreleased}
+## 0.22.0 (2026-12-29) {#v0-22-0}
 
 **Ավելացվել է**
 

@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.22.0] - 2026-12-29
+
 Upgrade notes: two database migrations, applied by the API on startup, and no new setting. `AddDomainRoleContactConsent` adds two columns to the contacts of a domain; nobody has agreed to anything until the client saves the contacts again. `AddOrderDomainContacts` adds a table; existing orders name no contacts.
 
 ### Added

@@ -2,7 +2,7 @@
 
 Кратко о том, что изменилось в каждом выпуске. Полный список со всеми исправлениями — в [CHANGELOG.md](https://github.com/innovayse/hostpanel/blob/main/CHANGELOG.md) и в [релизах на GitHub](https://github.com/innovayse/hostpanel/releases).
 
-## Не выпущено {#unreleased}
+## 0.22.0 (2026-12-29) {#v0-22-0}
 
 **Добавлено**
 

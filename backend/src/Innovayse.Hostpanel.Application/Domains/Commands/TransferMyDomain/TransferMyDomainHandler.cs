@@ -123,7 +123,8 @@ public sealed class TransferMyDomainHandler
                         Years: cmd.Years,
                         ExtendedAttributes: cmd.ExtendedAttributes),
                 ],
-                Payer: cmd.Payer),
+                Payer: cmd.Payer,
+                DomainContacts: cmd.DomainContacts),
             ct);
     }
 }

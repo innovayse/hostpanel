@@ -115,6 +115,7 @@ describe('domain transfer page', () => {
     await waitUntil(() => expect(requestsTo(stub.requests, DomainEndpoint.TransferOrder)).toHaveLength(1))
     expect(bodyOf(requestsTo(stub.requests, DomainEndpoint.TransferOrder)[0])).toMatchObject({
       payer: { firstName: 'Ada', lastName: 'Lovelace', phone: '+37411223344', email: 'ada@example.test' },
+      domainContacts: { technical: { firstName: 'Ada', shareWithRegistry: false } },
     })
   })
 

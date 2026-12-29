@@ -80,7 +80,7 @@ A domain that has no registrar reference returns `DOMAIN_NO_REGISTRAR_REF` when 
 
 ### Contacts saved by the client {#role-contacts}
 
-On the domain page, the **Registrar** tab has a **Domain contacts** card with the **Administrative contact**, **Technical contact** and **Financial contact** the client saved, read-only. A contact that was never saved shows **Not provided**. Each contact also shows whether it may be sent to the registry, with the date the client stated it, and whether it may be published in WHOIS. Contacts that may be sent go to the registrar with the next change of the registrant; whether the registrar keeps them depends on its plugin. The registrant details still come from the registrar.
+On the domain page, the **Registrar** tab has a **Domain contacts** card with the **Administrative contact**, **Technical contact** and **Financial contact** the client saved, read-only. A contact that was never saved shows **Not provided**. Each contact also shows whether it may be sent to the registry, with the date the client stated it, and whether it may be published in WHOIS. The client can name the contacts in checkout too; they are then stored here with the new domain. Contacts that may be sent go to the registrar with the registration or transfer and with every change of the registrant; whether the registrar keeps them depends on its plugin. The registrant details still come from the registrar.
 
 ## All domains
 

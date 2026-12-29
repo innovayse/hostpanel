@@ -1,5 +1,6 @@
 using System.Text;
 using System.Text.Json.Serialization;
+using Innovayse.Hostpanel.Domain.Domains;
 using Innovayse.Hostpanel.SharedKernel.Domain;
 
 namespace Innovayse.Hostpanel.Application.Domains.Commands.RegisterDomain;
@@ -25,6 +26,10 @@ namespace Innovayse.Hostpanel.Application.Domains.Commands.RegisterDomain;
 /// The order whose line registers the domain, set only by order fulfilment and stored on the domain so a retry of the line
 /// can tell the registration it made from a domain the client holds from elsewhere. Never bound from a request body.
 /// </param>
+/// <param name="RoleContacts">
+/// The people named for the domain's roles, set only by order fulfilment: stored on the domain, and sent to the registrar where
+/// they agreed to it. <see langword="null"/> when nobody was named. Never bound from a request body.
+/// </param>
 public sealed record RegisterDomainCommand(
     int ClientId,
     string DomainName,
@@ -39,7 +44,8 @@ public sealed record RegisterDomainCommand(
     string? PriceCurrency = null,
     bool RegistrarAutoRenew = false,
     [property: SecretMember] IReadOnlyDictionary<string, string>? ExtendedAttributes = null,
-    [property: JsonIgnore] int? OrderId = null)
+    [property: JsonIgnore] int? OrderId = null,
+    [property: JsonIgnore, SecretMember] IReadOnlyList<DomainRoleAssignment>? RoleContacts = null)
 {
     /// <summary>Prints the record without its secret members; see <see cref="SecretMembers"/>.</summary>
     /// <param name="builder">The builder the generated <c>ToString</c> is assembling.</param>

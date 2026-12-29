@@ -34,6 +34,7 @@ import { useClientStore } from '~/stores/client'
 import { useCurrencyStore } from '~/stores/currency'
 import type { CartItem } from '~/types/cartitem'
 import type { ClientUser } from '~/types/clientuser'
+import { DomainOrderAction } from '~/types/domainorderaction'
 import { PaymentModule } from '~/types/paymentmodule'
 import { Permission } from '~/types/permission'
 import { waitUntil } from '~/tests/helpers/waitUntil'
@@ -364,6 +365,45 @@ describe('useCheckoutPage payer sources', () => {
     await settle(2)
 
     expect(page.payerSelection.value.own).toEqual({ email: 'typed@acme.test' })
+  })
+})
+
+describe('useCheckoutPage domain contacts', () => {
+  /** The account owner as every role's contact. */
+  const OWNER = { firstName: 'Ada', lastName: 'Lovelace', phone: '+37411223344', email: 'ada@example.test', shareWithRegistry: false, publishInWhois: false }
+
+  beforeEach(async () => {
+    await preloadCurrencies()
+    offer([PaymentModule.BankTransfer])
+    signIn(makeClientUser({ phone: '+37411223344', permissions: Permission.PlaceNewOrders }))
+  })
+
+  /**
+   * The contacts of the order the BFF received.
+   *
+   * @returns The contacts; undefined when the order names nobody.
+   */
+  const sentContacts = (): unknown =>
+    JSON.parse(requestsTo(stub.requests, BillingEndpoint.OrderCreate)[0]?.body ?? '{}').domainContacts
+
+  it('sends the owner for every role of a registered domain', async () => {
+    useCartStore().items = [{ ...HOSTING, domain: 'ada.test', domainAction: DomainOrderAction.Register }]
+    const page = await runInPage()
+
+    expect(page.asksDomainContacts.value).toBe(true)
+    await page.submitOrder()
+
+    expect(sentContacts()).toEqual({ administrative: OWNER, technical: OWNER, financial: OWNER })
+  })
+
+  it('asks and sends nothing for an order without a domain', async () => {
+    useCartStore().items = [{ ...HOSTING }]
+    const page = await runInPage()
+
+    expect(page.asksDomainContacts.value).toBe(false)
+    await page.submitOrder()
+
+    expect(sentContacts()).toBeUndefined()
   })
 })
 

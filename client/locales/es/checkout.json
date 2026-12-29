@@ -1,5 +1,12 @@
 {
   "checkout": {
+    "domainContacts": {
+      "title": "Contactos del dominio",
+      "hint": "Quién responde por los dominios de este pedido. El registrador recibe un contacto solo si la persona lo ha aceptado; si no, recibe al titular de la cuenta.",
+      "owner": "Yo soy los tres contactos",
+      "named": "Indicar los contactos",
+      "locked": "El pedido ya se ha realizado. Cuando el dominio esté registrado, podrá cambiar sus contactos en la página del dominio."
+    },
     "payer": {
       "title": "Pagador",
       "hint": "Quién paga este pedido.",

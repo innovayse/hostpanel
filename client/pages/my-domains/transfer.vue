@@ -105,6 +105,14 @@
             testid="transfer-payer"
           />
 
+          <CheckoutDomainContactsBlock
+            v-model:selection="domainContactsSelection"
+            :owner="domainContactsOwner"
+            :errors="domainsStore.transferFieldErrors"
+            :disabled="submitting"
+            testid="transfer-domain-contacts"
+          />
+
           <template #actions>
             <UiButton
               variant="primary"
@@ -137,6 +145,7 @@
  * narrow, so this is not page layout; the page width itself comes from the shared container).
  */
 import { watchDebounced } from '@vueuse/core'
+import CheckoutDomainContactsBlock from '~/components/checkout/DomainContactsBlock.vue'
 import CheckoutPayerBlock from '~/components/checkout/PayerBlock.vue'
 import DomainFieldsForm from '~/components/domains/DomainFieldsForm.vue'
 import { riseClass } from '~/utils/ui/rowMotion'
@@ -146,8 +155,11 @@ import { useAuthStore } from '~/stores/auth'
 import { useDomainsStore } from '~/stores/domains'
 import type { ClientUser } from '~/types/clientuser'
 import type { DomainField } from '~/types/domainfield'
+import type { DomainRolesSelection } from '~/types/domainrolesselection'
+import { PayerChoice } from '~/types/payerchoice'
 import type { PayerSelection } from '~/types/payerselection'
 import { personErrors, personFromProfile } from '~/utils/contactPerson'
+import { emptyDomainRolesSelection, orderDomainContacts } from '~/utils/orderDomainContacts'
 import { emptyPayerSelection, payerOf } from '~/utils/payer'
 import { DomainFieldOperation } from '~/types/domainfieldoperation'
 import { attributesFor, holderOf } from '~/utils/domainFields'
@@ -212,6 +224,9 @@ watchDebounced(() => form.domain, loadFields, { debounce: FIELDS_DEBOUNCE_MS, im
 /** Who pays the transfer. */
 const payerSelection = ref<PayerSelection>(emptyPayerSelection())
 
+/** Who holds the roles of the transferred domain. */
+const domainContactsSelection = ref<DomainRolesSelection>(emptyDomainRolesSelection())
+
 /** The account's profile the payer starts from; null until read. */
 const profile = ref<ClientUser | null>(null)
 
@@ -220,6 +235,9 @@ const profileLoading = ref(true)
 
 /** The account owner's details. */
 const payerAccount = computed(() => personFromProfile(profile.value))
+
+/** The account owner with the details they completed in the payer block, who holds every role nobody is named for. */
+const domainContactsOwner = computed(() => payerOf({ ...payerSelection.value, choice: PayerChoice.Self }, payerAccount.value))
 
 onMounted(async () => {
   profile.value = await domainsStore.loadPrimaryProfile()
@@ -268,6 +286,7 @@ const submit = async (): Promise<void> => {
     ...form,
     extendedAttributes: attributesFor(fields.value, form.extendedAttributes),
     payer: payerOf(payerSelection.value, payerAccount.value),
+    domainContacts: orderDomainContacts(domainContactsSelection.value, domainContactsOwner.value),
   })
 }
 </script>

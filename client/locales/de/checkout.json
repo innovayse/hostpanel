@@ -1,5 +1,12 @@
 {
   "checkout": {
+    "domainContacts": {
+      "title": "Domain-Kontakte",
+      "hint": "Wer für die Domains dieser Bestellung zuständig ist. Der Registrar erhält einen Kontakt nur mit Zustimmung der Person, sonst den Kontoinhaber.",
+      "owner": "Ich bin alle drei Kontakte",
+      "named": "Kontakte angeben",
+      "locked": "Die Bestellung wurde bereits aufgegeben. Sobald die Domain registriert ist, können Sie die Kontakte auf der Seite der Domain ändern."
+    },
     "payer": {
       "title": "Zahler",
       "hint": "Wer diese Bestellung bezahlt.",

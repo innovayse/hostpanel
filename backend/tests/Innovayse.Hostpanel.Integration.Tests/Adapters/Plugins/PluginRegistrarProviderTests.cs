@@ -65,7 +65,7 @@ public sealed class PluginRegistrarProviderTests
         var (plugin, provider) = Full();
 
         var result = await provider.RegisterAsync(
-            new DomainRegistrationOrder("example.test", 2, true, false, "ns1.example.test", "ns2.example.test", Contact), CancellationToken.None);
+            new DomainRegistrationOrder("example.test", 2, true, false, "ns1.example.test", "ns2.example.test", Contact, NoRoleContacts), CancellationToken.None);
 
         result.Should().Be(new RegistrarResult(true, "REF-1", ScriptedRegistrarPlugin.OrderExpiry, null));
         var context = plugin.Received.Should().ContainSingle().Which.Should().BeOfType<RegistrarRegisterContext>().Subject;
@@ -85,7 +85,7 @@ public sealed class PluginRegistrarProviderTests
     {
         var (plugin, provider) = Full();
 
-        await provider.RegisterAsync(new DomainRegistrationOrder("example.test", 1, false, false, "ns1.example.test", " ", Contact), CancellationToken.None);
+        await provider.RegisterAsync(new DomainRegistrationOrder("example.test", 1, false, false, "ns1.example.test", " ", Contact, NoRoleContacts), CancellationToken.None);
 
         plugin.Received.OfType<RegistrarRegisterContext>().Single().Nameservers.Should().Equal("ns1.example.test");
     }
@@ -99,7 +99,7 @@ public sealed class PluginRegistrarProviderTests
         plugin.Order = new ValueResult<RegistrarOrder, RegistrarRefusalReason>(
             PanelOperationOutcome.Pending, new RegistrarOrder("REF-P", null, false), null);
 
-        var result = await provider.RegisterAsync(new DomainRegistrationOrder("example.test", 1, false, false, null, null, Contact), CancellationToken.None);
+        var result = await provider.RegisterAsync(new DomainRegistrationOrder("example.test", 1, false, false, null, null, Contact, NoRoleContacts), CancellationToken.None);
 
         result.Should().Be(new RegistrarResult(true, "REF-P", null, null, RequiresPolling: true));
     }
@@ -118,7 +118,7 @@ public sealed class PluginRegistrarProviderTests
         var (plugin, provider) = Full();
         plugin.Order = ValueResult<RegistrarOrder, RegistrarRefusalReason>.Refused(reason);
 
-        var result = await provider.RegisterAsync(new DomainRegistrationOrder("example.test", 1, false, false, null, null, Contact), CancellationToken.None);
+        var result = await provider.RegisterAsync(new DomainRegistrationOrder("example.test", 1, false, false, null, null, Contact, NoRoleContacts), CancellationToken.None);
 
         result.Success.Should().BeFalse();
         result.ErrorCode.Should().Be(code);
@@ -133,7 +133,7 @@ public sealed class PluginRegistrarProviderTests
         var (plugin, provider) = Full();
         plugin.Order = new ValueResult<RegistrarOrder, RegistrarRefusalReason>(PanelOperationOutcome.Succeeded, null, null);
 
-        var result = await provider.RegisterAsync(new DomainRegistrationOrder("example.test", 1, false, false, null, null, Contact), CancellationToken.None);
+        var result = await provider.RegisterAsync(new DomainRegistrationOrder("example.test", 1, false, false, null, null, Contact, NoRoleContacts), CancellationToken.None);
 
         result.Should().Be(new RegistrarResult(false, null, null, HostpanelErrorCodes.REGISTRAR_ORDER_UPSTREAM_FAILED));
     }
@@ -146,7 +146,7 @@ public sealed class PluginRegistrarProviderTests
         var (plugin, provider) = Full();
         plugin.Throws = new TimeoutException();
 
-        var act = () => provider.RegisterAsync(new DomainRegistrationOrder("example.test", 1, false, false, null, null, Contact), CancellationToken.None);
+        var act = () => provider.RegisterAsync(new DomainRegistrationOrder("example.test", 1, false, false, null, null, Contact, NoRoleContacts), CancellationToken.None);
 
         await act.Should().ThrowAsync<TimeoutException>();
     }
@@ -158,7 +158,7 @@ public sealed class PluginRegistrarProviderTests
     {
         var (plugin, provider) = Full();
 
-        var result = await provider.TransferAsync(new DomainTransferOrder("example.test", "SECRET-EPP", true, Contact), CancellationToken.None);
+        var result = await provider.TransferAsync(new DomainTransferOrder("example.test", "SECRET-EPP", true, Contact, NoRoleContacts), CancellationToken.None);
 
         result.Success.Should().BeTrue();
         var context = plugin.Received.OfType<RegistrarTransferContext>().Single();
@@ -459,5 +459,28 @@ public sealed class PluginRegistrarProviderTests
 
         result.ErrorCode.Should().Be(HostpanelErrorCodes.REGISTRAR_OPERATION_UNSUPPORTED);
         plugin.Received.Should().BeEmpty();
+    }
+
+    /// <summary>Only a person who agreed reaches the plugin on a registration and a transfer; the other roles stay empty.</summary>
+    /// <returns>A task that completes when the assertions have run.</returns>
+    [Fact]
+    public async Task RegisterAndTransfer_PassTheRoleContactsAsync()
+    {
+        var (plugin, provider) = Full();
+        var roles = new DomainRoleContactDetails(null, Contact with { FirstName = "Technician" }, null);
+
+        await provider.RegisterAsync(new DomainRegistrationOrder("example.test", 1, false, false, null, null, Contact, roles), CancellationToken.None);
+        await provider.TransferAsync(new DomainTransferOrder("example.test", "auth-code-1", false, Contact, roles), CancellationToken.None);
+
+        foreach (var sent in new[]
+        {
+            plugin.Received.OfType<RegistrarRegisterContext>().Single().RoleContacts,
+            plugin.Received.OfType<RegistrarTransferContext>().Single().RoleContacts,
+        })
+        {
+            sent.Technical!.FirstName.Should().Be("Technician");
+            sent.Admin.Should().BeNull();
+            sent.Billing.Should().BeNull();
+        }
     }
 }

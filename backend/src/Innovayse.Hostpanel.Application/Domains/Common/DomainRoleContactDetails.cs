@@ -1,3 +1,4 @@
+using Innovayse.Hostpanel.Domain.Clients;
 using Innovayse.Hostpanel.Domain.Domains;
 using Innovayse.Hostpanel.Domain.Domains.Enums;
 
@@ -20,14 +21,40 @@ public sealed record DomainRoleContactDetails(DomainContact? Administrative, Dom
     public static DomainRoleContactDetails Shared(RegisteredDomain domain, DomainContact registrant)
     {
         ArgumentNullException.ThrowIfNull(domain);
+
+        return Collect(
+            domain.RoleContacts
+                .Where(contact => contact.ShareConsentAt is not null)
+                .ToDictionary(
+                    contact => contact.Role,
+                    contact => new ContactPerson(contact.FirstName, contact.LastName, contact.Phone, contact.Email)),
+            registrant);
+    }
+
+    /// <summary>Collects the contacts named for a domain that is being registered or transferred in which may be sent to its registrar.</summary>
+    /// <param name="assignments">The people named, one per role; <see langword="null"/> when nobody was.</param>
+    /// <param name="registrant">The registrant, whose organization and address stand for the roles: the panel keeps none for them.</param>
+    /// <returns>The contacts whose holder agreed to be shared.</returns>
+    public static DomainRoleContactDetails Shared(IReadOnlyCollection<DomainRoleAssignment>? assignments, DomainContact registrant) =>
+        Collect(
+            (assignments ?? []).Where(assignment => assignment.Consent.ShareWithRegistry)
+                .ToDictionary(assignment => assignment.Role, assignment => assignment.Person),
+            registrant);
+
+    /// <summary>Gives every person who may be shared the registrant's organization and address.</summary>
+    /// <param name="people">The people who may be shared, by role.</param>
+    /// <param name="registrant">The registrant.</param>
+    /// <returns>The contacts, without one for a role nobody may be shared for.</returns>
+    private static DomainRoleContactDetails Collect(Dictionary<DomainContactRole, ContactPerson> people, DomainContact registrant)
+    {
         ArgumentNullException.ThrowIfNull(registrant);
 
         return new DomainRoleContactDetails(
             For(DomainContactRole.Administrative), For(DomainContactRole.Technical), For(DomainContactRole.Financial));
 
         DomainContact? For(DomainContactRole role) =>
-            domain.RoleContacts.FirstOrDefault(contact => contact.Role == role) is { ShareConsentAt: not null } held
-                ? registrant with { FirstName = held.FirstName, LastName = held.LastName, Phone = held.Phone, Email = held.Email }
+            people.TryGetValue(role, out var person)
+                ? registrant with { FirstName = person.FirstName, LastName = person.LastName, Phone = person.Phone ?? registrant.Phone, Email = person.Email }
                 : null;
     }
 }

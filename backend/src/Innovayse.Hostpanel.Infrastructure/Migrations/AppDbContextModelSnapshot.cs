@@ -3862,6 +3862,59 @@ namespace Innovayse.Hostpanel.Infrastructure.Migrations
                     b.ToTable("Orders");
                 });
 
+            modelBuilder.Entity("Innovayse.Hostpanel.Domain.Orders.OrderDomainContact", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Email")
+                        .IsRequired()
+                        .HasMaxLength(256)
+                        .HasColumnType("character varying(256)");
+
+                    b.Property<string>("FirstName")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
+
+                    b.Property<string>("LastName")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
+
+                    b.Property<int>("OrderId")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("Phone")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)");
+
+                    b.Property<bool>("PublishInWhois")
+                        .HasColumnType("boolean");
+
+                    b.Property<string>("Role")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)");
+
+                    b.Property<bool>("ShareWithRegistry")
+                        .HasColumnType("boolean");
+
+                    b.Property<DateTimeOffset>("StatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("OrderId", "Role")
+                        .IsUnique();
+
+                    b.ToTable("OrderDomainContacts", (string)null);
+                });
+
             modelBuilder.Entity("Innovayse.Hostpanel.Domain.Orders.OrderItem", b =>
                 {
                     b.Property<int>("Id")
@@ -7419,6 +7472,15 @@ namespace Innovayse.Hostpanel.Infrastructure.Migrations
                         .OnDelete(DeleteBehavior.SetNull);
                 });
 
+            modelBuilder.Entity("Innovayse.Hostpanel.Domain.Orders.OrderDomainContact", b =>
+                {
+                    b.HasOne("Innovayse.Hostpanel.Domain.Orders.Order", null)
+                        .WithMany("DomainContacts")
+                        .HasForeignKey("OrderId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
             modelBuilder.Entity("Innovayse.Hostpanel.Domain.Orders.OrderItem", b =>
                 {
                     b.HasOne("Innovayse.Hostpanel.Domain.Orders.Order", null)
@@ -7895,6 +7957,8 @@ namespace Innovayse.Hostpanel.Infrastructure.Migrations
 
             modelBuilder.Entity("Innovayse.Hostpanel.Domain.Orders.Order", b =>
                 {
+                    b.Navigation("DomainContacts");
+
                     b.Navigation("Items");
                 });
 

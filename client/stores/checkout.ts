@@ -28,6 +28,8 @@ import { useCurrencyStore } from '~/stores/currency'
 import type { CartItem } from '~/types/cartitem'
 import type { ContactPerson } from '~/types/contactperson'
 import type { PayerSelection } from '~/types/payerselection'
+import type { DomainRolesSelection } from '~/types/domainrolesselection'
+import { emptyDomainRolesSelection } from '~/utils/orderDomainContacts'
 import { emptyPayerSelection, isSamePerson } from '~/utils/payer'
 import type { CheckoutDestination } from '~/types/checkoutdestination'
 import { CheckoutDestinationKind } from '~/types/checkoutdestinationkind'
@@ -104,6 +106,15 @@ export const useCheckoutStore = defineStore('checkout', () => {
   /** Who pays: the reader's choice in the payer block, kept while the order is open. */
   const payerSelection = ref<PayerSelection>(emptyPayerSelection())
 
+  /** Who holds the roles of the domains the order creates: the choice in the domain contacts block, kept while the order is open. */
+  const domainContactsSelection = ref<DomainRolesSelection>(emptyDomainRolesSelection())
+
+  /** Forgets who was chosen and typed for the order: the payer and the domain contacts. */
+  const forgetPeople = (): void => {
+    payerSelection.value = emptyPayerSelection()
+    domainContactsSelection.value = emptyDomainRolesSelection()
+  }
+
   /** The payer the {@link pendingOrder} carries; a retry with another one records it first. */
   const pendingPayer = ref<ContactPerson | null>(null)
 
@@ -116,7 +127,7 @@ export const useCheckoutStore = defineStore('checkout', () => {
     const isOwnOrder = previous === null && pendingOrder.value !== null
       && email !== null && email.toLowerCase() === pendingGuestEmail.value?.toLowerCase()
     if (!isOwnOrder) {
-      payerSelection.value = emptyPayerSelection()
+      forgetPeople()
     }
   })
 
@@ -130,7 +141,7 @@ export const useCheckoutStore = defineStore('checkout', () => {
   watch(() => cart.items, () => {
     pendingOrder.value = null
     if (cart.items.length === 0) {
-      payerSelection.value = emptyPayerSelection()
+      forgetPeople()
     }
   }, { deep: true })
 
@@ -350,6 +361,7 @@ export const useCheckoutStore = defineStore('checkout', () => {
       // whose currency is already fixed on their client record.
       currency: currencyStore.payerCode,
       payer: input.payer,
+      domainContacts: input.domainContacts,
     }
     if (isGuest) {
       Object.assign(body, { ...input.guest })
@@ -508,6 +520,8 @@ export const useCheckoutStore = defineStore('checkout', () => {
     fieldErrors,
     pendingOrder,
     payerSelection,
+    domainContactsSelection,
+    forgetPeople,
     payerLocked,
     staleItems,
     totalLabel,

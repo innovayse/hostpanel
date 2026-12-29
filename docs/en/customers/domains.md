@@ -57,10 +57,10 @@ Open a domain to update the registrant contact details. Changes may be subject t
 
 ### Administrative, technical and financial contacts {#role-contacts}
 
-On the domain's **Contact information** tab, the **Domain contacts** card holds the **Administrative contact**, **Technical contact** and **Financial contact**: first name, last name, email and phone with country code. A contact that was never saved is filled in from your account profile and marked as not saved yet. **Save** stores all three together. For each contact you tick what the person agreed to: **May be sent to the registrar and the registry** and **May be published in WHOIS**. Both are off until you tick them. Contacts that may be sent go to the registrar the next time you save the registrant details above; the others stay in this panel. The WHOIS answer is kept as a record and is not sent to the registrar. You need the permission to view domains to see them and the permission to manage domain settings to save them.
+On the domain's **Contact information** tab, the **Domain contacts** card holds the **Administrative contact**, **Technical contact** and **Financial contact**: first name, last name, email and phone with country code. A contact that was never saved is filled in from your account profile and marked as not saved yet. Contacts you gave [with the order](./ordering#domain-contacts) are already saved here. **Save** stores all three together. For each contact you tick what the person agreed to: **May be sent to the registrar and the registry** and **May be published in WHOIS**. Both are off until you tick them. Contacts that may be sent go to the registrar the next time you save the registrant details above; the others stay in this panel. The WHOIS answer is kept as a record and is not sent to the registrar. You need the permission to view domains to see them and the permission to manage domain settings to save them.
 
 ## Transfer a domain in
 
 To transfer a domain from another registrar to this provider, use the domain search in the [ordering](./ordering) flow, click **Transfer this domain instead** and enter the **Authorization Code** from your current registrar.
 
-The transfer order also has a [payer block](./ordering#payer).
+The transfer order also has a [payer block](./ordering#payer) and a [domain contacts block](./ordering#domain-contacts).

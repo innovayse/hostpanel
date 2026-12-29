@@ -247,7 +247,11 @@ public sealed class ExportClientDataHandler
                 o.Id, o.OrderNumber, o.Status, o.CreatedAt, o.InvoiceId,
                 o.PayerFirstName == null
                     ? null
-                    : new ContactPersonDto(o.PayerFirstName, o.PayerLastName!, o.PayerPhone, o.PayerEmail!)))
+                    : new ContactPersonDto(o.PayerFirstName, o.PayerLastName!, o.PayerPhone, o.PayerEmail!),
+                o.DomainContacts.OrderBy(c => c.Id)
+                    .Select(c => new ClientExportOrderDomainContactDto(
+                        c.Role, c.FirstName, c.LastName, c.Phone, c.Email, c.ShareWithRegistry, c.PublishInWhois, c.StatedAt))
+                    .ToList()))
             .ToListAsync(ct);
 
     /// <summary>Reads the client's invoices.</summary>

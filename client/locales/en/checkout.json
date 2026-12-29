@@ -1,5 +1,12 @@
 {
   "checkout": {
+    "domainContacts": {
+      "title": "Domain contacts",
+      "hint": "Who answers for the domains in this order. The registrar gets a contact only if that person agreed; otherwise it gets the account owner.",
+      "owner": "I am all three contacts",
+      "named": "Name the contacts",
+      "locked": "The order is already placed. Once the domain is registered, you can change its contacts on the domain’s page."
+    },
     "payer": {
       "title": "Payer",
       "hint": "Who pays for this order.",

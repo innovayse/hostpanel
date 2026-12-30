@@ -277,4 +277,25 @@ public sealed class CreditNoteTests
         act.Should().Throw<DomainRuleException>().Which.Code.Should().Be(BillingErrors.CreditNoteRefundNotVoidable);
         note.Status.Should().Be(CreditNoteStatus.Applied);
     }
+
+    /// <summary>A note waiting for its refund keeps the reference, cannot be voided by hand, and is voided when the refund ends unpaid.</summary>
+    [Fact]
+    public void VoidUnpaidRefund_VoidsAWaitingRefundNoteOnly()
+    {
+        var note = Draft(PaidInvoice(), 50m, CreditNoteMethod.GatewayRefund);
+        note.Issue("CN-0001", Now);
+        note.AwaitRefund("re_123");
+        var credit = Draft(PaidInvoice(), 10m);
+        credit.Issue("CN-0002", Now);
+
+        var byHand = () => note.Void("Changed my mind", Now);
+        var onCredit = () => credit.VoidUnpaidRefund(Now);
+
+        byHand.Should().Throw<DomainRuleException>().Which.Code.Should().Be(BillingErrors.CreditNoteRefundNotVoidable);
+        onCredit.Should().Throw<DomainRuleException>().Which.Code.Should().Be(BillingErrors.CreditNoteNotIssued);
+        note.RefundReference.Should().Be("re_123");
+        note.VoidUnpaidRefund(Now);
+        note.Status.Should().Be(CreditNoteStatus.Voided);
+        note.VoidReason.Should().Be(CreditNote.UnpaidRefundReason);
+    }
 }

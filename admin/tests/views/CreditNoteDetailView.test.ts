@@ -140,6 +140,18 @@ describe('CreditNoteDetailView', () => {
     expect(wrapper.get('[data-testid="billing-credit-note-refund-blocked"]').text()).toContain('cannot be taken back')
   })
 
+  it('offers no void for a gateway refund note that still waits for its payout and says so', async () => {
+    stubRoutes({
+      'GET /api/billing/credit-notes/3': () =>
+        json(creditNoteDetailFixture({ method: CreditNoteMethod.GatewayRefund, status: CreditNoteStatus.Issued, refundReference: 're_1' })),
+    })
+    const wrapper = await mountNote()
+
+    expect(wrapper.find('[data-testid="billing-credit-note-void"]').exists()).toBe(false)
+    expect(wrapper.find('[data-testid="billing-credit-note-refund-blocked"]').exists()).toBe(false)
+    expect(wrapper.get('[data-testid="billing-credit-note-refund-pending"]').text()).toContain('has not paid it out yet')
+  })
+
   it('offers no void for a note that is already voided', async () => {
     stubRoutes({ 'GET /api/billing/credit-notes/3': () => json(creditNoteDetailFixture({ status: CreditNoteStatus.Voided, voidedAt: '2026-10-02T09:00:00Z' })) })
     const wrapper = await mountNote()

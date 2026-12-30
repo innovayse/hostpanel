@@ -1489,7 +1489,7 @@
     <value>Cette facture est dans une devise différente de celle du solde créditeur du client, elle ne peut donc pas être créditée sur le solde. Émettez plutôt l'avoir comme un remboursement par passerelle.</value>
   </data>
   <data name="CREDIT_NOTE_REFUND_NOT_VOIDABLE" xml:space="preserve">
-    <value>Cet avoir a été versé comme remboursement par passerelle. Le remboursement ne peut pas être repris, l'avoir ne peut donc pas être annulé.</value>
+    <value>Le remboursement de cet avoir passe par la passerelle de paiement et ne peut pas être repris, l'avoir ne peut donc pas être annulé.</value>
   </data>
   <data name="STATUS_COMPONENT_GROUP_NOT_FOUND" xml:space="preserve">
     <value>Ce groupe de la page d'état n'existe pas. Il a peut-être été supprimé. Rechargez les réglages de la page d'état et réessayez.</value>

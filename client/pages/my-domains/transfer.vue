@@ -6,11 +6,11 @@
       <UiDecor class="-top-24 left-1/2 h-56 w-56 -translate-x-1/2 rounded-full bg-rd-ok/20 blur-3xl" />
       <UiEmptyState :icon="CheckCircle" :title="$t('client.domainTransfer.successTitle')" :description="$t('client.domainTransfer.successDesc')">
         <UiStack direction="row" gap="sm" justify="center" wrap>
-          <UiButton variant="primary" :to="clientInvoicePath(success.invoiceId)" class="shadow-glow-primary" data-testid="transfer-pay-invoice">
+          <UiButton variant="primary" :to="localePath(clientInvoicePath(success.invoiceId))" class="shadow-glow-primary" data-testid="transfer-pay-invoice">
             <CreditCard :size="16" :stroke-width="2" class="mr-2" />
             {{ $t('common.pay') }}
           </UiButton>
-          <UiButton :to="CLIENT_DOMAINS_PATH" variant="subtle" data-testid="transfer-view-domains">
+          <UiButton :to="localePath(CLIENT_DOMAINS_PATH)" variant="subtle" data-testid="transfer-view-domains">
             <Globe :size="16" :stroke-width="2" class="mr-2" />
             {{ $t('client.domainTransfer.viewDomains') }}
           </UiButton>
@@ -171,6 +171,9 @@ definePageMeta({ layout: 'client', middleware: 'client-auth' })
 
 /** Translates a key into the active locale. */
 const { t } = useI18n()
+
+/** Keeps the page language on the way to the invoice and the domains list. */
+const localePath = useLocalePath()
 /** The current route; its params name the record shown. */
 const route = useRoute()
 

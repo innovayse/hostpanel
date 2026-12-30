@@ -16,7 +16,7 @@ public sealed class DemoRegistrarProvider : IRegistrarProvider
     /// <summary>A name containing this word reads as already registered, so the demo can show both answers.</summary>
     private const string TakenMarker = "taken";
 
-    /// <summary>The registration term, in years, the fake registry grants on every order.</summary>
+    /// <summary>The term, in years, the fake registry grants when a request names none (a transfer, a WHOIS answer).</summary>
     private const int TermYears = 1;
 
     /// <summary>The sample contact the fake registry returns for any domain.</summary>
@@ -41,23 +41,23 @@ public sealed class DemoRegistrarProvider : IRegistrarProvider
 
     /// <summary>A successful result that carries the reference and, for orders, the new expiry.</summary>
     /// <param name="registrarRef">The registry reference.</param>
-    /// <param name="withExpiry">Whether the result carries an expiry one term from now.</param>
+    /// <param name="expiresAt">When the registration now ends; <see langword="null"/> when the call does not change it.</param>
     /// <returns>The success result.</returns>
-    private Task<RegistrarResult> Ok(string registrarRef, bool withExpiry = false) =>
-        Task.FromResult(new RegistrarResult(
-            true, registrarRef, withExpiry ? _clock.UtcNow.AddYears(TermYears) : null, null));
+    private static Task<RegistrarResult> Ok(string registrarRef, DateTimeOffset? expiresAt = null) =>
+        Task.FromResult(new RegistrarResult(true, registrarRef, expiresAt, null));
 
     /// <inheritdoc/>
     public Task<RegistrarResult> RegisterAsync(DomainRegistrationOrder request, CancellationToken ct) =>
-        Ok(RefFor(request.DomainName), true);
+        Ok(RefFor(request.DomainName), _clock.UtcNow.AddYears(request.Years));
 
     /// <inheritdoc/>
     public Task<RegistrarResult> TransferAsync(DomainTransferOrder request, CancellationToken ct) =>
-        Ok(RefFor(request.DomainName), true);
+        Ok(RefFor(request.DomainName), _clock.UtcNow.AddYears(TermYears));
 
     /// <inheritdoc/>
+    /// <remarks>Like a real registry, the paid years are added to the current expiry, so renewing early loses no time.</remarks>
     public Task<RegistrarResult> RenewAsync(DomainRenewalOrder request, CancellationToken ct) =>
-        Ok(request.RegistrarRef, true);
+        Ok(request.RegistrarRef, (request.CurrentExpiresAt ?? _clock.UtcNow).AddYears(request.Years));
 
     /// <inheritdoc/>
     public Task<RegistrarResult> CancelTransferAsync(DomainRef domain, CancellationToken ct) =>
@@ -146,7 +146,7 @@ public sealed class DemoRegistrarProvider : IRegistrarProvider
 
     /// <inheritdoc/>
     public Task<RegistrarResult> CheckDomainActiveAsync(DomainRef domain, CancellationToken ct) =>
-        Ok(RefFor(domain.Name), true);
+        Ok(RefFor(domain.Name), _clock.UtcNow.AddYears(TermYears));
 
     /// <inheritdoc/>
     public Task<WhoisInfo?> GetWhoisAsync(string domainName, CancellationToken ct)

@@ -1,7 +1,7 @@
 <template>
   <UiCard v-if="renewResult" data-testid="domain-renew-success">
     <UiEmptyState :icon="CheckCircle" :title="$t('client.domains.renewOrderPlaced')" :description="$t('client.domains.renewOrderDesc')">
-      <UiButton variant="primary" :to="clientInvoicePath(renewResult.invoiceId)" data-testid="domain-renew-pay">
+      <UiButton variant="primary" :to="localePath(clientInvoicePath(renewResult.invoiceId))" data-testid="domain-renew-pay">
         <CreditCard :size="14" :stroke-width="2" class="mr-2" />
         {{ $t('common.pay') }}
       </UiButton>
@@ -94,6 +94,9 @@ import { buildYearOptions } from '~/utils/yearOptions'
 
 /** Translates a key into the active locale. */
 const { t } = useI18n()
+
+/** Keeps the page language on the way to the invoice. */
+const localePath = useLocalePath()
 
 /** Props of DomainRenewPanel. */
 interface Props {

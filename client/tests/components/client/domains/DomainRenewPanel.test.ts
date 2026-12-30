@@ -19,6 +19,7 @@ import { startTransport } from '~/tests/helpers/stubTransport'
 import { AccountEndpoint } from '~/tests/helpers/accountPaths'
 import { useClientStore } from '~/stores/client'
 import { makeClientUser } from '~/tests/helpers/clientUser'
+import { stubLocalePath, TEST_LOCALE_PREFIX } from '~/tests/helpers/runtimeStubs'
 import { settle } from '~/tests/helpers/settle'
 import { waitUntil } from '~/tests/helpers/waitUntil'
 import { clientInvoicePath } from '~/constants/clientRoutes'
@@ -65,6 +66,7 @@ describe('DomainRenewPanel', () => {
   })
 
   afterEach(async () => {
+    stubLocalePath()
     await stub.close()
   })
 
@@ -90,7 +92,8 @@ describe('DomainRenewPanel', () => {
     await waitUntil(() => expect(wrapper.find('[data-testid="domain-renew-submit"]').attributes('disabled')).toBeUndefined())
   })
 
-  it('places the order for this domain and shows the invoice link', async () => {
+  it('places the order for this domain and links the invoice in the page language', async () => {
+    stubLocalePath(TEST_LOCALE_PREFIX)
     table[`${HttpMethod.Post} ${domainPath(DomainAction.RenewOrder)}`] = { body: { orderId: 3, invoiceId: 90 } }
     const wrapper = await mountPanel()
     await waitUntil(() => expect(requestsTo(stub.requests, AccountEndpoint.Me)).toHaveLength(1))
@@ -106,7 +109,7 @@ describe('DomainRenewPanel', () => {
       paymentmethod: 'card_gateway',
       payer: { firstName: 'Ada', lastName: 'Lovelace', phone: '+37411223344', email: 'ada@example.test' },
     })
-    expect(wrapper.find('[data-testid="domain-renew-pay"]').attributes('href')).toBe(clientInvoicePath(90))
+    expect(wrapper.find('[data-testid="domain-renew-pay"]').attributes('href')).toBe(`${TEST_LOCALE_PREFIX}${clientInvoicePath(90)}`)
   })
 
   it('asks for the payer\'s fields when the profile cannot be read', async () => {

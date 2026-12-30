@@ -27,6 +27,16 @@ Upgrade notes: one database migration (`AddPluginSales`), applied by the API on 
 - The service of a plugin's offer no longer shows hosting tools. The client and admin service pages leave out usage and server tiles, password, SSH keys, plan change and cancellation, and the client page also the domain and next due date; the API answers `isPluginOffer` on services and products, and refuses cancellation and a password change of a one-off service with `SERVICE_ONE_TIME_NOTHING_TO_MANAGE` (409).
 - A slot widget bound to no product is no longer shown on the service of a plugin's offer. A product binding by the operator or the manifest still puts it there.
 
+## [0.22.3] - 2026-12-29
+
+Upgrade notes: no database migration and no new setting. Invoices already issued keep their text.
+
+### Fixed
+
+- In demo mode a paid renewal adds the ordered years to the current expiry date of the domain, and a registration lasts the ordered years. Before, both ended one year from today, whatever was ordered ([#1791](https://github.com/innovayse/hostpanel/issues/1791)).
+- The invoice of a domain renewal or transfer order says "Domain renewal" or "Domain transfer" with the domain, instead of the name of the registration product.
+- After signing in with email and password the dashboard opens in the language of the sign-in page, and the invoice opened from a placed domain renewal or transfer keeps the language of the page.
+
 ## [0.22.2] - 2026-12-29
 
 Upgrade notes: no database migration and no new setting.
@@ -412,7 +422,6 @@ Upgrade notes, read before upgrading:
 - Row action menus (for example the "…" menu on an invoice) were cut off by the table that holds them. `UiPopover` now draws its panel over the page, next to the trigger, and opens upward when there is no room below.
 - Scrollbars no longer show the arrow buttons that Chromium 121+ draws at their ends.
 - Phone sizes: every client top-bar control (brand, search, bell, account, menu) is one 44px target with the same focus ring, which no longer draws an offset box; search fields, back links, view toggles, dashboard actions, chips, checkbox and radio rows, carousel dots and the header logo give a 44px target below the sm breakpoint; small fields use a 16px font on a phone so iOS does not zoom; headings, hero metrics and stat values step down a size on a phone.
-
 
 ## [0.14.1] - 2026-12-13
 

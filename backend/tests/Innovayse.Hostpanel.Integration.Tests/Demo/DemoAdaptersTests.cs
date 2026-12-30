@@ -57,6 +57,26 @@ public sealed class DemoAdaptersTests
         (await registrar.GetDnsRecordsAsync(new DomainRef("example.com", "DEMO-example.com"), CancellationToken.None)).Value.Should().HaveCount(3);
     }
 
+    /// <summary>A registration lasts the ordered years, and a renewal adds its years to the current expiry, not to today.</summary>
+    /// <returns>A task that completes when the test has run.</returns>
+    [Fact]
+    public async Task Registrar_GrantsTheOrderedYearsAndRenewsFromTheCurrentExpiryAsync()
+    {
+        var registrar = new DemoRegistrarProvider(new SystemClock(new ManualTimeProvider(TestMoments.Seeded)));
+        var contact = new DomainContact(
+            "Ani", "Hakobyan", null, "ani@example.test", "+374.10123456", "1 Main St", null, "Yerevan", "Yerevan", "0010", "AM");
+        var expiresAt = TestMoments.Seeded.AddDays(150);
+
+        var registered = await registrar.RegisterAsync(
+            new DomainRegistrationOrder("example.com", 2, true, true, null, null, contact, new DomainRoleContactDetails(null, null, null)),
+            CancellationToken.None);
+        var renewed = await registrar.RenewAsync(
+            new DomainRenewalOrder("example.com", "DEMO-example.com", 3, expiresAt), CancellationToken.None);
+
+        registered.ExpiresAt.Should().Be(TestMoments.Seeded.AddYears(2));
+        renewed.ExpiresAt.Should().Be(expiresAt.AddYears(3));
+    }
+
     /// <summary>Provisioning succeeds, derives the reference from the account and returns usable credentials.</summary>
     /// <returns>A task that completes when the test has run.</returns>
     [Fact]

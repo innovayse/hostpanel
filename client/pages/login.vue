@@ -126,7 +126,7 @@
  * password form. The request, its in-flight flag, the refusal sentence and the field messages
  * belong to the auth store; this page renders them and follows the redirect on success.
  */
-import { CLIENT_FORGOT_PASSWORD_PATH, CLIENT_REGISTER_PATH } from '~/constants/clientRoutes'
+import { CLIENT_DASHBOARD_PATH, CLIENT_FORGOT_PASSWORD_PATH, CLIENT_REGISTER_PATH } from '~/constants/clientRoutes'
 import { Hexagon } from 'lucide-vue-next'
 import { useAuthStore } from '~/stores/auth'
 import { useDemoStore } from '~/stores/demo'
@@ -149,6 +149,9 @@ const demoAccount = computed(() => (demoStore.enabled ? demoStore.clientAccount 
 
 /** Whether the platform SSO, not this form, is the identity provider. */
 const { isSso } = useAuthMode()
+
+/** Keeps the page language on the way to the dashboard. */
+const localePath = useLocalePath()
 
 /** Translator for the external sign-in refusal sentences. */
 const { t } = useI18n()
@@ -182,12 +185,12 @@ const code = ref('')
 
 /**
  * Follows the `redirect` query after a finished sign-in. The query value is attacker-controlled,
- * so only an internal path is followed.
+ * so only an internal path is followed; without one the dashboard opens in the language of this page.
  *
  * @returns Resolves once the navigation has been requested.
  */
 const goToReturnPath = async (): Promise<void> => {
-  await router.push(safeReturnPath(route.query.redirect))
+  await router.push(safeReturnPath(route.query.redirect, localePath(CLIENT_DASHBOARD_PATH)))
 }
 
 /**

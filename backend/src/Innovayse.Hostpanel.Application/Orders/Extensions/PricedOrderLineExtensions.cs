@@ -1,6 +1,7 @@
 using Innovayse.Hostpanel.Application.Billing.Common;
 using Innovayse.Hostpanel.Application.Orders.Common;
 using Innovayse.Hostpanel.Domain.Billing;
+using Innovayse.Hostpanel.Domain.Orders.Enums;
 using Innovayse.Hostpanel.Domain.Products;
 using Innovayse.Hostpanel.Domain.Products.Enums;
 
@@ -10,8 +11,9 @@ namespace Innovayse.Hostpanel.Application.Orders.Extensions;
 public static class PricedOrderLineExtensions
 {
     /// <summary>
-    /// The invoice line text for an order line: the product, for a domain line the domain it is for, and for a line of
-    /// a bundle order the bundle it was sold in.
+    /// The invoice line text for an order line: the product, for a domain registration the domain it is for, and for a line of
+    /// a bundle order the bundle it was sold in. A domain renewal or transfer says so instead of naming the product, which
+    /// is the same one a registration is sold as.
     /// </summary>
     /// <remarks>
     /// The text never outgrows <see cref="InvoiceItem.DescriptionMaxLength"/>, which the invoice refuses. When the
@@ -25,9 +27,15 @@ public static class PricedOrderLineExtensions
     {
         ArgumentNullException.ThrowIfNull(line);
 
-        var description = line.Item.DomainAction is not null && !string.IsNullOrWhiteSpace(line.Item.Domain)
-            ? $"{line.ProductName} ({line.Item.Domain})"
-            : line.ProductName;
+        var description = string.IsNullOrWhiteSpace(line.Item.Domain)
+            ? line.ProductName
+            : line.Item.DomainAction switch
+            {
+                DomainAction.Renew => $"Domain renewal: {line.Item.Domain}",
+                DomainAction.Transfer => $"Domain transfer: {line.Item.Domain}",
+                DomainAction.Register => $"{line.ProductName} ({line.Item.Domain})",
+                _ => line.ProductName,
+            };
         var suffix = bundleName is null ? string.Empty : $" ({bundleName})";
 
         var room = InvoiceItem.DescriptionMaxLength - suffix.Length;

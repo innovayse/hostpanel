@@ -26,6 +26,18 @@ What changed in each release, in short. The full list, with every fix, is in [CH
 - A plugin of the `Fulfilment` type is now called once per further refund, with `RefundedAmount` the total refunded so far. A plugin that deducts this amount on every call must deduct only the difference.
 - A plugin that uses the new access or capability must set `minHostVersion` to 0.23.0.
 
+## 0.22.3 (2026-12-29) {#v0-22-3}
+
+**Fixed**
+
+- On a demo installation a renewal adds the ordered years to the current expiry date of the domain.
+- The invoice of a domain renewal or transfer says so, instead of "Domain Registration".
+- The portal keeps your language after signing in and when you open the invoice of a domain renewal or transfer.
+
+**Upgrade notes**
+
+- No database migration and no new setting. Invoices already issued keep their text.
+
 ## 0.22.2 (2026-12-29) {#v0-22-2}
 
 **Fixed**

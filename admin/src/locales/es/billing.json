@@ -354,6 +354,7 @@
     "statusProcessing": "Procesando",
     "statusDone": "Listo",
     "statusFailed": "Fallado",
+    "statusWaiting": "Esperando al complemento",
     "kindPaid": "Pagado",
     "kindRefunded": "Reembolsado",
     "kindLapsed": "Vencido",
@@ -383,6 +384,7 @@
     "methodLabel": "El valor va a",
     "methodHint": "El crédito de cuenta pone el valor en el saldo de crédito del cliente. Un reembolso de pasarela lo paga de vuelta a través de la pasarela que tomó el dinero, como un reembolso de la factura.",
     "methodPlaceholder": "Elige a dónde va el valor",
+    "offerRefundOnly": "Esta factura cobra un artículo que vende un complemento, por lo que no se puede abonar al saldo de la cuenta. Haga aquí un reembolso por la pasarela o reembólsela desde la pestaña Reembolso.",
     "method": {
       "AccountCredit": "Crédito de cuenta",
       "GatewayRefund": "Reembolso de pasarela"

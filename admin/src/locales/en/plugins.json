@@ -31,7 +31,8 @@
       "ssh": "Run commands on a client's hosting account over SSH",
       "websites": "Manage the websites of a client's hosting service",
       "databases": "Manage the databases of a client's hosting service",
-      "serviceConnection": "Read the server connection details of a client's own service, including the stored panel credentials"
+      "serviceConnection": "Read the server connection details of a client's own service, including the stored panel credentials",
+      "sales": "Sell its own one-off products through your checkout and prices in your catalogue"
     },
     "capabilities": {
       "accountingSync": "Keep an accounting system in step with invoices and payments",
@@ -39,6 +40,7 @@
       "certificateRevoke": "Revoke an issued certificate",
       "endpoints": "Add its own pages, menus and widgets to the panels",
       "fraudScoring": "Rate the fraud risk of a registration or an order",
+      "fulfilment": "Deliver what a paid, refunded or lapsed invoice bought",
       "licence": "Issue and manage software licences",
       "notificationChannel": "Receive the business events staff chose, as a notification channel",
       "paymentReturn": "Complete a payment from the payer's return from the gateway",

@@ -113,6 +113,9 @@ public sealed class PlaceOrderHandler
     /// <summary>Parses the checkout's phone numbers into the form they are stored in.</summary>
     private readonly IPhoneNumberNormalizer _phones;
 
+    /// <summary>Says whether the plugin behind an offer can stand behind a sale of it.</summary>
+    private readonly IPluginOfferGate _offers;
+
     /// <summary>Initializes the handler.</summary>
     /// <param name="context">The module's data context.</param>
     /// <param name="provisioning">Creates the account for guest checkout registration.</param>
@@ -129,6 +132,7 @@ public sealed class PlaceOrderHandler
     /// <param name="fieldsValidation">Checks the registry's extra values of a domain line against the fields the registrar plugin declares.</param>
     /// <param name="limits">Refuses the client record of a first order when the installation already holds as many clients as the operator allows.</param>
     /// <param name="phones">Parses the checkout's phone numbers into the form they are stored in.</param>
+    /// <param name="offers">Says whether the plugin behind an offer can stand behind a sale of it.</param>
     public PlaceOrderHandler(
         IHostpanelDbContext context,
         IUserProvisioning provisioning,
@@ -144,9 +148,11 @@ public sealed class PlaceOrderHandler
         IClock clock,
         DomainFieldsValidation fieldsValidation,
         InstanceLimitGuard limits,
-        IPhoneNumberNormalizer phones)
+        IPhoneNumberNormalizer phones,
+        IPluginOfferGate offers)
     {
         _phones = phones;
+        _offers = offers;
         _limits = limits;
         _context = context;
         _provisioning = provisioning;
@@ -428,7 +434,9 @@ public sealed class PlaceOrderHandler
         foreach (var line in lines)
         {
             var item = line.Item;
-            order.AddItem(item.ProductId, line.ProductName, item.BillingCycle, line.Price, line.Price,
+            // A product bought once is paid for by the first payment alone.
+            var recurring = line.Snapshot is { IsOneTime: true } ? 0m : line.Price;
+            order.AddItem(item.ProductId, line.ProductName, item.BillingCycle, line.Price, recurring,
                 item.Domain, item.Hostname, item.DomainAction, item.EppCode, item.Years,
                 DomainExtendedAttributes.From(item.ExtendedAttributes), line.ChosenOptions, line.LocationId, line.LicenceBinding,
                 line.SshPublicKey);
@@ -545,7 +553,7 @@ public sealed class PlaceOrderHandler
     /// <param name="ct">Cancellation token.</param>
     /// <returns>
     /// The priced lines, or <c>PRODUCT_NOT_FOUND</c>, <c>PRODUCT_NOT_AVAILABLE</c>,
-    /// <c>ORDER_PRODUCT_PRICE_UNAVAILABLE</c>, <c>ORDER_DOMAIN_PRICING_INVALID</c>, or <c>PRODUCT_LOCATION_INVALID</c> and the
+    /// <c>ORDER_PRODUCT_PRICE_UNAVAILABLE</c>, <c>ORDER_DOMAIN_PRICING_INVALID</c>, <c>PRODUCT_OFFER_UNAVAILABLE</c>, or <c>PRODUCT_LOCATION_INVALID</c> and the
     /// platform failures of <see cref="ResolveOrderLocationQuery"/> when a product line's location cannot be resolved.
     /// </returns>
     /// <exception cref="DomainRuleException">
@@ -563,6 +571,7 @@ public sealed class PlaceOrderHandler
         }
 
         var productMap = products.Value!.ToDictionary(p => p.Id);
+        var unavailable = await _offers.UnavailableOwnersAsync(productMap.Values.Select(p => p.Fulfilment.OwnerPluginId), ct);
 
         // The handler answers with a Result, so that is the type the bus is asked for; asking for
         // the bare DTO makes Wolverine look for a handler that returns one and fail the order.
@@ -586,6 +595,11 @@ public sealed class PlaceOrderHandler
             if (product.Status != ProductStatus.Active)
             {
                 return Result<IReadOnlyList<PricedOrderLine>>.FailureCode(HostpanelErrorCodes.PRODUCT_NOT_AVAILABLE);
+            }
+
+            if (product.Fulfilment.OwnerPluginId is { } owner && unavailable.Contains(owner))
+            {
+                return Result<IReadOnlyList<PricedOrderLine>>.FailureCode(HostpanelErrorCodes.PRODUCT_OFFER_UNAVAILABLE);
             }
 
             // The validator requires a name on every domain line; a line that reached the handler

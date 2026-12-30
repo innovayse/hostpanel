@@ -168,7 +168,7 @@ public sealed class OrderServiceHandler
         var now = _clock.UtcNow;
         var service = ClientService.CreateOrdered(
             cmd.ClientId, cmd.ProductId, cmd.BillingCycle, cmd.Domain, firstPayment, recurring, cmd.PaymentMethod, cmd.FirstInvoiceId, now, cmd.OrderItemId, cmd.Trial, cmd.Options,
-            cmd.LocationId, sshKey.Value);
+            cmd.LocationId, sshKey.Value, product.IsOneTime);
         if (licenceBinding is not null)
         {
             service.RecordLicenceBinding(licenceBinding);

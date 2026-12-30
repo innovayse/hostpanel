@@ -19,6 +19,7 @@ import { ReportRetentionGroupKind } from '@/types/reportretention'
 import type { ReportRetention, ReportRetentionGroup, ReportRetentionRow } from '@/types/reportretention'
 import type { ReportTableData } from '@/types/reporttabledata'
 import { UiLabelVariant } from '@/utils/ui/text'
+import { billingCycleLabel } from '@/lib/constants'
 import schema from '@/views/CustomerRetentionView.schema'
 
 const { t } = useI18n()
@@ -61,7 +62,9 @@ const groupLabel = (group: ReportRetentionGroup): string =>
  * @returns A service's billing cycle, or a domain's registration term in years.
  */
 const cycleLabel = (row: ReportRetentionRow): string =>
-  row.termYears === null ? (row.billingCycle ?? '') : t('reports.customerRetention.activeYears', { count: row.termYears }, row.termYears)
+  row.termYears === null
+    ? billingCycleLabel(row.isOneTime, row.billingCycle ?? '')
+    : t('reports.customerRetention.activeYears', { count: row.termYears }, row.termYears)
 
 /**
  * The average active time of a row as years and months, or days when it is under a month.

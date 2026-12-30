@@ -127,7 +127,9 @@ public sealed class SdkContractTests
 
         // SDK 3.11.0 added the kind that lets a plugin read the connection of one of the client's own services.
         PluginHostAccess.ServiceConnection.Should().Be("serviceConnection");
-        PluginHostAccess.All.Should().Equal("ssh", "websites", "databases", "serviceConnection");
+        // SDK 3.24.0 added the kind that lets a plugin sell one-off products through the checkout.
+        PluginHostAccess.Sales.Should().Be("sales");
+        PluginHostAccess.All.Should().Equal("ssh", "websites", "databases", "serviceConnection", "sales");
         Enum.GetNames<PluginHostAccessFailure>().Should().Equal(
             "NotAllowed", "NotFound", "Unavailable", "LimitReached", "ServerUnavailable", "InvalidRequest", "Conflict");
         typeof(IPluginHostApi).GetMethod("GetProfileAsync")!.ReturnType.Should().Be(typeof(Task<PluginClientProfile?>));

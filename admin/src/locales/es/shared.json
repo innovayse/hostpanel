@@ -1,4 +1,6 @@
 {
+  "oneTime": "Único",
+  "oneTimePrice": "Precio único",
   "selectAClient": "Seleccionar un cliente...",
   "cancel": "Cancelar",
   "today": "Hoy",

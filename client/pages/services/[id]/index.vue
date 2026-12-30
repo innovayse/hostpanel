@@ -69,7 +69,7 @@
             >
               {{ $t(SUSPENSION_SOURCE_KEYS[service.suspensionSource]) }}
             </UiAlert>
-            <ClientServicesServiceKpis :service="service" :hosting-info="hostingInfo" :currency="clientCurrency" />
+            <ClientServicesServiceKpis v-if="!service.isPluginOffer" :service="service" :hosting-info="hostingInfo" :currency="clientCurrency" />
             <UiReveal :step="2">
               <ClientServicesServiceQuickActions
                 :service="service"
@@ -80,7 +80,7 @@
                 @tab="activeTab = $event"
               />
             </UiReveal>
-            <UiBlock class="grid grid-cols-1 gap-4 xl:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)]">
+            <UiBlock v-if="!service.isPluginOffer" class="grid grid-cols-1 gap-4 xl:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)]">
               <UiReveal :step="3" class="min-w-0">
                 <ClientServicesServiceUsageChart :usage="service.usage" />
               </UiReveal>
@@ -92,7 +92,7 @@
               <ClientServicesServiceDetailsCard :service="service" :currency="clientCurrency" />
             </UiReveal>
             <!-- Asks for the server's capabilities, so only a service that can be active is shown it; the card draws nothing for any other kind. -->
-            <ClientServicesServiceServerActionsCard v-if="service.status === ServiceStatus.Active" :service-id="serviceId" />
+            <ClientServicesServiceServerActionsCard v-if="service.status === ServiceStatus.Active && !service.isPluginOffer" :service-id="serviceId" />
             <!-- A licence service carries the address it is bound to, also while it is pending; every other service has none. -->
             <ClientServicesServiceLicencePanel v-if="service.licenceBinding" :service="service" />
             <!-- Only an SSL service has a certificate, so no other service asks the certificate endpoint. -->
@@ -135,6 +135,8 @@
  * failed read each get their own state. Every in-flight flag and refusal sentence belongs to the service management store; the panels read
  * them there. A service that has no control-panel account yet is sent to its setup wizard. The
  * tabs plugins add follow the host's own and are marked "new"; each opens an isolated widget in a glowing frame.
+ * A service that is a plugin's offer is no hosting: its overview keeps the tools for invoices and tickets, the
+ * details and the invoices.
  */
 import { AlertCircle, RotateCw, SearchX } from 'lucide-vue-next'
 import { storeToRefs } from 'pinia'
@@ -190,7 +192,10 @@ await useAsyncData('client-user', () => store.fetchUser())
 // Not awaited, and lazy: the endpoint probes the domain's DNS and certificate over the network, which
 // takes over ten seconds for a domain that does not resolve yet (a new customer's normal state). The
 // page opens with the service; the nameservers and certificate fill in when the probe answers (#1682).
-useAsyncData(`client-service-hosting-${serviceId}`, () => mgmt.loadHostingInfo(serviceId), { lazy: true })
+// A plugin's offer is no hosting, so it has nothing to probe.
+if (!mgmt.service?.isPluginOffer) {
+  useAsyncData(`client-service-hosting-${serviceId}`, () => mgmt.loadHostingInfo(serviceId), { lazy: true })
+}
 
 /** The service's nameservers and certificate. */
 const hostingInfo = computed(() => mgmt.hostingInfo)

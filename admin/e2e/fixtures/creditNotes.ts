@@ -17,6 +17,7 @@ export const paidInvoiceDetail: InvoiceDetail = {
   amountDue: 0,
   refundableAmount: 120,
   creditableAmount: 120,
+  hasOfferLines: false,
   dates: { ...unpaidInvoiceDetail.dates, paidAt: '2026-10-01T09:00:00Z' },
   items: [{ id: 1, description: 'Hosting', unitPrice: 100, quantity: 1, amount: 100, taxRate: 0, taxAmount: 0, sku: null }],
 }

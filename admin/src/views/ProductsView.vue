@@ -472,12 +472,21 @@ const productActions = (product: Product): UiMenuAction[] => {
           </UiTableCell>
           <UiTableCell muted>{{ groupName(product.groupId) }}</UiTableCell>
           <UiTableCell muted>{{ typeLabels[product.type] ?? product.type }}</UiTableCell>
-          <UiTableCell v-for="(cycle, position) in PRODUCT_PRICE_CYCLES" :key="cycle" numeric>
-            {{ formatPrice(product.pricing[cycle]) }}
-            <UiText v-if="position === 0 && otherCurrencyCodes(product).length > 0" :tone="UiTextTone.Muted" :size="UiTextSize.Xs" class="ml-1 inline font-sans">
-              +{{ otherCurrencyCodes(product).join(', ') }}
+          <!-- A product bought once has one price and no cycle, so it takes the whole price block. -->
+          <UiTableCell v-if="product.isOneTime" :colspan="PRODUCT_PRICE_CYCLES.length" :data-testid="`product-one-time-price-${product.id}`">
+            {{ formatPrice(product.pricing.monthly) }}
+            <UiText :tone="UiTextTone.Muted" :size="UiTextSize.Xs" class="ml-1 inline font-sans">
+              {{ t('shared.oneTime') }}<template v-if="otherCurrencyCodes(product).length > 0"> +{{ otherCurrencyCodes(product).join(', ') }}</template>
             </UiText>
           </UiTableCell>
+          <template v-else>
+            <UiTableCell v-for="(cycle, position) in PRODUCT_PRICE_CYCLES" :key="cycle" numeric>
+              {{ formatPrice(product.pricing[cycle]) }}
+              <UiText v-if="position === 0 && otherCurrencyCodes(product).length > 0" :tone="UiTextTone.Muted" :size="UiTextSize.Xs" class="ml-1 inline font-sans">
+                +{{ otherCurrencyCodes(product).join(', ') }}
+              </UiText>
+            </UiTableCell>
+          </template>
           <UiTableCell>
             <UiStatusBadge
               :state="product.status === ProductStatus.Active"

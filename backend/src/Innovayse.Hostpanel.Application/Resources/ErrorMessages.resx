@@ -1228,7 +1228,7 @@
     <value>The payment was charged in another currency and this refund cannot be converted into it unambiguously. Nothing was refunded; refund it manually.</value>
   </data>
   <data name="REFUND_ADVICE_UNAVAILABLE" xml:space="preserve">
-    <value>A fulfilment plugin could not say how much of this invoice may be refunded, so nothing was refunded. Try again later.</value>
+    <value>A fulfilment plugin could not say how much of this invoice may be refunded, so nothing was refunded. If the plugin that sold an item on it is switched off or not configured, enable it first, then try again.</value>
   </data>
   <data name="REFUND_BLOCKED_BY_PLUGIN" xml:space="preserve">
     <value>A fulfilment plugin allows no refund of this invoice right now. Nothing was refunded.</value>
@@ -2031,5 +2031,38 @@
   </data>
   <data name="EXTERNAL_LOGIN_LAST_METHOD_CONFLICT" xml:space="preserve">
     <value>This is your only way to sign in. Set a password or link another sign-in first.</value>
+  </data>
+  <data name="PRODUCT_SKU_OWNED_BY_PLUGIN" xml:space="preserve">
+    <value>A plugin sells this product and finds its paid lines by the SKU, so the SKU cannot be changed.</value>
+  </data>
+  <data name="PRODUCT_OFFER_UNAVAILABLE" xml:space="preserve">
+    <value>This product cannot be bought right now. Please try again later or contact support.</value>
+  </data>
+  <data name="PRODUCT_OFFER_REMOVED" xml:space="preserve">
+    <value>The plugin that sells this product removed it. Only the plugin can offer it again.</value>
+  </data>
+  <data name="PRODUCT_ONE_TIME_CHECKOUT_ONLY" xml:space="preserve">
+    <value>This product is bought through the checkout.</value>
+  </data>
+  <data name="PRODUCT_ONE_TIME_INVALID" xml:space="preserve">
+    <value>A product that is bought once must be a digital product without a free trial.</value>
+  </data>
+  <data name="SERVICE_ONE_TIME_NEVER_RENEWS" xml:space="preserve">
+    <value>A purchase made once never renews, so it cannot be given a recurring amount, a renewal date or a recurring product.</value>
+  </data>
+  <data name="SERVICE_ONE_TIME_NOTHING_TO_MANAGE" xml:space="preserve">
+    <value>This is a one-off purchase with nothing running, so there is nothing to cancel or manage.</value>
+  </data>
+  <data name="CREDIT_NOTE_OFFER_REFUND_ONLY" xml:space="preserve">
+    <value>This invoice charges for an item a plugin sells, so it cannot be credited to the account balance. Refund it from the Refund tab instead; the plugin is then told and takes back what it delivered.</value>
+  </data>
+  <data name="FULFILMENT_PLUGIN_UNAVAILABLE" xml:space="preserve">
+    <value>Waiting for the plugin: it is switched off, not configured or not installed. The delivery runs once the plugin is available.</value>
+  </data>
+  <data name="REFUND_CAPPED_BY_PLUGIN" xml:space="preserve">
+    <value>The plugin {0} limited the refund to {1}.</value>
+  </data>
+  <data name="REFUND_ABOVE_PLUGIN_LIMIT" xml:space="preserve">
+    <value>The plugin that sold an item on this invoice allows a smaller refund, because part of it was used. Issue the credit note for less, or use the Refund tab, which gives back what is allowed.</value>
   </data>
 </root>

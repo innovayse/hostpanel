@@ -47,6 +47,12 @@ public sealed class SshServiceContextResolver : ISshServiceContextResolver
             return null;
         }
 
+        // A purchase made once has no hosting account, whatever staff typed into its fields.
+        if (service.IsOneTime)
+        {
+            return new SshServiceContext(service, SshAccessState.Unsupported, null, null, null, null);
+        }
+
         if (service.Status is not ServiceStatus.Active)
         {
             return new SshServiceContext(service, SshAccessState.ServiceInactive, null, null, null, null);

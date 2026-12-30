@@ -1,6 +1,7 @@
 using Innovayse.Hostpanel.Application.Common.Errors;
 using Innovayse.Hostpanel.Application.Common.Interfaces;
-using Innovayse.Hostpanel.Application.Products.Extensions;
+using Innovayse.Hostpanel.Application.Products.Common;
+using Innovayse.Hostpanel.Application.Products.Queries.GetProductsByIds;
 using Innovayse.Hostpanel.Domain.Services;
 using Innovayse.Hostpanel.Shared.Models;
 using Microsoft.EntityFrameworkCore;
@@ -35,7 +36,8 @@ public sealed class UpdateServiceBillingTermsHandler
     /// <returns>
     /// Success, or <c>SERVICE_NOT_FOUND</c> when the id names no service, or <c>PRODUCT_NOT_FOUND</c>
     /// when the service is moved to a product that does not exist, or <c>SERVICE_TRIAL_DUE_DATE_FIXED</c> when its free
-    /// trial is running and a next renewal date on another day is given (nothing is saved).
+    /// trial is running and a next renewal date on another day is given, or <c>SERVICE_ONE_TIME_NEVER_RENEWS</c> when the
+    /// change would make a service bought once renew, or a renewing one a single purchase (nothing is saved).
     /// </returns>
     public async Task<Result> HandleAsync(UpdateServiceBillingTermsCommand cmd, CancellationToken ct)
     {
@@ -49,9 +51,17 @@ public sealed class UpdateServiceBillingTermsHandler
         // the catalogue, and that must not block saving the rest of the terms.
         if (cmd.ProductId != service.ProductId)
         {
-            if (!await _bus.ProductExistsAsync(cmd.ProductId, ct))
+            var found = await _bus.InvokeAsync<Result<IReadOnlyList<ProductDto>>>(new GetProductsByIdsQuery([cmd.ProductId]), ct);
+            var product = found.Value?.FirstOrDefault();
+            if (product is null)
             {
                 return Result.FailureCode(HostpanelErrorCodes.PRODUCT_NOT_FOUND);
+            }
+
+            // A service stays what it was bought as: a purchase made once, or a subscription.
+            if (product.IsOneTime != service.IsOneTime)
+            {
+                return Result.FailureCode(HostpanelErrorCodes.SERVICE_ONE_TIME_NEVER_RENEWS);
             }
 
             service.ChangeProduct(cmd.ProductId);

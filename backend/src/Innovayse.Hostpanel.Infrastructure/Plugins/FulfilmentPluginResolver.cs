@@ -1,12 +1,16 @@
 using Hostpanel.Sdk.Plugins.Enums;
 using Hostpanel.Sdk.Plugins.Fulfilment;
+using Hostpanel.Sdk.Plugins.Manifest;
 using Innovayse.Hostpanel.Application.Billing.Common;
 using Innovayse.Hostpanel.Application.Common.Interfaces;
+using Innovayse.Hostpanel.Infrastructure.Plugins.Enums;
+using Innovayse.Hostpanel.Infrastructure.Plugins.Extensions;
 
 namespace Innovayse.Hostpanel.Infrastructure.Plugins;
 
 /// <summary>
-/// Resolves every enabled fulfilment plugin through <see cref="PluginActivator"/>. A fulfilment plugin an admin
+/// Resolves every enabled fulfilment plugin, by type or by the <c>fulfilment</c> capability, through
+/// <see cref="PluginActivator"/>. A fulfilment plugin an admin
 /// left off is a normal state, so it is skipped without a log line; a misconfigured one is logged by the activator.
 /// </summary>
 public sealed class FulfilmentPluginResolver : IFulfilmentPluginResolver
@@ -30,7 +34,7 @@ public sealed class FulfilmentPluginResolver : IFulfilmentPluginResolver
     public async Task<IReadOnlyList<ActiveFulfilmentPlugin>> ResolveAllAsync(CancellationToken ct)
     {
         var active = new List<ActiveFulfilmentPlugin>();
-        foreach (var plugin in _registry.OfType(PluginType.Fulfilment))
+        foreach (var plugin in Fulfilling())
         {
             var activation = await _activator.ActivateAsync<IFulfilmentPlugin>(plugin, ct);
             if (activation.Instance is not null)
@@ -41,4 +45,31 @@ public sealed class FulfilmentPluginResolver : IFulfilmentPluginResolver
 
         return active;
     }
+
+    /// <inheritdoc/>
+    public async Task<IReadOnlyList<string>> ResolveIdsAsync(CancellationToken ct)
+    {
+        var ids = new List<string>();
+        foreach (var plugin in Fulfilling())
+        {
+            var prepared = await _activator.PrepareAsync<IFulfilmentPlugin>(plugin, ct);
+            if (prepared.Outcome == PluginActivationOutcome.Activated)
+            {
+                ids.Add(prepared.PluginId);
+            }
+        }
+
+        return ids;
+    }
+
+    /// <summary>
+    /// The loaded plugins that are told about invoices, in id order. A plugin of the fulfilment type is one without saying
+    /// so; any other says so with the capability.
+    /// </summary>
+    /// <returns>The plugins.</returns>
+    private IEnumerable<LoadedPlugin> Fulfilling() =>
+        _registry.LoadedPlugins
+            .Where(p => p.Manifest.Type == PluginType.Fulfilment
+                || p.Manifest.Declares(PluginCapabilities.Fulfilment))
+            .OrderBy(p => p.Manifest.Id, StringComparer.Ordinal);
 }

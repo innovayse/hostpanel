@@ -26,6 +26,10 @@ export interface ClientService {
   sku: string | null
   /** True when the product is a digital one, delivered by a fulfilment plugin: there is nothing to set up on a server. */
   isDigital: boolean
+  /** True when the service is one purchase that never renews; its price is what was paid. */
+  isOneTime?: boolean
+  /** True when the service is one of a plugin's offers rather than hosting: only its billing is shown. */
+  isPluginOffer?: boolean
   /** Billing cycle the service renews on. */
   billingCycle: BillingCycle
   /** Current lifecycle status. */

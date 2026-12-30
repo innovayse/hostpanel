@@ -29,7 +29,11 @@ internal sealed class FulfilmentScenario : IDisposable
     /// <summary>Initializes a new instance of the <see cref="FulfilmentScenario"/> class.</summary>
     /// <param name="factory">The shared host the scenario host is derived from.</param>
     /// <param name="settings">Extra <c>ScheduledJobs</c> settings, by key under that section.</param>
-    public FulfilmentScenario(IntegrationTestFactory factory, IReadOnlyDictionary<string, string>? settings = null)
+    /// <param name="configure">Further service replacements of the test.</param>
+    public FulfilmentScenario(
+        IntegrationTestFactory factory,
+        IReadOnlyDictionary<string, string>? settings = null,
+        Action<IServiceCollection>? configure = null)
     {
         PluginId = $"stub-{Guid.NewGuid():N}";
         Plugin = new StubFulfilmentPlugin();
@@ -50,6 +54,7 @@ internal sealed class FulfilmentScenario : IDisposable
                 services.AddSingleton<IFulfilmentPluginResolver>(resolver);
                 services.RemoveAll<TimeProvider>();
                 services.AddSingleton<TimeProvider>(Clock);
+                configure?.Invoke(services);
             });
         });
     }

@@ -51,7 +51,7 @@ public sealed class GetServicesReportHandler
 
         if (query.BillingCycle.HasValue)
         {
-            services = services.Where(s => s.BillingCycle == query.BillingCycle.Value);
+            services = services.Where(s => !s.IsOneTime && s.BillingCycle == query.BillingCycle.Value);
         }
 
         if (query.CreatedFrom.HasValue)
@@ -117,7 +117,8 @@ public sealed class GetServicesReportHandler
             s.NextRenewalAt?.ToString("yyyy-MM-dd"),
             s.TerminatedAt?.ToString("yyyy-MM-dd"),
             s.Status,
-            s.AdminNotes)).ToList();
+            s.AdminNotes,
+            s.IsOneTime)).ToList();
 
         return Result<PaginatedList<ServiceReportDto>>.Success(new PaginatedList<ServiceReportDto>(result, totalCount, query.Page, query.PageSize));
     }

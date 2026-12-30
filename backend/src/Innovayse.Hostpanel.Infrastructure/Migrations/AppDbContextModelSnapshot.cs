@@ -675,6 +675,9 @@ namespace Innovayse.Hostpanel.Infrastructure.Migrations
                         .HasMaxLength(100)
                         .HasColumnType("character varying(100)");
 
+                    b.Property<int>("Sequence")
+                        .HasColumnType("integer");
+
                     b.Property<string>("Status")
                         .IsRequired()
                         .HasMaxLength(20)
@@ -690,7 +693,7 @@ namespace Innovayse.Hostpanel.Infrastructure.Migrations
 
                     b.HasIndex("Status", "NextAttemptAt");
 
-                    b.HasIndex("InvoiceId", "PluginId", "Kind")
+                    b.HasIndex("InvoiceId", "PluginId", "Kind", "Sequence")
                         .IsUnique();
 
                     b.ToTable("FulfilmentRecords");
@@ -4379,6 +4382,16 @@ namespace Innovayse.Hostpanel.Infrastructure.Migrations
                     b.Property<bool>("IsFeatured")
                         .HasColumnType("boolean");
 
+                    b.Property<bool>("IsOfferRemoved")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("boolean")
+                        .HasDefaultValue(false);
+
+                    b.Property<bool>("IsOneTime")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("boolean")
+                        .HasDefaultValue(false);
+
                     b.Property<string>("LicenceProductId")
                         .HasMaxLength(200)
                         .HasColumnType("character varying(200)");
@@ -4403,8 +4416,16 @@ namespace Innovayse.Hostpanel.Infrastructure.Migrations
                         .HasMaxLength(200)
                         .HasColumnType("character varying(200)");
 
+                    b.Property<string>("OfferKey")
+                        .HasMaxLength(32)
+                        .HasColumnType("character varying(32)");
+
                     b.Property<bool>("OnePerClient")
                         .HasColumnType("boolean");
+
+                    b.Property<string>("OwnerPluginId")
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)");
 
                     b.Property<string>("PackageName")
                         .HasMaxLength(100)
@@ -4483,6 +4504,10 @@ namespace Innovayse.Hostpanel.Infrastructure.Migrations
                     b.HasIndex("Sku")
                         .IsUnique()
                         .HasFilter("\"Sku\" IS NOT NULL");
+
+                    b.HasIndex("OwnerPluginId", "OfferKey")
+                        .IsUnique()
+                        .HasFilter("\"OwnerPluginId\" IS NOT NULL");
 
                     b.ToTable("Products", t =>
                         {
@@ -4634,7 +4659,16 @@ namespace Innovayse.Hostpanel.Infrastructure.Migrations
                         .HasMaxLength(100)
                         .HasColumnType("character varying(100)");
 
+                    b.Property<string>("OwnerPluginId")
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)");
+
                     b.HasKey("Id");
+
+                    b.HasIndex("OwnerPluginId")
+                        .IsUnique()
+                        .HasDatabaseName("IX_ProductGroups_OwnerPluginId")
+                        .HasFilter("\"OwnerPluginId\" IS NOT NULL");
 
                     b.ToTable("ProductGroups");
                 });
@@ -5248,6 +5282,11 @@ namespace Innovayse.Hostpanel.Infrastructure.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("bigint")
                         .HasDefaultValue(0L);
+
+                    b.Property<bool>("IsOneTime")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("boolean")
+                        .HasDefaultValue(false);
 
                     b.Property<string>("LicenceBinding")
                         .HasMaxLength(253)
@@ -7190,6 +7229,12 @@ namespace Innovayse.Hostpanel.Infrastructure.Migrations
                                 .HasColumnType("boolean")
                                 .HasDefaultValue(false)
                                 .HasColumnName("IsDigitalService");
+
+                            b1.Property<bool>("IsOneTime")
+                                .ValueGeneratedOnAdd()
+                                .HasColumnType("boolean")
+                                .HasDefaultValue(false)
+                                .HasColumnName("IsOneTime");
 
                             b1.Property<string>("Metadata")
                                 .HasColumnType("jsonb")

@@ -34,6 +34,9 @@ public sealed class ProductGroup : BaseEntity, IAggregateRoot
     /// <summary>Gets all products belonging to this group.</summary>
     public IReadOnlyList<Product> Products => _products.AsReadOnly();
 
+    /// <summary>The plugin whose one-off offers the group was created for, or null for a group of staff. One per plugin.</summary>
+    public string? OwnerPluginId { get; private set; }
+
     /// <summary>EF Core parameterless constructor: do not call directly.</summary>
     private ProductGroup() { }
 
@@ -42,10 +45,11 @@ public sealed class ProductGroup : BaseEntity, IAggregateRoot
     /// </summary>
     /// <param name="name">Display name for the group.</param>
     /// <param name="description">Optional description.</param>
+    /// <param name="ownerPluginId">The plugin the group is created for, or <see langword="null"/>.</param>
     /// <returns>A new active <see cref="ProductGroup"/>.</returns>
-    public static ProductGroup Create(string name, string? description)
+    public static ProductGroup Create(string name, string? description, string? ownerPluginId = null)
     {
-        var group = new ProductGroup { Name = name, Description = description, IsActive = true };
+        var group = new ProductGroup { Name = name, Description = description, IsActive = true, OwnerPluginId = ownerPluginId };
         return group;
     }
 

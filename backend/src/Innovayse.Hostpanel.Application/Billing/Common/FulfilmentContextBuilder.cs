@@ -1,3 +1,4 @@
+using System.Globalization;
 using Hostpanel.Sdk.Plugins.Enums;
 using Hostpanel.Sdk.Plugins.Fulfilment;
 using Hostpanel.Sdk.Plugins.Identity;
@@ -72,7 +73,11 @@ public static class FulfilmentContextBuilder
             invoice.AmountRefunded,
             invoice.Currency,
             latest.TransactionId,
-            latest.Date);
+            latest.Date)
+        {
+            InvoiceTotal = invoice.Total,
+            AccountCredit = invoice.Credit,
+        };
     }
 
     /// <summary>Builds the context of <see cref="IFulfilmentPlugin.OnSubscriptionLapsedAsync"/>.</summary>
@@ -95,12 +100,20 @@ public static class FulfilmentContextBuilder
     /// <param name="clientRef">The asked plugin's own reference to the invoice's client.</param>
     /// <param name="account">The client's external account, or <see langword="null"/>.</param>
     /// <param name="requested">The amount asked for, in the invoice currency.</param>
+    /// <param name="alreadyRefunded">What was refunded before, pending gateway refunds included.</param>
     /// <returns>The refund advice context, in the invoice currency.</returns>
     public static RefundAdviceContext RefundAdvice(
-        Invoice invoice, string clientRef, ExternalAccount? account, decimal requested)
+        Invoice invoice, string clientRef, ExternalAccount? account, decimal requested, decimal alreadyRefunded)
     {
         return new RefundAdviceContext(
-            invoice.Id, invoice.ClientId, clientRef, account, Lines(invoice), requested, invoice.Currency);
+            invoice.Id, invoice.ClientId, clientRef, account, Lines(invoice), requested, invoice.Currency)
+        {
+            InvoiceTotal = invoice.Total,
+            AccountCredit = invoice.Credit,
+            AmountRefunded = alreadyRefunded,
+            TaxRate = invoice.TaxRate,
+            Language = CultureInfo.CurrentUICulture.TwoLetterISOLanguageName,
+        };
     }
 
     /// <summary>The product lines of an invoice, as a plugin sees them.</summary>
@@ -123,7 +136,7 @@ public static class FulfilmentContextBuilder
                 item.Quantity,
                 item.Amount,
                 invoice.Currency,
-                PluginCycleOf(snapshot.BillingCycle)));
+                snapshot.IsOneTime ? null : PluginCycleOf(snapshot.BillingCycle)));
         }
 
         return lines;

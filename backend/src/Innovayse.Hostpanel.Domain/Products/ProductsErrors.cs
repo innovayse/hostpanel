@@ -51,6 +51,9 @@ public static class ProductsErrors
     /// </summary>
     public const string ProductDomainShapeInvalid = "PRODUCT_DOMAIN_SHAPE_INVALID";
 
+    /// <summary>A product that is bought once is not a digital product, or is given a trial.</summary>
+    public const string ProductOneTimeInvalid = "PRODUCT_ONE_TIME_INVALID";
+
     /// <summary>
     /// The location asked for a new virtual server is not one the product allows (400): <see cref="Product.ResolveLocation"/>. The
     /// client must choose one of the allowed set when the product allows more than one, and may not choose when it allows fewer.

@@ -5,6 +5,9 @@ using Hostpanel.Sdk.Plugins.Manifest;
 using Hostpanel.Sdk.Plugins.Slots;
 using Innovayse.Hostpanel.Application.Common.Errors;
 using Innovayse.Hostpanel.Application.Common.Interfaces;
+using Innovayse.Hostpanel.Domain.Products;
+using Innovayse.Hostpanel.Domain.Products.Enums;
+using Innovayse.Hostpanel.Domain.Services;
 using Innovayse.Hostpanel.Integration.Tests.Adapters.Plugins;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
@@ -192,6 +195,63 @@ public sealed class GetAdminPluginSlotWidgetTests : IClassFixture<AppPluginFixtu
         }
 
         _fixture.Probe.Constructed.Should().Be(0);
+    }
+
+    /// <summary>Registers a bought plugin offer for a client.</summary>
+    /// <param name="clientId">The client.</param>
+    /// <returns>The ids of the service and of its product.</returns>
+    private async Task<(int ServiceId, int ProductId)> SeedOfferServiceAsync(int clientId)
+    {
+        using var scope = _fixture.Factory.Services.CreateScope();
+        var db = scope.ServiceProvider.GetRequiredService<IHostpanelDbContext>();
+
+        var group = ProductGroup.Create($"packs-{Guid.NewGuid():N}", null);
+        db.ProductGroups.Add(group);
+        await db.SaveChangesAsync(CancellationToken.None);
+
+        var product = Product.Create(group.Id, "Pack", null, null, null, null, ProductType.Digital, 0m, 0m, TestMoments.Seeded);
+        product.OfferAsPluginSale("seller", $"pack-{Guid.NewGuid():N}"[..20]);
+        db.Products.Add(product);
+        await db.SaveChangesAsync(CancellationToken.None);
+
+        var service = ClientService.CreateOrdered(
+            clientId, product.Id, BillingCycle.Monthly, null, 9m, 9m, null, null, TestMoments.Seeded, isOneTime: true);
+        db.ClientServices.Add(service);
+        await db.SaveChangesAsync(CancellationToken.None);
+
+        return (service.Id, product.Id);
+    }
+
+    /// <summary>
+    /// On the service of a plugin's offer a widget bound to no product is neither listed nor served, while one whose manifest
+    /// binds the offer is both.
+    /// </summary>
+    /// <returns>A task that completes when the assertions have run.</returns>
+    [Fact]
+    public async Task AServiceOfAPluginOffer_ShowsOnlyWidgetsBoundToIt()
+    {
+        var (clientId, _) = await ClientsTestSeeds.SeedClientAsync(_fixture.Factory);
+        var (service, product) = await SeedOfferServiceAsync(clientId);
+        var pluginId = PluginActivationTestSeeds.NewId("admin-widget");
+        var slot = PluginSlots.AdminServicePanels;
+        using var host = await PluginSlotSeeds.HostAsync(
+            _fixture,
+            [pluginId],
+            WithViews(
+                pluginId,
+                PluginSlotSeeds.Widget("any-product", slot),
+                PluginSlotSeeds.Widget("this-offer", slot, order: 1, productIds: [product])));
+        using var http = AppPluginFixture.WithBearerOf(host, await _fixture.AdminClientAsync());
+        var context = $"serviceId={service}&clientId={clientId}";
+
+        var listed = await PluginSlotSeeds.WidgetsOfAsync(await http.GetAsync($"/api/admin/plugins/slots/{slot}?{context}"));
+        var unbound = await http.GetAsync(Url(slot, pluginId, "any-product", context));
+        var bound = await http.GetAsync(Url(slot, pluginId, "this-offer", context));
+
+        listed.Should().Equal($"{pluginId}/this-offer");
+        unbound.StatusCode.Should().Be(HttpStatusCode.NotFound);
+        await ClientsTestSeeds.AssertCodeAsync(unbound, HostpanelErrorCodes.PLUGIN_SLOT_WIDGET_VIEW_NOT_FOUND);
+        bound.StatusCode.Should().Be(HttpStatusCode.OK);
     }
 
     /// <summary>A signed-in client user is refused, and no session at all is 401.</summary>

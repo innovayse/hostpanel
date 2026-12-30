@@ -20,4 +20,12 @@ public interface IFulfilmentPluginResolver
     /// fulfilment contract is left out.
     /// </returns>
     public Task<IReadOnlyList<ActiveFulfilmentPlugin>> ResolveAllAsync(CancellationToken ct);
+
+    /// <summary>
+    /// Names the plugins <see cref="ResolveAllAsync"/> would answer with, without constructing any: for a caller that only
+    /// records who is owed a delivery, so no plugin's own code can fail what that caller is doing.
+    /// </summary>
+    /// <param name="ct">Cancellation token.</param>
+    /// <returns>The ids of the enabled, configured fulfilment plugins, in plugin id order.</returns>
+    public Task<IReadOnlyList<string>> ResolveIdsAsync(CancellationToken ct);
 }

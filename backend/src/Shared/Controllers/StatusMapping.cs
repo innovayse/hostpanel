@@ -73,6 +73,9 @@ public static class StatusMapping
             // Exact rows: the panel refused the host's own credentials or the request outright, an upstream failure (502); the
             // access denied code must not answer 403, which would read as the caller lacking a permission.
             "PANEL_ACCESS_DENIED" or "PANEL_REFUSED" => new(502, "Bad Gateway"),
+            // Exact row: the SKU of a plugin's offer is fixed, a state conflict whose name carries no CONFLICT / ALREADY token.
+            "PRODUCT_SKU_OWNED_BY_PLUGIN" => new(409, "Conflict"),
+            "PRODUCT_OFFER_UNAVAILABLE" or "PRODUCT_OFFER_REMOVED" or "PRODUCT_ONE_TIME_CHECKOUT_ONLY" or "CREDIT_NOTE_OFFER_REFUND_ONLY" or "REFUND_ABOVE_PLUGIN_LIMIT" => new(409, "Conflict"),
             // Exact row: the order number sequence outgrew the configured number length, a state of
             // the deployment rather than of the request, and the name carries no token for it.
             "ORDER_NUMBER_RANGE_EXHAUSTED" => new(503, "Service Unavailable"),
@@ -119,7 +122,7 @@ public static class StatusMapping
             "PRODUCT_TRIAL_NOT_AVAILABLE" => new(409, "Conflict"),
             // Exact rows: the service's trial is not running (convert or terminate it), or is running (its due date is then
             // fixed), a state conflict whose names carry no CONFLICT / ALREADY token.
-            "SERVICE_NOT_IN_TRIAL" or "SERVICE_TRIAL_DUE_DATE_FIXED" => new(409, "Conflict"),
+            "SERVICE_NOT_IN_TRIAL" or "SERVICE_TRIAL_DUE_DATE_FIXED" or "SERVICE_ONE_TIME_NEVER_RENEWS" or "SERVICE_ONE_TIME_NOTHING_TO_MANAGE" => new(409, "Conflict"),
             // Exact rows: fraud detection refused the request, or the free trial needs a verified email: a policy refusal and not a malformed request.
             "ORDER_FRAUD_REJECTED" or "REGISTRATION_FRAUD_REJECTED" or "TRIAL_EMAIL_NOT_VERIFIED" => new(403, "Forbidden"),
             // Exact row: the plan change request is in a status that refuses the move, or the service left its plan since it was

@@ -85,8 +85,10 @@ const emptyLine = (): FormLine => ({ key: nextRowKey(), description: '', unitPri
 /** The lines being typed. */
 const lines = reactive<FormLine[]>([emptyLine()])
 
-/** Where the value goes. */
-const method = ref<CreditNoteMethod>(CreditNoteMethod.AccountCredit)
+/** Where the value goes. An invoice with a plugin's offer on it takes no account credit, so it starts on the gateway. */
+const method = ref<CreditNoteMethod>(
+  props.invoice.hasOfferLines ? CreditNoteMethod.GatewayRefund : CreditNoteMethod.AccountCredit,
+)
 
 /** Why the note is issued. */
 const reason = ref('')
@@ -94,11 +96,13 @@ const reason = ref('')
 /** True once the form was submitted, so missing fields show their sentence. */
 const submitted = ref(false)
 
-/** Options of the method select. */
-const methodOptions = computed(() => [
-  { value: CreditNoteMethod.AccountCredit, label: t('billing.creditNotes.method.AccountCredit') },
-  { value: CreditNoteMethod.GatewayRefund, label: t('billing.creditNotes.method.GatewayRefund') },
-])
+/** Options of the method select; account credit is left out where the API refuses it. */
+const methodOptions = computed(() =>
+  (props.invoice.hasOfferLines
+    ? [CreditNoteMethod.GatewayRefund]
+    : [CreditNoteMethod.AccountCredit, CreditNoteMethod.GatewayRefund]
+  ).map((value) => ({ value, label: t(`billing.creditNotes.method.${value}`) })),
+)
 
 /**
  * Converts an amount to whole minor units (cents), so sums and comparisons are done on integers and a value such as 0.1 + 0.2
@@ -262,7 +266,10 @@ const submit = (): void => {
         </UiButton>
       </UiStack>
 
-      <UiField :label="t('billing.creditNotes.methodLabel')" :hint="t('billing.creditNotes.methodHint')">
+      <UiField
+        :label="t('billing.creditNotes.methodLabel')"
+        :hint="t(invoice.hasOfferLines ? 'billing.creditNotes.offerRefundOnly' : 'billing.creditNotes.methodHint')"
+      >
         <template #default="{ id }">
           <UiSelect
             :id="id"

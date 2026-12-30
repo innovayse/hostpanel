@@ -21,6 +21,7 @@ namespace Innovayse.Hostpanel.Application.Products.Common;
 /// <param name="Sku">The normalised stock-keeping unit that names the product, or null when none is set.</param>
 /// <param name="TrialEnabled">Whether the product offers a free trial.</param>
 /// <param name="TrialDays">The length of the free trial in days; 0 when the trial is off.</param>
+/// <param name="IsOneTime">Whether the product is bought once and never renewed; its price is the monthly one.</param>
 /// <param name="PricingCurrency">
 /// ISO 4217 code of the currency <paramref name="Pricing"/> is in. It is the currency the server priced the
 /// response in (a signed-in client's own currency whatever was requested), so a client formats the amounts
@@ -41,4 +42,5 @@ public sealed record CatalogProductDto(
     string? Sku,
     bool TrialEnabled,
     int TrialDays,
-    string PricingCurrency);
+    string PricingCurrency,
+    bool IsOneTime = false);

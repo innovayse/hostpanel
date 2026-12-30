@@ -75,6 +75,9 @@ public sealed class InvoiceItemConfiguration : IEntityTypeConfiguration<InvoiceI
             // that has a snapshot always has a value: a line snapshotted before the flag existed was never a digital
             // service for VAT, so the column default fills it for those rows when the migration adds the column.
             snapshot.Property(x => x.IsDigitalService).HasColumnName("IsDigitalService").HasDefaultValue(false);
+
+            // A line snapshotted before products could be sold once was never one, so the column default fills it.
+            snapshot.Property(x => x.IsOneTime).HasColumnName("IsOneTime").HasDefaultValue(false);
         });
         builder.Navigation(x => x.ProductSnapshot).IsRequired(false);
 

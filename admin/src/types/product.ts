@@ -35,6 +35,8 @@ export interface Product {
   sortOrder: number
   /** Stock keeping unit, unique across products; null when the product has none. */
   sku: string | null
+  /** Whether the product is bought once and never renewed; only a plugin offer is. */
+  isOneTime: boolean
   /** Free-form JSON object text a fulfilment plugin reads; null when the product has none. */
   metadata: string | null
   /** Days a service stays usable after its due date before it is suspended, 0 to 365. */

@@ -121,6 +121,8 @@ export interface InvoiceDetail {
   transactions: InvoiceTransaction[]
   /** Gateway refunds the payment plugin accepted but had not paid out when they were started, oldest first; the ones still Pending hold their amount. */
   pendingRefunds: PendingGatewayRefund[]
+  /** True when a line charges for a plugin's offer; such an invoice takes no account credit note. */
+  hasOfferLines: boolean
 }
 
 /** Where a gateway refund the payment plugin accepted stands, exactly as the API sends it. */
@@ -403,4 +405,6 @@ export interface FulfilmentRecord {
   createdAt: string
   /** True when the API accepts a manual retry of the record. */
   canRetry: boolean
+  /** Why a pending record is not being delivered, in the caller's language; null while nothing holds it back. */
+  waitingReason: string | null
 }

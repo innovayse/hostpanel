@@ -23,4 +23,8 @@ public sealed class FakeFulfilmentPluginResolver : IFulfilmentPluginResolver
     public Task<IReadOnlyList<ActiveFulfilmentPlugin>> ResolveAllAsync(CancellationToken ct) =>
         Task.FromResult<IReadOnlyList<ActiveFulfilmentPlugin>>(
             _plugins.Select(p => new ActiveFulfilmentPlugin(p.Key, p.Value)).ToList());
+
+    /// <inheritdoc/>
+    public Task<IReadOnlyList<string>> ResolveIdsAsync(CancellationToken ct) =>
+        Task.FromResult<IReadOnlyList<string>>(_plugins.Keys.ToList());
 }

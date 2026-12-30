@@ -1,3 +1,4 @@
+using System.Text.Json.Serialization;
 using Innovayse.Hostpanel.Application.Products.Common;
 using Innovayse.Hostpanel.Domain.Products;
 using Innovayse.Hostpanel.Domain.Products.Enums;
@@ -115,4 +116,12 @@ public sealed record CreateProductCommand(
     bool ClientMayReinstall = false,
     bool AllowClientForcePowerOff = false,
     bool ProvisionAsReseller = false,
-    int? CertificateServerId = null);
+    int? CertificateServerId = null)
+{
+    /// <summary>
+    /// Gets the plugin that owns the new product and sells it once, or <see langword="null"/>. Set only by the plugin sales
+    /// API, never read from a request body, so no HTTP caller can claim a product for a plugin.
+    /// </summary>
+    [JsonIgnore]
+    public PluginSale? Sale { get; init; }
+}

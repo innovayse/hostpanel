@@ -28,7 +28,7 @@ import { Icon } from '@/lib/icons'
 import { placeholderRows } from '@/lib/placeholderRows'
 import { formatPluginValue, readPluginField } from '@/lib/pluginView'
 import { PluginTableDisplay, PluginValueFormat } from '@/types/pluginview'
-import type { PluginTableBlock } from '@/types/pluginview'
+import type { PluginTableBlock, PluginTableColumn } from '@/types/pluginview'
 import { UiButtonVariant } from '@/utils/ui/button'
 import { UiCardPadding } from '@/utils/ui/card'
 import { UiAlignItems, UiGap, UiDirection } from '@/utils/ui/layout'
@@ -109,6 +109,20 @@ const cardRows = computed(() => placeholderRows(visibleRows.value, loading.value
 const showPager = computed<boolean>(() => !error.value && (loading.value ? Boolean(props.block.pageSize) : pageCount.value > 1))
 
 /**
+ * The width of a column: the row's name takes the free width, a date, an amount or a badge stays whole on one line, other text keeps the table's default.
+ *
+ * @param column - The column.
+ * @param index - Its place in the row.
+ * @returns The size, or undefined for the default.
+ */
+const columnSize = (column: PluginTableColumn, index: number): UiColumnSize | undefined => {
+  if (index === 0) {
+    return UiColumnSize.Grow
+  }
+  return column.format && column.format !== PluginValueFormat.Text ? UiColumnSize.Narrow : undefined
+}
+
+/**
  * Opens the page the row links to.
  *
  * @param row - The row as the route sent it.
@@ -167,7 +181,7 @@ watch(pageCount, (count) => {
     >
       <UiTableHead>
         <UiTableRow>
-          <UiTableHeader v-for="(column, index) in block.columns" :key="column.field" :size="index === 0 ? UiColumnSize.Grow : undefined">{{ column.label }}</UiTableHeader>
+          <UiTableHeader v-for="(column, index) in block.columns" :key="column.field" :size="columnSize(column, index)">{{ column.label }}</UiTableHeader>
         </UiTableRow>
       </UiTableHead>
       <UiTableBody>

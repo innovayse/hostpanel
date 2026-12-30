@@ -3,6 +3,7 @@ using Hostpanel.Sdk.Plugins.Host;
 using Innovayse.Hostpanel.Application.Billing.Common;
 using Innovayse.Hostpanel.Application.Common.Interfaces;
 using Innovayse.Hostpanel.Application.Plugins.Common;
+using Innovayse.Hostpanel.Application.Products.Common;
 using Innovayse.Hostpanel.Application.Services.Common;
 using Innovayse.Hostpanel.Domain.Billing;
 using Innovayse.Hostpanel.Domain.Clients;
@@ -466,7 +467,8 @@ public sealed class PluginHostApiTests(IntegrationTestFactory factory) : IClassF
             sp.GetRequiredService<PluginHostingService>(),
             sp.GetRequiredService<PluginServiceConnectionService>(),
             sp.GetRequiredService<PluginOrderReadService>(),
-            sp.GetRequiredService<PluginBillingDocumentsService>());
+            sp.GetRequiredService<PluginBillingDocumentsService>(),
+            sp.GetRequiredService<PluginSalesService>());
     }
 
     /// <summary>Seeds a product so services can reference it.</summary>

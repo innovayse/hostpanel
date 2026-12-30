@@ -286,6 +286,21 @@ describe('useCatalogStore product families', () => {
     expect(store.familyProducts).toEqual(products)
   })
 
+  it('lists no product that is bought once among the family products', async () => {
+    table[GROUPS_ROUTE] = { body: groups }
+    table[PRODUCTS_ROUTE] = {
+      body: [
+        { id: 1, name: 'Plan', gid: 1, pricing: { monthly: 5 } },
+        { id: 2, name: 'Pack', gid: 1, pricing: { monthly: 9 }, isOneTime: true }
+      ]
+    }
+    const store = useCatalogStore()
+
+    await store.loadFamilies()
+
+    expect(store.familyProducts.map(product => product.id)).toEqual([1])
+  })
+
   it('asks for no products while there is no family, so the endpoint is not asked for everything', async () => {
     table[GROUPS_ROUTE] = { body: [groups[1]] }
     const store = useCatalogStore()

@@ -3,7 +3,7 @@
     <UiCardHeader :title="$t('client.services.serviceDetails')" :icon="LayoutGrid" />
     <UiGrid :as="UiGridTag.Dl" cols="2" gap="lg">
       <UiDescriptionItem :label="$t('client.services.plan')" :value="service.productName" value-class="font-medium" />
-      <UiDescriptionItem :label="$t('client.services.domain')" :value="service.domain || null" />
+      <UiDescriptionItem v-if="!service.isPluginOffer" :label="$t('client.services.domain')" :value="service.domain || null" />
       <UiDescriptionItem
         v-if="service.locationId"
         :label="$t('client.services.location')"
@@ -19,9 +19,10 @@
         :value="formatDate(service.trialEndsAt)"
         data-testid="service-trial-ends"
       />
-      <UiDescriptionItem :label="$t('client.services.billingCycle')" :value="$t(`products.pricing.cycles.${BILLING_CYCLE_I18N_KEY[service.billingCycle]}`)" />
+      <UiDescriptionItem :label="$t('client.services.billingCycle')" :value="service.isOneTime ? $t('hosting.cycles.oneTime') : $t(`products.pricing.cycles.${BILLING_CYCLE_I18N_KEY[service.billingCycle]}`)" />
       <UiDescriptionItem :label="$t('client.services.regDate')" :value="formatDate(service.createdAt)" />
       <UiDescriptionItem
+        v-if="!service.isPluginOffer"
         :label="$t(RENEWAL_LABEL_KEYS[renewal.kind])"
         :value="formatDate(renewal.date)"
       />

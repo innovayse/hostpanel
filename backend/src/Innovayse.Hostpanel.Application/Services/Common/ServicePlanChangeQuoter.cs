@@ -91,7 +91,7 @@ public sealed class ServicePlanChangeQuoter
             return Result<ServicePlanChangeQuote>.FailureCode(HostpanelErrorCodes.PRODUCT_NOT_FOUND);
         }
 
-        if (target.Status != ProductStatus.Active || target.GroupId != current.GroupId)
+        if (target.Status != ProductStatus.Active || target.IsOneTime || service.IsOneTime || target.GroupId != current.GroupId)
         {
             return Result<ServicePlanChangeQuote>.FailureCode(HostpanelErrorCodes.SERVICE_CHANGE_PRODUCT_NOT_AVAILABLE);
         }
@@ -138,7 +138,7 @@ public sealed class ServicePlanChangeQuoter
 
         var group = await _bus.InvokeAsync<Result<IReadOnlyList<ProductDto>>>(
             new GetProductsQuery(current.GroupId, ActiveOnly: true, IncludeUnsellable: true), ct);
-        var candidates = (group.Value ?? []).Where(p => p.Id != service.ProductId).ToList();
+        var candidates = (group.Value ?? []).Where(p => p.Id != service.ProductId && !p.IsOneTime).ToList();
 
         var currency = (await _payerCurrency.ForClientAsync(service.ClientId, ct)).Code;
         var prices = await PricesAsync(candidates.Select(p => p.Id).ToList(), service.BillingCycle, currency, ct);

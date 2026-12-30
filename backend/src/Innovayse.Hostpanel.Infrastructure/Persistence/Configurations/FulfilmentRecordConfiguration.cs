@@ -27,6 +27,7 @@ public sealed class FulfilmentRecordConfiguration : IEntityTypeConfiguration<Ful
         builder.Property(x => x.PluginId).IsRequired().HasMaxLength(PluginIdLength);
         builder.Property(x => x.Kind).IsRequired().HasConversion<string>().HasMaxLength(EnumNameLength);
         builder.Property(x => x.Status).IsRequired().HasConversion<string>().HasMaxLength(EnumNameLength);
+        builder.Property(x => x.Sequence).IsRequired();
         builder.Property(x => x.Attempts).IsRequired();
         builder.Property(x => x.NextAttemptAt).IsRequired();
         builder.Property(x => x.LastErrorCode).HasMaxLength(FulfilmentRecord.ErrorCodeMaxLength);
@@ -34,8 +35,9 @@ public sealed class FulfilmentRecordConfiguration : IEntityTypeConfiguration<Ful
         builder.Property(x => x.CreatedAt).IsRequired();
 
         // One plugin hears about one thing that happened to one invoice once: a payment, refund or lapse
-        // that is reported twice finds the row already there instead of writing a second delivery.
-        builder.HasIndex(x => new { x.InvoiceId, x.PluginId, x.Kind }).IsUnique();
+        // that is reported twice finds the row already there instead of writing a second delivery. Every further refund
+        // takes the next sequence, so it is never lost in an earlier refund's delivery.
+        builder.HasIndex(x => new { x.InvoiceId, x.PluginId, x.Kind, x.Sequence }).IsUnique();
 
         // The dispatcher's read: due records by status and due time (FulfilmentRecord.DueFilter).
         builder.HasIndex(x => new { x.Status, x.NextAttemptAt });

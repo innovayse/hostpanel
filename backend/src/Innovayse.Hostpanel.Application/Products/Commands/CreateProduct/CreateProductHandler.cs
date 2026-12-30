@@ -94,6 +94,11 @@ public sealed class CreateProductHandler
             prices.BaseMonthly, prices.BaseAnnual, _clock.UtcNow, cmd.ServerGroupId, cmd.IsFeatured, cmd.SortOrder);
         product.ReplacePrices(prices.CurrencyPrices, prices.ReplaceAllCurrencies);
         product.SetSku(cmd.Sku);
+        if (cmd.Sale is { } sale)
+        {
+            product.OfferAsPluginSale(sale.PluginId, sale.OfferKey);
+        }
+
         product.SetMetadata(cmd.Metadata);
         if (cmd.GracePeriodDays is { } gracePeriodDays)
         {

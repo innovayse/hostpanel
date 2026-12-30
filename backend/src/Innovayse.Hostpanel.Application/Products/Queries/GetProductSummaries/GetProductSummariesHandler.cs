@@ -64,7 +64,8 @@ public sealed class GetProductSummariesHandler
                 p.Sku,
                 p.ToFulfilmentDto(),
                 p.ClientMayReinstall,
-                p.Type))
+                p.Type,
+                p.IsPluginOffer))
             .ToList();
 
         return Result<IReadOnlyList<ProductSummaryDto>>.Success(summaries);

@@ -42,6 +42,12 @@ const props = defineProps<{
   foundText: string
 }>()
 
+/** The screen's own cells, handed to the table: `cell-` plus the column key. */
+const slots = defineSlots<{
+  /** Replaces the cell of one column. */
+  [slot: `cell-${string}`]: (scope: { row: { id: number }; value: unknown }) => unknown
+}>()
+
 /** How many filters are in force: the date ranges that are set plus the complete advanced rows; the phone's Filters button shows it. */
 const activeCount = computed<number>(() => Object.values(props.report.ranges).filter((range) => range !== null).length + props.report.filters.length)
 </script>
@@ -84,6 +90,10 @@ const activeCount = computed<number>(() => Object.values(props.report.ranges).fi
       row-key="id"
       :pagination="{ page: report.page, total: report.totalCount, pageSize: report.pageSize, testid: 'report-pagination' }"
       @page="report.goToPage"
-    />
+    >
+      <template v-for="(_, name) in slots" #[name]="scope">
+        <slot :name="name" v-bind="scope" />
+      </template>
+    </ReportTable>
   </ReportPage>
 </template>

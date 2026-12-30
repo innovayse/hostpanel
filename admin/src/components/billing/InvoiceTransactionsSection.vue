@@ -146,7 +146,9 @@ const isReversed = (payment: InvoiceTransaction): boolean =>
           <UiTableCell>
             <UiBadge :tone="transactionTypeTone(transaction.type)">{{ statusLabel(TRANSACTION_TYPE_OPTIONS, transaction.type) }}</UiBadge>
           </UiTableCell>
-          <UiTableCell muted>{{ transaction.notes || EMPTY_VALUE }}</UiTableCell>
+          <UiTableCell muted>
+            <UiText :tone="UiTextTone.Muted" class="whitespace-normal break-words">{{ transaction.notes || EMPTY_VALUE }}</UiText>
+          </UiTableCell>
         </UiTableRow>
       </UiTableBody>
     </UiDataTable>

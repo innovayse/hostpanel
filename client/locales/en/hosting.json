@@ -15,6 +15,7 @@
     "billingCycles": "Billing Cycles",
     "includedFeatures": "Included Features",
     "cycles": {
+      "oneTime": "One-time",
       "monthly": "Monthly",
       "quarterly": "Quarterly",
       "semiannually": "6 Months",

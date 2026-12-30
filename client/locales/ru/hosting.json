@@ -15,6 +15,7 @@
     "billingCycles": "Периоды оплаты",
     "includedFeatures": "Включённые функции",
     "cycles": {
+      "oneTime": "Разово",
       "monthly": "Ежемесячно",
       "quarterly": "Ежеквартально",
       "semiannually": "6 месяцев",

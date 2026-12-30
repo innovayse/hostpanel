@@ -108,7 +108,8 @@ public sealed class GetServiceHandler
                 svc.SubscriptionId,
                 svc.BillingCycle,
                 svc.NextRenewalAt,
-                svc.AutoRenew),
+                svc.AutoRenew,
+                svc.IsOneTime),
             new ServiceAutomationDto(
                 svc.OverrideAutoSuspend,
                 svc.SuspendUntil,
@@ -120,7 +121,8 @@ public sealed class GetServiceHandler
             svc.LocationId,
             svc.LicenceBinding,
             order?.OrderId,
-            order?.OrderNumber);
+            order?.OrderNumber,
+            product.IsPluginOffer);
 
         return Result<ServiceDetailDto>.Success(dto);
     }

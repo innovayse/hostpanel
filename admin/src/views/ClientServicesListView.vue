@@ -12,7 +12,7 @@ import { useRoute, useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import { useServicesStore } from '@/stores/services'
 import { useSettingsStore } from '@/stores/settings'
-import { BILLING_CYCLE_OPTIONS, SERVICE_STATUS_OPTIONS } from '@/lib/constants'
+import { SERVICE_STATUS_OPTIONS, billingCycleLabel } from '@/lib/constants'
 import { serviceStatusTone, statusLabel } from '@/lib/tones'
 import { formatDate, EMPTY_VALUE } from '@/lib/format'
 import { formatPlainAmount } from '@/lib/money'
@@ -206,7 +206,7 @@ onMounted(() => settingsStore.fetchProducts())
           <UiTableCell>{{ service.productName }}</UiTableCell>
           <UiTableCell muted>{{ service.domain ?? EMPTY_VALUE }}</UiTableCell>
           <UiTableCell muted numeric>{{ formatPlainAmount(service.price, service.priceCurrency) }}</UiTableCell>
-          <UiTableCell muted>{{ statusLabel(BILLING_CYCLE_OPTIONS, service.billingCycle) }}</UiTableCell>
+          <UiTableCell muted>{{ billingCycleLabel(service.isOneTime, service.billingCycle) }}</UiTableCell>
           <UiTableCell muted>{{ formatDate(service.nextDueDate) }}</UiTableCell>
           <UiTableCell>
             <UiStack :direction="UiDirection.Row" :gap="UiGap.Xs" wrap>

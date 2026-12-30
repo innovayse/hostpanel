@@ -133,7 +133,8 @@ public sealed class GetMyServicesHandler
                     svc.NextRenewalAt,
                     svc.Domain,
                     svc.Username,
-                    svc.RecurringAmount,
+                    // A purchase that never renews has no recurring amount; its price is what was paid.
+                    svc.IsOneTime ? svc.FirstPaymentAmount : svc.RecurringAmount,
                     svc.FirstPaymentAmount,
                     svc.PaymentMethod,
                     server,
@@ -149,7 +150,9 @@ public sealed class GetMyServicesHandler
                     products[svc.ProductId].Type,
                     endingIds.Contains(svc.Id),
                     endingIds.Contains(svc.Id) ? svc.NextRenewalAt : null,
-                    svc.Status == ServiceStatus.Terminated ? svc.TerminatedAt : null);
+                    svc.Status == ServiceStatus.Terminated ? svc.TerminatedAt : null,
+                    svc.IsOneTime,
+                    products[svc.ProductId].IsPluginOffer);
             })
             .ToList();
 

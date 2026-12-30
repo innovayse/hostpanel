@@ -3,6 +3,7 @@ using System.Net.Http.Json;
 using Innovayse.Hostpanel.Application.Common.Errors;
 using Innovayse.Hostpanel.Application.Common.Interfaces;
 using Innovayse.Hostpanel.Application.Services.Commands.AddExistingService;
+using Innovayse.Hostpanel.Domain.Products;
 using Innovayse.Hostpanel.Domain.Products.Enums;
 using Innovayse.Hostpanel.Domain.Services.Enums;
 using Innovayse.Hostpanel.Shared.Constants;
@@ -178,6 +179,33 @@ public sealed class AddExistingServiceTests(IntegrationTestFactory factory) : IC
 
         response.StatusCode.Should().Be(HttpStatusCode.NotFound);
         (await ServicesTestSeeds.CodeOfAsync(response)).Should().Be(HostpanelErrorCodes.SERVER_NOT_FOUND);
+    }
+
+    /// <summary>A product bought once is refused with 409: the service added here would renew.</summary>
+    /// <returns>A task that completes when the test has run.</returns>
+    [Fact]
+    public async Task AddExisting_OfAProductBoughtOnce_Returns409Async()
+    {
+        var ids = await SeedClientAndProductAsync();
+        using (var scope = factory.Services.CreateScope())
+        {
+            var context = scope.ServiceProvider.GetRequiredService<IHostpanelDbContext>();
+            var group = await context.ProductGroups.FirstAsync();
+            var product = Product.Create(group.Id, "Pack", null, null, null, null, ProductType.Digital, 0m, 0m, TestMoments.Seeded);
+            product.OfferAsPluginSale("seller", $"pack-{Guid.NewGuid():N}"[..20]);
+            context.Products.Add(product);
+            await context.SaveChangesAsync(default);
+            ids = ids with { ProductId = product.Id };
+        }
+
+        var serverId = await SshTestSeeds.SeedServerAsync(factory, $"{Guid.NewGuid():N}.example.test", 22);
+        var client = await ServicesTestSeeds.AdminClientAsync(factory);
+        var body = new AddExistingServiceCommand(ids.ClientId, ids.ProductId, BillingCycle.Monthly, 5m, serverId, "once.example", "onceuser", null);
+
+        var response = await client.PostAsJsonAsync("/api/services/existing", body);
+
+        response.StatusCode.Should().Be(HttpStatusCode.Conflict);
+        (await ServicesTestSeeds.CodeOfAsync(response)).Should().Be(HostpanelErrorCodes.SERVICE_ONE_TIME_NEVER_RENEWS);
     }
 
     /// <summary>A missing username is refused with 400 <c>VALIDATION_ERROR</c>.</summary>

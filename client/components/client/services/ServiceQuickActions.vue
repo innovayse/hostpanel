@@ -153,7 +153,7 @@ const tools = computed<Tool[]>(() => {
   if (props.service.domain && store.mayDo(Permission.ViewDomains)) {
     list.push({ key: 'dns', icon: Globe, label: t('rdService.tools.dns'), hint: t('rdService.tools.dnsHint'), to: CLIENT_DOMAINS_PATH })
   }
-  if (mayOrder && props.service.status === ServiceStatus.Active && !props.service.endsAtPeriodEnd) {
+  if (mayOrder && !props.service.isPluginOffer && props.service.status === ServiceStatus.Active && !props.service.endsAtPeriodEnd) {
     list.push({ key: 'plan', icon: ArrowUpDown, label: t('client.services.tabPlanChange'), hint: t('rdService.tools.planHint'), onClick: () => emit('tab', ServiceTab.PlanChange) })
   }
   if (store.mayDo(Permission.ViewPayInvoices)) {

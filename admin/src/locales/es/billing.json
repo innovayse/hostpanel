@@ -419,6 +419,7 @@
     "voidButton": "Anular nota de crédito",
     "voidTitle": "Anular nota de crédito",
     "voidMessage": "¿Anular nota de crédito {number}? Conserva su número y permanece en el registro. El crédito de cuenta que otorgó se descuenta del saldo del cliente, y la factura puede acreditarse nuevamente.",
+    "refundPending": "La pasarela ha aceptado el reembolso de esta nota, pero todavía no lo ha pagado. La nota se aplica cuando el cliente recibe el dinero y se anula si el reembolso termina sin pago.",
     "voidRefundBlocked": "Esta nota se pagó como un reembolso de pasarela. El reembolso no se puede retirar, por lo que no se puede anular.",
     "voidReasonLabel": "Motivo",
     "voidReasonPlaceholder": "Por qué se anula la nota de crédito",

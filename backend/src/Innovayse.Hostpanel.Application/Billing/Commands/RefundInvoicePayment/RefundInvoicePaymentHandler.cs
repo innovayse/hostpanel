@@ -115,7 +115,7 @@ public sealed class RefundInvoicePaymentHandler
     /// <param name="cmd">The refund command.</param>
     /// <param name="ct">Cancellation token.</param>
     /// <returns>
-    /// Success, or <c>INVOICE_NOT_FOUND</c>; <c>INVOICE_NOT_PAID</c> when the invoice is not Paid or
+    /// Success with the refund it made, or <c>INVOICE_NOT_FOUND</c>; <c>INVOICE_NOT_PAID</c> when the invoice is not Paid or
     /// PartiallyRefunded;
     /// <c>INVOICE_REFUND_CONFLICT</c> when another refund of the invoice is still waiting for its
     /// gateway; <c>INVOICE_REFUND_EXCEEDS_PAID</c> when the amount is more than is still refundable,
@@ -130,7 +130,7 @@ public sealed class RefundInvoicePaymentHandler
     /// none, or <c>REFUND_ABOVE_PLUGIN_LIMIT</c> when one allows less than an exact amount. A refund that lost
     /// the race for the invoice row surfaces as the concurrency conflict (409).
     /// </returns>
-    public async Task<Result> HandleAsync(RefundInvoicePaymentCommand cmd, CancellationToken ct)
+    public async Task<Result<RefundReceipt>> HandleAsync(RefundInvoicePaymentCommand cmd, CancellationToken ct)
     {
         ArgumentNullException.ThrowIfNull(cmd);
 
@@ -140,33 +140,33 @@ public sealed class RefundInvoicePaymentHandler
             .FirstOrDefaultAsync(i => i.Id == cmd.InvoiceId, ct);
         if (invoice is null)
         {
-            return Result.FailureCode(HostpanelErrorCodes.INVOICE_NOT_FOUND);
+            return Result<RefundReceipt>.FailureCode(HostpanelErrorCodes.INVOICE_NOT_FOUND);
         }
 
         // Checked before any money moves; the domain repeats them when the refund is recorded.
         if (!invoice.IsPaid)
         {
-            return Result.FailureCode(HostpanelErrorCodes.INVOICE_NOT_PAID);
+            return Result<RefundReceipt>.FailureCode(HostpanelErrorCodes.INVOICE_NOT_PAID);
         }
 
         // A top-up is money the client put on their balance, refunded by staff by hand: a gateway refund or a refund back to the
         // balance would send the same money twice, so both are refused before anything is claimed.
         if (invoice.IsCreditTopUp && cmd.RefundType != RefundType.Manual)
         {
-            return Result.FailureCode(HostpanelErrorCodes.INVOICE_TOP_UP_REFUND_MANUAL_ONLY);
+            return Result<RefundReceipt>.FailureCode(HostpanelErrorCodes.INVOICE_TOP_UP_REFUND_MANUAL_ONLY);
         }
 
         var now = _clock.UtcNow;
         if (invoice.IsRefundInFlight(now))
         {
-            return Result.FailureCode(HostpanelErrorCodes.INVOICE_REFUND_CONFLICT);
+            return Result<RefundReceipt>.FailureCode(HostpanelErrorCodes.INVOICE_REFUND_CONFLICT);
         }
 
         // A gateway refund still waiting for its payout holds its amount, so the same money is never refunded twice.
         var reserved = await _context.ReservedByPendingRefundsAsync(invoice.Id, module: null, ct);
         if (cmd.Amount > invoice.RefundableAmount - reserved)
         {
-            return Result.FailureCode(HostpanelErrorCodes.INVOICE_REFUND_EXCEEDS_PAID);
+            return Result<RefundReceipt>.FailureCode(HostpanelErrorCodes.INVOICE_REFUND_EXCEEDS_PAID);
         }
 
         // Asked before any money moves or the invoice is claimed: a plugin may cap the amount, and one that
@@ -174,20 +174,19 @@ public sealed class RefundInvoicePaymentHandler
         var advised = await _adviser.AdviseAsync(invoice, cmd.Amount, reserved, cmd.Notes, ct);
         if (advised.IsFailure)
         {
-            return Result.FailureCode(advised.ErrorCode!);
+            return Result<RefundReceipt>.FailureCode(advised.ErrorCode!);
         }
 
         var amount = advised.Value!.Amount;
         if (cmd.ExactAmount && amount < cmd.Amount)
         {
-            return Result.FailureCode(HostpanelErrorCodes.REFUND_ABOVE_PLUGIN_LIMIT);
+            return Result<RefundReceipt>.FailureCode(HostpanelErrorCodes.REFUND_ABOVE_PLUGIN_LIMIT);
         }
 
         var notes = advised.Value.Notes;
 
         var toCreditBalance = cmd.RefundType == RefundType.CreditBalance;
         var refunds = new List<RefundOutcome>();
-        var gatewayOutcome = Result.Success();
         switch (cmd.RefundType)
         {
             case RefundType.Manual:
@@ -202,21 +201,16 @@ public sealed class RefundInvoicePaymentHandler
                 break;
 
             default:
-                gatewayOutcome = await RefundAtGatewayAsync(invoice, amount, now, notes, refunds, ct);
+                // A gateway that returned nothing leaves nothing to record: the refund is pending, or it was refused. A refusal's
+                // claim is kept on purpose: the plugin reports a refusal and a fault alike by throwing, so the outcome is unknown
+                // and the claim (with its refund id) waits out its lease.
+                var gatewayOutcome = await RefundAtGatewayAsync(invoice, amount, now, notes, refunds, ct);
                 if (refunds.Count > 0)
                 {
                     await RecordGatewayRefundsAsync(invoice, refunds, now, notes);
-                    return gatewayOutcome;
                 }
 
-                break;
-        }
-
-        // A gateway that returned nothing leaves nothing to record. Its claim is kept on purpose: the plugin reports a refusal
-        // and a fault alike by throwing, so the outcome is unknown and the claim (with its refund id) waits out its lease.
-        if (refunds.Count == 0)
-        {
-            return gatewayOutcome;
+                return gatewayOutcome;
         }
 
         // A Manual or CreditBalance refund moves no gateway money, so it is recorded on the caller's token.
@@ -238,7 +232,7 @@ public sealed class RefundInvoicePaymentHandler
                 new ClientCreditChange(invoice.ClientId, amount, CreditMovementType.TopUpRefunded, invoice.Id, Entry: ledgerRows[0]), ct);
             if (taken.IsFailure)
             {
-                return Result.FailureCode(taken.ErrorCode!);
+                return Result<RefundReceipt>.FailureCode(taken.ErrorCode!);
             }
         }
 
@@ -248,12 +242,12 @@ public sealed class RefundInvoicePaymentHandler
                 new ClientCreditChange(invoice.ClientId, amount, CreditMovementType.RefundToCredit, invoice.Id, Entry: ledgerRows[0]), ct);
             if (credited.IsFailure)
             {
-                return Result.FailureCode(credited.ErrorCode!);
+                return Result<RefundReceipt>.FailureCode(credited.ErrorCode!);
             }
         }
 
         await _context.SaveChangesAsync(ct);
-        return gatewayOutcome;
+        return Result.Success(new RefundReceipt(refunds[0].Reference));
     }
 
     /// <summary>
@@ -266,8 +260,8 @@ public sealed class RefundInvoicePaymentHandler
     /// <param name="notes">The operator's notes, kept with a refund that is paid out later.</param>
     /// <param name="refunded">Receives every refund the gateway issued, to be recorded.</param>
     /// <param name="ct">Cancellation token.</param>
-    /// <returns>Success once the whole amount is refunded or handed to a pending record, or the refusal code.</returns>
-    private async Task<Result> RefundAtGatewayAsync(
+    /// <returns>The refund once the whole amount is refunded or handed to a pending record, or the refusal code.</returns>
+    private async Task<Result<RefundReceipt>> RefundAtGatewayAsync(
         Invoice invoice, decimal amount, DateTimeOffset now, string? notes, List<RefundOutcome> refunded, CancellationToken ct)
     {
         // The stored hosted-gateway session took the money only when a payment was recorded through
@@ -279,7 +273,7 @@ public sealed class RefundInvoicePaymentHandler
 
         // No other path takes gateway money: a payment that no hosted-gateway session recorded is
         // not refundable through a gateway (a manual refund records it instead).
-        return Result.FailureCode(HostpanelErrorCodes.INVOICE_NOT_GATEWAY_PAID);
+        return Result<RefundReceipt>.FailureCode(HostpanelErrorCodes.INVOICE_NOT_GATEWAY_PAID);
     }
 
     /// <summary>
@@ -294,8 +288,8 @@ public sealed class RefundInvoicePaymentHandler
     /// <param name="notes">The operator's notes, kept with a refund that is paid out later.</param>
     /// <param name="refunded">Receives the refund the gateway issued, to be recorded; stays empty for a pending refund.</param>
     /// <param name="ct">Cancellation token.</param>
-    /// <returns>Success once refunded, or the refusal code.</returns>
-    private async Task<Result> RefundAtHostedGatewayAsync(
+    /// <returns>The refund once made or accepted, or the refusal code.</returns>
+    private async Task<Result<RefundReceipt>> RefundAtHostedGatewayAsync(
         Invoice invoice,
         string module,
         string gatewayOrderId,
@@ -308,14 +302,14 @@ public sealed class RefundInvoicePaymentHandler
         var plugin = await _pluginResolver.ResolveAsync(module, ct);
         if (plugin is null)
         {
-            return Result.FailureCode(HostpanelErrorCodes.PAYMENT_PLUGIN_NOT_CONFIGURED);
+            return Result<RefundReceipt>.FailureCode(HostpanelErrorCodes.PAYMENT_PLUGIN_NOT_CONFIGURED);
         }
 
         // Money paid another way (a manual part payment, credit) cannot go back through this gateway, nor money a refund
         // through it still waiting for its payout holds.
         if (amount > invoice.RefundableThrough(module) - await _context.ReservedByPendingRefundsAsync(invoice.Id, module, ct))
         {
-            return Result.FailureCode(HostpanelErrorCodes.INVOICE_REFUND_EXCEEDS_PAID);
+            return Result<RefundReceipt>.FailureCode(HostpanelErrorCodes.INVOICE_REFUND_EXCEEDS_PAID);
         }
 
         // Rounded to minor units once: the ledger records exactly this amount in the invoice currency.
@@ -350,7 +344,7 @@ public sealed class RefundInvoicePaymentHandler
         var gatewayAmounts = await ToGatewayAmountsAsync(invoice, module, gatewayOrderId, alreadyRefundedInvoiceMinor, amountMinor, ct);
         if (gatewayAmounts.IsFailure)
         {
-            return Result.FailureCode(gatewayAmounts.ErrorCode!);
+            return Result<RefundReceipt>.FailureCode(gatewayAmounts.ErrorCode!);
         }
 
         var (gatewayAmountMinor, alreadyRefundedMinor) = gatewayAmounts.Value;
@@ -379,8 +373,8 @@ public sealed class RefundInvoicePaymentHandler
                 var started = await statePlugin.StartRefundAsync(instruction, CancellationToken.None);
                 if (started.State == PaymentRefundState.Pending)
                 {
-                    await HandOffPendingRefundAsync(invoice, module, refundId, instruction, refundedAmount, started, now, notes);
-                    return Result.Success();
+                    var pending = await HandOffPendingRefundAsync(invoice, module, refundId, instruction, refundedAmount, started, now, notes);
+                    return Result.Success(new RefundReceipt(pending.GatewayReference, pending.Id));
                 }
 
                 if (started.State != PaymentRefundState.Completed)
@@ -400,11 +394,11 @@ public sealed class RefundInvoicePaymentHandler
             // A plugin answers a refusal by throwing, and a fault looks the same, so the outcome is
             // unknown: the claim stays until its lease runs out rather than inviting a blind retry.
             _logger.LogError(ex, "Hosted gateway refund of invoice {InvoiceId} through {Module} failed.", invoice.Id, module);
-            return Result.FailureCode(HostpanelErrorCodes.GATEWAY_REFUND_REFUSED);
+            return Result<RefundReceipt>.FailureCode(HostpanelErrorCodes.GATEWAY_REFUND_REFUSED);
         }
 
         refunded.Add(new RefundOutcome(module, reference, refundedAmount, gatewayOrderId));
-        return Result.Success();
+        return Result.Success(new RefundReceipt(reference));
     }
 
     /// <summary>
@@ -421,8 +415,8 @@ public sealed class RefundInvoicePaymentHandler
     /// <param name="started">The plugin's pending answer.</param>
     /// <param name="now">The moment the refund began.</param>
     /// <param name="notes">The operator's notes, written to the ledger once the refund completes.</param>
-    /// <returns>A task that completes once the record and the released claim are saved.</returns>
-    private async Task HandOffPendingRefundAsync(
+    /// <returns>The saved record.</returns>
+    private async Task<PendingGatewayRefund> HandOffPendingRefundAsync(
         Invoice invoice,
         string module,
         Guid refundId,
@@ -432,7 +426,7 @@ public sealed class RefundInvoicePaymentHandler
         DateTimeOffset now,
         string? notes)
     {
-        await _pendingRefunds.FindOrStageAsync(
+        var pending = await _pendingRefunds.FindOrStageAsync(
             PendingGatewayRefund.Create(
                 invoice.Id, module, instruction.GatewayOrderId, instruction.RefundId, amount, instruction.AmountMinor,
                 instruction.AlreadyRefundedMinor, instruction.TransactionId, started.GatewayReference,
@@ -445,6 +439,7 @@ public sealed class RefundInvoicePaymentHandler
         await _context.SaveChangesAsync(CancellationToken.None);
         _logger.LogInformation(
             "Refund of invoice {InvoiceId} through {Module} is pending at the gateway; its amount is reserved.", invoice.Id, module);
+        return pending;
     }
 
     /// <summary>

@@ -266,6 +266,8 @@ A credit note given as account credit cannot be issued while a gateway refund of
 
 An invoice with an item a plugin sells takes no account credit note (`CREDIT_NOTE_OFFER_REFUND_ONLY`), because the plugin is told of refunds only. Refund it from the **Refund** tab, or, when it was paid through a gateway, issue a gateway refund note. The note is refused (`REFUND_ABOVE_PLUGIN_LIMIT`) when the plugin allows less than its amount.
 
+Some gateways accept a refund and pay it out later, for example when the client has to claim it. The note is then issued at once with the status **Issued** and the reference of that refund. The panel follows the refund: when it is paid out the note becomes **Applied** and the client is emailed, and when it ends without a payout the note is voided and its amount can be refunded or credited again.
+
 A credit top-up invoice takes no credit note (`CREDIT_NOTE_TOP_UP_INVOICE`): it is credit already, and a paid top-up is refunded by hand. An invoice that is not paid takes none either (`INVOICE_NOT_PAID`).
 
 ### Numbers, gaps and retention
@@ -279,7 +281,7 @@ An issued credit note is never deleted. It can only be voided, and a voided note
 **Billing, Credit Notes** lists every note, newest first. The search box looks at the number, the reason, the refund reference and the id (a whole number matches the id), and **Filters** narrows by client, status and method. The search, the filters and the page stay in the address, and the server applies them before it pages. Open a note to see its lines, its totals, the refund reference of a gateway refund note and, for a voided one, why it was voided.
 
 - **Void credit note** asks for a reason. For a note given as account credit, the value comes off the client's balance and off the invoice's credited amount, so the invoice can be credited or refunded again. If the client has already spent the credit and the balance is short, the void is refused whole (`CLIENT_CREDIT_INSUFFICIENT`).
-- A note paid out as a gateway refund cannot be voided (`CREDIT_NOTE_REFUND_NOT_VOIDABLE`): the refund cannot be taken back.
+- A gateway refund note cannot be voided by hand (`CREDIT_NOTE_REFUND_NOT_VOIDABLE`), paid out or still waiting for the gateway: the refund cannot be taken back.
 - **Download PDF** prints the note in the client's language (English, Russian, Armenian, German or Spanish), with the seller from System Settings. A note over the line limit (`InvoicePdf__MaxLines`) cannot be rendered (`INVOICE_PDF_EXCEEDS_LIMIT`).
 
 ### Reports

@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+Upgrade notes: one database migration (`AddPendingRefundCreditNote`), applied by the API on startup, and no new setting.
+
+### Fixed
+
+- A credit note with a gateway refund is issued when the gateway pays the refund out later. Before, the request failed with an error after the gateway had accepted the refund and no note was kept, or the note named an earlier refund of the invoice. The note now waits as Issued, becomes Applied when the refund is paid out, and is voided when the refund ends without a payout ([#1796](https://github.com/innovayse/hostpanel/issues/1796)).
+
 ## [0.23.0] - 2026-12-30
 
 Upgrade notes: one database migration (`AddPluginSales`), applied by the API on startup, and no new setting. A plugin of the `Fulfilment` type is now called once per further refund of an invoice, with `RefundedAmount` the total refunded so far: one that deducts that amount on every call must deduct only the difference. Otherwise existing plugins work as before; a plugin that uses either plugin addition must set `minHostVersion` to 0.23.0.

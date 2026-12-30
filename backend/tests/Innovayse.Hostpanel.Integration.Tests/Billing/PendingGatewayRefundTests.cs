@@ -132,6 +132,61 @@ public sealed class PendingGatewayRefundTests(IntegrationTestFactory factory) : 
         (await RefundAsync(host, invoiceId, 100m)).StatusCode.Should().Be(HttpStatusCode.NoContent);
     }
 
+    /// <summary>
+    /// A credit note whose refund the gateway pays out later is issued at once under that refund, not an earlier one, waits
+    /// without being voidable, and is applied when the refund is paid out.
+    /// </summary>
+    /// <returns>A task that completes when the test has run.</returns>
+    [Fact]
+    public async Task CreditNote_OfAPendingRefund_IsAppliedOncePaidOut()
+    {
+        var (host, plugin) = BuildHost();
+        var invoiceId = await PaidThroughGatewayAsync(host);
+        await RefundAsync(host, invoiceId, 10m);
+        plugin.Settle(plugin.LastReference!);
+        await SettleAsync(host, (await ReadAsync(host, invoiceId)).Pending.Single().Id);
+        var admin = await AuthTestSeeds.AdminClientAsync(factory, host);
+
+        var noteId = await CreditNoteTestSeeds.IssueOkAsync(admin, invoiceId, 40m, nameof(CreditNoteMethod.GatewayRefund));
+
+        var waiting = await CreditNoteTestSeeds.NoteAsync(host, noteId);
+        waiting.Status.Should().Be(CreditNoteStatus.Issued);
+        waiting.RefundReference.Should().Be(plugin.LastReference);
+        var pending = (await ReadAsync(host, invoiceId)).Pending[^1];
+        pending.CreditNoteNumber.Should().Be(waiting.Number);
+        var voided = await admin.PostAsJsonAsync($"/api/billing/credit-notes/{noteId}/void", new { reason = "Mistake" });
+        (await BillingTestSeeds.CodeOfAsync(voided)).Should().Be(HostpanelErrorCodes.CREDIT_NOTE_REFUND_NOT_VOIDABLE);
+
+        plugin.Settle(plugin.LastReference!);
+        (await SettleAsync(host, pending.Id)).Should().Be(PendingGatewayRefundStatus.Completed);
+
+        var applied = await CreditNoteTestSeeds.NoteAsync(host, noteId);
+        applied.Status.Should().Be(CreditNoteStatus.Applied);
+        applied.AppliedAt.Should().NotBeNull();
+        applied.RefundReference.Should().Be(plugin.LastReference);
+        (await ReadAsync(host, invoiceId)).Invoice.AmountRefunded.Should().Be(50m);
+    }
+
+    /// <summary>A credit note whose refund ends without a payout is voided with it, and its amount can be refunded again.</summary>
+    /// <returns>A task that completes when the test has run.</returns>
+    [Fact]
+    public async Task CreditNote_OfAPendingRefundThatFails_IsVoided()
+    {
+        var (host, plugin) = BuildHost();
+        var invoiceId = await PaidThroughGatewayAsync(host);
+        var admin = await AuthTestSeeds.AdminClientAsync(factory, host);
+        var noteId = await CreditNoteTestSeeds.IssueOkAsync(admin, invoiceId, 100m, nameof(CreditNoteMethod.GatewayRefund));
+        plugin.Expire(plugin.LastReference!);
+
+        (await SettleAsync(host, (await ReadAsync(host, invoiceId)).Pending.Single().Id)).Should().Be(PendingGatewayRefundStatus.Failed);
+
+        var note = await CreditNoteTestSeeds.NoteAsync(host, noteId);
+        note.Status.Should().Be(CreditNoteStatus.Voided);
+        note.AppliedAt.Should().BeNull();
+        note.VoidReason.Should().Be(CreditNote.UnpaidRefundReason);
+        (await RefundAsync(host, invoiceId, 100m)).StatusCode.Should().Be(HttpStatusCode.NoContent);
+    }
+
     /// <summary>A plugin that cannot be reached leaves the refund pending for the next check.</summary>
     /// <returns>A task that completes when the test has run.</returns>
     [Fact]

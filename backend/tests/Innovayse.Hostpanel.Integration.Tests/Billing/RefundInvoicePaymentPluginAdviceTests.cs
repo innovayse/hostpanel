@@ -2,6 +2,7 @@ using System.Net;
 using System.Net.Http.Json;
 using Hostpanel.Sdk.Plugins.Fulfilment;
 using Innovayse.Hostpanel.Application.Billing.Commands.RefundInvoicePayment;
+using Innovayse.Hostpanel.Application.Billing.Common;
 using Innovayse.Hostpanel.Application.Billing.Common.Enums;
 using Innovayse.Hostpanel.Application.Common.Errors;
 using Innovayse.Hostpanel.Application.Common.Interfaces;
@@ -108,7 +109,7 @@ public sealed class RefundInvoicePaymentPluginAdviceTests(IntegrationTestFactory
         var invoiceId = await PaidInvoiceAsync(scenario.Host, admin);
 
         using var scope = scenario.Host.Services.CreateScope();
-        var result = await scope.ServiceProvider.GetRequiredService<IMessageBus>().InvokeAsync<Result>(
+        var result = await scope.ServiceProvider.GetRequiredService<IMessageBus>().InvokeAsync<Result<RefundReceipt>>(
             new RefundInvoicePaymentCommand(invoiceId, 8m, RefundType.Manual, PaymentMethodNames.BankTransfer, "exact", ExactAmount: true));
 
         result.ErrorCode.Should().Be(HostpanelErrorCodes.REFUND_ABOVE_PLUGIN_LIMIT);

@@ -8,12 +8,6 @@ namespace Innovayse.Hostpanel.Infrastructure.Persistence.Configurations;
 /// <summary>EF Core configuration for the <see cref="CreditNote"/> aggregate.</summary>
 public sealed class CreditNoteConfiguration : IEntityTypeConfiguration<CreditNote>
 {
-    /// <summary>Column width for the note's number.</summary>
-    private const int NumberLength = 30;
-
-    /// <summary>Column width for a gateway refund reference.</summary>
-    private const int ReferenceLength = 255;
-
     /// <summary>Configures the <c>CreditNotes</c> table mapping.</summary>
     /// <param name="builder">The entity type builder.</param>
     public void Configure(EntityTypeBuilder<CreditNote> builder)
@@ -25,7 +19,7 @@ public sealed class CreditNoteConfiguration : IEntityTypeConfiguration<CreditNot
 
         builder.Property(x => x.ClientId).IsRequired();
         builder.Property(x => x.InvoiceId).IsRequired();
-        builder.Property(x => x.Number).HasMaxLength(NumberLength);
+        builder.Property(x => x.Number).HasMaxLength(CreditNote.MaxNumberLength);
         builder.Property(x => x.Status).HasConversion<string>().HasMaxLength(20).IsRequired();
         builder.Property(x => x.Method).HasConversion<string>().HasMaxLength(20).IsRequired();
         builder.Property(x => x.Currency).IsRequired().HasMaxLength(CurrencyCode.Length);
@@ -34,7 +28,7 @@ public sealed class CreditNoteConfiguration : IEntityTypeConfiguration<CreditNot
         builder.Property(x => x.Tax).HasColumnType("numeric(18,4)").IsRequired();
         builder.Property(x => x.Total).HasColumnType("numeric(18,4)").IsRequired();
         builder.Property(x => x.Reason).IsRequired().HasMaxLength(CreditNote.MaxReasonLength);
-        builder.Property(x => x.RefundReference).HasMaxLength(ReferenceLength);
+        builder.Property(x => x.RefundReference).HasMaxLength(PendingGatewayRefund.MaxReferenceLength);
         builder.Property(x => x.CreatedAt).IsRequired();
 
         // Stamped by BillingDocumentVersionInterceptor; the accounting sync reads its ticks as the document version.

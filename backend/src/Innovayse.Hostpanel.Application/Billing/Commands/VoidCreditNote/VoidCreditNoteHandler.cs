@@ -1,4 +1,4 @@
-using Innovayse.Hostpanel.Application.Audit.Common;
+using Innovayse.Hostpanel.Application.Billing.Extensions;
 using Innovayse.Hostpanel.Application.Clients.Common;
 using Innovayse.Hostpanel.Application.Common.Errors;
 using Innovayse.Hostpanel.Application.Common.Interfaces;
@@ -10,8 +10,8 @@ namespace Innovayse.Hostpanel.Application.Billing.Commands.VoidCreditNote;
 
 /// <summary>
 /// Voids a credit note. A note kept as account credit gives its value back: it comes off the client balance and off the
-/// invoice's credit noted amount in the same save, so the invoice can be credited or refunded again. A note paid out as a
-/// gateway refund cannot be voided, because the refund cannot be taken back.
+/// invoice's credit noted amount in the same save, so the invoice can be credited or refunded again. A gateway
+/// refund note cannot be voided by hand: its refund was handed to the gateway and cannot be taken back.
 /// </summary>
 public sealed class VoidCreditNoteHandler
 {
@@ -47,7 +47,7 @@ public sealed class VoidCreditNoteHandler
     /// Success, or <c>CREDIT_NOTE_NOT_FOUND</c>; <c>CREDIT_NOTE_ALREADY_VOIDED</c>; <c>CREDIT_NOTE_DRAFT_NOT_VOIDABLE</c> for a draft;
     /// <c>INVOICE_CREDIT_NOTED_EXCEEDED</c> when the invoice holds less credit note value than the note;
     /// <c>CREDIT_NOTE_REFUND_NOT_VOIDABLE</c> for a
-    /// note paid out as a gateway refund; <c>CLIENT_CREDIT_INSUFFICIENT</c> when the client has already spent the credit the
+    /// gateway refund note, paid out or still pending; <c>CLIENT_CREDIT_INSUFFICIENT</c> when the client has already spent the credit the
     /// note gave. Nothing is saved on a refusal.
     /// </returns>
     public async Task<Result> HandleAsync(VoidCreditNoteCommand cmd, CancellationToken ct)
@@ -90,8 +90,7 @@ public sealed class VoidCreditNoteHandler
             }
         }
 
-        await _activity.RecordAsync(
-            new ActivityLogEntry(note.ClientId, $"Voided Credit Note {note.Number} - Invoice ID: {note.InvoiceId} - Amount: {note.Total}"), ct);
+        await _activity.RecordAsync(note.VoidedActivity(), ct);
         await _context.SaveChangesAsync(ct);
 
         return Result.Success();

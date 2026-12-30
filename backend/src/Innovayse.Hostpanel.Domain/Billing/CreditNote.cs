@@ -33,6 +33,12 @@ public sealed class CreditNote : BaseEntity, IAggregateRoot
     /// <summary>The longest reason a note or its voiding keeps.</summary>
     public const int MaxReasonLength = 500;
 
+    /// <summary>The longest number the database keeps.</summary>
+    public const int MaxNumberLength = 30;
+
+    /// <summary>The reason kept with a note voided because its refund was never paid out.</summary>
+    public const string UnpaidRefundReason = "The gateway ended the refund without paying it out.";
+
     /// <summary>Internal mutable list of lines.</summary>
     private readonly List<CreditNoteItem> _items = [];
 
@@ -69,7 +75,7 @@ public sealed class CreditNote : BaseEntity, IAggregateRoot
     /// <summary>Gets why the note was issued.</summary>
     public string Reason { get; private set; } = string.Empty;
 
-    /// <summary>Gets the gateway's reference of the refund a <see cref="CreditNoteMethod.GatewayRefund"/> note paid out; null otherwise.</summary>
+    /// <summary>Gets the gateway's reference of the refund a <see cref="CreditNoteMethod.GatewayRefund"/> note was issued for, also while it is pending; null otherwise.</summary>
     public string? RefundReference { get; private set; }
 
     /// <summary>Gets when the note was created (UTC).</summary>
@@ -202,6 +208,19 @@ public sealed class CreditNote : BaseEntity, IAggregateRoot
     }
 
     /// <summary>
+    /// Records the gateway refund an issued note waits for: the gateway accepted it and pays it out later. The note stays
+    /// <see cref="CreditNoteStatus.Issued"/> until <see cref="MarkApplied"/> or <see cref="VoidUnpaidRefund"/>.
+    /// </summary>
+    /// <param name="refundReference">The gateway's reference of the refund.</param>
+    /// <exception cref="DomainRuleException"><c>CREDIT_NOTE_NOT_ISSUED</c> when the note is not an issued gateway refund note.</exception>
+    public void AwaitRefund(string refundReference)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(refundReference);
+        EnsureAwaitsRefund();
+        RefundReference = refundReference;
+    }
+
+    /// <summary>
     /// Records that the note's value has been given to the client, and raises the event that mails them the note.
     /// </summary>
     /// <param name="at">When the value was given (UTC).</param>
@@ -228,14 +247,14 @@ public sealed class CreditNote : BaseEntity, IAggregateRoot
     }
 
     /// <summary>
-    /// Voids the note. It keeps its number and stays on record. A note paid out as a gateway refund cannot be voided, because
-    /// the money has already left.
+    /// Voids the note. It keeps its number and stays on record. A gateway refund note cannot be voided by hand: its money has
+    /// left, or is on its way, and only the gateway can end a refund it accepted (<see cref="VoidUnpaidRefund"/>).
     /// </summary>
     /// <param name="reason">Why the note is voided; not blank.</param>
     /// <param name="at">When it is voided (UTC).</param>
     /// <exception cref="DomainRuleException">
     /// <c>CREDIT_NOTE_ALREADY_VOIDED</c>, <c>CREDIT_NOTE_DRAFT_NOT_VOIDABLE</c> for a draft, <c>CREDIT_NOTE_REFUND_NOT_VOIDABLE</c> for a
-    /// gateway refund note that was paid out.
+    /// gateway refund note.
     /// </exception>
     public void Void(string reason, DateTimeOffset at)
     {
@@ -251,14 +270,45 @@ public sealed class CreditNote : BaseEntity, IAggregateRoot
             throw new DomainRuleException(BillingErrors.CreditNoteDraftNotVoidable, "A draft was never issued, so there is nothing to void.");
         }
 
-        if (Method == CreditNoteMethod.GatewayRefund && Status == CreditNoteStatus.Applied)
+        if (Method == CreditNoteMethod.GatewayRefund)
         {
             throw new DomainRuleException(
-                BillingErrors.CreditNoteRefundNotVoidable, "The refund this note paid out cannot be taken back, so the note cannot be voided.");
+                BillingErrors.CreditNoteRefundNotVoidable, "The refund of this note cannot be taken back, so the note cannot be voided.");
         }
 
+        MarkVoided(reason, at);
+    }
+
+    /// <summary>
+    /// Voids a gateway refund note whose refund the gateway ended without paying it out: no money went back, so the note must
+    /// not stand.
+    /// </summary>
+    /// <param name="at">When the refund ended (UTC).</param>
+    /// <exception cref="DomainRuleException"><c>CREDIT_NOTE_NOT_ISSUED</c> when the note is not an issued gateway refund note.</exception>
+    public void VoidUnpaidRefund(DateTimeOffset at)
+    {
+        EnsureAwaitsRefund();
+        MarkVoided(UnpaidRefundReason, at);
+    }
+
+    /// <summary>Moves the note to <see cref="CreditNoteStatus.Voided"/>.</summary>
+    /// <param name="reason">Why it is voided.</param>
+    /// <param name="at">When it is voided (UTC).</param>
+    private void MarkVoided(string reason, DateTimeOffset at)
+    {
         VoidReason = reason.Trim();
         VoidedAt = at;
         Status = CreditNoteStatus.Voided;
+    }
+
+    /// <summary>Refuses a note that is not an issued gateway refund note, the only kind that can wait for a refund.</summary>
+    /// <exception cref="DomainRuleException"><c>CREDIT_NOTE_NOT_ISSUED</c>.</exception>
+    private void EnsureAwaitsRefund()
+    {
+        if (Method != CreditNoteMethod.GatewayRefund || Status != CreditNoteStatus.Issued)
+        {
+            throw new DomainRuleException(
+                BillingErrors.CreditNoteNotIssued, $"Only an issued gateway refund note waits for a refund; this one is {Method}, {Status}.");
+        }
     }
 }

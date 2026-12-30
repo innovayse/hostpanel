@@ -419,6 +419,7 @@
     "voidButton": "Void",
     "voidTitle": "Void credit note",
     "voidMessage": "Void credit note {number}? It keeps its number and stays on record. Account credit it gave comes off the client's balance, and the invoice can be credited again.",
+    "refundPending": "The gateway has accepted the refund of this note but has not paid it out yet. The note is applied when the client has the money, and voided if the refund ends without a payout.",
     "voidRefundBlocked": "This note was paid out as a gateway refund. The refund cannot be taken back, so it cannot be voided.",
     "voidReasonLabel": "Reason",
     "voidReasonPlaceholder": "Why the credit note is voided",

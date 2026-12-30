@@ -36,6 +36,7 @@ public sealed class PendingGatewayRefundConfiguration : IEntityTypeConfiguration
         builder.Property(x => x.ResolvedAt);
         builder.Property(x => x.AttentionReason).HasMaxLength(PendingGatewayRefund.MaxAttentionReasonLength);
         builder.Property(x => x.OverdueAlertedAt);
+        builder.Property(x => x.CreditNoteNumber).HasMaxLength(CreditNote.MaxNumberLength);
 
         builder.Ignore(x => x.IsPending);
         builder.Ignore(x => x.HoldsReservation);

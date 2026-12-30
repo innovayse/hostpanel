@@ -104,6 +104,8 @@ export interface OrderItemDetail {
   canClose: boolean
   /** Id of the location the line's virtual server is created in, as the platform lists it; null for none or the platform's default. */
   locationId: string | null
+  /** Whether the line is one purchase that never renews, so it has no billing cycle. */
+  isOneTime: boolean
 }
 
 /** What a line of an order is fulfilled as, exactly as the API sends it. */

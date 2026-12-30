@@ -14,6 +14,12 @@ public interface IPluginSlotContextReader
     /// <returns>The service's client and product, or <see langword="null"/> when it does not exist.</returns>
     public Task<PluginSlotServiceDto?> FindServiceAsync(int serviceId, CancellationToken ct);
 
+    /// <summary>Says whether a product is a plugin's offer, whose services are no hosting.</summary>
+    /// <param name="productId">The product.</param>
+    /// <param name="ct">Cancellation token.</param>
+    /// <returns><see langword="true"/> for an offer; <see langword="false"/> otherwise or when there is no such product.</returns>
+    public Task<bool> IsPluginOfferAsync(int productId, CancellationToken ct);
+
     /// <summary>Whether a client account exists.</summary>
     /// <param name="clientId">Client primary key.</param>
     /// <param name="ct">Cancellation token.</param>

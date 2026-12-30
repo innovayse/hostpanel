@@ -42,6 +42,7 @@ const detail: ServiceDetail = {
   account: { dedicatedIp: null, username: 'siteuser', password: null, provisioningRef: 'acct1', sshKeyOnly: false, sshPublicKey: null },
   billing: {
     quantity: 1,
+    isOneTime: false,
     firstPaymentAmount: 5,
     recurringAmount: 5,
     paymentMethod: null,
@@ -56,6 +57,7 @@ const detail: ServiceDetail = {
   licenceBinding: null,
   orderId: null,
   orderNumber: null,
+  isPluginOffer: false,
   trialStatus: null,
   trialEndsAt: null,
   trialDaysLeft: null,
@@ -64,6 +66,7 @@ const detail: ServiceDetail = {
 /** One row of the client's service lookup, a service other than the open one. */
 const listed: ServiceListItem = {
   id: 2,
+  isOneTime: false,
   clientId: 5,
   clientName: 'Ada Lovelace',
   productName: 'Starter',
@@ -943,5 +946,23 @@ describe('ClientServiceDetailView order number', () => {
 
     expect(wrapper.find('[data-testid="client-service-order"]').exists()).toBe(false)
     expect(wrapper.get('[data-testid="client-service-order-none"]').text()).toBe('—')
+  })
+})
+
+describe("ClientServiceDetailView of a plugin's offer", () => {
+  it('shows no hosting field, panel button or account command', async () => {
+    const { wrapper } = await mountLoaded({ ...detail, isPluginOffer: true, status: ServiceStatus.Active })
+
+    for (const id of ['server', 'domain', 'provisioning-ref', 'dedicated-ip', 'username', 'password', 'save-hosting', 'panel',
+      'change-package', 'change-password', 'reinstall', 'sync-panel']) {
+      expect(wrapper.find(`[data-testid="client-service-${id}"]`).exists()).toBe(false)
+    }
+    expect(wrapper.find('[data-testid="client-service-terminate"]').exists()).toBe(true)
+  })
+
+  it('offers no create command while pending', async () => {
+    const { wrapper } = await mountLoaded({ ...detail, isPluginOffer: true, status: ServiceStatus.Pending })
+
+    expect(wrapper.find('[data-testid="client-service-create"]').exists()).toBe(false)
   })
 })

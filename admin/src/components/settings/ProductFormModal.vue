@@ -65,6 +65,9 @@ const { t } = useI18n()
 /** Billing cycles a domain product carries a price on; the price is zero, as the domain price list prices a domain. */
 const DOMAIN_PRODUCT_CYCLES: readonly ProductPriceCycle[] = ['monthly', 'annual']
 
+/** The one cycle a product bought once is priced on. */
+const ONE_TIME_PRICE_CYCLES: readonly ProductPriceCycle[] = ['monthly']
+
 /** Grace period a new product starts with, the same default the API applies. */
 const DEFAULT_GRACE_PERIOD_DAYS = 7
 
@@ -146,6 +149,12 @@ const type = ref<string>(ProductType.SharedHosting)
  * hosting fields, the trial and the pricing grid do not apply, and the domain price list prices a domain.
  */
 const isDomain = computed<boolean>(() => type.value === ProductType.Domain)
+
+/** A plugin's one-off offer: bought once, so it has one price, no trial and no grace period after a renewal. */
+const isOneTime = computed<boolean>(() => props.product?.isOneTime === true)
+
+/** The price columns of the grid; a one-off offer keeps its single price under the monthly cycle. */
+const priceCycles = computed<readonly ProductPriceCycle[]>(() => (isOneTime.value ? ONE_TIME_PRICE_CYCLES : PRODUCT_PRICE_CYCLES))
 
 /** Whether the product is a licence: it names a vendor product, and has no package, image or location. */
 const isLicence = computed<boolean>(() => type.value === ProductType.Licence)
@@ -859,7 +868,7 @@ const handleSubmit = (): void => {
         </template>
       </UiField>
 
-      <UiField v-if="!isDomain" :label="t('settings.productForm.gracePeriod')" :hint="t('settings.productForm.gracePeriodHint')" :error="props.fieldErrors[ProductField.GracePeriodDays]">
+      <UiField v-if="!isDomain && !isOneTime" :label="t('settings.productForm.gracePeriod')" :hint="t('settings.productForm.gracePeriodHint')" :error="props.fieldErrors[ProductField.GracePeriodDays]">
         <UiNumberInput
           v-model="gracePeriodDays"
           :step="1"
@@ -879,7 +888,7 @@ const handleSubmit = (): void => {
         />
       </UiField>
 
-      <template v-if="!isDomain">
+      <template v-if="!isDomain && !isOneTime">
         <!-- Free trial -->
         <UiStack :direction="UiDirection.Row" :align="UiAlignItems.Center" :justify="UiJustify.Between">
           <UiStack :gap="UiGap.Xs">
@@ -939,13 +948,13 @@ const handleSubmit = (): void => {
       </template>
 
       <!-- Pricing grid -->
-      <UiField v-if="!isDomain" :label="t('settings.productForm.pricing')" :hint="t('settings.productForm.aBlankCycleLeavesThe')">
+      <UiField v-if="!isDomain" :label="t('settings.productForm.pricing')" :hint="isOneTime ? undefined : t('settings.productForm.aBlankCycleLeavesThe')">
         <UiDataTable :density="UiTableDensity.Compact" data-testid="product-form-prices">
           <UiTableHead>
             <UiTableRow>
               <UiTableHeader :size="UiColumnSize.Compact">{{ t('shared.enabled') }}</UiTableHeader>
               <UiTableHeader :size="UiColumnSize.Compact">{{ t('shared.currency') }}</UiTableHeader>
-              <UiTableHeader v-for="cycle in PRODUCT_PRICE_CYCLES" :key="cycle" numeric :card-role="UiCardRole.Control">{{ t(`settings.productForm.${cycle}`) }}</UiTableHeader>
+              <UiTableHeader v-for="cycle in priceCycles" :key="cycle" numeric :card-role="UiCardRole.Control">{{ isOneTime ? t('shared.oneTimePrice') : t(`settings.productForm.${cycle}`) }}</UiTableHeader>
             </UiTableRow>
           </UiTableHead>
           <UiTableBody>
@@ -960,7 +969,7 @@ const handleSubmit = (): void => {
                 <UiText v-else :tone="UiTextTone.Primary" :size="UiTextSize.Xs">{{ t('settings.productForm.base') }}</UiText>
               </UiTableCell>
               <UiTableCell strong>{{ currency.code }}</UiTableCell>
-              <UiTableCell v-for="cycle in PRODUCT_PRICE_CYCLES" :key="cycle" numeric>
+              <UiTableCell v-for="cycle in priceCycles" :key="cycle" numeric>
                 <UiNumberInput
                   v-model="rowFor(currency.code)[cycle]"
                   nullable

@@ -14,7 +14,7 @@ namespace Innovayse.Hostpanel.Application.Services.Common;
 /// <param name="NextRenewalAt">Next renewal date, or <see langword="null"/> if not yet active.</param>
 /// <param name="Domain">Linked domain name.</param>
 /// <param name="Username">Hosting account username.</param>
-/// <param name="Price">Recurring charge amount.</param>
+/// <param name="Price">Recurring charge amount; for a service bought once, what was paid.</param>
 /// <param name="FirstPaymentAmount">Amount charged on the first invoice.</param>
 /// <param name="PaymentMethod">Payment method used, or <see langword="null"/> if not set.</param>
 /// <param name="Server">The assigned server, or <see langword="null"/> if none is assigned.</param>
@@ -42,6 +42,11 @@ namespace Innovayse.Hostpanel.Application.Services.Common;
 /// cancellation request is open, the rule billing uses, so a screen shows the end date and offers no cancellation or plan change.
 /// </param>
 /// <param name="EndsAt">When the service ends: its next renewal date while <paramref name="EndsAtPeriodEnd"/> holds, otherwise <see langword="null"/>.</param>
+/// <param name="IsOneTime">Whether the service is one purchase that never renews, so it has no billing cycle to show.</param>
+/// <param name="IsPluginOffer">
+/// Whether the service is one of a plugin's offers rather than hosting, so a screen shows its billing only: no usage, server,
+/// certificate, password, SSH, plan change or cancellation.
+/// </param>
 /// <param name="TerminatedAt">When the service ended; <see langword="null"/> while it has not. <paramref name="NextRenewalAt"/> keeps the last date of an ended service, so a screen shows this one instead.</param>
 public sealed record ClientServiceDto(
     int Id,
@@ -70,4 +75,6 @@ public sealed record ClientServiceDto(
     ProductType ProductType = ProductType.Other,
     bool EndsAtPeriodEnd = false,
     DateTimeOffset? EndsAt = null,
-    DateTimeOffset? TerminatedAt = null);
+    DateTimeOffset? TerminatedAt = null,
+    bool IsOneTime = false,
+    bool IsPluginOffer = false);

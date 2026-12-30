@@ -249,10 +249,10 @@ public sealed class FulfilmentExtensionPointsSchemaTests(IntegrationTestFactory 
             .SingleAsync()).Should().Be(nameof(FulfilmentStatus.Pending));
     }
 
-    /// <summary>One plugin is told one thing about one invoice once: a second record for the same triple is refused.</summary>
+    /// <summary>A second record of one invoice, plugin and kind under the same sequence is refused.</summary>
     /// <returns>A task that completes when the assertions have run.</returns>
     [Fact]
-    public async Task FulfilmentRecord_SameInvoicePluginAndKind_IsRefusedAsync()
+    public async Task FulfilmentRecord_SameInvoicePluginKindAndSequence_IsRefusedAsync()
     {
         using var scope = factory.Services.CreateScope();
         var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
@@ -267,7 +267,7 @@ public sealed class FulfilmentExtensionPointsSchemaTests(IntegrationTestFactory 
 
         (await act.Should().ThrowAsync<DbUpdateException>())
             .WithInnerException<PostgresException>()
-            .Which.ConstraintName.Should().Be("IX_FulfilmentRecords_InvoiceId_PluginId_Kind");
+            .Which.ConstraintName.Should().Be("IX_FulfilmentRecords_InvoiceId_PluginId_Kind_Sequence");
     }
 
     /// <summary>An invoice that has a fulfilment record cannot be deleted: the database refuses and the invoice stays.</summary>

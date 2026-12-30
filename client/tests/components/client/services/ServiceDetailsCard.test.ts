@@ -46,6 +46,21 @@ describe('ServiceDetailsCard', () => {
     expect(wrapper.text()).toContain('products.pricing.cycles.annually')
   })
 
+  it('says a service bought once is a one-off purchase instead of naming a cycle', () => {
+    const wrapper = mountClient(ServiceDetailsCard, { props: { service: service({ isOneTime: true }), currency: {} } })
+
+    expect(wrapper.text()).toContain('hosting.cycles.oneTime')
+    expect(wrapper.text()).not.toContain('products.pricing.cycles.monthly')
+  })
+
+  it("leaves out the domain and the due date for a plugin's offer", () => {
+    const offer = service({ isPluginOffer: true, isOneTime: true })
+    const wrapper = mountClient(ServiceDetailsCard, { props: { service: offer, currency: {} } })
+
+    expect(wrapper.text()).not.toContain('client.services.domain')
+    expect(wrapper.text()).not.toContain('client.services.nextDueDate')
+  })
+
   it('formats both amounts in the account currency', () => {
     const wrapper = mountClient(ServiceDetailsCard, { props: { service: service(), currency: { code: 'USD' } } })
 

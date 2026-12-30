@@ -1,5 +1,8 @@
 using Innovayse.Hostpanel.Application.Clients.Extensions;
+using Innovayse.Hostpanel.Application.Common.Errors;
 using Innovayse.Hostpanel.Application.Common.Interfaces;
+using Innovayse.Hostpanel.Application.Products.Common;
+using Innovayse.Hostpanel.Application.Products.Queries.GetProductsByIds;
 using Innovayse.Hostpanel.Application.Provisioning.Queries.ResolveOrderLocation;
 using Innovayse.Hostpanel.Application.Services.Commands.OrderService;
 using Innovayse.Hostpanel.Shared.Models;
@@ -47,6 +50,19 @@ public sealed class OrderMyServiceHandler
         if (mayOrder.IsFailure)
         {
             return Result<int>.FailureCode(mayOrder.ErrorCode!);
+        }
+
+        // A purchase made once is bought through the checkout, which invoices it: ordered directly it would be a pending
+        // service nothing ever bills, and nothing could cancel.
+        var products = await _bus.InvokeAsync<Result<IReadOnlyList<ProductDto>>>(new GetProductsByIdsQuery([cmd.ProductId]), ct);
+        if (products.IsFailure)
+        {
+            return Result<int>.FailureCode(products.ErrorCode!);
+        }
+
+        if (products.Value!.Any(p => p.IsOneTime))
+        {
+            return Result<int>.FailureCode(HostpanelErrorCodes.PRODUCT_ONE_TIME_CHECKOUT_ONLY);
         }
 
         // Placed like an order line: the product's fixed location, or the client's choice the platform still offers.

@@ -27,6 +27,18 @@ public static class ServicesErrors
     /// </summary>
     public const string ServiceTrialDueDateFixed = "SERVICE_TRIAL_DUE_DATE_FIXED";
 
+    /// <summary>
+    /// A service bought once cannot be given a recurring amount, a renewal date, automatic billing or a recurring product
+    /// (409), from <see cref="ClientService.ChangeBillingTerms"/>, and a product bought once cannot start a renewing service.
+    /// </summary>
+    public const string ServiceOneTimeNeverRenews = "SERVICE_ONE_TIME_NEVER_RENEWS";
+
+    /// <summary>
+    /// A service bought once has no hosting account and nothing running, so a client can neither cancel it nor change its
+    /// password (409).
+    /// </summary>
+    public const string ServiceOneTimeNothingToManage = "SERVICE_ONE_TIME_NOTHING_TO_MANAGE";
+
     /// <summary>The service is already terminated (400): <see cref="ClientService.Terminate"/>.</summary>
     public const string ServiceTerminateNotAllowed = "SERVICE_TERMINATE_NOT_ALLOWED";
 

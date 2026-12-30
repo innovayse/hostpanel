@@ -12,6 +12,7 @@ namespace Innovayse.Hostpanel.Application.Products.Common;
 /// <param name="Fulfilment">What an invoice line charging for the product keeps a copy of.</param>
 /// <param name="ClientMayReinstall">Whether a client may reinstall a service of the product from the client area.</param>
 /// <param name="Type">The product's type, which says what a service of it is (an SSL certificate, a hosting account, ...).</param>
+/// <param name="IsPluginOffer">Whether the product is a plugin's offer, whose services are no hosting.</param>
 public sealed record ProductSummaryDto(
     int Id, string Name, decimal? MonthlyPrice, decimal? AnnualPrice, decimal? FromPrice, string? Sku, ProductFulfilmentDto Fulfilment,
-    bool ClientMayReinstall = false, ProductType Type = ProductType.Other);
+    bool ClientMayReinstall = false, ProductType Type = ProductType.Other, bool IsPluginOffer = false);

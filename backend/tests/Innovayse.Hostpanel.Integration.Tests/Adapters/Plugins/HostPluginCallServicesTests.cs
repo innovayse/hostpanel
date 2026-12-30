@@ -6,6 +6,7 @@ using Innovayse.Hostpanel.Application.Billing.Common;
 using Innovayse.Hostpanel.Application.Common.Interfaces;
 using Innovayse.Hostpanel.Application.Common.Settings;
 using Innovayse.Hostpanel.Application.Plugins.Common;
+using Innovayse.Hostpanel.Application.Products.Common;
 using Innovayse.Hostpanel.Application.Services.Common;
 using Innovayse.Hostpanel.Domain.Clients;
 using Innovayse.Hostpanel.Domain.Clients.Enums;
@@ -106,7 +107,8 @@ public sealed class HostPluginCallServicesTests(IntegrationTestFactory factory) 
             sp.GetRequiredService<IClock>(),
             sp.GetRequiredService<PluginServiceConnectionService>(),
             sp.GetRequiredService<PluginOrderReadService>(),
-            sp.GetRequiredService<PluginBillingDocumentsService>());
+            sp.GetRequiredService<PluginBillingDocumentsService>(),
+            sp.GetRequiredService<PluginSalesService>());
 
         var over = callServices.Create(PluginCallBinding.WithoutClient(pluginId));
         var other = callServices.Create(PluginCallBinding.WithoutClient(pluginId));
@@ -181,7 +183,8 @@ public sealed class HostPluginCallServicesTests(IntegrationTestFactory factory) 
                     .Concat(InterfaceMethodNames(typeof(IPluginHostPaymentApi)))
                     .Concat(InterfaceMethodNames(typeof(IPluginHostSshSourceApi)))
                     .Concat(InterfaceMethodNames(typeof(IPluginHostCatalogApi)))
-                    .Concat(InterfaceMethodNames(typeof(IPluginHostBillingDocumentsApi))));
+                    .Concat(InterfaceMethodNames(typeof(IPluginHostBillingDocumentsApi)))
+                    .Concat(InterfaceMethodNames(typeof(IPluginHostSalesApi))));
         PublicMethodNames(typeof(PluginStore)).Should()
             .BeEquivalentTo(InterfaceMethodNames(typeof(IPluginStore)).Concat(InterfaceMethodNames(typeof(IPluginStoreAdvanced))));
 

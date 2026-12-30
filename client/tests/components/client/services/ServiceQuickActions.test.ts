@@ -73,3 +73,15 @@ describe('ServiceQuickActions permissions', () => {
     expect(wrapper.find('[data-testid="service-quick-invoices"]').exists()).toBe(false)
   })
 })
+
+describe("ServiceQuickActions on a plugin's offer", () => {
+  it('keeps the invoices and the ticket and drops every hosting tool', () => {
+    const wrapper = mountClient(ServiceQuickActions, { props: { service: service({ isPluginOffer: true, isOneTime: true }), ssoLoading: false } })
+
+    for (const key of ['panel', 'password', 'ssh', 'plan', 'cancel']) {
+      expect(wrapper.find(`[data-testid="service-quick-${key}"]`).exists()).toBe(false)
+    }
+    expect(wrapper.find('[data-testid="service-quick-invoices"]').exists()).toBe(true)
+    expect(wrapper.find('[data-testid="service-quick-ticket"]').exists()).toBe(true)
+  })
+})

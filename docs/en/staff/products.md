@@ -101,6 +101,8 @@ Go to **Settings → Products → Create Product** and fill in the form.
 
 **SKU**: optional unique code used by fulfilment plugins to identify the product (letters, digits, hyphens, underscores or dots, optionally as two such parts separated by one colon such as `plan:pro`; at most 64 characters). The SKU is shown in the public product catalog and is stored in upper case, so `plan:pro` and `PLAN:PRO` are the same SKU.
 
+A product a plugin sells (see [Selling your own products](/developers/write-a-plugin#sales)) has the SKU `{pluginId}:{key}`, which cannot be changed, is bought once and is never renewed. The plugin sets its one price, which the panel shows as one-time: it has no billing cycle, trial or grace period, it cannot be added as an existing service, and a service of it takes no recurring amount or renewal date. A service of such a product has no hosting tools and cannot be cancelled (`SERVICE_ONE_TIME_NOTHING_TO_MANAGE`, 409). While the plugin cannot deliver it (disabled, not configured or removed) the product is not offered and cannot be ordered (`PRODUCT_OFFER_UNAVAILABLE`, 409), and a product whose offer the plugin removed cannot be unhidden (`PRODUCT_OFFER_REMOVED`, 409).
+
 </li>
 <li>
 

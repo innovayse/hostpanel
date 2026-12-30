@@ -281,8 +281,12 @@ export const useCatalogStore = defineStore('catalog', () => {
   /** The filter that selects the products of every family group; empty gids while there is none. */
   const familyFilter = computed<CatalogFilter>(() => ({ gids: familyGroups.value.map(group => group.id).join(',') }))
 
-  /** The products of every family group, in the payer's currency; empty until {@link loadFamilies}. */
-  const familyProducts = computed(() => (familyFilter.value.gids ? productsFor(familyFilter.value) : []))
+  /**
+   * The products of every family group, in the payer's currency; empty until {@link loadFamilies}. A product bought once
+   * is sold from the page of whatever offers it, not as a plan of a family.
+   */
+  const familyProducts = computed(() =>
+    (familyFilter.value.gids ? productsFor(familyFilter.value) : []).filter(product => !product.isOneTime))
 
   /**
    * Reads the product groups and keeps them.

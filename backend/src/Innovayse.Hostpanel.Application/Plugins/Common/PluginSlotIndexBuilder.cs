@@ -19,7 +19,8 @@ namespace Innovayse.Hostpanel.Application.Plugins.Common;
 /// (<see cref="PluginSettingKeys.HiddenSlotWidgets"/>), the viewer holds its permission (client slots) and the slot's
 /// service is one of the products it is bound to (the operator's binding when the widget was ever bound, even if
 /// every product of it was deleted since, which shows it nowhere; else the manifest <c>productIds</c>; a widget with
-/// neither is for every product).
+/// neither is for every product). A plugin's offer is no hosting, so a widget bound to no product is not shown on its service;
+/// only the operator's or the manifest's binding puts one there.
 /// </remarks>
 public sealed class PluginSlotIndexBuilder
 {
@@ -61,6 +62,8 @@ public sealed class PluginSlotIndexBuilder
         var bound = (await _context.ListBindingsAsync(null, slot.Id, ct))
             .ToLookup(binding => (binding.PluginId, binding.WidgetId));
 
+        var isOffer = productId is { } id && await _context.IsPluginOfferAsync(id, ct);
+
         var widgets = new List<PluginSlotWidgetDto>();
         foreach (var manifest in _registry.GetLoadedManifests())
         {
@@ -68,7 +71,7 @@ public sealed class PluginSlotIndexBuilder
                 .Where(entry => entry.Slot == slot.Id
                     && !hidden.Contains(PluginSettingKeys.HiddenWidgetEntry(slot.Id, manifest.Id, entry.Id))
                     && (slot.Area != PluginArea.Client || PluginClientPermissions.IsHeld(held, entry.Permission))
-                    && IsBoundTo(entry, bound[(manifest.Id, entry.Id)].ToList(), productId))
+                    && IsBoundTo(entry, bound[(manifest.Id, entry.Id)].ToList(), productId, isOffer))
                 .ToList();
 
             // The switch is read only for a plugin that has something to show, and nothing of the plugin is built.
@@ -94,12 +97,13 @@ public sealed class PluginSlotIndexBuilder
     /// <param name="entry">The widget.</param>
     /// <param name="operatorRows">The binding rows the operator stored for the widget, of deleted products too; empty when it was never bound.</param>
     /// <param name="productId">The product of the slot's service, or <see langword="null"/> when the slot has none.</param>
+    /// <param name="isOffer">Whether that product is a plugin's offer.</param>
     /// <returns>
     /// For a widget the operator bound: only when <paramref name="productId"/> is one of its existing products, so a widget
     /// whose products were all deleted shows nowhere. For a widget never bound: the manifest binding applies, and a widget
-    /// with none is for every product. A bound widget never shows where there is no service to check.
+    /// with none is for every product but a plugin's offer. A bound widget never shows where there is no service to check.
     /// </returns>
-    private static bool IsBoundTo(PluginSlotEntry entry, IReadOnlyList<PluginSlotBindingDto> operatorRows, int? productId)
+    private static bool IsBoundTo(PluginSlotEntry entry, IReadOnlyList<PluginSlotBindingDto> operatorRows, int? productId, bool isOffer)
     {
         // Fail closed: the binding feeds access decisions, so a binding that lost its products must not widen to the manifest.
         if (operatorRows.Count > 0)
@@ -108,6 +112,6 @@ public sealed class PluginSlotIndexBuilder
         }
 
         IReadOnlyCollection<int> products = entry.ProductIds;
-        return products.Count == 0 || (productId is { } product && products.Contains(product));
+        return products.Count == 0 ? !isOffer : productId is { } product && products.Contains(product);
     }
 }

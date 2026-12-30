@@ -31,6 +31,7 @@ const certificatePath = `/api/admin/services/${activeServiceDetail.id}/certifica
 /** The certificate product the service was ordered with. */
 const certificateProduct: Product = {
   id: activeServiceDetail.productId,
+  isOneTime: false,
   groupId: 1,
   name: 'Domain certificate',
   description: null,

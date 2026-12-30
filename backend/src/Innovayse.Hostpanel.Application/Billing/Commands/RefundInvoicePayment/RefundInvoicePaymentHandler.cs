@@ -126,8 +126,8 @@ public sealed class RefundInvoicePaymentHandler
     /// <c>GATEWAY_REFUND_CONVERSION_AMBIGUOUS</c> when the session charged another currency and the refund cannot be converted
     /// into it unambiguously; or
     /// <c>PAYMENT_PLUGIN_NOT_CONFIGURED</c> when the session's plugin is gone; <c>REFUND_ADVICE_UNAVAILABLE</c> when an
-    /// enabled fulfilment plugin could not say how much may be refunded, or <c>REFUND_BLOCKED_BY_PLUGIN</c> when one allows
-    /// none. A refund that lost
+    /// enabled fulfilment plugin could not say how much may be refunded, <c>REFUND_BLOCKED_BY_PLUGIN</c> when one allows
+    /// none, or <c>REFUND_ABOVE_PLUGIN_LIMIT</c> when one allows less than an exact amount. A refund that lost
     /// the race for the invoice row surfaces as the concurrency conflict (409).
     /// </returns>
     public async Task<Result> HandleAsync(RefundInvoicePaymentCommand cmd, CancellationToken ct)
@@ -171,13 +171,18 @@ public sealed class RefundInvoicePaymentHandler
 
         // Asked before any money moves or the invoice is claimed: a plugin may cap the amount, and one that
         // cannot answer refuses the refund. The automatic refund of a failed order arrives here as well.
-        var advised = await _adviser.AdviseAsync(invoice, cmd.Amount, cmd.Notes, ct);
+        var advised = await _adviser.AdviseAsync(invoice, cmd.Amount, reserved, cmd.Notes, ct);
         if (advised.IsFailure)
         {
             return Result.FailureCode(advised.ErrorCode!);
         }
 
         var amount = advised.Value!.Amount;
+        if (cmd.ExactAmount && amount < cmd.Amount)
+        {
+            return Result.FailureCode(HostpanelErrorCodes.REFUND_ABOVE_PLUGIN_LIMIT);
+        }
+
         var notes = advised.Value.Notes;
 
         var toCreditBalance = cmd.RefundType == RefundType.CreditBalance;

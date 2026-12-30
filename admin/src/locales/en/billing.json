@@ -354,6 +354,7 @@
     "statusProcessing": "Processing",
     "statusDone": "Done",
     "statusFailed": "Failed",
+    "statusWaiting": "Waiting for plugin",
     "kindPaid": "Paid",
     "kindRefunded": "Refunded",
     "kindLapsed": "Lapsed",
@@ -383,6 +384,7 @@
     "methodLabel": "Value goes to",
     "methodHint": "Account credit puts the value on the client's credit balance. A gateway refund pays it back through the gateway that took the money, as one refund of the invoice.",
     "methodPlaceholder": "Choose where the value goes",
+    "offerRefundOnly": "This invoice charges for an item a plugin sells, so it cannot be credited to the account balance. Use a gateway refund here, or refund it from the Refund tab.",
     "method": {
       "AccountCredit": "Account credit",
       "GatewayRefund": "Gateway refund"

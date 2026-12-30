@@ -51,6 +51,7 @@ export const unboundWidget = (): PluginSlotWidgetBindingDto => ({
  */
 const productOf = (id: number, name: string): Product => ({
   id,
+  isOneTime: false,
   groupId: 1,
   name,
   description: null,

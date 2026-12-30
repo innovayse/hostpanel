@@ -36,6 +36,7 @@ export const hostingProductName = 'Shared Hosting'
 /** A hosting service of the first client. */
 export const hostingService: ServiceListItem = {
   id: 41,
+  isOneTime: false,
   clientId: 7,
   clientName: 'Ada Lovelace',
   productName: hostingProductName,

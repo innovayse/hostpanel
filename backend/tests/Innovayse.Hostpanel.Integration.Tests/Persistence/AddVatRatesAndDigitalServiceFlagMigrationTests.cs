@@ -42,10 +42,12 @@ public sealed class AddVatRatesAndDigitalServiceFlagMigrationTests
             await using (var context = NewContext(options))
             {
                 await context.GetService<IMigrator>().MigrateAsync(TargetMigration);
+
+                // Read through the current model, which maps snapshot columns later migrations add.
+                await context.GetService<IMigrator>().MigrateAsync();
             }
 
             await using var read = NewContext(options);
-            // Project only the snapshot: later migrations add InvoiceItems columns (TaxRate, TaxAmount) the model also maps.
             var items = await read.InvoiceItems.AsNoTracking().Where(i => i.InvoiceId == invoiceId).Select(i => new { i.Id, i.ProductSnapshot }).ToDictionaryAsync(i => i.Id, i => new { i.ProductSnapshot });
 
             items[snapshotted].ProductSnapshot.Should().NotBeNull("the line had a snapshot before the flag existed");

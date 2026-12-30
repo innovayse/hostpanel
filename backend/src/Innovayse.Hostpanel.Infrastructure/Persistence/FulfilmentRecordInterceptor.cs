@@ -3,6 +3,7 @@ using Innovayse.Hostpanel.Application.Billing.Commands.DispatchFulfilmentNow;
 using Innovayse.Hostpanel.Application.Common.Interfaces;
 using Innovayse.Hostpanel.Domain.Billing;
 using Innovayse.Hostpanel.Domain.Billing.Enums;
+using Innovayse.Hostpanel.Domain.Products;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.ChangeTracking;
 using Microsoft.EntityFrameworkCore.Diagnostics;
@@ -25,10 +26,8 @@ namespace Innovayse.Hostpanel.Infrastructure.Persistence;
 /// without them. This is why the work happens before the save and not after, unlike the domain event delivery.
 /// </para>
 /// <para>
-/// One record per enabled plugin and kind is written for an invoice at most once: a record that already
-/// exists (saved earlier, or added in this same unit of work) is skipped, so a payment reported twice, or a
-/// second part refund, finds its record instead of making a second delivery. The unique index on invoice,
-/// plugin and kind is the last guard. With no fulfilment plugin enabled nothing is written.
+/// A record is written for every enabled fulfilment plugin, and for the owner of an offer on the invoice even while it
+/// cannot be told (the record then waits). A payment and a lapse are written at most once; every refund is written again.
 /// </para>
 /// <para>
 /// A save in a scope that discards domain events (<see cref="IDomainEventGate"/>: the demo reset, a bulk
@@ -87,23 +86,37 @@ public sealed class FulfilmentRecordInterceptor : SaveChangesInterceptor, IDbTra
             return result;
         }
 
-        var plugins = await _services.GetRequiredService<IFulfilmentPluginResolver>().ResolveAllAsync(cancellationToken);
-        if (plugins.Count == 0)
+        var invoiceIds = owed.Select(o => o.InvoiceId).Distinct().ToList();
+        // Ids only: a plugin whose constructor throws must not fail the save of a payment.
+        var resolved = await _services.GetRequiredService<IFulfilmentPluginResolver>().ResolveIdsAsync(cancellationToken);
+        var owners = await OfferOwnersAsync(eventData.Context, invoiceIds, cancellationToken);
+        if (resolved.Count == 0 && owners.Count == 0)
         {
             return result;
         }
 
-        var existing = await ExistingKeysAsync(eventData.Context, owed.Select(o => o.InvoiceId).Distinct().ToList(), cancellationToken);
+        var existing = await ExistingRecordsAsync(eventData.Context, invoiceIds, cancellationToken);
         var now = _clock.UtcNow;
         foreach (var (invoiceId, kind) in owed)
         {
-            foreach (var plugin in plugins)
+            // An offer's owner is owed its record whether or not it can be told now: the record waits for it.
+            var pluginIds = resolved
+                .Union(owners.Where(o => o.InvoiceId == invoiceId).Select(o => o.PluginId), StringComparer.Ordinal);
+            foreach (var pluginId in pluginIds)
             {
-                if (existing.Add((invoiceId, plugin.PluginId, kind)))
+                var written = existing.Where(r => r.InvoiceId == invoiceId && r.PluginId == pluginId && r.Kind == kind).ToList();
+
+                // A payment and a lapse happen once. Every further refund is delivered again, as a record of its own, so
+                // that a delivery already running for the previous one cannot swallow it.
+                if (written.Count > 0 && kind != FulfilmentKind.Refunded)
                 {
-                    eventData.Context.Set<FulfilmentRecord>().Add(FulfilmentRecord.Create(invoiceId, plugin.PluginId, kind, now));
-                    _kickPending = true;
+                    continue;
                 }
+
+                var sequence = written.Count == 0 ? 0 : written.Max(r => r.Sequence) + 1;
+                eventData.Context.Set<FulfilmentRecord>().Add(FulfilmentRecord.Create(invoiceId, pluginId, kind, now, sequence));
+                existing.Add((invoiceId, pluginId, kind, sequence));
+                _kickPending = true;
             }
         }
 
@@ -190,18 +203,17 @@ public sealed class FulfilmentRecordInterceptor : SaveChangesInterceptor, IDbTra
     }
 
     /// <summary>
-    /// Finds what this save does to digital invoices that plugins must hear about: an invoice that turned Paid,
-    /// that turned Refunded or PartiallyRefunded, or that gained a lapse time. Invoices without a digital line
-    /// owe nothing.
+    /// Finds what this save does to digital invoices that plugins must hear about: an invoice that turned Paid, that gained a
+    /// refund, or that gained a lapse time. Invoices without a digital line owe nothing.
     /// </summary>
     /// <param name="context">The context that is about to save.</param>
     /// <returns>The invoice id and kind of every record owed, in change tracker order.</returns>
     private static List<(int InvoiceId, FulfilmentKind Kind)> FindOwed(DbContext context)
     {
         var owed = new List<(int InvoiceId, FulfilmentKind Kind)>();
-        foreach (var entry in context.ChangeTracker.Entries<Invoice>())
+        foreach (var entry in context.ChangeTracker.Entries<Invoice>().ToList())
         {
-            if (entry.State != EntityState.Modified || !entry.Entity.HasDigitalItems)
+            if (entry.State is EntityState.Added or EntityState.Deleted || !entry.Entity.HasDigitalItems)
             {
                 continue;
             }
@@ -211,7 +223,9 @@ public sealed class FulfilmentRecordInterceptor : SaveChangesInterceptor, IDbTra
                 owed.Add((entry.Entity.Id, FulfilmentKind.Paid));
             }
 
-            if (TurnedTo(entry, InvoiceStatus.Refunded) || TurnedTo(entry, InvoiceStatus.PartiallyRefunded))
+            // Read from the ledger, not the status: a second partial refund leaves the status as it was.
+            if (entry.Entity.Transactions.Any(t =>
+                    t.Type == InvoiceTransactionType.Refund && context.Entry(t).State == EntityState.Added))
             {
                 owed.Add((entry.Entity.Id, FulfilmentKind.Refunded));
             }
@@ -236,27 +250,45 @@ public sealed class FulfilmentRecordInterceptor : SaveChangesInterceptor, IDbTra
         return property.IsModified && property.CurrentValue == status && property.OriginalValue != status;
     }
 
-    /// <summary>
-    /// Reads which records already exist for the invoices, saved or added in this unit of work, so none is
-    /// written twice.
-    /// </summary>
+    /// <summary>Reads which plugins own an offer that the invoices charge for and can be told about it.</summary>
+    /// <param name="context">The context that is about to save.</param>
+    /// <param name="invoiceIds">The digital invoices something is owed for.</param>
+    /// <param name="ct">Cancellation token.</param>
+    /// <returns>Each invoice with each owner of an offer on it, once.</returns>
+    private async Task<List<(int InvoiceId, string PluginId)>> OfferOwnersAsync(
+        DbContext context, List<int> invoiceIds, CancellationToken ct)
+    {
+        var rows = await (
+                from invoice in context.Set<Invoice>()
+                from item in invoice.Items
+                join product in context.Set<Product>() on item.ProductSnapshot!.ProductId equals product.Id
+                where invoiceIds.Contains(invoice.Id) && product.OwnerPluginId != null
+                select new { InvoiceId = invoice.Id, PluginId = product.OwnerPluginId! })
+            .Distinct()
+            .ToListAsync(ct);
+
+        var gate = _services.GetRequiredService<IPluginOfferGate>();
+        return rows.Where(r => !gate.NeverFulfils(r.PluginId)).Select(r => (r.InvoiceId, r.PluginId)).ToList();
+    }
+
+    /// <summary>Reads which records already exist for the invoices, saved or added in this unit of work.</summary>
     /// <param name="context">The context that is about to save.</param>
     /// <param name="invoiceIds">The invoices to look up.</param>
     /// <param name="ct">Cancellation token.</param>
-    /// <returns>The invoice, plugin and kind of every record that exists; the caller adds the ones it writes.</returns>
-    private static async Task<HashSet<(int InvoiceId, string PluginId, FulfilmentKind Kind)>> ExistingKeysAsync(
+    /// <returns>The invoice, plugin, kind and sequence of every record that exists; the caller adds the ones it writes.</returns>
+    private static async Task<HashSet<(int InvoiceId, string PluginId, FulfilmentKind Kind, int Sequence)>> ExistingRecordsAsync(
         DbContext context, List<int> invoiceIds, CancellationToken ct)
     {
         var saved = await context.Set<FulfilmentRecord>()
             .AsNoTracking()
             .Where(r => invoiceIds.Contains(r.InvoiceId))
-            .Select(r => new { r.InvoiceId, r.PluginId, r.Kind })
+            .Select(r => new { r.InvoiceId, r.PluginId, r.Kind, r.Sequence })
             .ToListAsync(ct);
 
-        var keys = saved.Select(r => (r.InvoiceId, r.PluginId, r.Kind)).ToHashSet();
+        var keys = saved.Select(r => (r.InvoiceId, r.PluginId, r.Kind, r.Sequence)).ToHashSet();
         foreach (var added in context.ChangeTracker.Entries<FulfilmentRecord>().Where(e => e.State == EntityState.Added))
         {
-            keys.Add((added.Entity.InvoiceId, added.Entity.PluginId, added.Entity.Kind));
+            keys.Add((added.Entity.InvoiceId, added.Entity.PluginId, added.Entity.Kind, added.Entity.Sequence));
         }
 
         return keys;

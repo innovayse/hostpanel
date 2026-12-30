@@ -27,8 +27,8 @@ as="span"
               <ClientServicesTrialBadge :service="service" />
             </UiBlock>
             <UiBlock class="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-rd-muted">
-              <UiBlock as="span" class="break-words" data-testid="service-header-plan">{{ planLine }}</UiBlock>
-              <UiBlock v-if="sinceText" as="span" class="text-rd-muted" aria-hidden="true">·</UiBlock>
+              <UiBlock v-if="planLine" as="span" class="break-words" data-testid="service-header-plan">{{ planLine }}</UiBlock>
+              <UiBlock v-if="planLine && sinceText" as="span" class="text-rd-muted" aria-hidden="true">·</UiBlock>
               <UiBlock v-if="sinceText" as="span" class="text-rd-muted" data-testid="service-header-since">{{ sinceText }}</UiBlock>
             </UiBlock>
           </UiBlock>
@@ -217,6 +217,10 @@ const statusPillClasses = computed(() => STATUS_PILL[statusTone(props.service.st
 
 /** The line under the title: the plan (or "no domain" when the title already is the plan) and the server. */
 const planLine = computed(() => {
+  // A plugin's offer has no domain to miss: its title already is the plan.
+  if (props.service.isPluginOffer) {
+    return ''
+  }
   const head = props.service.domain ? props.service.productName : t('client.dashboard.noDomain')
   return [head, props.service.server?.name].filter(Boolean).join(' · ')
 })

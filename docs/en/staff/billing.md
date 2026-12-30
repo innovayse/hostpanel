@@ -217,6 +217,8 @@ A refund through the gateway cannot be undone. Confirm the amount carefully befo
 Refund limits:
 - Cannot refund more than what was paid and not yet refunded (`INVOICE_REFUND_EXCEEDS_PAID`).
 
+An invoice with an item a plugin sells can be refunded only while that plugin can be asked how much may go back. If the plugin is switched off, not configured or waiting for its data migration, the refund is refused (`REFUND_ADVICE_UNAVAILABLE`): enable it first. Once the plugin is uninstalled the refund goes through. When the whole invoice is refunded before the plugin was told it was paid, nothing is delivered and nothing is taken back.
+
 ## Credit notes
 
 A credit note reverses part or all of an invoice that was already paid. It is a numbered document the client receives, and it is **not the same as invoice credit**: invoice credit is balance a client spends on an invoice (the Credit tab above), a credit note is issued against a paid invoice and gives value back.
@@ -261,6 +263,8 @@ How much can be credited: the invoice's charge before credit (sub total plus tax
 A credit note given as account credit also lowers what the invoice can still be refunded in cash, so the same money cannot go back twice. A refund made on its own, with **Refund**, does not create a credit note; issue a gateway refund note instead when you need the document.
 
 A credit note given as account credit cannot be issued while a gateway refund of the same invoice is still waiting for its gateway (`INVOICE_REFUND_CONFLICT`); the amount that refund will take is already counted as not creditable. Issue the note once the refund is recorded or its claim has run out. In the other order, a credit note already issued is taken out of what a later refund may return.
+
+An invoice with an item a plugin sells takes no account credit note (`CREDIT_NOTE_OFFER_REFUND_ONLY`), because the plugin is told of refunds only. Refund it from the **Refund** tab, or, when it was paid through a gateway, issue a gateway refund note. The note is refused (`REFUND_ABOVE_PLUGIN_LIMIT`) when the plugin allows less than its amount.
 
 A credit top-up invoice takes no credit note (`CREDIT_NOTE_TOP_UP_INVOICE`): it is credit already, and a paid top-up is refunded by hand. An invoice that is not paid takes none either (`INVOICE_NOT_PAID`).
 

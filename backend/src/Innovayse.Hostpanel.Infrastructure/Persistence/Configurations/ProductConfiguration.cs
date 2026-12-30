@@ -1,4 +1,5 @@
 using System.Text.Json;
+using Hostpanel.Sdk.Plugins.Host;
 using Innovayse.Hostpanel.Domain.Products;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.ChangeTracking;
@@ -131,6 +132,16 @@ public sealed class ProductConfiguration : IEntityTypeConfiguration<Product>
         builder.Property(x => x.ClientMayReinstall).IsRequired().HasDefaultValue(false);
         builder.Property(x => x.AllowClientForcePowerOff).IsRequired().HasDefaultValue(false);
         builder.Property(x => x.ProvisionAsReseller).IsRequired().HasDefaultValue(false);
+        builder.Property(x => x.IsOneTime).IsRequired().HasDefaultValue(false);
+
+        // A plugin's offer is found by its owner and key, never by the SKU; one product per pair. Plugin ids are at most 64
+        // characters, keys at most the SDK's limit.
+        builder.Property(x => x.OwnerPluginId).HasMaxLength(64);
+        builder.Property(x => x.OfferKey).HasMaxLength(IPluginHostSalesApi.MaxKeyLength);
+        builder.Property(x => x.IsOfferRemoved).IsRequired().HasDefaultValue(false);
+        builder.HasIndex(x => new { x.OwnerPluginId, x.OfferKey })
+            .IsUnique()
+            .HasFilter("\"OwnerPluginId\" IS NOT NULL");
 
         // Per-currency prices. ProductPrice.ProductId is never set in memory, SetPrice leaves it 0,
         // so this foreign key is what stamps it when the product is saved.

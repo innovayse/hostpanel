@@ -1,6 +1,8 @@
+using Innovayse.Hostpanel.Application.Common.Errors;
 using Innovayse.Hostpanel.Application.Common.Interfaces;
 using Innovayse.Hostpanel.Application.Provisioning.Commands.ChangePassword;
 using Innovayse.Hostpanel.Shared.Models;
+using Microsoft.EntityFrameworkCore;
 using Wolverine;
 
 namespace Innovayse.Hostpanel.Application.Provisioning.Commands.ChangeMyServicePassword;
@@ -24,13 +26,18 @@ public sealed class ChangeMyServicePasswordHandler
     /// <summary>Wolverine bus, used to reach the shared use case once ownership is settled.</summary>
     private readonly IMessageBus _bus;
 
+    /// <summary>Says whether the service is a purchase made once, which has nothing to manage.</summary>
+    private readonly IHostpanelDbContext _context;
+
     /// <summary>Initializes a new instance of <see cref="ChangeMyServicePasswordHandler"/>.</summary>
     /// <param name="ownership">The rule that says a client may only touch their own services.</param>
     /// <param name="bus">Wolverine bus, used to reach the shared use case once ownership is settled.</param>
-    public ChangeMyServicePasswordHandler(IServiceOwnership ownership, IMessageBus bus)
+    /// <param name="context">Says whether the service is a purchase made once.</param>
+    public ChangeMyServicePasswordHandler(IServiceOwnership ownership, IMessageBus bus, IHostpanelDbContext context)
     {
         _ownership = ownership;
         _bus = bus;
+        _context = context;
     }
 
     /// <summary>Handles <see cref="ChangeMyServicePasswordCommand"/>.</summary>
@@ -40,7 +47,7 @@ public sealed class ChangeMyServicePasswordHandler
     /// Success, or <c>SERVICE_NOT_FOUND</c> when the service is not the caller's, when no such
     /// service exists, or when the caller has no client record, or <c>SERVICE_NOT_PROVISIONED</c>,
     /// <c>SERVICE_HOSTING_ACCOUNT_REMOVED</c>, <c>SERVICE_NO_SERVER_ASSIGNED</c> or <c>SERVICE_PASSWORD_UPSTREAM_FAILED</c> from the
-    /// shared use case.
+    /// shared use case, or <c>SERVICE_ONE_TIME_NOTHING_TO_MANAGE</c> for a purchase made once.
     /// </returns>
     /// <exception cref="UnauthorizedAccessException">Thrown when the request carries no subject.</exception>
     public async Task<Result> HandleAsync(ChangeMyServicePasswordCommand cmd, CancellationToken ct)
@@ -49,6 +56,12 @@ public sealed class ChangeMyServicePasswordHandler
         if (ownershipOutcome.IsFailure)
         {
             return ownershipOutcome;
+        }
+
+        // Read after ownership, so a stranger learns nothing about the service.
+        if (await _context.ClientServices.AsNoTracking().AnyAsync(s => s.Id == cmd.ServiceId && s.IsOneTime, ct))
+        {
+            return Result.FailureCode(HostpanelErrorCodes.SERVICE_ONE_TIME_NOTHING_TO_MANAGE);
         }
 
         return await _bus.InvokeAsync<Result>(new ChangePasswordCommand(cmd.ServiceId, cmd.NewPassword), ct);

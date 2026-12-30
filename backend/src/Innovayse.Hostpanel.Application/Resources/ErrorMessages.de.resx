@@ -458,7 +458,7 @@
   <data name="GATEWAY_REFUND_CONVERSION_AMBIGUOUS" xml:space="preserve">
     <value>Die Zahlung wurde in einer anderen Währung belastet, und diese Erstattung lässt sich nicht eindeutig in sie umrechnen. Es wurde nichts erstattet; erstatten Sie sie manuell.</value>
   </data>
-  <data name="REFUND_ADVICE_UNAVAILABLE" xml:space="preserve"><value>Ein Fulfilment-Plugin konnte nicht angeben, wie viel dieser Rechnung erstattet werden darf, daher wurde nichts erstattet. Bitte versuchen Sie es später erneut.</value></data>
+  <data name="REFUND_ADVICE_UNAVAILABLE" xml:space="preserve"><value>Ein Fulfilment-Plugin konnte nicht angeben, wie viel dieser Rechnung erstattet werden darf, daher wurde nichts erstattet. Falls das Plugin, das eine Position darauf verkauft hat, deaktiviert oder nicht konfiguriert ist, aktivieren Sie es zuerst und versuchen Sie es dann erneut.</value></data>
   <data name="REFUND_BLOCKED_BY_PLUGIN" xml:space="preserve"><value>Ein Fulfilment-Plugin erlaubt derzeit keine Erstattung dieser Rechnung. Es wurde nichts erstattet.</value></data>
   <data name="GATEWAY_PAYMENT_MISMATCH" xml:space="preserve"><value>Das Zahlungs-Gateway hat einen Betrag oder eine Währung gemeldet, die nicht zur Rechnung passt, daher bleibt die Rechnung unbezahlt. Prüfen Sie die Zahlung im Konto des Gateways.</value></data>
   <data name="GATEWAY_ORDER_ID_REUSED" xml:space="preserve"><value>Das Zahlungs-Gateway hat mit einer Zahlung geantwortet, die bereits zu einer anderen Belastung gehört, daher wurde keine Zahlung gestartet. Bitte versuchen Sie es gleich erneut oder wählen Sie eine andere Zahlungsart.</value></data>
@@ -944,5 +944,38 @@
   </data>
   <data name="EXTERNAL_LOGIN_LAST_METHOD_CONFLICT" xml:space="preserve">
     <value>Dies ist Ihre einzige Anmeldemöglichkeit. Legen Sie zuerst ein Passwort fest oder verknüpfen Sie eine weitere Anmeldung.</value>
+  </data>
+  <data name="PRODUCT_SKU_OWNED_BY_PLUGIN" xml:space="preserve">
+    <value>Ein Plugin verkauft dieses Produkt und findet die bezahlten Positionen über die SKU, daher kann die SKU nicht geändert werden.</value>
+  </data>
+  <data name="PRODUCT_OFFER_UNAVAILABLE" xml:space="preserve">
+    <value>Dieses Produkt kann derzeit nicht gekauft werden. Bitte versuchen Sie es später erneut oder wenden Sie sich an den Support.</value>
+  </data>
+  <data name="PRODUCT_OFFER_REMOVED" xml:space="preserve">
+    <value>Das Plugin, das dieses Produkt verkauft, hat es entfernt. Nur das Plugin kann es wieder anbieten.</value>
+  </data>
+  <data name="PRODUCT_ONE_TIME_CHECKOUT_ONLY" xml:space="preserve">
+    <value>Dieses Produkt wird über den Bestellvorgang gekauft.</value>
+  </data>
+  <data name="PRODUCT_ONE_TIME_INVALID" xml:space="preserve">
+    <value>Ein einmalig gekauftes Produkt muss ein digitales Produkt ohne kostenlose Testphase sein.</value>
+  </data>
+  <data name="SERVICE_ONE_TIME_NEVER_RENEWS" xml:space="preserve">
+    <value>Ein Einmalkauf wird nie verlängert und kann daher weder einen wiederkehrenden Betrag noch ein Verlängerungsdatum oder ein wiederkehrendes Produkt erhalten.</value>
+  </data>
+  <data name="SERVICE_ONE_TIME_NOTHING_TO_MANAGE" xml:space="preserve">
+    <value>Dies ist ein Einmalkauf, hinter dem nichts läuft. Es gibt nichts zu kündigen oder zu verwalten.</value>
+  </data>
+  <data name="CREDIT_NOTE_OFFER_REFUND_ONLY" xml:space="preserve">
+    <value>Diese Rechnung enthält eine von einem Plugin verkaufte Position und kann daher nicht als Guthaben gutgeschrieben werden. Erstatten Sie sie stattdessen über den Tab Erstattung; das Plugin wird dann informiert und nimmt das Gelieferte zurück.</value>
+  </data>
+  <data name="FULFILMENT_PLUGIN_UNAVAILABLE" xml:space="preserve">
+    <value>Wartet auf das Plugin: Es ist deaktiviert, nicht konfiguriert oder nicht installiert. Die Zustellung läuft, sobald das Plugin verfügbar ist.</value>
+  </data>
+  <data name="REFUND_CAPPED_BY_PLUGIN" xml:space="preserve">
+    <value>Das Plugin {0} hat die Erstattung auf {1} begrenzt.</value>
+  </data>
+  <data name="REFUND_ABOVE_PLUGIN_LIMIT" xml:space="preserve">
+    <value>Das Plugin, das einen Posten dieser Rechnung verkauft hat, erlaubt nur eine kleinere Erstattung, weil ein Teil bereits verbraucht ist. Stellen Sie die Gutschrift über weniger aus oder nutzen Sie die Erstattung, die den erlaubten Betrag zurückgibt.</value>
   </data>
 </root>

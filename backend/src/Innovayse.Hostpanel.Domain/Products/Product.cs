@@ -231,6 +231,27 @@ public sealed class Product : BaseEntity, IAggregateRoot
     /// </summary>
     public bool OnePerClient { get; private set; }
 
+    /// <summary>
+    /// Gets a value indicating whether the product is bought once: its service is never renewed. Its price is kept as the
+    /// monthly one.
+    /// </summary>
+    public bool IsOneTime { get; private set; }
+
+    /// <summary>Gets the id of the plugin that owns the product through the sales API, or <see langword="null"/> for a product staff manage alone.</summary>
+    public string? OwnerPluginId { get; private set; }
+
+    /// <summary>
+    /// Gets a value indicating whether the product is a plugin's offer, a thing sold for the plugin to deliver: its services are
+    /// no hosting, so no screen shows hosting tools for them. It stays true after the offer is retired.
+    /// </summary>
+    public bool IsPluginOffer => OwnerPluginId is not null;
+
+    /// <summary>Gets the owning plugin's name of the offer, unique within that plugin; <see langword="null"/> when no plugin owns the product.</summary>
+    public string? OfferKey { get; private set; }
+
+    /// <summary>Gets a value indicating whether the owning plugin removed the offer. The product is retired and kept, for the orders and invoices that name it.</summary>
+    public bool IsOfferRemoved { get; private set; }
+
     /// <summary>Gets the UTC timestamp when the product was created.</summary>
     public DateTimeOffset CreatedAt { get; private set; }
 
@@ -616,6 +637,12 @@ public sealed class Product : BaseEntity, IAggregateRoot
                 "A domain product cannot offer a trial: nothing is provisioned on it.");
         }
 
+        if (IsOneTime && trial.Enabled)
+        {
+            throw new DomainRuleException(
+                ProductsErrors.ProductOneTimeInvalid, "A product that is bought once cannot offer a trial.");
+        }
+
         if (!ProductTrial.IsValid(trial.Days, trial.ReminderDays, trial.GracePeriodDays))
         {
             throw new DomainRuleException(
@@ -650,6 +677,39 @@ public sealed class Product : BaseEntity, IAggregateRoot
     /// <summary>Sets whether a client may hold only one live service of this product.</summary>
     /// <param name="onePerClient"><see langword="true"/> to allow one live service per client.</param>
     public void SetOnePerClient(bool onePerClient) => OnePerClient = onePerClient;
+
+    /// <summary>Makes the product a plugin's offer: owned by the plugin under its own key, and bought once.</summary>
+    /// <param name="pluginId">The owning plugin's id.</param>
+    /// <param name="offerKey">The plugin's name of the offer.</param>
+    /// <exception cref="ArgumentException">The plugin id or the key is blank.</exception>
+    /// <exception cref="DomainRuleException">
+    /// Thrown with <see cref="ProductsErrors.ProductOneTimeInvalid"/> when the product is not a digital one, which alone can be
+    /// sold once because nothing is provisioned for it.
+    /// </exception>
+    public void OfferAsPluginSale(string pluginId, string offerKey)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(pluginId);
+        ArgumentException.ThrowIfNullOrWhiteSpace(offerKey);
+        if (!IsDigital || TrialEnabled)
+        {
+            throw new DomainRuleException(
+                ProductsErrors.ProductOneTimeInvalid, "Only a digital product without a trial can be sold once.");
+        }
+
+        OwnerPluginId = pluginId;
+        OfferKey = offerKey;
+        IsOneTime = true;
+    }
+
+    /// <summary>Removes a plugin's offer: the product is retired, never deleted.</summary>
+    public void RemoveOffer()
+    {
+        IsOfferRemoved = true;
+        Deactivate();
+    }
+
+    /// <summary>Offers a removed plugin offer again; whether it can be ordered is its status.</summary>
+    public void RestoreOffer() => IsOfferRemoved = false;
 
     /// <summary>Replaces the choices handed to the provisioning panel's plugin with every create.</summary>
     /// <param name="options">The options.</param>

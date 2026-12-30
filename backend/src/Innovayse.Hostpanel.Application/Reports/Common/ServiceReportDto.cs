@@ -20,6 +20,7 @@ namespace Innovayse.Hostpanel.Application.Reports.Common;
 /// <param name="TerminatedAt">The terminated at.</param>
 /// <param name="Status">The status.</param>
 /// <param name="Notes">The notes.</param>
+/// <param name="IsOneTime">Whether the service is one purchase that never renews.</param>
 public record ServiceReportDto(
     int Id,
     int ClientId,
@@ -36,4 +37,5 @@ public record ServiceReportDto(
     string? NextDueDate,
     string? TerminatedAt,
     ServiceStatus Status,
-    string? Notes);
+    string? Notes,
+    bool IsOneTime);

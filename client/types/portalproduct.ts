@@ -68,6 +68,8 @@ export interface PortalProduct {
   trialEnabled?: boolean
   /** Length of the free trial in days; 0 when the product offers none. */
   trialDays?: number
+  /** True when the product is bought once and never renewed; its price is the monthly one. */
+  isOneTime?: boolean
   /**
    * ISO 4217 code of the currency {@link pricing} is in: the one the server priced the response in.
    * Absent from an API older than this field.

@@ -120,7 +120,21 @@ public sealed class PluginActivator
     public Task<PreparedPluginActivation<TContract>> PrepareAsync<TContract>(LoadedPlugin plugin, CancellationToken ct)
         where TContract : class
     {
-        return PrepareAsync<TContract>(plugin, gateOnMigration: true, ct);
+        return PrepareAsync<TContract>(plugin, gateOnMigration: true, LogLevel.Warning, ct);
+    }
+
+    /// <summary>
+    /// <see cref="PrepareAsync{TContract}(LoadedPlugin, CancellationToken)"/> for a caller that only asks whether the plugin
+    /// would activate, on a path anyone can call as often as they like: what is wrong with the plugin is logged at debug level.
+    /// </summary>
+    /// <typeparam name="TContract">The contract asked about.</typeparam>
+    /// <param name="plugin">The loaded plugin.</param>
+    /// <param name="ct">Cancellation token.</param>
+    /// <returns>The prepared activation; nothing is constructed.</returns>
+    public Task<PreparedPluginActivation<TContract>> ProbeAsync<TContract>(LoadedPlugin plugin, CancellationToken ct)
+        where TContract : class
+    {
+        return PrepareAsync<TContract>(plugin, gateOnMigration: true, LogLevel.Debug, ct);
     }
 
     /// <summary>
@@ -134,7 +148,7 @@ public sealed class PluginActivator
     internal async Task<PluginActivation<TContract>> ActivateForMigrationAsync<TContract>(LoadedPlugin plugin, CancellationToken ct)
         where TContract : class
     {
-        var prepared = await PrepareAsync<TContract>(plugin, gateOnMigration: false, ct);
+        var prepared = await PrepareAsync<TContract>(plugin, gateOnMigration: false, LogLevel.Warning, ct);
         return new PluginActivation<TContract>(prepared.PluginId, prepared.Outcome, prepared.Create?.Invoke());
     }
 
@@ -142,10 +156,11 @@ public sealed class PluginActivator
     /// <typeparam name="TContract">The SDK contract the caller is going to call the plugin through.</typeparam>
     /// <param name="plugin">The loaded plugin.</param>
     /// <param name="gateOnMigration">Whether a plugin with a pending data migration is refused.</param>
+    /// <param name="refusalLevel">Level a refusal is logged at.</param>
     /// <param name="ct">Cancellation token.</param>
     /// <returns>The outcome and the deferred build.</returns>
     private async Task<PreparedPluginActivation<TContract>> PrepareAsync<TContract>(
-        LoadedPlugin plugin, bool gateOnMigration, CancellationToken ct)
+        LoadedPlugin plugin, bool gateOnMigration, LogLevel refusalLevel, CancellationToken ct)
         where TContract : class
     {
         var id = plugin.Manifest.Id;
@@ -156,7 +171,8 @@ public sealed class PluginActivator
         // not throw an InvalidCastException out of the caller's path.
         if (!typeof(TContract).IsAssignableFrom(plugin.ImplementationType))
         {
-            _logger.LogWarning(
+            _logger.Log(
+                refusalLevel,
                 "Plugin '{Module}' declares Type={ManifestType} but its implementation type '{ImplementationType}' "
                     + "does not implement {InterfaceType}.",
                 id, plugin.Manifest.Type, plugin.ImplementationType, typeof(TContract).Name);
@@ -167,7 +183,7 @@ public sealed class PluginActivator
         // before any settings are read, so the gate costs a memory lookup. Lifted by the migration, not by the operator.
         if (gateOnMigration && _registry.IsMigrationPending(id))
         {
-            _logger.LogWarning("Plugin '{Module}' is not activated: its data migration after the upgrade has not succeeded yet.", id);
+            _logger.Log(refusalLevel, "Plugin '{Module}' is not activated: its data migration after the upgrade has not succeeded yet.", id);
             return new PreparedPluginActivation<TContract>(id, PluginActivationOutcome.MigrationPending, null);
         }
 
@@ -185,7 +201,8 @@ public sealed class PluginActivator
         var unimplemented = UnimplementedCapability(plugin);
         if (unimplemented is not null)
         {
-            _logger.LogWarning(
+            _logger.Log(
+                refusalLevel,
                 "Plugin '{Module}' declares the capability '{Capability}' but its implementation type '{ImplementationType}' "
                     + "does not implement it.",
                 id, unimplemented, plugin.ImplementationType);
@@ -202,7 +219,7 @@ public sealed class PluginActivator
             if (!values.TryGetValue(IntegrationSettingKeys.FieldKey(id, field.Key), out var fieldValue)
                 || string.IsNullOrWhiteSpace(fieldValue))
             {
-                _logger.LogWarning("Plugin '{Module}' is missing required setting '{Field}'.", id, field.Key);
+                _logger.Log(refusalLevel, "Plugin '{Module}' is missing required setting '{Field}'.", id, field.Key);
                 return new PreparedPluginActivation<TContract>(id, PluginActivationOutcome.RequiredSettingMissing, null);
             }
         }

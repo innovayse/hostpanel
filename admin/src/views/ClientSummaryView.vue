@@ -11,7 +11,7 @@ import { useI18n } from 'vue-i18n'
 import { useClientSummaryStore } from '@/stores/clientSummary'
 import { useClientsStore } from '@/stores/clients'
 import { useOutcomeToast } from '@/composables/useOutcomeToast'
-import { BILLING_CYCLE_OPTIONS, CLIENT_STATUS_OPTIONS, CONTACT_TYPE_OPTIONS, DOMAIN_STATUS_OPTIONS, QUOTE_STAGE_OPTIONS, SERVICE_STATUS_OPTIONS } from '@/lib/constants'
+import { CLIENT_STATUS_OPTIONS, CONTACT_TYPE_OPTIONS, DOMAIN_STATUS_OPTIONS, QUOTE_STAGE_OPTIONS, SERVICE_STATUS_OPTIONS, billingCycleLabel } from '@/lib/constants'
 import { formatDate, EMPTY_VALUE } from '@/lib/format'
 import { formatPlainAmount } from '@/lib/money'
 import { domainStatusTone, serviceStatusTone, statusLabel, clientStatusTone, contactTypeTone, quoteStageTone } from '@/lib/tones'
@@ -782,7 +782,7 @@ onMounted(() => {
             <UiTableCell>{{ service.productName }}</UiTableCell>
             <UiTableCell muted>{{ service.domain ?? EMPTY_VALUE }}</UiTableCell>
             <UiTableCell muted numeric>{{ formatPlainAmount(service.price, service.priceCurrency) }}</UiTableCell>
-            <UiTableCell muted>{{ statusLabel(BILLING_CYCLE_OPTIONS, service.billingCycle) }}</UiTableCell>
+            <UiTableCell muted>{{ billingCycleLabel(service.isOneTime, service.billingCycle) }}</UiTableCell>
             <UiTableCell muted>{{ formatDate(service.nextDueDate) }}</UiTableCell>
             <UiTableCell>
               <UiStack :direction="UiDirection.Row" :gap="UiGap.Xs" wrap>

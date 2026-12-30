@@ -48,6 +48,7 @@ export const unpaidInvoiceDetail: InvoiceDetail = {
   amountDue: 120,
   refundableAmount: 0,
   creditableAmount: 0,
+  hasOfferLines: false,
   isCreditTopUp: false,
   reverseCharge: false,
   clientVatNumber: null,
@@ -80,4 +81,5 @@ export const failedFulfilment: FulfilmentRecord = {
   completedAt: null,
   createdAt: '2026-10-02T08:00:00Z',
   canRetry: true,
+  waitingReason: null,
 }

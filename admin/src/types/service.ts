@@ -20,6 +20,8 @@ export interface ServiceListItem {
   price: number
   /** ISO 4217 currency code (e.g. "USD"). */
   priceCurrency: string
+  /** Whether the service is one purchase that never renews. */
+  isOneTime: boolean
   /** Billing cycle. */
   billingCycle: BillingCycle
   /** Current lifecycle status. */
@@ -94,6 +96,8 @@ export interface ServiceBillingTerms {
   nextDueDate: string | null
   /** Whether the billing runs look after the service; false means staff bill it by hand. */
   autoRenew: boolean
+  /** Whether the service is one purchase that never renews, so it takes no recurring terms. */
+  isOneTime: boolean
 }
 
 /** The automatic suspension and termination settings of a service. */
@@ -158,6 +162,8 @@ export interface ServiceDetail {
   orderId: number | null
   /** That order's number; null when no order created the service. */
   orderNumber: string | null
+  /** Whether the service is one of a plugin's offers rather than hosting. */
+  isPluginOffer: boolean
 }
 
 /** DTO for a cancellation request in the admin list. */

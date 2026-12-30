@@ -1228,7 +1228,7 @@
     <value>Վճարումը գանձվել է այլ արժույթով, և այս վերադարձը հնարավոր չէ միանշանակ փոխարկել դրան։ Ոչինչ չի վերադարձվել․ վերադարձրեք այն ձեռքով։</value>
   </data>
   <data name="REFUND_ADVICE_UNAVAILABLE" xml:space="preserve">
-    <value>Կատարման պլագինը չկարողացավ նշել, թե այս հաշիվ-ապրանքագրից որքան կարելի է վերադարձնել, ուստի վերադարձ չի կատարվել։ Փորձեք կրկին ավելի ուշ։</value>
+    <value>Կատարման պլագինը չկարողացավ նշել, թե այս հաշիվ-ապրանքագրից որքան կարելի է վերադարձնել, ուստի վերադարձ չի կատարվել։ Եթե դրա վրայի ապրանքը վաճառած պլագինն անջատված է կամ կարգավորված չէ, նախ միացրեք այն, ապա փորձեք կրկին։</value>
   </data>
   <data name="REFUND_BLOCKED_BY_PLUGIN" xml:space="preserve">
     <value>Կատարման պլագինը այս պահին թույլ չի տալիս վերադարձ այս հաշիվ-ապրանքագրով։ Ոչինչ չի վերադարձվել։</value>
@@ -2031,5 +2031,38 @@
   </data>
   <data name="EXTERNAL_LOGIN_LAST_METHOD_CONFLICT" xml:space="preserve">
     <value>Սա մուտք գործելու ձեր միակ եղանակն է։ Նախ սահմանեք գաղտնաբառ կամ կապեք մեկ այլ մուտք։</value>
+  </data>
+  <data name="PRODUCT_SKU_OWNED_BY_PLUGIN" xml:space="preserve">
+    <value>Այս ապրանքը վաճառում է պլագինը և վճարված տողերը գտնում է SKU-ով, ուստի SKU-ն հնարավոր չէ փոխել։</value>
+  </data>
+  <data name="PRODUCT_OFFER_UNAVAILABLE" xml:space="preserve">
+    <value>Այս ապրանքը հիմա հնարավոր չէ գնել։ Փորձեք ավելի ուշ կամ դիմեք աջակցության ծառայությանը։</value>
+  </data>
+  <data name="PRODUCT_OFFER_REMOVED" xml:space="preserve">
+    <value>Այս ապրանքը վաճառող պլագինը հանել է այն վաճառքից։ Այն կրկին առաջարկել կարող է միայն պլագինը։</value>
+  </data>
+  <data name="PRODUCT_ONE_TIME_CHECKOUT_ONLY" xml:space="preserve">
+    <value>Այս ապրանքը գնվում է պատվերի ձևակերպման միջոցով։</value>
+  </data>
+  <data name="PRODUCT_ONE_TIME_INVALID" xml:space="preserve">
+    <value>Միանվագ գնվող ապրանքը պետք է լինի թվային և առանց փորձաշրջանի։</value>
+  </data>
+  <data name="SERVICE_ONE_TIME_NEVER_RENEWS" xml:space="preserve">
+    <value>Միանվագ գնումը չի երկարաձգվում, ուստի նրան չի կարելի տալ պարբերական գումար, երկարաձգման ամսաթիվ կամ պարբերական վճարմամբ ապրանք։</value>
+  </data>
+  <data name="SERVICE_ONE_TIME_NOTHING_TO_MANAGE" xml:space="preserve">
+    <value>Սա միանվագ գնում է՝ առանց աշխատող ծառայության, ուստի չեղարկելու կամ կառավարելու ոչինչ չկա։</value>
+  </data>
+  <data name="CREDIT_NOTE_OFFER_REFUND_ONLY" xml:space="preserve">
+    <value>Այս հաշիվ-ապրանքագրում կա պլագինի վաճառած ապրանք, ուստի այն չի կարելի փոխանցել հաշվի մնացորդին։ Դրա փոխարեն գումարը վերադարձրեք «Վերադարձ» ներդիրից. այդ դեպքում պլագինը տեղեկացվում է և հետ է վերցնում տրամադրածը։</value>
+  </data>
+  <data name="FULFILMENT_PLUGIN_UNAVAILABLE" xml:space="preserve">
+    <value>Սպասում է պլագինին. այն անջատված է, կարգավորված չէ կամ տեղադրված չէ։ Առաքումը կկատարվի, երբ պլագինը հասանելի դառնա։</value>
+  </data>
+  <data name="REFUND_CAPPED_BY_PLUGIN" xml:space="preserve">
+    <value>{0} պլագինը սահմանափակել է վերադարձը՝ {1}։</value>
+  </data>
+  <data name="REFUND_ABOVE_PLUGIN_LIMIT" xml:space="preserve">
+    <value>Այս հաշվի ապրանքը վաճառած պլագինը թույլ է տալիս վերադարձնել ավելի քիչ, քանի որ մի մասն արդեն օգտագործվել է։ Փոքրացրեք կրեդիտ-նոտայի գումարը կամ օգտվեք «Վերադարձ» էջանիշից, որտեղ կվերադարձվի թույլատրված գումարը։</value>
   </data>
 </root>

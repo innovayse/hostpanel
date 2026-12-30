@@ -72,6 +72,7 @@ public sealed class AddExistingServiceHandler
     /// <param name="ct">Cancellation token.</param>
     /// <returns>
     /// The new service's id; <c>CLIENT_NOT_FOUND</c>, <c>PRODUCT_NOT_FOUND</c> or <c>SERVER_NOT_FOUND</c>;
+    /// <c>SERVICE_ONE_TIME_NEVER_RENEWS</c> when the product is bought once;
     /// <c>PRODUCT_LOCATION_INVALID</c> when the location is not one the product allows;
     /// <c>PANEL_USERNAME_INVALID</c> or <c>PANEL_DOMAIN_INVALID</c> when the server's panel cannot be addressed by that username or domain;
     /// <c>SERVICE_HOSTING_ACCOUNT_EXISTS</c> when a service that is not terminated already holds that
@@ -93,6 +94,12 @@ public sealed class AddExistingServiceHandler
         if (product is null)
         {
             return Result<int>.FailureCode(HostpanelErrorCodes.PRODUCT_NOT_FOUND);
+        }
+
+        // What is added here renews from the day it started, which a product bought once never does.
+        if (product.IsOneTime)
+        {
+            return Result<int>.FailureCode(HostpanelErrorCodes.SERVICE_ONE_TIME_NEVER_RENEWS);
         }
 
         // A product with locations places the service in its fixed location, or the chosen one when the product allows it. The

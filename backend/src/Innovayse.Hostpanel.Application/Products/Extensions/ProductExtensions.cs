@@ -47,7 +47,8 @@ public static class ProductExtensions
             product.ClientMayReinstall,
             product.AllowClientForcePowerOff,
             product.ProvisionAsReseller,
-            product.CertificateServerId);
+            product.CertificateServerId,
+            product.IsOneTime);
     }
 
     /// <summary>Maps a product to the facts a billed line keeps a copy of.</summary>
@@ -57,7 +58,7 @@ public static class ProductExtensions
     {
         ArgumentNullException.ThrowIfNull(product);
 
-        return new ProductFulfilmentDto(product.Id, product.IsDigital, product.Sku, product.Metadata, product.GracePeriodDays, product.IsDigitalService);
+        return new ProductFulfilmentDto(product.Id, product.IsDigital, product.Sku, product.Metadata, product.GracePeriodDays, product.IsDigitalService, product.IsOneTime, product.OwnerPluginId);
     }
 
     /// <summary>Maps a product to its storefront catalogue DTO, pricing it in the caller's currency.</summary>
@@ -84,7 +85,8 @@ public static class ProductExtensions
             product.Sku,
             product.TrialEnabled,
             product.TrialEnabled ? product.TrialDays : 0,
-            callerCurrencyCode);
+            callerCurrencyCode,
+            product.IsOneTime);
     }
 
     /// <summary>

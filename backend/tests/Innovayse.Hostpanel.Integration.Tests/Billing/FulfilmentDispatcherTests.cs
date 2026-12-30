@@ -101,6 +101,41 @@ public sealed class FulfilmentDispatcherTests(IntegrationTestFactory factory) : 
             "OnInvoicePaidAsync", "OnInvoicePaidAsync", "OnInvoiceRefundedAsync");
     }
 
+    /// <summary>
+    /// A refund recorded while the previous one is being delivered waits for that call to end and is then
+    /// delivered itself, so the older run cannot swallow it.
+    /// </summary>
+    /// <returns>A task.</returns>
+    [Fact]
+    public async Task RefundRecordedDuringADelivery_IsDeliveredAfterIt()
+    {
+        using var scenario = new FulfilmentScenario(factory);
+        var invoiceId = await scenario.SeedInvoiceAsync();
+        await scenario.SeedRecordsAsync(invoiceId, FulfilmentKind.Refunded);
+        var callsDuringFirst = 0;
+        scenario.Plugin.Behaviour = async (_, _, ct) =>
+        {
+            scenario.Plugin.Behaviour = null;
+            using var scope = scenario.Services.CreateScope();
+            var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+            db.FulfilmentRecords.Add(FulfilmentRecord.Create(
+                invoiceId, scenario.PluginId, FulfilmentKind.Refunded, scenario.Clock.GetUtcNow(), sequence: 1));
+            await db.SaveChangesAsync(ct);
+            await scenario.RunPassAsync();
+            callsDuringFirst = scenario.Plugin.Calls.Count;
+        };
+
+        await scenario.RunPassAsync();
+        await scenario.RunPassAsync();
+
+        callsDuringFirst.Should().Be(1);
+        scenario.Plugin.Calls.Select(c => c.Method).Should().Equal("OnInvoiceRefundedAsync", "OnInvoiceRefundedAsync");
+        using var reading = scenario.Services.CreateScope();
+        (await reading.ServiceProvider.GetRequiredService<AppDbContext>().FulfilmentRecords
+                .AsNoTracking().Where(r => r.InvoiceId == invoiceId && r.PluginId == scenario.PluginId).ToListAsync())
+            .Should().HaveCount(2).And.OnlyContain(r => r.Status == FulfilmentStatus.Done);
+    }
+
     /// <summary>Different invoices and plugins are independent: one invoice waiting does not hold another.</summary>
     /// <returns>A task.</returns>
     [Fact]
@@ -260,6 +295,61 @@ public sealed class FulfilmentDispatcherTests(IntegrationTestFactory factory) : 
 
         during!.Status.Should().Be(FulfilmentStatus.Processing);
         during.NextAttemptAt.Should().BeCloseTo(claimedAt + TimeSpan.FromSeconds(90), TimeSpan.FromSeconds(1));
+    }
+
+    /// <summary>An invoice refunded in full before the plugin heard of it is never told, and both records are closed.</summary>
+    /// <returns>A task.</returns>
+    [Fact]
+    public async Task RefundedInFullBeforeDelivery_CallsNobody()
+    {
+        using var scenario = new FulfilmentScenario(factory);
+        var invoiceId = await scenario.SeedInvoiceAsync();
+        await scenario.SeedRecordsAsync(invoiceId, FulfilmentKind.Paid);
+        await RefundTheRestAsync(scenario, invoiceId);
+
+        await scenario.RunPassAsync();
+
+        scenario.Plugin.Calls.Should().BeEmpty();
+        foreach (var kind in new[] { FulfilmentKind.Paid, FulfilmentKind.Refunded })
+        {
+            var record = await scenario.ReadAsync(invoiceId, kind);
+            record.Status.Should().Be(FulfilmentStatus.Done);
+            record.Attempts.Should().Be(0);
+        }
+    }
+
+    /// <summary>Once the payment was attempted, a full refund is delivered after it as usual.</summary>
+    /// <returns>A task.</returns>
+    [Fact]
+    public async Task RefundedInFullAfterAnAttempt_DeliversBothInOrder()
+    {
+        using var scenario = new FulfilmentScenario(factory);
+        var invoiceId = await scenario.SeedInvoiceAsync();
+        await scenario.SeedRecordsAsync(invoiceId, FulfilmentKind.Paid);
+        scenario.Plugin.Behaviour = (_, _, _) => Task.FromException(new InvalidOperationException("down"));
+        await scenario.RunPassAsync();
+        scenario.Plugin.Behaviour = null;
+        await RefundTheRestAsync(scenario, invoiceId);
+        scenario.Clock.Advance(FulfilmentRecord.InitialBackoff);
+
+        await scenario.RunPassAsync();
+
+        scenario.Plugin.Calls.Select(c => c.Method).Should().Equal(
+            "OnInvoicePaidAsync", "OnInvoicePaidAsync", "OnInvoiceRefundedAsync");
+    }
+
+    /// <summary>Refunds what is left of a seeded invoice, which writes the refund record with it.</summary>
+    /// <param name="scenario">The scenario.</param>
+    /// <param name="invoiceId">The invoice.</param>
+    /// <returns>A task.</returns>
+    private static async Task RefundTheRestAsync(FulfilmentScenario scenario, int invoiceId)
+    {
+        using var scope = scenario.Services.CreateScope();
+        var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+        var invoice = await db.Invoices.Include(i => i.Items).Include(i => i.Transactions).SingleAsync(i => i.Id == invoiceId);
+        invoice.AddRefund(
+            scenario.Clock.GetUtcNow(), "manual", "rest", invoice.RefundableAmount, 0m, null, false, TransactionSource.Manual);
+        await db.SaveChangesAsync(CancellationToken.None);
     }
 
     /// <summary>A record whose plugin is not enabled is left untouched, with no attempt spent.</summary>

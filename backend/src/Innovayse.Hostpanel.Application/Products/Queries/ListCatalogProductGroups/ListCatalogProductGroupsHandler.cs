@@ -40,7 +40,7 @@ public sealed class ListCatalogProductGroupsHandler
             .Where(g => g.IsActive)
             .OrderBy(g => g.Name)
             .Select(g => new CatalogProductGroupDto(
-                g.Id, g.Name, g.Description, g.Products.Count(p => p.Status == ProductStatus.Active)))
+                g.Id, g.Name, g.Description, g.Products.Count(p => p.Status == ProductStatus.Active && !p.IsOneTime)))
             .ToListAsync(ct);
 
         return Result<IReadOnlyList<CatalogProductGroupDto>>.Success(groups);

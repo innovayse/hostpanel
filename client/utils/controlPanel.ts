@@ -21,17 +21,17 @@ import { ServiceStatus } from '~/types/servicestatus'
 export const websiteUrl = (domain: string): string => `${HTTPS_PREFIX}${domain}`
 
 /**
- * Whether a service still has a hosting account on its server to act on.
+ * Whether a service has a hosting account on its server to act on. A plugin's offer never has one.
  *
  * A terminated service keeps its server for the record but its account is gone, so the webmail
  * link, the password panel and the SSH panel are not offered for it. A suspended service still has
  * its account. The API refuses the requests too; this only decides what to show.
  *
- * @param service - The service, only its status is read.
- * @returns False for a terminated service, true otherwise.
+ * @param service - The service; its status and whether it is a plugin's offer are read.
+ * @returns False for a terminated service and for a plugin's offer, true otherwise.
  */
-export const hasLiveHostingAccount = (service: Pick<ClientService, 'status'>): boolean => {
-  return service.status !== ServiceStatus.Terminated
+export const hasLiveHostingAccount = (service: Pick<ClientService, 'status' | 'isPluginOffer'>): boolean => {
+  return !service.isPluginOffer && service.status !== ServiceStatus.Terminated
 }
 
 /**
@@ -41,7 +41,7 @@ export const hasLiveHostingAccount = (service: Pick<ClientService, 'status'>): b
  * @param service - The service, only its status and assigned server are read.
  * @returns The address, or undefined without one or without a live account, when no link is shown.
  */
-export const webmailUrl = (service: Pick<ClientService, 'status' | 'server'>): string | undefined => {
+export const webmailUrl = (service: Pick<ClientService, 'status' | 'server' | 'isPluginOffer'>): string | undefined => {
   return hasLiveHostingAccount(service) ? service.server?.webmailAddress ?? undefined : undefined
 }
 
@@ -57,8 +57,8 @@ export const webmailUrl = (service: Pick<ClientService, 'status' | 'server'>): s
  * @returns True when the sign-in entry should be shown.
  */
 export const canSignInToControlPanel = (
-  service: Pick<ClientService, 'status' | 'server'>,
+  service: Pick<ClientService, 'status' | 'server' | 'isPluginOffer'>,
   mayUseSingleSignOn: boolean
 ): boolean => {
-  return Boolean(service.server) && service.status === ServiceStatus.Active && mayUseSingleSignOn
+  return !service.isPluginOffer && Boolean(service.server) && service.status === ServiceStatus.Active && mayUseSingleSignOn
 }

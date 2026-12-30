@@ -29,6 +29,7 @@ export const invoiceFixture = (overrides: Partial<InvoiceDetail> = {}): InvoiceD
   amountDue: 60,
   refundableAmount: 30,
   creditableAmount: 0,
+  hasOfferLines: false,
   isCreditTopUp: false,
   reverseCharge: false,
   clientVatNumber: null,
@@ -124,5 +125,6 @@ export const fulfilmentFixture = (overrides: Partial<FulfilmentRecord> = {}): Fu
   completedAt: null,
   createdAt: '2026-10-19T08:00:00Z',
   canRetry: true,
+  waitingReason: null,
   ...overrides,
 })

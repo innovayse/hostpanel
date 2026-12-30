@@ -38,4 +38,6 @@ export interface ReportServiceRow {
   status: ServiceStatus
   /** Staff notes. */
   notes: string | null
+  /** Whether the service is one purchase that never renews. */
+  isOneTime: boolean
 }

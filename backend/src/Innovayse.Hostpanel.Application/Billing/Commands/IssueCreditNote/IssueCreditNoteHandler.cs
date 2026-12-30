@@ -27,7 +27,8 @@ namespace Innovayse.Hostpanel.Application.Billing.Commands.IssueCreditNote;
 /// <para>
 /// <b>Account credit.</b> The note, the invoice's <see cref="Invoice.CreditNotedAmount"/>, the balance and its ledger line are
 /// saved together. Two notes racing on one invoice both change the invoice row, so the later save fails the row's concurrency
-/// check instead of passing the same cap twice.
+/// check instead of passing the same cap twice. It is refused for an invoice that charges for a plugin's offer: the plugin
+/// is told of refunds only, so the client would keep what was delivered and get the money back as well.
 /// </para>
 /// <para>
 /// <b>Gateway refund.</b> Dispatched as a normal refund of the invoice first, so a refund is never counted twice: the refund
@@ -103,7 +104,8 @@ public sealed class IssueCreditNoteHandler
     /// PartiallyRefunded; <c>CREDIT_NOTE_TOP_UP_INVOICE</c> for a credit top-up; <c>CREDIT_NOTE_EXCEEDS_CREDITABLE</c> when the
     /// note is more than the invoice can still be credited; <c>INVOICE_REFUND_EXCEEDS_PAID</c> when a gateway refund is more
     /// than is still refundable; <c>CREDIT_NOTE_CURRENCY_MISMATCH</c> when account credit is asked for an invoice in a currency
-    /// other than the one the client balance is kept in; <c>CLIENT_NOT_FOUND</c>; and whatever the refund answers for a gateway refund
+    /// other than the one the client balance is kept in; <c>CREDIT_NOTE_OFFER_REFUND_ONLY</c> when account credit is asked for
+    /// an invoice with a plugin's offer on it; <c>CLIENT_NOT_FOUND</c>; and whatever the refund answers for a gateway refund
     /// (<c>INVOICE_REFUND_CONFLICT</c>, <c>INVOICE_NOT_GATEWAY_PAID</c>, <c>GATEWAY_REFUND_REFUSED</c> and the rest). A note
     /// that lost the race for the invoice row surfaces as the concurrency conflict (409).
     /// </returns>
@@ -131,6 +133,11 @@ public sealed class IssueCreditNoteHandler
             if (invoice is null)
             {
                 return Result<int>.FailureCode(HostpanelErrorCodes.INVOICE_NOT_FOUND);
+            }
+
+            if ((await _bus.OfferOwnersOfAsync(invoice, ct)).Count > 0)
+            {
+                return Result<int>.FailureCode(HostpanelErrorCodes.CREDIT_NOTE_OFFER_REFUND_ONLY);
             }
 
             // A gateway refund still waiting for its payout holds its amount outside the invoice; the refund that started it
@@ -213,8 +220,9 @@ public sealed class IssueCreditNoteHandler
         var note = BuildNote(invoice, cmd, now, await _context.ReservedByPendingRefundsAsync(invoice.Id, module: null, ct));
         var invoiceId = invoice.Id;
 
+        // The note records its own total, so a refund a plugin would lower is refused instead of made smaller than the note.
         var refunded = await _bus.InvokeAsync<Result>(
-            new RefundInvoicePaymentCommand(invoiceId, note.Total, RefundType.Gateway, Notes: $"Credit note: {note.Reason}"), ct);
+            new RefundInvoicePaymentCommand(invoiceId, note.Total, RefundType.Gateway, Notes: $"Credit note: {note.Reason}", ExactAmount: true), ct);
         if (refunded.IsFailure)
         {
             return Result<int>.FailureCode(refunded.ErrorCode!);
@@ -261,12 +269,12 @@ public sealed class IssueCreditNoteHandler
         }
     }
 
-    /// <summary>Loads the invoice with the payments and refunds the caps are computed from.</summary>
+    /// <summary>Loads the invoice with its lines, and the payments and refunds the caps are computed from.</summary>
     /// <param name="invoiceId">The invoice.</param>
     /// <param name="ct">Cancellation token.</param>
     /// <returns>The tracked invoice, or null when none has the id.</returns>
     private Task<Invoice?> LoadInvoiceAsync(int invoiceId, CancellationToken ct) =>
-        _context.Invoices.Include(i => i.Transactions).FirstOrDefaultAsync(i => i.Id == invoiceId, ct);
+        _context.Invoices.Include(i => i.Items).Include(i => i.Transactions).FirstOrDefaultAsync(i => i.Id == invoiceId, ct);
 
     /// <summary>Builds the draft note from the command; the domain checks the invoice can take it.</summary>
     /// <param name="invoice">The invoice to credit.</param>

@@ -184,9 +184,9 @@ const tabs = computed<TabEntry[]>(() => [
   ...(canChangePassword.value
     ? [{ key: ServiceTab.Ssh, label: t('client.services.tabSsh'), icon: Terminal }]
     : []),
-  // The backend refuses a plan change on a service that is not active.
+  // The backend refuses a plan change on a service that is not active, and on a plugin's offer.
   // A service that ends at its period end cannot change plan or be cancelled again; the notices say why and offer the withdrawal.
-  ...(canOrder.value && props.service.status === ServiceStatus.Active && !props.service.endsAtPeriodEnd
+  ...(canOrder.value && !props.service.isPluginOffer && props.service.status === ServiceStatus.Active && !props.service.endsAtPeriodEnd
     ? [{ key: ServiceTab.PlanChange, label: t('client.services.tabPlanChange'), icon: ArrowUpDown }]
     : []),
   // Nor can one that has already ended.

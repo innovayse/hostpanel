@@ -31,7 +31,8 @@
       "ssh": "Ejecutar comandos en la cuenta de alojamiento de un cliente por SSH",
       "websites": "Gestionar los sitios web del servicio de alojamiento de un cliente",
       "databases": "Gestionar las bases de datos del servicio de alojamiento de un cliente",
-      "serviceConnection": "Leer los datos de conexión al servidor del servicio de un cliente, incluidas las credenciales guardadas del panel"
+      "serviceConnection": "Leer los datos de conexión al servidor del servicio de un cliente, incluidas las credenciales guardadas del panel",
+      "sales": "Vender sus propios productos de pago único a través de su proceso de compra y ponerles precio en su catálogo"
     },
     "capabilities": {
       "accountingSync": "Mantener un sistema de contabilidad al día con facturas y pagos",
@@ -39,6 +40,7 @@
       "certificateRevoke": "Revocar un certificado emitido",
       "endpoints": "Añade sus propias páginas, menús y widgets a los paneles",
       "fraudScoring": "Valorar el riesgo de fraude de un registro o de un pedido",
+      "fulfilment": "Entregar lo comprado en una factura pagada, reembolsada o vencida",
       "licence": "Emitir y gestionar licencias de software",
       "notificationChannel": "Recibir, como canal de notificación, los eventos de negocio que eligió el personal",
       "paymentReturn": "Completar un pago cuando el pagador vuelve de la pasarela",

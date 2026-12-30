@@ -1,16 +1,19 @@
 using System.Net;
 using System.Net.Http.Json;
 using Hostpanel.Sdk.Plugins.Fulfilment;
+using Innovayse.Hostpanel.Application.Billing.Commands.RefundInvoicePayment;
 using Innovayse.Hostpanel.Application.Billing.Common.Enums;
 using Innovayse.Hostpanel.Application.Common.Errors;
 using Innovayse.Hostpanel.Application.Common.Interfaces;
 using Innovayse.Hostpanel.Domain.Billing;
 using Innovayse.Hostpanel.Domain.Billing.Enums;
+using Innovayse.Hostpanel.Shared.Models;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.AspNetCore.TestHost;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
+using Wolverine;
 
 namespace Innovayse.Hostpanel.Integration.Tests.Billing;
 
@@ -92,6 +95,24 @@ public sealed class RefundInvoicePaymentPluginAdviceTests(IntegrationTestFactory
         var row = (await RefundRowsAsync(scenario.Host, invoiceId)).Should().ContainSingle().Subject;
         row.Amount.Should().Be(4m);
         row.Notes.Should().Contain("Customer asked").And.Contain(scenario.PluginId).And.Contain("Licences already issued.");
+    }
+
+    /// <summary>A refund of an exact amount, as a credit note asks for, is refused when the plugin allows less, and nothing is refunded.</summary>
+    /// <returns>A task that completes when the test has run.</returns>
+    [Fact]
+    public async Task PluginCapRefusesARefundOfAnExactAmount()
+    {
+        using var scenario = new FulfilmentScenario(factory);
+        scenario.Plugin.Advice = (_, _) => Task.FromResult(new RefundAdvice(4m, null));
+        var admin = await AuthTestSeeds.AdminClientAsync(factory, scenario.Host);
+        var invoiceId = await PaidInvoiceAsync(scenario.Host, admin);
+
+        using var scope = scenario.Host.Services.CreateScope();
+        var result = await scope.ServiceProvider.GetRequiredService<IMessageBus>().InvokeAsync<Result>(
+            new RefundInvoicePaymentCommand(invoiceId, 8m, RefundType.Manual, PaymentMethodNames.BankTransfer, "exact", ExactAmount: true));
+
+        result.ErrorCode.Should().Be(HostpanelErrorCodes.REFUND_ABOVE_PLUGIN_LIMIT);
+        (await RefundRowsAsync(scenario.Host, invoiceId)).Should().BeEmpty();
     }
 
     /// <summary>A plugin that allows the whole amount changes neither the refund nor its notes.</summary>

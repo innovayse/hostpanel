@@ -17,6 +17,7 @@ import type { ReportColumn } from '@/types/reportcolumn'
 import type { ReportQueryConfig } from '@/types/reportquery'
 import type { ReportServiceRow } from '@/types/reportservicerow'
 import { REPORT_PAGE_SIZE } from '@/lib/limits'
+import { billingCycleLabel } from '@/lib/constants'
 import schema from '@/views/ServicesReportView.schema'
 
 const { t } = useI18n()
@@ -67,6 +68,17 @@ const config: ReportQueryConfig = {
 }
 
 const report = useQueryReport<ReportServiceRow>(config, { columns, ranges })
+
+/**
+ * The billing cycle cell of a row.
+ *
+ * @param row - The row, one of the report's own.
+ * @returns The cycle, or that the service was bought once.
+ */
+const cycleText = (row: object): string => {
+  const service = row as ReportServiceRow
+  return billingCycleLabel(service.isOneTime, service.billingCycle)
+}
 </script>
 
 <template>
@@ -78,5 +90,9 @@ const report = useQueryReport<ReportServiceRow>(config, { columns, ranges })
     :filter-fields="filterFields"
     :default-filter-field="config.defaultFilterField"
     :found-text="t('reports.servicesReport.totalcountServiceSFound', { totalCount: report.totalCount })"
-  />
+  >
+    <template #cell-billingCycle="{ row }">
+      {{ cycleText(row) }}
+    </template>
+  </ReportQueryPage>
 </template>

@@ -44,6 +44,7 @@ describe('InvoiceFulfilmentTab', () => {
             lastErrorMessage: null,
             completedAt: '2026-10-19T09:00:00Z',
             canRetry: false,
+            waitingReason: null,
           }),
         ]),
     })

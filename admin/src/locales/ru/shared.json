@@ -1,4 +1,6 @@
 {
+  "oneTime": "Разово",
+  "oneTimePrice": "Разовая цена",
   "selectAClient": "Выберите клиента",
   "cancel": "Отмена",
   "today": "Сегодня",

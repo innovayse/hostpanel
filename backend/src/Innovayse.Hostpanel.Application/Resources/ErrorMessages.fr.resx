@@ -1174,7 +1174,7 @@
     <value>Le paiement a été débité dans une autre devise et ce remboursement ne peut pas y être converti sans ambiguïté. Rien n'a été remboursé ; remboursez-le manuellement.</value>
   </data>
   <data name="REFUND_ADVICE_UNAVAILABLE" xml:space="preserve">
-    <value>Un plugin de traitement n'a pas pu indiquer quelle part de cette facture peut être remboursée, rien n'a donc été remboursé. Réessayez plus tard.</value>
+    <value>Un plugin de traitement n'a pas pu indiquer quelle part de cette facture peut être remboursée, rien n'a donc été remboursé. Si le plugin qui a vendu un article de la facture est désactivé ou non configuré, activez-le d'abord, puis réessayez.</value>
   </data>
   <data name="REFUND_BLOCKED_BY_PLUGIN" xml:space="preserve">
     <value>Un plugin de traitement n'autorise aucun remboursement de cette facture pour le moment. Rien n'a été remboursé.</value>
@@ -2031,5 +2031,38 @@
   </data>
   <data name="EXTERNAL_LOGIN_LAST_METHOD_CONFLICT" xml:space="preserve">
     <value>C'est votre seul moyen de connexion. Définissez d'abord un mot de passe ou liez une autre connexion.</value>
+  </data>
+  <data name="PRODUCT_SKU_OWNED_BY_PLUGIN" xml:space="preserve">
+    <value>Un plugin vend ce produit et retrouve ses lignes payées par le SKU, le SKU ne peut donc pas être modifié.</value>
+  </data>
+  <data name="PRODUCT_OFFER_UNAVAILABLE" xml:space="preserve">
+    <value>Ce produit ne peut pas être acheté pour le moment. Réessayez plus tard ou contactez l'assistance.</value>
+  </data>
+  <data name="PRODUCT_OFFER_REMOVED" xml:space="preserve">
+    <value>Le plugin qui vend ce produit l'a retiré. Seul le plugin peut le proposer à nouveau.</value>
+  </data>
+  <data name="PRODUCT_ONE_TIME_CHECKOUT_ONLY" xml:space="preserve">
+    <value>Ce produit s'achète via la commande.</value>
+  </data>
+  <data name="PRODUCT_ONE_TIME_INVALID" xml:space="preserve">
+    <value>Un produit acheté une seule fois doit être un produit numérique sans essai gratuit.</value>
+  </data>
+  <data name="SERVICE_ONE_TIME_NEVER_RENEWS" xml:space="preserve">
+    <value>Un achat unique n'est jamais renouvelé : il ne peut recevoir ni montant récurrent, ni date de renouvellement, ni produit récurrent.</value>
+  </data>
+  <data name="SERVICE_ONE_TIME_NOTHING_TO_MANAGE" xml:space="preserve">
+    <value>Il s'agit d'un achat unique sans rien en fonctionnement : il n'y a rien à résilier ni à gérer.</value>
+  </data>
+  <data name="CREDIT_NOTE_OFFER_REFUND_ONLY" xml:space="preserve">
+    <value>Cette facture porte sur un article vendu par un plugin, elle ne peut donc pas être créditée sur le solde du compte. Remboursez-la depuis l'onglet Remboursement ; le plugin est alors informé et retire ce qu'il a livré.</value>
+  </data>
+  <data name="FULFILMENT_PLUGIN_UNAVAILABLE" xml:space="preserve">
+    <value>En attente du plugin : il est désactivé, non configuré ou non installé. La livraison a lieu dès que le plugin est disponible.</value>
+  </data>
+  <data name="REFUND_CAPPED_BY_PLUGIN" xml:space="preserve">
+    <value>Le plugin {0} a limité le remboursement à {1}.</value>
+  </data>
+  <data name="REFUND_ABOVE_PLUGIN_LIMIT" xml:space="preserve">
+    <value>Le plugin qui a vendu un article de cette facture autorise un remboursement plus petit, car une partie a déjà été utilisée. Émettez l'avoir pour un montant moindre ou utilisez l'onglet Remboursement, qui rend le montant autorisé.</value>
   </data>
 </root>

@@ -28,6 +28,7 @@ const groups: ProductGroup[] = [
 /** A stored product sold in the base currency only. */
 const stored: Product = {
   id: 9,
+  isOneTime: false,
   groupId: 6,
   name: 'Pro Plan',
   description: 'The pro plan',

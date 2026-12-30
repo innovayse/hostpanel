@@ -15,6 +15,7 @@
     "billingCycles": "Վճարման ժամանակաշրջաններ",
     "includedFeatures": "Ներառված հնարավորություններ",
     "cycles": {
+      "oneTime": "Միանվագ",
       "monthly": "Ամսական",
       "quarterly": "Եռամսյա",
       "semiannually": "Վեցամսյա",

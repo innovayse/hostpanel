@@ -1,4 +1,5 @@
 using Hostpanel.Sdk.Plugins.Enums;
+using Hostpanel.Sdk.Plugins.Manifest;
 using Innovayse.Hostpanel.Domain.Settings;
 using Innovayse.Hostpanel.Infrastructure.Persistence;
 using Innovayse.Hostpanel.Infrastructure.Plugins;
@@ -46,6 +47,53 @@ public sealed class FulfilmentPluginResolverTests(IntegrationTestFactory factory
         plugins.Select(plugin => plugin.PluginId).Should().Equal(first, second);
         var configured = plugins[1].Plugin.Should().BeOfType<ConfigurationCapturingFulfilmentPlugin>().Subject;
         configured.Configuration[IntegrationSettingKeys.FieldKey(second, PluginActivationTestSeeds.ApiKeyField)].Should().Be("k-second");
+    }
+
+    /// <summary>
+    /// A plugin of another type fulfils when it declares the capability and implements the contract; one that only
+    /// declares it is left out.
+    /// </summary>
+    /// <returns>A task that completes when the test has run.</returns>
+    [Fact]
+    public async Task ResolveAllAsync_IncludesOtherTypesThatDeclareAndImplementFulfilment()
+    {
+        using var scope = factory.Services.CreateScope();
+        var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+        var declaring = PluginActivationTestSeeds.NewId("a-app");
+        var liar = PluginActivationTestSeeds.NewId("b-app");
+        var silent = PluginActivationTestSeeds.NewId("c-app");
+        var registry = PluginActivationTestSeeds.Registry(
+            PluginActivationTestSeeds.Plugin(
+                declaring, PluginType.App, typeof(ConfigurationCapturingFulfilmentPlugin), capabilities: [PluginCapabilities.Fulfilment]),
+            PluginActivationTestSeeds.Plugin(
+                liar, PluginType.App, typeof(EchoAppPlugin), capabilities: [PluginCapabilities.Fulfilment]),
+            PluginActivationTestSeeds.Plugin(silent, PluginType.App, typeof(ConfigurationCapturingFulfilmentPlugin)));
+        await PluginActivationTestSeeds.EnableAsync(db, declaring, liar, silent);
+        var resolver = new FulfilmentPluginResolver(PluginActivationTestSeeds.Activator(factory, db), registry);
+
+        var plugins = await resolver.ResolveAllAsync(CancellationToken.None);
+
+        plugins.Select(plugin => plugin.PluginId).Should().Equal(declaring);
+    }
+
+    /// <summary>Naming the plugins builds none of them, so one whose constructor throws cannot fail the caller.</summary>
+    /// <returns>A task that completes when the test has run.</returns>
+    [Fact]
+    public async Task ResolveIdsAsync_NamesAPluginWithoutBuildingIt()
+    {
+        using var scope = factory.Services.CreateScope();
+        var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+        var broken = PluginActivationTestSeeds.NewId("a-broken");
+        var disabled = PluginActivationTestSeeds.NewId("b-off");
+        var registry = PluginActivationTestSeeds.Registry(
+            PluginActivationTestSeeds.Plugin(broken, PluginType.Fulfilment, typeof(ThrowingConstructorFulfilmentPlugin)),
+            PluginActivationTestSeeds.Plugin(disabled, PluginType.Fulfilment, typeof(ThrowingConstructorFulfilmentPlugin)));
+        await PluginActivationTestSeeds.EnableAsync(db, broken);
+        var resolver = new FulfilmentPluginResolver(PluginActivationTestSeeds.Activator(factory, db), registry);
+
+        var ids = await resolver.ResolveIdsAsync(CancellationToken.None);
+
+        ids.Should().Equal(broken);
     }
 
     /// <summary>With no fulfilment plugin loaded the list is empty, never null.</summary>

@@ -15,6 +15,7 @@
     "billingCycles": "Ciclos de facturación",
     "includedFeatures": "Características incluidas",
     "cycles": {
+      "oneTime": "Pago único",
       "monthly": "Mensual",
       "quarterly": "Trimestral",
       "semiannually": "6 meses",

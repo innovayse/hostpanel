@@ -459,7 +459,8 @@ public sealed class AppDbContext : IdentityDbContext<AppUser>, IHostpanelDbConte
     /// order line first, or another call opened a plan change request for the same service first, or another save recorded
     /// the contact of the same domain and role first, or another client
     /// group has the same name (the unique name index was violated), or a client and its group were saved against each
-    /// other (the foreign key from the client to its group was violated).
+    /// other (the foreign key from the client to its group was violated), or another call created a plugin's product
+    /// group first.
     /// </exception>
     public override async Task<int> SaveChangesAsync(bool acceptAllChangesOnSuccess, CancellationToken cancellationToken = default)
     {
@@ -663,6 +664,17 @@ public sealed class AppDbContext : IdentityDbContext<AppUser>, IHostpanelDbConte
             // before: the same lost race as a concurrent save. The delete handler answers it as CLIENT_GROUP_IN_USE.
             throw new ConcurrencyConflictException(
                 "A client and its client group were saved against each other concurrently.", ex);
+        }
+        catch (DbUpdateException ex) when (ex.InnerException is PostgresException
+        {
+            SqlState: PostgresErrorCodes.UniqueViolation,
+            ConstraintName: ProductGroupConfiguration.OwnerIndex,
+        })
+        {
+            // Two first saves of a plugin's offers created its group at once: the same lost race as a
+            // concurrent save. The plugin sales service answers it by reading the group the other call wrote.
+            throw new ConcurrencyConflictException(
+                "Another call created the plugin's product group first.", ex);
         }
     }
 

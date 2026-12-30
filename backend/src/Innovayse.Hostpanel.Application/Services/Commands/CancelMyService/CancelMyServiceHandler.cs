@@ -1,6 +1,8 @@
+using Innovayse.Hostpanel.Application.Common.Errors;
 using Innovayse.Hostpanel.Application.Common.Interfaces;
 using Innovayse.Hostpanel.Application.Services.Commands.CancelService;
 using Innovayse.Hostpanel.Shared.Models;
+using Microsoft.EntityFrameworkCore;
 using Wolverine;
 
 namespace Innovayse.Hostpanel.Application.Services.Commands.CancelMyService;
@@ -28,13 +30,18 @@ public sealed class CancelMyServiceHandler
     /// <summary>Wolverine bus, used to reach the shared use case once ownership is settled.</summary>
     private readonly IMessageBus _bus;
 
+    /// <summary>Says whether the service is a purchase made once, which has nothing to manage.</summary>
+    private readonly IHostpanelDbContext _context;
+
     /// <summary>Initializes the handler.</summary>
     /// <param name="ownership">The rule that says a client may only touch their own services.</param>
     /// <param name="bus">Wolverine bus, used to reach the shared use case once ownership is settled.</param>
-    public CancelMyServiceHandler(IServiceOwnership ownership, IMessageBus bus)
+    /// <param name="context">Says whether the service is a purchase made once.</param>
+    public CancelMyServiceHandler(IServiceOwnership ownership, IMessageBus bus, IHostpanelDbContext context)
     {
         _ownership = ownership;
         _bus = bus;
+        _context = context;
     }
 
     /// <summary>
@@ -45,7 +52,8 @@ public sealed class CancelMyServiceHandler
     /// <returns>
     /// Success, or <c>SERVICE_NOT_FOUND</c> when the service is not the caller's, when no such
     /// service exists, or when the caller has no client record, or
-    /// <c>CANCELLATION_ALREADY_PENDING</c> when an open request already exists for the service.
+    /// <c>CANCELLATION_ALREADY_PENDING</c> when an open request already exists for the service, or
+    /// <c>SERVICE_ONE_TIME_NOTHING_TO_MANAGE</c> for a purchase made once.
     /// </returns>
     /// <exception cref="UnauthorizedAccessException">Thrown when the request carries no subject.</exception>
     public async Task<Result> HandleAsync(CancelMyServiceCommand cmd, CancellationToken ct)
@@ -54,6 +62,12 @@ public sealed class CancelMyServiceHandler
         if (ownershipOutcome.IsFailure)
         {
             return ownershipOutcome;
+        }
+
+        // Read after ownership, so a stranger learns nothing about the service.
+        if (await _context.ClientServices.AsNoTracking().AnyAsync(s => s.Id == cmd.ServiceId && s.IsOneTime, ct))
+        {
+            return Result.FailureCode(HostpanelErrorCodes.SERVICE_ONE_TIME_NOTHING_TO_MANAGE);
         }
 
         return await _bus.InvokeAsync<Result>(new CancelServiceCommand(cmd.ServiceId, cmd.Type, cmd.Reason), ct);

@@ -62,3 +62,13 @@ describe('canSignInToControlPanel', () => {
     expect(canSignInToControlPanel({ status: ServiceStatus.Active, server: SERVER }, false)).toBe(false)
   })
 })
+
+describe("a plugin's offer", () => {
+  it('has no hosting account, webmail or control-panel sign-in', () => {
+    const offer = { status: ServiceStatus.Active, server: { ...SERVER, webmailAddress: 'https://srv.test/webmail/' }, isPluginOffer: true }
+
+    expect(hasLiveHostingAccount(offer)).toBe(false)
+    expect(webmailUrl(offer)).toBeUndefined()
+    expect(canSignInToControlPanel(offer, true)).toBe(false)
+  })
+})

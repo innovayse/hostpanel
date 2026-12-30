@@ -39,6 +39,7 @@ namespace Innovayse.Hostpanel.Application.Products.Common;
 /// </param>
 /// <param name="LicenceProductId">The vendor product a <c>Licence</c> product sells through its licence provider plugin, or null for any other type.</param>
 /// <param name="CertificateServerId">The certificate authority account an <c>Ssl</c> product orders on, or null when none is chosen.</param>
+/// <param name="IsOneTime">Whether the product is bought once and never renewed; its price is the monthly one.</param>
 public sealed record ProductDto(
     int Id,
     int GroupId,
@@ -69,4 +70,5 @@ public sealed record ProductDto(
     bool ClientMayReinstall = false,
     bool AllowClientForcePowerOff = false,
     bool ProvisionAsReseller = false,
-    int? CertificateServerId = null);
+    int? CertificateServerId = null,
+    bool IsOneTime = false);

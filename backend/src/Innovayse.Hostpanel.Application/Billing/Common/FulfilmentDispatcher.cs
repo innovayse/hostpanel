@@ -29,6 +29,11 @@ namespace Innovayse.Hostpanel.Application.Billing.Common;
 /// A record whose plugin is not enabled is left alone, with no attempt spent, until the plugin is.
 /// </para>
 /// <para>
+/// An invoice refunded in full before a plugin heard it was paid is never told to that plugin: the payment record and the
+/// refund records are closed without a call, so nothing is delivered for money already returned. Once the payment was
+/// attempted, or the refund is partial, the usual order holds.
+/// </para>
+/// <para>
 /// Every context carries the client reference of the plugin it is delivered to (<see cref="IPluginReferences"/>),
 /// so two plugins told about one invoice see two different references for its client.
 /// </para>
@@ -158,7 +163,9 @@ public sealed class FulfilmentDispatcher
             .Where(r => !unfinished.Any(e => e.InvoiceId == r.InvoiceId
                 && e.PluginId == r.PluginId
                 && ((e.Kind == FulfilmentKind.Paid && r.Kind != FulfilmentKind.Paid)
-                    || (e.Kind == FulfilmentKind.Refunded && r.Kind == FulfilmentKind.Lapsed))))
+                    || (e.Kind == FulfilmentKind.Refunded && r.Kind == FulfilmentKind.Lapsed)
+                    // One refund of an invoice is delivered at a time; an attempt whose lease ran out holds nothing back.
+                    || (e.Id != r.Id && e.Kind == r.Kind && e.Status == FulfilmentStatus.Processing && e.NextAttemptAt > now))))
             .OrderBy(r => r.NextAttemptAt)
             .ThenBy(r => r.Id)
             .FirstOrDefaultAsync(ct);
@@ -175,6 +182,11 @@ public sealed class FulfilmentDispatcher
     /// <returns><see langword="true"/> when the plugin accepted the delivery.</returns>
     private async Task<bool> DeliverAsync(FulfilmentRecord record, IFulfilmentPlugin plugin, DateTimeOffset now, CancellationToken ct)
     {
+        if (await IsRefundedBeforeDeliveryAsync(record, ct))
+        {
+            return await CloseUndeliveredAsync(record, now, ct);
+        }
+
         if (!await ClaimAsync(record, now, ct))
         {
             return false;
@@ -198,6 +210,50 @@ public sealed class FulfilmentDispatcher
         }
 
         return await SaveOutcomeAsync(record, ct);
+    }
+
+    /// <summary>Tells whether a record reports a payment the plugin never heard of and that was since refunded in full.</summary>
+    /// <param name="record">The due record.</param>
+    /// <param name="ct">Cancellation token.</param>
+    /// <returns><see langword="true"/> when there is nothing left to deliver.</returns>
+    private async Task<bool> IsRefundedBeforeDeliveryAsync(FulfilmentRecord record, CancellationToken ct) =>
+        record.Kind == FulfilmentKind.Paid
+        && record.NeverDelivered
+        && await _context.Invoices.AsNoTracking()
+            .AnyAsync(i => i.Id == record.InvoiceId && i.Status == InvoiceStatus.Refunded, ct);
+
+    /// <summary>Closes the payment record and the refund records of its plugin in one save, calling nobody.</summary>
+    /// <param name="paid">The payment record that was never delivered.</param>
+    /// <param name="now">The moment the record was found due (UTC).</param>
+    /// <param name="ct">Cancellation token.</param>
+    /// <returns><see langword="true"/> when they were closed; <see langword="false"/> when another dispatcher got there first.</returns>
+    private async Task<bool> CloseUndeliveredAsync(FulfilmentRecord paid, DateTimeOffset now, CancellationToken ct)
+    {
+        var refunds = await _context.FulfilmentRecords
+            .Where(r => r.InvoiceId == paid.InvoiceId && r.PluginId == paid.PluginId
+                && r.Kind == FulfilmentKind.Refunded && r.Status == FulfilmentStatus.Pending)
+            .ToListAsync(ct);
+        foreach (var record in refunds.Prepend(paid))
+        {
+            record.CloseUndelivered(now);
+        }
+
+        try
+        {
+            await _context.SaveChangesAsync(ct);
+        }
+        catch (ConcurrencyConflictException)
+        {
+            _context.DetachAll();
+            _logger.LogInformation("Fulfilment record {RecordId} was taken by another dispatcher.", paid.Id);
+            return false;
+        }
+
+        _logger.LogInformation(
+            "Invoice {InvoiceId} was refunded in full before plugin {PluginId} heard of it; nothing is delivered.",
+            paid.InvoiceId,
+            paid.PluginId);
+        return true;
     }
 
     /// <summary>

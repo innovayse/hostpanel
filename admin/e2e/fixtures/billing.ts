@@ -24,6 +24,7 @@ export const createdInvoice: InvoiceDetail = {
   amountDue: 240,
   refundableAmount: 0,
   creditableAmount: 0,
+  hasOfferLines: false,
   isCreditTopUp: false,
   reverseCharge: false,
   clientVatNumber: null,

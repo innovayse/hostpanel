@@ -1,7 +1,9 @@
+using Innovayse.Hostpanel.Application.Billing.Common;
 using Innovayse.Hostpanel.Application.Common.Interfaces;
 using Innovayse.Hostpanel.Domain.Billing;
 using Innovayse.Hostpanel.Domain.Billing.Enums;
 using Innovayse.Hostpanel.Domain.Clients;
+using Innovayse.Hostpanel.Domain.Products;
 using Innovayse.Hostpanel.Domain.Products.Enums;
 using Innovayse.Hostpanel.Infrastructure.Persistence;
 using Innovayse.Hostpanel.Shared.Infrastructure;
@@ -41,10 +43,13 @@ public sealed class FulfilmentRecordInterceptorTests(IntegrationTestFactory fact
             [(first, FulfilmentKind.Paid), (second, FulfilmentKind.Paid)]);
     }
 
-    /// <summary>A refund and a lapse write their own kinds, and a second part refund does not write another.</summary>
+    /// <summary>A refund and a lapse write their own kinds, and every further refund is written again.</summary>
+    /// <param name="second">The second refund: another part, or all that is left.</param>
     /// <returns>A task.</returns>
-    [Fact]
-    public async Task RefundingAndLapsing_WriteTheirOwnKindOnce()
+    [Theory]
+    [InlineData(1)]
+    [InlineData(19)]
+    public async Task RefundingAndLapsing_WriteEveryRefund(int second)
     {
         var plugin = $"stub-{Guid.NewGuid():N}";
         using var host = HostWith(plugin);
@@ -55,11 +60,12 @@ public sealed class FulfilmentRecordInterceptorTests(IntegrationTestFactory fact
         await MutateAsync(host, invoiceId, i => i.Settle("manual", Reference, now, TransactionSource.Manual));
 
         await MutateAsync(host, invoiceId, i => i.AddRefund(now, "manual", "r-1", 1m, 0m, null, false, TransactionSource.Manual));
-        await MutateAsync(host, invoiceId, i => i.AddRefund(now, "manual", "r-2", 1m, 0m, null, false, TransactionSource.Manual));
+        await MutateAsync(host, invoiceId, i => i.AddRefund(now, "manual", "r-2", second, 0m, null, false, TransactionSource.Manual));
 
         var records = await RecordsAsync(host, invoiceId);
         records.Select(r => r.Kind).Should().BeEquivalentTo(
-            [FulfilmentKind.Lapsed, FulfilmentKind.Paid, FulfilmentKind.Refunded]);
+            [FulfilmentKind.Lapsed, FulfilmentKind.Paid, FulfilmentKind.Refunded, FulfilmentKind.Refunded]);
+        records.Where(r => r.Kind == FulfilmentKind.Refunded).Select(r => r.Sequence).Should().BeEquivalentTo([0, 1]);
     }
 
     /// <summary>A payment whose save fails commits no record: the records live and die with the payment.</summary>
@@ -148,6 +154,57 @@ public sealed class FulfilmentRecordInterceptorTests(IntegrationTestFactory fact
         (await RecordsAsync(host, invoiceId)).Should().BeEmpty();
     }
 
+    /// <summary>
+    /// The owner of an offer is owed its record while it cannot be told: the record waits without using up attempts,
+    /// and is delivered once the plugin is back.
+    /// </summary>
+    /// <returns>A task.</returns>
+    [Fact]
+    public async Task OwnerThatDoesNotResolve_IsStillOwedAndDeliveredWhenItReturns()
+    {
+        var owner = $"off-{Guid.NewGuid():N}";
+        using var away = HostWith();
+        var productId = await SeedOfferAsync(away, owner);
+        var invoiceId = await SeedUnpaidAsync(away, digital: true, productId);
+
+        await MutateAsync(away, invoiceId, i => i.Settle("manual", Reference, TestMoments.Seeded, TransactionSource.Manual));
+        using (var scope = away.Services.CreateScope())
+        {
+            await scope.ServiceProvider.GetRequiredService<FulfilmentDispatcher>().RunAsync(CancellationToken.None);
+        }
+
+        var waiting = (await RecordsAsync(away, invoiceId)).Should().ContainSingle().Subject;
+        waiting.PluginId.Should().Be(owner);
+        waiting.Status.Should().Be(FulfilmentStatus.Pending);
+        waiting.Attempts.Should().Be(0);
+
+        using var back = HostWith(owner);
+        using (var scope = back.Services.CreateScope())
+        {
+            await scope.ServiceProvider.GetRequiredService<FulfilmentDispatcher>().RunAsync(CancellationToken.None);
+        }
+
+        (await RecordsAsync(back, invoiceId)).Should().ContainSingle().Which.Status.Should().Be(FulfilmentStatus.Done);
+    }
+
+    /// <summary>Saves a product sold as a plugin's offer.</summary>
+    /// <param name="host">The host to save through.</param>
+    /// <param name="pluginId">The plugin that owns the offer.</param>
+    /// <returns>The product id.</returns>
+    private static async Task<int> SeedOfferAsync(WebApplicationFactory<Program> host, string pluginId)
+    {
+        using var scope = host.Services.CreateScope();
+        var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+        var group = ProductGroup.Create($"offers-{Guid.NewGuid():N}", null);
+        db.ProductGroups.Add(group);
+        await db.SaveChangesAsync(CancellationToken.None);
+        var product = Product.Create(group.Id, "Pack", null, null, null, null, ProductType.Digital, 10m, 0m, TestMoments.Seeded);
+        product.OfferAsPluginSale(pluginId, "pack");
+        db.Products.Add(product);
+        await db.SaveChangesAsync(CancellationToken.None);
+        return product.Id;
+    }
+
     /// <summary>Builds a host whose enabled fulfilment plugins are exactly the given ids.</summary>
     /// <param name="pluginIds">The plugin ids to enable; none leaves the plugins directory empty.</param>
     /// <returns>The host; the caller disposes it.</returns>
@@ -169,8 +226,9 @@ public sealed class FulfilmentRecordInterceptorTests(IntegrationTestFactory fact
     /// <summary>Saves a client and an unpaid invoice with one line.</summary>
     /// <param name="host">The host to save through.</param>
     /// <param name="digital">Whether the line charges for a digital product.</param>
+    /// <param name="productId">The product the line charges for.</param>
     /// <returns>The invoice id.</returns>
-    private static async Task<int> SeedUnpaidAsync(WebApplicationFactory<Program> host, bool digital)
+    private static async Task<int> SeedUnpaidAsync(WebApplicationFactory<Program> host, bool digital, int productId = 42)
     {
         using var scope = host.Services.CreateScope();
         var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
@@ -181,7 +239,7 @@ public sealed class FulfilmentRecordInterceptorTests(IntegrationTestFactory fact
 
         var now = TestMoments.Seeded;
         var invoice = Invoice.Create(client.Id, now.AddDays(1), "EUR", now);
-        invoice.AddItem("Licence", 10m, 2, null, new ProductSnapshot(42, BillingCycle.Annual, digital, "licence", null));
+        invoice.AddItem("Licence", 10m, 2, null, new ProductSnapshot(productId, BillingCycle.Annual, digital, "licence", null));
         db.Invoices.Add(invoice);
         await db.SaveChangesAsync(CancellationToken.None);
         return invoice.Id;

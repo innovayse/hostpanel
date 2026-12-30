@@ -88,7 +88,8 @@ public sealed class GetServicesHandler
 
         if (qry.BillingCycle is { } billingCycle)
         {
-            servicesQuery = servicesQuery.Where(s => s.BillingCycle == billingCycle);
+            // A service bought once has no cycle, whatever the row stores.
+            servicesQuery = servicesQuery.Where(s => !s.IsOneTime && s.BillingCycle == billingCycle);
         }
 
         if (qry.TrialStatus is { } trialStatus)
@@ -154,14 +155,15 @@ public sealed class GetServicesHandler
                     clients[svc.ClientId].FullName,
                     products[svc.ProductId].Name,
                     domainMap.GetValueOrDefault(svc.Id) ?? svc.Domain,
-                    price,
+                    svc.IsOneTime ? svc.FirstPaymentAmount : price,
                     currency.Code,
                     svc.BillingCycle,
                     svc.Status,
                     svc.NextRenewalAt,
                     svc.TrialStatus,
                     svc.TrialEndsAt,
-                    svc.TrialDaysLeft(now));
+                    svc.TrialDaysLeft(now),
+                    svc.IsOneTime);
             })
             .ToList();
 

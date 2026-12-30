@@ -29,6 +29,9 @@ public sealed class ListCatalogProductsHandler
     /// <summary>The bus the Orders module's count of taken places is asked on.</summary>
     private readonly IMessageBus _bus;
 
+    /// <summary>Says whether the plugin behind an offer can stand behind a sale of it.</summary>
+    private readonly IPluginOfferGate _offers;
+
     /// <summary>
     ///     Initializes the handler.
     /// </summary>
@@ -36,16 +39,19 @@ public sealed class ListCatalogProductsHandler
     /// <param name="payerCurrency">The currency the caller is billed in; a guest gets the base.</param>
     /// <param name="caller">The current request's caller, to tell a guest from a signed-in client.</param>
     /// <param name="bus">The bus the Orders module's count of taken places is asked on.</param>
+    /// <param name="offers">Says whether the plugin behind an offer can stand behind a sale of it.</param>
     public ListCatalogProductsHandler(
         IHostpanelDbContext context,
         IPayerCurrencyResolver payerCurrency,
         ICurrentUserService caller,
-        IMessageBus bus)
+        IMessageBus bus,
+        IPluginOfferGate offers)
     {
         _context = context;
         _payerCurrency = payerCurrency;
         _caller = caller;
         _bus = bus;
+        _offers = offers;
     }
 
     /// <summary>
@@ -91,6 +97,10 @@ public sealed class ListCatalogProductsHandler
         var products = await query.OrderBy(p => p.SortOrder).ThenBy(p => p.Name).ToListAsync(ct);
 
         products = products.Where(p => p.SellsIn(currency)).ToList();
+
+        // An offer whose plugin cannot be told about a sale now is not on sale.
+        var unavailable = await _offers.UnavailableOwnersAsync(products.Select(p => p.OwnerPluginId), ct);
+        products = products.Where(p => p.OwnerPluginId is not { } owner || !unavailable.Contains(owner)).ToList();
 
         // A product whose cap on live services is reached is sold out: the storefront stops offering it, and
         // the order flow would refuse it anyway.

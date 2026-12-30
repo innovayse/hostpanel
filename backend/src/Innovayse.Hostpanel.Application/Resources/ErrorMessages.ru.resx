@@ -1228,7 +1228,7 @@
     <value>Платёж был списан в другой валюте, и этот возврат нельзя однозначно пересчитать в неё. Ничего не возвращено; оформите возврат вручную.</value>
   </data>
   <data name="REFUND_ADVICE_UNAVAILABLE" xml:space="preserve">
-    <value>Плагин выполнения не смог сообщить, какую сумму по этому счёту можно вернуть, поэтому возврат не выполнен. Повторите позже.</value>
+    <value>Плагин выполнения не смог сообщить, какую сумму по этому счёту можно вернуть, поэтому возврат не выполнен. Если плагин, продавший позицию этого счёта, выключен или не настроен, сначала включите его и повторите.</value>
   </data>
   <data name="REFUND_BLOCKED_BY_PLUGIN" xml:space="preserve">
     <value>Плагин выполнения сейчас не разрешает возврат по этому счёту. Ничего не возвращено.</value>
@@ -2031,5 +2031,38 @@
   </data>
   <data name="EXTERNAL_LOGIN_LAST_METHOD_CONFLICT" xml:space="preserve">
     <value>Это ваш единственный способ входа. Сначала задайте пароль или привяжите другой способ входа.</value>
+  </data>
+  <data name="PRODUCT_SKU_OWNED_BY_PLUGIN" xml:space="preserve">
+    <value>Этот продукт продаётся плагином, который находит оплаченные строки по SKU, поэтому SKU изменить нельзя.</value>
+  </data>
+  <data name="PRODUCT_OFFER_UNAVAILABLE" xml:space="preserve">
+    <value>Этот продукт сейчас нельзя купить. Попробуйте позже или обратитесь в поддержку.</value>
+  </data>
+  <data name="PRODUCT_OFFER_REMOVED" xml:space="preserve">
+    <value>Плагин, который продаёт этот продукт, снял его с продажи. Вернуть его может только сам плагин.</value>
+  </data>
+  <data name="PRODUCT_ONE_TIME_CHECKOUT_ONLY" xml:space="preserve">
+    <value>Этот продукт покупается через оформление заказа.</value>
+  </data>
+  <data name="PRODUCT_ONE_TIME_INVALID" xml:space="preserve">
+    <value>Разовый продукт должен быть цифровым и без пробного периода.</value>
+  </data>
+  <data name="SERVICE_ONE_TIME_NEVER_RENEWS" xml:space="preserve">
+    <value>Разовая покупка не продлевается, поэтому ей нельзя задать регулярную сумму, дату продления или продукт с регулярной оплатой.</value>
+  </data>
+  <data name="SERVICE_ONE_TIME_NOTHING_TO_MANAGE" xml:space="preserve">
+    <value>Это разовая покупка, за ней нет работающей услуги: отменять или настраивать нечего.</value>
+  </data>
+  <data name="CREDIT_NOTE_OFFER_REFUND_ONLY" xml:space="preserve">
+    <value>Этот счёт включает позицию, которую продаёт плагин, поэтому его нельзя зачислить на баланс клиента. Оформите возврат на вкладке «Возврат»: тогда плагин будет уведомлён и отзовёт выданное.</value>
+  </data>
+  <data name="FULFILMENT_PLUGIN_UNAVAILABLE" xml:space="preserve">
+    <value>Ожидает плагин: он выключен, не настроен или не установлен. Доставка выполнится, когда плагин станет доступен.</value>
+  </data>
+  <data name="REFUND_CAPPED_BY_PLUGIN" xml:space="preserve">
+    <value>Плагин {0} ограничил возврат суммой {1}.</value>
+  </data>
+  <data name="REFUND_ABOVE_PLUGIN_LIMIT" xml:space="preserve">
+    <value>Плагин, продавший позицию этого счёта, разрешает вернуть меньше, потому что часть уже использована. Уменьшите сумму кредит-ноты или оформите возврат на вкладке возврата: там вернётся разрешённая сумма.</value>
   </data>
 </root>

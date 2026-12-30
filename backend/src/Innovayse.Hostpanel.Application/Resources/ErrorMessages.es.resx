@@ -1197,7 +1197,7 @@
     <value>El pago se cobró en otra moneda y este reembolso no se puede convertir a ella de forma inequívoca. No se reembolsó nada; reembólselo manualmente.</value>
   </data>
   <data name="REFUND_ADVICE_UNAVAILABLE" xml:space="preserve">
-    <value>Un complemento de cumplimiento no pudo indicar qué parte de esta factura se puede reembolsar, por lo que no se reembolsó nada. Inténtelo de nuevo más tarde.</value>
+    <value>Un complemento de cumplimiento no pudo indicar qué parte de esta factura se puede reembolsar, por lo que no se reembolsó nada. Si el complemento que vendió un artículo de la factura está desactivado o sin configurar, actívelo primero y vuelva a intentarlo.</value>
   </data>
   <data name="REFUND_BLOCKED_BY_PLUGIN" xml:space="preserve">
     <value>Un complemento de cumplimiento no permite ningún reembolso de esta factura en este momento. No se reembolsó nada.</value>
@@ -2030,5 +2030,38 @@
   </data>
   <data name="EXTERNAL_LOGIN_LAST_METHOD_CONFLICT" xml:space="preserve">
     <value>Es su única forma de iniciar sesión. Establezca primero una contraseña o vincule otro inicio de sesión.</value>
+  </data>
+  <data name="PRODUCT_SKU_OWNED_BY_PLUGIN" xml:space="preserve">
+    <value>Un plugin vende este producto y encuentra sus líneas pagadas por el SKU, así que el SKU no se puede cambiar.</value>
+  </data>
+  <data name="PRODUCT_OFFER_UNAVAILABLE" xml:space="preserve">
+    <value>Este producto no se puede comprar ahora. Inténtelo más tarde o contacte con soporte.</value>
+  </data>
+  <data name="PRODUCT_OFFER_REMOVED" xml:space="preserve">
+    <value>El plugin que vende este producto lo ha retirado. Solo el plugin puede volver a ofrecerlo.</value>
+  </data>
+  <data name="PRODUCT_ONE_TIME_CHECKOUT_ONLY" xml:space="preserve">
+    <value>Este producto se compra a través del proceso de pedido.</value>
+  </data>
+  <data name="PRODUCT_ONE_TIME_INVALID" xml:space="preserve">
+    <value>Un producto de pago único debe ser un producto digital sin prueba gratuita.</value>
+  </data>
+  <data name="SERVICE_ONE_TIME_NEVER_RENEWS" xml:space="preserve">
+    <value>Una compra única nunca se renueva, por lo que no admite un importe recurrente, una fecha de renovación ni un producto recurrente.</value>
+  </data>
+  <data name="SERVICE_ONE_TIME_NOTHING_TO_MANAGE" xml:space="preserve">
+    <value>Es una compra única sin nada en funcionamiento, así que no hay nada que cancelar ni gestionar.</value>
+  </data>
+  <data name="CREDIT_NOTE_OFFER_REFUND_ONLY" xml:space="preserve">
+    <value>Esta factura cobra un artículo que vende un complemento, por lo que no se puede abonar al saldo de la cuenta. Haga un reembolso desde la pestaña Reembolso; así se informa al complemento y este retira lo que entregó.</value>
+  </data>
+  <data name="FULFILMENT_PLUGIN_UNAVAILABLE" xml:space="preserve">
+    <value>Esperando al complemento: está desactivado, sin configurar o no instalado. La entrega se ejecuta cuando el complemento esté disponible.</value>
+  </data>
+  <data name="REFUND_CAPPED_BY_PLUGIN" xml:space="preserve">
+    <value>El complemento {0} limitó el reembolso a {1}.</value>
+  </data>
+  <data name="REFUND_ABOVE_PLUGIN_LIMIT" xml:space="preserve">
+    <value>El complemento que vendió un artículo de esta factura permite un reembolso menor, porque una parte ya se usó. Emita la nota de crédito por menos o use la pestaña de reembolso, que devuelve lo permitido.</value>
   </data>
 </root>

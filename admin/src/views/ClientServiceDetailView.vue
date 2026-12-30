@@ -90,7 +90,7 @@ const askTerminateTrial = (): void => {
 
 /** The header actions, each with its icon; on a phone only the primary one stays a button. */
 const headerActions = computed<UiHeaderAction[]>(() => [
-  ...(service.value?.status !== ServiceStatus.Terminated ? [headerAction(UiActionKind.Open, { label: t('shared.open'), title: t('clients.clientServiceDetail.loginToControlPanel'), pluginIcon: panelPluginIcon.value, variant: UiButtonVariant.Secondary, testid: 'client-service-panel', disabled: !service.value?.account.provisioningRef, loading: ssoLoading.value, onSelect: handleLoginToPanel })] : []),
+  ...(service.value?.status !== ServiceStatus.Terminated && !isPluginOffer.value ? [headerAction(UiActionKind.Open, { label: t('shared.open'), title: t('clients.clientServiceDetail.loginToControlPanel'), pluginIcon: panelPluginIcon.value, variant: UiButtonVariant.Secondary, testid: 'client-service-panel', disabled: !service.value?.account.provisioningRef, loading: ssoLoading.value, onSelect: handleLoginToPanel })] : []),
   headerAction(UiActionKind.View, { label: t('shared.view'), title: t('serviceChangeRequests.viewHistory'), variant: UiButtonVariant.Secondary, testid: 'client-service-plan-changes', to: servicePlanChangesPath(serviceId.value) }),
   ...(canConvertTrial.value ? [headerAction(UiActionKind.Confirm, { label: t('clients.clientServiceDetail.convertTrial'), variant: UiButtonVariant.Secondary, testid: 'client-service-convert-trial', loading: commandLoading.value, onSelect: openConvertTrial })] : []),
   ...(canTerminateTrial.value ? [headerAction(UiActionKind.Delete, { label: t('clients.clientServiceDetail.terminateTrial'), variant: UiButtonVariant.Danger, testid: 'client-service-terminate-trial', loading: commandLoading.value, onSelect: askTerminateTrial })] : []),
@@ -344,8 +344,11 @@ const isCertificate = computed<boolean>(() => settingsStore.products.find((p) =>
 /** Whether the service is a virtual server: its product is of the Vps type, so the power commands of the platform apply. */
 const isVirtualServer = computed<boolean>(() => settingsStore.products.find((p) => p.id === service.value?.productId)?.type === ProductType.Vps)
 
-/** Whether the service has no hosting account to command: a licence and a certificate are kept at a vendor instead. */
-const hasNoAccount = computed<boolean>(() => isLicence.value || isCertificate.value)
+/** Whether the service is one of a plugin's offers, which is no hosting: it has no server, account or panel. */
+const isPluginOffer = computed<boolean>(() => service.value?.isPluginOffer === true)
+
+/** Whether the service has no hosting account to command: a licence and a certificate are kept at a vendor instead, and a plugin's offer is no hosting. */
+const hasNoAccount = computed<boolean>(() => isLicence.value || isCertificate.value || isPluginOffer.value)
 
 /** Billing cycle options for the UiSelect dropdown. */
 const billingCycleOptions = BILLING_CYCLE_OPTIONS
@@ -359,9 +362,12 @@ const serverOptions = computed(() => [
   })),
 ])
 
-/** Product options for UiSelect dropdown. */
+/** Whether the service was bought once: it has no cycle, no recurring amount and nothing to renew or to end with a cycle. */
+const isOneTime = computed<boolean>(() => service.value?.billing.isOneTime === true)
+
+/** Product options for UiSelect dropdown: a service stays what it was bought as, a single purchase or a subscription. */
 const productOptions = computed(() =>
-  productList.value.map(p => ({ value: p.id, label: p.name })),
+  productList.value.filter(p => p.isOneTime === isOneTime.value).map(p => ({ value: p.id, label: p.name })),
 )
 
 /**
@@ -997,80 +1003,82 @@ onMounted(() => {
                     <ServiceLocationName :product-id="service.productId" :location-id="service.locationId" />
                   </UiText>
                 </UiStack>
-                <UiField :label="t('clients.clientServiceDetail.server')">
-                  <UiSelect
-                    data-testid="client-service-server"
-                    :model-value="serverId ?? 0"
-                    :options="serverOptions"
-                    :placeholder="t('clients.clientServiceDetail.server')"
-                    searchable
-                    @update:model-value="setServer"
-                  />
-                </UiField>
-                <UiField :label="t('shared.domain')">
-                  <template #default="{ id }">
-                    <UiInput
-                      :id="id"
-                      v-model="domain"
-                      :type="UiInputType.Text"
-                      :placeholder="t('shared.examples.domain')"
-                      data-testid="client-service-domain"
+                <template v-if="!isPluginOffer">
+                  <UiField :label="t('clients.clientServiceDetail.server')">
+                    <UiSelect
+                      data-testid="client-service-server"
+                      :model-value="serverId ?? 0"
+                      :options="serverOptions"
+                      :placeholder="t('clients.clientServiceDetail.server')"
+                      searchable
+                      @update:model-value="setServer"
                     />
-                  </template>
-                </UiField>
-                <UiField :label="t('clients.clientServiceDetail.provisioningRef')">
-                  <template #default="{ id }">
-                    <UiInput
-                      :id="id"
-                      v-model="provisioningRef"
-                      :type="UiInputType.Text"
-                      :placeholder="t('shared.examples.hostingAccount')"
-                      data-testid="client-service-provisioning-ref"
-                    />
-                  </template>
-                </UiField>
-                <UiField :label="t('clients.clientServiceDetail.dedicatedIp')">
-                  <template #default="{ id }">
-                    <UiInput
-                      :id="id"
-                      v-model="dedicatedIp"
-                      :type="UiInputType.Text"
-                      :placeholder="t('shared.examples.ipAddress')"
-                      data-testid="client-service-dedicated-ip"
-                    />
-                  </template>
-                </UiField>
-                <UiField :label="t('shared.username')">
-                  <template #default="{ id }">
-                    <UiInput
-                      :id="id"
-                      v-model="username"
-                      :type="UiInputType.Text"
-                      :placeholder="t('shared.examples.hostingUser')"
-                      data-testid="client-service-username"
-                    />
-                  </template>
-                </UiField>
-                <UiField v-if="!sshKeyOnly" :label="t('shared.password')">
-                  <template #default="{ id }">
-                    <UiInput
-                      :id="id"
-                      v-model="password"
-                      :type="UiInputType.Password"
-                      placeholder="********"
-                      data-testid="client-service-password"
-                    />
-                  </template>
-                </UiField>
-                <UiField v-else :label="t('clients.clientServiceDetail.sshKeyOnly.title')">
-                  <template #default>
-                    <UiText :tone="UiTextTone.Muted" data-testid="client-service-ssh-key-only">
-                      {{ t('clients.clientServiceDetail.sshKeyOnly.notice') }}
-                    </UiText>
-                  </template>
-                </UiField>
+                  </UiField>
+                  <UiField :label="t('shared.domain')">
+                    <template #default="{ id }">
+                      <UiInput
+                        :id="id"
+                        v-model="domain"
+                        :type="UiInputType.Text"
+                        :placeholder="t('shared.examples.domain')"
+                        data-testid="client-service-domain"
+                      />
+                    </template>
+                  </UiField>
+                  <UiField :label="t('clients.clientServiceDetail.provisioningRef')">
+                    <template #default="{ id }">
+                      <UiInput
+                        :id="id"
+                        v-model="provisioningRef"
+                        :type="UiInputType.Text"
+                        :placeholder="t('shared.examples.hostingAccount')"
+                        data-testid="client-service-provisioning-ref"
+                      />
+                    </template>
+                  </UiField>
+                  <UiField :label="t('clients.clientServiceDetail.dedicatedIp')">
+                    <template #default="{ id }">
+                      <UiInput
+                        :id="id"
+                        v-model="dedicatedIp"
+                        :type="UiInputType.Text"
+                        :placeholder="t('shared.examples.ipAddress')"
+                        data-testid="client-service-dedicated-ip"
+                      />
+                    </template>
+                  </UiField>
+                  <UiField :label="t('shared.username')">
+                    <template #default="{ id }">
+                      <UiInput
+                        :id="id"
+                        v-model="username"
+                        :type="UiInputType.Text"
+                        :placeholder="t('shared.examples.hostingUser')"
+                        data-testid="client-service-username"
+                      />
+                    </template>
+                  </UiField>
+                  <UiField v-if="!sshKeyOnly" :label="t('shared.password')">
+                    <template #default="{ id }">
+                      <UiInput
+                        :id="id"
+                        v-model="password"
+                        :type="UiInputType.Password"
+                        placeholder="********"
+                        data-testid="client-service-password"
+                      />
+                    </template>
+                  </UiField>
+                  <UiField v-else :label="t('clients.clientServiceDetail.sshKeyOnly.title')">
+                    <template #default>
+                      <UiText :tone="UiTextTone.Muted" data-testid="client-service-ssh-key-only">
+                        {{ t('clients.clientServiceDetail.sshKeyOnly.notice') }}
+                      </UiText>
+                    </template>
+                  </UiField>
+                </template>
               </UiGrid>
-              <UiButton :action="UiActionKind.Save"
+              <UiButton v-if="!isPluginOffer" :action="UiActionKind.Save"
                 :type="UiButtonType.Submit"
                 :variant="UiButtonVariant.Primary"
                 :aria-disabled="saving !== null"
@@ -1144,7 +1152,7 @@ onMounted(() => {
 
             <UiStack v-else :direction="UiDirection.Row" wrap :gap="UiGap.Sm">
               <template v-if="service?.status === ServiceStatus.Pending">
-                <UiButton :action="UiActionKind.AddRow"
+                <UiButton v-if="!isPluginOffer" :action="UiActionKind.AddRow"
                   :type="UiButtonType.Button"
                   :variant="UiButtonVariant.Secondary"
                   :loading="commandLoading"
@@ -1305,15 +1313,21 @@ onMounted(() => {
                 <UiField :label="t('clients.clientServiceDetail.firstPaymentAmount')">
                   <UiNumberInput data-testid="client-service-first-payment" v-model="firstPaymentAmount" :step="0.01" :min="0" placeholder="0.00" />
                 </UiField>
-                <UiField :label="t('clients.clientServiceDetail.recurringAmount')">
-                  <UiNumberInput data-testid="client-service-recurring" v-model="recurringAmount" :step="0.01" :min="0" placeholder="0.00" />
-                </UiField>
-                <UiField :label="t('shared.nextDueDate')">
-                  <UiDatePicker v-model="nextDueDate" />
-                </UiField>
-                <UiField :label="t('shared.billingCycle')">
-                  <UiSelect data-testid="client-service-billing-cycle" v-model="billingCycle" :options="billingCycleOptions" :placeholder="t('shared.billingCycle')" />
-                </UiField>
+                <template v-if="!isOneTime">
+                  <UiField :label="t('clients.clientServiceDetail.recurringAmount')">
+                    <UiNumberInput data-testid="client-service-recurring" v-model="recurringAmount" :step="0.01" :min="0" placeholder="0.00" />
+                  </UiField>
+                  <UiField :label="t('shared.nextDueDate')">
+                    <UiDatePicker v-model="nextDueDate" />
+                  </UiField>
+                  <UiField :label="t('shared.billingCycle')">
+                    <UiSelect data-testid="client-service-billing-cycle" v-model="billingCycle" :options="billingCycleOptions" :placeholder="t('shared.billingCycle')" />
+                  </UiField>
+                </template>
+                <UiStack v-else :gap="UiGap.Xs">
+                  <UiLabel :variant="UiLabelVariant.Field">{{ t('shared.billingCycle') }}</UiLabel>
+                  <UiText :tone="UiTextTone.Secondary" data-testid="client-service-one-time">{{ t('shared.oneTime') }}</UiText>
+                </UiStack>
                 <UiField :label="t('shared.paymentMethod')">
                   <template #default="{ id }">
                     <UiInput
@@ -1367,7 +1381,7 @@ onMounted(() => {
               data-testid="client-service-automation-form"
               @submit="saveAutomation"
             >
-              <UiLabel :variant="UiLabelVariant.Inline">
+              <UiLabel v-if="!isOneTime" :variant="UiLabelVariant.Inline">
                 <UiToggle v-model="autoRenew" data-testid="client-service-auto-renew" />
                 {{ t('clients.clientServiceDetail.autoRenew') }}
               </UiLabel>
@@ -1378,7 +1392,7 @@ onMounted(() => {
               <UiField v-if="overrideAutoSuspend" :label="t('clients.clientServiceDetail.suspendUntil')">
                 <UiDatePicker v-model="suspendUntil" />
               </UiField>
-              <UiLabel :variant="UiLabelVariant.Inline">
+              <UiLabel v-if="!isOneTime" :variant="UiLabelVariant.Inline">
                 <UiToggle v-model="autoTerminateEndOfCycle" data-testid="client-service-auto-terminate" />
                 {{ t('clients.clientServiceDetail.autoTerminateEndOfCycle') }}
               </UiLabel>

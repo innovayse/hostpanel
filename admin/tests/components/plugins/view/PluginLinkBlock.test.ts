@@ -3,6 +3,7 @@
  * origin opens in a new tab with the safe `rel`, and any other address renders nothing.
  */
 import { afterEach, describe, expect, it, vi } from 'vitest'
+import { Icon } from '@/lib/icons'
 import { PluginBlockKind } from '@/types/pluginview'
 import { json } from '../../../helpers/fetch'
 import { ext, mountLoadingPluginView, mountPluginView } from '../../../helpers/pluginView'
@@ -28,8 +29,12 @@ describe('PluginLinkBlock', () => {
 
     const [inside, outside] = wrapper.findAll('[data-testid="plugin-link"]')
     expect(inside?.classes()).toContain('cursor-pointer')
-    expect(inside?.find('[data-testid="plugin-link-external"]').exists()).toBe(false)
-    expect(outside?.find('[data-testid="plugin-link-external"]').exists()).toBe(true)
+    // The mark as the DOM serialises it, so it compares with what is drawn.
+    const mark = document.createElementNS('http://www.w3.org/2000/svg', 'svg')
+    mark.innerHTML = Icon.ExternalLink
+    expect(inside?.find('svg').element.innerHTML).not.toBe(mark.innerHTML)
+    expect(outside?.findAll('svg')).toHaveLength(1)
+    expect(outside?.find('svg').element.innerHTML).toBe(mark.innerHTML)
   })
 
   it('opens an allowed https origin in a new tab without the opener', async () => {

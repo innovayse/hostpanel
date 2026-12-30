@@ -219,6 +219,12 @@ public sealed class ClientService : BaseEntity, IAggregateRoot
     /// </summary>
     public bool AutoRenew { get; private set; } = true;
 
+    /// <summary>
+    /// Gets whether the service is one purchase of a product sold once: it has no renewal date and no recurring amount, so
+    /// no billing run ever charges it again.
+    /// </summary>
+    public bool IsOneTime { get; private set; }
+
     /// <summary>Gets why the service is suspended, or <see langword="null"/> when it is not (or the reason predates this column).</summary>
     public SuspensionSource? SuspensionSource { get; private set; }
 
@@ -341,6 +347,7 @@ public sealed class ClientService : BaseEntity, IAggregateRoot
     /// </param>
     /// <param name="locationId">The location the order line resolved for the virtual server, or <see langword="null"/> for the platform's default.</param>
     /// <param name="sshPublicKey">The canonical SSH public key the order line carries for the virtual server, or <see langword="null"/> for none.</param>
+    /// <param name="isOneTime">Whether the product is bought once: what is paid first is all that is ever charged, so the service does not renew.</param>
     /// <returns>A new pending <see cref="ClientService"/>.</returns>
     /// <exception cref="DomainRuleException">
     /// Thrown with <see cref="ProductsErrors.ProductOptionAnswerInvalid"/> when the options' recurring amounts add up to
@@ -350,7 +357,7 @@ public sealed class ClientService : BaseEntity, IAggregateRoot
         int clientId, int productId, BillingCycle billingCycle, string? domain,
         decimal firstPaymentAmount, decimal recurringAmount, string? paymentMethod, int? firstInvoiceId, DateTimeOffset now,
         int? orderItemId = null, ProductTrial? trial = null, IReadOnlyList<ServiceOptionTerms>? options = null,
-        string? locationId = null, string? sshPublicKey = null)
+        string? locationId = null, string? sshPublicKey = null, bool isOneTime = false)
     {
         var terms = options ?? [];
         if (terms.Sum(o => o.RecurringAmount) > recurringAmount
@@ -371,6 +378,14 @@ public sealed class ClientService : BaseEntity, IAggregateRoot
         svc.RecurringAmount = recurringAmount;
         svc.PaymentMethod = paymentMethod;
         svc._options.AddRange(terms.Select(ServiceOption.Create));
+
+        // What was paid is the first payment; nothing is ever charged again.
+        if (isOneTime)
+        {
+            svc.IsOneTime = true;
+            svc.AutoRenew = false;
+            svc.RecurringAmount = 0m;
+        }
 
         if (trial is not null)
         {
@@ -646,6 +661,12 @@ public sealed class ClientService : BaseEntity, IAggregateRoot
         {
             TrialEndsAt = billingAnchor.AddDays(TrialDays);
             NextRenewalAt = TrialEndsAt;
+            return;
+        }
+
+        // A service bought once has no period and so no renewal date.
+        if (IsOneTime)
+        {
             return;
         }
 
@@ -935,6 +956,8 @@ public sealed class ClientService : BaseEntity, IAggregateRoot
     /// <exception cref="DomainRuleException">
     /// Thrown with <see cref="ServicesErrors.ServiceTrialDueDateFixed"/> when the trial is running and the terms name another
     /// next renewal date (another UTC day; see <see cref="MayTakeNextRenewalAt"/>).
+    /// Thrown with <see cref="ServicesErrors.ServiceOneTimeNeverRenews"/> when the service was bought once and the terms carry
+    /// a recurring amount or a renewal date.
     /// </exception>
     public void ChangeBillingTerms(ServiceBillingTerms terms)
     {
@@ -943,6 +966,11 @@ public sealed class ClientService : BaseEntity, IAggregateRoot
         {
             throw new DomainRuleException(
                 ServicesErrors.ServiceTrialDueDateFixed, "The next due date of a service in a running free trial cannot be changed.");
+        }
+
+        if (IsOneTime && (terms.RecurringAmount != 0m || terms.NextRenewalAt is not null))
+        {
+            throw OneTimeNeverRenews();
         }
 
         BillingCycle = terms.BillingCycle;
@@ -974,6 +1002,22 @@ public sealed class ClientService : BaseEntity, IAggregateRoot
     /// <summary>Moves the service to another product of the catalogue.</summary>
     /// <param name="productId">FK to the product the service is now of.</param>
     public void ChangeProduct(int productId) => ProductId = productId;
+
+    /// <summary>Refuses switching automatic billing on for a service bought once.</summary>
+    /// <param name="autoRenew">Whether automatic billing is to be on.</param>
+    /// <exception cref="DomainRuleException">Thrown with <see cref="ServicesErrors.ServiceOneTimeNeverRenews"/>.</exception>
+    private void RefuseRenewalOfOneTime(bool autoRenew)
+    {
+        if (IsOneTime && autoRenew)
+        {
+            throw OneTimeNeverRenews();
+        }
+    }
+
+    /// <summary>The refusal of anything that would make a service bought once renew.</summary>
+    /// <returns>The exception to throw.</returns>
+    private static DomainRuleException OneTimeNeverRenews() =>
+        new(ServicesErrors.ServiceOneTimeNeverRenews, "A service bought once never renews.");
 
     /// <summary>
     /// Moves an active service to another plan and bills it at the new plan's price from the next renewal on.
@@ -1093,7 +1137,14 @@ public sealed class ClientService : BaseEntity, IAggregateRoot
     /// settings (the suspension hold and the end-of-cycle termination).
     /// </summary>
     /// <param name="value">Whether the billing runs look after the service; see <see cref="AutoRenew"/>.</param>
-    public void SetAutoRenew(bool value) => AutoRenew = value;
+    /// <exception cref="DomainRuleException">
+    /// Thrown with <see cref="ServicesErrors.ServiceOneTimeNeverRenews"/> when it is switched on for a service bought once.
+    /// </exception>
+    public void SetAutoRenew(bool value)
+    {
+        RefuseRenewalOfOneTime(value);
+        AutoRenew = value;
+    }
 
     /// <summary>
     /// Sets how the billing runs treat the service: whether they look after it at all, whether the
@@ -1112,6 +1163,8 @@ public sealed class ClientService : BaseEntity, IAggregateRoot
     public void ConfigureAutomation(
         bool autoRenew, bool overrideAutoSuspend, DateTimeOffset? suspendUntil, bool autoTerminateEndOfCycle, string? autoTerminateReason)
     {
+        RefuseRenewalOfOneTime(autoRenew);
+
         if ((!overrideAutoSuspend && suspendUntil is not null) || (!autoTerminateEndOfCycle && autoTerminateReason is not null))
         {
             throw new DomainRuleException(

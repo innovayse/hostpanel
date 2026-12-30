@@ -12,6 +12,7 @@ namespace Innovayse.Hostpanel.Application.Services.Common;
 /// <param name="BillingCycle">The billing cycle.</param>
 /// <param name="NextDueDate">Next renewal date, or <see langword="null"/> if not yet active.</param>
 /// <param name="AutoRenew">Whether the billing runs look after the service; <see langword="false"/> means staff bill it by hand.</param>
+/// <param name="IsOneTime">Whether the service is one purchase that never renews, so it takes no recurring terms.</param>
 public sealed record ServiceBillingTermsDto(
     int Quantity,
     decimal FirstPaymentAmount,
@@ -21,4 +22,5 @@ public sealed record ServiceBillingTermsDto(
     string? SubscriptionId,
     BillingCycle BillingCycle,
     DateTimeOffset? NextDueDate,
-    bool AutoRenew);
+    bool AutoRenew,
+    bool IsOneTime);

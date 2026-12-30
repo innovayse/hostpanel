@@ -106,7 +106,7 @@ public sealed class CreditNotesController : BaseApiController
     /// top-up (<c>CREDIT_NOTE_TOP_UP_INVOICE</c>) or the note is more than it can still be credited
     /// (<c>CREDIT_NOTE_EXCEEDS_CREDITABLE</c>, <c>INVOICE_REFUND_EXCEEDS_PAID</c>); 401 without a session; 403 for a caller who is
     /// not an admin; 404 when the id names no invoice; 409 when another refund or credit note of the invoice was saved first
-    /// (<c>INVOICE_REFUND_CONFLICT</c> or the concurrency conflict) or <c>REFUND_BLOCKED_BY_PLUGIN</c>; 502 with
+    /// (<c>INVOICE_REFUND_CONFLICT</c> or the concurrency conflict), <c>REFUND_BLOCKED_BY_PLUGIN</c> or <c>REFUND_ABOVE_PLUGIN_LIMIT</c>; 502 with
     /// <c>GATEWAY_REFUND_REFUSED</c> when the gateway refuses the refund; 503 when the gateway plugin of the invoice is not
     /// configured; 429 when the rate limit is hit.
     /// </returns>

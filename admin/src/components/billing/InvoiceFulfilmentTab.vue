@@ -2,7 +2,7 @@
 /**
  * Fulfilment tab of the invoice screen: what the fulfilment plugins did, or still have to do, for
  * the invoice, oldest first. Each row names the plugin, what it does, where it stands, how often
- * it was tried, the last error (for staff) and the next attempt or completion time. A record the
+ * it was tried, the last error (for staff, wrapped so it is read in full) and the next attempt or completion time. A record the
  * API allows to retry carries a Retry button (hidden while the invoice is read-only), confirmed
  * first; the outcome (success, or the API's own sentence) shows in the tab. The list loads when
  * the tab opens and when the invoice changes; a failed load shows the API's sentence with Retry
@@ -82,6 +82,17 @@ const statusLabels = computed<Record<FulfilmentStatus, string>>(() => ({
   [FulfilmentStatus.Failed]: t('billing.invoiceFulfilmentTab.statusFailed'),
 }))
 
+/**
+ * Names where a record stands; a pending one held back by its plugin says so instead of a bare "Pending".
+ *
+ * @param record - The record.
+ * @returns The label.
+ */
+const statusLabelOf = (record: FulfilmentRecord): string =>
+  record.waitingReason
+    ? t('billing.invoiceFulfilmentTab.statusWaiting')
+    : statusLabels.value[record.status] ?? record.status
+
 /** Labels of the record kinds. */
 const kindLabels = computed<Record<FulfilmentKind, string>>(() => ({
   [FulfilmentKind.Paid]: t('billing.invoiceFulfilmentTab.kindPaid'),
@@ -110,6 +121,10 @@ const load = (): Promise<void> => store.fetchFulfilment(props.invoice.id)
  * @returns The formatted time, or a dash when the status has none.
  */
 const whenOf = (record: FulfilmentRecord): string => {
+  // A held record has no next attempt to announce.
+  if (record.waitingReason) {
+    return formatDateTime(null)
+  }
   switch (record.status) {
     case FulfilmentStatus.Done:
       return formatDateTime(record.completedAt)
@@ -242,13 +257,21 @@ watch(
           <UiTableCell muted>{{ kindLabels[record.kind] ?? record.kind }}</UiTableCell>
           <UiTableCell>
             <UiBadge :tone="fulfilmentStatusTone(record.status)">
-              {{ statusLabels[record.status] ?? record.status }}
+              {{ statusLabelOf(record) }}
             </UiBadge>
           </UiTableCell>
           <UiTableCell numeric muted>{{ record.attempts }}</UiTableCell>
           <UiTableCell muted>
-            <UiText v-if="record.lastErrorMessage" :tone="UiTextTone.Danger">{{ record.lastErrorMessage }}</UiText>
-            <template v-else>{{ EMPTY_VALUE }}</template>
+            <UiText
+              v-if="record.waitingReason"
+              :tone="UiTextTone.Muted"
+              class="whitespace-normal break-words"
+              :data-testid="`billing-invoice-fulfilment-waiting-${record.id}`"
+            >
+              {{ record.waitingReason }}
+            </UiText>
+            <UiText v-if="record.lastErrorMessage" :tone="UiTextTone.Danger" class="whitespace-normal break-words">{{ record.lastErrorMessage }}</UiText>
+            <template v-else-if="!record.waitingReason">{{ EMPTY_VALUE }}</template>
           </UiTableCell>
           <UiTableCell muted>{{ whenOf(record) }}</UiTableCell>
           <UiTableCell actions>

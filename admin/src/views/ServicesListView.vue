@@ -31,7 +31,7 @@ import UiSchemaTableHead from '@/components/ui/UiSchemaTableHead.vue'
 import UiTableRow from '@/components/ui/UiTableRow.vue'
 import schema from '@/views/ServicesListView.schema'
 import { Icon } from '@/lib/icons'
-import { BILLING_CYCLE_OPTIONS, SERVICE_STATUS_OPTIONS } from '@/lib/constants'
+import { SERVICE_STATUS_OPTIONS, billingCycleLabel } from '@/lib/constants'
 import { formatDate, EMPTY_VALUE } from '@/lib/format'
 import { formatPlainAmount } from '@/lib/money'
 import { serviceStatusTone, statusLabel } from '@/lib/tones'
@@ -199,7 +199,7 @@ onMounted(() => settingsStore.fetchProducts())
             </UiLink>
           </UiTableCell>
           <UiTableCell numeric>{{ formatPlainAmount(service.price, service.priceCurrency) }}</UiTableCell>
-          <UiTableCell>{{ statusLabel(BILLING_CYCLE_OPTIONS, service.billingCycle) }}</UiTableCell>
+          <UiTableCell>{{ billingCycleLabel(service.isOneTime, service.billingCycle) }}</UiTableCell>
           <UiTableCell muted>{{ formatDate(service.nextDueDate) }}</UiTableCell>
           <UiTableCell>
             <UiStack :direction="UiDirection.Row" :gap="UiGap.Xs" wrap>

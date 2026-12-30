@@ -33,6 +33,7 @@ namespace Innovayse.Hostpanel.Application.Services.Common;
 /// </param>
 /// <param name="OrderId">The order the service was created by, or <see langword="null"/> when no order created it.</param>
 /// <param name="OrderNumber">That order's number, or <see langword="null"/> when no order created the service.</param>
+/// <param name="IsPluginOffer">Whether the service is one of a plugin's offers rather than hosting, so a screen shows no hosting tools for it.</param>
 public sealed record ServiceDetailDto(
     int Id,
     int ClientId,
@@ -57,4 +58,5 @@ public sealed record ServiceDetailDto(
     string? LocationId = null,
     string? LicenceBinding = null,
     int? OrderId = null,
-    string? OrderNumber = null);
+    string? OrderNumber = null,
+    bool IsPluginOffer = false);

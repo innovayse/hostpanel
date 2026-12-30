@@ -262,7 +262,7 @@ The fields above cover manifest version 1. A manifest without `manifestVersion` 
   { name: 'manifestVersion', type: 'number', default: '1', description: 'Set to 2 to use the members below.' },
   { name: 'settings', type: 'array', default: '[]', description: 'Typed settings an administrator fills in. Supersedes fields; when settings is empty the host converts fields into settings.' },
   { name: 'capabilities', type: 'string[]', default: '[]', description: 'What the plugin can do, shown without activating it. Known names: storedCredentials (a payment plugin that also implements IStoredCredentialPlugin), paymentReturn (a payment plugin that also implements IPaymentReturnPlugin, SDK 3.7.0 or later), endpoints (the plugin class implements IPluginEndpoints; a plugin of any type that declares it gets the same client and admin routes, pages, menus and slots as an App plugin, and its public callbacks, see Callbacks from outside; an App plugin is served without declaring it), tax, and the hosting panel, virtual server and registrar names listed under Capabilities. It must agree with the interfaces the class really implements.' },
-  { name: 'hostAccess', type: 'string[]', default: '[]', description: 'Kinds of access to a client hosting the plugin asks the host for. Known kinds: ssh, websites, databases and serviceConnection (websites and databases need SDK 3.9.0 or later, see Websites and databases on a client hosting; serviceConnection needs SDK 3.11.0 or later, see The server connection of a client service). The admin Plugins page shows each one a plugin declares.' },
+  { name: 'hostAccess', type: 'string[]', default: '[]', description: 'Kinds of access to a client hosting the plugin asks the host for. Known kinds: ssh, websites, databases and serviceConnection (websites and databases need SDK 3.9.0 or later, see Websites and databases on a client hosting; serviceConnection needs SDK 3.11.0 or later, see The server connection of a client service). The admin Plugins page shows each one a plugin declares. The sales kind (SDK 3.24.0, host 0.23.0) lets the plugin sell its own products, see Selling your own products.' },
   { name: 'locales', type: 'object', default: '{}', description: 'Texts by language code, then by key, for example the language en with the key menu.chat and the text Chat. A text key has at least two dot-separated parts, such as menu.chat. The en texts must define every key the manifest uses.' },
   { name: 'api', type: 'object', default: '{}', description: 'Routes the host forwards to the plugin: api.client and api.admin, each a list of routes.' },
   { name: 'ui', type: 'object', default: '{}', description: 'What the plugin adds to the panels: ui.client and ui.admin (menus and pages) and ui.slots (widgets in host slots).' },
@@ -425,6 +425,7 @@ A version 2 manifest may list `capabilities`, each a name from the SDK's `Plugin
 | `paymentReturn` | `Payment` only | | `IPaymentReturnPlugin` |
 | `endpoints` | any type | | `IPluginEndpoints` |
 | `tax` | any type | | `ITaxPlugin` |
+| `fulfilment` | any type | | `IFulfilmentPlugin`; the host tells it about paid, refunded and lapsed digital invoices (SDK 3.24.0, host 0.23.0). A `Fulfilment` plugin needs no capability |
 | `provisioningPanel` | `Provisioning` only | | `IProvisioningPanelPlugin` |
 | `provisioningPanelLogin` | `Provisioning` only | `provisioningPanel` | `IProvisioningPanelLoginPlugin` |
 | `provisioningPanelPackages` | `Provisioning` only | `provisioningPanel` | `IProvisioningPanelPackagesPlugin` |
@@ -733,6 +734,45 @@ A service tab is declared like any other slot widget. The tab asks the route, an
 "ui": { "slots": [ { "slot": "client.service.tabs", "id": "backups", "title": "Backups", "contextKeys": ["serviceId"], "view": "views/backups.json" } ] },
 "api": { "client": [ { "method": "get", "path": "/backups/{serviceId}", "permission": "ViewProductsServices" } ] }
 ```
+
+## Selling your own products {#sales}
+
+A plugin can sell one-off products, such as packs of credits, through the host's checkout and invoices. It needs SDK 3.24.0 or later, host 0.23.0 or later, the `sales` kind in `hostAccess`, and, to be told that an offer was paid, the `fulfilment` capability (or the `Fulfilment` type) with `IFulfilmentPlugin`.
+
+```json
+"manifestVersion": 2,
+"capabilities": ["endpoints", "fulfilment"],
+"hostAccess": ["sales"],
+"minHostVersion": "0.23.0"
+```
+
+```csharp
+if (call.Host is not IPluginHostSalesApi sales)
+{
+    return; // the host is older
+}
+
+// On an admin-area call: create or update an offer.
+var offer = await sales.SaveOfferAsync(
+    new PluginOfferSpec("pack-500", "500 credits", null, 9.99m, Metadata: """{"credits":500}"""), ct);
+
+// On a client-area call: what this client can buy, each with its CheckoutPath.
+var offers = await sales.ListOffersAsync(ct);
+```
+
+- A saved offer is an ordinary catalogue product of the digital type with the SKU `{pluginId}:{key}`, in a product group named after the plugin. It is bought once: its service has no renewal date and no recurring amount, nothing is provisioned on a server, and the storefront's product family pages do not list it. Send the client to `CheckoutPath`, which leads to the normal checkout.
+- The host stores SKUs in upper case. Compare `FulfilmentLine.Sku` with your SKU ignoring case, or match on `ProductId`. The line's `BillingCycle` is `null`, and its `Metadata` is what you had saved when the order was placed; a later save does not change it.
+- `PluginOffer.Metadata` returns what you saved, as it is now, in the admin-area and the client-area lists, so you need not keep a copy of your own. Compare it as JSON, not as text. Keep nothing secret in it: every fulfilment plugin told about an invoice sees the metadata of its lines.
+- `Price` is in the installation's base currency, above zero, with no more decimals than that currency has. It is converted to the other enabled currencies when the offer is saved, so save it again after exchange rates change. A client is offered it in the currency they pay in.
+- Only admin-area calls write. A client-area call lists only what that client can buy, and only for a caller who may place orders.
+- A plugin reaches only the offers it saved. `Key` is lower-case letters and digits joined by `-`, `_` or `.`, at most 32 characters; the key and the plugin id together must fit the 64 characters of a SKU.
+- `RemoveOfferAsync` retires the product and never deletes it, so past orders and invoices keep it. Saving the same key again brings it back.
+- While your plugin cannot be told about payments (disabled, not configured, awaiting a data migration or uninstalled), your offers are left out of the catalogue and cannot be ordered (`PRODUCT_OFFER_UNAVAILABLE`, 409). An offer paid before that is delivered once the plugin is back. An offer is bought through the checkout only.
+- The offer needs a plugin that takes fulfilment: without the `fulfilment` capability (or the `Fulfilment` type) `SaveOfferAsync` is refused with `NotAllowed` and no offer is listed to a client.
+- While your plugin is installed but cannot be asked, an invoice with your offer cannot be refunded (`REFUND_ADVICE_UNAVAILABLE`); once it is uninstalled it can. Such an invoice takes no account credit note (`CREDIT_NOTE_OFFER_REFUND_ONLY`). If the whole invoice is refunded before you were ever told it was paid, you are told neither.
+- One invoice can hold your offer beside other lines, such as a domain or hosting from the same cart. `OnInvoiceRefundedAsync` is called again for every further refund of the invoice: `RefundedAmount` is everything refunded so far, and `InvoiceTotal` (SDK 3.24.0) is the most that can be, tax and the other lines included. `RefundAdviceContext` carries `InvoiceTotal`, `AmountRefunded` and `TaxRate`.
+- The service of an offer is not hosting. Its pages offer no usage, password, SSH, plan change or cancellation, and a widget of `client.service.tabs` or `admin.service.panels` shows on it only when the operator or your manifest's `productIds` binds the widget to that product.
+- A refusal is a `PluginHostAccessException`: `NotAllowed`, `InvalidRequest`, `Conflict` (another product holds the SKU), `LimitReached` (100 offers, or the installation's product cap), `NotFound` or `Unavailable`.
 
 ## Product names {#product-names}
 

@@ -12,6 +12,7 @@ using Innovayse.Hostpanel.Application.Common.Limits;
 using Innovayse.Hostpanel.Application.Fraud.Common;
 using Innovayse.Hostpanel.Application.Notifications.Channels;
 using Innovayse.Hostpanel.Application.Plugins.Common;
+using Innovayse.Hostpanel.Application.Products.Common;
 using Innovayse.Hostpanel.Application.Provisioning.Common;
 using Innovayse.Hostpanel.Application.Services.Common;
 using Innovayse.Hostpanel.Application.Support.Common;
@@ -147,6 +148,7 @@ public static class DependencyInjection
 
         // The one gate every plugin host access to a client's hosting passes (#1294).
         services.AddScoped<PluginHostingGate>();
+        services.AddScoped<PluginSalesService>();
 
         // The SSH half of the plugin host API: issues and revokes a plugin's identities for the call's client (#758).
         services.AddScoped<PluginSshAccessService>();

@@ -354,6 +354,7 @@
     "statusProcessing": "In Verarbeitung",
     "statusDone": "Erledigt",
     "statusFailed": "Fehlgeschlagen",
+    "statusWaiting": "Wartet auf Plugin",
     "kindPaid": "Bezahlt",
     "kindRefunded": "Erstattet",
     "kindLapsed": "Verfallen",
@@ -383,6 +384,7 @@
     "methodLabel": "Wert geht an",
     "methodHint": "Bei Kontoguthaben wird der Wert dem Guthaben des Kunden gutgeschrieben. Eine Gateway-Erstattung zahlt ihn über das Gateway zurück, das das Geld eingezogen hat, als eine Erstattung der Rechnung.",
     "methodPlaceholder": "Wählen Sie, wohin der Wert geht",
+    "offerRefundOnly": "Diese Rechnung enthält eine von einem Plugin verkaufte Position und kann daher nicht als Guthaben gutgeschrieben werden. Wählen Sie hier eine Erstattung über das Zahlungs-Gateway oder erstatten Sie über den Tab Erstattung.",
     "method": {
       "AccountCredit": "Kontoguthaben",
       "GatewayRefund": "Gateway-Erstattung"

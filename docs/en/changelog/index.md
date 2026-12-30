@@ -2,6 +2,30 @@
 
 What changed in each release, in short. The full list, with every fix, is in [CHANGELOG.md](https://github.com/innovayse/hostpanel/blob/main/CHANGELOG.md) and the [GitHub releases](https://github.com/innovayse/hostpanel/releases).
 
+## 0.23.0 (2026-12-30) {#v0-23-0}
+
+**Added**
+
+- A plugin can sell its own one-off products, such as packs of credits, through the normal checkout and invoices. The admin panel shows this access when the plugin is installed. The products are on sale only while the plugin can deliver them.
+- A plugin of any type can be told about paid, refunded and lapsed invoices, so it can deliver what it sells.
+- The Fulfilment tab of an invoice says when a delivery waits for its plugin. While that plugin is unavailable, the invoice cannot be refunded.
+- For plugin developers: SDK 3.24.0 adds the `fulfilment` capability, the `sales` access and `IPluginHostSalesApi`.
+
+**Fixed**
+
+- A credit note with a gateway refund is refused when a plugin allows only a smaller refund. Before, the note recorded the full amount although less went back.
+- A fulfilment plugin is told about every refund of an invoice, not only the first one.
+- The Fulfilment tab and the transaction history of an invoice show a plugin's reason in full, in the language of the admin who refunds.
+- Dates, amounts and badges in the tables of plugin pages are no longer cut.
+- A link in a plugin page shows one icon, and the external-link mark only when it leaves the panel.
+- The service of a product sold by a plugin no longer shows hosting tools, such as usage, password, SSH keys and plan change.
+
+**Upgrade notes**
+
+- One database migration (`AddPluginSales`), applied by the API on startup, and no new setting.
+- A plugin of the `Fulfilment` type is now called once per further refund, with `RefundedAmount` the total refunded so far. A plugin that deducts this amount on every call must deduct only the difference.
+- A plugin that uses the new access or capability must set `minHostVersion` to 0.23.0.
+
 ## 0.22.2 (2026-12-29) {#v0-22-2}
 
 **Fixed**

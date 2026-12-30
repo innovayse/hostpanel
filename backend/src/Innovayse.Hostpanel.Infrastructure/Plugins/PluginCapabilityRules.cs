@@ -3,6 +3,7 @@ using Hostpanel.Sdk.Plugins.Certificates;
 using Hostpanel.Sdk.Plugins.Endpoints;
 using Hostpanel.Sdk.Plugins.Enums;
 using Hostpanel.Sdk.Plugins.Fraud;
+using Hostpanel.Sdk.Plugins.Fulfilment;
 using Hostpanel.Sdk.Plugins.Licences;
 using Hostpanel.Sdk.Plugins.Manifest;
 using Hostpanel.Sdk.Plugins.Notifications;
@@ -44,6 +45,7 @@ internal static class PluginCapabilityRules
             [PluginCapabilities.FraudScoring] = new(typeof(IFraudScoringPlugin), null, null),
             [PluginCapabilities.NotificationChannel] = new(typeof(INotificationChannelPlugin), null, null),
             [PluginCapabilities.SignIn] = new(typeof(ISignInPlugin), null, null),
+            [PluginCapabilities.Fulfilment] = new(typeof(IFulfilmentPlugin), null, null),
             [PluginCapabilities.ProvisioningPanel] = new(typeof(IProvisioningPanelPlugin), PluginType.Provisioning, null),
             [PluginCapabilities.ProvisioningPanelLogin] = new(
                 typeof(IProvisioningPanelLoginPlugin), PluginType.Provisioning, PluginCapabilities.ProvisioningPanel),

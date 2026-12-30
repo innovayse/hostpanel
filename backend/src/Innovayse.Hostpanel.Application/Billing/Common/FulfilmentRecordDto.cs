@@ -19,6 +19,10 @@ namespace Innovayse.Hostpanel.Application.Billing.Common;
 /// <param name="CompletedAt">When the plugin accepted the delivery (UTC), or <see langword="null"/> until it has.</param>
 /// <param name="CreatedAt">When the record was written (UTC).</param>
 /// <param name="CanRetry">Whether staff may send the record again: only once every attempt failed.</param>
+/// <param name="WaitingReason">
+/// Why a pending record is not being delivered, in the caller's language: its plugin is switched off, not configured or not
+/// installed. <see langword="null"/> while nothing holds it back that way.
+/// </param>
 public sealed record FulfilmentRecordDto(
     int Id,
     int InvoiceId,
@@ -30,4 +34,5 @@ public sealed record FulfilmentRecordDto(
     string? LastErrorMessage,
     DateTimeOffset? CompletedAt,
     DateTimeOffset CreatedAt,
-    bool CanRetry);
+    bool CanRetry,
+    string? WaitingReason = null);

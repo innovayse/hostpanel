@@ -32,6 +32,7 @@ const groups: ProductGroup[] = [{ id: 5, name: 'Shared', description: null, isAc
 /** An active product sold in dollars and euros. */
 const plan: Product = {
   id: 1,
+  isOneTime: false,
   groupId: 5,
   name: 'Starter',
   description: null,

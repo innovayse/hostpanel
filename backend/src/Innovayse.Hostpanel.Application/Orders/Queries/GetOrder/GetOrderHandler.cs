@@ -8,6 +8,7 @@ using Innovayse.Hostpanel.Application.Common.Settings;
 using Innovayse.Hostpanel.Application.Orders.Common;
 using Innovayse.Hostpanel.Application.Products.Common;
 using Innovayse.Hostpanel.Application.Products.Queries.GetProductBundle;
+using Innovayse.Hostpanel.Application.Products.Queries.GetProductsByIds;
 using Innovayse.Hostpanel.Domain.Fraud;
 using Innovayse.Hostpanel.Domain.Fraud.Enums;
 using Innovayse.Hostpanel.Domain.Orders;
@@ -96,7 +97,8 @@ public sealed class GetOrderHandler
                             item.LastFulfilmentAttemptAt,
                             false,
                             false,
-                            item.LocationId))
+                            item.LocationId,
+                            false))
                         .ToList(),
                     o.FraudScore,
                     Array.Empty<FraudReasonCode>(),
@@ -132,11 +134,16 @@ public sealed class GetOrderHandler
         // Decided here with the rule the retry and the close apply, so the buttons the admin shows are the calls it may make.
         var now = _clock.UtcNow;
         var lease = _options.Value.RetryLease;
+        // Which lines were bought once; a product removed since answers nothing and reads as recurring.
+        var products = await _bus.InvokeAsync<Result<IReadOnlyList<ProductDto>>>(
+            new GetProductsByIdsQuery(dto.Items.Select(item => item.ProductId).Distinct().ToList()), ct);
+        var oneTime = (products.Value ?? []).Where(p => p.IsOneTime).Select(p => p.Id).ToHashSet();
         var items = dto.Items
             .Select(item => item with
             {
                 CanRetry = Order.IsLineRetryable(dto.Status, item.FulfilmentState, item.LastFulfilmentAttemptAt, now, lease),
                 CanClose = OrderItem.IsClosableByHand(item.FulfilmentState, item.LastFulfilmentAttemptAt, now, lease),
+                IsOneTime = oneTime.Contains(item.ProductId),
             })
             .ToList();
 

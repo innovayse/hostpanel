@@ -49,6 +49,7 @@ public sealed class ProvisionServiceHandler
         HostpanelErrorCodes.PROVISIONING_OUTCOME_UNKNOWN,
         HostpanelErrorCodes.PROVISIONING_USERNAME_TAKEN,
         HostpanelErrorCodes.SERVICE_LIFECYCLE_ALREADY_RUNNING,
+        HostpanelErrorCodes.SERVICE_ONE_TIME_NOTHING_TO_MANAGE,
     };
 
     /// <summary>The module's data context.</summary>
@@ -163,18 +164,24 @@ public sealed class ProvisionServiceHandler
     private async Task<Result> DispatchAsync(ProvisionServiceCommand cmd, CancellationToken ct)
     {
         // Read without tracking: the guarded create must load the service only once it holds the guard, to see what an earlier create did.
-        var productId = await _context.ClientServices.AsNoTracking()
+        var ordered = await _context.ClientServices.AsNoTracking()
             .Where(s => s.Id == cmd.ServiceId)
-            .Select(s => (int?)s.ProductId)
+            .Select(s => new { s.ProductId, s.IsOneTime })
             .FirstOrDefaultAsync(ct);
-        if (productId is null)
+        if (ordered is null)
         {
             return Result.FailureCode(HostpanelErrorCodes.SERVICE_NOT_FOUND);
         }
 
+        // Nothing is created for a purchase made once, whoever asks; its plugin delivers it.
+        if (ordered.IsOneTime)
+        {
+            return Result.FailureCode(HostpanelErrorCodes.SERVICE_ONE_TIME_NOTHING_TO_MANAGE);
+        }
+
         // A licence is bought from a vendor, not created on a panel: it has its own use case and none of the hosting details.
         var typed = await _bus.InvokeAsync<Result<IReadOnlyList<ProductDto>>>(
-            new GetProductsByIdsQuery([productId.Value]), ct);
+            new GetProductsByIdsQuery([ordered.ProductId]), ct);
         if (typed.Value?.FirstOrDefault()?.Type is ProductType.Licence)
         {
             return await _bus.InvokeAsync<Result>(new ProvisionLicenceCommand(cmd.ServiceId), ct);

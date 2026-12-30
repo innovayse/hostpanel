@@ -143,6 +143,16 @@ export const BILLING_CYCLE_OPTIONS: SelectOption[] = [
   { value: BillingCycle.Biennial, get label() { return translate('settings.productForm.biennial') } },
 ]
 
+/**
+ * What a billing cycle column says: the cycle, or that the purchase is made once and has none.
+ *
+ * @param isOneTime - Whether the product or service is bought once and never renewed.
+ * @param cycle - The stored billing cycle, which means nothing for a one-time purchase.
+ * @returns The translated label.
+ */
+export const billingCycleLabel = (isOneTime: boolean, cycle: string): string =>
+  isOneTime ? translate('shared.oneTime') : (BILLING_CYCLE_OPTIONS.find((option) => option.value === cycle)?.label ?? cycle)
+
 /** Free trial state options for the service list filter. */
 export const TRIAL_STATUS_OPTIONS: SelectOption[] = [
   { value: TrialStatus.Active, get label() { return translate('services.trial.status.Active') } },

@@ -58,6 +58,9 @@ public sealed class GetInvoiceHandler
         // client is a broken database, not an answer to render.
         var client = await _bus.GetRequiredClientBriefAsync(invoice.ClientId, withEmail: false, ct);
 
-        return Result<InvoiceDto>.Success(InvoiceMapper.MapToDto(invoice, client.FullName, pendingRefunds));
+        var hasOfferLines = (await _bus.OfferOwnersOfAsync(invoice, ct)).Count > 0;
+
+        return Result<InvoiceDto>.Success(
+            InvoiceMapper.MapToDto(invoice, client.FullName, pendingRefunds) with { HasOfferLines = hasOfferLines });
     }
 }

@@ -9,6 +9,9 @@ namespace Innovayse.Hostpanel.Infrastructure.Persistence.Configurations;
 /// <summary>EF Core table and column configuration for <see cref="ProductGroup"/>.</summary>
 public sealed class ProductGroupConfiguration : IEntityTypeConfiguration<ProductGroup>
 {
+    /// <summary>The unique index that allows a plugin one group; the data context answers its violation as a lost race.</summary>
+    public const string OwnerIndex = "IX_ProductGroups_OwnerPluginId";
+
     /// <summary>
     /// Compares two allowed payment method lists by content and order: the list is stored as one jsonb value, so without
     /// it EF would compare references and miss a list changed in place.
@@ -38,6 +41,11 @@ public sealed class ProductGroupConfiguration : IEntityTypeConfiguration<Product
                 AllowedPaymentMethodsComparer)
             .HasField("_allowedPaymentMethods")
             .UsePropertyAccessMode(PropertyAccessMode.Field);
+        builder.Property(x => x.OwnerPluginId).HasMaxLength(64);
+        builder.HasIndex(x => x.OwnerPluginId)
+            .IsUnique()
+            .HasDatabaseName(OwnerIndex)
+            .HasFilter("\"OwnerPluginId\" IS NOT NULL");
         builder.Ignore(x => x.DomainEvents);
 
         builder.HasMany(x => x.Products)

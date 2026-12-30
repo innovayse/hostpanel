@@ -17,6 +17,7 @@ const group = { id: 5, name: 'Shared', description: null, isActive: true, produc
 /** A product the list shows, so the table with its cycle columns is drawn. */
 const listed: Product = {
   id: 1,
+  isOneTime: false,
   groupId: group.id,
   name: 'Listed plan',
   description: null,

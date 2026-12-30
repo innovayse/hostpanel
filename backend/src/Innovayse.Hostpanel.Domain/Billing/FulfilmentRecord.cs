@@ -47,6 +47,12 @@ public sealed class FulfilmentRecord : BaseEntity, IAggregateRoot
     /// <summary>Gets what happened to the invoice that the plugin is told about.</summary>
     public FulfilmentKind Kind { get; private set; }
 
+    /// <summary>
+    /// Gets which delivery of its kind this is for the invoice and plugin: zero for a payment or a lapse, which happen once,
+    /// and one more for every further refund, so a later refund is delivered even while an earlier one is being delivered.
+    /// </summary>
+    public int Sequence { get; private set; }
+
     /// <summary>Gets where the delivery stands.</summary>
     public FulfilmentStatus Status { get; private set; }
 
@@ -79,6 +85,12 @@ public sealed class FulfilmentRecord : BaseEntity, IAggregateRoot
     public bool CanRetry => Status == FulfilmentStatus.Failed;
 
     /// <summary>
+    /// Gets whether the plugin was certainly never called for this record: it is pending, no attempt is counted and none
+    /// failed. A record staff sent again starts counting afresh but keeps its error code, so it does not qualify.
+    /// </summary>
+    public bool NeverDelivered => Status == FulfilmentStatus.Pending && Attempts == 0 && LastErrorCode is null;
+
+    /// <summary>
     /// Gets the filter for the records a dispatcher may claim at <paramref name="now"/>: pending ones whose
     /// back-off is over, and running ones whose claim has expired. The query form of <see cref="IsDue"/>, so a
     /// database read and the entity never disagree on which records are due.
@@ -105,9 +117,10 @@ public sealed class FulfilmentRecord : BaseEntity, IAggregateRoot
     /// <param name="pluginId">The fulfilment plugin to tell.</param>
     /// <param name="kind">What happened to the invoice.</param>
     /// <param name="now">The current moment (UTC); the record is due from it.</param>
+    /// <param name="sequence">Which delivery of its kind this is; see <see cref="Sequence"/>.</param>
     /// <returns>A new, unsaved <see cref="FulfilmentRecord"/>.</returns>
     /// <exception cref="ArgumentException"><paramref name="pluginId"/> is empty or white space.</exception>
-    public static FulfilmentRecord Create(int invoiceId, string pluginId, FulfilmentKind kind, DateTimeOffset now)
+    public static FulfilmentRecord Create(int invoiceId, string pluginId, FulfilmentKind kind, DateTimeOffset now, int sequence = 0)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(pluginId);
 
@@ -116,6 +129,7 @@ public sealed class FulfilmentRecord : BaseEntity, IAggregateRoot
             InvoiceId = invoiceId,
             PluginId = pluginId,
             Kind = kind,
+            Sequence = sequence,
             Status = FulfilmentStatus.Pending,
             NextAttemptAt = now,
         };
@@ -206,6 +220,24 @@ public sealed class FulfilmentRecord : BaseEntity, IAggregateRoot
     {
         EnsureProcessing();
         RecordFailure(errorCode, now);
+    }
+
+    /// <summary>
+    /// Settles a pending record without calling the plugin, because what it reports was taken back before the plugin heard
+    /// of the invoice: it is done, with no attempt counted.
+    /// </summary>
+    /// <param name="now">The current moment (UTC).</param>
+    /// <exception cref="InvalidOperationException">The record is not Pending.</exception>
+    public void CloseUndelivered(DateTimeOffset now)
+    {
+        if (Status != FulfilmentStatus.Pending)
+        {
+            throw new InvalidOperationException($"Only a Pending fulfilment record can be closed undelivered; current status is {Status}.");
+        }
+
+        Status = FulfilmentStatus.Done;
+        CompletedAt = now;
+        LastErrorCode = null;
     }
 
     /// <summary>

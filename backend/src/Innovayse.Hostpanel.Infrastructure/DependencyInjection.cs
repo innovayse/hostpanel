@@ -816,6 +816,7 @@ public static class DependencyInjection
         services.AddScoped<PanelConnectionReader>();
         services.AddScoped<PanelPluginAccountReader>();
         services.AddScoped<IFulfilmentPluginResolver, FulfilmentPluginResolver>();
+        services.AddScoped<IPluginOfferGate, PluginOfferGate>();
         services.AddScoped<IAccountingSyncPluginResolver, AccountingSyncPluginResolver>();
         services.AddScoped<IIdentityPluginResolver, IdentityPluginResolver>();
         services.AddScoped<INotificationChannelResolver, NotificationChannelResolver>();

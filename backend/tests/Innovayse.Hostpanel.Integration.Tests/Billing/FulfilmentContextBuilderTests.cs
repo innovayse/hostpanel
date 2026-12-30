@@ -1,7 +1,9 @@
+using System.Globalization;
 using Hostpanel.Sdk.Plugins.Enums;
 using Hostpanel.Sdk.Plugins.Identity;
 using Innovayse.Hostpanel.Application.Billing.Common;
 using Innovayse.Hostpanel.Domain.Billing;
+using Innovayse.Hostpanel.Domain.Billing.Enums;
 using Innovayse.Hostpanel.Domain.Products.Enums;
 
 namespace Innovayse.Hostpanel.Integration.Tests.Billing;
@@ -128,6 +130,24 @@ public sealed class FulfilmentContextBuilderTests
         context.RefundedAt.Should().Be(TestMoments.Seeded);
     }
 
+    /// <summary>The invoice total is the gross of everything on it, tax and lines that charge no product included.</summary>
+    [Fact]
+    public void Refunded_OfATaxedInvoiceWithADomainLine_CarriesItsGrossTotal()
+    {
+        var invoice = OpenInvoice();
+        invoice.AddItem("Credits", 20m, 1, null, new ProductSnapshot(9, BillingCycle.Monthly, true, null, null));
+        invoice.AddItem("example.com registration", 12m, 1);
+        invoice.ApplyTaxRate(20m);
+        invoice.Settle("manual", "pay", TestMoments.Seeded, TransactionSource.Manual);
+        invoice.AddRefund(TestMoments.Seeded, "manual", "r-1", 30m, 0m, null, false, TransactionSource.Manual);
+
+        var context = FulfilmentContextBuilder.Refunded(invoice, ClientRef, null);
+
+        context.InvoiceTotal.Should().Be(38.4m);
+        context.RefundedAmount.Should().Be(30m);
+        context.Lines.Should().ContainSingle().Which.Amount.Should().Be(20m);
+    }
+
     /// <summary>An invoice with no refund has nothing to tell a plugin about.</summary>
     [Fact]
     public void Refunded_OfAnInvoiceWithoutRefund_Throws()
@@ -169,13 +189,17 @@ public sealed class FulfilmentContextBuilderTests
     {
         var invoice = FulfilmentInvoiceSeeds.Build(5, TestMoments.Seeded);
 
-        var context = FulfilmentContextBuilder.RefundAdvice(invoice, ClientRef, Account, 7m);
+        var context = FulfilmentContextBuilder.RefundAdvice(invoice, ClientRef, Account, 7m, 3m);
 
         context.InvoiceId.Should().Be(invoice.Id);
         context.ClientId.Should().Be(5);
         context.ClientRef.Should().Be(ClientRef);
         context.Account.Should().Be(Account);
         context.RequestedAmount.Should().Be(7m);
+        context.AmountRefunded.Should().Be(3m);
+        context.InvoiceTotal.Should().Be(invoice.Total);
+        context.TaxRate.Should().Be(invoice.TaxRate);
+        context.Language.Should().Be(CultureInfo.CurrentUICulture.TwoLetterISOLanguageName);
         context.Currency.Should().Be(FulfilmentInvoiceSeeds.Currency);
         context.Lines.Should().ContainSingle();
     }

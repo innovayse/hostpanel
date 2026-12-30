@@ -43,7 +43,8 @@ public sealed class UpdateProductHandler
     /// <param name="ct">Cancellation token.</param>
     /// <returns>
     /// Success, <c>PRODUCT_NOT_FOUND</c> when the id names no product, or
-    /// <c>PRODUCT_SKU_ALREADY_IN_USE</c> when another product already holds the SKU, or <c>PRODUCT_RESELLER_NOT_SUPPORTED</c> when the
+    /// <c>PRODUCT_SKU_ALREADY_IN_USE</c> when another product already holds the SKU, <c>PRODUCT_SKU_OWNED_BY_PLUGIN</c> when
+    /// the SKU of a plugin's offer is changed, or <c>PRODUCT_RESELLER_NOT_SUPPORTED</c> when the
     /// product would provision reseller accounts and the panel behind its server group does not support them.
     /// </returns>
     public async Task<Result> HandleAsync(UpdateProductCommand cmd, CancellationToken ct)
@@ -56,10 +57,22 @@ public sealed class UpdateProductHandler
             return Result.FailureCode(HostpanelErrorCodes.PRODUCT_NOT_FOUND);
         }
 
+        // The plugin believes a removed offer is gone; only its own save brings it back.
+        if (cmd.IsHidden == false && product.IsOfferRemoved && !cmd.RestoresOffer)
+        {
+            return Result.FailureCode(HostpanelErrorCodes.PRODUCT_OFFER_REMOVED);
+        }
+
         // A null SKU keeps the stored one, so only a SKU actually sent is checked; a blank one clears.
         if (cmd.Sku is not null && await _context.ProductSkuInUseAsync(cmd.Sku, product.Id, ct))
         {
             return Result.FailureCode(HostpanelErrorCodes.PRODUCT_SKU_ALREADY_IN_USE);
+        }
+
+        // A plugin finds its paid lines by the SKU it gave the offer, so staff cannot change it.
+        if (product.OwnerPluginId is not null && cmd.Sku is not null && ProductSku.Normalize(cmd.Sku) != product.Sku)
+        {
+            return Result.FailureCode(HostpanelErrorCodes.PRODUCT_SKU_OWNED_BY_PLUGIN);
         }
 
         // Asked of the product as it will be stored, so moving a reseller product to a group whose panel cannot honour it is refused too.
@@ -158,6 +171,11 @@ public sealed class UpdateProductHandler
         if (cmd.LocationIds is not null)
         {
             product.SetLocations(cmd.LocationIds);
+        }
+
+        if (cmd.RestoresOffer)
+        {
+            product.RestoreOffer();
         }
 
         // Hidden is the Inactive status; null leaves the status as stored.

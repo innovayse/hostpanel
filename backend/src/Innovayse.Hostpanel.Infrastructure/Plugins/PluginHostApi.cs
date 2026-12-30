@@ -4,6 +4,7 @@ using Hostpanel.Sdk.Plugins.Provisioning;
 using Innovayse.Hostpanel.Application.Billing.Common;
 using Innovayse.Hostpanel.Application.Common.Interfaces;
 using Innovayse.Hostpanel.Application.Plugins.Common;
+using Innovayse.Hostpanel.Application.Products.Common;
 using Innovayse.Hostpanel.Application.Services.Common;
 using Innovayse.Hostpanel.Domain.Clients.Enums;
 using Innovayse.Hostpanel.Infrastructure.Plugins.Extensions;
@@ -37,7 +38,8 @@ namespace Innovayse.Hostpanel.Infrastructure.Plugins;
 /// callback asks the host to read one gateway order, #1356), <see cref="IPluginHostSshSourceApi"/> (an SSH key limited to
 /// the addresses a plugin names), <see cref="IPluginHostCatalogApi"/> (product names) and
 /// <see cref="IPluginHostBillingDocumentsApi"/> (every issued billing document, for an admin-area call of an enabled
-/// accounting sync plugin only; decided by <see cref="PluginBillingDocumentsService"/> before anything is read).
+/// accounting sync plugin only; decided by <see cref="PluginBillingDocumentsService"/> before anything is read) and
+/// <see cref="IPluginHostSalesApi"/> (the one-off products the plugin owns, decided by <see cref="PluginSalesService"/>).
 /// </summary>
 /// <remarks>
 /// <list type="bullet">
@@ -63,7 +65,8 @@ internal sealed class PluginHostApi :
     IPluginHostPaymentApi,
     IPluginHostSshSourceApi,
     IPluginHostCatalogApi,
-    IPluginHostBillingDocumentsApi
+    IPluginHostBillingDocumentsApi,
+    IPluginHostSalesApi
 {
     /// <summary>The call's client and the permissions its caller holds there.</summary>
     private readonly PluginCallBinding _binding;
@@ -92,6 +95,9 @@ internal sealed class PluginHostApi :
     /// <summary>Reads the billing documents an enabled accounting sync plugin asks for, after checking it may.</summary>
     private readonly PluginBillingDocumentsService _documents;
 
+    /// <summary>Lists, saves and removes the offers the plugin sells through the checkout.</summary>
+    private readonly PluginSalesService _sales;
+
     /// <summary>Initializes the facts of one call.</summary>
     /// <param name="binding">The call's client and the permissions its caller holds there.</param>
     /// <param name="facts">Reads the client, service and invoice rows of the bound client.</param>
@@ -102,6 +108,7 @@ internal sealed class PluginHostApi :
     /// <param name="connections">Hands the plugin the server connection of one of the bound client's services.</param>
     /// <param name="orders">Reads the gateway order a payment plugin's callback names.</param>
     /// <param name="documents">Reads the billing documents an enabled accounting sync plugin asks for, after checking it may.</param>
+    /// <param name="sales">Lists, saves and removes the offers the plugin sells through the checkout.</param>
     public PluginHostApi(
         PluginCallBinding binding,
         IPluginHostFactsReader facts,
@@ -111,8 +118,10 @@ internal sealed class PluginHostApi :
         PluginHostingService hosting,
         PluginServiceConnectionService connections,
         PluginOrderReadService orders,
-        PluginBillingDocumentsService documents)
+        PluginBillingDocumentsService documents,
+        PluginSalesService sales)
     {
+        _sales = sales;
         _binding = binding;
         _facts = facts;
         _identity = identity;
@@ -287,5 +296,25 @@ internal sealed class PluginHostApi :
     {
         ArgumentNullException.ThrowIfNull(query);
         return (await _documents.ReadPageAsync(_binding, query, ct)).GrantedOrThrow();
+    }
+
+    /// <inheritdoc/>
+    public async Task<IReadOnlyList<PluginOffer>> ListOffersAsync(CancellationToken ct)
+    {
+        return (await _sales.ListAsync(_binding, ct)).GrantedOrThrow();
+    }
+
+    /// <inheritdoc/>
+    public async Task<PluginOffer> SaveOfferAsync(PluginOfferSpec spec, CancellationToken ct)
+    {
+        ArgumentNullException.ThrowIfNull(spec);
+        return (await _sales.SaveAsync(_binding, spec, ct)).GrantedOrThrow();
+    }
+
+    /// <inheritdoc/>
+    public async Task RemoveOfferAsync(string key, CancellationToken ct)
+    {
+        ArgumentNullException.ThrowIfNull(key);
+        (await _sales.RemoveAsync(_binding, key, ct)).ThrowIfRefused();
     }
 }

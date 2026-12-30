@@ -15,6 +15,7 @@ import { toastMessages } from '../../helpers/toasts'
 /** The product being specified. */
 const product: Product = {
   id: 1,
+  isOneTime: false,
   groupId: 1,
   name: 'Starter',
   description: null,

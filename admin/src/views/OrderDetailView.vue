@@ -40,7 +40,7 @@ import UiTabs from '@/components/ui/UiTabs.vue'
 import UiText from '@/components/ui/UiText.vue'
 import { UiTextTag, UiHeadingVariant, UiTextSize, UiTextTone } from '@/utils/ui/text'
 import UiTextarea from '@/components/ui/UiTextarea.vue'
-import { BILLING_CYCLE_OPTIONS, INVOICE_STATUS_OPTIONS, ORDER_LINE_FULFILMENT_OPTIONS, ORDER_STATUS_OPTIONS } from '@/lib/constants'
+import { INVOICE_STATUS_OPTIONS, ORDER_LINE_FULFILMENT_OPTIONS, ORDER_STATUS_OPTIONS, billingCycleLabel } from '@/lib/constants'
 import { formatDateTime, EMPTY_VALUE } from '@/lib/format'
 import { formatPlainAmount } from '@/lib/money'
 import { invoiceStatusTone, orderItemStatusTone, orderLineFulfilmentTone, orderStatusTone, statusLabel } from '@/lib/tones'
@@ -486,7 +486,7 @@ onMounted(async () => {
                 </UiText>
               </UiStack>
             </UiTableCell>
-            <UiTableCell>{{ statusLabel(BILLING_CYCLE_OPTIONS, item.billingCycle) }}</UiTableCell>
+            <UiTableCell>{{ billingCycleLabel(item.isOneTime, item.billingCycle) }}</UiTableCell>
             <UiTableCell>{{ item.domain ?? item.hostname ?? EMPTY_VALUE }}</UiTableCell>
             <UiTableCell numeric>{{ formatPlainAmount(item.firstPaymentAmount, order.currency) }}</UiTableCell>
             <UiTableCell numeric>{{ formatPlainAmount(item.recurringAmount, order.currency) }}</UiTableCell>

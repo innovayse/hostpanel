@@ -1558,6 +1558,18 @@ public static class HostpanelErrorCodes
     /// <summary>Another product already uses this SKU; a SKU names one product only (409).</summary>
     public const string PRODUCT_SKU_ALREADY_IN_USE = "PRODUCT_SKU_ALREADY_IN_USE";
 
+    /// <summary>The SKU of a product a plugin sells cannot be changed: the plugin finds its paid lines by it (409).</summary>
+    public const string PRODUCT_SKU_OWNED_BY_PLUGIN = "PRODUCT_SKU_OWNED_BY_PLUGIN";
+
+    /// <summary>The plugin that sells this product cannot be told about a sale now, so none is taken (409).</summary>
+    public const string PRODUCT_OFFER_UNAVAILABLE = "PRODUCT_OFFER_UNAVAILABLE";
+
+    /// <summary>The plugin removed this offer: staff cannot show it again, only the plugin brings it back (409).</summary>
+    public const string PRODUCT_OFFER_REMOVED = "PRODUCT_OFFER_REMOVED";
+
+    /// <summary>A product bought once is bought through the checkout, not ordered as a service (409).</summary>
+    public const string PRODUCT_ONE_TIME_CHECKOUT_ONLY = "PRODUCT_ONE_TIME_CHECKOUT_ONLY";
+
     /// <summary>The id names no product bundle (404).</summary>
     public const string PRODUCT_BUNDLE_NOT_FOUND = "PRODUCT_BUNDLE_NOT_FOUND";
 
@@ -1860,6 +1872,29 @@ public static class HostpanelErrorCodes
     public const string CREDIT_NOTE_CURRENCY_MISMATCH = "CREDIT_NOTE_CURRENCY_MISMATCH";
 
     /// <summary>
+    /// An invoice that charges for a plugin's offer takes no account credit note: the plugin hears of refunds only, so the
+    /// money is given back by a refund (409).
+    /// </summary>
+    public const string CREDIT_NOTE_OFFER_REFUND_ONLY = "CREDIT_NOTE_OFFER_REFUND_ONLY";
+
+    /// <summary>
+    /// A fulfilment plugin allows a smaller refund than the credit note is for (409): the note would record more than went back.
+    /// </summary>
+    public const string REFUND_ABOVE_PLUGIN_LIMIT = "REFUND_ABOVE_PLUGIN_LIMIT";
+
+    /// <summary>
+    /// A fulfilment record waits because its plugin is switched off, not configured or not installed. Read as a sentence on
+    /// the record, never answered.
+    /// </summary>
+    public const string FULFILMENT_PLUGIN_UNAVAILABLE = "FULFILMENT_PLUGIN_UNAVAILABLE";
+
+    /// <summary>
+    /// A fulfilment plugin allowed less of a refund than was asked. Read as a sentence in the refund's notes, never answered;
+    /// takes the plugin id and the amount with its currency.
+    /// </summary>
+    public const string REFUND_CAPPED_BY_PLUGIN = "REFUND_CAPPED_BY_PLUGIN";
+
+    /// <summary>
     /// The id names no contact on this client (404): <see cref="Domain.Clients.Client.RemoveContact"/>
     /// and <see cref="Domain.Clients.Client.UpdateContact"/>. The one answer for a contact that is
     /// another account's and one that does not exist, on the admin and the client routes alike.
@@ -2155,6 +2190,12 @@ public static class HostpanelErrorCodes
     public const string PRODUCT_DOMAIN_SHAPE_INVALID = Domain.Products.ProductsErrors.ProductDomainShapeInvalid;
 
     /// <summary>
+    /// A product that is bought once is not a digital product, or is given a trial (400):
+    /// <see cref="Domain.Products.Product.OfferAsPluginSale"/> and <see cref="Domain.Products.Product.ConfigureTrial"/>.
+    /// </summary>
+    public const string PRODUCT_ONE_TIME_INVALID = Domain.Products.ProductsErrors.ProductOneTimeInvalid;
+
+    /// <summary>
     /// The location asked for a new virtual server is not one the product allows, or the platform no longer lists it (400):
     /// <see cref="Domain.Products.Product.ResolveLocation"/>.
     /// </summary>
@@ -2261,6 +2302,15 @@ public static class HostpanelErrorCodes
     /// <see cref="Domain.Services.ClientService.ChangeBillingTerms"/>.
     /// </summary>
     public const string SERVICE_TRIAL_DUE_DATE_FIXED = Domain.Services.ServicesErrors.ServiceTrialDueDateFixed;
+
+    /// <summary>
+    /// A purchase made once never renews (409): it takes no recurring amount, renewal date, automatic billing or recurring
+    /// product, and its product cannot be added as an existing service.
+    /// </summary>
+    public const string SERVICE_ONE_TIME_NEVER_RENEWS = Domain.Services.ServicesErrors.ServiceOneTimeNeverRenews;
+
+    /// <summary>A purchase made once has nothing running (409): it is not cancelled, provisioned or given a password.</summary>
+    public const string SERVICE_ONE_TIME_NOTHING_TO_MANAGE = Domain.Services.ServicesErrors.ServiceOneTimeNothingToManage;
 
     /// <summary>The service is already terminated (400): <see cref="Domain.Services.ClientService.Terminate"/>.</summary>
     public const string SERVICE_TERMINATE_NOT_ALLOWED = Domain.Services.ServicesErrors.ServiceTerminateNotAllowed;

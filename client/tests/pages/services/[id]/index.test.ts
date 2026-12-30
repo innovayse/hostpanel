@@ -128,6 +128,18 @@ describe('service page', () => {
     expect(reads(PATHS.cancellation)).toBe(1)
   })
 
+  it("shows a plugin's offer without any hosting tile and probes nothing", async () => {
+    table[`GET ${PATHS.service}`] = { body: service({ isPluginOffer: true, isOneTime: true, server: null, domain: null }) }
+
+    const wrapper = await mountService()
+
+    for (const id of ['service-kpis', 'service-server', 'service-tab-password', 'service-tab-ssh', 'service-tab-cancel']) {
+      expect(wrapper.find(`[data-testid="${id}"]`).exists()).toBe(false)
+    }
+    expect(wrapper.find('[data-testid="service-details"]').exists()).toBe(true)
+    expect(reads(PATHS.hosting)).toBe(0)
+  })
+
   it('opens on the overview with the details, the server and the invoices', async () => {
     const wrapper = await mountService()
 

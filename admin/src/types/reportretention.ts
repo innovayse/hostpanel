@@ -24,6 +24,8 @@ export interface ReportRetentionRow {
   avgYears: number
   /** Whole months left after the years. */
   avgMonths: number
+  /** Whether the services of the row were bought once. */
+  isOneTime: boolean
 }
 
 /** Retention rows of one group. */

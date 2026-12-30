@@ -108,6 +108,8 @@ export const PluginCapability = {
   Tax: 'tax',
   /** A plugin of any type that also receives the billing events and keeps an external accounting system in step. */
   AccountingSync: 'accountingSync',
+  /** A plugin of any type that also delivers what paid, refunded and lapsed digital invoices bought. */
+  Fulfilment: 'fulfilment',
   /** A plugin of any type that also rates the fraud risk of a registration or an order before it is created. */
   FraudScoring: 'fraudScoring',
   /** A provisioning plugin that runs the account operations of a hosting control panel. */
@@ -179,7 +181,7 @@ export const PluginCapability = {
 /** One of the {@link PluginCapability} values. */
 export type PluginCapability = (typeof PluginCapability)[keyof typeof PluginCapability]
 
-/** Closed set of kinds of access to a client's hosting a manifest may ask for; the strings are the SDK's `PluginHostAccess` names. */
+/** Closed set of kinds of access a manifest may ask for; the strings are the SDK's `PluginHostAccess` names. */
 export const PluginHostAccess = {
   /** Runs commands on the client's hosting account over SSH. */
   Ssh: 'ssh',
@@ -189,6 +191,8 @@ export const PluginHostAccess = {
   Databases: 'databases',
   /** Reads the server connection of the client's own service, including the stored panel credentials. */
   ServiceConnection: 'serviceConnection',
+  /** Sells one-off products the plugin owns through the checkout; it reaches the catalogue, not a client's hosting. */
+  Sales: 'sales',
 } as const
 
 /** One of the {@link PluginHostAccess} values. */

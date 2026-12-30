@@ -28,6 +28,12 @@ public sealed class PluginSlotContextReader : IPluginSlotContextReader
     }
 
     /// <inheritdoc/>
+    public Task<bool> IsPluginOfferAsync(int productId, CancellationToken ct)
+    {
+        return _db.Products.AsNoTracking().AnyAsync(p => p.Id == productId && p.OwnerPluginId != null, ct);
+    }
+
+    /// <inheritdoc/>
     public Task<bool> ClientExistsAsync(int clientId, CancellationToken ct)
     {
         return _db.Clients.AsNoTracking().AnyAsync(c => c.Id == clientId, ct);

@@ -66,15 +66,17 @@ public sealed class GetCustomerRetentionHandler
                 GroupName = g.Name,
                 ProductName = x.p.Name,
                 x.s.BillingCycle,
+                x.s.IsOneTime,
                 x.s.CreatedAt,
                 EndAt = (x.s.Status == ServiceStatus.Terminated ? x.s.TerminatedAt : x.s.NextRenewalAt) ?? now,
             })
-            .GroupBy(x => new { x.GroupName, x.ProductName, x.BillingCycle })
+            .GroupBy(x => new { x.GroupName, x.ProductName, x.BillingCycle, x.IsOneTime })
             .Select(g => new
             {
                 g.Key.GroupName,
                 g.Key.ProductName,
                 g.Key.BillingCycle,
+                g.Key.IsOneTime,
                 Count = g.Count(),
                 AvgDays = g.Average(x => (x.EndAt - x.CreatedAt).TotalDays),
             })
@@ -103,7 +105,7 @@ public sealed class GetCustomerRetentionHandler
                 RetentionGroupKind.ProductGroup,
                 grp.Key,
                 grp
-                    .Select(r => ToRow(r.ProductName, r.BillingCycle, null, r.Count, r.AvgDays))
+                    .Select(r => ToRow(r.ProductName, r.IsOneTime ? null : r.BillingCycle, null, r.Count, r.AvgDays, r.IsOneTime))
                     .OrderBy(r => r.ProductName, StringComparer.Ordinal)
                     .ToList()))
             .ToList();
@@ -114,7 +116,7 @@ public sealed class GetCustomerRetentionHandler
                 RetentionGroupKind.Domains,
                 null,
                 domainRows
-                    .Select(r => ToRow(r.ProductName, null, DomainTermYears, r.Count, r.AvgDays))
+                    .Select(r => ToRow(r.ProductName, null, DomainTermYears, r.Count, r.AvgDays, isOneTime: false))
                     .OrderBy(r => r.ProductName, StringComparer.Ordinal)
                     .ToList()));
         }
@@ -124,12 +126,14 @@ public sealed class GetCustomerRetentionHandler
 
     /// <summary>Builds a report row, splitting the average lifetime into whole years and months.</summary>
     /// <param name="productName">The product or top-level domain.</param>
-    /// <param name="billingCycle">The billing cycle of a service; null for a domain.</param>
+    /// <param name="billingCycle">The billing cycle of a service; null for a domain or a service bought once.</param>
     /// <param name="termYears">The registration term of a domain; null for a service.</param>
     /// <param name="count">How many services or domains the average covers.</param>
     /// <param name="avgDays">The average lifetime in days.</param>
+    /// <param name="isOneTime">Whether the services were bought once.</param>
     /// <returns>The row.</returns>
-    private static CustomerRetentionRowDto ToRow(string productName, BillingCycle? billingCycle, int? termYears, int count, double avgDays)
+    private static CustomerRetentionRowDto ToRow(
+        string productName, BillingCycle? billingCycle, int? termYears, int count, double avgDays, bool isOneTime)
     {
         var days = (int)avgDays;
         return new CustomerRetentionRowDto(
@@ -139,6 +143,7 @@ public sealed class GetCustomerRetentionHandler
             count,
             days,
             days / DaysPerYear,
-            (days % DaysPerYear) / DaysPerMonth);
+            (days % DaysPerYear) / DaysPerMonth,
+            isOneTime);
     }
 }

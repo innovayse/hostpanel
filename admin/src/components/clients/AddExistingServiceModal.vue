@@ -130,7 +130,7 @@ const confirmUnverified = ref(false)
 const confirmSharedDomain = ref(false)
 
 /** Product options for the select. */
-const productOptions = computed(() => settingsStore.products.map(p => ({ value: p.id, label: p.name })))
+const productOptions = computed(() => settingsStore.products.filter(p => !p.isOneTime).map(p => ({ value: p.id, label: p.name })))
 
 /** Server options for the select. */
 const serverOptions = computed(() =>

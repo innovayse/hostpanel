@@ -24,6 +24,7 @@ export const activeServiceDetail: ServiceDetail = {
   account: { dedicatedIp: null, username: 'ada', password: null, provisioningRef: null, sshKeyOnly: false, sshPublicKey: null },
   billing: {
     quantity: 1,
+    isOneTime: false,
     firstPaymentAmount: 9.99,
     recurringAmount: 9.99,
     paymentMethod: null,
@@ -36,6 +37,7 @@ export const activeServiceDetail: ServiceDetail = {
   automation: { overrideAutoSuspend: false, suspendUntil: null, autoTerminateEndOfCycle: false, autoTerminateReason: null },
   locationId: null,
   licenceBinding: null,
+  isPluginOffer: false,
   orderId: null,
   orderNumber: null,
   trialStatus: null,

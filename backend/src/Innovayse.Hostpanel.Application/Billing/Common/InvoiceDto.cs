@@ -20,6 +20,7 @@ namespace Innovayse.Hostpanel.Application.Billing.Common;
 /// <param name="Items">Line items on the invoice.</param>
 /// <param name="Transactions">Financial transactions recorded against the invoice.</param>
 /// <param name="PendingRefunds">Gateway refunds of the invoice that were accepted but not paid out yet, or ended, oldest first.</param>
+/// <param name="HasOfferLines">Whether a line sells a one-off plugin offer, so a credit note can only be paid back through the gateway.</param>
 public sealed record InvoiceDto(
     int Id,
     int ClientId,
@@ -38,4 +39,5 @@ public sealed record InvoiceDto(
     string? Notes,
     IReadOnlyList<InvoiceItemDto> Items,
     IReadOnlyList<InvoiceTransactionDto> Transactions,
-    IReadOnlyList<PendingGatewayRefundDto> PendingRefunds);
+    IReadOnlyList<PendingGatewayRefundDto> PendingRefunds,
+    bool HasOfferLines = false);

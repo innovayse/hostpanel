@@ -15,6 +15,7 @@
     "billingCycles": "Abrechnungszeiträume",
     "includedFeatures": "Enthaltene Funktionen",
     "cycles": {
+      "oneTime": "Einmalig",
       "monthly": "Monatlich",
       "quarterly": "Vierteljährlich",
       "semiannually": "6 Monate",

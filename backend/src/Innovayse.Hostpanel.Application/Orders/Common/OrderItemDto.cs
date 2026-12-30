@@ -26,6 +26,8 @@ namespace Innovayse.Hostpanel.Application.Orders.Common;
 /// The id of the location the virtual server is (or will be) created in, as the platform's location catalogue lists it, or
 /// <see langword="null"/> for none or the platform's default. A screen shows the name the product's location list gives it.
 /// </param>
+/// <param name="IsOneTime">Whether the line is one purchase that never renews, so it has no billing cycle to show.
+/// </param>
 public sealed record OrderItemDto(
     int Id,
     int ProductId,
@@ -42,4 +44,5 @@ public sealed record OrderItemDto(
     DateTimeOffset? LastFulfilmentAttemptAt,
     bool CanRetry,
     bool CanClose,
-    string? LocationId = null);
+    string? LocationId = null,
+    bool IsOneTime = false);

@@ -182,13 +182,23 @@ const features = computed(() => parsedDesc.value.features)
 /** The payer's currency to format and price with, never chosen by the page's language. */
 const payerCurrency = computed(() => currencyStore.moneyCurrencyFor(currencyStore.payerCode))
 
+/**
+ * Names a billing cycle of this product. A product bought once keeps its price as the monthly one and is named for what
+ * it is.
+ *
+ * @param cycle The cycle.
+ * @returns The label in the reader's language.
+ */
+const cycleLabelOf = (cycle: PricingCycle): string =>
+  product.value?.isOneTime ? t('hosting.cycles.oneTime') : t(`hosting.cycles.${PRICING_CYCLE_I18N_KEY[cycle]}`)
+
 /** The cycles the product is priced for, labelled and formatted. */
 const cycleOptions = computed<PricingCycleOption[]>(() =>
   PRICING_CYCLES
     .filter((cycle) => cycleAmount(product.value?.pricing, cycle) !== null)
     .map((cycle) => ({
       cycle,
-      label: t(`hosting.cycles.${PRICING_CYCLE_I18N_KEY[cycle]}`),
+      label: cycleLabelOf(cycle),
       price: formatMoney(cycleAmount(product.value?.pricing, cycle), payerCurrency.value),
     })))
 
@@ -203,7 +213,7 @@ watch(cycleOptions, (options) => {
 }, { immediate: true })
 
 /** The selected cycle's name in the reader's language. */
-const selectedCycleLabel = computed(() => t(`hosting.cycles.${PRICING_CYCLE_I18N_KEY[selectedCycle.value]}`))
+const selectedCycleLabel = computed(() => cycleLabelOf(selectedCycle.value))
 
 /** The selected cycle's price as a number; null when it has none. */
 const selectedAmount = computed(() => cycleAmount(product.value?.pricing, selectedCycle.value))

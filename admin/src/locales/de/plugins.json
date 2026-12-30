@@ -31,7 +31,8 @@
       "ssh": "Befehle im Hosting-Account eines Kunden per SSH ausführen",
       "websites": "Die Websites des Hosting-Services eines Kunden verwalten",
       "databases": "Die Datenbanken des Hosting-Services eines Kunden verwalten",
-      "serviceConnection": "Die Serververbindung eines eigenen Services des Kunden lesen, einschließlich der gespeicherten Panel-Zugangsdaten"
+      "serviceConnection": "Die Serververbindung eines eigenen Services des Kunden lesen, einschließlich der gespeicherten Panel-Zugangsdaten",
+      "sales": "Eigene Einmalprodukte über Ihre Kasse verkaufen und in Ihrem Katalog bepreisen"
     },
     "capabilities": {
       "accountingSync": "Eine Buchhaltung mit Rechnungen und Zahlungen abgleichen",
@@ -39,6 +40,7 @@
       "certificateRevoke": "Ein ausgestelltes Zertifikat widerrufen",
       "endpoints": "Eigene Seiten, Menüs und Widgets zu den Panels hinzufügen",
       "fraudScoring": "Den Betrugsrisiko-Wert einer Registrierung oder Bestellung liefern",
+      "fulfilment": "Liefern, was mit einer bezahlten, erstatteten oder verfallenen Rechnung gekauft wurde",
       "licence": "Softwarelizenzen ausstellen und verwalten",
       "notificationChannel": "Die von den Mitarbeitern gewählten Geschäftsereignisse als Benachrichtigungskanal empfangen",
       "paymentReturn": "Eine Zahlung nach der Rückkehr des Zahlers vom Gateway abschließen",

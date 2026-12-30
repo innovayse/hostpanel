@@ -31,6 +31,7 @@ const group = { id: 5, name: 'Shared', description: null, isActive: true, produc
  */
 const productRow = (id: number, name: string, type: ProductType, status: ProductStatus): Product => ({
   id,
+  isOneTime: false,
   groupId: group.id,
   name,
   description: null,

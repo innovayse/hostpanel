@@ -1,3 +1,4 @@
+using System.Text.Json.Serialization;
 using Innovayse.Hostpanel.Application.Products.Common;
 using Innovayse.Hostpanel.Domain.Products;
 
@@ -127,4 +128,12 @@ public sealed record UpdateProductCommand(
     bool? ClientMayReinstall = null,
     bool? AllowClientForcePowerOff = null,
     bool? ProvisionAsReseller = null,
-    int? CertificateServerId = null);
+    int? CertificateServerId = null)
+{
+    /// <summary>
+    /// Gets a value indicating whether a removed plugin offer is offered again by this save. Set only by the plugin sales
+    /// API, never read from a request body.
+    /// </summary>
+    [JsonIgnore]
+    public bool RestoresOffer { get; init; }
+}

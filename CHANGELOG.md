@@ -7,6 +7,26 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.23.0] - 2026-12-30
+
+Upgrade notes: one database migration (`AddPluginSales`), applied by the API on startup, and no new setting. A plugin of the `Fulfilment` type is now called once per further refund of an invoice, with `RefundedAmount` the total refunded so far: one that deducts that amount on every call must deduct only the difference. Otherwise existing plugins work as before; a plugin that uses either plugin addition must set `minHostVersion` to 0.23.0.
+
+### Added
+
+- A plugin of any type can declare the `fulfilment` capability and implement `IFulfilmentPlugin` to be told about paid, refunded and lapsed digital invoices. Plugins of the Fulfilment type work as before (SDK 3.24.0).
+- A plugin that declares the `sales` host access kind can sell its own one-off products, such as packs of credits, through the normal checkout and invoices (`IPluginHostSalesApi`, SDK 3.24.0). Each is a digital product with the SKU `{pluginId}:{key}`, bought once: nothing renews it and nothing is provisioned for it. The admin shows the new access when the plugin is installed. Its offers are not listed or sold while the plugin cannot deliver them, and one paid before that is delivered once it is back. Selling needs the plugin to take fulfilment.
+- While the plugin that sold an item is installed but unavailable, its invoice cannot be refunded, and such an invoice takes no account credit note (`CREDIT_NOTE_OFFER_REFUND_ONLY`). An invoice refunded in full before the plugin was told it was paid is never delivered. The invoice's fulfilment tab says when a delivery waits for its plugin.
+
+### Fixed
+
+- A credit note with a gateway refund is refused (`REFUND_ABOVE_PLUGIN_LIMIT`) when a plugin allows a smaller refund, where the note recorded its full amount although less went back.
+- The Fulfilment tab of an invoice and its transaction history show a plugin's reason in full, where a long one was cut. The note of a refund a plugin limited is in the language of the admin who refunds, not always English.
+- In a table of a plugin page a date, an amount or a badge is no longer cut.
+- A fulfilment plugin is told about every refund of an invoice, where only the first one reached it: `RefundedAmount` stays the total so far.
+- A link in a plugin page shows one icon: the external-link mark only when it leaves the panel, where an external link showed two and a link inside the panel showed the external one.
+- The service of a plugin's offer no longer shows hosting tools. The client and admin service pages leave out usage and server tiles, password, SSH keys, plan change and cancellation, and the client page also the domain and next due date; the API answers `isPluginOffer` on services and products, and refuses cancellation and a password change of a one-off service with `SERVICE_ONE_TIME_NOTHING_TO_MANAGE` (409).
+- A slot widget bound to no product is no longer shown on the service of a plugin's offer. A product binding by the operator or the manifest still puts it there.
+
 ## [0.22.2] - 2026-12-29
 
 Upgrade notes: no database migration and no new setting.

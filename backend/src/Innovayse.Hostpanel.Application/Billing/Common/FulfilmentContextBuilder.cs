@@ -76,6 +76,7 @@ public static class FulfilmentContextBuilder
             latest.Date)
         {
             InvoiceTotal = invoice.Total,
+            AccountCredit = invoice.Credit,
         };
     }
 
@@ -108,6 +109,7 @@ public static class FulfilmentContextBuilder
             invoice.Id, invoice.ClientId, clientRef, account, Lines(invoice), requested, invoice.Currency)
         {
             InvoiceTotal = invoice.Total,
+            AccountCredit = invoice.Credit,
             AmountRefunded = alreadyRefunded,
             TaxRate = invoice.TaxRate,
             Language = CultureInfo.CurrentUICulture.TwoLetterISOLanguageName,

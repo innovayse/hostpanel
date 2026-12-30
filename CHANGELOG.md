@@ -14,6 +14,7 @@ Upgrade notes: one database migration (`AddPluginSales`), applied by the API on 
 ### Added
 
 - A plugin of any type can declare the `fulfilment` capability and implement `IFulfilmentPlugin` to be told about paid, refunded and lapsed digital invoices. Plugins of the Fulfilment type work as before (SDK 3.24.0).
+- A fulfilment plugin is handed the account credit applied to an invoice (`AccountCredit`, SDK 3.24.0) beside its total, on a refund and when it advises on one, so it can tell what part of the purchase was returned.
 - A plugin that declares the `sales` host access kind can sell its own one-off products, such as packs of credits, through the normal checkout and invoices (`IPluginHostSalesApi`, SDK 3.24.0). Each is a digital product with the SKU `{pluginId}:{key}`, bought once: nothing renews it and nothing is provisioned for it. The admin shows the new access when the plugin is installed. Its offers are not listed or sold while the plugin cannot deliver them, and one paid before that is delivered once it is back. Selling needs the plugin to take fulfilment.
 - While the plugin that sold an item is installed but unavailable, its invoice cannot be refunded, and such an invoice takes no account credit note (`CREDIT_NOTE_OFFER_REFUND_ONLY`). An invoice refunded in full before the plugin was told it was paid is never delivered. The invoice's fulfilment tab says when a delivery waits for its plugin.
 

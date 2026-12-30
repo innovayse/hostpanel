@@ -130,6 +130,25 @@ public sealed class FulfilmentContextBuilderTests
         context.RefundedAt.Should().Be(TestMoments.Seeded);
     }
 
+    /// <summary>Applied account credit is told apart from the total, which is without it, to the refund and the advice alike.</summary>
+    [Fact]
+    public void AccountCredit_IsHandedOverBesideTheTotalItLowered()
+    {
+        var invoice = OpenInvoice();
+        invoice.AddItem("Credits", 50m, 1, null, new ProductSnapshot(9, BillingCycle.Monthly, true, null, null));
+        invoice.ApplyCredit(40m);
+        invoice.Settle("manual", "pay", TestMoments.Seeded, TransactionSource.Manual);
+        invoice.AddRefund(TestMoments.Seeded, "manual", "r-1", 5m, 0m, null, false, TransactionSource.Manual);
+
+        var refunded = FulfilmentContextBuilder.Refunded(invoice, ClientRef, null);
+        var advice = FulfilmentContextBuilder.RefundAdvice(invoice, ClientRef, null, 5m, 5m);
+
+        refunded.InvoiceTotal.Should().Be(10m);
+        refunded.AccountCredit.Should().Be(40m);
+        advice.InvoiceTotal.Should().Be(10m);
+        advice.AccountCredit.Should().Be(40m);
+    }
+
     /// <summary>The invoice total is the gross of everything on it, tax and lines that charge no product included.</summary>
     [Fact]
     public void Refunded_OfATaxedInvoiceWithADomainLine_CarriesItsGrossTotal()

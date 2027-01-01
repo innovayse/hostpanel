@@ -457,7 +457,6 @@ const replyActions = (reply: PredefinedReply): UiMenuAction[] => {
                 />
                 <UiButton :action="UiActionKind.Save"
                   :variant="UiButtonVariant.Primary"
-                  :size="UiSize.Sm"
                   data-testid="predefined-replies-category-edit-save"
                   @click="saveEditCategory"
                 >
@@ -465,7 +464,6 @@ const replyActions = (reply: PredefinedReply): UiMenuAction[] => {
                 </UiButton>
                 <UiButton :action="UiActionKind.Cancel"
                   :variant="UiButtonVariant.Secondary"
-                  :size="UiSize.Sm"
                   data-testid="predefined-replies-category-edit-cancel"
                   @click="cancelEditCategory"
                 >

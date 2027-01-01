@@ -1546,7 +1546,7 @@
     <value>This invoice is in a currency other than the one the client's credit balance is kept in, so it cannot be credited to the balance. Issue the credit note as a gateway refund instead.</value>
   </data>
   <data name="CREDIT_NOTE_REFUND_NOT_VOIDABLE" xml:space="preserve">
-    <value>This credit note was paid out as a gateway refund. The refund cannot be taken back, so the note cannot be voided.</value>
+    <value>The refund of this credit note went through the payment gateway and cannot be taken back, so the note cannot be voided.</value>
   </data>
   <data name="STATUS_COMPONENT_GROUP_NOT_FOUND" xml:space="preserve">
     <value>No such status page group. It may have been deleted. Reload the status page settings and try again.</value>

@@ -223,7 +223,7 @@ public sealed class FulfillPaidOrderHandler
             if (creditBack && shares.PaidShare > 0)
             {
                 mayHaveMoved = true;
-                var refund = await _bus.InvokeAsync<Result>(
+                var refund = await _bus.InvokeAsync<Result<RefundReceipt>>(
                     new RefundInvoicePaymentCommand(
                         invoiceId,
                         shares.PaidShare,

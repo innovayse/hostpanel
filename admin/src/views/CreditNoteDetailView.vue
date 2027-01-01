@@ -115,11 +115,14 @@ const voidReasonError = ref('')
 /** True while the void request is in flight. */
 const saving = ref(false)
 
+/** True while the gateway has accepted the refund of a note but not paid it out; the panel applies or voids the note itself. */
+const refundPending = computed<boolean>(() => note.value?.method === CreditNoteMethod.GatewayRefund && note.value.status === CreditNoteStatus.Issued)
+
 /** True when a gateway refund note was paid out, which can never be voided. */
 const refundPaidOut = computed<boolean>(() => note.value?.method === CreditNoteMethod.GatewayRefund && note.value.status === CreditNoteStatus.Applied)
 
 /** True when the note stands and can be voided. */
-const canVoid = computed<boolean>(() => note.value !== null && !refundPaidOut.value && (note.value.status === CreditNoteStatus.Issued || note.value.status === CreditNoteStatus.Applied))
+const canVoid = computed<boolean>(() => note.value !== null && !refundPaidOut.value && !refundPending.value && (note.value.status === CreditNoteStatus.Issued || note.value.status === CreditNoteStatus.Applied))
 
 /** Loads the note and records whether the load was refused. */
 const load = async (): Promise<void> => {
@@ -180,6 +183,10 @@ onMounted(load)
         :subtitle-loading="note === null"
       >
       </UiPageHeader>
+
+      <UiAlert v-if="refundPending" :variant="UiTone.Info" data-testid="billing-credit-note-refund-pending">
+        {{ t('billing.creditNotes.refundPending') }}
+      </UiAlert>
 
       <UiAlert v-if="refundPaidOut" :variant="UiTone.Info" data-testid="billing-credit-note-refund-blocked">
         {{ t('billing.creditNotes.voidRefundBlocked') }}

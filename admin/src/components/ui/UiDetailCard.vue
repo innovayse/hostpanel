@@ -96,7 +96,7 @@ const lineWidthsOf = (count: number): string[] => Array.from({ length: count }, 
         <UiSkeletonTable v-if="card.table" :table="card.table" />
         <UiChartSkeleton v-if="card.chart" :kind="card.chart.kind" :height="card.chart.height ?? UiChartHeight.Md" />
         <UiFormActions v-if="card.actions">
-          <UiSkeletonBar v-for="n in card.actions" :key="n" class="h-10 w-28 rounded-control" aria-hidden="true" />
+          <UiSkeletonBar v-for="n in card.actions" :key="n" class="h-10.5 w-28 rounded-control max-sm:h-11" aria-hidden="true" />
         </UiFormActions>
       </template>
       <slot v-else />

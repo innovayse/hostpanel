@@ -419,6 +419,7 @@
     "voidButton": "Gutschrift entwerten",
     "voidTitle": "Gutschrift entwerten",
     "voidMessage": "Gutschrift {number} entwerten? Sie behält ihre Nummer und bleibt dokumentiert. Dadurch gewährtes Kontoguthaben wird vom Guthaben des Kunden abgezogen, und die Rechnung kann erneut gutgeschrieben werden.",
+    "refundPending": "Das Gateway hat die Erstattung dieser Gutschrift angenommen, aber noch nicht ausgezahlt. Die Gutschrift wird angewendet, sobald der Kunde das Geld hat, und entwertet, wenn die Erstattung ohne Auszahlung endet.",
     "voidRefundBlocked": "Diese Gutschrift wurde als Gateway-Erstattung ausgezahlt. Die Erstattung kann nicht zurückgeholt werden, daher kann sie nicht entwertet werden.",
     "voidReasonLabel": "Grund",
     "voidReasonPlaceholder": "Warum die Gutschrift entwertet wird",

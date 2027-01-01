@@ -85,6 +85,12 @@ public sealed class PendingGatewayRefund : BaseEntity, IAggregateRoot
     /// </summary>
     public string? AttentionReason { get; private set; }
 
+    /// <summary>
+    /// Gets the number of the credit note issued for this refund, or <see langword="null"/> when it has none. The note is applied
+    /// or voided with the outcome of the refund.
+    /// </summary>
+    public string? CreditNoteNumber { get; private set; }
+
     /// <summary>Gets when staff were told the refund has been pending for too long (UTC), or <see langword="null"/> if never.</summary>
     public DateTimeOffset? OverdueAlertedAt { get; private set; }
 
@@ -181,6 +187,18 @@ public sealed class PendingGatewayRefund : BaseEntity, IAggregateRoot
     {
         EnsurePending();
         CheckedAt = now;
+    }
+
+    /// <summary>
+    /// Records the credit note issued for this refund. Saved with the note, it changes this row, so a check that settles the
+    /// refund at the same moment loses on the row's concurrency token and finds the note when it runs again.
+    /// </summary>
+    /// <param name="number">The note's number.</param>
+    public void CoverWithCreditNote(string number)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(number);
+        ArgumentOutOfRangeException.ThrowIfGreaterThan(number.Length, CreditNote.MaxNumberLength);
+        CreditNoteNumber = number;
     }
 
     /// <summary>

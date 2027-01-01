@@ -4,8 +4,8 @@
  *
  * The API never sends a secret back, only whether one is stored, so there is nothing to pre-fill. Every secret in
  * the admin is edited through this one control, so it looks the same everywhere. A stored secret is a read-only box
- * of the same height and look as `UiInput`, holding a key icon (the value is never known to the screen) and the "Set" badge, with small Replace and Clear
- * buttons to its right on the same row. Replace swaps the box for an empty password input (or a text area with
+ * of the same height and look as `UiInput`, holding a key icon (the value is never known to the screen) and the "Set" badge, with Replace and Clear
+ * buttons of the same height to its right; a button moves to a second line only when the row is too narrow for it. Replace swaps the box for an empty password input (or a text area with
  * `multiline`) whose text becomes the new value, with Cancel to keep the stored one. Clear asks the parent to remove
  * the stored value on save; while the parent reports `cleared` the box says so and offers Cancel to take it back.
  * Nothing stored is an empty password input from the start. An empty input means "keep what is stored", which is
@@ -52,7 +52,7 @@ const props = withDefaults(defineProps<{
   invalid?: boolean
   /** Id of the element that describes the field (its hint or error), for `aria-describedby`. */
   describedby?: string
-  /** Padding and type size of the box and the input; the buttons are always small. */
+  /** Height, padding and type size of the whole control: the box, the input and the buttons beside them. */
   size?: UiSize
   /** Blocks every action, e.g. while a save is in flight. */
   disabled?: boolean
@@ -79,6 +79,9 @@ const emit = defineEmits<{
 
 /** True while the operator is typing a replacement for a stored value. */
 const replacing = ref(false)
+
+/** Whether the "Set" box with Replace and Clear is shown: the one state whose parts cannot shrink, so the one whose row may wrap. */
+const showsMask = computed<boolean>(() => props.hasValue && !props.cleared && !replacing.value)
 
 /** Surface, radius and height of the read-only box, the same as a text input; the width rule is added per box. */
 const boxBaseClasses = `${fieldWidthClasses} ${fieldBaseClasses} ${fieldSizeClasses[props.size]} flex flex-1 items-center gap-2`
@@ -121,7 +124,7 @@ const onInput = (value: string | number | null): void => {
 </script>
 
 <template>
-  <UiStack :direction="UiDirection.Row" :align="UiAlignItems.Center" :gap="UiGap.Sm" :data-testid="testid">
+  <UiStack :direction="UiDirection.Row" :align="UiAlignItems.Center" :gap="UiGap.Sm" :wrap="showsMask" :data-testid="testid">
     <template v-if="hasValue && cleared">
       <div :class="boxClasses" :data-testid="`${testid}-pending-clear`">
         <UiText :tone="UiTextTone.Muted" :size="UiTextSize.Sm">{{ t('settings.secret.pendingClear') }}</UiText>
@@ -130,7 +133,7 @@ const onInput = (value: string | number | null): void => {
         :action="UiActionKind.Cancel"
         :type="UiButtonType.Button"
         :variant="UiButtonVariant.Secondary"
-        :size="UiSize.Sm"
+        :size="size"
         :disabled="disabled"
         :data-testid="`${testid}-cancel-clear`"
         @click="emit('cancelClear')"
@@ -138,7 +141,7 @@ const onInput = (value: string | number | null): void => {
         {{ t('shared.cancel') }}
       </UiButton>
     </template>
-    <template v-else-if="hasValue && !replacing">
+    <template v-else-if="showsMask">
       <div :class="maskedBoxClasses" :data-testid="`${testid}-masked`">
         <UiIcon :markup="Icon.Key" :size="UiSize.Sm" class="text-text-muted" aria-hidden="true" />
         <UiBadge :tone="UiTone.Success" small>{{ t('settings.secret.set') }}</UiBadge>
@@ -147,7 +150,7 @@ const onInput = (value: string | number | null): void => {
         :action="UiActionKind.Edit"
         :type="UiButtonType.Button"
         :variant="UiButtonVariant.Secondary"
-        :size="UiSize.Sm"
+        :size="size"
         :disabled="disabled"
         :data-testid="`${testid}-replace`"
         @click="startReplace"
@@ -158,7 +161,7 @@ const onInput = (value: string | number | null): void => {
         :action="UiActionKind.Clear"
         :type="UiButtonType.Button"
         :variant="UiButtonVariant.Danger"
-        :size="UiSize.Sm"
+        :size="size"
         :disabled="disabled"
         :data-testid="`${testid}-clear`"
         @click="emit('clear')"
@@ -180,27 +183,29 @@ const onInput = (value: string | number | null): void => {
         :data-testid="`${testid}-input`"
         @update:model-value="onInput"
       />
-      <UiInput
-        v-else
-        :id="id"
-        :model-value="modelValue"
-        :type="UiInputType.Password"
-        :size="size"
-        :invalid="invalid"
-        :aria-describedby="describedby"
-        autocomplete="new-password"
-        class="min-w-0 flex-1 font-mono"
-        :placeholder="inputPlaceholder"
-        :disabled="disabled"
-        :data-testid="`${testid}-input`"
-        @update:model-value="onInput"
-      />
+      <!-- The input puts its classes on the native field inside its own wrapper, so the free width of the row goes to this box -->
+      <div v-else class="min-w-0 flex-1">
+        <UiInput
+          :id="id"
+          :model-value="modelValue"
+          :type="UiInputType.Password"
+          :size="size"
+          :invalid="invalid"
+          :aria-describedby="describedby"
+          autocomplete="new-password"
+          class="font-mono"
+          :placeholder="inputPlaceholder"
+          :disabled="disabled"
+          :data-testid="`${testid}-input`"
+          @update:model-value="onInput"
+        />
+      </div>
       <UiButton
         v-if="hasValue"
         :action="UiActionKind.Cancel"
         :type="UiButtonType.Button"
         :variant="UiButtonVariant.Secondary"
-        :size="UiSize.Sm"
+        :size="size"
         :disabled="disabled"
         :data-testid="`${testid}-cancel`"
         @click="cancelReplace"

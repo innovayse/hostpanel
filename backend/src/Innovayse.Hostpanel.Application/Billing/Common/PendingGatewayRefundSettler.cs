@@ -1,5 +1,6 @@
 using Hostpanel.Sdk.Plugins.Enums;
 using Hostpanel.Sdk.Plugins.Payment;
+using Innovayse.Hostpanel.Application.Billing.Extensions;
 using Innovayse.Hostpanel.Application.Common.Interfaces;
 using Innovayse.Hostpanel.Domain;
 using Innovayse.Hostpanel.Domain.Billing;
@@ -17,7 +18,7 @@ namespace Innovayse.Hostpanel.Application.Billing.Common;
 /// refuses for good (it is no longer refundable, or the amount no longer fits) is moved to
 /// <see cref="PendingGatewayRefundStatus.NeedsAttention"/> for staff; only a refund that waits for another refund of the
 /// invoice to finish is retried. Every check is stamped, whatever its outcome, so the scheduled pass always moves on to the
-/// refunds it looked at least recently. Used by the scheduled pass and by a plugin's request to read an order, so both settle
+/// refunds it looked at least recently. A credit note issued for the refund is applied or voided in the same save. Used by the scheduled pass and by a plugin's request to read an order, so both settle
 /// the same way.
 /// </summary>
 /// <remarks>
@@ -33,6 +34,9 @@ public sealed class PendingGatewayRefundSettler
     /// <summary>Resolves the payment plugin that started the refund.</summary>
     private readonly IPaymentPluginResolver _pluginResolver;
 
+    /// <summary>Records the activity log line of a credit note voided because its refund was never paid out.</summary>
+    private readonly IActivityLogger _activity;
+
     /// <summary>The clock the moment of a check is read from.</summary>
     private readonly IClock _clock;
 
@@ -42,16 +46,19 @@ public sealed class PendingGatewayRefundSettler
     /// <summary>Initializes the settler.</summary>
     /// <param name="context">The module's data context.</param>
     /// <param name="pluginResolver">Resolves the payment plugin that started the refund.</param>
+    /// <param name="activity">Records the activity log line of a voided credit note.</param>
     /// <param name="clock">The clock the moment of a check is read from.</param>
     /// <param name="logger">Structured logger.</param>
     public PendingGatewayRefundSettler(
         IHostpanelDbContext context,
         IPaymentPluginResolver pluginResolver,
+        IActivityLogger activity,
         IClock clock,
         ILogger<PendingGatewayRefundSettler> logger)
     {
         _context = context;
         _pluginResolver = pluginResolver;
+        _activity = activity;
         _clock = clock;
         _logger = logger;
     }
@@ -176,7 +183,32 @@ public sealed class PendingGatewayRefundSettler
                 break;
         }
 
+        if (!record.IsPending)
+        {
+            await SettleCreditNoteAsync(record, now, ct);
+        }
+
         return await SaveAsync(record);
+    }
+
+    /// <summary>Stages the outcome of a settled refund on the credit note issued for it, saved with the refund's own outcome.</summary>
+    /// <param name="record">The settled record.</param>
+    /// <param name="now">The current moment.</param>
+    /// <param name="ct">Cancellation token.</param>
+    /// <returns>A task that completes once the note's outcome is staged, or there is no note.</returns>
+    private async Task SettleCreditNoteAsync(PendingGatewayRefund record, DateTimeOffset now, CancellationToken ct)
+    {
+        if (record.CreditNoteNumber is not { } number)
+        {
+            return;
+        }
+
+        var note = await _context.CreditNotes.FirstAsync(n => n.Number == number, ct);
+        note.FollowRefund(record, now);
+        if (note.Status == CreditNoteStatus.Voided)
+        {
+            await _activity.RecordAsync(note.VoidedActivity(), ct);
+        }
     }
 
     /// <summary>Stamps a check that changed nothing else and saves it, so the scheduled pass moves on to other refunds.</summary>

@@ -32,9 +32,10 @@ namespace Innovayse.Hostpanel.Application.Billing.Commands.IssueCreditNote;
 /// </para>
 /// <para>
 /// <b>Gateway refund.</b> Dispatched as a normal refund of the invoice first, so a refund is never counted twice: the refund
-/// is the money, the note is the document. The note is recorded after the refund succeeded, under the refund's reference. A
-/// refund that is refused creates no note. A refund made on its own, without this command, creates no note: nothing in the
-/// panel requires one.
+/// is the money, the note is the document. The note is recorded after the refund succeeded, under the refund's reference. When the
+/// gateway accepted the refund and pays it out later, the note is issued at once and waits: <see cref="PendingGatewayRefundSettler"/>
+/// applies it when the refund is paid out and voids it when the refund ends without a payout. A refund that is
+/// refused creates no note. A refund made on its own, without this command, creates no note: nothing in the panel requires one.
 /// </para>
 /// <para>
 /// <b>Numbering.</b> The number comes from the <c>CN-</c> sequence of <see cref="INumberSequence"/> as the last step before the
@@ -221,31 +222,50 @@ public sealed class IssueCreditNoteHandler
         var invoiceId = invoice.Id;
 
         // The note records its own total, so a refund a plugin would lower is refused instead of made smaller than the note.
-        var refunded = await _bus.InvokeAsync<Result>(
+        var refunded = await _bus.InvokeAsync<Result<RefundReceipt>>(
             new RefundInvoicePaymentCommand(invoiceId, note.Total, RefundType.Gateway, Notes: $"Credit note: {note.Reason}", ExactAmount: true), ct);
         if (refunded.IsFailure)
         {
             return Result<int>.FailureCode(refunded.ErrorCode!);
         }
 
-        // The money has left. From here the note is recorded whatever the caller does, so it runs on no request token.
+        // The money has left, or the gateway has accepted to pay it out. From here the note is recorded whatever the caller
+        // does, so it runs on no request token.
         _context.DetachAll();
-        var reference = await _context.InvoiceTransactions
-            .AsNoTracking()
-            .Where(t => t.InvoiceId == invoiceId && t.Type == InvoiceTransactionType.Refund)
-            .OrderByDescending(t => t.Date)
-            .ThenByDescending(t => t.Id)
-            .Select(t => t.TransactionId)
-            .FirstAsync(CancellationToken.None);
+        var refund = refunded.Value!;
 
         var number = CreditNote.FormatNumber(await _numbers.NextAsync(NumberKind.CreditNote, CancellationToken.None));
         note.Issue(number, now);
-        note.MarkApplied(now, reference);
+        if (refund.PendingRefundId is null)
+        {
+            note.MarkApplied(now, refund.Reference);
+        }
+        else
+        {
+            note.AwaitRefund(refund.Reference);
+        }
 
         for (var attempt = 1; ; attempt++)
         {
+            if (refund.PendingRefundId is { } pendingId)
+            {
+                // Read again on every attempt: a check that settled the refund first makes this save fail on the record's row,
+                // and the note then takes the outcome at once.
+                var pending = await _context.PendingGatewayRefunds.FirstAsync(r => r.Id == pendingId, CancellationToken.None);
+                pending.CoverWithCreditNote(number);
+                if (note.Status == CreditNoteStatus.Issued)
+                {
+                    note.FollowRefund(pending, now);
+                }
+            }
+
             _context.CreditNotes.Add(note);
             await _activity.RecordAsync(ActivityEntry(note, number), CancellationToken.None);
+            if (note.Status == CreditNoteStatus.Voided)
+            {
+                await _activity.RecordAsync(note.VoidedActivity(), CancellationToken.None);
+            }
+
             try
             {
                 await _context.SaveChangesAsync(CancellationToken.None);
@@ -257,8 +277,8 @@ public sealed class IssueCreditNoteHandler
                 {
                     _logger.LogCritical(
                         ex,
-                        "Credit note {Number} for the gateway refund {Reference} of invoice {InvoiceId} could not be recorded; the money has been refunded.",
-                        number, reference, invoiceId);
+                        "Credit note {Number} for the gateway refund {Reference} of invoice {InvoiceId} could not be recorded; the gateway has accepted the refund.",
+                        number, refund.Reference, invoiceId);
                     throw;
                 }
 

@@ -1512,7 +1512,7 @@
     <value>Esta factura está en una moneda distinta a aquella en la que se mantiene el saldo de crédito del cliente, por lo que no se puede abonar al saldo. Emita en su lugar la nota de crédito como reembolso por la pasarela.</value>
   </data>
   <data name="CREDIT_NOTE_REFUND_NOT_VOIDABLE" xml:space="preserve">
-    <value>Esta nota de crédito se pagó como reembolso por la pasarela. El reembolso no se puede revertir, por lo que la nota no se puede anular.</value>
+    <value>El reembolso de esta nota de crédito pasa por la pasarela de pago y no se puede revertir, por lo que la nota no se puede anular.</value>
   </data>
   <data name="STATUS_COMPONENT_GROUP_NOT_FOUND" xml:space="preserve">
     <value>No existe ese grupo de la página de estado. Puede que se haya eliminado. Recargue los ajustes de la página de estado e inténtelo de nuevo.</value>

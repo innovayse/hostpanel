@@ -136,8 +136,8 @@ public sealed class InvoicePaymentsController : BaseApiController
     public async Task<IActionResult> RefundAsync(
         int id, [FromBody] RefundInvoicePaymentCommand command, CancellationToken ct)
     {
-        var outcome = await _bus.InvokeAsync<Result>(command with { InvoiceId = id }, ct);
-        return HandleResult(outcome);
+        var outcome = await _bus.InvokeAsync<Result<RefundReceipt>>(command with { InvoiceId = id }, ct);
+        return outcome.IsSuccess ? NoContent() : HandleResult(outcome);
     }
 
     /// <summary>

@@ -116,12 +116,12 @@ describe('UiSkeletonOf', () => {
 
       expect(wrapper.get('h1').text()).toBe('Clients')
       expect(wrapper.get('header').text()).toContain('Notes')
-      expect(wrapper.findAll('header .h-10.w-28')).toHaveLength(2)
+      expect(wrapper.findAll('header .h-10\\.5.w-28')).toHaveLength(2)
     })
 
     it('folds the actions on a phone like the real header: the first stays, the others hide and one bar stands for the menu', () => {
       const wrapper = mountSkeleton({ ...form, header: { title: 'shared.clients', actions: 3 } })
-      const bars = wrapper.findAll('header .h-10.w-28')
+      const bars = wrapper.findAll('header .h-10\\.5.w-28')
 
       expect(bars).toHaveLength(3)
       expect(bars[0]?.classes()).not.toContain('max-sm:hidden')
@@ -165,7 +165,7 @@ describe('UiSkeletonOf', () => {
 
       expect(wrapper.find('input[type="search"]').exists()).toBe(true)
       expect(wrapper.find('[data-testid="filter-trigger"]').exists()).toBe(true)
-      expect(wrapper.findAll('.h-10.w-28')).toHaveLength(1)
+      expect(wrapper.findAll('.h-10\\.5.w-28')).toHaveLength(1)
     })
 
     it('draws the toolbar action bars in the toolbar row, as the real toolbar does with its actions slot', () => {
@@ -173,7 +173,7 @@ describe('UiSkeletonOf', () => {
       const actions = wrapper.get('[data-testid="list-toolbar-actions"]')
 
       expect(actions.element.parentElement?.contains(wrapper.get('input[type="search"]').element)).toBe(true)
-      expect(actions.findAll('.h-10.w-28')).toHaveLength(1)
+      expect(actions.findAll('.h-10\\.5.w-28')).toHaveLength(1)
     })
 
     it('draws no actions wrapper for a toolbar with no actions', () => {
@@ -185,7 +185,7 @@ describe('UiSkeletonOf', () => {
     it('folds the toolbar actions on a phone like the header ones', () => {
       const wrapper = mountSkeleton({ ...list, toolbar: { search: true, actions: 2 } })
 
-      expect(wrapper.findAll('.h-10.w-28')).toHaveLength(2)
+      expect(wrapper.findAll('.h-10\\.5.w-28')).toHaveLength(2)
       expect(wrapper.find('[data-testid="ui-skeleton-actions-more"]').exists()).toBe(true)
     })
 
@@ -244,14 +244,14 @@ describe('UiSkeletonOf', () => {
       expect(card.findAll('[data-testid="ui-stat-tile-skeleton"]')).toHaveLength(0)
       expect(card.text()).toContain('Clients')
       // The one action of the schema is a button shaped bar beside the identity bars.
-      expect(card.findAll('.h-9.w-28')).toHaveLength(1)
+      expect(card.findAll('.h-8.w-28')).toHaveLength(1)
     })
 
     it('folds the actions of the header card on a phone, and keeps the key figures as wide as the row lets them', () => {
       const wrapper = mountSkeleton({ ...tabs, actions: 3 })
       const card = wrapper.get('[data-testid="ui-skeleton-header-card"]')
 
-      expect(card.findAll('.h-9.w-28')).toHaveLength(3)
+      expect(card.findAll('.h-8.w-28')).toHaveLength(3)
       expect(card.find('[data-testid="ui-skeleton-actions-more"]').exists()).toBe(true)
       expect(card.get('[data-testid="ui-stat-row"]').classes()).toContain('grid-cols-[repeat(auto-fit,minmax(9rem,1fr))]')
     })
@@ -387,7 +387,7 @@ describe('UiSkeletonOf', () => {
     it('draws a button shaped bar for each button of the schema plus each control of its own in the header', () => {
       const wrapper = mountSkeleton({ kind: SkeletonKind.Report, header: { title: 'shared.clients', actions: 1 }, actions: [ReportAction.Refresh, ReportAction.Print] })
 
-      expect(wrapper.findAll('.h-10.w-28')).toHaveLength(3)
+      expect(wrapper.findAll('.h-10\\.5.w-28')).toHaveLength(3)
     })
 
     it('opens the placeholder rows of a grouped table with a group heading placeholder', () => {

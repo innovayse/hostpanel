@@ -15,30 +15,30 @@ describe('UiSkeletonActions', () => {
   it('draws one button shaped bar for a single action and no menu bar', () => {
     const wrapper = mount(UiSkeletonActions, { props: { count: 1 } })
 
-    expect(wrapper.findAll('.h-10.w-28')).toHaveLength(1)
+    expect(wrapper.findAll('.h-10\\.5.w-28')).toHaveLength(1)
     expect(wrapper.find('[data-testid="ui-skeleton-actions-more"]').exists()).toBe(false)
   })
 
   it('keeps the first bar on a phone, hides the others there and draws one bar for the folded menu', () => {
     const wrapper = mount(UiSkeletonActions, { props: { count: 3 } })
-    const buttons = wrapper.findAll('.h-10.w-28')
+    const buttons = wrapper.findAll('.h-10\\.5.w-28')
 
     expect(buttons).toHaveLength(3)
     expect(buttons[0]?.classes()).not.toContain('max-sm:hidden')
     expect(buttons.slice(1).every((bar) => bar.classes().includes('max-sm:hidden'))).toBe(true)
-    expect(wrapper.get('[data-testid="ui-skeleton-actions-more"]').classes()).toEqual(expect.arrayContaining(['size-10', 'sm:hidden']))
+    expect(wrapper.get('[data-testid="ui-skeleton-actions-more"]').classes()).toEqual(expect.arrayContaining(['size-11', 'sm:hidden']))
   })
 
   it('draws the smaller buttons of a card header when compact', () => {
     const wrapper = mount(UiSkeletonActions, { props: { count: 2, compact: true } })
 
-    expect(wrapper.findAll('.h-9.w-28')).toHaveLength(2)
-    expect(wrapper.get('[data-testid="ui-skeleton-actions-more"]').classes()).toContain('size-9')
+    expect(wrapper.findAll('.h-8.w-28')).toHaveLength(2)
+    expect(wrapper.get('[data-testid="ui-skeleton-actions-more"]').classes()).toContain('size-11')
   })
 
   it('keeps the bar of the primary action on a phone, as the real header keeps its primary button', () => {
     const wrapper = mount(UiSkeletonActions, { props: { count: 3, primary: 2 } })
 
-    expect(wrapper.findAll('.h-10.w-28').map((bar) => bar.classes().includes('max-sm:hidden'))).toEqual([true, true, false])
+    expect(wrapper.findAll('.h-10\\.5.w-28').map((bar) => bar.classes().includes('max-sm:hidden'))).toEqual([true, true, false])
   })
 })

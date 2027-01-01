@@ -29,13 +29,12 @@ withDefaults(defineProps<{
       v-for="n in count"
       :key="n"
       class="w-28 shrink-0 rounded-control"
-      :class="[compact ? 'h-9' : 'h-10', n - 1 !== primary ? 'max-sm:hidden' : '']"
+      :class="[compact ? 'h-8 max-sm:h-11' : 'h-10.5 max-sm:h-11', n - 1 !== primary ? 'max-sm:hidden' : '']"
       aria-hidden="true"
     />
     <UiSkeletonBar
       v-if="count > 1"
-      class="shrink-0 rounded-control sm:hidden"
-      :class="compact ? 'size-9' : 'size-10'"
+      class="size-11 shrink-0 rounded-control sm:hidden"
       aria-hidden="true"
       data-testid="ui-skeleton-actions-more"
     />

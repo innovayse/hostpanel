@@ -21,7 +21,6 @@ import { UiActionKind } from '@/utils/ui/actions'
 import { UiCardPadding } from '@/utils/ui/card'
 import { UiAlignItems, UiDirection, UiGap } from '@/utils/ui/layout'
 import { UiHeadingVariant } from '@/utils/ui/text'
-import { UiSize } from '@/utils/ui/size'
 
 /** Translation function. */
 const { t } = useI18n()
@@ -98,7 +97,6 @@ const submit = (): void => {
               :aria-label="t('pluginDetails.licence.save')"
               :type="UiButtonType.Button"
               :variant="UiButtonVariant.Primary"
-              :size="UiSize.Sm"
               :disabled="!canSave"
               data-testid="plugin-licence-save"
               @click="submit"

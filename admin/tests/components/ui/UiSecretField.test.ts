@@ -1,6 +1,6 @@
 /**
- * Mount tests for UiSecretField: a stored secret shows as a read-only box with the Set badge and small Replace
- * and Clear buttons, Replace opens an empty password input, Cancel drops what was typed, Clear and its pending
+ * Mount tests for UiSecretField: a stored secret shows as a read-only box with the Set badge and Replace and
+ * Clear buttons of the same height, Replace opens an empty password input, Cancel drops what was typed, Clear and its pending
  * state ask the parent, a multi-line secret opens a text area, and nothing stored is an empty input from the start.
  */
 import { describe, expect, it } from 'vitest'
@@ -28,8 +28,8 @@ describe('UiSecretField', () => {
     expect(box.classes()).toContain('min-w-fit')
     expect(box.classes()).not.toContain('min-w-0')
     expect(wrapper.find('[data-testid="secret-input"]').exists()).toBe(false)
-    expect(wrapper.get('[data-testid="secret-replace"]').classes()).toContain('h-8')
-    expect(wrapper.get('[data-testid="secret-clear"]').classes()).toContain('h-8')
+    expect(wrapper.get('[data-testid="secret-replace"]').classes()).toContain('h-10.5')
+    expect(wrapper.get('[data-testid="secret-clear"]').classes()).toContain('h-10.5')
   })
 
   it('opens an empty password input on Replace and emits what is typed', async () => {

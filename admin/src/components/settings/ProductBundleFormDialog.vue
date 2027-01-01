@@ -330,7 +330,6 @@ watch(
             />
             <UiButton :action="UiActionKind.Remove"
               :variant="UiButtonVariant.Ghost"
-              :size="UiSize.Sm"
               data-testid="product-bundle-form-remove"
               @click="removeRow(row.key)"
             >

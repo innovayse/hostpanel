@@ -2,6 +2,17 @@
 
 What changed in each release, in short. The full list, with every fix, is in [CHANGELOG.md](https://github.com/innovayse/hostpanel/blob/main/CHANGELOG.md) and the [GitHub releases](https://github.com/innovayse/hostpanel/releases).
 
+## 0.23.1 (2027-01-01) {#v0-23-1}
+
+**Fixed**
+
+- A credit note with a gateway refund is issued when the gateway pays the refund out later. It waits as Issued, becomes Applied when the refund is paid out, and is voided when the refund ends without a payout.
+- In the admin panel the buttons beside a field, such as Replace and Clear of a stored secret, have the height of that field.
+
+**Upgrade notes**
+
+- One database migration (`AddPendingRefundCreditNote`), applied by the API on startup, and no new setting.
+
 ## 0.23.0 (2026-12-30) {#v0-23-0}
 
 **Added**

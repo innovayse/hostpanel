@@ -56,7 +56,6 @@ import schema from '@/views/ClientInvoicesView.schema'
 import type { Invoice, InvoiceBulkAction, InvoiceItemInput } from '@/types/invoice'
 import { UiButtonVariant } from '@/utils/ui/button'
 import { UiAlignItems, UiDirection, UiGap, UiJustify } from '@/utils/ui/layout'
-import { UiSize } from '@/utils/ui/size'
 import { UiHeadingVariant, UiLabelVariant } from '@/utils/ui/text'
 import { UiCardPadding } from '@/utils/ui/card'
 import { UiDialogVariant } from '@/utils/ui/dialog'
@@ -412,7 +411,6 @@ list.loadOnChange(fetchInvoices)
                   v-if="newItems.length > 1"
                   :label="t('shared.remove')"
                   :variant="UiButtonVariant.Ghost"
-                  :size="UiSize.Sm"
                   :data-testid="`invoice-item-remove-${idx}`"
                   @click="removeNewItem(idx)"
                 >

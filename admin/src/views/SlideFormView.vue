@@ -571,7 +571,6 @@ const handleCancel = (): void => {
               <UiIconButton
                 :label="t('settings.slideForm.removeFeature')"
                 :variant="UiButtonVariant.Ghost"
-                :size="UiSize.Sm"
                 :data-testid="`slide-form-feature-remove-${featureIndex}`"
                 @click="removeFeature(activeLocale, featureIndex)"
               >
